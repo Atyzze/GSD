@@ -573,7 +573,8 @@ class DecisionStore:
     def control_family(self, phenotype: dict) -> str | None:
         from graph_scale_dynamics.research.score_door import score_evidence
         from graph_scale_dynamics.research.stability_score import (
-            control_family_reference, noise_floors, noise_floors_by_n)
+            control_family_reference)
+        from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
         from graph_scale_dynamics.scheduling.limits import connectivity_floor
         if not hasattr(self, "_control_reference"):
             self._control_reference = control_family_reference(self._calibration)

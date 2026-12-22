@@ -5,7 +5,6 @@ from graph_scale_dynamics.calibration import admission as A
 from graph_scale_dynamics.calibration.cells import measure_cell
 from graph_scale_dynamics.calibration.suite import _hold_line
 from graph_scale_dynamics.observability import shared_memory as S
-from graph_scale_dynamics.research.record_report import build_record_sections
 
 GIB = 1024 ** 3
 
@@ -69,13 +68,3 @@ def test_the_holders_of_shared_memory_are_named(tmp_path, monkeypatch):
     assert "postgres cluster /data/old/pg: 8.0 GiB shared (2 process(es))" in lines
 
 
-def test_report_28_reads_the_cost_split_per_contract():
-    old = {"child": {"cpu_seconds": 4.0, "io": {"write_bytes": 100}},
-           "bookkeeping": {"cpu_seconds": 0.1, "io": {"write_bytes": 100}}}
-    new = {"contract": "attempt-cost-2", "child": {"cpu_seconds": 4.0, "io": {"write_bytes": 100}},
-           "bookkeeping": {"cpu_seconds": 0.1, "io": {"write_bytes": 7}}}
-    costs = build_record_sections({"costs": [{"n": 1024, "cost": old}, {"n": 1024, "cost": new}]})["cost_per_attempt"]
-    assert set(costs["by_contract"]) == {"attempt-cost-1", "attempt-cost-2"}
-    assert costs["contract_read"] == "attempt-cost-2"
-    assert costs["by_rung"]["1024"]["bookkeeping_write_bytes"]["median"] == 7.0
-    assert costs["by_contract"]["attempt-cost-1"]["by_rung"]["1024"]["bookkeeping_write_bytes"]["median"] == 100.0

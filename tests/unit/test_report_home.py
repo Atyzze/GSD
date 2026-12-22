@@ -2,17 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from graph_scale_dynamics.operations.report_home import (current_root,
-                                                            read_pointer)
-
-
-def test_a_bad_pointer_is_ignored(tmp_path: Path):
-    base = tmp_path / "reports"
-    base.mkdir()
-    (base / "current_campaign").write_text("../../etc/passwd")
-    assert read_pointer(base) is None
-    assert current_root(base / "live_campaign_1") == base / "live_campaign_1"
-
 
 def test_the_benchmark_spec_pays_what_its_laws_cost():
     import json, sys

@@ -11,18 +11,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_the_access_file_keeps_only_the_dashboard_s_words_and_so_many_keys():
-    from graph_scale_dynamics.services.web import bundle_keeper as B
-    assert B.route_pattern("/api/landscape/5") == "/api/landscape/{id}"
-    assert B.route_pattern("/api/hello-from-a-stranger") == "/api/{x}"
-    for word in ("api", "landscape", "overview", "reports"):
-        assert word in B._known()
-    counter = B.AccessCounter()
-    counter._counts.update({f"/r{i}": {"direct": 1} for i in range(B.MAX_ROUTES)})
-    counter.record("/api/overview/9", None, None)
-    assert B.OTHER in counter.payload()["routes"], "the keys are bounded"
-
-
 @pytest.fixture
 def servers(tmp_path):
     from graph_scale_dynamics.services.api import main as api_main

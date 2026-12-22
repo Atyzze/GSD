@@ -69,29 +69,6 @@ def test_a_refused_bundle_is_not_said_to_be_corrupt(tmp_path):
     assert extract(tmp_path / "bundle.tar.zst", tmp_path / "again").joinpath("part/report.json").is_file()
 
 
-def test_a_database_error_in_report_28_s_record_leaves_the_snapshot_usable(monkeypatch):
-    from graph_scale_dynamics.research import record_report as R
-    said = []
-    conn = SimpleNamespace(in_transaction=True, execute=lambda sql, *a: said.append(sql))
-    monkeypatch.setattr(R, "collect_record", lambda repo, campaign_id: (_ for _ in ()).throw(RuntimeError("aborted")))
-    out = R.collect_record_safely(SimpleNamespace(conn=conn), "1")
-    assert "aborted" in out["error"]
-    assert said == ["SAVEPOINT gsd_record_report", "ROLLBACK TO SAVEPOINT gsd_record_report"]
-    said.clear()
-    assert R._section(conn, "gate", lambda: {"ok": 1}) == {"ok": 1}
-    assert said == ["SAVEPOINT gsd_record_gate", "RELEASE SAVEPOINT gsd_record_gate"]
-
-
-def test_a_law_that_sees_curvature_is_a_kind_of_its_own_in_the_readings():
-    from graph_scale_dynamics.research import degree_prediction as D
-    from graph_scale_dynamics.research import law_ledger as L
-    law = {"terms": [{"op": "edge_count", "coefficient": 1.0}, {"op": "ollivier_curvature", "coefficient": -0.5}],
-           "dynamics": {"kind": "metropolis", "beta": 1.0}}
-    assert L.reading_kind(law) == L.KIND_CURVATURE
-    assert D.law_kind(law) == D.KIND_CORRELATIONS, "the draw gate's kind is unchanged, as is the committed predictor"
-    assert L.ledger_prediction(law, 4096, 16.0) == [None, "curvature / finite temperature"]
-
-
 def test_a_control_is_judged_on_its_campaign_s_analysis_version():
     from graph_scale_dynamics.research import control_verdict as CV
     asked = []
@@ -104,15 +81,6 @@ def test_a_control_is_judged_on_its_campaign_s_analysis_version():
     CV.campaign_verdict(Repo(), {"campaign_id": "6", "spec": {"name": "campaign-standing-controls",
                                                               "analysis_version": "v-of-the-campaign"}})
     assert asked and set(asked) == {"v-of-the-campaign"}
-
-
-def test_a_failed_seed_is_not_a_graph_grown():
-    from graph_scale_dynamics.research.graph_trickle import graphs_per_law_rung
-    seeds = {"columns": ["law", "n", "seed", "simulation_seconds", "final_edges", "final_mean_degree", "ended"],
-             "laws": ["a"], "rows": [[0, 256, 0, 12.0, 400, 3.1, "completed"],
-                                     [0, 256, 1, 30.0, None, None, "memory_hard_cap"],
-                                     [0, 256, 2, 9.0, None, None, None]]}
-    assert graphs_per_law_rung(seeds) == {("a", 256): 2}
 
 
 def test_the_depth_claim_says_what_the_rule_set_holds():

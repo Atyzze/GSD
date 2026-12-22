@@ -63,35 +63,6 @@ def test_a_bounded_campaign_is_not_picked_by_the_fallback():
     assert control.reporting_focus(repo) is None
 
 
-def test_the_focus_can_be_pointed_and_cleared():
-    repo = FakeRepo([campaign("1"), campaign("2", created="2026-02-01T00:00:00Z")])
-    control.set_reporting_focus(repo, "1")
-    assert control.reporting_focus(repo) == "1"
-    control.set_reporting_focus(repo, None)
-    assert control.reporting_focus(repo) == "2", "clearing it must resolve, not strand"
-
-
-@pytest.mark.parametrize("kwargs,expected", [
-    ({"status": "closed"}, "is closed"),
-    ({"mode": "bounded"}, "continuous"),
-])
-def test_a_campaign_that_cannot_be_the_focus_says_why(kwargs, expected):
-    repo = FakeRepo([campaign("1", **kwargs)])
-    problem = control.focus_problem(repo, repo.campaign("1"))
-    assert problem and expected in problem
-
-
-def test_a_linked_confirmation_campaign_reports_with_its_parent():
-    repo = FakeRepo([campaign("1")])
-    repo.links["1"] = {"parent_campaign_id": "0"}
-    assert "confirms" in control.focus_problem(repo, repo.campaign("1"))
-
-
-def test_a_live_continuous_campaign_has_no_problem():
-    repo = FakeRepo([campaign("1")])
-    assert control.focus_problem(repo, repo.campaign("1")) is None
-
-
 def test_the_page_cannot_set_a_home_campaign():
     assert "use" not in ACTIONS
     assert "archive" not in ACTIONS

@@ -37,17 +37,6 @@ def test_a_graph_with_no_metric_structure_relabels_every_probe_whatever_d_s_scor
     assert scored["metric_class"]["withheld_points"] == 0.0
 
 
-def test_reports_04_05_10_and_18_read_the_control_families(monkeypatch):
-    from graph_scale_dynamics.research import landscape_audit, stability_score
-    asked = []
-    real = stability_score.control_family_reference
-    monkeypatch.setattr(stability_score, "control_family_reference",
-                        lambda table: asked.append(table) or real(table))
-    table = json.loads((ROOT / "calibration" / "seed_table.json").read_text(encoding="utf-8"))
-    landscape_audit.candidate_landscape_rows([], calibration_table=table)
-    assert asked == [table]
-
-
 def test_no_asymptotic_approach_is_read_across_a_refused_rung():
     from graph_scale_dynamics.research.stability_score import score_block
     sizes = [64, 256, 1024, 4096, 16384]

@@ -58,17 +58,3 @@ MAY_NAME_UNREAD_SECTIONS = {
 }
 
 
-def test_only_the_listed_modules_name_the_sections_the_snapshot_lets_go():
-    from graph_scale_dynamics.research.snapshot_rows import UNREAD_METRICS_SECTIONS
-    naming = set()
-    for path in PACKAGE.rglob("*.py"):
-        if "__pycache__" in path.parts:
-            continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        if any(isinstance(node, ast.Constant) and node.value in UNREAD_METRICS_SECTIONS for node in ast.walk(tree)):
-            naming.add(path.relative_to(PACKAGE).as_posix())
-    assert naming <= set(MAY_NAME_UNREAD_SECTIONS), (
-        "these name a section of a measurement's metrics the report snapshot lets go; if a report reads it from a "
-        f"snapshot row it reads nothing: {sorted(naming - set(MAY_NAME_UNREAD_SECTIONS))}")
-    assert set(MAY_NAME_UNREAD_SECTIONS) <= naming, (
-        f"no longer named, so no longer listed: {sorted(set(MAY_NAME_UNREAD_SECTIONS) - naming)}")

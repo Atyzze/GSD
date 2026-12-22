@@ -491,7 +491,8 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
             "unfiltered": cid in unfiltered_ids,
         }
 
-    from graph_scale_dynamics.research.stability_score import noise_floors, noise_floors_by_n, TOLERANCE_MULTIPLIER
+    from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
+    from graph_scale_dynamics.research.stability_score import TOLERANCE_MULTIPLIER
     from graph_scale_dynamics.calibration import durable_artifact_path, load_table
     from graph_scale_dynamics.scheduling.limits import connectivity_floor as _limits_conn_floor
     _spec_conn_floor = _limits_conn_floor(campaign["spec"])

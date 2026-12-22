@@ -91,38 +91,3 @@ def test_a_campaign_whose_idle_laws_are_all_held_has_no_stranded_law(isolated_po
         assert starved and starved[0]["detail"]["stranded_candidates"] == 1, starved
 
 
-def test_report_14_counts_held_laws_beside_the_stranded_ones():
-    from graph_scale_dynamics.research.report_pipeline import _pipeline_blockers
-    from graph_scale_dynamics.operations.compute_ecology import capacity_diagnosis
-    snapshot = {
-        "candidates": [{"candidate_id": "held", "state": "BASE_BLOCK_RUNNING"},
-                       {"candidate_id": "stuck", "state": "BASE_BLOCK_RUNNING"}],
-        "engine_decisions": {"held": [{"action": "hold", "rule": "unsettled", "decision_id": "2"}],
-                             "stuck": [{"action": "run_next", "rule": "d_s_settled", "next_n": 16384,
-                                        "decision_id": "3"}]},
-        "rungs": [], "jobs": [], "analysis_work": [], "evidence_rebuilds": [], "phenotypes": [],
-    }
-    blockers = _pipeline_blockers(snapshot)
-    assert (blockers["stranded_nonterminal"], blockers["held"]) == (1, 1), blockers
-    assert "HELD" not in blockers["blocker_counts"]
-    assert [row["candidate_id"] for row in blockers["sample_stranded_candidates"]] == ["stuck"]
-    only_held = capacity_diagnosis(total_slots=32, simulation_active=17, analysis_active=0, simulation_claimable=0,
-                                   analysis_claimable=0, memory_reserved_bytes=0, memory_budget_bytes=1,
-                                   stranded_nonterminal=0, held=203)
-    assert only_held["state"] != "WORK_SUPPLY_STARVED" and only_held["work"]["held_candidates"] == 203
-    assert "203 held law(s)" in only_held["explanation"], only_held["explanation"]
-
-
-def test_report_14_reads_the_pause_flag_not_a_scheduler_row_the_pause_stopped_updating(isolated_postgres_schema):
-    from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.operations.compute_ecology import current_capacity_diagnosis
-    from graph_scale_dynamics.research.report_pipeline import _collect_snapshot_rows
-    init_db(isolated_postgres_schema.dsn)
-    with Repo(isolated_postgres_schema.dsn) as repo:
-        campaign_id = _campaign(repo, "paused")
-        repo.refresh_scheduler_state(analysis_version=VERSION, total_slots=32, max_analyzers=1)
-        repo.set_flag("paused", "1")
-        rows = _collect_snapshot_rows(repo, campaign_id)
-        assert rows["scheduler_snapshot"]["paused"] is True
-        diagnosis = current_capacity_diagnosis(rows, {"claimable_simulations": 5}, {"stranded_nonterminal": 0})
-        assert diagnosis["state"] == "PAUSED", diagnosis["state"]

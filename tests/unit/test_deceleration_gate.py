@@ -4,9 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.research.stability_score import (
-    DENSITY_FLOWING_BUCKET, MEAN_DEGREE_DRIFT_TOLERANCE, density_diagnostic,
-    gate_bucket_names)
+from graph_scale_dynamics.research.stability_score import (DENSITY_FLOWING_BUCKET, MEAN_DEGREE_DRIFT_TOLERANCE, density_diagnostic)
 
 ROOT = Path(__file__).resolve().parents[2]
 SIZES = [64, 256, 1024, 4096, 16384]
@@ -66,5 +64,3 @@ def test_a_flowing_law_has_its_points_withheld_and_its_convergence_remembered():
         "remembered where the block had settled, so probation can still buy a rung")
 
 
-def test_the_density_bucket_is_counted_not_dropped():
-    assert DENSITY_FLOWING_BUCKET in gate_bucket_names()

@@ -129,15 +129,6 @@ def test_a_bundle_without_report_28_s_counts_is_read_from_report_10_s_rules_and_
     assert alike["a_size_later"] == {"a shape": 1, "parked again": 1, "not yet": 1} and alike["a_shape"] == [law["d"]]
 
 
-def test_report_28_carries_the_count_beside_every_chain_s_scores():
-    record, _law_names = campaign()
-    section = ECR.every_chain_section({"measurements": [], "engine_decisions": record})
-    assert "error" not in section, section.get("error")
-    assert section["starts_decided"]["decisions"] == 9
-    assert ECR.every_chain_section({"measurements": []})["starts_decided"]["decisions"] == 0
-    assert "starts_decided" in section["reading"]
-
-
 def test_a_decision_s_kind_is_what_it_does_to_the_law_s_depth():
     assert FD.kind(RUN_NEXT, FS.SHAPE) == "climbs" and FD.kind(HOLD, "deep_lane_full") == "climbs"
     assert FD.kind(RUN_NEXT, "salted") == "let_through" and FD.kind(RUN_NEXT, "gate_audit") == "let_through"

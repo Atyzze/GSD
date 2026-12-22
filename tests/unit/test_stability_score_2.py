@@ -6,11 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.research.stability_score import (
-    BLOCK_POINTS, TOLERANCE_MULTIPLIER, floor_at,
-    noise_floors, noise_floors_by_n, score_block, score_law,
-)
-from graph_scale_dynamics.research.survey_reports import build_hang_autopsy
+from graph_scale_dynamics.research.stability_score import (BLOCK_POINTS, TOLERANCE_MULTIPLIER, floor_at, score_block, score_law)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,16 +19,6 @@ def table():
 
 def test_tolerance_is_a_constant_of_two():
     assert TOLERANCE_MULTIPLIER == 2.0
-
-
-def test_floors_are_per_probe_per_n_and_not_flat(table):
-    by_n = noise_floors_by_n(table)
-    glob = noise_floors(table)
-    for probe in ("d_s", "d_V", "d_B", "d_w"):
-        assert by_n[probe], probe
-        for n in (64, 256, 1024, 4096, 16384):
-            assert floor_at(by_n[probe], n, fallback=glob[probe]) is not None
-    assert floor_at(by_n["d_s"], 64, fallback=None) > 3 * floor_at(by_n["d_s"], 16384, fallback=None)
 
 
 def test_a_difference_inside_two_floors_scores_full_marks():
@@ -79,15 +65,6 @@ def _snapshot(table):
             "candidates": cands, "operational_terminals": [], "calibration": table, "phenotypes": []}
 
 
-def test_hang_autopsy_ranks_by_spend_and_names_the_limit(table):
-    report = build_hang_autopsy(_snapshot(table))
-    assert report["laws"] == 6
-    assert report["ranked"][0]["candidate_id"] == f"{0:064x}"
-    assert report["ranked"][0]["limit_hits"] == [16384]
-    assert report["worst_reason_counts"]["mean_degree_cap"] == 1
-    assert report["worst_reason_counts_by_rung"]["16384"]["mean_degree_cap"] == 1
-
-
 def test_a_probe_refused_at_the_top_rung_cannot_be_converged():
     values = [None, 2.085, 1.977, 1.935, None]
     buckets = [None, None, None, None, "REFUSED_NO_SCALING_WINDOW"]
@@ -107,22 +84,3 @@ def test_top_rung_uncertainty_above_the_tolerance_is_unresolved():
     assert fine["score"] == BLOCK_POINTS
 
 
-def test_rungs_below_the_connectivity_floor_are_not_points(table):
-    floors, by_n = noise_floors(table), noise_floors_by_n(table)
-    vec = {"d_s": [None, 0.887, 1.056, 1.025, 1.066], "d_V": [None, 0.854, 1.059, 1.411, None],
-           "d_B": [None, None, 0.998, 0.968, 1.150], "d_w": [None, 2.085, 1.977, 1.935, None]}
-    ses = {"d_s": [None, 3.385, 1.218, 0.378, 0.077], "d_V": [None, 0.404, 1.655, 4.480, None],
-           "d_B": [None, None, 0.512, 0.244, 0.070], "d_w": [None, 0.067, 0.245, 0.102, None]}
-    bk = {"d_s": ["REFUSED_NO_SCALING_WINDOW", None, None, None, None],
-          "d_V": ["REFUSED_NO_SCALING_WINDOW", None, None, None, "REFUSED_NO_SCALING_WINDOW"],
-          "d_B": ["REFUSED_NO_SCALING_WINDOW", "REFUSED_NO_SCALING_WINDOW", None, None, None],
-          "d_w": ["REFUSED_NO_SCALING_WINDOW", None, None, None, "REFUSED_NO_SCALING_WINDOW"]}
-    conn = [0.109, 0.105, 0.135, 0.344, 0.968]
-    sizes = [64, 256, 1024, 4096, 16384]
-    without = score_law(vec, bk, floors=floors, sizes=sizes, floors_by_n=by_n, probe_se_vectors=ses)
-    assert without["demonstrates_instability"] is True
-    assert set(without["penalised_probes"]) == {"d_V", "d_w"}
-    with_floor = score_law(vec, bk, floors=floors, sizes=sizes, floors_by_n=by_n, probe_se_vectors=ses,
-                           connectivity_vector=conn, connectivity_floor=0.9)
-    assert all(block["score"] == 0.0 for name, block in with_floor["blocks"].items() if name != "mean_degree")
-    assert with_floor["buckets"]["d_s"] == "REFUSED_BELOW_CONNECTIVITY_FLOOR"

@@ -37,20 +37,3 @@ def test_a_finished_graph_is_one_start_s_seed_once_however_many_jobs_ran_it():
     assert "COUNT(DISTINCT (candidate_id,start,seed)) AS bought" in sql
 
 
-def test_report_28_charges_each_part_of_a_rung_once():
-    from graph_scale_dynamics.research.decision_engine_report import build_decision_engine_report
-
-    def decision(i, action, rule, at_n, next_n):
-        return {"decision_id": f"d{i:03d}", "action": action, "rule": rule, "at_n": at_n, "next_n": next_n,
-                "facts": {}}
-    decisions = {"law": [decision(1, "run_next", "base_block", 1024, 4096),
-                         decision(2, "run_next", "longer_chain", 4096, 4096),
-                         decision(3, "run_next", "starts_apart", 4096, 16384),
-                         decision(4, "hold", "starts_apart", 16384, None),
-                         decision(5, "run_next", "starts_apart", 4096, 16384)]}
-    spend = [{"candidate_id": "law", "n": 4096, "core_seconds": 300.0, "longer_seconds": 200.0},
-             {"candidate_id": "law", "n": 16384, "core_seconds": 1000.0, "longer_seconds": 0.0}]
-    body = build_decision_engine_report({"campaign": {"spec": {}}, "engine_decisions": decisions, "rung_spend": spend})
-    bought = {row["rule"]: row["core_seconds_bought"] for row in body["rules"] if row["action"] == "run_next"}
-    assert bought == {"base_block": 100.0, "longer_chain": 200.0, "starts_apart": 1000.0}
-    assert sum(bought.values()) == sum(row["core_seconds"] for row in spend)

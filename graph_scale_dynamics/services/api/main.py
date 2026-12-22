@@ -37,16 +37,15 @@ from graph_scale_dynamics.observability import (
 from graph_scale_dynamics.domain import clock
 from graph_scale_dynamics.observability.console import error as console_error
 from graph_scale_dynamics.observability.heartbeat import start_heartbeat_thread
-from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, dex_level, quiet_report
+from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, dex_level
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
 from graph_scale_dynamics.research.law_identity import identity_for
 from graph_scale_dynamics.research.proposal_intelligence import SEARCH_SPACE_VERSION
-from graph_scale_dynamics.research.report_catalog import REPORT_BY_CODE, REPORT_BY_NUMBER
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
     admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route,
-    landscape_inputs, law_elsewhere, readings_route, reports_route, snapshots, study_scope,
+    landscape_inputs, law_elsewhere, readings_route, snapshots, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
@@ -104,8 +103,6 @@ def _paper_of(spec: dict) -> dict | None:
 def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                   *, bind_host: str = "127.0.0.1", allowed_hosts: tuple[str, ...] = (),
                   base_path: str = "",
-                  report_root: str | Path | None = None,
-                  report_campaign_id: str | None = None,
                   internal_token: str | None = None,
                   snapshot_tmp: str | Path | None = None,
                   calibration_root: str | Path | None = None,
@@ -117,46 +114,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     from graph_scale_dynamics.calibration import durable_artifact_path as _durable_path
     durable_calibration_root = (Path(repository_root).resolve() if repository_root is not None
                                 else _durable_path().parents[1])
-    launch_report_campaign = str(report_campaign_id) if report_campaign_id is not None else None
-    launch_report_root = Path(report_root).resolve() if report_root is not None else None
-    if launch_report_root is not None:
-        (launch_report_root / "reports").mkdir(parents=True, exist_ok=True)
-        readings_route.study_route.REPORT_ROOT = launch_report_root
-
-    from graph_scale_dynamics.operations.report_home import PointerKeeper, base_of, root_for
-    _home_cache = {"at": 0.0, "campaign": launch_report_campaign}
-    _pointer = PointerKeeper()
-
-    def report_campaign_now() -> str | None:
-        if launch_report_campaign is None:
-            return None
-        now = time.monotonic()
-        if now - _home_cache["at"] > 2.0:
-            try:
-                with Repo(db_path) as flag_repo:
-                    flagged = str(campaign_control.reporting_focus(flag_repo) or "")
-                    if flagged and flag_repo.campaign(flagged) is not None:
-                        _home_cache["campaign"] = flagged
-            except Exception as exc:
-                _note_swallowed("report_campaign_now", exc)
-            _home_cache["at"] = now
-            base, campaign = (base_of(launch_report_root) if launch_report_root else None), _home_cache["campaign"]
-            if base is not None and campaign:
-                try:
-                    _pointer.keep(base, str(campaign))
-                except OSError as exc:
-                    _note_swallowed("report_campaign_now", exc)
-        return _home_cache["campaign"]
-
-    def report_root_now() -> Path | None:
-        if launch_report_root is None:
-            return None
-        campaign_now = report_campaign_now()
-        if campaign_now is None or campaign_now == launch_report_campaign:
-            return launch_report_root
-        root = root_for(base_of(launch_report_root), campaign_now)
-        (root / "reports").mkdir(parents=True, exist_ok=True)
-        return root
+    readings_route.study_route.REPORT_ROOT = Path(blobs_path).resolve().parent / "reports"
     internal_token = str(internal_token or "")
     calibration_root_path = (Path(calibration_root).resolve() if calibration_root is not None
                              else Path(blobs_path).resolve().parent / "calibration")
@@ -195,11 +153,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         io_summary["scratch_backend"] = scratch
         payload["io_summary"] = io_summary
         if "error" not in payload:
-            if report_campaign_now() is not None and campaign_id == report_campaign_now():
-                payload["reporting"] = {"integrated": True,
-                                        "base_path": f"{base_path}/reports" if base_path else "/reports"}
-            else:
-                payload["reporting"] = {"integrated": False}
             payload.setdefault("dashboard_response", {}).update({
                 "read_once_ms": round(1000.0 * reading.once_seconds, 1), "pending": False, "stale": False, "cache_contract": "gsd-dashboard-async-cache-2",
                 "db_concurrency_limit": dashboard_db_concurrency})
@@ -210,9 +163,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                      turns=dashboard_limit.Slots(max(1, dashboard_db_concurrency - 1), "rebuilds"),
                                      describe=lambda key: f"campaign {key[0]}",
                                      on_built=lambda key: moves.moved("overview", key[0]))
-    reports_shelf = snapshots.Shelf("reports status", lambda _k: reports_route.status(Repo(db_path), report_root_now),
-                                    slots=dashboard_db_slots, pool=dashboard_pool, steady=True)
-
     def _landscape_paths(campaign_id: str) -> tuple[Path, Path]:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(campaign_id))[:48] or "campaign"
         return (dashboard_cache_root / f"landscape-{safe}.json",
@@ -343,7 +293,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     ledger_shelf = snapshots.Shelf("memory ledger", _build_ledger, slots=dashboard_db_slots, pool=dashboard_pool)
     capacity_view = capacity.View(dashboard_db_slots, dashboard_pool, overview_shelf, landscape_refreshing,
                                   heavy_refreshing, parts=parts_kept)
-    capacity_view.shelve(reports_shelf, ledger_shelf)
+    capacity_view.shelve(ledger_shelf)
 
     class Handler(BaseHTTPRequestHandler):
         dashboard_capacity = capacity_view
@@ -543,13 +493,9 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return self._internal_authorized() and capacity.heard(self, lambda: Repo(db_path), parts[2])
 
             is_pause = parts[:2] == ["api", "pause"]
-            is_report_trigger = parts[:3] == ["api", "reports", "trigger"]
             is_manage = parts[:3] == ["api", "campaigns", "manage"]
             if is_pause:
                 if not self._pause_authorized():
-                    return
-            elif is_report_trigger:
-                if not self._admin_authorized():
                     return
             elif is_manage:
                 if not self._admin_authorized():
@@ -600,17 +546,13 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         }, 503)
                         return
                     raise
-                link.accepted("pause" if is_pause else "reports/trigger",
-                              str(body.get("paused") if is_pause else body.get("action") or "start"))
+                link.accepted("pause", str(body.get("paused")))
                 if is_pause:
                     requested = body.get("paused")
                     if not isinstance(requested, bool):
                         self._json({"error": "paused must be boolean"}, 400)
                         return
                     current = repo.get_flag("paused") == "1"
-                    if not requested and (held := quiet_report.holding(repo)):
-                        self._json({"error": held}, 409)
-                        return
                     if not requested and requested != current:
                         repo.set_flag("paused", "0")
                     cancellation = None
@@ -624,17 +566,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         )
                     overview_shelf.mark_stale()
                     self._json({"paused": repo.get_flag("paused") == "1", "cancellation": cancellation})
-                elif is_report_trigger:
-                    if report_campaign_now() is None:
-                        self._json({"error": "integrated reporting is unavailable"}, 409)
-                        return
-                    payload, code = quiet_report.request(repo, str(body.get("campaign_id") or ""), str(body.get(
-                        "action") or "start"), report_root=launch_report_root, db=db_path, api_port=port)
-                    _home_cache["at"] = 0.0
-                    if quiet_report.in_progress(repo):
-                        quiet_report.ensure_runner(lambda: Repo(db_path))
-                    self._json(dict(payload, access=self._access_payload()), code)
-
             except CLIENT_DISCONNECTS:
                 return
             except Exception as exc:
@@ -664,7 +595,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             if parts == events.PARTS:
                 return events.stream(self, lambda: Repo(db_path), pulse=beat, on_readings=lambda: [
                     ANSWERS.forget(kind, db_path) for kind in ("structure", "curves")])
-            if path in ("/", "/index.html", "/calibration") or path == "/reports" or path.startswith("/reports/"):
+            if path in ("/", "/index.html", "/calibration") or path.startswith("/reports/"):
                 self._json({"error": "web assets are served by the separate web process"}, 404)
                 return
             parts = [p for p in path.split("/") if p]
@@ -750,33 +681,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                                                   wait=dashboard_limit.first_wait(self))
                 return self._json(kept if kept is not None else {
                     "error": error or "the memory ledger is being read", "retryable": True}, 200 if kept else 503)
-            if parts[:3] == ["api", "reports", "status"] and len(parts) == 4:
-                kept, age, _refreshing, error = reports_shelf.ask(
-                    reports_route.KEY, reports_route.SECONDS, wait=dashboard_limit.first_wait(self))
-                if kept is None:
-                    return self._json({"error": error or "the reports' status is being read", "retryable": True,
-                                       "retry_after_ms": 1000}, 503)
-                root_now = kept["root"]
-                asked = root_for(base_of(root_now), str(parts[3])) / "manifest.json" if root_now is not None else None
-                return self._json({"campaign_id": str(parts[3]), "manifest": reports_route.manifest(asked),
-                                   "access": self._access_payload(), **kept["said"],
-                                   "source_age_ms": None if age is None else round(1000 * age, 1)})
-            if parts[:2] == ["api", "reports"] and len(parts) == 3:
-                requested = str(parts[2]).strip()
-                definition = REPORT_BY_NUMBER.get(int(requested)) if requested.isdigit() else None
-                code = definition.code if definition is not None else ""
-                if code not in REPORT_BY_CODE or report_root_now() is None:
-                    self._json({"error": "report not found"}, 404)
-                    return
-                target = report_root_now() / "reports" / f"{code}.json"
-                if not target.is_file():
-                    self._json({"error": "report snapshot not generated yet", "code": code}, 404)
-                    return
-                try:
-                    self._send_file(target, "application/json; charset=utf-8")
-                except CLIENT_DISCONNECTS:
-                    pass
-                return
             query = parse_qs(urlparse(self.path).query)
             if len(parts) == 3 and parts[:2] in (["api", "landscape"], ["api", "overview"]) and parts[2] == study_scope.STUDY:
                 return study.serve(self, parts[1], query)
@@ -1129,8 +1033,6 @@ def main(argv=None) -> int:
     parser.add_argument("--allow-host", action="append", default=[])
     parser.add_argument("--base-path", default="")
     parser.add_argument("--max-request-threads", type=int, default=16)
-    parser.add_argument("--report-campaign")
-    parser.add_argument("--report-root")
     parser.add_argument("--internal-token-file")
     parser.add_argument("--snapshot-tmp")
     args = parser.parse_args(argv)
@@ -1141,23 +1043,11 @@ def main(argv=None) -> int:
         if not internal_token:
             raise RuntimeError("internal API capability file is empty")
 
-    report_campaign_id = str(args.report_campaign) if args.report_campaign else None
-    if report_campaign_id is None:
-        try:
-            with Repo(args.db) as repo:
-                report_campaign_id = campaign_control.reporting_focus(repo)
-        except Exception as exc:
-            console_error("api", f"report campaign lookup failed: {type(exc).__name__}: {exc}")
     try:
         with Repo(args.db) as repo:
             campaign_manager.warm_aggregates(repo.db_target)
-            if quiet_report.in_progress(repo):
-                quiet_report.ensure_runner(lambda: Repo(args.db))
     except Exception as exc:
-        console_error("api", f"quiet report recovery check failed: {type(exc).__name__}: {exc}")
-    report_root = (Path(args.report_root).resolve() if args.report_root else
-                   (Path(args.blobs).resolve().parent / "reports" / f"live_campaign_{report_campaign_id}"
-                    if report_campaign_id is not None else None))
+        console_error("api", f"the campaigns' counts could not be read ahead: {type(exc).__name__}: {exc}")
 
     server = BoundedThreadingHTTPServer(
         (args.bind, args.port),
@@ -1165,7 +1055,6 @@ def main(argv=None) -> int:
             args.db, args.blobs, admin_token, args.port,
             bind_host=args.bind, allowed_hosts=tuple(args.allow_host),
             base_path=args.base_path,
-            report_root=report_root, report_campaign_id=report_campaign_id,
             internal_token=internal_token, snapshot_tmp=args.snapshot_tmp,
         ),
         max_request_threads=args.max_request_threads,
@@ -1173,9 +1062,6 @@ def main(argv=None) -> int:
     server.start_record(lambda: {"event_streams": events.open_count()})
     server.record.keep_in(dashboard_record.file_of(Path(args.blobs).resolve().parent))
     print(f"{clock.line_stamp()} [api] API control plane listening on {args.bind}:{args.port}; resident dashboard path uses bounded SQL summaries")
-    print(f"{clock.line_stamp()} [api] report generation is out of process and on request only; a cycle runs only while no work is in flight")
-    if report_campaign_id is not None:
-        print(f"{clock.line_stamp()} [api] report control campaign {report_campaign_id}; live immutable snapshot capability {'active' if internal_token else 'disabled'}")
     print(f"{clock.line_stamp()} [api] local admin capability active; secret intentionally not printed")
 
     print(f"{clock.line_stamp()} [api] cpu power: "

@@ -147,22 +147,6 @@ def test_a_held_lattice_s_chain_is_read_beside_its_exact_start_at_the_same_sizes
         assert ("(start 3) *" in page) == bool(marked) and "a fate reads a lattice's reach and degree" in page
 
 
-def test_a_count_that_failed_in_report_28_is_read_from_report_10(tmp_path, monkeypatch):
-    from graph_scale_dynamics.reporting import every_chain_report as ECR
-    from graph_scale_dynamics.reporting import starts_decided as FD
-    with monkeypatch.context() as patched:
-        patched.setattr(FD, "decided", lambda *_args, **_kwargs: 1 / 0)
-        section = ECR.every_chain_section({"measurements": [], "engine_decisions": {"law-x": []}})
-    assert "error" not in section and section["laws_scored"] == 0, "the section stands"
-    assert section["starts_decided"] == {"contract": FD.CONTRACT, "error": "ZeroDivisionError: division by zero"}
-    failed = {"contract": FD.CONTRACT, "error": "ValueError: a row the count could not read"}
-    result = FB.read(_bundle(tmp_path / "failed", decided=failed))
-    decided = result["decided"]
-    assert decided["from"] == "report 10's rules and reasons" and decided["decisions"] == 1
-    assert decided["failed_in_report_28"] == [{"campaign": "1", "error": failed["error"]}]
-    assert "count failed in report 28" in FB.render(result)
-
-
 def test_the_scores_are_read_where_report_28_carries_them(tmp_path):
     before = FB.read(_bundle(tmp_path / "607"))
     assert before["scores"] is None

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.research.report_pipeline import _trajectory_rows
 from graph_scale_dynamics.decisions import evidence
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,22 +25,6 @@ def _pheno(deep=True):
             "extension_per_n": {"65536": {"mean_degree": 3.0},
                                 "262144": {"mean_degree": 3.0}}})
     return p
-
-
-def test_a_trajectory_row_carries_the_full_ladder():
-    row = _trajectory_rows({"phenotypes": [{"candidate_id": "d", "phenotype": _pheno()}]})[0]
-    assert row["sizes"] == BASE + [65536, 262144]
-    assert len(row["probes"]["d_s"]) == 7
-    assert len(row["mean_degree"]) == 7, (
-        "the ladder, the probe vector and the mean degree vector must stay the "
-        "same length or the rung label points at the wrong reading")
-
-
-def test_a_law_without_an_extension_is_unchanged():
-    row = _trajectory_rows({"phenotypes": [
-        {"candidate_id": "b", "phenotype": _pheno(deep=False)}]})[0]
-    assert row["sizes"] == BASE
-    assert len(row["probes"]["d_s"]) == 5
 
 
 def _summaries(sizes):

@@ -96,43 +96,6 @@ class RecordStore:
             ),
         )
 
-    def record_report_cycle(self, row: dict) -> None:
-        self._write(
-            "INSERT INTO report_cycles(cycle_id,campaign_id,build_number,started_utc,"
-            "finished_utc,total_seconds,snapshot_seconds,report_seconds_json,"
-            "snapshot_decompressed_bytes,api_bytes_transferred,trigger_source,cycle_state) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
-            "ON CONFLICT(cycle_id) DO UPDATE SET "
-            "finished_utc=EXCLUDED.finished_utc,total_seconds=EXCLUDED.total_seconds,"
-            "snapshot_seconds=EXCLUDED.snapshot_seconds,"
-            "report_seconds_json=EXCLUDED.report_seconds_json,"
-            "snapshot_decompressed_bytes=EXCLUDED.snapshot_decompressed_bytes,"
-            "api_bytes_transferred=EXCLUDED.api_bytes_transferred,"
-            "trigger_source=EXCLUDED.trigger_source,cycle_state=EXCLUDED.cycle_state",
-            (str(row["cycle_id"]), str(row.get("campaign_id") or ""), row.get("build_number"),
-             str(row["started_utc"]), row.get("finished_utc"),
-             row.get("total_seconds"), row.get("snapshot_seconds"),
-             json.dumps(row.get("report_seconds") or {}, sort_keys=True),
-             row.get("snapshot_decompressed_bytes"), row.get("api_bytes_transferred"),
-             row.get("trigger_source"), row.get("cycle_state")),
-        )
-
-    def resource_governor_events(self, campaign_id: str, *, limit: int = 1000) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM resource_governor_events WHERE campaign_id=? "
-            "ORDER BY governor_event_id DESC LIMIT ?", (campaign_id, max(1, int(limit))),
-        ).fetchall()
-        result = []
-        for row in reversed(rows):
-            item = dict(row)
-            try:
-                item["detail"] = json.loads(item.pop("detail_json") or "{}")
-            except (TypeError, ValueError):
-                item["detail"] = {}
-                item.pop("detail_json", None)
-            result.append(item)
-        return result
-
     def rung_attempt_durations(self, campaign_id: str) -> dict[tuple[int, float], list[dict]]:
         rows = self.conn.execute(
             "SELECT j.n AS n, j.exec_sweeps_multiplier AS multiplier, a.wall_seconds AS wall_seconds, "
@@ -412,30 +375,6 @@ class RecordStore:
             (campaign_id, candidate_id, analysis_version, str(contract),
              json.dumps(phenotype, sort_keys=True), now, now),
         )
-
-    def campaign_base_block_phenotypes(self, campaign_id: str, analysis_version: str) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM four_rung_phenotypes WHERE campaign_id=? AND analysis_version=? "
-            "ORDER BY created_utc,candidate_id", (campaign_id, analysis_version)
-        ).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            item["phenotype"] = json.loads(item.pop("phenotype_json"))
-            result.append(item)
-        return result
-
-    def campaign_locality_audit_results(self, campaign_id: str, analysis_version: str) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM locality_audit_results WHERE campaign_id=? AND analysis_version=? "
-            "ORDER BY created_utc,candidate_id", (campaign_id, analysis_version)
-        ).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            item["result"] = json.loads(item.pop("result_json"))
-            result.append(item)
-        return result
 
     def locality_audit_result(self, candidate_id: str, analysis_version: str,
                               campaign_id: str | None = None) -> dict | None:

@@ -279,27 +279,6 @@ def test_a_law_is_read_at_its_largest_size_two_chains_read():
     assert never["class"] == "not_read" and never["at_n"] is None and never["top_dense"] is False
 
 
-def test_report_28_reads_the_starts_of_every_law_it_scores():
-    from tests.support.calibration_table import skip_if_references_owed
-    skip_if_references_owed()
-    from graph_scale_dynamics.reporting import every_chain_report as ECR
-    from tests.unit.test_report_28_scores_every_chain import _measurements
-    law_id = "a" * 64
-    snapshot = {"measurements": _measurements(law_id),
-                "candidates": [{"candidate_id": law_id, "spec": {"dynamics": {"zero_temperature": True}}}]}
-    section = ECR.every_chain_section(snapshot)
-    five = section["laws"][law_id]["starts_reading"]
-    assert five["class"] in dict(F.CLASSES) and list(five["by_n"]) == ["1024", "4096", "16384"]
-    assert set(five["fates"]) == {"cubic"}, "the cubic chain read against its start, the random start a generic"
-    counts = section["starts_reading"]
-    assert counts["contract"] == F.CONTRACT and sum(counts["classes"].values()) == section["laws_scored"] == 1
-    assert counts["by_temperature"] == {"zero": {five["class"]: 1}} and counts["references"] is True
-    unknown = ECR.starts_reading_classes({"x": {"starts_reading": {"class": "forgets"}}, "y": {}}, {"x": {"terms": []}})
-    assert unknown["classes"] == {"forgets": 1, "not_read": 1}
-    assert unknown["by_temperature"] == {"finite": {"forgets": 1}, "not known": {"not_read": 1}}, (
-        "no switch is a finite temperature; no spec is not known")
-
-
 def test_the_reading_keeps_its_shares_and_the_space_score_s_tolerances():
     assert (F.KEPT_AT_LEAST, F.KEPT_AT_MOST) == (0.5, 2.0)
     assert F.KEPT_AT_LEAST < F.KEPT_HOLDS < 1.0 < F.KEPT_AT_MOST

@@ -11,7 +11,6 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.operations.report_home import root_for
 from graph_scale_dynamics.services.web import main as web
 from graph_scale_dynamics.services.web import streaming
 
@@ -66,16 +65,16 @@ class _Upstream(BaseHTTPRequestHandler):
 def served(tmp_path, monkeypatch):
     monkeypatch.setattr(streaming, "LARGE_SLOT_WAIT_SECONDS", 0.3)
     _Upstream.bodies, _Upstream.gate, _Upstream.entered = {}, None, []
-    report_root = root_for(tmp_path / "reports", "1")
-    (report_root / "reports").mkdir(parents=True)
+    kept = tmp_path / "reports" / "study" / "bundles"
+    kept.mkdir(parents=True)
     upstream = ThreadingHTTPServer(("127.0.0.1", 0), _Upstream)
     upstream.daemon_threads = True
     server = web.BoundedThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
         api_host="127.0.0.1", api_port=upstream.server_address[1], bind_host="127.0.0.1",
-        allowed_hosts=(), base_path="", report_root=report_root))
+        allowed_hosts=(), base_path="", reports=tmp_path / "reports"))
     for each in (upstream, server):
         threading.Thread(target=each.serve_forever, daemon=True).start()
-    yield server.server_address[1], report_root
+    yield server.server_address[1], kept
     if _Upstream.gate is not None:
         _Upstream.gate.set()
     for each in (server, upstream):
@@ -95,14 +94,14 @@ def _fetch(port: int, path: str, **headers):
     return response.status, dict(response.getheaders()), size, digest.hexdigest()
 
 
-def test_a_large_report_file_streams_whole_with_its_length_and_is_never_held_in_memory(served):
-    port, report_root = served
+def test_a_large_file_streams_whole_with_its_length_and_is_never_held_in_memory(served):
+    port, kept = served
     body = _pattern(24 * MIB + 17)
-    (report_root / "reports" / "28.json").write_bytes(body)
+    (kept / "28.json").write_bytes(body)
     tracemalloc.start()
     try:
         tracemalloc.reset_peak()
-        status, headers, size, digest = _fetch(port, "/reports/reports/28.json")
+        status, headers, size, digest = _fetch(port, "/reports/study/bundles/28.json")
         _, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
@@ -132,7 +131,7 @@ def test_a_large_api_answer_streams_through_whole(served, framed):
 
 
 def test_a_third_large_answer_at_once_is_told_to_come_back_and_a_small_one_is_not(served):
-    port, report_root = served
+    port, kept = served
     body = _pattern(8 * MIB)
     _Upstream.gate = threading.Event()
     for name in ("a", "b", "c"):
@@ -156,8 +155,8 @@ def test_a_third_large_answer_at_once_is_told_to_come_back_and_a_small_one_is_no
     assert answer["retryable"] is True
     small = _fetch(port, "/api/overview/1")
     assert small[0] == 200, "an answer of a few bytes needs no large slot"
-    (report_root / "reports" / "16.json").write_bytes(body)
-    assert _fetch(port, "/reports/reports/16.json")[0] == 200, "files have slots of their own"
+    (kept / "16.json").write_bytes(body)
+    assert _fetch(port, "/reports/study/bundles/16.json")[0] == 200, "files have slots of their own"
     _Upstream.gate.set()
     for thread in held:
         thread.join(timeout=30)
@@ -194,12 +193,12 @@ def test_a_large_api_answer_goes_compressed_to_a_browser_that_takes_gzip(served,
     assert status == 200 and "Content-Encoding" not in headers and plain == body, "a browser that takes none gets it plain"
 
 
-def test_a_large_report_file_goes_compressed_to_a_browser_that_takes_gzip(served):
+def test_a_large_file_goes_compressed_to_a_browser_that_takes_gzip(served):
     import gzip
-    port, report_root = served
+    port, kept = served
     body = _json_like(6 * MIB)
-    (report_root / "reports" / "05.json").write_bytes(body)
-    status, headers, wire = _fetch_whole(port, "/reports/reports/05.json", **{"Accept-Encoding": "gzip, deflate"})
+    (kept / "05.json").write_bytes(body)
+    status, headers, wire = _fetch_whole(port, "/reports/study/bundles/05.json", **{"Accept-Encoding": "gzip, deflate"})
     assert status == 200 and headers.get("Content-Encoding") == "gzip" and gzip.decompress(wire) == body
     assert "Content-Length" not in headers or int(headers["Content-Length"]) == len(wire)
 

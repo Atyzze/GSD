@@ -67,16 +67,16 @@ def test_the_share_and_the_time_left_come_from_the_run_itself_and_a_program_that
     root, before, after = two
     on = P.folder_of(root) / f"{P.key_of(before, after)}.on.json"
     on.parent.mkdir(parents=True)
-    on.write_text(json.dumps({"by": dex_writer.mark(), "at": 1000.0, "share": 0.5, "what": "reading how each start ends", "usual": 30}))
+    on.write_text(json.dumps({"by": helper_program.mark(), "at": 1000.0, "share": 0.5, "what": "reading how each start ends", "usual": 30}))
     assert P.standing(root, before, after, now=1010.0) == {"state": "running", "share": 0.5, "what": "reading how each start ends", "seconds": 10.0, "left": 10.0}
-    on.write_text(json.dumps({"by": dex_writer.mark(), "at": 1000.0, "share": 0.0, "usual": 30}))
+    on.write_text(json.dumps({"by": helper_program.mark(), "at": 1000.0, "share": 0.0, "usual": 30}))
     early = P.standing(root, before, after, now=1006.0)
     assert (early["share"], early["left"]) == (0.2, 24.0)
     assert P.usual_seconds(root, before, after) == round(2e-6 * (before.stat().st_size + after.stat().st_size), 1)
     (on.parent / "done.json").write_text(json.dumps({"took": 50.0, "bytes": before.stat().st_size + after.stat().st_size}))
     assert P.usual_seconds(root, before, after) == 50.0, "by the bytes of the two files and the slowest one kept"
     assert P.busy(root, "another") and not P.busy(root, P.key_of(before, after))
-    on.write_text(json.dumps({"by": {"pid": 2 ** 22 + 5, "host": dex_writer.mark()["host"], "ticks": 1}, "at": 1000.0, "share": 0.5}))
+    on.write_text(json.dumps({"by": {"pid": 2 ** 22 + 5, "host": helper_program.mark()["host"], "ticks": 1}, "at": 1000.0, "share": 0.5}))
     assert P.standing(root, before, after) == {"state": "none"}
     monkeypatch.setattr(landscape, "read", lambda *a, **k: (_ for _ in ()).throw(ValueError("an older layout")))
     with pytest.raises(ValueError):

@@ -27,23 +27,6 @@ def _snapshot(n_laws=3):
             "calibration": None}
 
 
-def test_the_trajectory_rows_carry_the_density_the_placement_needs():
-    from graph_scale_dynamics.research.report_pipeline import _trajectory_rows
-
-    rows = _trajectory_rows(_snapshot(2))
-    assert len(rows) == 2
-    for row in rows:
-        assert row["mean_degree"], "no density series on the trajectory row"
-        assert all(isinstance(v, (int, float)) for v in row["mean_degree"])
-
-
-def test_report_04_and_report_27_read_the_same_rows():
-    from graph_scale_dynamics.research import report_pipeline as pipeline
-
-    snapshot = _snapshot(4)
-    assert pipeline._report_d(snapshot)["trajectories"] == pipeline._trajectory_rows(snapshot)
-
-
 def test_an_extend_only_campaign_is_never_a_proposal_target():
     from graph_scale_dynamics.services.proposer.main import proposal_targets
 

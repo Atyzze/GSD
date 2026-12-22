@@ -1593,7 +1593,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
     dashboard_prefix = (("/" + str(getattr(args, "base_path", "")).strip("/"))
                         if getattr(args, "base_path", "") else "")
     api_port = int(getattr(args, "api_port", 0) or (int(args.port) + 1))
-    report_root = var / "reports" / f"live_campaign_{campaign_id}"
+    report_root = var / "reports"
     if not getattr(args, "no_dashboard", False):
         (dashboard_admin_file, dashboard_local_url, dashboard_admin_url,
          dashboard_prefix) = _write_dashboard_admin_capability(
@@ -1610,7 +1610,6 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                 sys.executable, "-m", "graph_scale_dynamics.services.api.main",
                 "--db", service_database_reference(db), "--blobs", str(blobs),
                 "--port", str(api_port), "--bind", "127.0.0.1",
-                "--report-campaign", str(campaign_id), "--report-root", str(report_root),
                 "--internal-token-file", str(internal_api_file),
                 "--snapshot-tmp", str(runtime_tmp),
             ]
@@ -1861,7 +1860,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                       f"open http://{lan}:{args.port}{dashboard_prefix}/ from your phone")
             print(f"dashboard admin capability: {dashboard_admin_file} (mode 0600; secret not printed); "
                   "on another device, its link with this machine's address for 127.0.0.1 is admin there too")
-            print(f"dashboard architecture: web :{args.port} -> loopback API :{api_port}; reports run only when asked, for the selected campaign, and only while no work is in flight (508)")
+            print(f"dashboard architecture: web :{args.port} -> loopback API :{api_port}")
         print("stop with Ctrl-C; rerun the same command to resume durable work")
         if (not getattr(args, "no_dashboard", False)
                 and not getattr(args, "no_browser", False)):
@@ -2095,7 +2094,7 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
         except Exception as exc:
             print(f"calibration ledger cache not written: {type(exc).__name__}: {exc}")
     api_port = int(getattr(args, "api_port", 0) or (int(args.port) + 1))
-    report_root = var / "reports" / f"live_campaign_{campaign_id}"
+    report_root = var / "reports"
     token = secrets.token_urlsafe(24)
     admin_file, _, _, _ = _write_dashboard_admin_capability(
         var, port=args.port, base_path=getattr(args, "base_path", ""), token=token
@@ -2122,7 +2121,6 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
     try:
         api_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.api.main", "--db", service_database_reference(db),
                    "--blobs", str(blobs), "--port", str(api_port), "--bind", "127.0.0.1",
-                   "--report-campaign", campaign_id, "--report-root", str(report_root),
                    "--internal-token-file", str(internal_file), "--snapshot-tmp", str(runtime_tmp)]
         processes.append(subprocess.Popen(api_cmd, cwd=ROOT, env=api_env, start_new_session=True))
         web_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.web.main", "--port", str(args.port), "--bind", str(args.bind),
@@ -2133,7 +2131,7 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
         if getattr(args, "base_path", ""):
             web_cmd += ["--base-path", str(args.base_path)]
         processes.append(subprocess.Popen(web_cmd, cwd=ROOT, env=web_env, start_new_session=True))
-        print(f"dashboard web: http://127.0.0.1:{args.port}/ · loopback API :{api_port} · reports by the quiet report")
+        print(f"dashboard web: http://127.0.0.1:{args.port}/ · loopback API :{api_port}")
         while all(proc.poll() is None for proc in processes):
             time.sleep(0.5)
         return next((proc.returncode for proc in processes if proc.poll() is not None), 0) or 0
@@ -2397,7 +2395,7 @@ def build_parser() -> argparse.ArgumentParser:
     show = candidate_sub.add_parser("show", help="print the exact canonical spec of a candidate")
     show.add_argument("--id", required=True, help="candidate id or unique prefix")
     show.add_argument("--campaign", help="campaign membership when a law appears in multiple campaigns")
-    run = sub.add_parser("run", help="one-command sustained research runtime with dashboard + integrated numbered reports")
+    run = sub.add_parser("run", help="one-command sustained research runtime with the dashboard")
     run.add_argument("--reopen", action="store_true",
                      help="reopen the selected campaign if it is closed; without this, run refuses")
     run.add_argument("--study", default=None, help="a new folder's first start: the committed study to start "
@@ -2435,7 +2433,7 @@ def build_parser() -> argparse.ArgumentParser:
     status.add_argument("--campaign", required=True)
     report = sub.add_parser("report")
     report.add_argument("--campaign", required=True)
-    serve = sub.add_parser("serve", help="serve the dashboard and integrated numbered reports without starting the fleet")
+    serve = sub.add_parser("serve", help="serve the dashboard without starting the fleet")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--api-port", type=int, default=None)
     serve.add_argument("--bind", default="0.0.0.0")

@@ -39,7 +39,7 @@ READING = ("the dashboard's own web and API servers, in a process of their own, 
            "quarter of a burst. `queries_per_minute` counts the stand-in's database work; `in_requests_per_minute` "
            "the part of it done on a request's own thread rather than by a snapshot's producer; `servers` the CPU, "
            "in cores, and the resident memory of the servers' process.")
-TARGET = {"p99_seconds": 0.3, "routes": ("overview", "reports-status", "landscape-meta"), "press_seconds": 2.0,
+TARGET = {"p99_seconds": 0.3, "routes": ("overview", "study", "landscape-meta"), "press_seconds": 2.0,
           "cores": 1.0, "database_share": 0.15, "opening_seconds": 2.0, "opening": ("page", "access")}
 
 
@@ -218,17 +218,15 @@ def _seed_files(work: Path, batches: int, study_scope) -> Path:
     (cache / "landscape-study.json").write_text(json.dumps({"campaign_id": "study", "revision": wanted,
                                                             "dimension_points": []}))
     (cache / "landscape-study.meta.json").write_text(json.dumps({"campaign_id": "study", "revision": wanted}))
-    reports = work / "reports" / "live_campaign_1"
-    (reports / "reports").mkdir(parents=True, exist_ok=True)
-    (reports / "catalog.json").write_text(json.dumps({"reports": [{"code": "R1", "number": 1}]}))
-    return reports
+    return work / "reports"
 
 
 def serve(work: Path, ledger: Ledger, *, slots: int = 4, api_threads: int = 16):
     os.environ["GSD_DASHBOARD_DB_CONCURRENCY"] = str(slots)
     from graph_scale_dynamics.domain.version import runtime_fingerprint
     os.environ.setdefault("GSD_RUNTIME_FINGERPRINT", runtime_fingerprint())
-    from graph_scale_dynamics.operations import campaign_control, quiet_report
+    from graph_scale_dynamics.observability import study_operations
+    from graph_scale_dynamics.operations import campaign_control, study_export
     from graph_scale_dynamics.services.api import campaign_manager, dashboard_workers, landscape_inputs
     from graph_scale_dynamics.services.api import main as api_main
     from graph_scale_dynamics.services.api import readings_route, study_scope
@@ -239,12 +237,9 @@ def serve(work: Path, ledger: Ledger, *, slots: int = 4, api_threads: int = 16):
     api_main.build_fast_overview = fake.overview
     api_main.host_snapshot = lambda: {}
     api_main.choose_volatile_dir = lambda **_kwargs: {"path": None}
-    quiet_report.work_in_flight = fake.in_flight
-    quiet_report.in_progress = lambda repo: False
-    quiet_report.holding = lambda repo: None
-    quiet_report.ensure_runner = lambda *args, **kwargs: False
-    quiet_report.request = lambda repo, campaign_id, action="start", **kwargs: (
-        {"accepted": True, "campaign_id": campaign_id}, 200)
+    study_export.state = lambda repo: {"state": "none"}
+    study_export.request = lambda repo, action, **kwargs: ({"state": "making"}, 202)
+    study_operations.reading = lambda repo: {"sizes": [], "given_up": [], "failed": [], "by_hour": []}
     campaign_control.reporting_focus = lambda repo: (repo.get_flag("reporting_focus"), "1")[1]
     dashboard_workers.budgeted_of = lambda repo: SimpleNamespace(
         live_population=lambda include_controls=True: [str(i) for i in range(1, batches + 1)])
@@ -257,7 +252,7 @@ def serve(work: Path, ledger: Ledger, *, slots: int = 4, api_threads: int = 16):
     reports = _seed_files(work, batches, study_scope)
     handler = api_main.build_handler(
         "folder", str(work / "blobs"), TOKEN, 0, snapshot_tmp=work / "tmp", calibration_root=work / "calibration",
-        repository_root=work, internal_token=INTERNAL, report_root=reports, report_campaign_id="1")
+        repository_root=work, internal_token=INTERNAL)
     posted = handler.do_POST
 
     def do_POST(self):
@@ -271,7 +266,7 @@ def serve(work: Path, ledger: Ledger, *, slots: int = 4, api_threads: int = 16):
     api = api_main.BoundedThreadingHTTPServer(("127.0.0.1", 0), handler, max_request_threads=api_threads)
     web = web_main.BoundedThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
-        base_path="", report_root=reports))
+        base_path="", reports=reports))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
     return SimpleNamespace(api=api, web=web, port=web.server_address[1], handler=handler)
@@ -402,24 +397,22 @@ class Tab:
             if not self.hidden:
                 work()
 
-    def reports(self) -> None:
-        self.ask("catalog", "/reports/catalog.json")
-        self.ask("reports-status", "/api/reports/status/1")
-        self.ask("reports-study", "/api/reports/study")
+    def study(self) -> None:
+        self.ask("study", "/api/study-bundles")
 
     def start(self) -> None:
         for path in ("/", "/assets/system.js", "/assets/app.js"):
             self.browser.ask("page", path)
         self.browser.ask("access", "/api/access")
         threading.Thread(target=self.header, daemon=True).start()
-        for seconds, work in ((4.0, lambda: self.ask("landscape-meta", "/api/landscape/study?meta=1")), (4.0, self.reports),
+        for seconds, work in ((4.0, lambda: self.ask("landscape-meta", "/api/landscape/study?meta=1")), (4.0, self.study),
                               (30.0, lambda: self.ask("access", "/api/access"))):
             threading.Thread(target=self.every, args=(seconds, work), daemon=True).start()
 
 
 def press(browser: Browser, every: float) -> None:
     while every > 0 and not browser.run.stop.wait(every):
-        browser.ask("make-bundle", "/api/reports/trigger", method="POST", admin=True,
+        browser.ask("make-bundle", "/api/study-bundles/export", method="POST", admin=True,
                     body={"campaign_id": "1", "action": "start"})
 
 

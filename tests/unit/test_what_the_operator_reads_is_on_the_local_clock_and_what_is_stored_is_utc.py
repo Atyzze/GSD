@@ -97,13 +97,3 @@ def test_the_fleet_reader_reads_both_kinds_of_log_line():
     assert [utc for utc, _line in found] == ["2026-12-19T18:00:00Z", "2026-12-19T18:30:00Z"]
 
 
-def test_a_campaign_s_report_folder_is_named_on_the_local_clock():
-    import datetime as dt
-
-    from graph_scale_dynamics.domain import clock
-    from graph_scale_dynamics.research.report_bundle import bundle_stem
-    moment = dt.datetime(2026, 12, 19, 23, 11, 49, tzinfo=dt.timezone.utc)
-    name = bundle_stem({"campaign_id": "4", "generation_finished_utc": "2026-12-19T23:11:49Z"}, "aa72111f0000")
-    assert name == f"campaign_4_reports_{clock.name_stamp(moment)}_aa72111f"
-    assert clock.utc_of_name(name.rsplit("_", 1)[0]) == moment
-    assert bundle_stem({"campaign_id": "4"}, "aa72111f") == "campaign_4_reports_unknown-time_aa72111f"

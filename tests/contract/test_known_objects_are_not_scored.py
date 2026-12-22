@@ -56,33 +56,3 @@ def test_the_score_does_not_reach_into_the_calibration_cells():
         f"{offenders}. Known objects are measured, never scored.")
 
 
-def test_report_22_scores_no_calibration_family():
-    from graph_scale_dynamics.research.stability_score import build_stability_report
-
-    body = build_stability_report([], None)
-
-    families = {"periodic_ring", "periodic_square_lattice", "periodic_cubic_lattice",
-                "sierpinski_gasket", "random_4_regular", "uniform_random_tree"}
-
-    def walk(node, trail):
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if key in families and isinstance(value, dict) and "score" in value:
-                    raise AssertionError(f"{'/'.join(trail + [key])} carries a score")
-                walk(value, trail + [str(key)])
-        elif isinstance(node, list):
-            for item in node:
-                walk(item, trail)
-
-    walk(body, [])
-    json.dumps(body)
-
-
-def test_the_definition_block_describes_the_contract_it_claims():
-    from graph_scale_dynamics.research.stability_score import (
-        STABILITY_SCORE_CONTRACT, build_stability_report,
-    )
-
-    definition = build_stability_report([], None)["definition"]
-    assert definition["contract"] == STABILITY_SCORE_CONTRACT
-    assert "mean degree stabilization" not in definition["not_in_blocks"]

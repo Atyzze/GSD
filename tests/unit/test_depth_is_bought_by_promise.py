@@ -16,7 +16,6 @@ from graph_scale_dynamics.decisions.engine import (
 from graph_scale_dynamics.decisions.every_chain import decide_every_chain
 from graph_scale_dynamics.decisions.replay import replay_matches
 from graph_scale_dynamics.research import gate_tree as T
-from graph_scale_dynamics.research.outcome_ledger import build_outcome_ledger
 from graph_scale_dynamics.research.stability_score import score_block
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -331,37 +330,6 @@ def _row(law, at_n, next_n, rule, *, action=RUN_NEXT, classes=None, settled=None
         facts["salted_from"] = {"rule": salted_from}
     return {"decision_id": f"{i:04d}", "law": law, "at_n": at_n, "next_n": next_n, "rule": rule, "action": action,
             "facts": facts}
-
-
-def test_the_outcome_ledger_says_whether_each_buy_s_reason_held_and_feeds_the_parks_salts():
-    decisions = {
-        "a": [_row("a", 4096, 16384, FS.SHAPE, classes={4096: "selects"}, i=1),
-              _row("a", 16384, 65536, FS.SHAPE, classes={16384: "selects"}, i=2)],
-        "b": [_row("b", 4096, 16384, FS.SHAPE, classes={4096: "selects"}, i=3),
-              _row("b", 16384, None, FS.ALIKE, action=STOP, classes={16384: "forgets"}, i=4)],
-        "c": [_row("c", 4096, 16384, "salted", classes={4096: "forgets"}, salted_from=FS.ALIKE, i=5),
-              _row("c", 16384, 65536, FS.SHAPE, classes={16384: "holds"}, i=6)],
-        "d": [_row("d", 4096, 16384, "d_s_settled", settled=True, i=7),
-              _row("d", 16384, None, "no_reading", action=STOP, i=8)],
-    }
-    ledger = build_outcome_ledger(decisions)
-    rows = {(r["rule"], r["from_n"]): r for r in ledger["rules"]}
-    assert (rows[(FS.SHAPE, 4096)]["bought"], rows[(FS.SHAPE, 4096)]["held"], rows[(FS.SHAPE, 4096)]["hit_rate"]) == (
-        2, 1, 0.5)
-    assert rows[(FS.SHAPE, 16384)]["open"] == 2 and rows[("d_s_settled", 4096)]["not_read"] == 1
-    assert rows[("salted", 4096)]["held"] == 1, "the salted law found a shape"
-    park = ledger["salt_by_gate"][FS.ALIKE][T.CHEAP]
-    assert park[T.MISSED] == 1 and park["label"] == "testing", (
-        "the park's salts are judged by the shapes they found, not the structure rule that seldom reads them")
-
-
-def test_report_28_carries_the_outcome_ledger_and_the_parks_salts_ride_in_its_gate_tree():
-    from graph_scale_dynamics.research.decision_engine_report import build_decision_engine_report
-    decisions = {"c": [_row("c", 4096, 16384, "salted", classes={4096: "forgets"}, salted_from=FS.ALIKE, i=5),
-                       _row("c", 16384, None, FS.ALIKE, action=STOP, classes={16384: "forgets"}, i=6)]}
-    report = build_decision_engine_report({"campaign": {"spec": SPEC}, "engine_decisions": decisions}, EVERY)
-    assert report["outcome_ledger"]["rules"][0]["rule"] == "salted"
-    assert report["gate_tree"]["salt_outcomes"][FS.ALIKE][T.CHEAP][T.CLEAN] == 1
 
 
 def test_the_deep_salt_is_at_most_half_a_percent():

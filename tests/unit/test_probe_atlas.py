@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.research.probe_atlas import TOLERANCES, _from_n_onward, build_probe_atlas
-from graph_scale_dynamics.research.survey_reports import build_fleet_and_host
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,19 +40,6 @@ def test_the_atlas_says_what_the_table_says(atlas):
     assert d_b["high_n_trust"] == "plateaus_on_some_families"
     anchor = atlas["probes"]["d_s"]["refusal_anchor"]["random_4_regular"]
     assert anchor["refused"] == anchor["seeds"] > 0, "refused on every seed at every size"
-
-
-def test_fleet_report_attributes_live_compute_across_campaigns():
-    r = build_fleet_and_host({
-        "campaign_id": "2",
-        "host_jobs_by_campaign": [{"campaign_id": "1", "n": 4096, "status": "leased", "c": 10},
-                                  {"campaign_id": "2", "n": 16384, "status": "leased", "c": 6},
-                                  {"campaign_id": "2", "n": 16384, "status": "queued", "c": 40}],
-        "attempts": [], "telemetry_trend": [], "jobs": [], "telemetry": {},
-    })
-    assert r["campaigns_sharing_the_fleet"] == 2
-    assert r["home_leased_share"] == pytest.approx(6 / 16)
-    assert r["live_compute_by_campaign"][0]["campaign_id"] == "1"
 
 
 def test_a_family_s_trend_and_its_accuracy_at_the_top_are_said_apart():

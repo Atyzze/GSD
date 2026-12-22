@@ -100,19 +100,6 @@ class CampaignStore:
             out.append(item)
         return out
 
-    def fleet_ladder_hourly(self, campaign_id: str) -> dict:
-        rows = self.conn.execute(
-            "SELECT DISTINCT ON (substr(created_utc,1,13)) substr(created_utc,1,13) AS hour,created_utc,detail_json "
-            "FROM campaign_events WHERE campaign_id=? AND event_type='fleet_ladder_snapshot' "
-            "ORDER BY substr(created_utc,1,13),created_utc DESC,campaign_event_id DESC", (str(campaign_id),)
-        ).fetchall()
-        count = self.conn.execute(
-            "SELECT COUNT(*) AS c FROM campaign_events WHERE campaign_id=? AND event_type='fleet_ladder_snapshot'",
-            (str(campaign_id),)).fetchone()["c"]
-        return {"snapshots": int(count or 0),
-                "hours": [{"hour": row["hour"], "snapshot_utc": row["created_utc"],
-                           **json.loads(row["detail_json"] or "{}")} for row in rows]}
-
     def create_campaign(self, spec: dict, *, search_seed: int, role: str = "discovery",
                         parent_campaign_id: str | None = None,
                         change_reason: str | None = None,

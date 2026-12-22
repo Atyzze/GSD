@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from graph_scale_dynamics.research.all_rung_lanes import _rung_row
 
 BASE_SIZES = [64, 256, 1024, 4096, 16384]
 
@@ -49,31 +48,6 @@ def _real_measurement() -> dict:
                        "rung_terminal": {"classification": "EQUILIBRATED_ACTIVE"}},
         },
     }
-
-
-def test_the_continuation_lane_reads_the_keys_storage_holds():
-    row = _rung_row({"n": 16384, "summary": _real_rung_summary()},
-                    _real_measurement()["metrics"])
-    assert row["d_s"]["value"] == pytest.approx(2.005)
-    assert row["d_s"]["uncertainty"] == pytest.approx(0.177)
-    assert row["d_s"]["status"] == "measured"
-    assert row["d_V"]["value"] == pytest.approx(0.932)
-    assert row["seeds"] == 3
-    assert row["mean_degree"] == pytest.approx(3.9679)
-    assert row["connectivity"] == pytest.approx(1.0)
-    assert row["ess"] == pytest.approx(32.2)
-    assert row["iat"] == pytest.approx(8.97)
-    assert row["equilibration_status"] == "EQUILIBRATED_ACTIVE"
-    assert row["evidence_scope"] == "selected_deep"
-
-
-def test_a_refused_probe_reports_its_refusal_rather_than_a_bare_null():
-    row = _rung_row({"n": 16384, "summary": _real_rung_summary()}, {})
-    assert row["d_B"]["value"] is None
-    assert row["d_B"]["status"] == "NOT_POWER_LAW", (
-        "EXPONENTIAL_GROWTH and NOT_POWER_LAW are findings about the geometry; "
-        "a lane that prints null for them loses the finding")
-    assert row["d_w"]["status"] == "EXPONENTIAL_GROWTH"
 
 
 def test_the_pre_369_key_names_are_not_what_storage_writes():

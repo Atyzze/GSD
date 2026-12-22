@@ -67,27 +67,6 @@ def _census(n, gap, diameter):
     return {"degree_histogram": {"4": n}, "largest_component": component}
 
 
-def test_report_28_records_both_chains_of_every_law_and_where_only_the_given_chain_reads_a_geometry():
-    import math
-
-    from graph_scale_dynamics.research.record_report import _structure
-    rows = []
-    for law, given_is_a_torus in (("P", True), ("N", False)):
-        for n in (4096, 16384, 65536):
-            expander = _census(n, 0.2, int(3 * math.log(n)))
-            torus = _census(n, 4.0 / n, int(n ** 0.5))
-            rows.append({"candidate_id": law, "n": n, "seed": 0, "metrics": {
-                "census": {"empty": expander, "given": torus if given_is_a_torus else expander},
-                "d_s": {"valid": False, "refusal": "NO_DIFFUSIVE_WINDOW"}}})
-    section = _structure(rows)
-    chains = {row["candidate_id"]: row for row in section["chains_by_law"]}
-    assert chains["P"]["empty"] == "no finite dimension" and chains["P"]["given"] == "finite dimension"
-    assert abs(chains["P"]["given_implied_d_s"] - 2.0) < 0.05
-    assert chains["N"]["given"] == "no finite dimension"
-    assert [row["candidate_id"] for row in section["given_only_finite"]] == ["P"]
-    assert section["chains_agreement"] == {"chains disagree on structure": 1, "neither chain finite": 1}
-
-
 def test_a_criterion_of_several_campaigns_is_judged_campaign_by_campaign(tmp_path):
     from graph_scale_dynamics.research.control_verdict import load_criterion
     from tests.support import criteria

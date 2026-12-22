@@ -17,7 +17,7 @@ def score_evidence(*, phenotype: dict | None = None, rows: list[dict] | None = N
 
 def table_noise_floors() -> tuple[dict, dict]:
     from graph_scale_dynamics.calibration import durable_artifact_path, load_table
-    from graph_scale_dynamics.research.stability_score import noise_floors, noise_floors_by_n
+    from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
     path = durable_artifact_path()
     table = load_table(path)
     if not table:

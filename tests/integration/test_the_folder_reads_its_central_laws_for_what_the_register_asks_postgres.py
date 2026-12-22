@@ -114,5 +114,9 @@ def test_the_study_bundle_leaves_the_central_readings_out_and_says_why(folder):
     _ran(repo, blind, law, 64)
     W.tick(repo, blobs, force=True)
     camp = str(focus.load(repo)["campaigns"][W.PART])
-    absent = {row["campaign_id"]: row["why"] for row in study_bundle._absent(repo, [blind])}
-    assert absent[camp].startswith("not in this request: the central laws' readings")
+    monkeypatch.setattr(study_bundle, "_tables", lambda *a, **k: {})
+    var = tmp_path / "var"
+    entry = study_bundle.build(var, repo)
+    said = read_bundle.StudyBundle(study_bundle.bundles_dir(var / "reports") / entry["filename"]).study
+    assert [row["campaign_id"] for row in said["campaigns"]] == [blind]
+    assert [(row["campaign_id"], row["why"][:27]) for row in said["left_out"]] == [(camp, "the central laws' readings")]
