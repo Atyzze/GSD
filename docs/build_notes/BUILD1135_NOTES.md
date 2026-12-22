@@ -31,7 +31,16 @@ size and took no part in the law from there on. Let go on, every one of them com
 
 ## Tried
 
-SANDBOX
+Study 197 ran here for five hours in all, begun twice: the second time on the design as it is committed.
+
+- **Of the first 50 laws, 18 would have lost a start at N=64 by the old rule** (95 starts whose seeds needed more than 64 times their first length). Now 48 of the 50 ran all eight starts at N=256; the other two
+  lost only starts that hit the degree cap. 36 starts of 6 laws were still moving when their budget at N=64 ended.
+- **Law 60c6 is read from all eight starts at 64, 256, 1,024 and 4,096**, pressed there with "+ all". Its cubic lattice melts at every size: at 4,096 its 12,288 edges are 22,488 at the end. Its bcc lattice is the
+  one it cannot change. At 1,024 seven of the eight starts rest within 30,720 sweeps, in seconds; the cubic one needs 61,440.
+- **What a start that never rests costs**: at N=256 it took 19 seconds a run on the whole budget and 5 with the rule above; at 4,096 the budget alone is four and a half minutes.
+- V2 to V6 of the criterion hold on the first run's bundle (2,457 runs). No law of it had ended, so V1, V7 and V8 are the operator's folder to say.
+- **For 1138**: of the laws that never rest, most stand at one mean degree from all eight starts (1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. Whether eight starts that
+  agree may stand in for it is the first question to ask of 197's bundle.
 
 ## The frozen sources that moved, and why
 
