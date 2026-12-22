@@ -44,6 +44,7 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
     from graph_scale_dynamics.scaleflow import certified
     from graph_scale_dynamics.scaleflow.flow import rung_summary
     alone = blind_draw(spec)
+    kept_to = int(((spec.get("engine") or {}).get("policy") or {}).get("every_start_to") or 0) if alone else 0
     out: dict = {}
     for stored, name in start_names(spec).items():
         if stored == EMPTY:
@@ -54,7 +55,10 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
                 continue
             rows = [m for m in rows_by_n[n] if CL.of_chain((m or {}).get("census"), stored) is not None]
             if alone and rows and not all(certified.chain_alone(m, stored)["certified"] for m in rows):
-                break
+                if int(n) > kept_to:
+                    break
+                cells[int(n)] = _lost_cell(rows, stored)
+                continue
             if not rows or not all(certified.chain(m, stored) or (
                     alone and certified.chain_alone(m, stored)["certified"]) for m in rows):
                 continue
@@ -65,6 +69,13 @@ def chain_cells(spec: dict, rows_by_n: dict, states: dict) -> dict:
                                        own_state(spec, int(n), rows, stored) if alone else states[n])
         out[name] = cells
     return out
+
+
+def _lost_cell(rows: list, stored: str) -> dict:
+    from graph_scale_dynamics.scaleflow import certified
+    said = [certified.chain_alone(m, stored) for m in rows]
+    lost = [one for one in said if not one["certified"]]
+    return {"measurement_seed_count": len(rows), "refused_rung": certified.refused_block(lost, len(said) - len(lost), len(said))}
 
 
 def own_state(spec: dict, n: int, rows: list, stored: str) -> dict:
@@ -150,7 +161,9 @@ def gone_on_without_empty(law: str, chains: dict, going: dict, held: Decision, p
 
 
 def decide_every_chain(law: str, chains: dict, policy, **context) -> Decision:
-    from graph_scale_dynamics.decisions import one_length
+    from graph_scale_dynamics.decisions import every_start, one_length
+    if every_start.to_n(policy):
+        return one_length.gate(law, every_start.decide(law, chains, policy, lambda read: _with_every_start(law, read, policy, **context)), chains, policy)
     return one_length.gate(law, _with_every_start(law, chains, policy, **context), chains, policy)
 
 
