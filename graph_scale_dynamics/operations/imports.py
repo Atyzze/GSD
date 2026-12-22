@@ -2,10 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import shutil
-import subprocess
-import sys
 from pathlib import Path
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
@@ -309,85 +305,5 @@ def _note_seen(repo, here: set[str]) -> None:
         focus.save(repo, state)
 
 
-UPLOAD_PREFIX = ".upload-"
-UPLOAD_CHUNK = 1 << 20
-UPLOAD_ROOM = 1 << 30
-ZSTD_MAGIC = bytes.fromhex("28b52ffd")
-UPLOAD_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-
-
-def upload_refusal(folder: Path | None, name: str, length: int, *, room: int = UPLOAD_ROOM) -> str | None:
-    if folder is None:
-        return "this runtime has no folder of its own, so no import folder"
-    if not UPLOAD_NAME.match(name) or Path(name).name != name or not name.endswith(ARCHIVE_ENDINGS):
-        return (f"{name!r} is not the name of a .tar.zst archive: a dex or a study bundle is uploaded as the archive "
-                "it was downloaded as, under its own name")
-    if (Path(folder) / name).exists():
-        return f"{name} is in the import folder already: nothing in it is replaced"
-    if length <= 0:
-        return "an upload carries the archive's bytes, and this one carried none"
-    free = shutil.disk_usage(folder).free
-    if length + room > free:
-        return f"{length:,} bytes would leave less than {room:,} bytes free in the import folder ({free:,} free)"
-    return None
-
-
-def receive(folder: Path | None, name: str, stream, length: int, *, reader=read_one) -> dict:
-    name = str(name or "")
-    if folder is not None:
-        Path(folder).mkdir(parents=True, exist_ok=True)
-    refused = upload_refusal(folder, name, int(length))
-    if refused:
-        raise ValueError(refused)
-    part, target, written = Path(folder) / f"{UPLOAD_PREFIX}{name}", Path(folder) / name, 0
-    try:
-        with open(part, "xb") as out:
-            head = b""
-            while written < length:
-                chunk = stream.read(min(UPLOAD_CHUNK, length - written))
-                if not chunk:
-                    break
-                if len(head) < len(ZSTD_MAGIC):
-                    head += chunk[:len(ZSTD_MAGIC) - len(head)]
-                    if len(head) == len(ZSTD_MAGIC) and head != ZSTD_MAGIC:
-                        raise ValueError(f"{name} does not begin as a zstd archive (its first bytes are {head.hex()}): "
-                                         "a dex or a study bundle is its .tar.zst as downloaded")
-                out.write(chunk)
-                written += len(chunk)
-            out.flush()
-            os.fsync(out.fileno())
-        if written != length:
-            raise ValueError(f"the upload of {name} ended after {written:,} of {length:,} bytes: nothing was kept")
-        found = reader(part)
-        if not found.get("readable"):
-            raise ValueError(f"{name} is not a dex or a study bundle this folder can read: {found.get('why')}")
-        os.replace(part, target)
-    finally:
-        part.unlink(missing_ok=True)
-    return {"name": name, "bytes": written, "folder": str(folder), "kind": found.get("part"),
-            "study": found.get("study"), "build": found.get("build"), "laws": found.get("laws"),
-            "prior": found.get("prior")}
-
-
-def opener() -> list[str] | None:
-    if sys.platform.startswith("win"):
-        return ["explorer"]
-    found = shutil.which("open" if sys.platform == "darwin" else "xdg-open")
-    return [found] if found else None
-
-
-def open_folder(folder: Path | None, *, launch=None) -> dict:
-    if folder is None:
-        raise ValueError("this runtime has no folder of its own, so no import folder")
-    folder.mkdir(parents=True, exist_ok=True)
-    command = opener()
-    if command is None:
-        raise ValueError(f"no file manager to open on this host: the import folder is {folder}")
-    run = launch or (lambda argv: subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                                   stderr=subprocess.DEVNULL, start_new_session=True))
-    run([*command, str(folder)])
-    return {"opened": str(folder)}
-
-
-__all__ = ["CONTRACT", "FOLDER", "READS", "READ_VERSION", "SEEN", "STEADY", "UPLOAD_PREFIX", "settle", "stamps_of", "ZSTD_MAGIC", "folder_of", "is_bundle", "listing", "named",
-           "open_folder", "price_of", "read_one", "receive", "seed", "upload_refusal"]
+__all__ = ["CONTRACT", "FOLDER", "READS", "READ_VERSION", "SEEN", "STEADY", "settle", "stamps_of", "folder_of", "is_bundle", "listing", "named",
+           "price_of", "read_one", "seed"]

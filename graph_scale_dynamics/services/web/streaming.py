@@ -200,18 +200,6 @@ def body_length(handler, limit: int) -> int | None:
     return length
 
 
-def send_request_body(handler, conn, length: int) -> bool:
-    left = int(length)
-    while left > 0:
-        chunk = handler.rfile.read(min(CHUNK_BYTES, left))
-        if not chunk:
-            handler.close_connection = True
-            return False
-        conn.send(chunk)
-        left -= len(chunk)
-    return True
-
-
 def read_request_body(handler, limit: int) -> tuple[bool, bytes]:
     length = body_length(handler, limit)
     if length is None:

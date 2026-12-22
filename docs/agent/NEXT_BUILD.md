@@ -1,4 +1,4 @@
-# The next build is 1107
+# The next build is 1117
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,27 +9,65 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: study 195's bundles as it runs, and the dexes its folder writes. Read a bundle by `tools/study_195_reading.py` first
-("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T6 judged on the criterion
-committed at 1106, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
+**What the operator will send**: study 195's bundles as it runs, and the dexes its folder writes; sometimes their older code (the first models and the
+Relational Reality line are in `docs/origins/`). Read a bundle by `tools/study_195_reading.py` first
+("Reading a study's bundle" below): a progress reading until every member is read at 65,536 or has ended, then T1 to T8 judged on the criterion
+committed at 1107, and nothing else. Who left the dex and what moved: the compare page, or `tools/landscape.py` on dex 194 and the dex sent.
 
-## 1107: the landscape's statistics, and 195's first bundle
+## 1117 to 1119: the film as queued work, its button, the home page
 
-Waits on nothing and touches nothing a running study reads: the landscape's statistics before they judge a change (`research/landscape.py`, the outside
-review of 2026-12-18): a p-value of zero from an expectation of zero, and a verdict of nothing where no chance pairs were drawn. When a bundle of 195
-comes, it is read first; a member that differs from its record (T1) or an archived law that ran (T2) is said at once, with its name. Nothing changes
-what 195's folder runs while it runs.
+**1116 mended the free slots first** (their word of 2026-12-20 21:45, "agree with all recommendations, start building please"): the dex's open
+size leads its claims and never bars an idle worker (`worker.offers`, `work_groups.above_the_open_size`; its notes). The same word settled the two
+questions of this series: **one film is made at a time**, beside the study's own work, and **each build goes out as its archive and a pull request**.
 
-## Study 195, committed at 1106
+**1115 made the film a tool of the tree** (`research/film.py`, `tools/film.py`, the operator, 2026-12-20 16:40: "since the video we've
+approved was made here, lets make the build 1115 here still to reproduce/match that and also turn that into the handover"): a chain's
+seed run again from its start, built as the fleet builds it, to its record's moves, refused where its end is not its record's; the
+third cut's rules (one pace; each stage laid out until it settles; a cut with a short fade where less than half the edges are kept,
+said on the frame; the law page's name, composition, rows and paper screen). `docs/TOOLS.md`, "tools/film.py";
+`docs/ARCHITECTURE.md`, "The film of a run"; why and what the operator asked of it: `docs/roadmap/pictures/the_film_of_a_run.md`.
+What the operator asked for next (14:41): "an additional button next to the additional seed for this start button, we want to be able
+to generate this video for that specific law/rung/config/start and then it queues that work and shows it on the home page, and the
+home page should imo definitely have its 'now researching' include this worker ... being able to generate this video for every
+law/start/rung (we know full well that beyond certain system sizes it will take an unreasonble amount but we still want to push it as
+far as the hardware currently allows)".
+
+1. **1117: the film as queued work.** A film is a seed run again with a picture beside it, so it is claimed as work by the fleet's own
+   path. Read at 1116: `jobs.kind` allows only `simulate` and `analyze` (a check in `schema.sql`, which has no in-place upgrade), and
+   `auxiliary_attempts` is a record nothing in the package writes; the path that already runs a seed again on the fleet is the central
+   laws' readings (`operations/central_work.py`: replays queued as `simulate` jobs in a campaign of their own, a few at a time, never read
+   as runs of the law), so a film is that path made general, one at a time. In the folder the record is the folder's
+   own chain row (`operations/rows.chain_runs`), not a dex's. It is priced from its seed's own time and memory (the law page's cost
+   table) and the layout's cost (1115: 86 s for the whole film at N=256 here, the replay most of it; the layout is O(N^2) a stage); it
+   writes the film and its JSON to the blob store, never a graph; a film over the host's room is refused with the room it would need
+   and the largest N that fits said.
+2. **1118: the button.** On the law page, beside each start's "+" in the size table, a button that queues the film of that law, start
+   and size (`{do: 'film', law, n, start, seed}`, the record's seed with the longest run there unless one is chosen), its refusal said in
+   its title as the "+" says its own; the film plays on the law page once made, every film of the law listed.
+3. **1119: the home page.** "Now researching" shows each film being made as its own group, with a bar and its time left (anything one
+   waits for longer than 4 s, 2026-12-16), and the newest films.
+
+Then, each on their word: one film of all eight starts side by side; films at the largest N the host allows (a compiled layout past
+about 16,384 nodes; today's layout holds N by N arrays, 0.13 GB each at 4,096, 2.1 GB at 16,384, 34 GB at 65,536). Every film is
+checked against 195's criterion: its reader gives the same T1 to T8 on a folder with films as without.
+
+**When a bundle of 195 comes**, it is read first ("Reading a study's bundle" below). On 1116 or later, `tools/fleet_reading.py`, "Slots
+standing free while seeds waited", should show no stretch but the restarts, and no moment in which every claimable seed lay above the size the
+dex was open to while slots stood free; if one shows, its cause is named to the operator and mended in a build of its own. 195's final bundle
+gets its final reading (T1 to T8 judged, nothing set apart) before any other film build goes on.
+
+## Study 195, committed at 1106 and again at 1107
 
 | part | where |
 |---|---|
 | design | `study_195_design.json`: the 754 members of `dex_194_2026-12-18T23-20-51Z`, their record's seeds, all eight starts, to 65,536; the blind campaign at a law budget of 0, paused; every gate at a share of 1; `engine.any_start_climbs`, `engine.one_length_from: 1024`, `engine.no_longer_past_budget`, `limits.run_length_floor_from: 256` |
 | law list | `study_195_laws.json`: the 754 members and the 306 archived laws, each with its reason |
-| criterion | `study_195_criterion.json`: T1 no member differs from its record; T2 no archived law runs; T3 the floor from 256, none missed; T4 no seventh word; T5 at least 619 members read at 65,536 from some start and 402 from all eight; T6 at least 616 read again by a space probe at 4,096 or above |
+| criterion | `study_195_criterion.json`: T1 no member differs from its record; T2 no archived law runs; T3 the floor from 256, none missed; T4 no seventh word; T5 at least 619 members read at 65,536 from some start and 402 from all eight; T6 at least 616 read again by a space probe at 4,096 or above; T7 every chain carries its start counts and its moves by kind, and they add up; T8 every stored mean is its seeds' |
+| what a chain records | `decided.collect` of the design: after each chunk and at the end, to 65,536, how many of its own start's edges the graph holds, where the lost and the new ones lie, the largest piece's leaves and degrees, the accepted moves by kind; each reading names its run (`observability/course.py`, 1107's notes) |
 | reader | `tools/study_195_reading.py`, held by the freeze |
 
 Tried here at 1106 (its notes): the dex read in, 306 laws held, 754 owed, the blind campaign paused and empty, the first members matching their record.
+Tried twice more at 1107 (its notes): every chain with its counts, no identity broken, every reading naming its run, every stored mean its seeds'.
 
 **After 195**, and what else is planned: `docs/ROADMAP.md`, "Planned builds, in order".
 
@@ -59,7 +97,8 @@ as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
-    python3 tools/study_195_reading.py <bundle> --json <file>              # 195's criterion, T1 to T6
+    python3 tools/study_195_reading.py <bundle> --json <file>              # 195's criterion, T1 to T8
+    python3 tools/start_brackets.py <bundle> --json <file>                 # every lattice start frozen, flickering or rebuilt (1108)
     python3 tools/study_194_reading.py <bundle> --json <file>              # 194's criterion, S1 to S7
     python3 tools/behaviour_reading.py read <bundle> --json <file>          # every start's word by size, the rules, the classes
     python3 tools/landscape.py <dex before> <dex after> --json <file>       # did anything change, beyond chance (1096)
@@ -188,7 +227,7 @@ setsid nohup python3 tools/package_release.py --output <dir> > release.log 2>&1 
 hand. If the gate will not run, fix what stops it. Before the gate, every file you created is owned by the user that
 runs it (a file owned by another user fails at `stamp_gate_result`, after the whole lane).
 
-**Then open a pull request with what the gate passed** (from 1081 to 1097 none was, the repository not being attached to the session: attach it first) against `main` of `github.com/Atyzze/GSD`, which is public
+**Then open a pull request with what the gate passed** (from 1081 to 1097 and 1107 to 1115 none was, the repository not being attached to the session: attach it first, with push access; 1116's carried 1107 to 1116, `main` standing at 1106) against `main` of `github.com/Atyzze/GSD`, which is public
 (the operator, 2026-11-24 19:22: "create a pull request, and test it too, and when all approved, let me click the
 final merge button myself"; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
 own, one commit `Build <N>`, its description the notes' opening, what moved and what the operator decides. Fetch

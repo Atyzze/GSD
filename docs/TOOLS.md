@@ -852,7 +852,11 @@ N is their word at 65,536, the plain and the sharp rule from each pair of sizes 
 and 16,384) with its wrong calls and the hours it would spare, and the classes of eight words at each size: how many,
 how many seen once, the chance that the next law is new. `choose` draws the laws a next study lists, by hash, from a
 bundle's blind draw, its classes and a dex's, leaving out every law either holds at 65,536; with `--write` it writes
-`study_<study>_laws.json`.
+`study_<study>_laws.json`. Since 1107 it refuses a bundle or a dex made on another calibration table (`table_refusal`): the
+words lean on the table's references, so the bundle's own table (`calibration/probe_calibration.json` in it, the dex's
+`calibration_table.json.gz`) is set against the table in force here by its cells' hash, and the refusal names both; with no
+table in force here it refuses too, since without one the words are read on nominal dimensions (they differed on 73 kept
+cells of dex 194 read so).
 
     python3 tools/behaviour_reading.py read <bundle folder | .tar.zst> [--json <file>]
     python3 tools/behaviour_reading.py read <dex folder | .tar.zst> --dex [--json <file>]
@@ -875,23 +879,83 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
 ## tools/study_195_reading.py
 
-Study 195's six bars (`study_195_criterion.json`, committed at 1106) on its bundle, over the 754 members of dex 194 its law list names
+Study 195's eight bars (`study_195_criterion.json`, committed at 1106 and again at 1107 with T7 and T8) on its bundle, over the 754 members of dex 194 its law list names.
+From 1109 each line names its bar beside the letter (`NAMES`: T1 no member differs from its record, T2 no archived law runs, T3 the run-length
+floor holds, T4 no seventh word, T5 as many members read at 65,536 as in 194, T6 as many read again by a space probe as in 194, T7 every chain
+carries its counts and they add up, T8 every stored mean is its seeds' mean), and the JSON gives each bar its `name`
 (`study_195_laws.json`): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
 differing from its record on a chain of one seed and one length (as 194's S6); **T2** no chain of any of the 306 archived laws; **T3** the floor
 audited seed by seed from 256 (`tools/floor_audit.py`), none missed; **T4** no word outside the six; **T5** at least 619 members read at 65,536
 from some start and 402 from all eight, as many as 194 read, every member not read there named with how it ended; **T6** at least 616 members read
-again by a space probe at 4,096 or above, every other one named. T1 and T2 fail at their first exception, T1 on the check's running comparisons too (a member that differs at
-N=256 fails it before its law ends); T5 and T6 are counted and judged once every member is read or ended. Scored beside them: the shadow's classes (`research/behaviours.py`, 1105) and the degree predictor. Who leaves the dex and what
+again by a space probe at 4,096 or above, every other one named; **T7** (1107) every member chain that ran, at any size to N=65,536, carries its start counts
+and its accepted moves by kind, none breaks one of six identities between them (`IDENTITIES`: the accepted moves are its adds, deletes and double
+swaps; the end's edges are the start's plus the adds less the deletes; no more of the start's edges lost than the deletes and twice the swaps;
+no more new edges than the adds and twice the swaps; nothing lost or new where no move was accepted; no more lost than the moves and the net
+change allow), no chain is of a law outside the list, and every reading names one run (`input_artifact`, the `artifact` of one job's chains);
+**T8** (1107) every start's stored mean and error of each probe is what its seeds' readings give, to its stored digits, a seed read at two lengths
+taken on its longer run, a start whose runs cannot be told apart counted and not judged. T1, T2, T7 and T8 fail at their first exception, T1 on
+the check's running comparisons too (a member that differs at N=256 fails it before its law ends); T5 and T6 are counted and judged once every
+member is read or ended. On a bundle of before 1107, T7 fails as it must (no chain there carries a count and no reading names its run) and T8
+judges what it can: on 194's last bundle 41,776 stored means and errors, 0 differ, 3,150 not judged. **In a progress reading (1110)** what was
+still being read when the bundle was made is set apart and named, and fails nothing: for T7 a reading whose run's chain rows the bundle had not
+yet taken (its `input_artifact` on no chain row; a reading of two runs stays a failure); for T8 every start of a law and size whose stored
+summary covers fewer seeds than ran (`seeds` of the rung row against the seeds with a chain row) or one of whose readings came after the chains
+were taken. A bundle's tables are read one after another while the fleet runs (the rungs first, the chains, then the readings), so a seed that
+ends meanwhile is in one and not the other: on `study_195_2026-12-20T00-12-11+0100`, 35 readings of 929786bdd909 and 934e7e6a81ab at N=16,384,
+whose seeds ran again during the bundle, and the 16 starts of 8e9f520af5e5 and 923f22dec412 at N=16,384 whose summaries then covered 1 and 2 of their 3 seeds. Once every member
+is read or ended, nothing is set apart. Scored beside them: the shadow's classes (`research/behaviours.py`, 1105) and the degree predictor. Who leaves the dex and what
 moved is `tools/landscape.py` on dex 194 and the dex 195's folder writes.
 
     python3 tools/study_195_reading.py <bundle folder | .tar.zst> [--json <file>]
+
+## tools/start_brackets.py
+
+What a law's moves did to each lattice it was given, read from the counts a chain keeps since 1107 (1108, `gsd-start-brackets-1`; the build map of
+2026-12-19, decisions 3 and 4): in shadow, judging nothing and changing no word or class. For every lattice start of every law, whatever its word, over
+its seeds at a size (a seed run at two lengths read on its longer run): **frozen**, no accepted move on any seed; **flickering**, moves accepted and on
+every seed under 2% of the start's edges lost and under 2% of the end graph's edges new; **rebuilt**, 2% or more on any seed, said with its kind,
+thinned (only the start's edges lost), thickened (only new ones) or rewired (both). The shares are exact fractions of the counts, and a share at 2% is
+over. **The barrier is tested before it is used**: at a size where a kept lattice start has its larger share between 1% and 4% on a seed, no bracket
+is said, the start is named, and what would have been said is counted beside as read and not said; a start of another word in that band is named and
+closes nothing. No bracket is said for a start with a seed that lacks its counts or breaks an identity of T7
+(`tools/study_195_reading.identities_broken`). Beside the bracket, deciding nothing: an exact return (moves accepted, the end graph the start graph),
+mixed movement (some seeds frozen, others not), still changing (a start edge lost in the late window); the brackets by word and by temperature; the
+random start's lost share by size, with no word; from the course (4,096 nodes and above) every crossing of the barrier along a run, by law, size, seed
+and sweeps; and for a start that reads a line or dark, seed by seed, whether its largest piece is under half the graph (on pieces, the rule's own
+bound) or not (on a giant), a line's largest piece on a giant read as a path, a ring, a branched tree or neither from its leaves, largest degree and
+cycle rank. A bundle of before 1107 is refused (exit 2): no bracket is guessed from moves or degrees.
+
+    python3 tools/start_brackets.py <bundle folder | .tar.zst> [--json <file>]
+
+## tools/richer_words.py
+
+What each start's word holds beside it, in shadow and deciding nothing (1110, `research/richer_words.py`, `gsd-richer-words-1`; the build map of
+2026-12-19, decisions 3 and 8). At every law's largest size, from the conditions scheme 916 reads (`observability/schemes.enriched`, as the dex keeps
+them): a **dark** start by why, in pieces (largest piece under half the graph), a random graph at its degree (whole, reach within the catalogue's
+bound, `operations/compressed_classes.dark_of`) or unread otherwise; **a line** on pieces or on a giant (the rule's own bound); and every start's
+**shape** from its curvature (a web, branching, flat, triangled, clumps: `observability/schemes.shape_by_curvature`). Each by temperature. Then
+**from size to size**, a start's word against the next size's, a line and dark split on pieces or on a giant; **the empty and random starts**, whether
+their ranges of end edges over the seeds meet at each size; and **the Einstein ratio** d_s d_w / 2 d_V seed by seed from each chain's own probe
+values (1109), against the span the frozen lattice chains of the same size give in the same bundle, every start with all its seeds outside it named.
+On `study_195_2026-12-20T00-12-11+0100`: 718 laws; dark a random graph at its degree 1,435, in pieces 446, unread otherwise 407; a line on a giant
+492 and on pieces 461; from 1,024 to 4,096 a line on pieces reads another word at 4,096 in 30 of 225 starts and on a giant in 11 of 513, dark on
+pieces in 218 of 604 and on a giant in 76 of 1,613; 1,549 of 3,127 laws and sizes end their empty and random starts in ranges that do not meet; the
+frozen lattices span 0.892 to 1.052 at 4,096 and 129 starts have every seed outside their size's span. Not yet read here: each seed's own word, and
+the words by the folder's own route (`docs/ROADMAP.md`). From 1111 the same tags stand beside each law's class in the dex the folder writes
+(each law's `tags`, each class's counted in the class table), never in the class's key, and the Dex page finds a class by a word or a tag.
+
+    python3 tools/richer_words.py <bundle folder | .tar.zst> [--json <file>]
 
 ## tools/floor_audit.py
 
 Did every seed of a law run as long as the floor asks (1100)? The floor (`scheduling/run_length_floor.py`) holds a seed's longest chain to the most any
 seed of its law ran at a smaller size, from the size the design names (`limits.run_length_floor_from`); the audit reads a bundle's chains table the same
 way and splits every seed short of it four ways: ended as the floor allows (its budget, frozen, at the cap), never certified, ran before its floor was
-recorded, and missed, each miss named. Exit 3 where one is missed.
+recorded, and missed, each miss named. Exit 3 where one is missed. From 1110 a seed is read on its longest run (its moves, its certificate, its
+end and its record time all of that row) against the floor its run could ask when it ended: the most a smaller size of its law ran in rows
+recorded before it (a row of the same second was not there to ask). Up to 1109 the floor's time was that of the first row met for the seed that
+held it, so 4 seeds of 1152aac1244c and bebb8a381419 at N=4,096 read as missed on `study_195_2026-12-20T00-12-11+0100` though their floor of
+7,680 moves a node came from runs at 1,024 recorded 21 to 25 s after they ended; they ran before their floor was recorded.
 
     python3 tools/floor_audit.py <bundle folder | .tar.zst> [--from N] [--json <file>]
 
@@ -911,6 +975,8 @@ line is the answer; then whether the new code still gives the old runs, how many
 alone move, and each law that moved, from what to what. Exit 3 where the old runs do not come out the same. The Dex page shows the
 same under "two dexes compared". Then (1101) every difference, law by law, none cut: laws in one dex and not the other and why, read deeper,
 another class, a start ending otherwise, a probe value moved; `--json` keeps every row. `docs/ARCHITECTURE.md` says how it is judged.
+From 1111 a combination no law showed before is weighed against the chance pairs by the same exact count as the words, and laws that
+moved where chance was measured on too few laws read "too early to say", never "nothing beyond chance" (the outside review of 2026-12-18).
 
     python3 tools/landscape.py <dex before> <dex after> [--json <file>]
 
@@ -1096,9 +1162,38 @@ runs (`measurements/starts.run()`), and its criterion by default
     python3 tools/starts_check.py check --judge <criterion> [--out <file>] [--table <a calibration table>]
         [--first-seed 10 --sizes 1024,4096,16384]   # held out: reported, not judged
 
+## tools/film.py
+
+A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-1`; the operator's films of 2026-12-20). It
+runs the chain's seed again by the engine from its start (empty, the random start as `given`, or a lattice start by its name), building
+the start as the fleet builds it from the family the record names, to the moves the record ran; reads the graph at stages spaced evenly
+in the logarithm of the sweeps (220 asked, fewer where they round to the same sweep) and drops each once drawn; refuses (exit 2,
+nothing written) where the last stage is not the record's end (edges, largest degree, pieces by size), where the record's moves are not
+whole sweeps, or where it ended at the mean-degree cap. Each stage is laid out until it settles; the dots move only between stages that
+keep at least half their edges, else the film cuts with a fade of three frames and says so on the frame. The head is the law page's:
+the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality and global moves, the paper screen; under it
+the sweep, mean degree, H per node (the chain's own energy over N, with its lowest where the paper screen gives one), junctions, the
+largest piece and the pieces. Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of each stage's sweep
+and share of edges kept. The law C9 334e~03cad673~cdca from empty at N=256 on seed 15: 150 stages, 1,282 frames, its end its record's,
+in 86 s here.
+
+    python3 tools/film.py <dex folder or .tar.zst> --law "<name as the law page writes it, or its id>" --n <N> [--start empty]
+        [--seed <seed>] [--stages 220] [--out <file.mp4>]   # default: films/<name>_<start>_N<N>_seed<seed>.mp4
+
 ## tools/fleet_reading.py
 
-How a study's fleet spent its simulations, from a study bundle, and between two bundles.
+How a study's fleet spent its simulations, from a study bundle, and between two bundles. From 1109 it also lists the
+stretches of 5 s or more in which 4 or more of the slots stood free while seeds were queued, from the telemetry's
+occupancy (runs and analyses together) and the runs' own times, with the fewest in flight and the lowest CPU of each;
+and, for a folder of 1109 or later, what held the claims then (`observability/fleet_stalls.py`, below in
+`docs/ARCHITECTURE.md`). On 195's first bundle of the host: 14 such stretches, 388 s in 1.08 hours, 7.6% of the slot
+time free; the longest, 81 s from 20:43:09, is the bundle's own report draining the fleet. Log lines on either clock
+are read (`stamped_lines`). For a folder of 1112 or later it also says why the waiting seeds were not taken, by the first
+clause of the claim each failed, in how many moments and at most how many seeds, what the idle slots last tried, and the
+fleet's mode; moments recorded before 1112 are counted apart. From 1116 it also counts the moments in which every
+claimable seed lay above the size the dex was open to, by that size; moments of before 1116 say it was not recorded. On
+195's bundle of 2026-12-20 20:49 (on 1115) it read 6 stretches, 668 s in 5.3 hours: three were the restarts for 1113,
+1114 and 1115, and three (431, 53 and 33 s) seeds at 65,536 waiting on the dex's open size.
 
     python3 tools/fleet_reading.py <bundle> [--against <an earlier bundle or its reading>] [--json <out>] [--md <out>]
 

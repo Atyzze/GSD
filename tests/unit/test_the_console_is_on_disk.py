@@ -9,7 +9,7 @@ import time
 from graph_scale_dynamics.observability import console_log
 from graph_scale_dynamics.observability.evidence_sources import TeeStdout, supervisor_log_path
 
-STAMP = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z"
+STAMP = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}[+-]\d\d:\d\d"
 
 
 class Terminal(io.StringIO):

@@ -4434,9 +4434,9 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
     reading: 'a dex or a study bundle put into this folder is read in by itself once it has stood unchanged one pass of the folder' } });
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
-  for (const want of ['/data/projects/GSD/176/main/import', 'data-map-do=open_import', 'open the folder', 'copy the path',
+  for (const want of ['put a dex or a study bundle into <code id=mapImportFolder>/data/projects/GSD/176/main/import</code>',
                       'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', '>taken</span>', '>waits a pass</span>', '>let go</span>',
-                      'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, zones GG#3',
+                      'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, 1 zone',
                       'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 17:40; its readings kept', '(not in the folder)',
                       'read in by itself once it has stood unchanged one pass of the folder']) {
     if (!seedHtml.includes(want)) throw new Error(`the Seeds panel lacks "${want}": ${seedHtml.slice(0, 300)}`);
@@ -4448,6 +4448,9 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   if (/merge dexes into one|map-merge-tick|data-map-do=merge/.test(dexHtml)) throw new Error('1070: the folder merges what it reads in by itself: no merge ticks');
   if (/write the dex now|Upload a dex or a study bundle here/.test(seedHtml)) throw new Error('1061: the import box holds the folder and its uploads alone: the dex is said in its own box, the how-to in the heading\u2019s line');
   if (/mapBundle|path\/to\//.test(seedHtml)) throw new Error('the Seeds panel still asks for a path');
+  for (const gone of ['open the folder', 'copy the path', 'data-map-copy', 'open_import', 'upload', 'mapUploadFile', 'map-merge-line']) {
+    if (seedHtml.includes(gone)) throw new Error(`1109: the import box says where to put a file and no more: "${gone}" is still there`);
+  }
   if (/map-import-tick|type=checkbox|data-map-do=synchronize/.test(seedHtml)) throw new Error('1070: the import folder is read by itself, with no tick or button');
   const dexButton = { getAttribute: (k) => ({ 'data-map-do': 'dex' })[k] || null };
   if (JSON.stringify(map.bodyFor(dexButton)) !== JSON.stringify({ do: 'dex' })) throw new Error('the dex button sends nothing');
@@ -4458,11 +4461,9 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   for (const want of ['how far from the law its neighbours are drawn', 'a law is pushed only from the push list', 'counts as inside it']) {
     if (!controls.includes(want)) throw new Error(`the settings do not say "${want}"`);
   }
-  const open = { getAttribute: (k) => ({ 'data-map-do': 'open_import' })[k] || null };
-  if (JSON.stringify(map.bodyFor(open)) !== JSON.stringify({ do: 'open_import' })) throw new Error('opening the folder sends nothing');
 });
 
-check('1026: the Dex page uploads a dex into the import folder and prices reading each dex again', () => {
+check('1026, 1109: the Dex page prices reading each dex again, short, and uploads nothing', () => {
   const map = sandbox.GSD_MAP;
   const prior = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
     study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null,
@@ -4475,26 +4476,22 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
-  if (!/In: the import folder<\/h2>/.test(shell) || !shell.includes('Upload a dex or a study bundle here')) throw new Error('1061: how a dex comes in is said on the import box\u2019s heading');
-  for (const want of ['data-map-upload', 'upload a dex or study bundle', 'id=mapUploadFile', 'id=mapUploadNote',
-                      'to read again here to N=16,384: about 71 core-hours', '4.4 hours on 16 workers', 'every law run again',
-                      'to read again here to N=16,384: about 3.4 core-hours', 'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry']) {
+  if (!/In: the import folder<\/h2>/.test(shell) || !shell.includes('put into the import folder') || /upload/i.test(shell)) throw new Error('1109: how a dex comes in is said on the import box\u2019s heading, and nothing is uploaded');
+  if (/upload/i.test(fs.readFileSync(path.join(uiDir, 'map.js'), 'utf8'))) throw new Error('1109: the Dex page uploads nothing');
+  for (const want of ['about 71 core-hours to N=16,384', '4.4 h on 16 workers', 'every law run again',
+                      'about 3.4 core-hours to N=16,384', 'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry']) {
     if (!seedHtml.includes(want)) throw new Error(`the import panel lacks "${want}": ${seedHtml.slice(0, 1600)}`);
   }
   const carried = map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 16384, workers: 16 });
   if (!carried.includes('at most, every law run again; read in as recorded, one reading a zone')) throw new Error(`a dex whose laws carry their readings is priced at most: ${carried}`);
-  if (!map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 65536, check: 'every law' }).includes('(every law run again, as the study asks; a size the record never ran for a law is not priced)')) throw new Error('1093: a study that runs every law of a dex again says so where it prices it');
-  if (seedHtml.includes('N=65,536: about')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
+  if (!map.priceText(Object.assign({}, recorded, { recorded: 106 }), { level: 65536, check: 'every law' }).includes('every law run again, as the study asks; a size the record never ran for a law is not priced')) throw new Error('1093: a study that runs every law of a dex again says so where it prices it');
+  if (seedHtml.includes('to N=65,536')) throw new Error('a dex is priced to the size its read-in reads to, not past it');
   const timed = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18, 16384: 2.12 } } });
-  if (!timed.includes('about 158 core-hours by its record\u2019s seconds times a run\u2019s whole time here against them') || !timed.includes('9.9 hours on 16 workers')) {
+  if (!timed.includes('about 158 core-hours to N=16,384') || !timed.includes('by its record\u2019s seconds times a run\u2019s whole time here against them') || !timed.includes('9.9 h on 16 workers')) {
     throw new Error(`1027: a dex is priced by its record's seconds times the host's own ratio at each size: ${timed}`);
   }
   const part = map.priceText(prior, { level: 16384, workers: 16, ratios: { by_n: { 64: 4.7, 256: 7.94, 1024: 2.61, 4096: 2.18 } } });
   if (!part.includes('N=16,384 by its record\u2019s seconds alone (no dex law run at that size here yet)')) throw new Error(`1027: a size not yet run here is said: ${part}`);
-  const said = map.uploadDone({ name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', bytes: 6153449, kind: 'dex', study: '187', build: 969, laws: 376, prior: 376 });
-  for (const want of ['uploaded dex_187_2026-12-06T21-43-59Z.tar.zst (5.9 MiB)', 'dex of study 187, build 969, 376 laws', '376 of them unverified prior, each run here again', 'read in by itself within a minute or two']) {
-    if (!said.includes(want)) throw new Error(`the note after an upload lacks "${want}": ${said}`);
-  }
   const two = { phases: [{ key: 'check', title: 'dex_190: read in as recorded; dex_187: read in as unverified prior', done: 226, of: 482, run_here: 376, carried: 106,
                            counts: { confirmed: 0, denied: 0, unmatched: 0, carried: 106, read: 120 }, by_n: [] },
                          { key: 'grouped', title: 'every law classed', done: 0, of: 482 }],
@@ -4513,33 +4510,19 @@ check('1026: the Dex page uploads a dex into the import folder and prices readin
   if (html.includes('how the dex was read in: unverified prior')) throw new Error('two dexes are never said as one mode, the last one read');
 });
 
-checkAsync('1027: while a dex is in hand the Dex page says so, a dex waiting in the folder says what it waits on, and a dex chosen then is not sent', async () => {
-  const map = sandbox.GSD_MAP, sys = sandbox.GSD_SYSTEM, sent = [];
+check('1027, 1109: while a dex is in hand the register says so once, and a dex waiting in the folder says what it waits on', () => {
+  const map = sandbox.GSD_MAP;
   const held = { bundle: 'dex_190_2026-12-09T07-20-07Z', judged: 40, laws: 106, left: 66,
                  why: 'dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; another dex is read in once the check of the one before it has ended' };
   const waiting = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
     study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null };
   const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
     in_hand: held, bundles: [waiting] } });
-  const was = sys.postFile;
-  try {
-    sys.postFile = (...args) => { sent.push(args); return Promise.resolve({}); };
-    map.render(page);
-    const html = getElementById('mapSeed').innerHTML;
-    for (const want of ['id=mapInHand', 'a dex is in hand: dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged',
-                        'A study bundle can still be uploaded', 'waits: read in once dex_190_2026-12-09T07-20-07Z has been checked']) {
-      if (!html.includes(want)) throw new Error(`the guard is not said: "${want}" in ${html.slice(0, 1800)}`);
-    }
-    await map.upload({ name: 'dex_191_2026-12-09T15-00-00Z.tar.zst', size: 1000 });
-    if (sent.length) throw new Error('a dex chosen while another is in hand was sent');
-    if (!(getElementById('mapUploadNote').textContent || '').includes('not uploaded: dex_190_2026-12-09T07-20-07Z is being verified')) {
-      throw new Error(`the refusal is not said: ${getElementById('mapUploadNote').textContent}`);
-    }
-    map.render(Object.assign({}, page, { imports: Object.assign({}, page.imports, { in_hand: null }) }));
-    if (getElementById('mapSeed').innerHTML.includes('id=mapInHand')) throw new Error('the guard is said with no dex in hand');
-  } finally {
-    sys.postFile = was;
-  }
+  map.render(page);
+  const html = getElementById('mapSeed').innerHTML, dex = getElementById('mapDex').innerHTML;
+  if (!html.includes('waits: read in once dex_190_2026-12-09T07-20-07Z has been checked')) throw new Error(`the waiting dex does not say what it waits on: ${html.slice(0, 1800)}`);
+  if (!dex.includes('<th>import</th>') || !dex.includes('dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged')) throw new Error(`the register does not say what is in hand: ${dex.slice(0, 1800)}`);
+  if (html.includes('a dex is in hand') || html.includes('id=mapInHand')) throw new Error('1109: what is in hand is said once, in the register, not again in the import box');
 });
 
 check('a running law says whether the blind draw or the focus drew it (15:18)', () => {
@@ -5846,6 +5829,17 @@ check('1058: the register’s class table says what each class’s centre must h
                       '3 wait on a size their law has not run here; 21 readings kept']) {
     if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(html.indexOf('mapRegisterClasses'), html.indexOf('mapRegisterClasses') + 3000)}`);
   }
+});
+
+check('1111: each class carries its members\u2019 tags beside its words, and a word or tag finds its classes', () => {
+  const map = sandbox.GSD_MAP;
+  const k = { number: 3, name: 'C3', laws: 7, words: { empty: 'dark', bcc: 'kept' },
+              tags: { 'empty: a random graph at its degree': 6, 'bcc: triangled': 7 } };
+  const title = map.tagsTitle(k, { tags_rule: 'r' });
+  if (!title.includes('never in its key') || !title.includes('empty: a random graph at its degree 6') || !title.includes('bcc: triangled 7')) throw new Error(title);
+  if (!map.classMatches(k, 'Random Graph') || !map.classMatches(k, 'bcc: kept') || !map.classMatches(k, 'c3') || !map.classMatches(k, '')) throw new Error('a word or tag finds its class');
+  if (map.classMatches(k, 'in pieces')) throw new Error('a tag the class lacks finds nothing');
+  if (map.tagsTitle({ name: 'C4', words: {} }, {}) !== '') throw new Error('no tags, no title');
 });
 
 check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds (1070: no merge ticks)', () => {

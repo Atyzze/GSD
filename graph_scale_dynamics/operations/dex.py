@@ -4,7 +4,6 @@ import gzip
 import hashlib
 import io
 import json
-import re
 import shutil
 import subprocess
 import tarfile
@@ -12,6 +11,7 @@ import threading
 import time
 from pathlib import Path
 
+from graph_scale_dynamics.domain import clock
 from graph_scale_dynamics.domain.model import utc_now
 
 from graph_scale_dynamics.operations import dex_contracts as DC
@@ -45,7 +45,7 @@ WRITE_STEPS = (("own", "this folder's laws, readings and chains read, and what i
                ("archive", "the archive written and compressed"), ("kept", "the register noted and the old ones pruned"))
 NEW_GAP_SECONDS = 600.0
 KEPT_HOURLY, KEPT_DAILY, KEPT_MONTHLY = 24, 7, 1
-STAMP = re.compile(r"_(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})Z$")
+STAMP = clock.NAME_STAMP
 LOOK_SECONDS = 60.0
 KEPT_ID = 16
 HELD_SHOWN = 40
@@ -56,11 +56,13 @@ RUN_AGAIN = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree
 CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", "termination", "final_edges",
               "final_mean_degree", "peak_edges", "peak_mean_degree", "max_degree", "moves", "accepted_moves",
               "work_units", "work_parts", "seconds", "seed_peak_memory_bytes", "sweeps_multiplier", "campaign_id",
-              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph", "course")
+              "recorded_utc", "seed_ended", "certified", "refused", "certified_under", "along", "final_graph", "course",
+              "accepted_by_kind", "start_counts", "largest_piece", "artifact", "probes", "census")
 EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
 RUNG_DROPPED = ("candidate_id", "spread")
 ZSTD_LEVEL = 9
 AGAIN_KEPT = 8
+FILLED = {"counted": ("accepted_by_kind", "start_counts", "largest_piece"), "measured": ("artifact", "probes", "census")}
 _TRIED: dict[str, list] = {}
 
 
@@ -438,6 +440,7 @@ def merge(parts: list[dict], *, science: dict, made_by: dict, verify_to=None) ->
                         **({"run": row["run"]} if row.get("run") else {})}
                 if once not in (kept.get("again") or []) and len(kept.get("again") or []) < AGAIN_KEPT:
                     kept.setdefault("again", []).append(once)
+                filled_again(kept, row, once)
         for row in part.get("rungs") or []:
             rungs.setdefault((row.get("law"), row.get("n"), row.get("source"), row.get("campaign_id"),
                               row.get("folder")), dict(row, via=part["name"]) if imported else dict(row))
@@ -490,6 +493,17 @@ def registers_of(parts: list[dict]) -> dict:
     for one in held:
         registry = names.merged(registry, one)
     return {names.KEY: registry}
+
+
+def written_jobs(rows) -> set[str]:
+    return {str(row["job_id"]) for row in rows if row.get("job_id")}
+
+
+def filled_again(kept: dict, row: dict, once: dict) -> None:
+    for part, fields in FILLED.items():
+        if all(kept.get(field) is None for field in fields) and any(row.get(field) is not None for field in fields):
+            kept.update({field: row.get(field) for field in fields})
+            kept.setdefault("filled_from", {})[part] = dict(once)
 
 
 def like(row: dict) -> tuple:
@@ -602,7 +616,10 @@ def readme() -> dict:
                "`found`, the outcomes a start ends as (what it ends as and d_s, d_V, d_w, two readings one "
                "outcome where the calibration's tolerance cannot tell them apart, unsettled readings in none) and "
                "the classes of zones that reach the same outcomes, with the rule in words; `central`, the central "
-               "laws grouped by their exponents. `check`: how the dex this folder read in was taken (as recorded, "
+               "laws grouped by their exponents; `table`, each class of eight settled words with its members, and from "
+               "1111 the members' `tags` counted, as each law's entry carries its own `tags` beside its `classes`: what "
+               "each start's word holds at the class's size (a dark start by why, a line on pieces or on a giant, every "
+               "start's shape from its curvature), never in the class's key. `check`: how the dex this folder read in was taken (as recorded, "
                "one reading a zone, or every law). `science`: the hash of the probes, the starts' reading, the "
                "score, the catalogue, the engine and the calibration table's cells every reading here was made "
                "under; `schemes`: every named part of reading; `hosts`: the machines that ran its chains, a "
@@ -634,7 +651,13 @@ def readme() -> dict:
                  "its seconds and the seed's peak memory with the id of the host they were taken on; `again` "
                  "names every other folder that ran the same chain to the same bits; `certified`, `refused` and "
                  "`seed_ended` are the seed's verdict, the same on every chain of the seed, and `held_back` and "
-                 "`held_by` the chain's own (false where the chain passed its own tests)")},
+                 "`held_by` the chain's own (false where the chain passed its own tests); from a run of build 1107 "
+                 "on, to N=65,536, `accepted_by_kind` its accepted adds, deletes and double swaps, `start_counts` "
+                 "the edges of its own start and how many of them it still holds at its end and held at its least, "
+                 "`largest_piece` its largest piece's share, cycle rank, leaves, largest degree and degrees, and "
+                 "`artifact` the run a reading of it names (`input_artifact`); from build 1109, from the seed's "
+                 "newest measurement, `probes` its own reading of that start (each probe's value and error, or its "
+                 "refusal's code, its reach, its small-world flag) and `census` its end graph's structure census")},
         "reading": ("data only: no report, no page; read by operations/dex.py, which reads a dex of contract "
                     f"{LAWS_FIRST} as before (its laws first, each a zone of its own until grouped)")}
 
@@ -673,8 +696,7 @@ def write(dex: dict, folder: Path, label: str, *, contract: str | None = None, t
     contract = contract or WRITTEN_AS
     if contract in dex3.CONTRACTS and table is None:
         table = folder_table()
-    stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
-    top = f"{PREFIX}{label}_{stamp}"
+    top = f"{PREFIX}{label}_{clock.name_stamp()}"
     return archived(Path(folder) / f"{top}.tar.zst", members_of_contract(dex, top, table, contract))
 
 
@@ -879,16 +901,17 @@ def own_part(repo, *, study: str, blobs: Path | None, science: dict, state: dict
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.operations.graph_keep import names_of
         named = names_of(blobs)
+        rows = [row for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws),
+                                            **({"kept": kept} if kept is not None else {}))
+                if row.get("candidate_id") is not None]
         chains = [dict(_chain(row, str(row["candidate_id"]), name, sha, study), folder=folder,
                        host=H.at(seen_hosts, finished.get(str(row.get("job_id")))),
                        **({"run": runs[str(row.get("job_id"))]} if str(row.get("job_id")) in runs else {}),
                        **({"final_graph": named[(str(row.get("job_id")), str(row.get("chain")))]}
                           if (str(row.get("job_id")), str(row.get("chain"))) in named else {}))
-                  for row in T.chain_rows(repo, read, BlobStore(Path(blobs)), laws=set(laws),
-                                          **({"kept": kept} if kept is not None else {}))
-                  if row.get("candidate_id") is not None]
+                  for row in rows]
         if kept is not None:
-            kept.only({str(row.get("job_id")) for row in chains})
+            kept.only(written_jobs(rows))
     part(f"what the probes read of {len(laws)} laws")
     from graph_scale_dynamics.operations import dex_claims
     filled = dex_claims.FILLED[0]
@@ -1154,6 +1177,11 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
 TRAIL_CONTRACT = "gsd-law-trail-1"
 CLASS_TABLE_CONTRACT = "gsd-class-table-1"
 NOT_CLASSED = "not classed"
+TAGS = "tags"
+SHOWN_TAGS = 24
+TAGS_RULE = ("beside each law's class, never in its key: what each start's word holds at the size the class is read at, "
+             "as `start: tag` (research/richer_words.py): a dark start by why, a line on pieces or on a giant, every start's "
+             "shape from its curvature; a class's row counts its members' tags")
 CLASS_RULE = ("a class is a law's eight settled words: what each start reaches at N=4,096 and still reaches at "
               "N=16,384, read by the folder's class reading or, where it did not read the law, from the law's own "
               "recorded readings at those sizes; its number is the one the names' registry first gave those words; a "
@@ -1240,6 +1268,7 @@ def conditions_of(dex: dict, *, scheme: str | None = None, held: dict | None = N
 
 def with_classes(dex: dict, *, scheme: str | None = None) -> dict:
     from graph_scale_dynamics.operations import names
+    from graph_scale_dynamics.research import richer_words
     held = registered(dex)
     registry = dex.get(names.KEY) if isinstance(dex.get(names.KEY), dict) else names.empty()
     dex[names.KEY] = registry
@@ -1264,6 +1293,10 @@ def with_classes(dex: dict, *, scheme: str | None = None) -> dict:
                 entry["classes"] = history
                 if str(law) in laws_of:
                     laws_of[str(law)]["classes"] = history
+            tags = richer_words.searchable(richer_words.of_conditions(conditions.get(str(law))))
+            entry[TAGS] = tags
+            if str(law) in laws_of:
+                laws_of[str(law)][TAGS] = tags
     return dex
 
 
@@ -1278,6 +1311,7 @@ def conditions_held(held: dict, read: dict[str, dict] | None = None) -> dict[str
 def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: dict[str, dict]) -> dict:
     from graph_scale_dynamics.classes import reader as R
     from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.research import richer_words
     zone_of = {str(law): zone for zone in held.get("zones") or [] for law in (zone.get("laws") or {})}
     named = {str(number): name for number, name in (found.get("zone_class") or {}).items()}
     said = {entry["name"]: entry["said"] for entry in found.get("classes") or []}
@@ -1286,8 +1320,10 @@ def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: di
         row = rows.setdefault(int(number), {"number": int(number), "name": f"C{int(number)}",
                                             "words": dict(zip(C.ORDER, R.settled_words(conditions[law]), strict=True)),
                                             "members": [], "regions": [], "outcomes": [], "centre": None,
-                                            "cores": {}})
+                                            "cores": {}, TAGS: {}})
         row["members"].append(law)
+        for tag in richer_words.searchable(richer_words.of_conditions(conditions.get(law))):
+            row[TAGS][tag] = row[TAGS].get(tag, 0) + 1
         zone = zone_of.get(law) or {}
         region = (zone.get("region") or {}).get("name")
         if region and region not in row["regions"]:
@@ -1298,8 +1334,9 @@ def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: di
         if outcome and outcome not in row["outcomes"]:
             row["outcomes"].append(outcome)
     rest = sorted(law for law in zone_of if law not in numbers)
-    return {"contract": CLASS_TABLE_CONTRACT, "rule": CLASS_RULE,
-            "classes": [dict(row, laws=len(row["members"])) for _number, row in sorted(rows.items())],
+    return {"contract": CLASS_TABLE_CONTRACT, "rule": CLASS_RULE, "tags_rule": TAGS_RULE,
+            "classes": [dict(row, laws=len(row["members"]), **{TAGS: dict(sorted(row[TAGS].items(), key=lambda kv: (-kv[1], kv[0])))})
+                        for _number, row in sorted(rows.items())],
             "not_classed": {"name": NOT_CLASSED, "laws": len(rest), "members": rest}}
 
 
@@ -1381,9 +1418,11 @@ def class_rows(dex: dict, *, most: int = SHOWN_GROUPS) -> dict:
                      "laws": int(row.get("laws") or 0), "regions": list(row.get("regions") or []),
                      "outcomes": list(row.get("outcomes") or []), "centre": row.get("centre"),
                      "code": codes.get(str(row.get("centre"))), "signatures": len(groups), "groups": groups[:most],
-                     "held": held.get(str(row.get("centre"))) or {}})
+                     "held": held.get(str(row.get("centre"))) or {},
+                     TAGS: dict(list((row.get(TAGS) or {}).items())[:SHOWN_TAGS])})
     central = dex.get("central") or {}
     return {"contract": table.get("contract"), "rule": table.get("centre_rule"), "radius": table.get("radius"),
+            "tags_rule": table.get("tags_rule"),
             "classes": rows, "not_classed": int((table.get("not_classed") or {}).get("laws") or 0),
             "required": [{key: need.get(key) for key in ("name", "sizes", "seeds", "version")}
                          for need in central.get("requirements") or []],
@@ -1595,8 +1634,8 @@ def held_said(held: dict | None) -> dict:
 
 
 def stamp_of(path: Path) -> tuple[int, ...] | None:
-    found = STAMP.search(name_of(path))
-    return tuple(int(part) for part in found.groups()) if found else None
+    found = clock.utc_of_name(name_of(path))
+    return (found.year, found.month, found.day, found.hour, found.minute, found.second) if found else None
 
 
 def kept_of(stamps: list[tuple[int, ...]]) -> set[tuple[int, ...]]:
@@ -1797,10 +1836,10 @@ def absorb(repo, import_folder: Path | None, *, steady: set[str] | None = None, 
     return done
 
 
-__all__ = ["OWN_PARTS", "HELD_SHOWN", "held_said", "central_of", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
+__all__ = ["SHOWN_TAGS", "TAGS", "TAGS_RULE", "OWN_PARTS", "HELD_SHOWN", "held_said", "central_of", "CENTRE_RULE", "SHOWN_GROUPS", "WRITTEN_AS", "class_rows", "compression_of", "early_gate_of", "heal_said", "read_in_bounds", "CONTRACT", "CONTRACTS", "FOLDER", "LAWS_FIRST", "NAME", "READINGS", "TOP", "absorb",
            "class_groups", "class_radius", "document", "files", "folder_id", "healed_at_write", "held_now",
            "is_dex_path", "keep",
-           "kept_of", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
+           "filled_again", "kept_of", "written_jobs", "level_of", "like", "merge", "news", "of_folder", "of_folder_and_export", "own_part",
            "part_of_bundle", "part_of_dex", "prune", "read_in", "read_part", "registered", "scoring_here", "seeding",
            "stamp_of", "standing", "verify", "with_centres", "write", "write_folder", "writing", "writing_now",
            "written", "part", "ended_unfinished", "started"]

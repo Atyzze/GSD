@@ -11,7 +11,7 @@ import time
 from importlib.resources import files as resource_files
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
 from graph_scale_dynamics.infrastructure import request_policy
@@ -100,9 +100,6 @@ SLOW_ROUTES = (("/api/memory-ledger", 20.0), ("/api/runtime-imports", 10.0),
 WRITE_TIMEOUT_SECONDS = 300.0
 READ_METHODS = ("GET", "HEAD", "OPTIONS")
 MAX_REQUEST_BYTES = 1_000_000
-MAX_UPLOAD_BYTES = 4 << 30
-UPLOAD_PATH = "/api/focus/upload"
-UPLOAD_TYPE = "application/octet-stream"
 SOCKET_TIMEOUT_SECONDS = 60.0
 MAX_CONCURRENT_REQUESTS = 512
 KEEPALIVE_IDLE_SECONDS = 5.0
@@ -246,9 +243,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             return True
 
         def _proxy(self, upstream_override: str | None = None) -> None:
-            streamed = getattr(self, "_streamed", None)
-            body = ((getattr(self, "_body", b"") or None) if str(self.command).upper() not in READ_METHODS
-                    and streamed is None else None)
+            body = (getattr(self, "_body", b"") or None) if str(self.command).upper() not in READ_METHODS else None
             headers = {}
             for key in ("Content-Type", ADMIN_TOKEN_HEADER, "If-None-Match"):
                 if self.headers.get(key):
@@ -271,15 +266,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             conn = http.client.HTTPConnection(api_host, api_port, timeout=timeout)
             sent = False
             try:
-                if streamed is None:
-                    conn.request(self.command, upstream_path, body=body, headers=headers)
-                else:
-                    conn.putrequest(self.command, upstream_path, skip_host=True, skip_accept_encoding=True)
-                    for key, value in dict(headers, **{"Content-Length": str(streamed)}).items():
-                        conn.putheader(key, value)
-                    conn.endheaders()
-                    if not streaming.send_request_body(self, conn, streamed):
-                        return
+                conn.request(self.command, upstream_path, body=body, headers=headers)
                 sent = True
                 response = conn.getresponse()
                 streaming.relay(self, large, response, scrub=(
@@ -330,7 +317,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             if report_root is None:
                 self._send(b'{"error":"reports unavailable"}', "application/json", 404)
                 return
-            relative = path[len("/reports"):].lstrip("/") or "index.html"
+            relative = unquote(path[len("/reports"):]).lstrip("/") or "index.html"
             served_root = report_root.resolve()
             target = (served_root / relative).resolve()
             try:
@@ -355,7 +342,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._send(json.dumps(index, sort_keys=True).encode(), "application/json; charset=utf-8")
                 return
             served_root = (base / STUDY_DIR).resolve()
-            target = (served_root / path[len(f"/reports/{STUDY_DIR}/"):]).resolve()
+            target = (served_root / unquote(path[len(f"/reports/{STUDY_DIR}/"):])).resolve()
             try:
                 target.relative_to(served_root)
             except ValueError:
@@ -451,17 +438,6 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
 
         def _answering(self, answer=None) -> None:
             try:
-                self._streamed = None
-                if str(getattr(self, "command", "") or "").upper() == "POST" and self._path() == UPLOAD_PATH:
-                    self.close_connection = True
-                    kind = str(self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
-                    if kind != UPLOAD_TYPE:
-                        return streaming.refuse(self, 415, f"{UPLOAD_TYPE} required")
-                    self._streamed = streaming.body_length(self, MAX_UPLOAD_BYTES)
-                    if self._streamed is not None:
-                        self._body = b""
-                        (answer or self._dispatch)()
-                    return
                 read, self._body = streaming.read_request_body(self, MAX_REQUEST_BYTES)
                 if read:
                     (answer or self._dispatch)()

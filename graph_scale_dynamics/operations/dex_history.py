@@ -21,12 +21,11 @@ def _node() -> dict:
 def time_of(row: dict) -> tuple[str | None, bool]:
     if row.get("recorded_utc"):
         return str(row["recorded_utc"]), True
-    from graph_scale_dynamics.operations.dex import STAMP
+    from graph_scale_dynamics.domain import clock
     for named in (row.get("source"), row.get("via")):
-        found = STAMP.search(str(named or ""))
-        if found:
-            y, mo, d, h, mi, se = found.groups()
-            return f"{y}-{mo}-{d}T{h}:{mi}:{se}Z", False
+        found = clock.utc_of_name(str(named or "").removesuffix(".tar.zst"))
+        if found is not None:
+            return clock.utc_text(found), False
     return None, False
 
 

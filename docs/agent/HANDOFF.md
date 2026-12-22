@@ -1,22 +1,62 @@
-# Handoff: the state of GSD at build 1106
+# Handoff: the state of GSD at build 1116
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
 `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-19, night)
+## Where things stand (2026-12-20, 22:00)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law
   is a few weighted terms of a graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and
   read by four probes. The operator's own words for now (2026-12-16 10:36): "to optimally classify/index/identify all the observed behavior and to see if we can
   find anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior".
-- **What runs**: nothing; study 195 is committed at 1106 and not started. **Study 194** ended on 2026-12-18 at about 23:20Z, both campaigns done; it was read whole at 1099 on its bundle of 23:22:45Z and its dex of
-  23:20:51Z (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
-- **What comes next**: **study 195**, committed at 1106 (`study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; read by
-  `tools/study_195_reading.py`, T1 to T6): the 754 members of dex 194 run again on their record's seeds to 65,536, its 306 archived laws held at import.
-  1100 to 1106 were made in one run on the operator's word (2026-12-19 01:15: "keep building until 1106 where we can start study 195 with it"). After
-  195: `docs/ROADMAP.md`, "Planned builds, in order".
-- **What waits on the operator**: starting 195 on 1106 (`docs/OPERATIONS.md`, "Study 195"); then its bundles, as it runs.
+- **What runs: study 195**, on the host since 2026-12-19 at 19:32 their time, on 1115 since 2026-12-20 at 20:37 (their restart of 19:37Z): the 754 members of
+  dex 194 run again on their record's seeds, all eight starts, to 65,536; its 306 archived laws held at import; no blind draw, no gate, no skip rule. Its design,
+  criterion and law list: `study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; its reader `tools/study_195_reading.py`, bars T1 to T8
+  said by their names (`docs/agent/NEXT_BUILD.md`, "Study 195").
+- **Where 195 stood at its bundle of 2026-12-20 20:49** (a progress reading, on 1115, read at 1116): 346 of 754 members read at 65,536 (the bar is 619) and
+  221 from all eight starts (bar 402), 99 ended below it, 309 going; 157 members finished since the bundle of 11:43. No member differs from its record (0 of
+  445), no archived law runs, no seventh word; the floor holds (0 missed; 4 seeds ran before their floor was recorded); 93,179 chains with their counts, 12
+  set apart as caught in flight (13244119d733 and 174b2e877ae1 at 65,536); 0 of 42,689 stored means differ from their seeds'; 634 members read again by a
+  space probe (bar 616). The degree predictor holds on 63 of 63. Its dex (20:46) came with it; the dex of 11:40 had 797 of 1,060 laws with tags beside a
+  class, 173 classes, and against dex 194 nothing moved beyond chance.
+- **1116 mends the free slots** (their word of 21:45: "agree with all recommendations, start building please"): the bundle of 20:49 named the cause. In
+  three stretches (431, 53 and 33 s) every waiting seed was at 65,536 and claimable by the claim's clauses, yet each idle slot found "no offer gave a seed":
+  the dex's open size (`dex_verifying_to`, `operations/bottom_up.py`) barred every claim of its campaign above it, and one law back at 16,384 for late
+  seeds held it there (law ea12fa5d4993: 13 seeds at 65,536 started 36 s after its second seed at 16,384 ended). 1.33 slot-hours in 5.3 hours; the other
+  three stretches were the restarts for 1113 to 1115. From 1116 the open size leads and never bars: seeds at or below it first, then every other campaign,
+  then the dex's smallest size above it; the stall record says the size open and counts the moments every claimable seed lay above it.
+- **The builds of this session** (each in its notes): 1107 every chain counts its own start's edges; 1108 their first reader, in shadow; 1109 each seed's
+  probe values and census on the dex's rows, the host's clock on every name, bars by name, the stall record, a Dex page that uploads nothing; 1110 what a
+  bundle catches in flight set apart, the floor read as a run could ask it, the richer words in shadow; 1111 those words beside each class in the dex
+  (`tags`, never in a key), a class found by a word, two statistics of the landscape mended. **1112**, the handover build on their word of 12:54, records
+  why each waiting seed was not taken while slots stood free (the claim's own clauses in their order: `fleet_stalls`, `gsd-fleet-stalls-2`) and what each
+  idle slot last tried (its heartbeat's `tried`), puts the roadmap in groups (`docs/ROADMAP.md`, "Planned builds, in order") and writes down three new
+  ideas of theirs: the film of a run, the fewest edges a space needs, the first laws read again.
+- **1115 makes the film a tool of the tree and is the handover** (their word of 16:40: "since the video we've approved was made here, lets
+  make the build 1115 here still to reproduce/match that and also turn that into the handover"): `tools/film.py` films one chain of a law
+  from a dex, its seed run again from its start as the fleet builds it, refused where its end is not its record's. **After 1116**: the film
+  as queued work, one at a time (1117), then the button beside each start's "+" (1118), then the home page (1119); each build delivered as
+  its archive and a pull request (`main` stood at 1106: 1116's carries 1107 to 1116).
+- **1114 makes the film's standard procedural** (their words of 15:47 and 15:49): the two scripts beside the film's file make the third cut
+  from any law's spec, size, seed and start, at one pace throughout; documents only.
+- **1113 hands over** (their word of 14:41: "a last final handover built that primes the next agent for the next series of builds already
+  planned out"): it changes documents only. **The series was planned: 1115 to 1118, the film of a run** (`docs/agent/NEXT_BUILD.md`):
+  the film made by a tool from a seed run again exactly as recorded, then as queued work, then a button beside each start's "+" on the law
+  page, then the home page's "Now researching" showing the films being made. The first film (law C9 334e~03cad673~cdca from empty at
+  1,024, made at 1112 outside the tree) matched its record's end and showed that a law of degrees alone rewires itself between stages
+  (`docs/roadmap/pictures/the_film_of_a_run.md`).
+- **What waits on the operator**: to put 1116 over 195's folder when they choose (stop it, unpack over it, start it again with the same command; no schema
+  change; the restart's dip, 17 s at the last one), which frees the slots the dex's open size held, and 1117 to 1119 the same way once made (together, if
+  they like); to merge the pull requests; then a bundle, whose `tools/fleet_reading.py` should show no stretch of free slots but the restarts. Which group of the roadmap comes after 195, whether directed graphs stay (they are of two minds since 12:54), and the parked ideas
+  (`docs/ROADMAP.md`, "Questions for the operator").
+- **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
+- **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
+  start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the
+  largest piece's leaves and largest degree, the moves accepted so far; at the end the largest piece's degrees and what the late window did to the start's
+  edges. From 1109 the chain rows also carry the seed's own probe values (`probes`), its end graph's census (`census`) and the late window's totals, and a
+  chain that reproduces a record's row to the bit gives that row what it lacks, with the run it came from (`filled_from`). No engine source, no score and
+  no decision changed with any of it.
 
 ## What the data says
 
@@ -58,13 +98,28 @@ The operator's answers that a new context is most likely to ask about again, as 
 | A law with nothing left to read | stays in the dex as a record, is not run; one press runs it again (2026-12-17 16:35, 17:00) |
 | What a reading needs | certified seeds, three a size; refused, never flagged (2026-12-06 19:14); a verified reading does not expire (2026-12-07 04:24) |
 | Order of the dex's laws | one size at a time from N=64 up, each compared before the next (2026-12-16 20:08) |
+| What a chain records beside its run | its own start's edges, counted in the worker after every chunk and at the end, no engine source changed (2026-12-19 14:24, decision 1 of that day's build map) |
+| Words inside kept | frozen, flickering, rebuilt as thinned, thickened or rewired; the barrier at 2% on two shares, used only where no start lies between 1% and 4%; read in shadow first, on every lattice start (decision 3) |
+| When the richer words reach the classes | at 1111, as tags beside the class of six words, never in its key (decisions 2 and 8; their word of 2026-12-20 00:23) |
+| A reader and its calibration table | a bundle or a dex made on another table is refused, not read (1107) |
+| End graphs | never stored: what is stored is what computes them again (2026-11-11; recalled 2026-12-19 19:42, decision 6 of the build map withdrawn) |
+| Times | stored in UTC; shown and named on the host's clock with its offset (2026-12-19 19:42 and 20:14), pages on the browser's (2026-12-11) |
+| The bars of a study | said by their names, not their letters (2026-12-19 19:42) |
+| A dex or a study bundle | comes in by the import folder alone; the page uploads nothing (2026-12-19 20:56) |
 | Anything one waits for longer than 4 s | a bar and a time left (2026-12-16 20:08) |
 | Healing, pushing past 65,536, zone maps in 194 | none (2026-12-16 12:18) |
 | Workers | 16, one a physical core, no SMT (2026-11-22 15:38) |
 | The Dex page | ten boxes or fewer, new things in folds; the Explorer stays (2026-12-12 22:09) |
 | Words | classes, not zones (2026-12-13 14:31); a chain by its start's name; "they" for the operator |
 | Data from before study 169 | out of the tree (2026-11-18 16:43); a finished study's reader leaves once judged |
-| Directed graphs, a complex number on every edge | after 195, "thats for later" (2026-12-17 13:10) |
+| Directed graphs, a complex number on every edge | after 195, "thats for later" (2026-12-17 13:10); of two minds since 2026-12-20 12:54, proposed parked at 1112 (open: `docs/ROADMAP.md`) |
+| What 1112 is | the handover build: the stall record's reasons and the roadmap in groups (2026-12-20 12:54) |
+| What comes next | 1116 the dex's open size leads, never bars; 1117 to 1119 the film as queued work, a button beside each start's "+", the films on the home page (2026-12-20 14:41, 21:45) |
+| The dex's open size | leads every claim of the dex and never leaves a worker idle: seeds at or below it first, then every other campaign, then the smallest size above it, from 1116 (2026-12-20 21:45) |
+| How many films at once | one, beside the study's own work (2026-12-20 21:45) |
+| How a build is delivered | its archive and a pull request against `main`, from 1116 (2026-12-20 21:45; `CLAUDE.md`) |
+| A film's name and header | the law page's: `law_code.name` ("C9 334e~03cad673~cdca") and its Hamiltonian composition (2026-12-20 13:55, 14:41) |
+| A film of a run | made by running the seed again, never from a stored graph (the decision of 2026-11-11 stands); not yet built (`docs/roadmap/pictures/the_film_of_a_run.md`) |
 
 **Before asking anything**: look here, in `docs/HISTORY.md`, and in the design of the last study that met it. Ask only where the answer changes what is built.
 
@@ -78,6 +133,20 @@ The operator's answers that a new context is most likely to ask about again, as 
 - **A dex took in every law its folder ran**, 194's 350 sample laws with it, 104 of them graphs that empty. 1104 gives the dex one rule for who is in it.
 - **What the tree already has is looked for first.** The degree formula found again in the review of 1098 is `research/degree_prediction.py`, in the tree since
   before 886.
+
+## The session of 1107 to 1112, what it taught
+
+- **A bundle is made while seeds run.** Its tables are read one after another while the fleet goes on, so a seed can end between the chains and
+  the readings: 35 readings of two laws looked unlinked and one summary covered 1 of 3 seeds in the bundle of 2026-12-20 00:12. A progress reading
+  sets such cells apart by name (1110); only the final reading judges every cell.
+- **A floor is read as the run could ask it.** Four seeds looked as if they had missed the floor; it was recorded 21 to 25 s after they ended. The
+  audit holds a seed to the floor known when it ended (1110).
+- **Say a number only once it is measured, and take it back at once.** Twice this session a number was said and then measured otherwise (a time read
+  as 00:52 that was 20:52:23; 35 readings of one law that were of two); each was taken back in the next message.
+- **A picture's continuity is measured, not seen.** The first film of a dex law looked like one line unwinding; from one stage to the next it
+  kept 0% to 1% of its edges, every swap being free for a law of degrees alone (`docs/roadmap/pictures/the_film_of_a_run.md`).
+- **A count named "claimable" held seeds the claim cannot take.** The compute report's check counted as claimable every queued seed whose law
+  waited on a smaller size; from 1112 it follows the claim's own clauses in their order, so "claimable while the fleet stands idle" means what it says.
 
 ## Start here, in a fresh context
 
@@ -235,3 +304,5 @@ again after the paper's three studies, on the final probes, with a criterion wri
 | the research host and the sandbox | `docs/agent/TARGET_ENVIRONMENT.md` |
 | the notes since the last consolidation and of the ten builds before it; every build's, in its own archive | `docs/build_notes/`; `GSD<N>.tar.zst` |
 | the published papers the project builds on, by arXiv id and version | `docs/RESEARCH_METHOD.md`, "The papers read" |
+| the operator's first models and the Relational Reality line, kept byte for byte | `docs/origins/README.md` |
+| the film of a run, and what the old renderer did | `docs/roadmap/pictures/the_film_of_a_run.md` |

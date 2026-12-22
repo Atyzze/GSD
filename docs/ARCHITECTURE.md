@@ -777,16 +777,51 @@ push list or done with it on its home campaign's board, under the score in force
 sizes above them, again when the push reads a new seed or the engine pass wrote the home score alone; the law page,
 the bundle's `law_score` and the dex's claim read that board.
 
-## The course of a run (`observability/course.py`, 1053)
+## The course of a run (`observability/course.py`, 1053; every start and its own edges, 1107)
 
 The one-shot doubles a run's length chunk by chunk and hands the child each chunk's state (`on_chunk`), every start's
-graph in it. The child reads there the cheap metrics of the twin starts' graphs (`STARTS`: empty and given): edges, the
+graph in it. The child reads there the cheap metrics of every start's graph (to 1106 the twin starts' alone): edges, the
 largest degree, components, the largest component's share and cycle rank, the assortativity and, to 16,384 nodes
 (`DIAMETER_UP_TO`), the diameter's bounds, with the census's own functions; past 65,536 nodes (`CENSUS_UP_TO`) the edges
 alone. The run's end is the last point; the points are saved with a resume state and kept by the run that resumes it.
 The envelope and the compact evidence carry `course`; the bundle's chain rows carry each chain's own points from 4,096
-nodes (`IN_THE_BUNDLE_FROM`); the dex does not. Nothing in `scaleflow/` reads it, and the run's bytes are the run's
-without it. A seed's points cost 2% to 5% of its engine seconds from 4,096 to 65,536 nodes (1053's notes).
+nodes (`IN_THE_BUNDLE_FROM`), and the dex's chain rows since 1063. Nothing in `scaleflow/` reads it, and the run's bytes
+are the run's without it.
+
+**What a start's graph still holds of the start (1107, `gsd-course-2`).** At the child's start the starts' own graphs are
+built again from their family, size and seed, by the function the one-shot builds them with (`starts_of`:
+`scaleflow.one_shot.edges_of_a_family`, the given start's by `control_family_edges`; the empty start is no edge), each
+kept as the sorted keys of its edges (`keys_of`: the lower end times N plus the higher). A point then also holds, for
+every start (`start_counts`): `kept`, how many of the start's own edges the graph holds; `lost_nodes` and `lost_most`,
+how many nodes the lost edges touch and the most at one node; `new_nodes` and `new_most`, the same of the edges the start
+did not have; and `giant_leaves` and `giant_max_degree` of the largest component, with `accepted`, the moves accepted so
+far. The end's point holds the largest component's degree histogram (`giant_degrees`; held at every point in the resume
+state and dropped from all but the last in what is kept), and `course.late` says what the late window did to the start's
+own edges (`late_of`: `start_lost`, `start_back`). `course.starts` is each start's own edge count.
+
+**A graph is read again only where its chain accepted a move since the last point** (`_as_before`): a graph changes by
+accepted moves alone, so a point whose `accepted` is the last point's is the last point, carried. A chain that ended
+inside a chunk on as many edges as before and on another graph (swaps alone) is read, since its count moved; a point
+written before 1107 names no count and is never carried. A frozen start is so read once a run.
+
+**In the tables** (`reporting/study_tables.py`): a chain row carries `start_counts` (`start_of_chain`: the start's edges,
+the end's, the points read, the least it ever held and when, the end's five counts, the late window's two),
+`largest_piece` (its share, cycle rank, leaves, largest degree and degrees), `accepted_by_kind` (adds, deletes, double
+swaps, from the chain's own record) and `artifact`, the run's result, which every reading of it names as
+`input_artifact` (`operations/rows.READING_COLUMNS`); the dex's chain rows keep the same four (`operations/dex.CHAIN_KEPT`).
+Six identities tie them (`tools/study_195_reading.IDENTITIES`, T7). From 1109 `start_counts` also holds the late window's
+totals (`late_from_move`, `late_added`, `late_removed`), and two fields come from the seed's newest measurement, read
+by one query that takes from each measurement only those parts (`study_tables.seed_values`): `probes`, the seed's own
+reading of that start (each probe's value and error, or its refusal's code; `reach`, the half-volume radius;
+`small_world`; `analysis_version`), and `census`, its end graph's structure census without its settings and timings.
+The dex's writer keeps both under the measurement they came from (`operations/dex_kept.VALUES`, the per-measurement part
+of the cache made general beside the seconds), so a measurement is parsed once, and a seed measured after a write is
+read at the next.
+
+**What it costs** (1107's notes, eight seeds of dex 194 run on 1106 and 1107 side by side in the sandbox): 0.28 to 0.37 s
+more a seed at 4,096 nodes, 0.67 to 2.5 s at 16,384, 9.5 s at 65,536, of which 3.7 s is building the starts again;
+0.24% to 2.7% of the seed's process seconds; its compact evidence 5.1% to 6.9% larger. The end graphs are the same to
+the bit on both builds.
 
 ## The healing of a law's own space (`research/own_space_healing.py`, 1054)
 
@@ -801,6 +836,63 @@ undamaged run is counted in the pooled seed spread of their ends, the largest ov
 operator's words in the order collapses, frozen (only where the damage took something out), restores (within two),
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
+
+## The film of a run (`research/film.py`, 1115, `gsd-film-1`)
+
+No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
+it goes. `film.replay` calls the engine's `run_simulation` stage by stage, resuming each from the last checkpoint, and builds the chain's
+start with the one-shot loop's own helpers (`given_start_of_the_chunk`, `starts_of_the_chunk`) from the family its record names (the
+record's `init` without `family_`); each chain draws from its own stream, so the others need not run. Checked at 1115 on law
+C9 334e~03cad673~cdca at N=1,024 on seed 15, 7,680 sweeps: the chains from empty, from the random start and from the square lattice ended
+with 1,029, 1,031 and 1,028 edges, their records' counts. `film.film` refuses a film whose last stage is not its record's end
+(`film.differs`: edges, largest degree, pieces by size), a record whose moves are not whole sweeps, and a record that ended at the
+mean-degree cap (the film does not pass the cap). `film.layouts` lays out the largest piece of each stage by classical MDS and 40 steps
+of stress majorisation on its graph distances (12 steps from the last positions where at least half the edges are kept), turned onto the
+last stage, the other pieces packed on a ring and counted; `film.frames` moves the dots between stages that keep half their edges and
+otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
+film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
+
+## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
+
+The operator heard the fan slow for 10 to 20 s at a time during 195 on 1108 and saw the CPU near 15%. From the bundle
+(`tools/fleet_reading.py`): every queued seed stayed claimable by the size rule through each stretch (no smaller size
+of its law open), no memory hold ran, and its compute report counts 2,366 claims deferred by the launch ramp
+(`scheduling/memory.launch_ramp_state`, `transient_launch_ramp`) at N=256, 1,024 and 4,096, the last at 20:21:55. That does
+not yet say what held each stretch, so the telemetry loop records it: at each poll where 4 or more of the slots
+stand free (`active_slot_limit` less the runs and analyses in flight) while a seed is queued, `fleet_stalls.observe`
+writes a line to `var/fleet_stalls.jsonl` with the database's busy backends (`pg_stat_activity`: process by its
+application name, state, wait, seconds in its transaction and its query, the query's head, `pg_blocking_pids`), the
+scheduler's split of the slots, the memory hold, each executor slot's heartbeat of the last five minutes, and the
+claims deferred for memory in the minute before by reason and size (the last 2,000 events by their key, so the read
+stays bounded). Nothing is asked of the database when no slot stands free. The file keeps its newest 3,000 lines;
+`/api/performance/<campaign>` serves the newest 600 as `fleet_stalls.moments`, which the bundle keeps in
+`evidence/performance.json`, and `fleet_stalls.summary` names what held a transaction 5 s or more, who waited on
+another, how often the scheduler was paused or a hold ran, and the deferrals. It reads in shadow: nothing claims or
+schedules by it.
+
+On 1111 two stretches stayed unexplained by that record (2026-12-20 07:19, 89 s, and 07:48, 479 s): every waiting seed claimable
+by the size rule, no pause, no hold, no deferral, no busy backend, the slots' heartbeats saying they worked nothing, and all 16
+filling at once at 07:56:56. So from 1112 a moment also carries **why each waiting seed was not taken**, fleet-wide, by the first
+clause of the claim (`db/repo_jobs.claim_job`) it fails, in the claim's own order: `campaign_inactive`, `workers_target_zero`,
+`candidate_terminal`, `next_attempt_future` (a memory backoff), `smaller_size_open` (`SMALLER_SIZES_ENDED`: a smaller size of the
+law from its run-length floor still queued or running), else `claimable`. It is the compute report's own check
+(`repo_campaigns.queued_simulation_claimability`) made general: with no campaign it reads every campaign, and the report,
+which reads one campaign, now tells the last two apart (before 1112 its `claimable` held both). Beside it the fleet's mode
+(`operations/modes.here`) and the campaigns the slots are offered (`worker_allocation(claimable=True)`), and in each slot's
+heartbeat what it last tried (`tried`): the executor writes there whether it took a seed and how, or why it took nothing (the
+scratch short, the N-push leaving no other campaign, no active campaign in the mode, no offer giving a seed with how many offers
+and campaigns were tried, deferrals for memory with the size below which none was smaller), from `worker.claim_simulation_for_owner`'s
+own exits. A read that fails is kept apart in the moment (`{"unread": ...}`) so the rest of the moment is still written.
+`fleet_stalls.summary` counts the moments of each reason with the most seeds under it, what the idle slots last tried, and
+the moments recorded before 1112 apart.
+
+What the record named first (195's bundle of 2026-12-20 20:49, on 1115): in the three stretches that were not a restart,
+every waiting seed was `claimable` by the clauses and every idle slot's last try was "no offer gave a seed (2 offers, 4
+campaigns)". The claim offered the dex's campaign only up to the size the dex was open to (`dex_verifying_to`), which the
+clauses' mirror does not read, and all the waiting seeds lay above it. So from 1116 a moment also carries that size
+(`offered.dex_open_to`), and `fleet_stalls.claimable_only_above_the_dex_size` marks a moment whose every claimable seed
+lies above it; the summary counts them by the size open (`claimable_only_above_the_dex_size`). With the size leading
+instead of barring (1116, above), such a moment should hold no idle slot but for a restart.
 
 ## Retries (`observability/child_diagnostics.py`)
 
@@ -1484,9 +1576,11 @@ In the zone search the slots its work leaves free (`zone_search.free_runs`: the 
 running runs) run its lines ahead (`zone_search._look_ahead`, `ahead`): while a line's step is read, the two points it
 may need next are made (marked `ahead`), three runs a point, and the line reads the one it comes to without a new law
 (`_put`, `_take`; its last step out counted by the steps read).
-While a dex is checked its laws run only to the level it is verified at (`dex_check.keep` keeps
+While a dex is checked its laws run first to the level it is verified at (`dex_check.keep` keeps
 `dex_verifying_to`, `work_groups.verifying`); since 908 the bound is lifted once every chain is compared, for the
-claims below.
+claims below. From 1116 the level leads and never bars: a slot that finds nothing at or below it, and nothing in any
+other campaign, takes the dex's smallest size above it (`work_groups.above_the_open_size`, the claim's order
+`smallest_first`, offered last by `worker.offers`).
 
 **Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-3`). A law's score
 is a claim about the sizes it was read at, and the score's first pair is 4,096 and 16,384 (`law_score.pairs`), so a dex
@@ -1943,11 +2037,10 @@ own record's mode, and `dex.with_decisions` writes it so; `dex_check.keep` judge
 zone was chosen before it returns. `register.check_of` is the dex document's `check`: the latest read-in, its mode
 only where every dex read in has the same, and `reads` where there are several. A dex whose laws carry no reading of
 their starts (`register.has_reading`; a dex of 1006 carries none) gives `recorded` 0 and is read as every law on any
-host. **The upload**: POST `/api/focus/upload?name=<name>` (`services/api/focus_route.upload`), sent as
-`application/octet-stream` with the admin token from the page's own origin, at most 4 GiB, the web front streaming
-the body on (`streaming.body_length`, `send_request_body`); `imports.receive` takes a name `UPLOAD_NAME` allows and
-no file holds, zstd's first bytes and the whole length into the hidden part `.upload-<name>`, reads it with `read_one`,
-then `os.replace`s it in; `focus_route.note_upload` writes the event `uploaded` in the folder's trail. The import list
+host. **No upload** (1109): a dex or a study bundle reaches the folder only by being put into its `import/`; the
+page's upload, `focus_route.upload`, `imports.receive` and the web front's streamed body (1026) are gone, as are the
+buttons that opened the folder or copied its path. A folder of before keeps the `uploads` its focus noted, which the
+readers of 191 and 192 read. The import list
 (`imports.listing`) carries each dex's `price` (`imports.price_of`: the record's chain seconds by size) and `recorded`,
 from which the Dex page prices reading it again to the study's level on the folder's workers. **A dex's laws on its
 record's own seeds** (`operations/recorded_seeds.py`, the flag `dex_recorded_seeds`, `gsd-recorded-seeds-1`):
@@ -2021,8 +2114,12 @@ and is kept and marked `cut_short` where it did not; the law's page names the si
 **The dex from the smallest size up** (1094, `operations/bottom_up.py`, flag `dex_bottom_up`, every pass of the
 controller while `by_hand` holds and the dex's check is open): `turn` finds the smallest size that still holds a law, by a run
 queued, under way or being probed at it or below, by a comparison owed (ten minutes at most) or by a next size not bought yet
-(two), and writes it to `work_groups.VERIFYING_FLAG`, which bounds every claim of the dex's campaign and leaves the rest of
-the workers to the listed laws. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
+(two), and writes it to `work_groups.VERIFYING_FLAG`, which leads every claim of the dex's campaign: its seeds at or below
+that size first, the rest of the workers to the listed laws and every other campaign, and a worker with none of those to
+take runs the dex's smallest size above it (1116). Until 1116 the size barred the dex's claims above it, and one law
+going back to a smaller size for late seeds held the whole fleet: in 195's bundle of 2026-12-20 20:49, law ea12fa5d4993's
+two seeds at 16,384 held 1,014 seeds at 65,536 for 431 s with up to 12 of the 16 slots free, and 13 of them started 36 s
+after its second seed ended. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
 `dex_check.compare_so_far` compares each law at each size it finishes. `shown` gives the page each size's laws, end and the
 time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): seeds left
 a size, times a seed's time here once 15 have run there. **A start drawn on its own seeds** (`observability/start_by_start.py`):
@@ -2046,8 +2143,8 @@ carry each start's verdict; every reader took contract 4 since 1021. `dex.healed
 (`dex.read_in_bounds`: the size the dex campaign reads to, its seeds, the laws ended there) and `heal.at_write` adds
 `unread`: each unread seed of the record by why (`heal.unread_why`): above the size its law stopped at here, above
 the size the read-in reads to, beyond the seeds a read-in takes, its law not run here, or to come. `dex_written`
-carries each log in short (`dex.heal_said`), drawn by the register panel (`map.js`, `healBlock`). An upload is noted in
-the focus's `uploads` beside its events (`focus_route.UPLOADS`), which keep only their last 200.
+carries each log in short (`dex.heal_said`), drawn by the register panel (`map.js`, `healBlock`). Up to 1108 an upload was noted in
+the focus's `uploads` beside its events, which keep only their last 200.
 **A seed runs once, whichever campaign asks** (1030, the push's counting of 944 made general). Runs are made in one
 place, `job_creation.enqueue_simulation_rung`; before a run is made there, `kept_runs.keep` looks for its twin, the
 same law, size, seed and replicate run in another campaign on the same chains (`kept_runs.chains_key`: the law's spec,
@@ -2092,8 +2189,7 @@ here apart); while any is owed, `modes.zone_work` says the zone has work, so `mo
 campaign, the dex campaign among them, in the fleet's mode and first; on 1026 a dex read in after the zones were
 searched left the mode the N-push or the blind draw alone and its runs queued unclaimed. `dex_check.in_hand` names the
 dex being verified, classed and its first zone chosen, or sampled; `dex.absorb` then reads no other dex and at most
-one a pass (the hand-fed answers apart), `focus_route.upload` answers 409 and removes the file, and the Dex page's
-import panel says so (`im.in_hand`). `dex.healed_at_write`, in `of_folder_and_export`, reads each record taken as
+one a pass (the hand-fed answers apart), and the Dex page's register says so (`im.in_hand`, the row "import"). `dex.healed_at_write`, in `of_folder_and_export`, reads each record taken as
 unverified prior again seed by seed against the folder's own part (`heal.at_write`, the reading `tools/dex.py heal`
 prints), writes the logs under `heals` and a line in `changes`, and adds the laws with a seed that differs to those
 held back, the folder's own part of them too (`dex_export.kept_part`). The Dex page prices a dex by
@@ -2365,7 +2461,12 @@ the runs under way with the memory each holds now and at most from the executor'
 `push._memory_of`), the list with who put each law there and its order buttons, the laws waiting and those done, the
 law's ladder as a timeline with its break-points marked, the rung table and its memory over N against the reach, and
 the register of zones; the list of the study's ten deepest laws (`push.deepest`) is still served and no longer drawn
-(929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`), and
+(929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`). From
+1109 what the machine writes for a person is on the host's own clock with its offset (`domain/clock.py`): every line
+of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervisor] ...`) and the names of the
+bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.tar.zst`); a name of before, ending in `Z`,
+reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
+database and inside a data file stays UTC. And
 the header's clock shows the server's time on its last answer (its `Date`), every four seconds, amber after twelve
 without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
 columns at fixed widths. **The pages update in place** (930). One four-second tick in `system.js`
@@ -2427,11 +2528,15 @@ where its recipe holds a term or a setting the earlier dex knows nothing of, aga
 * **chance** (`chance_pairs`): laws either dex read twice under the same rules on wholly other seeds, three or more each, of like length; as many moved
   laws as that is no change (`fisher`, one-sided, laws as the units, 0.01 over the sizes judged). The answer is read at the size where
   it is surest, else where chance moves the fewest laws;
-* **what no law showed before**: a word, a combination of the eight words (`combinations`, against what chance pairs give), a
+* **what no law showed before**: a word, a combination of the eight words (`combinations`, against what chance pairs give, by the
+  same one-sided `fisher` as the words since 1111: up to 1110 a Poisson tail on an expectation read off the chance pairs, which gave a p of
+  zero to one law found where no chance pair showed a new combination), a
   dimension at least 0.25 and three errors from every earlier reading at that size (`dimensions`, against the earlier dex's own laws
   held out one at a time); then the combinations gone. Only laws read both ways count here, and for a word also laws with a new term:
   a law read for the first time under the same rules adds to the list and says nothing of the rules (`first`).
-The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`.
+The verdict is `broken`, `changed`, `nothing` or, under 30 laws read both ways, `few`; from 1111 also `few` (`why`: `chance`) where laws
+moved and chance was measured on under 30 laws, since "nothing beyond chance" cannot be said where chance was not drawn (a verdict of
+nothing with no laws moved needs no chance, and stays).
 **Every difference, law by law** (1101, `difference`; the operator, 2026-12-18 10:04 and 2026-12-19 00:57): beside the verdict and judged against
 nothing, every law in one dex and not the other (with the earlier one's reason where the later dex archived it), every law read to a larger size,
 every law of another class, at every size both read every start whose word moved, and every probe value (d_s, d_V, the mean degree) of a start that

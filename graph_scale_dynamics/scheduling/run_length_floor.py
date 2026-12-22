@@ -88,41 +88,42 @@ def _a_node(row: dict) -> float | None:
 
 def audit(chains, start: int) -> dict:
     seeds: dict[tuple, dict] = {}
+    ran: dict[str, list[tuple[int, float, str]]] = {}
     for row in chains:
         moves, n = _a_node(row), int(row.get("n") or 0)
         if moves is None or n < int(start):
             continue
-        key = (str(row["candidate_id"]), n, str(row.get("campaign_id")), str(row.get("seed")))
+        law, at = str(row["candidate_id"]), str(row.get("recorded_utc") or "")
+        key = (law, n, str(row.get("campaign_id")), str(row.get("seed")))
         held = seeds.setdefault(key, {"moves": 0.0, "at_cap": False, "ended": row.get("seed_ended"),
-                                      "certified": row.get("certified"), "recorded_utc": str(row.get("recorded_utc") or "")})
-        held["moves"] = max(held["moves"], moves)
+                                      "certified": row.get("certified"), "recorded_utc": at})
+        if moves > held["moves"]:
+            held.update(moves=moves, ended=row.get("seed_ended"), certified=row.get("certified"), recorded_utc=at)
         held["at_cap"] = held["at_cap"] or bool(row.get("ended_at_cap"))
-    most: dict[str, dict[int, tuple[float, str]]] = {}
-    for (law, n, _campaign, _seed), held in seeds.items():
-        if held["moves"] > most.setdefault(law, {}).get(n, (0.0, ""))[0]:
-            most[law][n] = (held["moves"], held["recorded_utc"])
+        ran.setdefault(law, []).append((n, moves, at))
     found = {why: 0 for why in AUDIT}
     steps, under = 0, []
     for (law, n, campaign, seed), held in sorted(seeds.items()):
-        smaller = [(moves, at) for size, (moves, at) in (most.get(law) or {}).items() if int(start) <= size < n]
+        smaller = [(moves, at) for size, moves, at in ran.get(law) or () if int(start) <= size < n]
         if not smaller:
             continue
         steps += 1
-        floor, floor_at = max(smaller)
+        floor = max(moves for moves, _at in smaller)
         if held["moves"] >= floor:
             continue
+        known = max((moves for moves, at in smaller if at < held["recorded_utc"]), default=0.0)
         if held["at_cap"] or str(held["ended"]) in ENDED_BELOW_IT:
             why = AUDIT[0]
         elif not held["certified"]:
             why = AUDIT[1]
-        elif floor_at > held["recorded_utc"]:
+        elif held["moves"] >= known:
             why = AUDIT[2]
         else:
             why = AUDIT[3]
         found[why] += 1
         if why == AUDIT[3]:
             under.append({"law": law, "n": n, "campaign_id": campaign, "seed": seed,
-                          "moves_a_node": round(held["moves"], 3), "floor": round(floor, 3)})
+                          "moves_a_node": round(held["moves"], 3), "floor": round(known, 3)})
     return {"from": int(start), "seeds": steps, "under": found, "missed": under}
 
 

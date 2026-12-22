@@ -203,8 +203,8 @@ def collect(root: Path = ROOT, out_dir: Path | None = None, *, table_path: Path 
     manifest = {"contract": MANIFEST_CONTRACT, "collected_utc": _utc(), "host": platform.node(),
                 "folder": str(root), "build": build, "table": str(table_path), **reading(document, root),
                 "in_plain_words": in_plain_words(document, root)}
-    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    target = (out_dir or root) / f"calibration_{platform.node() or 'host'}_{stamp}.zip"
+    from graph_scale_dynamics.domain.clock import name_stamp
+    target = (out_dir or root) / f"calibration_{platform.node() or 'host'}_{name_stamp()}.zip"
     partial = target.with_suffix(".zip.partial")
     with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as bundle:
         bundle.write(table_path, TABLE_MEMBER)

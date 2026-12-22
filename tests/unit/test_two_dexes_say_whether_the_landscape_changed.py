@@ -177,7 +177,8 @@ def test_chance_is_counted_exactly():
     assert L.fisher(0, 10, 0, 10) == pytest.approx(1.0)
     assert L.fisher(5, 5, 0, 5) == pytest.approx(1 / 252)
     assert L.fisher(1, 10, 1, 0) is None
-    assert L.poisson_tail(0, 2.0) == 1.0 and L.poisson_tail(1, 2.0) == pytest.approx(1 - 2.718281828 ** -2, rel=1e-6) and L.poisson_tail(3, 0.0) == 0.0
+    assert L.fisher(1, 40, 0, 40) == pytest.approx(0.5), "one law found where chance found none is no certainty"
+    assert L.fisher(12, 40, 0, 80) < 1e-4
 
 
 def test_a_start_whose_runs_ended_at_the_degree_cap_is_full_and_no_dark_one():
@@ -248,3 +249,29 @@ def test_a_law_the_later_dex_archived_is_out_with_its_reason_and_one_it_took_bac
     found = _compared(before, after)["difference"]
     assert [(one["law"], one["why"]) for one in found["laws_out"]] == [(laws[0], retired.UNREAD.format(n=retired.AT_N))]
     assert [one["law"] for one in found["laws_in"]] == [laws[1]], "a law the earlier dex kept apart and the later one holds is in"
+
+
+def test_a_combination_no_chance_pair_showed_is_weighed_against_the_pairs_drawn_and_never_given_a_p_of_zero():
+    specs, rows = _world()
+    odd = [_row(law, {start: _dark(2.0 + 0.05 * i) if k % 2 and i == 0 else _empty() for k, start in enumerate(STARTS)}, study="3")
+           for i, law in enumerate(specs)]
+    made = _compared(_dex("before", specs, rows), _dex("after", specs, rows + odd))
+    found = made["combinations"]
+    assert found["found"] == 1 and found["chance"]["laws_found"] == 0 and found["expected"] == 0.0
+    assert found["p"] == pytest.approx(L.fisher(1, found["laws"], 0, found["chance"]["laws"])) and found["p"] > L.SURE, (
+        "a p of zero came from an expectation of zero")
+    assert "combinations" not in made["verdict"]["why"]
+
+
+def test_laws_that_moved_with_no_seed_read_twice_are_too_few_to_judge_and_none_moved_is_nothing():
+    specs, rows = _world(ends=lambda i: _dark() if i >= 35 else _empty())
+    once = [row for row in rows if row["study"] == "1"]
+    moved = [_row(law, {start: _dark() if i < 5 or i >= 35 else _empty() for start in STARTS}, study="3") for i, law in enumerate(specs)]
+    made = _compared(_dex("before", specs, once), _dex("after", specs, once + moved))
+    words = made["by_n"][N]["words"]
+    assert words["laws_moved"] == 5 and words["chance"]["laws"] < L.ENOUGH
+    assert made["verdict"] == {"state": L.FEW, "why": [L.CHANCE]}, "nothing beyond chance cannot be said where chance was not measured"
+    assert made["headline"].startswith("Too early to say: 5 of 40 laws read both ways at N=4,096 moved, and new seeds were read twice")
+    still = _compared(_dex("before", specs, once), _dex("after", specs, once + [
+        _row(law, {start: _dark() if i >= 35 else _empty() for start in STARTS}, study="3") for i, law in enumerate(specs)]))
+    assert still["verdict"]["state"] == L.NOTHING, "nothing moved: a change would have shown, chance or not"

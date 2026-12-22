@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import sys
-import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -13,8 +12,8 @@ def partial_path(output, name: str) -> Path:
     if output:
         out = Path(output)
         return out.with_name(out.name + ".partial")
-    stamp = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
-    return ROOT / "var" / "readings" / f"{name}_{stamp}.partial.json"
+    from graph_scale_dynamics.domain.clock import name_stamp
+    return ROOT / "var" / "readings" / f"{name}_{name_stamp()}.partial.json"
 
 
 @contextmanager

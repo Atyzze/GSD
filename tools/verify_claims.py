@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import sys
 import zipfile
@@ -48,8 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     readings += errors
 
     build = (ROOT / "BUILD_NUMBER").read_text().strip() if (ROOT / "BUILD_NUMBER").exists() else "unknown"
-    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
-    default = ROOT / "var" / "diagnostics" / f"claims_{build}_{stamp}.zip"
+    from graph_scale_dynamics.domain.clock import name_stamp
+    default = ROOT / "var" / "diagnostics" / f"claims_{build}_{name_stamp()}.zip"
     out = Path(args.out) if args.out else default
     summary = {"readings": readings, "contract": claim_ledger.CLAIM_LEDGER_CONTRACT,
                "offline": True,

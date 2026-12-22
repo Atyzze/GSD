@@ -23,3 +23,19 @@ reads only degrees, so its equilibrium wiring is random), and then triangles, sq
 (colours, the matter field, the gauge field and its flux, the stress coupling) never entered the survey's term pool;
 they are the first candidates for new terms, and Relational Physics v2.2 is a candidate back-test for the literature
 stage (`docs/ROADMAP.md`, "Where the research is going").
+
+## Added at 1112: the Relational Reality line
+
+Sent on 2026-12-20 (12:54 the renderer and the film maker, 13:09 the archive `rr0` of 2026-01-21 to 01-25), kept byte for byte the
+same way:
+
+* **`rr0_engine.py.txt`, the engine of Relational Reality as it stood on 2026-01-25.** The matter field and the U(1) field of
+  Relational Physics, an exponential crowding term on each node's density, an edge reward and a degree-squared congestion; most graph
+  moves toggle an edge between two neighbours of one node; the temperature falls by 0.9999 at every step, so a run is a quench. The
+  archive's driver names each engine file E1, E2, ... and its runs by that name; E4D1, whose renders the operator sent the same day,
+  is of a later version not in the archive (`docs/roadmap/science/the_first_laws_read_again.md`).
+* **`rr_visualize.py.txt` and `rr_video.py.txt`, the renderer and the film maker of about February 2026**: nine panels a frame (the
+  degree histogram, three spring layouts, the landmark MDS in 2D and 3D and its spectrum, UMAP, the raw spectral layout) and a film
+  that cross-fades between frames. What a film of a run would keep and change: `docs/roadmap/pictures/the_film_of_a_run.md`.
+
+The rest of the archive (its renders, analyses and drivers, 231 MB) stays the operator's.

@@ -133,7 +133,7 @@ def test_194_runs_every_law_of_the_dex_again_compares_it_and_takes_no_zone_from_
         assert [(part["part"], part["laws"]) for part in found["parts"]] == [("the list", 350), ("the dex", 3)]
         assert found["laws"] == 353 and found["judged_on"] == 350, "a law of another dex is in no committed list: not judged"
         page = focus_route.answer(repo)
-        assert [step["step"] for step in page["strip"]["steps"]] == ["import", "re-run", "the listed laws"]
+        assert [step["step"] for step in page["strip"]["steps"]] == ["re-run", "the listed laws"]
         assert [phase["key"] for phase in page["sync"]["timeline"]] == ["read", "verify"] and len(page["sync"]["phases"]) == 1
         assert "the laws of the design's list run on every worker it leaves free" in focus.doing_of(focus.load(repo))
 
@@ -157,7 +157,7 @@ def test_194_runs_every_law_of_the_dex_again_compares_it_and_takes_no_zone_from_
         assert not state["campaigns"].get("E"), "no zone, no reading one size up and none a zone is bought"
         assert modes.here(repo)["mode"] == modes.BLIND and "takes no zone from it" in dex_check.words(state)
         page = focus_route.answer(repo)
-        assert [step["state"] for step in page["strip"]["steps"]][:2] == ["done", "done"]
+        assert [(step["step"], step["state"]) for step in page["strip"]["steps"]][:1] == [("re-run", "done")]
         assert page["sync"]["phases"][0]["matched_to"] == {"64": 2}
 
 

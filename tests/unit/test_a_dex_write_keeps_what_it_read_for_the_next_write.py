@@ -9,14 +9,14 @@ from graph_scale_dynamics.operations import dex_kept as K
 
 def test_what_is_kept_is_read_back_only_under_the_same_build_and_science(tmp_path):
     kept = K.opened(tmp_path, build=1081, science="abc")
-    assert kept.probes == {} and kept.evidence == {} and kept.read == {K.PROBES: 0, K.EVIDENCE: 0, K.SECONDS: 0}
+    assert kept.probes == {} and kept.evidence == {} and kept.read == {K.PROBES: 0, K.EVIDENCE: 0, K.SECONDS: 0, K.VALUES: 0}
     kept.probes["7|law"] = [24, {"d_s": {"n": 1024, "start": "bcc"}}]
     kept.keep_evidence("job-1", "hash|null", [{"chain": "empty", "ran": True, "moves": 10}])
     kept.keep_seconds("job-1", "analysis-1@2026-12-13T19:00:00Z", '{"empty": 6.5}')
     assert kept.seconds_of("job-1", "analysis-1@2026-12-13T19:00:00Z") == '{"empty": 6.5}' and kept.used[K.SECONDS] == 0
     assert kept.save()
     same = K.opened(tmp_path, build=1081, science="abc")
-    assert same.read == {K.PROBES: 1, K.EVIDENCE: 1, K.SECONDS: 1}
+    assert same.read == {K.PROBES: 1, K.EVIDENCE: 1, K.SECONDS: 1, K.VALUES: 0}
     assert same.probes == kept.probes and same.evidence_of("job-1", "hash|null") == [
         {"chain": "empty", "ran": True, "moves": 10}]
     assert same.evidence_of("job-1", "other|null") is None and same.evidence_of("job-2", "hash|null") is None
@@ -24,7 +24,7 @@ def test_what_is_kept_is_read_back_only_under_the_same_build_and_science(tmp_pat
     assert not same.has_seconds("job-1", "analysis-2@2026-12-13T20:00:00Z"), "measured again: its seconds read again"
     same.only({"job-9"})
     assert same.evidence == {} and same.seconds == {}, "a run the folder's dex no longer reads is let go"
-    assert same.said()["dropped"] == {K.EVIDENCE: 1, K.SECONDS: 1}, "1082: and the write says what it let go"
+    assert same.said()["dropped"] == {K.EVIDENCE: 1, K.SECONDS: 1, K.VALUES: 0}, "1082: and the write says what it let go"
     assert K.opened(tmp_path, build=1082, science="abc").evidence == {}, "another build reads none of it"
     assert K.opened(tmp_path, build=1081, science="abd").probes == {}, "another science reads none of it"
 

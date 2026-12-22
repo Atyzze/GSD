@@ -21,7 +21,6 @@ CONTRACT = "gsd-fleet-reading-1"
 
 STOPS = ("interrupt: stopping fleet", "deployment provenance fence:")
 STARTED = "coordinator backend:"
-STAMP = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.\d+)?Z ")
 BUILD = re.compile(r"\[supervisor\] build (\d+) \(")
 LEFT_FAILED = re.compile(r"repair: (\d+) law\(s\) stay stopped `failed` for failures of their own \(([^)]*)\): (.*)$")
 A_LAW = re.compile(r"([0-9a-f]{6,}) \(campaign (\w+), N=(\d+)\)")
@@ -70,12 +69,86 @@ def _fleet(attempts: dict, wall: dict) -> tuple[dict, dict]:
         {n: round(v, 1) for n, v in sorted(total_wall.items(), key=lambda kv: int(kv[0]))}
 
 
+def stamped_lines(text: str) -> list[tuple[str, str]]:
+    from graph_scale_dynamics.domain import clock
+    return [(utc, line) for line in text.splitlines() if (utc := clock.utc_of_line(line)) is not None]
+
+
+FREE_AT_LEAST, STRETCH_SECONDS, SHOWN = 4, 5, 15
+
+
+def _epoch(text) -> float | None:
+    return datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp() if text else None
+
+
+def idle_stretches(occupancy: list[dict], runs: list[dict]) -> dict | None:
+    rows = [(_epoch(one.get("utc")), int(one.get("active_simulations") or 0) + int(one.get("active_analyses") or 0),
+             one.get("cpu_percent")) for one in occupancy]
+    rows = sorted((when, n, cpu) for when, n, cpu in rows if when is not None)
+    if len(rows) < 2:
+        return None
+    made, began = {}, {}
+    for r in runs:
+        job = str(r.get("job_id"))
+        for held, key in ((made, "created_utc"), (began, "started_utc")):
+            when = _epoch(r.get(key))
+            if when is not None:
+                held[job] = min(held.get(job, when), when)
+    peak = max(n for _, n, _ in rows)
+    total = free = 0.0
+    stretches, now = [], None
+    for (when, n, cpu), (after, _n2, _cpu2) in zip(rows, rows[1:], strict=False):
+        span = after - when
+        total += span
+        free += span * (peak - n) / peak if peak else 0.0
+        if peak - n >= FREE_AT_LEAST:
+            now = now or {"start": when, "seconds": 0.0, "fewest": n, "cpu": cpu}
+            now["seconds"] += span
+            now["fewest"] = min(now["fewest"], n)
+            now["cpu"] = cpu if now["cpu"] is None or (cpu is not None and cpu < now["cpu"]) else now["cpu"]
+        elif now is not None:
+            stretches.append(now)
+            now = None
+    if now is not None:
+        stretches.append(now)
+    found = []
+    for one in stretches:
+        stop = one["start"] + one["seconds"]
+        waiting = sum(1 for job, when in made.items() if when <= one["start"] and began.get(job, float("inf")) >= stop)
+        if one["seconds"] >= STRETCH_SECONDS and waiting:
+            found.append({"from": datetime.fromtimestamp(one["start"]).astimezone().isoformat(timespec="seconds"),
+                          "seconds": round(one["seconds"]), "fewest_in_flight": one["fewest"],
+                          "lowest_cpu_percent": None if one["cpu"] is None else round(float(one["cpu"])),
+                          "seeds_waiting": waiting})
+    return {"peak": peak, "span_hours": round(total / 3600.0, 2), "stretches": found,
+            "stood_seconds": sum(one["seconds"] for one in found),
+            "slot_share_free": round(free / total, 3) if total else None}
+
+
+def occupancy_of(root: Path) -> list[dict]:
+    longest: list[dict] = []
+    for path in sorted(root.glob("campaign_*_reports_*/evidence/performance.json")):
+        held = json.loads(path.read_text(encoding="utf-8")).get("occupancy_series") or []
+        if len(held) > len(longest):
+            longest = held
+    return longest
+
+
+def stall_record(root: Path) -> dict | None:
+    from graph_scale_dynamics.observability import fleet_stalls
+    for path in sorted(root.glob("campaign_*_reports_*/evidence/performance.json")):
+        held = (json.loads(path.read_text(encoding="utf-8")).get("fleet_stalls") or {}).get("moments")
+        if isinstance(held, list):
+            return fleet_stalls.summary(held)
+    return None
+
+
 def supervisor(root: Path) -> dict | None:
     logs = sorted(root.glob("campaign_*_reports_*/evidence/supervisor_tail.log"))
     if not logs:
         return None
     lines = max(logs, key=lambda p: (p.stat().st_size, p.name)).read_text(encoding="utf-8", errors="replace")
-    stamped = [(m.group(1) + "Z", line) for line in lines.splitlines() if (m := STAMP.match(line))]
+    stamped = stamped_lines(lines)
     if not stamped:
         return None
     stops, starts, left, stopped, last = [], [], None, None, None
@@ -139,6 +212,17 @@ def read(root: Path) -> dict:
     log = supervisor(root)
     if log:
         result["supervisor"] = log
+    runs_table = root / "tables" / "runs.ndjson.gz"
+    occupancy = occupancy_of(root)
+    if runs_table.is_file() and occupancy:
+        import gzip
+        stretches = idle_stretches(occupancy, [json.loads(line) for line in gzip.decompress(runs_table.read_bytes()).splitlines()
+                                               if line.strip()])
+        if stretches:
+            result["idle_stretches"] = stretches
+    stalls = stall_record(root)
+    if stalls is not None:
+        result["stalls"] = stalls
     if standing:
         result["standing_failures"] = standing
         result["raw_lost"] = raw_lost(standing, result.get("supervisor"))
@@ -309,6 +393,54 @@ def _render_supervisor(log: dict | None, standing: dict | None, lost: dict | Non
     return lines
 
 
+def _render_idle(found: dict | None, stalls: dict | None) -> list[str]:
+    if not found:
+        return []
+    lines = ["## Slots standing free while seeds waited (1109)", "",
+             f"From the telemetry's occupancy, runs and analyses together: {len(found['stretches'])} stretches of "
+             f"{STRETCH_SECONDS} s or more with {FREE_AT_LEAST} or more of the {found['peak']} slots free while seeds stood "
+             f"queued, {found['stood_seconds']} s in {found['span_hours']} hours; over the whole span "
+             f"{100 * (found['slot_share_free'] or 0):.1f}% of the slot time free.", ""]
+    if found["stretches"]:
+        lines += ["| from (this clock) | seconds | fewest in flight | lowest CPU, % | seeds waiting |", "|---|---:|---:|---:|---:|"]
+        lines += [f"| {one['from']} | {one['seconds']} | {one['fewest_in_flight']} | {one['lowest_cpu_percent']} | "
+                  f"{_n(one['seeds_waiting'])} |" for one in sorted(found["stretches"], key=lambda one: -one["seconds"])[:SHOWN]]
+        lines.append("")
+    if stalls is None:
+        lines += ["This bundle carries no record of what held the claims (a folder of before 1109).", ""]
+    else:
+        lines += [f"What held them, as the telemetry recorded it: {stalls['moments']} moments from {stalls['first']} to {stalls['last']}; "
+                  f"the scheduler paused in {stalls['paused']}, under a memory hold in {stalls['under_a_memory_hold']}.", ""]
+        lines += [f"- in a transaction 5 s or more, {one['moments']} moments, longest {one['longest_s']} s: {one['what']}"
+                  for one in stalls["in_a_transaction_5_s_or_more"]]
+        lines += [f"- waiting on another, {one['moments']} moments: {one['what']}" for one in stalls["waiting_on_another"]]
+        lines += [f"- claims deferred for memory in the minute before, {one['moments']} moments: {one['what']}"
+                  for one in stalls.get("with_claims_deferred_in_the_minute_before") or []]
+        lines.append("")
+        reasons = stalls.get("waiting_by_reason") or []
+        without = stalls.get("moments_without_reasons") or 0
+        if reasons or without < stalls["moments"]:
+            lines += ["Why the waiting seeds were not taken, by the first clause of the claim each failed (1112): "
+                      + ", ".join(f"{one['reason']} in {one['moments']} moments, at most {_n(one['most'])}" for one in reasons)
+                      + (f"; {without} moments recorded before 1112 carry no reasons" if without else "") + ".", ""]
+            lines += [f"- an idle slot last tried, {one['slot_moments']} slot-moments: {one['what']}"
+                      for one in stalls.get("what_idle_slots_last_tried") or []]
+            modes = stalls.get("fleet_modes") or {}
+            if modes:
+                lines.append("- the fleet's mode at those moments: " + ", ".join(f"{name} {count}" for name, count in modes.items()))
+            above = stalls.get("claimable_only_above_the_dex_size")
+            if above is None:
+                lines.append("- the size the dex was open to: not recorded (moments of before 1116)")
+            else:
+                lines.append(f"- every claimable seed above the size the dex was open to, {above['moments']} moments"
+                             + (": open to " + ", ".join(f"N={_n(int(n)) if n.isdigit() else n} {count}" for n, count in above["open_to"].items())
+                                if above["open_to"] else ""))
+            lines.append("")
+        else:
+            lines += ["These moments were recorded before 1112 and carry no reasons for the waiting seeds.", ""]
+    return lines
+
+
 def render(result: dict) -> str:
     halves = result["halves"]
     lines = [f"# The fleet, from {result['bundle']}", "",
@@ -347,6 +479,7 @@ def render(result: dict) -> str:
     lines += ["## Queued at the bundle", "",
               "Seeds: " + "; ".join(f"{_n(n)}: {_n(v)}" for n, v in _by_size(result["queued_seeds"])) + ". Analyses, by "
               "campaign: " + "; ".join(f"{c}: {_n(v)}" for c, v in _by_size(result["queued_analyses"])) + ".", ""]
+    lines += _render_idle(result.get("idle_stretches"), result.get("stalls"))
     lines += _render_supervisor(result.get("supervisor"), result.get("standing_failures"), result.get("raw_lost"))
     lines += _render_census(result.get("census_cost"))
     if result["ladder"]:

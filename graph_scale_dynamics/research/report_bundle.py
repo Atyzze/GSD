@@ -209,5 +209,17 @@ def bundle_stem(manifest: Mapping, revision: str) -> str:
     campaign = str(manifest.get("campaign_id") or "campaign")
     stamp = str(manifest.get("generation_finished_utc") or
                 (manifest.get("cycle") or {}).get("finished_utc") or "")
-    stamp = stamp.replace(":", "-").replace(".", "-") if stamp else "unknown-time"
-    return f"campaign_{campaign}_reports_{stamp}_{str(revision)[:8]}"
+    return f"campaign_{campaign}_reports_{_name_stamp(stamp)}_{str(revision)[:8]}"
+
+
+def _name_stamp(stamp: str) -> str:
+    import datetime as dt
+
+    from graph_scale_dynamics.domain.clock import name_stamp
+    try:
+        moment = dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        moment = None
+    if moment is not None and moment.tzinfo is not None:
+        return name_stamp(moment)
+    return stamp.replace(":", "-").replace(".", "-") if stamp else "unknown-time"

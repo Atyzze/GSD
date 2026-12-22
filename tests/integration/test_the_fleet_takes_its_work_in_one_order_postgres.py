@@ -96,6 +96,36 @@ def test_runs_go_to_the_zone_then_the_dex_laws_then_the_blind_draw_and_earlier_l
     assert W.claim_simulation_for_owner(repo, "executor-9") is None
 
 
+def test_the_dex_s_open_size_leads_its_claims_and_never_bars_an_idle_slot(folder):
+    from graph_scale_dynamics.observability import fleet_stalls
+    from graph_scale_dynamics.operations import study_map
+    from graph_scale_dynamics.scheduling import work_groups
+    repo, W, focus, camps, laws = folder
+    base = 100_000_000
+    other = study_map._insert(repo, camps["seeded"], _law(0.27))
+    third = study_map._insert(repo, camps["seeded"], _law(0.29))
+    _job(repo, camps["seeded"], laws["dex"], 256, priority=base + 256, status="leased")
+    deep, deeper = (_job(repo, camps["seeded"], other, n, priority=base + n) for n in (1024, 4096))
+    repo.set_flag(work_groups.VERIFYING_FLAG, "256")
+    moment = {"waiting_by_reason": fleet_stalls.waiting_by_reason(repo), "offered": fleet_stalls.offered(repo)}
+    assert moment["offered"]["dex_open_to"] == 256
+    assert moment["waiting_by_reason"]["claimable"]["by_n"] == {"1024": 1, "4096": 1}
+    assert fleet_stalls.claimable_only_above_the_dex_size(moment), (
+        "the moment 1112's record could not explain: every seed the claim's clauses allow lies above the open size")
+    assert fleet_stalls.summary([dict(moment, at="t", slots=[])])["claimable_only_above_the_dex_size"] == {
+        "moments": 1, "open_to": {"256": 1}}
+    why: dict = {}
+    first = W.claim_simulation_for_owner(repo, "executor-1", why)
+    assert first is not None and first["job_id"] == deep and why["claim"] == "a seed", (
+        "on 1115 this slot took nothing ('no offer gave a seed') while one law ran its seeds at the open size")
+    led = _job(repo, camps["seeded"], third, 256, priority=base + 256)
+    blind = _job(repo, camps["blind"], laws["blind"], 64, priority=base + 64)
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}")["job_id"] for i in range(2, 5)]
+    assert taken == [led, blind, deeper], (
+        "a seed at the open size first, then every other campaign's work, then the dex above the open size, smallest first")
+    assert W.claim_simulation_for_owner(repo, "executor-9") is None
+
+
 def test_probes_are_read_in_the_same_order_and_their_slots_follow_the_first_work(folder):
     from graph_scale_dynamics.scheduling import work_groups
     repo, W, focus, camps, laws = folder

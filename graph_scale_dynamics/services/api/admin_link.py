@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from graph_scale_dynamics.infrastructure.request_policy import WRONG_TOKEN_WAIT_SECONDS
+from graph_scale_dynamics.domain import clock
 from graph_scale_dynamics.observability.console import iso_utc_now
 
 CONTRACT = "gsd-admin-link-2"
@@ -177,7 +178,7 @@ class AdminLink:
                 return
             self._guesses_said_at = now
             wrong, not_judged = self._guesses["wrong"], self._guesses["not_judged"]
-        self._say(f"{iso_utc_now()} [api] admin: {wrong} wrong token(s) since this run began, each answered after "
+        self._say(f"{clock.line_stamp()} [api] admin: {wrong} wrong token(s) since this run began, each answered after "
                   f"{WRONG_TOKEN_WAIT_SECONDS:g} s; {not_judged} not judged while one waited")
 
     def refused(self, given: str | Judged, route: str) -> None:
@@ -193,12 +194,12 @@ class AdminLink:
             stale, none = self._unsaid["stale"], self._unsaid["none"]
             self._unsaid = {"stale": 0, "none": 0}
             self._said_at = now
-        self._say(f"{iso_utc_now()} [api] admin: refused {stale + none} write(s) since the last such line: {stale} "
+        self._say(f"{clock.line_stamp()} [api] admin: refused {stale + none} write(s) since the last such line: {stale} "
                   f"with an admin link that is not this run's (this run's was made {self.minted_utc}), {none} with "
                   f"none; the last on {route}")
 
     def accepted(self, route: str, action: str | None = None) -> None:
-        self._say(f"{iso_utc_now()} [api] admin: {route}{' ' + action if action else ''} accepted, with this run's "
+        self._say(f"{clock.line_stamp()} [api] admin: {route}{' ' + action if action else ''} accepted, with this run's "
                   f"admin link (made {self.minted_utc})")
 
     def payload(self, given: str | Judged, *, loopback: bool) -> dict:

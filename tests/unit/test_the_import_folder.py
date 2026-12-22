@@ -123,18 +123,6 @@ def test_only_a_bundle_in_the_folder_can_be_named(tmp_path):
         imports.named(None, ["study_174_a"])
 
 
-def test_opening_the_folder_asks_the_host_s_file_manager_and_says_so_when_there_is_none(tmp_path, monkeypatch):
-    folder, report_root = _layout(tmp_path)
-    inbox = imports.folder_of(report_root)
-    launched = []
-    monkeypatch.setattr(imports, "opener", lambda: ["xdg-open"])
-    assert imports.open_folder(inbox, launch=launched.append) == {"opened": str(inbox)}
-    assert launched == [["xdg-open", str(inbox)]] and inbox.is_dir()
-    monkeypatch.setattr(imports, "opener", lambda: None)
-    with pytest.raises(ValueError, match="no file manager"):
-        imports.open_folder(inbox, launch=launched.append)
-
-
 def test_the_ticked_bundles_are_seeded_and_a_refused_one_is_said(tmp_path, monkeypatch):
     from graph_scale_dynamics.operations import study_seed
     folder, report_root = _layout(tmp_path)
@@ -154,18 +142,16 @@ def test_the_ticked_bundles_are_seeded_and_a_refused_one_is_said(tmp_path, monke
         imports.seed(None, inbox, ["study_170_b"])
 
 
-def test_the_map_route_opens_the_folder_and_seeds_the_ticked_beside_the_focus_s_own_actions(tmp_path, monkeypatch):
+def test_the_map_route_seeds_the_ticked_beside_the_focus_s_own_actions_and_opens_no_folder(tmp_path, monkeypatch):
     from graph_scale_dynamics.operations import focus
     from graph_scale_dynamics.services.api import focus_route, study_route
     folder, report_root = _layout(tmp_path)
     monkeypatch.setattr(study_route, "REPORT_ROOT", report_root)
-    launched = []
-    monkeypatch.setattr(imports, "opener", lambda: ["open"])
-    monkeypatch.setattr(imports, "open_folder", lambda where: launched.append(where) or {"opened": str(where)})
+    with pytest.raises(ValueError, match="do must be one of"):
+        focus_route.act(None, {"do": "open_import"})
+    assert not hasattr(imports, "open_folder") and not hasattr(imports, "receive"), "the page neither opens the folder nor uploads"
     monkeypatch.setattr(imports, "seed", lambda repo, where, names: {"seeded": [{"bundle": n} for n in names], "failed": []})
     monkeypatch.setattr(focus, "act", lambda repo, body: {"ok": True, "did": body["do"], "focus_act": True})
-    assert focus_route.act(None, {"do": "open_import"})["opened"] == str(folder / "import")
-    assert launched == [folder / "import"]
     assert focus_route.act(None, {"do": "seed", "bundles": ["a"]})["seeded"] == [{"bundle": "a"}]
     assert focus_route.act(None, {"do": "seed", "bundle": "/x"}).get("focus_act"), "a path still reaches the focus's own seed"
     assert focus_route.act(None, {"do": "lean", "focus": 0.5}).get("focus_act")

@@ -7,7 +7,7 @@ import threading
 import time
 from pathlib import Path
 
-from graph_scale_dynamics.observability.console import iso_utc_now
+from graph_scale_dynamics.domain import clock
 
 MAX_BYTES = 32 * 1024 * 1024
 GENERATIONS = 3
@@ -32,7 +32,7 @@ class ConsoleLog:
         self._unwarned = 0
 
     def line(self, source: str, text: str) -> bool:
-        data = f"{iso_utc_now()} [{source}] {text.rstrip(chr(10)).rstrip(chr(13))}\n".encode("utf-8", "replace")
+        data = f"{clock.line_stamp()} [{source}] {text.rstrip(chr(10)).rstrip(chr(13))}\n".encode("utf-8", "replace")
         with self._lock:
             try:
                 if self._handle is None:
@@ -72,7 +72,7 @@ class ConsoleLog:
         if now - self._warned_at < WARN_EVERY_SECONDS:
             return
         self._warned_at = now
-        message = (f"{iso_utc_now()} [console-log] {self._unwarned} line(s) not written to {self.path} "
+        message = (f"{clock.line_stamp()} [console-log] {self._unwarned} line(s) not written to {self.path} "
                    f"({self.last_error}); the terminal still shows them\n")
         self._unwarned = 0
         terminal_write(message.encode("utf-8", "replace"), self.terminal)

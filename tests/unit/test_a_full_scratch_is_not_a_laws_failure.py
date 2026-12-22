@@ -100,7 +100,7 @@ def test_the_executor_waits_for_room_instead_of_crashing(monkeypatch, tmp_path):
     repo, blobs = _WorkerRepo(), BlobStore(tmp_path / "blobs")
     claims = []
     monkeypatch.setattr(executor.worker, "claim_simulation_for_owner",
-                        lambda repo, owner: claims.append(owner) or dict(JOB))
+                        lambda repo, owner, why=None: claims.append(owner) or dict(JOB))
 
     def full(*args, **kwargs):
         raise OSError(errno.ENOSPC, "No space left on device")
@@ -331,7 +331,7 @@ def test_the_worker_that_grew_a_seed_probes_it_before_it_takes_new_work(monkeypa
     from graph_scale_dynamics.services.executor import main as executor
     job = {"job_id": "j" * 64, "lease_generation": 1}
     asked = []
-    monkeypatch.setattr(executor.worker, "claim_simulation_for_owner", lambda repo, owner: dict(job))
+    monkeypatch.setattr(executor.worker, "claim_simulation_for_owner", lambda repo, owner, why=None: dict(job))
     monkeypatch.setattr(executor.worker, "run_one", lambda *a, **k: None)
     monkeypatch.setattr(executor, "scratch_room", lambda path, kind: (True, None))
     monkeypatch.setattr(executor.analyzer, "process_new",

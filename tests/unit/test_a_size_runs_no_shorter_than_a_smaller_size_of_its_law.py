@@ -201,3 +201,25 @@ def test_the_audit_tool_says_each_kind_and_names_every_miss():
     said = floor_audit.said(found)
     assert said[0].startswith("4 of 9 seeds of a law from N=1,024") and len(said) == 1 + len(F.AUDIT) + 1
     assert "bbbbbbbbbbbb at N=4,096, campaign 1, seed 2: 80.0 moves a node against 100.0" in said[-1]
+
+
+def test_the_audit_reads_each_seed_against_the_floor_its_run_could_ask_when_it_ended():
+    row = lambda n, seed, chain, moves, at, **more: dict({"candidate_id": "b" * 64, "campaign_id": "4", "n": n, "seed": seed,
+                                                           "chain": chain, "moves": moves * n, "ran": True, "certified": True,
+                                                           "seed_ended": "completed", "recorded_utc": at}, **more)
+    smaller = [row(1024, 9, "empty", 960, "2026-12-19T19:21:03Z"), row(1024, 9, "empty", 7680, "2026-12-19T20:44:24Z",
+                                                                       certified=False, seed_ended="ceiling"),
+               row(1024, 10, "empty", 7680, "2026-12-19T20:44:31Z", certified=False, seed_ended="ceiling"),
+               row(1024, 10, "empty", 960, "2026-12-19T19:21:03Z")]
+    larger = [row(4096, 9, "empty", 1920, "2026-12-19T20:44:03Z"), row(4096, 10, "empty", 1920, "2026-12-19T20:43:59Z")]
+    found = F.audit(smaller + larger, 256)
+    assert found["under"][F.AUDIT[3]] == 0 and found["under"][F.AUDIT[2]] == 2, (
+        "a seed that ended before its law's longer runs at a smaller size were recorded ran before its floor, whichever "
+        "of a seed's rows comes first")
+    late = [row(4096, 11, "empty", 1920, "2026-12-19T20:45:00Z")]
+    found = F.audit(smaller + larger + late, 256)
+    assert found["under"][F.AUDIT[3]] == 1 and found["missed"] == [
+        {"law": "b" * 64, "n": 4096, "campaign_id": "4", "seed": "11", "moves_a_node": 1920.0, "floor": 7680.0}], (
+        "one that ended after them, below them, missed the floor it could have asked")
+    same = [row(4096, 12, "empty", 1920, "2026-12-19T20:44:24Z")]
+    assert F.audit(smaller + same, 256)["under"][F.AUDIT[3]] == 0, "a run recorded in the same second was not there to ask"

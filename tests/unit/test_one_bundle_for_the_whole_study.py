@@ -248,6 +248,12 @@ def test_the_web_process_lists_and_serves_the_study_beside_the_campaign_roots(tm
         assert status == 200 and headers["Content-Type"] == "application/zstd"
         assert "attachment" in headers["Content-Disposition"]
         assert body == (B.bundles_dir(base) / entry["filename"]).read_bytes()
+        from urllib.parse import quote
+        local = B.bundles_dir(base) / "study_533_2026-12-19T19-46-26+0100.tar.zst"
+        local.write_bytes(body)
+        status, _, served = get(index["download_prefix"] + quote(local.name, safe=""))
+        assert status == 200 and served == body, "a name on the local clock, its + sent by the page as %2B"
+        assert get("/reports/study/bundles/%2e%2e/%2e%2e/live_campaign_1/manifest.json")[0] == 404, "decoded, still only the folder"
         status, headers, _ = get(index["download_prefix"] + entry["gates"])
         assert status == 200 and headers["Content-Type"].startswith("text/html"), "the gate trees' page (578)"
         assert get("/reports/study/../live_campaign_1/manifest.json")[0] == 404, "only the bundles folder"

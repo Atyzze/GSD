@@ -46,9 +46,9 @@ def test_a_second_write_reads_no_evidence_it_kept_and_gives_the_same_rows(isolat
         assert [list(row) for row in again] == [list(row) for row in plain], "and its fields stand in the same order"
         assert counted.read == [] and second.used[K.EVIDENCE] == 1 and second.made[K.EVIDENCE] == 0, (
             "193 at 19:02Z: the evidence of 648 laws' runs read again at every write, 25.6 s of its 97.7")
-        assert second.said() == {"contract": K.CONTRACT, "read": {K.PROBES: 0, K.EVIDENCE: 1, K.SECONDS: 0},
-                                 "used": {K.PROBES: 0, K.EVIDENCE: 1, K.SECONDS: 0},
-                                 "made": {K.PROBES: 0, K.EVIDENCE: 0, K.SECONDS: 0}, "dropped": {}}
+        assert second.said() == {"contract": K.CONTRACT, "read": {K.PROBES: 0, K.EVIDENCE: 1, K.SECONDS: 0, K.VALUES: 0},
+                                 "used": {K.PROBES: 0, K.EVIDENCE: 1, K.SECONDS: 0, K.VALUES: 0},
+                                 "made": {K.PROBES: 0, K.EVIDENCE: 0, K.SECONDS: 0, K.VALUES: 0}, "dropped": {}}
     finally:
         repo.close()
 

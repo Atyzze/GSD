@@ -115,7 +115,7 @@ def test_every_read_that_walks_the_database_or_the_disk_waits_for_the_dashboard_
     finally:
         release.set()
     thread.join(timeout=20)
-    assert holder["answer"] == (200, {"campaign_id": "hold"})
+    assert holder["answer"][0] == 200 and holder["answer"][1]["campaign_id"] == "hold" and "fleet_stalls" in holder["answer"][1]
     for path in ("/api/performance/c1", "/api/supervisor-log", "/api/gate/c1", "/api/schema"):
         status, _body = _get(port, path, **{"X-GSD-Admin-Token": TOKEN})
         assert status != 503, (path, status)

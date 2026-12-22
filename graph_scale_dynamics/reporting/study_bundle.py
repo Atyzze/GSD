@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from graph_scale_dynamics.infrastructure.files import atomic_write
 
+import datetime as dt
 import hashlib
 import io
 import json
@@ -494,8 +495,9 @@ def build(base: Path, repo, campaign_ids: list[str], *, request_id: str | None =
     base = Path(base)
     clock = StepClock(on_step)
     clock.step("parts")
+    from graph_scale_dynamics.domain.clock import name_stamp
     sid, built = study_id(base, repo), _utc()
-    stem = f"study_{sid}_{built.replace(':', '-')}"
+    stem = f"study_{sid}_{name_stamp(dt.datetime.fromisoformat(built.replace('Z', '+00:00')))}"
     late = set(str(c) for c in campaign_ids) - set(str(c) for c in finished) if finished is not None else set()
     parts = [{"campaign_id": str(cid), "why": "its report cycle did not finish in this request"} if str(cid) in late
              else _part(base, str(cid)) for cid in campaign_ids]

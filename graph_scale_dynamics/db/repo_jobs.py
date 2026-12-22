@@ -96,6 +96,7 @@ class JobStore:
             "j.priority,RANDOM()" if order == "priority_random" else
             "j.n DESC,j.priority,j.created_utc,j.job_id" if order == "deepest" else
             f"j.priority / {QUEUE_RANK_STEP},cc.admission_sequence,j.n,j.created_utc,j.job_id" if order == "by_law" else
+            f"j.n,j.priority / {QUEUE_RANK_STEP},cc.admission_sequence,j.created_utc,j.job_id" if order == "smallest_first" else
             f"j.priority / {QUEUE_RANK_STEP},j.created_utc,j.job_id" if order == "oldest" else
             "j.priority,j.created_utc,j.job_id"
         )

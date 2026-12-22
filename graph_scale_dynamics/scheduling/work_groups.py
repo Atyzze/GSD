@@ -241,6 +241,7 @@ def group_of(row: dict) -> str:
 
 
 BY_LAW = "by_law"
+SMALLEST_FIRST = "smallest_first"
 VERIFY_TO = 4096
 
 
@@ -257,6 +258,10 @@ def claim_bounds(tier: int, verifying_to: int | None = None) -> list[dict]:
     if tier == DEX_TIER:
         return [{"order": BY_LAW, "max_n": int(verifying_to or VERIFY_TO)}] + ([] if verifying_to else [{"order": BY_LAW}])
     return [{}]
+
+
+def above_the_open_size(verifying_to: int) -> dict:
+    return {"order": SMALLEST_FIRST, "min_n": int(verifying_to) + 1}
 
 
 def in_turn(tier: int, rows: list[dict]) -> list[list[dict]]:

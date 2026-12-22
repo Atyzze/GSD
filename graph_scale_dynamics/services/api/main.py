@@ -34,7 +34,8 @@ from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability import (
     live_panel as _live, dashboard_timing, evidence_sources, incidents, law_status, memory_ledger,
 )
-from graph_scale_dynamics.observability.console import error as console_error, iso_utc_now
+from graph_scale_dynamics.domain import clock
+from graph_scale_dynamics.observability.console import error as console_error
 from graph_scale_dynamics.observability.heartbeat import start_heartbeat_thread
 from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, quiet_report
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
@@ -63,7 +64,6 @@ ROOT = PROJECT_ROOT
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 
 MAX_REQUEST_BYTES = 1_000_000
-MAX_UPLOAD_BYTES = 4 << 30
 SOCKET_TIMEOUT_SECONDS = 60.0
 ANSWER_CHUNK_BYTES = 1 << 20
 
@@ -566,14 +566,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             if not self._host_authorized():
                 return
             parts = [p for p in self._route_path().split("/") if p]
-            if parts == focus_route.UPLOAD:
-                if not self._request_authorized(focus_route.UPLOAD_TYPE):
-                    self.close_connection = True
-                    return
-                if not self._admin_authorized():
-                    self.close_connection = True
-                    return
-                return focus_route.upload(self, db_path, MAX_UPLOAD_BYTES)
             if not self._json_request_authorized():
                 return
             if readings_route.handles(parts):
@@ -750,7 +742,10 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
             if parts[:2] == ["api", "performance"] and len(parts) == 3:
                 try:
                     with Repo(db_path) as repo_for_evidence:
-                        self._json(evidence_sources.performance_payload(repo_for_evidence, str(parts[2])))
+                        from graph_scale_dynamics.observability import fleet_stalls
+                        self._json(dict(evidence_sources.performance_payload(repo_for_evidence, str(parts[2])),
+                                        fleet_stalls={"said": fleet_stalls.SAID,
+                                                      "moments": fleet_stalls.kept(calibration_root_path.parent)}))
                 except Exception as exc:
                     self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
                 return
@@ -1251,14 +1246,14 @@ def main(argv=None) -> int:
     )
     server.start_record(lambda: {"event_streams": events.open_count()})
     server.record.keep_in(dashboard_record.file_of(Path(args.blobs).resolve().parent))
-    print(f"{iso_utc_now()} [api] API control plane listening on {args.bind}:{args.port}; resident dashboard path uses bounded SQL summaries")
-    print(f"{iso_utc_now()} [api] report generation is out of process and on request only; a cycle runs only while no work is in flight")
+    print(f"{clock.line_stamp()} [api] API control plane listening on {args.bind}:{args.port}; resident dashboard path uses bounded SQL summaries")
+    print(f"{clock.line_stamp()} [api] report generation is out of process and on request only; a cycle runs only while no work is in flight")
     if report_campaign_id is not None:
-        print(f"{iso_utc_now()} [api] report control campaign {report_campaign_id}; live immutable snapshot capability {'active' if internal_token else 'disabled'}")
-    print(f"{iso_utc_now()} [api] local admin capability active; secret intentionally not printed")
+        print(f"{clock.line_stamp()} [api] report control campaign {report_campaign_id}; live immutable snapshot capability {'active' if internal_token else 'disabled'}")
+    print(f"{clock.line_stamp()} [api] local admin capability active; secret intentionally not printed")
 
     _sidecar_at_start = _published_sidecar_reading()
-    print(f"{iso_utc_now()} [api] cpu power: {_power_sidecar.describe_reading(_sidecar_at_start)}")
+    print(f"{clock.line_stamp()} [api] cpu power: {_power_sidecar.describe_reading(_sidecar_at_start)}")
 
     start_heartbeat_thread("api", args.db, detail=lambda: {
         "bind": f"{args.bind}:{args.port}",
@@ -1278,7 +1273,6 @@ def main(argv=None) -> int:
     signal.signal(signal.SIGTERM, _interrupt)
     signal.signal(signal.SIGINT, _interrupt)
     from graph_scale_dynamics.operations import dex_law, landscape_page
-    from graph_scale_dynamics.services.api import focus_route
     closing = threading.Event()
     threading.Thread(target=dex_law.keep_reading_ahead, args=(focus_route.import_folder, closing),
                      name="gsd-dex-read-ahead", daemon=True).start()

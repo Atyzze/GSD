@@ -623,13 +623,11 @@ nothing too, each run here again: one of a whole study is a second blind draw's 
 purpose. The Dex page shows each row as taken, waits a pass, let go or refused; its merge ticks are gone, the folder's
 dex being the merge of everything taken.
 
-**Uploading a dex on the Dex page** (1026). Beside the import folder's path, "upload a dex or study bundle" (on the
-admin link) sends a `.tar.zst` as it was downloaded into the folder's `import/` under its own name: never over a file
-the folder holds, refused if it is not zstd, cut short or unreadable, and up to 4 GiB. A dex is read in at the
-controller's next pass, within a minute; a study bundle too, since 1070 (below). **One dex at a time**
-(1027): while a dex read in is being verified, classed or sampled, the page says "a dex is in hand" with its progress,
-a dex chosen then is not sent, and a dex put into the folder by hand waits there, its row saying what it waits on;
-study bundles can still be uploaded. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was
+**Putting a dex in** (1109: the page no longer uploads). The Dex page names the folder's `import/`; a `.tar.zst` as
+it was downloaded, or its unpacked folder, put there is read in at the controller's next pass, within a minute; a
+study bundle too, since 1070 (below). **One dex at a time** (1027): while a dex read in is being verified, classed or
+sampled, the register's row "import" says what is in hand, and a dex put into the folder then waits there, its row
+saying what it waits on. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was
 read in: ..."), with its laws judged so far, and its laws run ahead of the blind draw however late it came. Each row of
 the import list says what reading it again to the study's level costs: its record's chain seconds times what a run
 here takes against them, once five of a dex's laws have run at that size here (on the host 2.1 at N=16,384), else the
@@ -686,9 +684,10 @@ N=65,536, and are compared with their record chain by chain; its 306 other laws,
 its reason, and never run. A law goes on while any of its starts is at rest;
 from N=1,024 every size of a law runs the length of its longest, and from 256 none runs shorter than a smaller one; a seed ended by its size's budget is not
 bought a longer run. No law is drawn blind, no gate holds, nothing is pushed or zoned by itself; a press on a law's page runs first. Priced from 194's own
-runs of the same laws: about 370 worker hours, up to 410. `python3 tools/study_195_reading.py <bundle>` reads T1 to T6, committed before any start, on a bundle at
-any time; T1 (no member differs from its record) and T2 (no archived law runs) fail at their first exception, the rest are judged once every member is read
-at 65,536 or has ended. Who left the dex, and every number that moved: the Dex page's fold "two dexes compared", dex 194 against the folder's last.
+runs of the same laws: about 370 worker hours, up to 410. `python3 tools/study_195_reading.py <bundle>` reads T1 to T8, committed before any start, on a bundle at
+any time; T1 (no member differs from its record), T2 (no archived law runs), T7 (every chain carries its start counts and its accepted moves by kind, and they
+add up; 1107) and T8 (every stored mean is its seeds'; 1107) fail at their first exception, the rest are judged once every member is read
+at 65,536 or has ended. From 1107 a chain's row says how many of its own start's edges its graph still holds, after each chunk and at the end. Who left the dex, and every number that moved: the Dex page's fold "two dexes compared", dex 194 against the folder's last.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
