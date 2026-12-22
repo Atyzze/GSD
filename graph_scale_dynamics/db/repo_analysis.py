@@ -611,12 +611,6 @@ class AnalysisStore:
         ).fetchall()
         return {int(row["tier"]): int(row["c"]) for row in rows}
 
-    def work_beside_the_mode(self, only: tuple | None) -> dict[str, int]:
-        from graph_scale_dynamics.operations import films
-        from graph_scale_dynamics.scheduling import pressed
-        seeds, made = pressed.beside(self, only), films.counted(self)
-        return {"queued": seeds["queued"] + made["queued"], "leased": seeds["leased"] + made["leased"]}
-
     def mode_campaigns(self) -> tuple | None:
         from graph_scale_dynamics.operations import modes
         mode = modes.here(self)
@@ -635,9 +629,6 @@ class AnalysisStore:
         if "tiers" in work:
             from graph_scale_dynamics.scheduling.allocation import first_work
             backlog, queued = first_work(work["tiers"], probes, backlog, queued)
-        beside = self.work_beside_the_mode(only)
-        queued += beside["queued"]
-        work = dict(work, queued=int(work["queued"]) + beside["queued"], leased=int(work["leased"]) + beside["leased"])
         allocation = compute_allocation(
             total_slots=total_slots,
             max_analyzers=max_analyzers,

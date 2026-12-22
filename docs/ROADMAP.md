@@ -24,16 +24,6 @@ Only what nobody but the operator can say, in plain words; a question leaves whe
 standing decisions". **Before a question is asked** it is looked up there, in `docs/agent/HANDOFF.md`, "Settled", and in the last design that met it (1097 asked
 one settled since 170). Those asked before 1098, with their defaults, which stand: `docs/agent/past/ROADMAP_BEFORE_1098.md`.
 
-* **Does a law parked because it made no work count as ended in 195's reader?** (asked at 1120.) Law 679b013f2996 was parked at 64, its seeds
-  there all run and nothing in flight, its last decision a hold; the readers count a law as ended only by a decision to stop or finish it, so 195
-  reads "1 still going" and is never judged. Advised: yes (a law ends where its decision stopped or finished it or its state is terminal): every
-  bar then holds, and the reading is committed with the landscape against dex 194. The readers are held by the science freeze, so it is their word.
-* **Which group comes after 195** (asked at 1112)? The pictures come first, on their word of 14:41; after them, advised: the fewest edges a
-  space needs (known answers, no study), then the paper.
-* **Directed graphs: keep, park, or drop?** They had them next after 195 (2026-12-17 11:16, "thats for later" at 13:10) and are now of two
-  minds (2026-12-20 12:54: "im having conflicting thoughts about doing directed graphs afterwards"). Advised: park them behind the
-  pictures and the known answers of sparse spaces, which are cheaper and say more about the laws already in the dex. Default: parked,
-  not dropped.
 * **The parked ideas** (group F below): close each with its reason, or keep it parked. Default: kept parked.
 * **Is a small test of the trap from empty wanted?** (asked 2026-12-16 09:11, no answer yet.) The square lattice is the lowest energy of law P1 and no run from
   empty reaches it. Running the same law at several temperatures that trade places (tempering) is the standard remedy; a script on P1 alone, a few hours
@@ -45,22 +35,31 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 
 ## Planned builds, in order
 
-1099 to 1106 were made in one run on the operator's word (2026-12-19 01:15); 1107 and 1108 on their word of 14:23 that day; 1109 on the
-roadmap of 19:42, agreed at 20:14; 1110 and 1111 on their word of 2026-12-20 00:23. **1112 is the handover build** (12:54: "make 1112 and
-also make it the handover build because it seems like until all dex results are in, there isnt much left to do, so might as well focus
-on doing a clean proper handover at the same time"): it records why seeds wait while slots stand free, and puts the roadmap in groups.
-1113, on their word of 14:41, plans the film of a run; 1114 (15:49) makes its standard procedural; 1115 (16:40) makes it a tool of the tree and hands over.
-1116 to 1119 on their word of 21:45 ("agree with all recommendations, start building please"): the fix of the free slots first, then the films, one made
-at a time, each build delivered as its archive and a pull request; 1120 (11:30) gave them a slot when the mode had nothing, 1121 (13:13) set the
-law page right.
-No gate and no skip rule on the dex in any of them (2026-12-19 00:57). The order inside group A is set; which group comes next waits for
-their word ("Questions for the operator").
+**The ten builds to 1131**, approved on 2026-12-21 at 16:27 ("I agree with the overal recommendations"), in this order. Half of each build's effort goes to
+folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
-**A. Finishing study 195**, before anything else:
+1. **1122** (this build): films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
+2. **1123: a job a start.** Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis alone. The
+   pair of empty and random that every seed is made to run goes, with the rule that skips the other starts where both end at the cap (it left 61 starts unrun in 195).
+   The run rules may change for it (their "Yes." of 16:27); a chain is the same to the bit whatever runs beside it (checked on two laws). At a
+   finite temperature "empty and random agree" is a reading of its own, no longer a condition for passing. A fresh schema with it.
+3. **1124**: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
+   already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed.
+4. **1125: study 196**, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
+5. **1126**: the Dex page becomes a list of classes; a start that was not read makes no class of its own (104 of 195's 182 classes hold one).
+6. **1127**: a class's page: what its laws share, their ranges, each start by size, the outliers.
+7. **1128**: proof by start and size that no move can be taken, checked against 195's runs, then used to skip them (52 of 422 core hours there).
+8. **1129**: how long a run needs, told ahead for its set of terms, in shadow, with the reason where it cannot be told.
+9. **1130**: forecasts that made no wrong call set the budget and go on learning; a share still runs long as a check.
+10. **1131**: the first reading of 196, a clean-up, and the handover.
+
+What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
+
+**A. Finishing study 195** (with 1124):
 
 1. **195's final reading**: once every member is read at 65,536 or has ended, T1 to T8 judged on the criterion committed at 1107, and nothing
-   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page). Read at 1120 on the bundle of
-   2026-12-21 11:26: every member ended; with a law parked for making no work counted as ended every bar holds; on their word (below).
+   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page). Every member ended by the bundle of
+   2026-12-21 11:26; with the law parked for making no work counted as ended (their word of 16:27) every bar holds. Committed at 1124.
 2. **The claims that stop while seeds wait**: named by 195's bundle of 2026-12-20 20:49 (the dex's open size barred every claim above it
    while one law ran late seeds below it) and mended at **1116** (the open size leads, never bars). What is left: the next bundle after 1116
    is applied should show no stretch of free slots but the restarts (`tools/fleet_reading.py`, "every claimable seed above the size the dex
@@ -69,13 +68,7 @@ their word ("Questions for the operator").
    from its own probe values; the words read with each start's moves and ending, as the folder reads them; the law page pooling a run's
    seeds with the dex's; each table at its own grain with one joined view.
 
-**B. Pictures**, next while 195 runs (the operator, 2026-12-20 14:41: "for now lets bolt on this last additional thing to this project"):
-the film of a run from its first move to its last, made by running the seed again, no graph stored
-(`docs/roadmap/pictures/the_film_of_a_run.md`). **1115** the film made by a tool, refused where its end is not its record's (built); **1117** the film
-as queued work, one made at a time beside the study's work (built); **1118** a button beside each start's "+" on the law page (built); **1119** the films on the home
-page's "Now researching" (built); **1121** each film a download kept in the folder's `video/`, a made film's button asking whether to download it or
-make one of another seed (built). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
-holds N by N arrays, 34 GB each at 65,536).
+**B. Pictures**: the film of a run (`docs/roadmap/pictures/the_film_of_a_run.md`), made at 1115 to 1122. Left: all eight starts side by side.
 
 **C. Science after 195**, each a build or a study of its own:
 

@@ -7,27 +7,29 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-films-2"
+CONTRACT = "gsd-films-3"
 WORK_KIND = "film"
-AT_ONCE = 1
-LAYOUT_BYTES_PER_NODE_PAIR = 89
+PASSED_BY_SECONDS = 600.0
+UNFIT_SECONDS = 60.0
+LAYOUT_BYTES_PER_NODE_PAIR = 40
 EDGE_BYTES = 16
 SUBMITTED, RUNNING, DONE, REFUSED, FAILED = "submitted", "running", "done", "refused", "failed"
 OPEN = (SUBMITTED, RUNNING)
 STALE_SECONDS = 3600.0
-TOLD_EVERY_SECONDS = 2.0
-LOCK_KEY = 1_117_001
+TOLD_EVERY_SECONDS = 1.0
 GIB = 1024 ** 3
 NEWEST = 3
 PHASES = ("replay", "layout", "frames")
 VIDEO_FOLDER = "video"
-SHOWN = {"given": "random", "tesseract": "4D"}
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
-        "that seed's own record (its memory and its chains' seconds) and the layout's arrays (89 bytes a pair of nodes), refused "
-        "where it would not fit the host's room or its record cannot be filmed, and made by one slot at a time beside the "
-        "study's own work; the film and its JSON go to the blob store, never a graph, and the film is kept in the folder's "
-        "video/ as the law's id, N, the start and the seed, offered on the law's page as a download")
+        "that seed's own record (its memory and its chains' seconds) and the layout's arrays (40 bytes a pair of nodes), refused "
+        "where it would not fit the host's room or its record cannot be filmed; every free slot takes one while its memory fits beside "
+        "what runs, after the seeds pressed for and before any other work, and the blind draw starts nothing while a film waits; where a seed is "
+        "pressed for and no slot is free the newest film goes back to the queue; each film's "
+        "time, phase by phase, its size, its frames and the most memory its slot held are kept with the build that made it, and time "
+        "the next; the film and its JSON go to the blob store, never a graph, and the film is kept in the folder's "
+        "video/ under the law's short id, N, the start and the seed, played on the law's page or downloaded")
 
 
 class Stopped(Exception):
@@ -38,8 +40,9 @@ def attempt_id(law: str, n: int, start: str, seed: int) -> str:
     return f"film-{str(law)[:16]}-{start}-n{int(n)}-s{int(seed)}"
 
 
-def video_name(law: str, n: int, start: str, seed: int) -> str:
-    return f"{law}_N{int(n)}_{SHOWN.get(str(start), str(start))}_seed{int(seed)}.mp4"
+def file_of(film: dict) -> str:
+    from graph_scale_dynamics.research import film as F
+    return F.file_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
 
 
 def video_of(var) -> Path:
@@ -60,7 +63,7 @@ def kept_in(video: Path, name: str, source: Path) -> Path:
 
 
 def _kept(blobs, video: Path | None, film: dict) -> dict:
-    name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
+    name = file_of(film)
     if video is None:
         return {"file": name, "video": None}
     artifact = str((film.get("film") or {}).get("artifact") or "")
@@ -79,9 +82,12 @@ def keep_every_film(repo, blobs, video: Path) -> list[str]:
     for film in films_of(repo):
         if film["status"] != DONE or not (film.get("film") or {}).get("artifact"):
             continue
-        name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
-        if (Path(video) / name).is_file() and (film.get("film") or {}).get("video"):
+        name = file_of(film)
+        before = (film.get("film") or {}).get("video")
+        if (Path(video) / name).is_file() and before == f"{VIDEO_FOLDER}/{name}":
             continue
+        if before and before != f"{VIDEO_FOLDER}/{name}" and (Path(video) / Path(before).name).is_file():
+            os.replace(Path(video) / Path(before).name, Path(video) / name)
         found = _kept(blobs, video, film)
         meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
                                             (film["attempt"],)).fetchone()["metadata_json"] or "{}")
@@ -141,16 +147,58 @@ def made_here(repo) -> list[dict]:
     return [film for film in films_of(repo) if film["status"] == DONE and film.get("seconds")]
 
 
-def other_seconds(made: list[dict], n: int, stages: int) -> dict | None:
+def _median(values: list[float]) -> float:
+    ordered = sorted(values)
+    return ordered[len(ordered) // 2]
+
+
+def costs(made: list[dict]) -> dict | None:
     if not made:
         return None
-    nearest = max(made, key=lambda film: (int(film["n"]), film.get("finished_utc") or ""))
-    layout = float(nearest["seconds"].get("layout") or 0.0)
-    spent = layout + float(nearest["seconds"].get("frames") or 0.0)
-    each = spent / max(1, int(nearest.get("stages") or 1))
-    return {"seconds": round(each * int(stages) * (int(n) / int(nearest["n"])) ** 3, 1),
-            "layout_share": round(layout / spent, 4) if spent > 0 else None,
-            "from": {"n": int(nearest["n"]), "stages": int(nearest.get("stages") or 0), "seconds": round(spent, 1)}}
+    newest = max(int(film.get("build") or 0) for film in made)
+    by_n: dict[int, list[dict]] = {}
+    for film in made:
+        if int(film.get("build") or 0) == newest:
+            by_n.setdefault(int(film["n"]), []).append(film)
+
+    def middle(found: list[dict], total, of) -> float:
+        return _median([float(total(film)) / max(1, int(film.get(of) or 1)) for film in found])
+
+    return {"build": newest, "sizes": {n: {
+        "films": len(found),
+        "layout": middle(found, lambda film: film["seconds"].get("layout") or 0.0, "stages"),
+        "frames": middle(found, lambda film: film["seconds"].get("frames") or 0.0, "frames"),
+        "bytes": middle(found, lambda film: (film.get("film") or {}).get("bytes") or 0, "frames"),
+        "seconds": _median([float(sum(film["seconds"].values())) for film in found])} for n, found in sorted(by_n.items())}}
+
+
+def _at(sizes: dict[int, dict], n: int, key: str, power: float) -> float:
+    if n in sizes:
+        return float(sizes[n][key])
+    near = min(sizes, key=lambda size: (abs(size - n), -size))
+    others = [size for size in sizes if size != near and sizes[size][key] > 0]
+    if others and sizes[near][key] > 0:
+        import math
+        other = min(others, key=lambda size: abs(size - near))
+        grown = math.log(sizes[near][key] / sizes[other][key]) / math.log(near / other)
+        power = min(LAYOUT_GROWS_AS, max(0.0, grown))
+    return float(sizes[near][key]) * (n / near) ** power
+
+
+LAYOUT_GROWS_AS = 3.0
+
+
+def expected(found: dict | None, n: int, stages: int, replay: float) -> dict | None:
+    if not found:
+        return None
+    from graph_scale_dynamics.research import film as F
+    sizes, frames = found["sizes"], F.frames_of(int(stages))
+    layout = _at(sizes, int(n), "layout", LAYOUT_GROWS_AS) * int(stages)
+    drawn = _at(sizes, int(n), "frames", 1.0) * frames
+    return {"replay": round(float(replay), 1), "layout": round(layout, 1), "frames": round(drawn, 1),
+            "total": round(float(replay) + layout + drawn, 1), "bytes": int(_at(sizes, int(n), "bytes", 0.0) * frames),
+            "timed_by": {"build": found["build"], "films": sum(size["films"] for size in sizes.values()),
+                         "measured": int(n) in sizes}}
 
 
 def price(repo, record: dict, *, stages: int | None = None) -> dict:
@@ -163,12 +211,10 @@ def price(repo, record: dict, *, stages: int | None = None) -> dict:
     need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), made, seed_bytes)
     room = room_bytes(repo)
     replay = replay_seconds(repo, record)
-    rest = other_seconds(made_here(repo), n, made)
     peak = int(record.get("peak_edges") or record.get("final_edges") or 0)
     return {"n": n, "stages": made, "bytes": need, "seed_bytes": seed_bytes, "room_bytes": room, "fits": need <= room,
             "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), made),
-            "replay_seconds": replay, "rest": rest,
-            "seconds": None if rest is None else round(replay + rest["seconds"], 1)}
+            "replay_seconds": replay}
 
 
 def _gib(value: int) -> str:
@@ -191,14 +237,16 @@ def row_of(repo, attempt: str) -> dict | None:
 
 def shown(row: dict) -> dict:
     meta = json.loads(row.get("metadata_json") or "{}")
+    film = dict(meta["film"], file=file_of(dict(meta, law=row.get("candidate_id")))) if meta.get("film") else None
     return {"attempt": str(row["auxiliary_attempt_id"]), "status": str(row["status"]), "law": str(row.get("candidate_id")),
             "campaign": str(row["campaign_id"]), "n": meta.get("n"), "start": meta.get("start"), "seed": meta.get("seed"),
             "name": meta.get("name"), "asked_utc": row.get("submitted_utc"), "started_utc": row.get("started_utc"),
             "finished_utc": row.get("finished_utc"), "worker": row.get("worker"), "price": meta.get("price"),
-            "progress": meta.get("progress"), "film": meta.get("film"), "json": meta.get("json"),
+            "progress": meta.get("progress"), "film": film, "json": meta.get("json"),
             "stages": meta.get("stages_made"), "frames": meta.get("frames"), "seconds": meta.get("seconds"),
-            "phases": meta.get("phases"),
-            "end": meta.get("end"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
+            "phases": meta.get("phases"), "build": row.get("build_number"), "peak_bytes": meta.get("peak_bytes"),
+            "child_pid": row.get("child_pid"),
+            "end": meta.get("end"), "carried_on": meta.get("carried_on"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
 
 
 def films_of(repo, law: str | None = None) -> list[dict]:
@@ -288,28 +336,77 @@ def recover(repo, *, alive=_alive) -> list[str]:
     return given
 
 
-def claim(repo, owner: str, *, build: int | None = None, alive=_alive) -> dict | None:
-    if repo.conn.execute("SELECT 1 FROM auxiliary_attempts WHERE work_kind=? AND status=? LIMIT 1",
-                         (WORK_KIND, SUBMITTED)).fetchone() is None:
+def resident_bytes(pid) -> int:
+    import psutil
+    try:
+        return int(psutil.Process(int(pid)).memory_info().rss) if pid else 0
+    except (psutil.Error, ValueError):
+        return 0
+
+
+def leases(conn) -> list[dict]:
+    return [{"kind": WORK_KIND, "id": str(row["auxiliary_attempt_id"]), "n": 0, "reserved_bytes": int(row["bytes"] or 0),
+             "observed_bytes": None, "current_bytes": resident_bytes(row["child_pid"]), "started_utc": row["started_utc"]}
+            for row in conn.execute(
+                "SELECT auxiliary_attempt_id, child_pid, started_utc, (metadata_json::jsonb #>> '{price,bytes}')::bigint AS bytes "
+                "FROM auxiliary_attempts WHERE work_kind=? AND status=?", (WORK_KIND, RUNNING)).fetchall()]
+
+
+def free_bytes(repo) -> tuple[int, bool]:
+    from graph_scale_dynamics.scheduling import memory
+    found = memory.admission_headroom(repo.conn, quantiles=memory.admission_quantiles(repo.conn))
+    return int(found["headroom_bytes"]), int(found["leases"]) > 0
+
+
+def next_that_fits(waiting: list[dict], free: int, more_to_come: bool, now: float | None = None) -> str | None:
+    for film in waiting:
+        if int(film["bytes"] or 0) <= int(free):
+            return str(film["attempt"])
+        waited = _seconds_since(film.get("asked_utc"), time.time() if now is None else float(now))
+        if more_to_come and waited is not None and waited >= PASSED_BY_SECONDS:
+            return None
+    return None
+
+
+def waiting(repo) -> bool:
+    conn = getattr(repo, "conn", None)
+    return conn is not None and conn.execute("SELECT 1 FROM auxiliary_attempts WHERE work_kind=? AND status=? LIMIT 1",
+                                             (WORK_KIND, SUBMITTED)).fetchone() is not None
+
+
+def _set_aside(repo, queue: list[dict], free: int) -> None:
+    for film in queue:
+        if int(film["bytes"] or 0) > int(free) and (_seconds_since(film["asked_utc"], time.time()) or 0.0) >= UNFIT_SECONDS:
+            repo.conn.execute(
+                "UPDATE auxiliary_attempts SET status=?, finished_utc=?, metadata_json=(COALESCE(metadata_json,'{}')::jsonb || ?::jsonb)::text "
+                "WHERE auxiliary_attempt_id=? AND status=?",
+                (REFUSED, utc_now(), json.dumps({"error": f"the film needs {_gib(int(film['bytes']))} and the host has {_gib(max(0, int(free)))} "
+                                                          "free with no seed and no other film running"}), film["attempt"], SUBMITTED))
+
+
+def claim(repo, owner: str, *, build: int | None = None, alive=_alive, free=free_bytes) -> dict | None:
+    from graph_scale_dynamics.scheduling.memory import MEMORY_CLAIM_LOCK
+    if not waiting(repo):
         return None
-    recover(repo, alive=alive)
-    row = repo.conn.execute(
-        "WITH held AS (SELECT pg_try_advisory_xact_lock(?) AS got), picked AS (SELECT a.auxiliary_attempt_id FROM "
-        "auxiliary_attempts a, held WHERE held.got AND a.work_kind=? AND a.status=? AND (SELECT COUNT(*) FROM auxiliary_attempts r "
-        "WHERE r.work_kind=? AND r.status=?) < ? ORDER BY a.submitted_utc, a.auxiliary_attempt_id LIMIT 1 FOR UPDATE OF a SKIP LOCKED) "
-        "UPDATE auxiliary_attempts t SET status=?,worker=?,child_pid=?,started_utc=?,build_number=? FROM picked "
-        "WHERE t.auxiliary_attempt_id=picked.auxiliary_attempt_id AND t.status=? RETURNING t.*",
-        (LOCK_KEY, WORK_KIND, SUBMITTED, WORK_KIND, RUNNING, AT_ONCE, RUNNING, str(owner), os.getpid(), utc_now(),
-         build, SUBMITTED)).fetchone()
+    repo.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
+    try:
+        recover(repo, alive=alive)
+        queue = [{"attempt": row["auxiliary_attempt_id"], "asked_utc": row["submitted_utc"], "bytes": row["bytes"]}
+                 for row in repo.conn.execute(
+                       "SELECT auxiliary_attempt_id, submitted_utc, (metadata_json::jsonb #>> '{price,bytes}')::bigint AS bytes "
+                       "FROM auxiliary_attempts WHERE work_kind=? AND status=? ORDER BY submitted_utc, auxiliary_attempt_id",
+                       (WORK_KIND, SUBMITTED)).fetchall()]
+        room, more_to_come = free(repo)
+        chosen = next_that_fits(queue, room, more_to_come)
+        if chosen is None and not more_to_come:
+            _set_aside(repo, queue, room)
+        row = None if chosen is None else repo.conn.execute(
+            "UPDATE auxiliary_attempts SET status=?,worker=?,child_pid=?,started_utc=?,build_number=? "
+            "WHERE auxiliary_attempt_id=? AND status=? RETURNING *",
+            (RUNNING, str(owner), os.getpid(), utc_now(), build, chosen, SUBMITTED)).fetchone()
+    finally:
+        repo.release_service_lock(MEMORY_CLAIM_LOCK)
     return None if row is None else dict(row)
-
-
-def counted(repo) -> dict:
-    found = {str(row["status"]): int(row["c"]) for row in repo.conn.execute(
-        "SELECT status, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? AND status IN (?,?) GROUP BY status",
-        (WORK_KIND, SUBMITTED, RUNNING)).fetchall()}
-    running = found.get(RUNNING, 0)
-    return {"queued": max(0, min(found.get(SUBMITTED, 0), AT_ONCE - running)), "leased": running}
 
 
 def _merged(repo, attempt: str, owner: str, more: dict, **columns) -> bool:
@@ -326,6 +423,19 @@ def tell(repo, attempt: str, owner: str, phase: str, done: int, of: int, *, phas
     if phases is not None:
         more["phases"] = dict(phases)
     return _merged(repo, attempt, owner, more)
+
+
+def gives_way(repo, attempt: str) -> bool:
+    from graph_scale_dynamics.scheduling import pressed
+    asked = len(pressed.waiting(repo, older_than=pressed.WAIT_SECONDS))
+    if not asked:
+        return False
+    films = [str(row["auxiliary_attempt_id"]) for row in repo.conn.execute(
+        "SELECT auxiliary_attempt_id FROM auxiliary_attempts WHERE work_kind=? AND status=? ORDER BY started_utc DESC, "
+        "auxiliary_attempt_id DESC", (WORK_KIND, RUNNING)).fetchall()]
+    probes = int(repo.conn.execute("SELECT COUNT(*) AS c FROM analysis_queue WHERE status='leased'").fetchone()["c"])
+    free = max(0, slots(repo) - len(pressed.running(repo)) - probes - len(films))
+    return str(attempt) in films[:max(0, asked - free)]
 
 
 def give_back(repo, attempt: str, owner: str) -> bool:
@@ -349,16 +459,19 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     meta = json.loads(row.get("metadata_json") or "{}")
     law, n, start, seed = str(row["candidate_id"]), int(meta["n"]), str(meta["start"]), int(meta["seed"])
     began, cpu = time.monotonic(), time.process_time()
-    last, phases = [0.0], {}
+    last, phases, most = [0.0], {}, [0]
 
     def told(phase: str, done: int, of: int) -> None:
         if stop_requested():
             raise Stopped(phase)
         now = time.monotonic()
+        if now - last[0] >= TOLD_EVERY_SECONDS and gives_way(repo, attempt):
+            raise Stopped(phase)
         if phase not in phases:
             phases[phase] = utc_now()
         if now - last[0] >= TOLD_EVERY_SECONDS or done == 0:
             last[0] = now
+            most[0] = max(most[0], resident_bytes(os.getpid()))
             tell(repo, attempt, owner, phase, done, of, phases=phases)
             if heartbeat is not None:
                 heartbeat({"film": attempt, "phase": phase, "done": int(done), "of": int(of)})
@@ -393,7 +506,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     kept = _kept(blobs, video, {"law": law, "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
     more = {"film": {"artifact": film_hash, "bytes": film_bytes, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "name": said["name"], "stages_made": said["stages"],
-            "frames": said["frames"], "seconds": said["seconds"], "end": said["end"]}
+            "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
     return {"status": DONE, "film": film_hash, "json": json_hash}
 
@@ -424,8 +537,9 @@ def offers(repo, law: str) -> dict:
         taken = {int(film["seed"]) for film in here if film["status"] in OPEN + (DONE,)}
         free = sorted((row for seed, row in seeds.items() if seed not in taken), key=_longest, reverse=True)
         cells.append({"start": start, "n": n, "record": free[0] if free else None,
-                      "made": [{"attempt": film["attempt"], "seed": int(film["seed"]), "file": video_name(law, n, start, int(film["seed"])),
-                                "video": (film.get("film") or {}).get("video")} for film in here if film["status"] == DONE],
+                      "made": [{"attempt": film["attempt"], "seed": int(film["seed"]), "file": file_of(film),
+                                "video": (film.get("film") or {}).get("video"), "bytes": (film.get("film") or {}).get("bytes")}
+                               for film in here if film["status"] == DONE],
                       "making": [{"attempt": film["attempt"], "seed": int(film["seed"]), "status": film["status"]}
                                  for film in here if film["status"] in OPEN],
                       "seeds": [{"seed": int(row["seed"]), "moves": int(row.get("moves") or 0)} for row in free]})
@@ -453,8 +567,8 @@ def offers(repo, law: str) -> dict:
              "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), stages)}))
         out.append(dict(cell, seed=int(record["seed"]), stages=stages, bytes=need, refused=refused, status=status,
                         attempt=attempt_id(law, n, start, int(record["seed"]))))
-    return {"contract": CONTRACT, "said": SAID, "at_once": AT_ONCE, "room_bytes": room, "video": VIDEO_FOLDER, "offers": out,
-            "films": every}
+    return {"contract": CONTRACT, "said": SAID, "room_bytes": room, "video": VIDEO_FOLDER, "offers": out,
+            "films": timed(repo, every)}
 
 
 def _seconds_since(stamp: str | None, now: float) -> float | None:
@@ -467,37 +581,94 @@ def _seconds_since(stamp: str | None, now: float) -> float | None:
         return None
 
 
-def left_of(film: dict, now: float | None = None) -> dict:
+def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
     now = time.time() if now is None else float(now)
-    progress, price = film.get("progress") or {}, film.get("price") or {}
+    progress = film.get("progress") or {}
     phase, done, of = str(progress.get("phase") or PHASES[0]), int(progress.get("done") or 0), int(progress.get("of") or 0)
     place = PHASES.index(phase) if phase in PHASES else 0
     spent = _seconds_since((film.get("phases") or {}).get(phase), now)
-    this = None if not done or spent is None or not of else spent / done * max(0, of - done)
-    rest = price.get("rest") or {}
-    share = rest.get("layout_share")
-    after = {"replay": rest.get("seconds"),
-             "layout": None if rest.get("seconds") is None or share is None else rest["seconds"] * (1 - share),
-             "frames": 0.0}[PHASES[place]]
+    this = spent / done * max(0, of - done) if done and of and spent is not None else None
+    if this is None and plan is not None:
+        this = max(0.0, float(plan[PHASES[place]]) - (spent or 0.0))
+    after = 0.0 if place == len(PHASES) - 1 else None if plan is None else sum(float(plan[later]) for later in PHASES[place + 1:])
     left = None if this is None or after is None else round(this + after, 1)
     fraction = (place + (done / of if of else 0.0)) / len(PHASES)
     elapsed = _seconds_since(film.get("started_utc"), now)
     if left is not None and elapsed is not None and elapsed + left > 0:
         fraction = elapsed / (elapsed + left)
-    said = (f"{phase}: {done:,} of {of:,}" + (f", about {round(this):,} s of it left" if this is not None else "")
-            + ("" if after is not None else "; the layout and the frames are not timed in this folder yet"))
     return {"phase": phase, "done": done, "of": of, "share": round(min(1.0, max(0.0, fraction)), 4), "elapsed_seconds": elapsed,
-            "left_seconds": left, "said": said}
+            "left_seconds": left, "said": f"{phase}: {done:,} of {of:,}" + ("" if left is not None else "; " + NOT_TIMED)}
+
+
+NOT_TIMED = "no film of this folder has timed it yet"
+
+
+def slots(repo) -> int:
+    snapshot = repo.scheduler_snapshot() if callable(getattr(repo, "scheduler_snapshot", None)) else None
+    return max(1, int((snapshot or {}).get("total_slots") or 1))
+
+
+def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
+    if not any(film["status"] in OPEN for film in films):
+        return films
+    import heapq
+    every = films_of(repo)
+    model = costs([film for film in every if film["status"] == DONE and film.get("seconds")])
+    said: dict[str, dict] = {}
+    ends: list[float] = []
+    known = True
+    queued = []
+    for film in sorted((film for film in every if film["status"] in OPEN), key=lambda film: (film["asked_utc"] or "", film["attempt"])):
+        price = film.get("price") or {}
+        plan = expected(model, int(film["n"] or 0), int(price.get("stages") or 1), float(price.get("replay_seconds") or 0.0))
+        if film["status"] == RUNNING:
+            left = left_of(film, plan, clock)
+            known = known and left["left_seconds"] is not None
+            ends.append(float(left["left_seconds"] or 0.0))
+            said[film["attempt"]] = {"left": left, "expected": plan}
+        else:
+            queued.append((film["attempt"], plan))
+    heapq.heapify(ends)
+    ends += [0.0] * max(0, slots(repo) - len(ends))
+    heapq.heapify(ends)
+    for attempt, plan in queued:
+        known = known and plan is not None
+        starts = heapq.heappop(ends) if known else None
+        ready = None if starts is None else starts + float(plan["total"])
+        if ready is not None:
+            heapq.heappush(ends, ready)
+        said[attempt] = {"expected": plan, "waits": {
+            "starts_in_seconds": None if starts is None else round(starts, 1),
+            "left_seconds": None if ready is None else round(ready, 1),
+            "said": NOT_TIMED if ready is None else "waits for a free slot" if starts else "starts at the next free moment"}}
+    return [dict(film, **said.get(film["attempt"], {})) for film in films]
+
+
+def history(repo) -> list[dict]:
+    grouped: dict[tuple[int, int], list[dict]] = {}
+    for film in made_here(repo):
+        grouped.setdefault((int(film.get("build") or 0), int(film["n"])), []).append(film)
+    out = []
+    for (build, n), films in sorted(grouped.items(), key=lambda kv: (-kv[0][0], kv[0][1])):
+        whole = [float(film.get("wall_seconds") or sum(film["seconds"].values())) for film in films]
+        sizes = [int((film.get("film") or {}).get("bytes") or 0) for film in films]
+        out.append({"build": build, "n": n, "films": len(films), "seconds": round(_median(whole), 1), "seconds_total": round(sum(whole), 1),
+                    **{f"{phase}_seconds": round(_median([float(film["seconds"].get(phase) or 0.0) for film in films]), 1) for phase in PHASES},
+                    "bytes": int(_median(sizes)), "bytes_total": sum(sizes), "frames": int(_median([int(film.get("frames") or 0) for film in films])),
+                    "peak_bytes": max((int(film["peak_bytes"]) for film in films if film.get("peak_bytes")), default=None)})
+    return out
 
 
 def now(repo, *, clock: float | None = None) -> dict:
     every = films_of(repo)
-    making = [dict(film, left=left_of(film, clock) if film["status"] == RUNNING else None)
-              for film in sorted((f for f in every if f["status"] in OPEN), key=lambda f: (f["status"] != RUNNING, f["asked_utc"] or ""))]
-    newest = sorted((f for f in every if f["status"] == DONE), key=lambda f: f.get("finished_utc") or "", reverse=True)[:NEWEST]
-    return {"contract": CONTRACT, "at_once": AT_ONCE, "making": making, "newest": newest,
-            "said": "each film being made, with its phase, a bar and its time left; the newest films made, each a download on its "
-                    "law's page and a file in this folder's video/"}
+    making = timed(repo, sorted((film for film in every if film["status"] in OPEN),
+                                key=lambda film: (film["status"] != RUNNING, film["asked_utc"] or "", film["attempt"])), clock=clock)
+    newest = sorted((film for film in every if film["status"] == DONE), key=lambda film: film.get("finished_utc") or "", reverse=True)[:NEWEST]
+    left = [((film.get("left") or film.get("waits") or {}).get("left_seconds")) for film in making]
+    return {"contract": CONTRACT, "making": making, "newest": newest, "history": history(repo),
+            "left_seconds": max(left) if left and all(value is not None for value in left) else None,
+            "said": "each film being made or waiting, with its phase, a bar and its time left; the newest films made, each on its "
+                    "law's page and in this folder's video/; what films took and weighed here, by size and by build"}
 
 
 PARTS = {"film": ("film", "video/mp4"), "json": ("json", "application/json; charset=utf-8")}
@@ -513,7 +684,7 @@ def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
     held = film.get(key) or {}
     if film["status"] != DONE or not held.get("artifact"):
         raise ValueError(f"the film {attempt!r} is {film['status']}, not made")
-    name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
+    name = file_of(film)
     return str(held["artifact"]), content_type, name if part == "film" else name[:-4] + ".json"
 
 
@@ -526,10 +697,10 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
-__all__ = ["AT_ONCE", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
-           "SHOWN", "VIDEO_FOLDER", "keep_every_film", "kept_in", "video_name", "video_of",
-           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "counted", "films_of", "finish", "give_back",
-           "largest_fitting", "left_of", "made_here", "make", "needed_bytes", "NEWEST", "now", "offers", "one_if_asked", "PHASES",
-           "other_seconds", "PARTS", "pressed", "price",
-           "record_of", "recover", "refused_by_room", "replay_seconds", "room_bytes", "row_of", "seed_peak_bytes", "served", "shown",
-           "tell"]
+__all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+           "VIDEO_FOLDER", "file_of", "keep_every_film", "kept_in", "video_of",
+           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
+           "free_bytes", "give_back", "gives_way", "history", "largest_fitting", "leases", "left_of", "made_here", "make", "needed_bytes", "NEWEST",
+           "next_that_fits", "NOT_TIMED", "now", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
+           "record_of", "recover", "refused_by_room", "replay_seconds", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
+           "served", "shown", "slots", "tell", "timed"]

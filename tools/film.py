@@ -61,15 +61,14 @@ def main(argv: list[str] | None = None) -> int:
     entry = law.get("entry") or {}
     record = record_of(chains, str(law["law"]), args.n, args.start, args.seed)
     seed = int(record["seed"])
-    head = F.header(str(law["law"]), class_number_of(entry), entry.get("spec") or {}, start=args.start, n=args.n, seed=seed)
-    out = args.out or Path("films") / F.file_name(head)
+    out = args.out or Path("films") / F.file_name(str(law["law"]), args.n, args.start, seed)
     try:
         said = F.film(law=str(law["law"]), class_number=class_number_of(entry), spec=entry.get("spec") or {}, start=args.start,
                       n=args.n, seed=seed, record=record, out=out, stages=args.stages)
     except ValueError as refused:
         print(f"refused: {refused}", file=sys.stderr)
         return 2
-    print(json.dumps({key: said[key] for key in ("name", "start", "n", "seed", "moves", "stages", "frames", "end")}))
+    print(json.dumps({key: said[key] for key in ("name", "start", "n", "seed", "moves", "stages", "frames", "end", "carried_on")}))
     print(said["film"])
     return 0
 

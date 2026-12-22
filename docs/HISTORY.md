@@ -176,6 +176,21 @@ made; a time without a Z is the operator's local time.
 
 **Delivery and the way builds are made**
 
+* **The ten builds to 1131, every recommendation taken** (2026-12-21 16:27: "I agree with the overal recommendations", to the roadmap proposed that
+  afternoon; in order in `docs/ROADMAP.md`). **1123 may change the frozen run rules** ("Yes.", to: "The chains stay identical, but at finite temperature "empty and random
+  agree" becomes a separate reading instead of a condition for passing"). **Every start is its own work** ("each law, each start, each rung, is its own equal sim
+  that is of course heavily collated/grouped together in terms of analysis but no in terms of run-time jobs"), shown as such too.
+  **Backward compatibility may break where that simplifies** ("including changing the db schemas used"), legacy names with it; **half the effort goes to
+  simplifying** ("we should nearly always go for", "never at the cost of accuracy/robustness"), from a running list treated as part of the roadmap. A law parked for
+  making no work counts as ended in 195's reader. A build applied by that night, a report at least every four hours.
+* **Films take every slot; a page follows within a second** (2026-12-21 16:27: "movie generation should definitely be able to take up all the slots ... if movie work is
+  queued, we dont do rng draw as default base load but instead switch to full video generation until its queue is empty"; "lets aim for 1s instead";
+  an ETA on every film, and "how long it took to generate the video and how much data it produced" kept to compare over time). It ends one film at a time (2026-12-20 21:45).
+* **What a film shows and how it is named** (2026-12-21 16:55 and 16:57): the mean degree whole in the bottom plot; a chain still changing at its end carried on
+  "at least for a short while, show the transition"; the share of proposed moves accepted, as a line and a number ("it might look frozen, but is it ...
+  really frozen?"); no text over another; the file named by the law's short id, "only the first 4 last 4 and middle 8 symbols".
+* **The explorer searches every campaign** unless one is chosen (2026-12-21 16:55). **Backgrounds are black**, "rfb0,0,0 on all color channels and no let
+  through", in the pages and the films (17:28).
 * **The plan of 2026-12-20 evening, every recommendation taken** (2026-12-20 21:45: "agree with all recommendations, start
   building please", to the plan of 21:11): 1116 makes the dex's open size lead its claims and never bar an idle worker (195's
   bundle of 20:49, on 1115, named what held the free slots: one law's late seeds at a smaller size held every seed above it,
@@ -714,7 +729,7 @@ made; a time without a Z is the operator's local time.
 
 **Trees, folders and the host**
 
-* **A film is a download kept in the folder's `video/`** (2026-12-21 13:13, with the law page on 1120: "the video should be offered as a
+* **A film is a download kept in the folder's `video/`** (played in a window on the page too from 1122, 15:45: "a simple 'play in a bubble/window here'") (2026-12-21 13:13, with the law page on 1120: "the video should be offered as a
   download instead, store the file in /video with the law id, Nrung and start type and seed id in the file name, thus the button to
   generate a video once its already generated instead becomes a download button for that video, though first with a confirmation box to
   ask whether or not we want to generate a new video for a different seed or download the existing one for the existing seed"): 1121 keeps

@@ -49,14 +49,15 @@ def _tried(detail: dict | None, what: str) -> None:
         detail["tried"] = {"what": str(what)[:200], "at": utc_now()}
 
 
-def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict | None = None) -> bool:
+def _run_simulation_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict | None = None, *,
+                         claim=None) -> bool:
     fits, reason = scratch_room(blobs.volatile_root, kind="simulation")
     if not fits:
         _scratch_short(log, "simulation", reason)
         _tried(detail, f"nothing: the scratch is short ({reason})")
         return False
     why: dict = {}
-    job = worker.claim_simulation_for_owner(repo, owner, why)
+    job = (claim or worker.claim_simulation_for_owner)(repo, owner, why)
     if job is None:
         _tried(detail, why.get("claim") or "nothing claimed")
         return False
@@ -88,6 +89,11 @@ def _film_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict 
     _tried(detail, f"a film: {made['status']}")
     log.write("film", attempt=str(made["attempt"]), status=str(made["status"]))
     return True
+
+
+def _asked_for_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict, *, video=None) -> bool:
+    return (_run_simulation_once(repo, blobs, log, owner, detail, claim=worker.claim_pressed_for_owner)
+            or _film_once(repo, blobs, log, owner, detail, video=video))
 
 
 def _films_kept(repo: Repo, blobs: BlobStore, log: Log, video) -> list[str]:
@@ -135,6 +141,10 @@ def _role(snapshot: dict, slot: int) -> str | None:
     return None
 
 
+def _takes_what_is_asked(snapshot: dict, slot: int) -> bool:
+    return not snapshot.get("paused") and slot < int(snapshot.get("total_slots", 0)) and _role(snapshot, slot) != "analysis"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", required=True)
@@ -179,12 +189,14 @@ def main(argv=None) -> int:
                           "allocation": snapshot}
 
                 detail["memory_reservation"] = "aggregate-leased-rss"
+                if _takes_what_is_asked(snapshot, args.slot):
+                    did_work = _asked_for_once(repo, blobs, log, owner, detail, video=video)
                 if role == "analysis":
                     did_work = _analysis_once(repo, blobs, log, owner)
                     if not did_work and int(snapshot.get("queued_simulations", 0)) > 0:
                         did_work = _run_simulation_once(repo, blobs, log, owner, detail)
-                elif role == "simulation":
-                    did_work = _film_once(repo, blobs, log, owner, detail, video=video) or _run_simulation_once(repo, blobs, log, owner, detail)
+                elif role == "simulation" and not did_work:
+                    did_work = _run_simulation_once(repo, blobs, log, owner, detail)
                     if not did_work and int(snapshot.get("analysis_backlog", 0)) > 0:
                         did_work = _analysis_once(repo, blobs, log, owner)
 

@@ -9,7 +9,7 @@ CONTRACT = "gsd-law-place-6"
 
 def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
     from graph_scale_dynamics.operations import dex_groups
-    kept = dex_groups.conditions(repo).get(str(law))
+    kept = (dex_groups.condition_of(repo, str(law)) if hasattr(repo, "conn") else dex_groups.conditions(repo).get(str(law)))
     if kept:
         return kept, "as the dex's check read it"
     if campaign is None:

@@ -8,7 +8,7 @@ from pathlib import Path
 CONTRACT = "gsd-study-front-1"
 STYLE = """
 :root{--bg:#fbfbfa;--fg:#1d1d1f;--muted:#5d5d63;--line:#d9d9de;--panel:#ffffff;--accent:#2a62c9;--chip:#eef2fa}
-@media (prefers-color-scheme: dark){:root{--bg:#141417;--fg:#e8e8ea;--muted:#a0a0a8;--line:#33333a;--panel:#1c1c21;
+@media (prefers-color-scheme: dark){:root{--bg:#000;--fg:#e8e8ea;--muted:#a0a0a8;--line:#33333a;--panel:#000;
 --accent:#7aa5f0;--chip:#232a38}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,-apple-system,
 'Segoe UI',sans-serif}main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}h1{font-size:24px;margin:0 0 4px}

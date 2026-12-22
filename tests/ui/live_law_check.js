@@ -12,7 +12,7 @@ function loadPlaywright() {
 
 const [uiDir, dumpPath] = process.argv.slice(2);
 const MINUTES = Number(process.env.GSD_LIVE_MINUTES || 10);
-const TICK_MS = 4000;
+const TICK_MS = 1000;
 
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const tagOf = (body) => '"' + crypto.createHash('sha256').update(body).digest('hex').slice(0, 24) + '"';
@@ -82,6 +82,7 @@ function answersAt(dump, minute) {
       else if (url.pathname.startsWith('/structure-data/')) { body = now.structure; kind = 'structure'; }
       else if (url.pathname.startsWith('/curves-data/')) { body = dump.curves[url.pathname.split('/').pop()] || null; kind = 'curves'; }
       else if (url.pathname === '/api/focus/law') { body = now.place; kind = 'place'; }
+      else if (url.pathname === '/api/focus/law-now') { body = { contract: 'gsd-law-now-1', law: id, stamp: served.minute < 3 ? 'one' : served.minute < 6 ? 'two' : 'three', films: [] }; kind = 'now'; }
       else if (url.pathname === '/api/focus/dex-law') { body = dexLaw(url.searchParams.get('law')); kind = 'dex'; }
       else if (url.pathname === '/api/focus/top') { body = { focus: true, pushed: [] }; kind = 'top'; }
       else if (url.pathname === '/api/events') return route.abort();
@@ -120,7 +121,10 @@ function answersAt(dump, minute) {
     let plotKeptThroughLawChange = null;
     for (let i = 0; i < ticks; i += 1) {
       served.minute = Math.floor((i * TICK_MS) / 60000);
-      await page.clock.runFor(TICK_MS);
+      await page.clock.runFor(await page.evaluate((tick) => {
+        const law = window.GSD_SYSTEM.boxes().find((b) => b.key.startsWith('law:'));
+        return (law.phase - (Date.now() % tick) + tick) % tick + 5 || tick;
+      }, TICK_MS));
       await settle();
       if (served.minute === 5 && plotKeptThroughLawChange === null) {
         plotKeptThroughLawChange = await page.evaluate(() => window.__plot === document.querySelector('.two-chains .tc-chart'));
@@ -140,7 +144,9 @@ function answersAt(dump, minute) {
     expect(end.live.rootBuilt === 1, `the root was built ${end.live.rootBuilt} times in ${MINUTES} minutes`);
     expect(end.sameRoot, 'the page root is the element the page was opened with');
     expect(Math.abs(end.y - at0) <= 1, `the scroll moved from ${at0} to ${end.y}`);
-    expect(end.live.ticks >= ticks - 2, `the law asked ${end.live.ticks} times in ${ticks} ticks`);
+    expect(end.live.looks >= ticks - 12, `the page asked for its law's stamp ${end.live.looks} times in ${ticks} seconds`);
+    expect(end.live.ticks === 2 && served.byKind.law <= 6 && served.byKind.place <= 4,
+      `1122: the law itself is read again only when its stamp moved, twice in ${MINUTES} minutes: ${end.live.ticks} times, ${JSON.stringify(served.byKind)}`);
     expect(end.live.patched >= 2 && end.live.patched <= 6, `the page was patched ${end.live.patched} times for 2 changes of its law`);
     expect(served.unchanged >= ticks, `${served.unchanged} answers were "unchanged" with no body`);
     expect(plotKeptThroughLawChange === true, 'a plot whose data did not change is the same element after its law changed');
@@ -272,7 +278,7 @@ function answersAt(dump, minute) {
         live: ['mapSync', 'mapWorking', 'topRegister', 'best', 'live', 'rungLadder'].every((id) => !!(document.getElementById(id) || {}).__gsdLive),
         boxes: window.GSD_SYSTEM.boxes().map((b) => b.key).sort().join(',') }));
       expect(seen.live, `${at}: the panels that update are patched in place`);
-      expect(seen.boxes === 'dashboard capacity,dex and top,header', `${at}: the header, the System page's capacity and the Dex and Top pages join the four-second tick: ${seen.boxes}`);
+      expect(seen.boxes === 'dashboard capacity,dex and top,header', `${at}: the header, the System page's capacity and the Dex and Top pages join the one-second tick: ${seen.boxes}`);
     }
     expect(homeErrors.length === 0, `the dashboard threw: ${homeErrors.slice(0, 3).join(' | ')}`);
   } finally {

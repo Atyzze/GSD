@@ -1,4 +1,4 @@
-# Where we are, at build 1121
+# Where we are, at build 1122
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,8 +35,9 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 195 has ended**: its last runs finished on the 21st at 01:16 your time, and its folder runs on build 1119 since 11:16. At its bundle of
-11:26 all 754 members had ended, 654 read at 65,536 (404 from all eight starts). Its folder stays up for the films and the seeds you press for. Study 194 ended on the 18th and was read whole at 1099 (`study_194_reading.json`).
+**Study 195 has ended**: its last runs finished on the 21st at 01:16 your time. At its bundle of 11:26 all 754 members had ended, 654 read at 65,536
+(404 from all eight starts). Its folder stays up for the films and the seeds you press for. On your word a law parked for making no work counts as ended, so
+every bar holds; the reading is committed at 1124.
 
 ## What they show
 
@@ -61,24 +62,17 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**1116** mends the slots that stood free while seeds waited, on your word of 21:45: in 195's bundle of 20:49 every waiting seed was at 65,536 while one
-law ran late seeds at 16,384, and the dex's open size barred every claim above it (431 s once, 1.33 slot-hours in 5.3 hours). From 1116 the open size
-leads and never leaves a slot idle: seeds at or below it first, then everything else, then the smallest size above it. **1117** makes the film
-queued work: asked for a law, size, start and seed of your folder's runs, priced from that seed's record (about 1.4 GiB at 4,096, 22 GiB at 16,384;
-65,536 does not fit your host), made by one slot at a time beside the study, the film kept and no graph. **1118** puts a button (▸) beside each
-start's "+" on the law page, and lists the law's films under the table, each playing there once made. **1119** shows each film being made on the
-home page's "Now researching", with a bar and its time left, and the newest films. **1120** gave a slot to the films and the seeds you pressed for
-when the fleet's mode had nothing. **1121** sets the law page right on your word of 13:13: the empty column is back in the size table (unticking a
-start in the plots hid its column too), each start's cell counts its seeds in words and the seeds column counts every seed of its size once; a film
-is a download kept in your folder's `video/` as `<law id>_N<n>_<start>_seed<seed>.mp4`, and once one is made its button is ⤓, which asks first
-whether to download it or make a new one of another seed. Each build comes as its archive and a pull request. **Study 195** goes on: the 754 members of dex 194 on their record's seeds, all eight starts, to 65,536.
+**1122** is made: films on every free slot, with their time left, a window to play them in, the mean degree whole in the plot, the share of moves accepted, and a
+chain still changing carried on past its run's end; the law page read again within a second, its seeds added up over the starts; every campaign in the
+explorer; black backgrounds. **1123** makes every start a job of its own. **1124** mends labels that said more than was measured and commits 195's reading. **1125** is
+study 196: campaign 0 draws blind whenever nothing else waits, with no limit. **1126** and **1127** make the Dex page a list of classes, and give each class a page.
+**1128** to **1130** let proofs and forecasts set how long a run is, each checked in shadow first and never trusted after a wrong call. **1131** reads 196 for the
+first time. Half of each build goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
 
 ## The decision in front of you
 
-**Put 1121 over 195's folder** (stop it, unpack over it, start it again with the same command): the films made so far land in `video/`, and the
-law page shows every start's column. **195 has ended**: its reader calls one law still going, parked at 64 for making no work; counted as ended,
-every bar holds. Say whether it counts as ended (the reader is held by the science freeze); then the reading is committed. Then: which group comes after 195 (advised: the known answers of sparse spaces, then the paper), whether directed
-graphs stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
+**Put 1122 over 195's folder**: stop it, unpack over it, start it again with the same command. Nothing else waits on you. Later, when it suits: whether directed graphs
+stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 
 ## Words you will see
 

@@ -3,37 +3,50 @@ from __future__ import annotations
 import json
 import math
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-CONTRACT = "gsd-film-1"
+CONTRACT = "gsd-film-2"
 STAGES = 220
+CARRIED_TIMES = 8
+NOISE = 2.0
 STEPS = 8
 FADE = 3
 HOLD = 90
+ENCODER_THREADS = 2
 FPS = 30
 MORPH_KEPT = 0.5
 SETTLE = 40
 FOLLOW = 12
-WIDTH, HEIGHT, PLOT, TOP = 1080, 1500, 1080, 250
+AT_A_TIME = 256
+WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1500, 1000, 290, 160, 24
 WRAP = 110
 LABEL_PREFIX = "family_"
+SHOWN = {"given": "random", "tesseract": "4D"}
 EMPTY, GIVEN = "empty", "given"
-BACKGROUND = "#0d0e12"
+BACKGROUND = "#000000"
 COLOURS = ("#73737f", "#5999ff", "#4dd9bf", "#ffb340", "#ff594d")
 SAID = ("a film of one chain of a law: its seed run again by the engine from its start to the moves its record ran, the graph read at "
-        "stages spaced evenly in the logarithm of the sweeps and dropped once drawn; refused where the last stage is not the record's end; "
+        "stages spaced evenly in the logarithm of the sweeps and dropped once drawn; refused where the stage at the record's last move is not "
+        "the record's end; a chain whose edges still changed by more than their own noise over the last doubling of its sweeps is carried on "
+        "from there by the same engine and the same random numbers, until it is empty, until a doubling changes no more than noise, or to "
+        "eight times its sweeps, and what comes after the run's end is marked as such; "
         "each stage laid out until it settles, the dots moved only between stages that keep at least half their edges, else a cut with a "
         "short fade; the law page's name, composition, rows and paper screen at the top")
 
 
+@lru_cache(maxsize=256)
+def _marks(sweeps: int, stages: int) -> tuple[int, ...]:
+    grid = np.exp(np.linspace(0.0, math.log(sweeps), stages))
+    return tuple(sorted({max(1, int(round(x))) for x in grid} | {sweeps}))
+
+
 def marks(sweeps: int, stages: int = STAGES) -> list[int]:
-    sweeps = int(sweeps)
-    if sweeps < 1:
+    if int(sweeps) < 1:
         raise ValueError("a film needs at least one sweep")
-    grid = np.exp(np.linspace(0.0, math.log(sweeps), int(stages)))
-    return sorted({max(1, int(round(x))) for x in grid} | {sweeps})
+    return list(_marks(int(sweeps), int(stages)))
 
 
 def family_of(label: str) -> str:
@@ -64,23 +77,59 @@ def _told(progress, phase: str, done: int, of: int) -> None:
         progress(phase, int(done), int(of))
 
 
-def replay(spec: dict, n: int, seed: int, start: str, label: str | None, sweeps: int, stages: int = STAGES, *, engine=None,
-           progress=None) -> list[dict]:
-    from graph_scale_dynamics.engine import engine as default_engine
-    run = (engine or default_engine).run_simulation
-    given, work = starts_for(start, label, n, seed), work_of(n)
-    out, checkpoint = [], None
-    targets = marks(sweeps, stages)
+class Chain:
+
+    def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
+        from graph_scale_dynamics.engine import engine as default_engine
+        self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
+        self.given = {**starts_for(start, label, n, seed), **work_of(n)}
+        self.checkpoint = None
+
+    def to(self, sweeps: int) -> dict:
+        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
+        self.checkpoint = envelope["sampling_checkpoint"]
+        block = next((c for c in self.checkpoint["chains"] if c.get("start") == self.start), None)
+        if block is None:
+            raise ValueError(f"the run has no chain from the {self.start} start")
+        return {"sweeps": int(sweeps), "edges": np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2), "energy": float(block["energy"]),
+                **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
+
+
+def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None) -> list[dict]:
+    out, targets = [], marks(sweeps, stages)
     for done, target in enumerate(targets):
         _told(progress, "replay", done, len(targets))
-        envelope = run(spec, int(n), int(seed), target_sweeps=int(target), resume_checkpoint=checkpoint, **given, **work)
-        checkpoint = envelope["sampling_checkpoint"]
-        block = next((c for c in checkpoint["chains"] if c.get("start") == start), None)
-        if block is None:
-            raise ValueError(f"the run has no chain from the {start} start")
-        out.append({"sweeps": int(target), "edges": np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2),
-                    "energy": float(block["energy"]), "moves": int(((block.get("accounting") or {}).get("parts") or {}).get("moves") or 0)})
+        out.append(chain.to(target))
     return out
+
+
+def still_changing(run: list[dict]) -> bool:
+    last = run[-1]
+    before = next((stage for stage in reversed(run) if 2 * stage["sweeps"] <= last["sweeps"]), run[0])
+    now, then = len(last["edges"]), len(before["edges"])
+    return abs(now - then) > NOISE * math.sqrt(max(now, then))
+
+
+def carried_on(chain: Chain, run: list[dict], *, progress=None) -> dict | None:
+    ended = run[-1]["sweeps"]
+    if not len(run[-1]["edges"]) or not still_changing(run):
+        return None
+    ratio = max(1.01, ended ** (1.0 / max(1, len(run) - 1)))
+    ends, sweeps = "the limit", ended
+    most = math.ceil(math.log(CARRIED_TIMES) / math.log(ratio))
+    for step in range(1, most + 1):
+        _told(progress, "replay", len(run), len(run) + most - step + 1)
+        sweeps = min(CARRIED_TIMES * ended, max(sweeps + 1, int(round(ended * ratio ** step))))
+        run.append(chain.to(sweeps))
+        if not len(run[-1]["edges"]):
+            ends = "empty"
+            break
+        if sweeps >= 2 * ended and not still_changing(run):
+            ends = "settled"
+            break
+        if sweeps >= CARRIED_TIMES * ended:
+            break
+    return {"from": ended, "to": sweeps, "ended": ends, "edges": len(run[-1]["edges"])}
 
 
 def pieces(edges: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
@@ -120,29 +169,43 @@ def kept_share(before: np.ndarray, after: np.ndarray, n: int) -> float:
 
 
 def classical(distances: np.ndarray) -> np.ndarray:
+    from scipy.sparse.linalg import LinearOperator, eigsh
     count = len(distances)
-    centre = np.eye(count) - 1.0 / count
-    inner = -0.5 * centre @ (distances ** 2) @ centre
-    values, vectors = np.linalg.eigh(inner)
+    if count < 8:
+        centre = np.eye(count) - 1.0 / count
+        values, vectors = np.linalg.eigh(-0.5 * centre @ (distances ** 2) @ centre)
+    else:
+        squared = distances ** 2
+        means = squared.mean(0)
+
+        def centred(x: np.ndarray) -> np.ndarray:
+            x = x.reshape(count)
+            return -0.5 * (squared @ x - means * x.sum() - means @ x + means.mean() * x.sum())
+
+        values, vectors = eigsh(LinearOperator((count, count), matvec=centred, dtype=np.float64), k=2, which="LA",
+                                v0=np.random.RandomState(7).uniform(-1, 1, count))
     order = np.argsort(values)[::-1][:2]
     return vectors[:, order] * np.sqrt(np.maximum(values[order], 1e-9))
 
 
 def settled(distances: np.ndarray, start: np.ndarray, steps: int) -> np.ndarray:
-    weights = np.zeros_like(distances)
-    joined = distances > 0
-    weights[joined] = distances[joined] ** -2.0
-    laplacian = -weights.copy()
-    np.fill_diagonal(laplacian, weights.sum(1))
-    inverse = np.linalg.pinv(laplacian)
+    from scipy.linalg import cho_factor, cho_solve
+    from scipy.spatial.distance import cdist
+    pulls = np.divide(1.0, distances, out=np.zeros_like(distances), where=distances > 0)
+    held = -(pulls ** 2)
+    np.fill_diagonal(held, 0.0)
+    np.fill_diagonal(held, -held.sum(1))
+    held += 1.0 / len(distances)
+    held = cho_factor(held.T, lower=True, overwrite_a=True, check_finite=False)
     place = start
     for _ in range(int(steps)):
-        apart = np.sqrt(((place[:, None, :] - place[None, :, :]) ** 2).sum(-1))
-        apart[apart == 0] = 1e-9
-        pull = -weights * distances / apart
-        np.fill_diagonal(pull, 0)
-        np.fill_diagonal(pull, -pull.sum(1))
-        place = inverse @ (pull @ place)
+        drawn = np.empty_like(place)
+        for at in range(0, len(place), AT_A_TIME):
+            here = place[at:at + AT_A_TIME]
+            pull = np.maximum(cdist(here, place), 1e-9)
+            np.divide(pulls[at:at + AT_A_TIME], pull, out=pull)
+            drawn[at:at + AT_A_TIME] = pull.sum(1)[:, None] * here - pull @ place
+        place = cho_solve(held, drawn, check_finite=False)
     return place
 
 
@@ -165,7 +228,7 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
     import scipy.sparse as sp
     n = int(n)
     held = np.random.RandomState(7).uniform(-1, 1, (n, 2))
-    before, out = None, []
+    before, out, counted = None, [], (0, 0)
     for place_in_run, stage in enumerate(stages):
         _told(progress, "layout", place_in_run, len(stages))
         edges = stage["edges"]
@@ -199,7 +262,10 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
                 place[node] = (centre + reach * np.array([math.cos(around), math.sin(around)])) / scale
                 if len(members) > 1:
                     held[node] = place[node]
+        proposed, accepted = stage["proposed"] - counted[0], stage["accepted"] - counted[1]
+        counted = (stage["proposed"], stage["accepted"])
         out.append({"place": place * scale, "degrees": degrees, "kept": kept, "pieces": int(len(sizes)),
+                    "accepted": accepted / proposed if proposed > 0 else 0.0,
                     "largest": float(len(nodes)) / n, "mean_degree": 2.0 * len(edges) / n, "junctions": int((degrees >= 3).sum()),
                     "h": stage["energy"] / n, "sweeps": stage["sweeps"]})
     return out
@@ -237,7 +303,7 @@ def wrapped(rows: list[tuple[str, str]], width: int = WRAP) -> list[tuple[str, s
     return out
 
 
-def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int) -> dict:
+def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int, ran_to: int | None = None) -> dict:
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
@@ -247,81 +313,140 @@ def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int
         rows.append(("on paper", f"{screen.get('verdict')}: {screen['words']}"))
     lowest = screen.get("per_node")
     return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(rows),
-            "terms": len(spec.get("terms") or []), "start": str(start), "n": int(n), "seed": int(seed),
-            "lowest": None if lowest is None else float(lowest)}
+            "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "n": int(n), "seed": int(seed),
+            "ran_to": ran_to, "lowest": None if lowest is None else float(lowest)}
 
 
-def file_name(head: dict) -> str:
-    return f"{head['name'].replace(' ', '_').replace('~', '-')}_{head['start']}_N{head['n']}_seed{head['seed']}.mp4"
+def file_name(law: str, n: int, start: str, seed: int) -> str:
+    from graph_scale_dynamics.operations import law_code
+    return f"{law_code.short(law)}_N{int(n)}_{SHOWN.get(str(start), str(start))}_seed{int(seed)}.mp4"
 
 
-def _figure():
-    import matplotlib
-    matplotlib.use("Agg")
-    from matplotlib.figure import Figure
-    from matplotlib.backends.backend_agg import FigureCanvasAgg
-    figure = Figure(figsize=(WIDTH / 100, HEIGHT / 100), dpi=100, facecolor=BACKGROUND)
-    FigureCanvasAgg(figure)
-    return figure
+MONO = {"family": "DejaVu Sans Mono"}
+MONO_WIDE = 0.6021 * 100 / 72
+LINE_COLOUR = (0.75, 0.8, 0.9)
+DEGREE, PIECE, ACCEPTED, CARRIED = "#4dd9bf", "#ffb340", "#c79bff", "#ff9e80"
 
 
-def _pixels(figure) -> np.ndarray:
-    figure.canvas.draw()
-    return np.asarray(figure.canvas.buffer_rgba())[:, :, :3].copy()
+def wide(text: str, size: float) -> float:
+    return len(text) * size * MONO_WIDE
 
 
-def picture(head: dict, laid: dict, place: np.ndarray, edges: list[tuple[np.ndarray, float]], course: list[dict], sweep: float) -> np.ndarray:
-    from matplotlib.collections import LineCollection
-    figure = _figure()
-    board = figure.add_axes((0, (HEIGHT - TOP - PLOT) / HEIGHT, PLOT / WIDTH, PLOT / HEIGHT), facecolor=BACKGROUND)
-    board.set_xlim(-1.064, 1.064)
-    board.set_ylim(-1.064, 1.064)
-    board.axis("off")
-    for pairs, alpha in edges:
-        if len(pairs) and alpha > 0.01:
-            board.add_collection(LineCollection(place[pairs], colors=[(0.75, 0.8, 0.9, alpha)], linewidths=0.8))
-    colours = [COLOURS[min(int(d), 4)] for d in laid["degrees"]]
-    board.scatter(place[:, 0], place[:, 1], s=13, c=colours, linewidths=0, zorder=3)
-    write = lambda x, y, text, **style: figure.text(x / WIDTH, 1 - y / HEIGHT, text, **style)
-    write(24, 44, head["name"], color="#f2f5fa", fontsize=22, family="DejaVu Sans Mono")
-    write(440, 44, f"from {head['start']} \u00b7 N = {head['n']:,} \u00b7 seed {head['seed']}", color="#b3b8c7", fontsize=11.5,
-          family="DejaVu Sans Mono")
-    write(24, 70, f"Hamiltonian composition \u00b7 {head['terms']} terms", color="#999ead", fontsize=9.5, family="DejaVu Sans Mono")
-    write(24, 98, head["label"], color="#ffdb8c", fontsize=14.5, family="DejaVu Sans Mono")
-    for line, (key, text) in enumerate(head["rows"][:6]):
-        write(24, 122 + 17 * line, key, color="#8c919f", fontsize=9, family="DejaVu Sans Mono")
-        write(140, 122 + 17 * line, text, color="#d1d6e0", fontsize=9, family="DejaVu Sans Mono")
-    lowest = f" (lowest {head['lowest']:.3f})" if head.get("lowest") is not None else ""
-    write(24, 232, f"sweep {sweep:,.0f}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}  junctions {laid['junctions']}"
-          f"  largest piece {100 * laid['largest']:.1f}%  pieces {laid['pieces']}", color="#f2f5fa", fontsize=11, family="DejaVu Sans Mono")
-    moved = laid["kept"] >= MORPH_KEPT
-    write(24, TOP + 22, f"edges kept from the stage before: {100 * laid['kept']:.1f}%"
-          + ("  \u2192 moved" if moved else "  \u2192 a new wiring: cut, not moved"),
-          color="#99d9b3" if moved else "#d9bfff", fontsize=10, family="DejaVu Sans Mono")
-    strip = figure.add_axes((60 / WIDTH, 30 / HEIGHT, (WIDTH - 90) / WIDTH, (HEIGHT - TOP - PLOT - 50) / HEIGHT), facecolor=BACKGROUND)
-    sweeps = np.log10([max(1, c["sweeps"]) for c in course])
-    strip.plot(sweeps, [c["mean_degree"] / 2.2 for c in course], color="#4dd9bf", linewidth=1.6)
-    strip.plot(sweeps, [c["largest"] for c in course], color="#ffb340", linewidth=1.6)
-    strip.axvline(math.log10(max(1.0, sweep)), color="#e6e6f2", linewidth=1.2)
-    strip.set_xlim(float(sweeps.min()), float(sweeps.max()) if sweeps.max() > sweeps.min() else float(sweeps.min()) + 1)
-    strip.set_ylim(0, 1.05)
-    strip.set_xticks([])
-    strip.set_yticks([])
-    for side in strip.spines.values():
-        side.set_color("#40444f")
-    strip.text(0.01, 0.9, "mean degree (top = 2.2)", color="#4dd9bf", fontsize=10, transform=strip.transAxes)
-    strip.text(0.22, 0.9, "largest piece (top = all nodes)", color="#ffb340", fontsize=10, transform=strip.transAxes)
-    strip.text(0.8, 0.9, "sweeps, log scale", color="#999ead", fontsize=10, transform=strip.transAxes)
-    return _pixels(figure)
+def fitting(text: str, size: float, room: float = WIDTH - 2 * EDGE) -> float:
+    return min(size, room / max(1, len(text)) / MONO_WIDE)
+
+
+def share_said(share: float) -> str:
+    percent = 100 * float(share)
+    if percent <= 0:
+        return "none"
+    return f"{percent:.1f}%" if percent >= 1 else f"{percent:.{1 - math.floor(math.log10(percent))}f}%"
+
+
+def decades_of(course: list[dict]) -> int:
+    seen = [c["accepted"] for c in course if c["accepted"] > 0]
+    return max(1, math.floor(-math.log10(min(seen))) + 1) if seen else 1
+
+
+class Screen:
+
+    def __init__(self, head: dict, course: list[dict]):
+        import matplotlib
+        matplotlib.use("Agg")
+        from matplotlib.backends.backend_agg import FigureCanvasAgg
+        from matplotlib.collections import LineCollection
+        from matplotlib.colors import to_rgba_array
+        from matplotlib.figure import Figure
+        self.head = head
+        self.colours = to_rgba_array(COLOURS)
+        figure = Figure(figsize=(WIDTH / 100, HEIGHT / 100), dpi=100, facecolor=BACKGROUND)
+        self.canvas, self.figure = FigureCanvasAgg(figure), figure
+        self.board = figure.add_axes((0, (HEIGHT - TOP - PLOT) / HEIGHT, 1, PLOT / HEIGHT), facecolor=BACKGROUND)
+        self.board.set_xlim(-1.064 * WIDTH / PLOT, 1.064 * WIDTH / PLOT)
+        self.board.set_ylim(-1.064, 1.064)
+        self.board.axis("off")
+        self.lines = [self.board.add_collection(LineCollection([], linewidths=0.8, animated=True)) for _ in range(3)]
+        self.dots = None
+        self._write(EDGE, 44, head["name"], color="#f2f5fa", fontsize=22)
+        self._write(EDGE + wide(head["name"], 22) + 40, 44, f"from {head['start']} \u00b7 N = {head['n']:,} \u00b7 seed {head['seed']}",
+                    color="#b3b8c7", fontsize=11.5)
+        self._write(EDGE, 70, f"Hamiltonian composition \u00b7 {head['terms']} terms", color="#999ead", fontsize=9.5)
+        self._write(EDGE, 98, head["label"], color="#ffdb8c", fontsize=fitting(head["label"], 14.5))
+        for line, (key, text) in enumerate(head["rows"][:6]):
+            self._write(EDGE, 122 + 17 * line, key, color="#8c919f", fontsize=9)
+            self._write(140, 122 + 17 * line, text, color="#d1d6e0", fontsize=9)
+        self.state = [self._write(EDGE, y, "", color="#f2f5fa", fontsize=11, animated=True) for y in (236, 257)]
+        self.wiring = self._write(EDGE, 282, "", fontsize=10, animated=True)
+        self.after = self._write(WIDTH - EDGE, 282, "", color=CARRIED, fontsize=10, ha="right", animated=True)
+        strip = figure.add_axes((EDGE / WIDTH, EDGE / HEIGHT, 1 - 2 * EDGE / WIDTH, (STRIP - EDGE) / HEIGHT), facecolor=BACKGROUND)
+        sweeps = np.log10([max(1, c["sweeps"]) for c in course])
+        first, last = float(sweeps.min()), float(sweeps.max()) if sweeps.max() > sweeps.min() else float(sweeps.min()) + 1
+        most, decades = max([c["mean_degree"] for c in course] + [1e-9]), decades_of(course)
+        strip.plot(sweeps, [max(0.0, 1 + math.log10(c["accepted"]) / decades) if c["accepted"] > 0 else 0.0 for c in course],
+                   color=ACCEPTED, linewidth=1.4)
+        strip.plot(sweeps, [c["largest"] for c in course], color=PIECE, linewidth=1.6)
+        strip.plot(sweeps, [c["mean_degree"] / most for c in course], color=DEGREE, linewidth=1.8)
+        if head.get("ran_to") and head["ran_to"] < course[-1]["sweeps"]:
+            ended = math.log10(head["ran_to"])
+            strip.axvspan(ended, last, color=CARRIED, alpha=0.10, linewidth=0)
+            strip.axvline(ended, color=CARRIED, linewidth=1.2, linestyle=(0, (4, 3)))
+            self._write(EDGE + (WIDTH - 2 * EDGE) * (ended - first) / (last - first), HEIGHT - 7, "the run ended here", color=CARRIED,
+                        fontsize=8.5, ha="center")
+        self.now = strip.axvline(0.0, color="#e6e6f2", linewidth=1.2, animated=True)
+        strip.set_xlim(first, last)
+        strip.set_ylim(-0.03, 1.05)
+        strip.set_xticks([])
+        strip.set_yticks([])
+        for side in strip.spines.values():
+            side.set_color("#40444f")
+        across, floor = EDGE, f"{100 * 10.0 ** -decades:.{max(0, decades - 2)}f}%"
+        for text, colour in ((f"mean degree, 0 to {most:.2f}", DEGREE), ("largest piece, 0 to all nodes", PIECE),
+                             (f"moves accepted, {floor} to 100%, log", ACCEPTED), ("across: sweeps, log", "#999ead")):
+            self._write(across, HEIGHT - STRIP - 9, text, color=colour, fontsize=9.5)
+            across += wide(text, 9.5) + 26
+        self.canvas.draw()
+        self.still = self.canvas.copy_from_bbox(figure.bbox)
+
+    def _write(self, x: float, y: float, text: str, **style):
+        return self.figure.text(x / WIDTH, 1 - y / HEIGHT, text, **MONO, **style)
+
+    def draw(self, laid: dict, place: np.ndarray, edges: list[tuple[np.ndarray, float]], sweep: float) -> np.ndarray:
+        renderer = self.canvas.get_renderer()
+        self.canvas.restore_region(self.still)
+        for held, (pairs, alpha) in zip(self.lines, edges, strict=False):
+            if len(pairs) and alpha > 0.01:
+                held.set_segments(place[pairs])
+                held.set_color([(*LINE_COLOUR, alpha)])
+                held.draw(renderer)
+        colours = self.colours[np.minimum(laid["degrees"], len(COLOURS) - 1)]
+        if self.dots is None:
+            self.dots = self.board.scatter(place[:, 0], place[:, 1], s=13, c=colours, linewidths=0, zorder=3, animated=True)
+        self.dots.set_offsets(place)
+        self.dots.set_facecolor(colours)
+        self.dots.draw(renderer)
+        lowest = f" (lowest {self.head['lowest']:.3f})" if self.head.get("lowest") is not None else ""
+        self.state[0].set_text(f"sweep {sweep:,.0f}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
+        self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
+                               f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
+        ended = self.head.get("ran_to")
+        self.after.set_text("after the run's end: the same chain, carried on" if ended and sweep > ended else "")
+        moved = laid["kept"] >= MORPH_KEPT
+        self.wiring.set_text(f"edges kept from the stage before: {100 * laid['kept']:.1f}%"
+                             + ("  \u2192 moved" if moved else "  \u2192 a new wiring: cut, not moved"))
+        self.wiring.set_color("#99d9b3" if moved else "#d9bfff")
+        self.now.set_xdata([math.log10(max(1.0, sweep))] * 2)
+        for artist in (self.now, *self.state, self.wiring, self.after):
+            artist.draw(renderer)
+        return np.asarray(self.canvas.buffer_rgba())[:, :, :3].copy()
 
 
 def frames(head: dict, stages: list[dict], laid: list[dict]):
-    stills = {}
+    screen, stills = Screen(head, laid), {}
 
     def still(at: int) -> np.ndarray:
         if at not in stills:
             stills.clear()
-            stills[at] = picture(head, laid[at], laid[at]["place"], [(stages[at]["edges"], 0.55)], laid, laid[at]["sweeps"])
+            stills[at] = screen.draw(laid[at], laid[at]["place"], [(stages[at]["edges"], 0.55)], laid[at]["sweeps"])
         return stills[at]
 
     for at in range(len(stages) - 1):
@@ -337,17 +462,15 @@ def frames(head: dict, stages: list[dict], laid: list[dict]):
                 place = (1 - share) * laid[at]["place"] + share * laid[nxt]["place"]
                 shown = laid[nxt] if share > 0.5 else laid[at]
                 sweep = laid[at]["sweeps"] ** (1 - share) * laid[nxt]["sweeps"] ** share
-                yield picture(head, shown, place, [(both, 0.55), (gone, 0.55 * (1 - share)), (came, 0.55 * share)], laid, sweep)
+                yield screen.draw(shown, place, [(both, 0.55), (gone, 0.55 * (1 - share)), (came, 0.55 * share)], sweep)
         else:
             first = still(at)
             for _ in range(STEPS - FADE):
                 yield first
-            second = picture(head, laid[nxt], laid[nxt]["place"], [(stages[nxt]["edges"], 0.55)], laid, laid[nxt]["sweeps"])
+            second = still(nxt)
             for step in range(FADE):
                 share = (step + 1) / (FADE + 1)
                 yield ((1 - share) * first + share * second).astype(np.uint8)
-            stills.clear()
-            stills[nxt] = second
     last = still(len(stages) - 1)
     for _ in range(HOLD):
         yield last
@@ -360,7 +483,7 @@ def frames_of(stages: int) -> int:
 def encode(pictures, path: Path, *, progress=None, of: int = 0) -> int:
     import imageio_ffmpeg
     writer = imageio_ffmpeg.write_frames(str(path), (WIDTH, HEIGHT), fps=FPS, codec="libx264", quality=None, macro_block_size=1,
-                                         output_params=["-preset", "veryfast", "-tune", "animation", "-crf", "30"],
+                                         output_params=["-preset", "veryfast", "-tune", "animation", "-crf", "30", "-threads", str(ENCODER_THREADS)],
                                          ffmpeg_log_level="error")
     writer.send(None)
     count = 0
@@ -393,13 +516,15 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
         raise ValueError(refused)
     moves = int(record.get("moves") or 0)
     clock = {"began": time.monotonic()}
-    run = replay(spec, n, seed, start, record.get("init"), moves // int(n), stages, engine=engine, progress=progress)
-    clock["replay"] = time.monotonic()
+    chain = Chain(spec, n, seed, start, record.get("init"), engine)
+    run = replay(chain, moves // int(n), stages, progress=progress)
     made = end_of(run[-1]["edges"], n)
     wrong = differs(made, record)
     if wrong:
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
-    head = header(law, class_number, spec, start=start, n=n, seed=seed)
+    tail = carried_on(chain, run, progress=progress)
+    clock["replay"] = time.monotonic()
+    head = header(law, class_number, spec, start=start, n=n, seed=seed, ran_to=tail and tail["from"])
     laid = layouts(run, n, progress=progress)
     clock["layout"] = time.monotonic()
     out = Path(out)
@@ -407,14 +532,16 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     count = encode(frames(head, run, laid), out, progress=progress, of=frames_of(len(run)))
     clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
-            "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made,
+            "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made, "carried_on": tail,
             "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
                         "frames": round(clock["frames"] - clock["layout"], 3)},
-            "kept": [round(one["kept"], 4) for one in laid], "sweeps": [one["sweeps"] for one in laid]}
+            "course": {key: [round(float(one[key]), 8) for one in laid]
+                       for key in ("sweeps", "mean_degree", "h", "junctions", "accepted", "largest", "pieces", "kept")}}
     out.with_suffix(".json").write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
     return said
 
 
-__all__ = ["CONTRACT", "FADE", "HOLD", "MORPH_KEPT", "SAID", "STAGES", "STEPS", "differs", "dynamics_rows", "encode", "end_of", "family_of",
-           "file_name", "film", "frames", "frames_of", "header", "kept_share", "layouts", "marks", "picture", "refusal", "replay",
-           "starts_for", "wrapped"]
+__all__ = ["CARRIED_TIMES", "CONTRACT", "Chain", "ENCODER_THREADS", "FADE", "HOLD", "MORPH_KEPT", "SAID", "SHOWN", "STAGES", "STEPS", "Screen",
+           "carried_on", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "family_of", "file_name", "film", "fitting", "frames",
+           "frames_of", "header", "kept_share", "layouts", "marks", "refusal", "replay", "settled", "share_said", "starts_for",
+           "still_changing", "wide", "wrapped"]

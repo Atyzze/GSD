@@ -41,6 +41,12 @@ def conditions(repo) -> dict[str, dict]:
     return ControlDocument(repo, CONDITIONS_FLAG, default={}).read()
 
 
+def condition_of(repo, law: str) -> dict | None:
+    row = repo.conn.execute("SELECT (value::jsonb -> ?)::text AS held FROM control WHERE key=? AND left(value,1)='{'",
+                            (str(law), CONDITIONS_FLAG)).fetchone()
+    return json.loads(row["held"]) if row is not None and row["held"] else None
+
+
 def starts_of(spec: dict | None) -> tuple:
     from graph_scale_dynamics.domain.campaign import given_start_names
     return given_start_names(spec)

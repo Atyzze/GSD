@@ -578,6 +578,8 @@ def _measured_quantile(conn, kind: str, n: int, quantile: float) -> int | None:
 
 
 def _growth_basis(conn, row: dict, quantiles: dict | None = None) -> tuple[int | None, int]:
+    if row["kind"] == "film":
+        return None, int(row["reserved_bytes"])
     kind = "analysis" if row["kind"] == "analysis" else "simulation"
     n = int(row["n"] or 0)
     own = int(row.get("observed_bytes") or 0)
@@ -614,7 +616,8 @@ def lease_memory_observations(conn) -> list[dict]:
                     "observed_bytes": _observed_bytes(row["detail_json"]),
                     "current_bytes": _observed_bytes(row["detail_json"], ("pss_now",)),
                     "started_utc": row["started_utc"]})
-    return out
+    from graph_scale_dynamics.operations import films
+    return out + films.leases(conn)
 
 
 SMALL_POOL_FRACTION = 0.01

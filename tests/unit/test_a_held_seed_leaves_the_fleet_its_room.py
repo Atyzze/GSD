@@ -92,6 +92,8 @@ class _Folder:
             return _Cursor([{"status": "queued", "memory_reservation_bytes": None,
                              "next_attempt_utc": None, "campaign_status": "active", "workers_target": None,
                              "state": "EXTENDING"}])
+        if "FROM auxiliary_attempts" in sql:
+            return _Cursor([])
         if sql.startswith("UPDATE"):
             self.written.append(sql.split(" SET ")[0])
             return _Cursor([], 1)

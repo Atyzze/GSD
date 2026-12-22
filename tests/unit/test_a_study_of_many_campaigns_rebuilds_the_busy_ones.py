@@ -22,7 +22,7 @@ class _Handler:
 def _payload(cid: str, *, running: int = 0, queued: int = 0) -> dict:
     return {"campaign_id": cid, "status": "active", "active": [], "runtime_counts": {},
             "rung_distribution": [{"n": 64, "running": running, "queued": queued}],
-            "dashboard_response": {"build_ms": 800.0}}
+            "dashboard_response": {"build_ms": 100.0}}
 
 
 def _scope(tmp_path, kept: dict, scheduled: list, rebuilding: int = 0, landscapes: list | None = None):

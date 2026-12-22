@@ -150,7 +150,8 @@ def test_a_start_ends_what_a_gone_folder_left_and_names_another_live_fleet(tmp_p
         result = L.at_start(starting, log=lambda line, **_: lines.append(line))
         assert left.wait(timeout=15) is not None, "the gone folder's process was not ended"
         assert other.poll() is None and yours.poll() is None, "a live fleet or the operator's own was touched"
-        assert result["others"] == [str(live)]
+        assert [folder for folder in result["others"] if folder.startswith(str(tmp_path))] == [str(live)], (
+            "another suite on this host, at this same test, has a live fleet of its own")
         assert any(str(gone) in line and "gone" in line for line in lines)
         assert any("another fleet runs in " + str(live) in line for line in lines)
     finally:

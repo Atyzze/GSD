@@ -56,8 +56,7 @@ def _counts(repo):
             for table in ("jobs", "seed_chains", "analysis_queue", "attempts")}
 
 
-def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_one_slot_at_a_time(isolated_postgres_schema, tmp_path,
-                                                                                             monkeypatch):
+def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
     from graph_scale_dynamics.operations import films
@@ -70,13 +69,14 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_one_slo
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
         assert asked["price"]["replay_seconds"] == 0.75, "the record's own chains that a replay runs: from empty and the random start"
-        assert asked["price"]["seconds"] is None and asked["price"]["rest"] is None, "no film made here yet: no time is said"
+        waits = films.now(repo)["making"][0]
+        assert waits["expected"] is None and waits["waits"]["said"] == films.NOT_TIMED, "no film made here yet: no time is said"
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"
 
         blobs = BlobStore(tmp_path / "blobs")
         first = films.claim(repo, "executor-1-1")
         assert first is not None and first["status"] == films.RUNNING
-        assert films.claim(repo, "executor-2-1") is None, "one film at a time"
+        assert films.claim(repo, "executor-2-1") is None, "a film is one slot's"
         films.give_back(repo, first["auxiliary_attempt_id"], "executor-1-1")
 
         beats = []
@@ -87,13 +87,18 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_one_slo
         assert made["status"] == films.DONE and detail["tried"]["what"] == "a film: done", made.get("error")
         assert blobs.exists(made["film"]["artifact"]) and blobs.stat(made["film"]["artifact"]).st_size > 0
         kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
-        assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"] == len(F.marks(SWEEPS, 10))
-        assert made["film"]["file"] == f"{law}_N{N}_empty_seed{SEED}.mp4" and set(made["seconds"]) == {"replay", "layout", "frames"}
+        assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"]
+        assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["carried_on"] == made["carried_on"]
+        assert made["film"]["file"] == F.file_name(law, N, "empty", SEED) and made["film"]["file"].startswith(f"{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
+        assert made["peak_bytes"] > 0 and made["film"]["bytes"] == blobs.stat(made["film"]["artifact"]).st_size, "what it held and weighs"
         assert made["film"]["video"] is None, "a slot given no video folder keeps the film in the blob store alone"
         assert beats and all(detail["role"] == "film" for _owner, detail in beats), "the slot says it works on a film"
         assert _counts(repo) == before, "a film runs no job, writes no chain, reading or attempt: a study's tables stay as they were"
-        later = films.price(repo, films.record_of(repo, law, N, "empty"), stages=10)
-        assert later["rest"]["from"]["n"] == N and later["seconds"] is not None, "once one is made here, the next is timed from it"
+        later = films.ask(repo, law=law, n=N, start="given", stages=10)
+        waits = films.now(repo)["making"][0]
+        assert waits["attempt"] == later["attempt"] and waits["expected"]["timed_by"]["measured"] and waits["waits"]["left_seconds"] > 0, (
+            "once one is made here, the next is timed from it")
+        assert films.now(repo)["left_seconds"] == waits["waits"]["left_seconds"] and films.now(repo)["history"][0]["films"] == 1
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["status"] == films.DONE
     finally:
         repo.close()
@@ -135,6 +140,108 @@ def test_a_film_that_cannot_be_its_record_s_end_or_fit_the_room_is_refused_and_a
         repo.close()
 
 
+def _more_films(repo, campaign, law, seeds):
+    from graph_scale_dynamics.operations import films
+    out = []
+    for seed in seeds:
+        _another_seed(repo, campaign, law, seed, SWEEPS)
+        asked = films.ask(repo, law=law, n=N, start="empty", seed=seed, stages=10)
+        assert asked["asked"]
+        out.append(asked["attempt"])
+        repo.conn.execute("UPDATE auxiliary_attempts SET submitted_utc=? WHERE auxiliary_attempt_id=?",
+                          (f"2026-12-21T15:00:{len(out):02d}Z", asked["attempt"]))
+    return out
+
+
+def test_every_free_slot_takes_a_film_in_the_order_asked_while_its_memory_fits(isolated_postgres_schema):
+    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.scheduling import memory
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        asked = _more_films(repo, campaign, law, range(20, 24))
+        room = (100 * films.GIB, False)
+        taken = [films.claim(repo, f"executor-{slot}-1", free=lambda _repo: room)["auxiliary_attempt_id"] for slot in range(3)]
+        assert taken == asked[:3], "three slots make three films at once, the first asked first"
+        assert films.claim(repo, "executor-9-1", free=lambda _repo: (1024, True)) is None, "a film that does not fit beside them waits"
+        held = memory.lease_memory_observations(repo.conn)
+        assert {row["id"] for row in held if row["kind"] == films.WORK_KIND} == set(taken) and all(row["reserved_bytes"] > 0 for row in held), (
+            "the memory of a film being made is held against every other claim, a seed's too")
+        assert films.claim(repo, "executor-9-1", free=lambda _repo: room)["auxiliary_attempt_id"] == asked[3]
+        assert films.claim(repo, "executor-9-2", free=lambda _repo: room) is None
+    finally:
+        repo.close()
+
+
+def test_a_film_that_can_never_fit_is_refused_and_does_not_hold_the_queue(isolated_postgres_schema):
+    from graph_scale_dynamics.operations import films
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        asked = _more_films(repo, campaign, law, (24,))
+        assert films.claim(repo, "executor-1-1", free=lambda _repo: (1024, True)) is None and films.waiting(repo), "seeds run: room may come"
+        assert films.claim(repo, "executor-1-1", free=lambda _repo: (1024, False)) is None and not films.waiting(repo)
+        held = films.row_of(repo, asked[0])
+        assert held["status"] == films.REFUSED and "free with no seed and no other film running" in held["error"]
+    finally:
+        repo.close()
+
+
+def test_the_blind_draw_starts_nothing_while_a_film_waits(isolated_postgres_schema):
+    from graph_scale_dynamics.operations import films, modes
+    from graph_scale_dynamics.services.worker import main as W
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        repo.conn.execute("DELETE FROM jobs")
+        assert campaign in modes.drawn_blind(repo)
+        repo.set_flag(modes.FLAG, json.dumps({"mode": modes.BLIND, "campaigns": [campaign], "laws": [], "why": "nothing else waits"}))
+        repo.insert_job(job_id="drawn-64", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=N, seed=41, spec={}, priority=0)
+        asked = _more_films(repo, campaign, law, (25,))[0]
+        why: dict = {}
+        assert W.claim_simulation_for_owner(repo, "executor-1-1", why) is None
+        assert why["claim"] == "nothing: the blind draw waits until no film does"
+        repo.conn.execute("UPDATE auxiliary_attempts SET status=? WHERE auxiliary_attempt_id=?", (films.RUNNING, asked))
+        assert repo.slots_at_work() == {"simulation": 0, "film": 1}, "a slot making a film is a slot at work"
+        taken = W.claim_simulation_for_owner(repo, "executor-1-1", why)
+        assert taken is not None and taken["job_id"] == "drawn-64", "the last film taken, the slots left over draw again"
+        assert repo.slots_at_work() == {"simulation": 1, "film": 1}
+    finally:
+        repo.close()
+
+
+def test_the_newest_film_gives_its_slot_to_a_seed_pressed_for_only_when_no_slot_is_free(isolated_postgres_schema, monkeypatch):
+    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.scheduling import pressed
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        repo.conn.execute("UPDATE jobs SET status='done' WHERE status IN ('queued','leased')")
+        asked = _more_films(repo, campaign, law, (30, 31))
+        for slot in range(2):
+            films.claim(repo, f"executor-{slot}-1", free=lambda _repo: (100 * films.GIB, False))
+        for slot, attempt in enumerate(asked):
+            repo.conn.execute("UPDATE auxiliary_attempts SET started_utc=? WHERE auxiliary_attempt_id=?", (f"2026-12-21T15:01:0{slot}Z", attempt))
+        monkeypatch.setattr(films, "slots", lambda _repo: 2)
+        assert not any(films.gives_way(repo, attempt) for attempt in asked), "no seed pressed for: both go on"
+        repo.insert_job(job_id="pressed-30", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=N,
+                        seed=40, spec={}, priority=0, requested_by=pressed.BY + "; chosen starts: random")
+        repo.conn.execute("UPDATE jobs SET created_utc='2026-12-21T10:24:12Z' WHERE job_id='pressed-30'")
+        assert [films.gives_way(repo, attempt) for attempt in asked] == [False, True], "the newest film alone gives way"
+        monkeypatch.setattr(films, "slots", lambda _repo: 3)
+        assert not any(films.gives_way(repo, attempt) for attempt in asked), "a third slot is free: the seed takes that one"
+    finally:
+        repo.close()
+
+
+def test_a_slot_the_split_leaves_idle_takes_a_pressed_seed_then_a_film_and_a_slot_beyond_the_fleet_none(monkeypatch):
+    from graph_scale_dynamics.services.executor import main as X
+    order = []
+    monkeypatch.setattr(X, "_run_simulation_once", lambda *_a, claim=None, **_kw: order.append(claim.__name__) or False)
+    monkeypatch.setattr(X, "_film_once", lambda *_a, **_kw: order.append("film") or True)
+    assert X._asked_for_once(None, None, None, "executor-1-1", {}) and order == ["claim_pressed_for_owner", "film"]
+    resting = {"total_slots": 4, "simulation_slots": 0, "analysis_slots": 0, "paused": False}
+    assert X._role(resting, 3) is None and X._takes_what_is_asked(resting, 3)
+    assert not X._takes_what_is_asked(resting, 4), "a slot beyond the fleet's count takes nothing"
+    assert not X._takes_what_is_asked(dict(resting, paused=True), 0)
+
+
 class _Answer:
     def __init__(self):
         self.sent, self.json, self.download = None, None, None
@@ -168,7 +275,7 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         assert said["ok"] and said["did"] == "film" and said["asked"] and said["status"] == films.SUBMITTED
         assert focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})["asked"] is False
         waiting = films.now(repo)["making"]
-        assert [(f["attempt"], f["status"], f["left"]) for f in waiting] == [(said["attempt"], films.SUBMITTED, None)]
+        assert [(f["attempt"], f["status"], f.get("left")) for f in waiting] == [(said["attempt"], films.SUBMITTED, None)]
         assert {(o["start"], o["status"]) for o in films.offers(repo, law)["offers"]} == {("empty", films.SUBMITTED), ("given", None)}
 
         answer = _Answer()
@@ -182,14 +289,14 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         assert focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["film"]})
         path, content_type, code = answer.sent
         assert content_type == "video/mp4" and code == 200 and path.read_bytes()[4:8] == b"ftyp", "an mp4 from the blob store"
-        assert answer.download == f"{law}_N{N}_empty_seed{SEED}.mp4", "a download named for the law, its size, its start and its seed"
+        assert answer.download == F.file_name(law, N, "empty", SEED), "a download named for the law, its size, its start and its seed"
         focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["json"]})
         assert answer.sent[1].startswith("application/json") and json.loads(answer.sent[0].read_text())["n"] == N
-        assert answer.download == f"{law}_N{N}_empty_seed{SEED}.json"
+        assert answer.download == F.file_name(law, N, "empty", SEED)[:-4] + ".json"
         with pytest.raises(ValueError, match="a film's part is film or json"):
             focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["graph"]})
         listed = films.offers(repo, law)
-        assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"] == f"{law}_N{N}_empty_seed{SEED}.mp4"
+        assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"] == F.file_name(law, N, "empty", SEED)
         assert {(o["start"], o["status"]) for o in listed["offers"]} == {("empty", films.DONE), ("given", None)}
         home = films.now(repo)
         assert home["making"] == [] and [f["attempt"] for f in home["newest"]] == [said["attempt"]], "the home page's newest films"
@@ -224,8 +331,8 @@ def test_a_pressed_seed_and_a_film_get_slots_when_the_fleet_s_mode_offers_only_a
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"]
         snapshot, roles = slots()
-        assert snapshot["simulation_slots"] > 0 and "simulation" in roles, (
-            "a film asked while the mode offers only an empty campaign is work for a slot (195, 2026-12-21: two films "
+        assert all(X._takes_what_is_asked(snapshot, slot) for slot in range(16)), (
+            "a film asked while the mode offers only an empty campaign is work for every slot that rests (195, 2026-12-21: two films "
             "asked at 10:24Z waited with all 16 slots resting, the mode the blind ladder on campaign 1 alone)")
         repo.conn.execute("UPDATE auxiliary_attempts SET status='done' WHERE auxiliary_attempt_id=?", (asked["attempt"],))
         snapshot, roles = slots()
@@ -235,12 +342,11 @@ def test_a_pressed_seed_and_a_film_get_slots_when_the_fleet_s_mode_offers_only_a
                         seed=18, spec={}, priority=0, requested_by=pressed.BY + "; chosen starts: random")
         repo.conn.execute("UPDATE jobs SET created_utc='2026-12-21T10:24:12Z' WHERE job_id='pressed-64'")
         snapshot, roles = slots()
-        assert snapshot["simulation_slots"] > 0 and snapshot["queued_simulations"] == 1, (
+        assert all(X._takes_what_is_asked(snapshot, slot) for slot in range(16)), (
             "a seed pressed for in a campaign the mode does not offer is work for a slot: it runs before any other, whatever mode")
-        taken = W.claim_simulation_for_owner(repo, "executor-0-1", {})
+        taken = W.claim_pressed_for_owner(repo, "executor-0-1", {})
         assert taken is not None and taken["job_id"] == "pressed-64"
-        snapshot, roles = slots()
-        assert snapshot["leased_simulations"] == 1 and snapshot["simulation_slots"] > 0, "a pressed seed running keeps its slot"
+        assert W.claim_pressed_for_owner(repo, "executor-1-1", {}) is None
     finally:
         repo.close()
 
@@ -258,6 +364,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
     from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.services.executor import main as X
     repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
     try:
@@ -270,7 +377,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         assert films.video_of(tmp_path / "var") == (tmp_path / "video").resolve(), "video/ stands beside the folder's var/"
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert X._film_once(repo, blobs, Log(tmp_path / "var", "executor-9-1"), "executor-9-1", {"slot": 1}, video=films.video_of(tmp_path / "var"))
-        name = f"{law}_N{N}_empty_seed{SEED}.mp4"
+        name = F.file_name(law, N, "empty", SEED)
         made = films.row_of(repo, asked["attempt"])
         kept = (tmp_path / "video" / name)
         assert made["status"] == films.DONE and made["film"]["file"] == name and made["film"]["video"] == f"video/{name}"
@@ -279,7 +386,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
 
         cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
         assert cell["status"] == films.DONE and cell["made"] == [
-            {"attempt": asked["attempt"], "seed": SEED, "file": name, "video": f"video/{name}"}]
+            {"attempt": asked["attempt"], "seed": SEED, "file": name, "video": f"video/{name}", "bytes": made["film"]["bytes"]}]
         assert cell["seed"] == 6 and cell["seeds"] == [{"seed": 6, "moves": SWEEPS // 2 * N}] and cell["refused"] is None, (
             "a new film is offered on the longest run with no film yet")
         again = films.ask(repo, law=law, n=N, start="empty", seed=6, stages=10)
@@ -297,5 +404,12 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
             "a film made before its folder kept films in video/ is put there when a slot starts")
         assert kept.is_file() and films.row_of(repo, asked["attempt"])["film"]["video"] == f"video/{name}"
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [], "a film kept is not written again"
+
+        long_name = f"{law}_N{N}_empty_seed{SEED}.mp4"
+        kept.rename(kept.with_name(long_name))
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(jsonb_set(metadata_json::jsonb, '{film,video}', to_jsonb(?::text)))::text "
+                          "WHERE auxiliary_attempt_id=?", (f"video/{long_name}", asked["attempt"]))
+        assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{name}"]
+        assert [p.name for p in kept.parent.iterdir()] == [name], "a film kept under 1121's long name takes the short one, never both"
     finally:
         repo.close()

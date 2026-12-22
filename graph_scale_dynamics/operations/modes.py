@@ -44,6 +44,10 @@ def kind_of(spec: dict | None) -> str:
     return BLIND
 
 
+def drawn_blind(repo) -> set[str]:
+    return {str(c["campaign_id"]) for c in repo.all_campaigns() if kind_of(c.get("spec")) == BLIND}
+
+
 def waiting_in(repo) -> set[str]:
     conn = getattr(repo, "conn", None)
     if conn is None:
@@ -175,6 +179,6 @@ def pushing(repo) -> dict | None:
             "side_to": found.get("side_to"), "room": found.get("room"), "pressed": found.get("pressed")}
 
 
-__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PRESSED_WORDS", "PUSH", "ZONE", "compute", "first_campaigns", "here",
+__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PRESSED_WORDS", "PUSH", "ZONE", "compute", "drawn_blind", "first_campaigns", "here",
            "keep", "kind_of", "pressed_push", "push_campaign", "pushed_may_run", "pushing", "side_to", "waiting_in",
            "zone_beside", "zone_work"]

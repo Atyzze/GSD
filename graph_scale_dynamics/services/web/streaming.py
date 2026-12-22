@@ -31,7 +31,7 @@ SECURITY_HEADERS = (
     ("Content-Security-Policy",
      "default-src 'self'; script-src 'self' 'unsafe-inline'; "
      "style-src 'self' 'unsafe-inline'; connect-src 'self'; "
-     "img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"),
+     "img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'"),
 )
 
 JSON = "application/json; charset=utf-8"

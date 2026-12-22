@@ -76,10 +76,10 @@ def held(path) -> dict:
         return made
 
 
-def imports_of(repo, folder) -> list[dict]:
+def imports_of(repo, folder, state: dict | None = None) -> list[dict]:
     from graph_scale_dynamics.operations import dex, dex_check, focus, hand_fed, study_seed
     out = []
-    for record in study_seed.records(focus.load(repo)) if folder is not None else []:
+    for record in study_seed.records(focus.load(repo) if state is None else state) if folder is not None else []:
         path = dex_check.path_of(folder, str(record.get("bundle"))) if study_seed.selected(record) else None
         if path is None or not dex.is_dex_path(path) or hand_fed.is_file(path):
             continue
@@ -127,9 +127,9 @@ def listed(own: dict | None, imports: list[dict]) -> list[dict]:
     return sorted(out.values(), key=lambda row: (-(row["at"] or 0), -(row["read_to"] or 0), row["law"]))
 
 
-def marked(repo, folder=None) -> dict[str, dict]:
+def marked(repo, folder=None, state: dict | None = None) -> dict[str, dict]:
     from graph_scale_dynamics.operations import retired
-    return retired.marks(_written(repo), imports_of(repo, folder))
+    return retired.marks(_written(repo), imports_of(repo, folder, state))
 
 
 def listing(repo, folder=None) -> dict:
