@@ -490,10 +490,13 @@ smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
 **When a run may end, where a design asks** (1135, study 197). `ladder.longest` is the most multiples of its size's first length a run may take (`sampling_contract.max_sweeps_multiplier`; 64 where a design
 says nothing): at 1,048,576 only rest, the degree cap or the budget ends it. `limits.unmoved_starts_run_to` is how long a start that has taken no move must go on before it may be called at rest, unless
 the paper proves it unable to move (`proved_starts.unmoved_runs_to`, `one_shot.unmoved`): 23 lattice starts of 195 were called at rest at their first look with a move open to them.
+**A run waits for a smaller size of its start** that is queued or running, doubling its length meanwhile, since that size sets its floor. A seed pressed for goes before whatever was not, so since 1135 it waits
+only for what runs or was pressed for too; until then a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
+floor and only waits is at rest when its budget ends.
 `limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length.
 **Still moving** is the word of a start whose seeds not at rest were all ended by their budget (`observability/conditions.IS_MOVING`, `certified.out_of_budget`: ended so and still changing at its last
 looks, whatever the reason's code). It gives a law its class and never a dimension or a score.
-**Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-3`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found
+**Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-4`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found
 the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
 draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
 armed from (`one_shot.run_length_floor_from`, `run_length_floor.of_policy`, no floor fixed at its making); its worker

@@ -5,7 +5,7 @@ import math
 import os
 from pathlib import Path
 
-CONTRACT = "gsd-run-length-floor-3"
+CONTRACT = "gsd-run-length-floor-4"
 KEY = "run_length_floor_from"
 OF = "run_length_floor_of"
 RESTED = "rested"
@@ -18,7 +18,8 @@ RULE = ("from the size a design names, a seed of a start ends no lower in its mo
         "passes, the run asks the floor of that start's simulations that have ended (their moves, recorded when each "
         "run's result is committed, in any campaign), not of the analysis and not when its job is made. A run the "
         "certificate passes below its floor runs its next doubling, and so does one while a smaller size of its start "
-        "from that size is still queued or running; a frozen chain still ends; a seed whose budget in work ends it "
+        "from that size is still queued or running, but a seed that was pressed for, which goes before whatever was not, waits only for what runs "
+        "or was pressed for too (1135: the wait held it to the end of its budget); a frozen chain still ends; a seed whose budget in work ends it "
         "below its floor ends at its budget, and says so. A design may have the floor read the runs that came to rest alone "
         "(limits.run_length_floor_of, rested, 1135): one that its budget ended still moving says nothing of the length a start needs. "
         "A design that names no size runs as before")
@@ -62,7 +63,8 @@ def moves_a_node(chains_json, n: int, rested: bool = False) -> float | None:
     return most / float(n) if most > 0 and int(n) > 0 else None
 
 
-def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start: str, *, rested: bool = False) -> dict:
+def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start: str, *, rested: bool = False,
+              pressed_for: bool = False) -> dict:
     conn = getattr(repo, "conn", None)
     if conn is None or int(n) <= int(smallest):
         return {"floor": None, "moves_a_node": None, "waiting": 0}
@@ -73,10 +75,13 @@ def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start
         if found is not None and (most is None or found > most):
             most = found
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.scheduling import pressed
+    ahead = f"AND {pressed.PRESSED_SQL.replace('requested_by', 'j.requested_by')} " if pressed_for else ""
     waiting = conn.execute(
         "SELECT COUNT(*) AS c FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc "
         "ON cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.candidate_id=? AND j.start=? AND j.kind='simulate' "
         "AND j.n>=? AND j.n<? AND (j.status='leased' OR (j.status='queued' AND c.status='active' "
+        f"{ahead}"
         f"AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')}))",
         (str(law), str(start), int(smallest), int(n), *TERMINAL_STATES)).fetchone()
     floor = None if most is None else max(1, int(math.ceil(most / max(1, int(declared_sweeps)) - 1e-9)))
@@ -159,7 +164,9 @@ def keep(repo, job: dict, job_file) -> dict | None:
     if smallest is None:
         return None
     sweeps = int((((job.get("spec") or {}).get("candidate_spec") or {}).get("dynamics") or {}).get("sweeps") or 1)
-    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), smallest, sweeps, str(job["start"]), rested=one_shot.get(OF) == RESTED),
+    from graph_scale_dynamics.scheduling import pressed
+    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), smallest, sweeps, str(job["start"]), rested=one_shot.get(OF) == RESTED,
+                           pressed_for=pressed.is_pressed(job)),
                  contract=CONTRACT, smallest=smallest)
     write(file_for(job_file), found)
     return found

@@ -21,6 +21,9 @@ size and took no part in the law from there on. Let go on, every one of them com
 - **"Still moving" is a start's word**: every seed of it that is not at rest was ended by its budget. Its law gets a class; no dimension and no score is read from it.
 - **One press for every start of a size**: "+ all" beside a size starts one seed of every start there, "▸ all" films every start. To 4,096 no start needs a run at the size below; above it only those that
   have one are taken, and the answer names the others.
+- **A size pressed while its smaller ones wait no longer runs to the end of its budget.** A run doubles while a smaller size of its start is queued, since that size sets its floor; a pressed seed goes before
+  whatever was not pressed for, so it waited for runs that could only come after it, and was then refused as ended by its budget. Found on law 60c6 in the sandbox: at N=1,024 its empty start stood still from
+  1,920 sweeps and ran 168,990. It was so in 196 too, for every "+" pressed ahead of the smaller sizes; the mend holds there as soon as this build is over it.
 - A time left whose two ends print alike is said once.
 - **Study 197**: 196's laws again from the same search seed on these rules, its criterion (V1 to V8) and reader committed before any start.
 
@@ -30,17 +33,19 @@ SANDBOX
 
 ## The frozen sources that moved, and why
 
-None of these changes what a campaign made before 1135 does: each new rule is a field its design does not name, and a field left at its default is left out of a policy's fingerprint.
+But for the last line of `one_shot.py` and of `run_length_floor.py`, none of these changes what a campaign made before 1135 does: each new rule is a field its design does not name, and a field left at its default is left out of a policy's fingerprint.
 
 - `decisions/engine.py`: the policy field `every_start_to` (0).
 - `decisions/every_chain.py`: a lost start's size stays in its chain as a refused rung where the field is set; the decision goes through `every_start.decide`.
 - `decisions/every_start.py` (new): the rule.
 - `decisions/gates.py`, `decisions/let_through.py`: the rule `every_start` named among the streams, and among those that are no verdict on a law.
-- `scaleflow/one_shot.py`: `unmoved`: a start with no move taken goes on to the length its job names, where it names one.
+- `scaleflow/one_shot.py`: `unmoved`: a start with no move taken goes on to the length its job names, where it names one. A run that passed its checks, is not under its floor and only waits for a smaller
+  size is at rest when its budget ends.
 - `scaleflow/certified.py`: `out_of_budget`: whether a refused seed was ended by its budget while its last looks still changed, carried beside the refusal.
 - `observability/conditions.py`: the word `still moving`.
 - `research/behaviours.py`: the word is known.
-- `scheduling/run_length_floor.py`: a floor taken only from runs that rested, where a design asks (`run_length_floor_of: "rested"`).
+- `scheduling/run_length_floor.py` (`gsd-run-length-floor-4`): a floor taken only from runs that rested, where a design asks (`run_length_floor_of: "rested"`); a pressed seed waits only for what runs or was
+  pressed for too. These last two hold for every campaign.
 - `tools/study_197_reading.py` (new): the reader.
 
 `tests/fixtures/committed_readings.json` moved: 197's design and criterion are added, and `studies.json` carries 197's entry.

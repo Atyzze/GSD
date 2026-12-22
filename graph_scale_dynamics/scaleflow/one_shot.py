@@ -258,7 +258,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             if fitting is not None:
                 following, predicted = fitting
         if int(history[-1]["work_units"]) + predicted > budget:
-            terminal_reason = "budget"
+            terminal_reason = "completed" if waits and consecutive >= required and multiplier >= floor and not can_still_move else "budget"
             break
         rooms = rooms_of_the_chunk(budget, envelope, units_at_the_chunk_start, weights_in_order)
         units_at_the_chunk_start = chain_units(envelope.get("sampling_checkpoint"), weights_in_order)
