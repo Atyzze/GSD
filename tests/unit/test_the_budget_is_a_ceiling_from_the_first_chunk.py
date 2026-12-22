@@ -61,24 +61,3 @@ def test_a_seed_past_its_budget_is_its_law_s_and_never_tried_again():
     error = D.concise_failure(diagnostics)
     assert D.PAST_BUDGET_TEXT in error
     assert not seed_is_the_fleets("failed", error, [D.PAST_BUDGET_CLASS]), "the fleet gives back none of it"
-
-
-def test_the_prices_are_judged_on_what_each_law_s_next_size_cost():
-    import importlib.util
-    from pathlib import Path
-    spec = importlib.util.spec_from_file_location("first_chunk_prices", Path(__file__).resolve().parents[2]
-                                                  / "tools" / "first_chunk_prices.py")
-    tool = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(tool)
-
-    def row(law, from_n, cost, budget=10 ** 6, moves=1000):
-        facts = {"first_chunk": {"from_n": from_n, "units_a_move": cost, "predicted": int(cost * moves),
-                                 "budget": budget, "growth": 0.0}}
-        return {"campaign_id": "1", "candidate_id": law, "next_n": from_n * 4, "facts_json": json.dumps(facts)}
-    rows = [row("steady", 64, 100.0), row("steady", 256, 100.0), row("steady", 1024, 100.0),
-            row("rising", 64, 100.0), row("rising", 256, 400.0), row("rising", 1024, 1600.0)]
-    found = tool.judged(rows)["rules"]
-    assert found["one size below"] == {"pairs": 4, "over_in_fact": 1, "started_and_ran_past": 1,
-                                       "parked_though_it_fit": 0}, "a cost a move that quadruples a size runs past"
-    assert found["two sizes, the latest growth"]["started_and_ran_past"] == 0
-    assert found["three sizes, fitted, never below no growth (943)"]["parked_though_it_fit"] == 0

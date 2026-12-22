@@ -59,24 +59,6 @@ def test_completed_exit_records_two_passing_checkpoints(law, policy):
         assert terminal["timing"]["chain_seconds"][name] == sum(c["chain_seconds"][name] for c in chunks)
 
 
-def test_mean_degree_cap_stops_the_chain_and_refuses_every_probe(law, policy):
-    envelope = run_one_shot(law, 64, 1, one_shot=dict(policy, mean_degree_cap=4.0), initial_multiplier=4)
-    terminal = envelope["rung_terminal"]
-    assert terminal["reason"] == "mean_degree_cap"
-    assert terminal["classification"] == "REFUSED_MEAN_DEGREE_ABOVE_WINDOW"
-    assert envelope["termination"]["mean_degree_at_stop"] > 4.0
-    assert [CL.block(envelope, name)["ended"]["reason"] for name in CL.twin_names(envelope)] == ["mean_degree_cap"] * 2, (
-        "the rung ends at the cap once both twins have crossed it")
-    assert terminal["mean_degree_cap_chain"] == envelope["termination"]["chain"]
-    metrics, curves = analyze_one_shot_envelope(envelope)
-    assert metrics["limit_refusal"] == "REFUSED_MEAN_DEGREE_ABOVE_WINDOW"
-    for probe in ("d_s", "d_V", "d_B", "d_w"):
-        assert metrics[probe]["valid"] is False
-        assert metrics[probe]["refusal"] == "REFUSED_MEAN_DEGREE_ABOVE_WINDOW"
-    assert metrics["health"]["rung_terminal"]["reason"] == "mean_degree_cap"
-    assert curves == {}
-
-
 def _first_chunk_and_one(law, policy, n: int) -> int:
     whole = run_one_shot(law, n, 1, one_shot=policy, initial_multiplier=4)
     return int(whole["sampling_checkpoints"][0]["work_units"]) + 1

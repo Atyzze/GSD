@@ -4,10 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.scheduling.base_block import (
-    anchor_n, base_sizes, extension_sizes, is_extension_rung,
-    validate_base_block,
-)
+from graph_scale_dynamics.scheduling.base_block import (anchor_n, base_sizes, extension_sizes, validate_base_block)
 from graph_scale_dynamics.scheduling.campaign import validate_campaign
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,11 +24,6 @@ def test_the_anchor_is_derived_not_declared():
     spec = _with_depth()
     assert anchor_n(spec) == max(base_sizes(spec)) == 16384
     assert "anchor_n" not in spec
-
-
-@pytest.mark.parametrize("n,expected", [(64, False), (16384, False), (65536, True), (262144, True)])
-def test_extension_rungs_are_identified_by_n(n, expected):
-    assert is_extension_rung(_with_depth(), n) is expected
 
 
 def test_an_extension_rung_at_or_below_the_anchor_is_refused():

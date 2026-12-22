@@ -104,25 +104,6 @@ def test_r1_counts_a_size_run_shorter_than_a_smaller_one_and_leaves_out_what_the
     assert R.r1([_chain(law, 256, "empty", 1, 4000)])["holds"] is None
 
 
-def test_r2_reads_the_rings_as_the_budget_the_size_or_neither():
-    from tools import study_193_reading as R
-    law = R.RINGS + "0" * 56
-    rings = lambda extra, degree: [_chain(law, R.RINGS_N, "empty", s, 1920, final_edges=R.RINGS_N + extra,
-                                          final_mean_degree=degree) for s in (12, 13, 14)]
-    assert R.r2(rings(10, 2.0003))["holds"] is True
-    assert R.r2(rings(56, 2.0017))["holds"] is False, "192's 56.1 at 240 moves a node is the size"
-    assert R.r2(rings(25, 2.0008))["holds"] is None and R.r2([])["holds"] is None
-
-
-def test_r5_is_judged_only_where_the_lead_was_pressed_to_a_million():
-    from tools import study_193_reading as R
-    law = R.LEAD + "0" * 56
-    read = lambda n, d_b: {"candidate_id": law, "n": n, "start": R.LEAD_START, "d_b": d_b}
-    assert R.r5([read(262144, 2.0)])["holds"] is None
-    assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.03)])["holds"] is True
-    assert R.r5([read(262144, 2.0), read(R.LEAD_N, 2.2)])["holds"] is False
-
-
 def test_r6_counts_a_pushed_run_still_queued_at_the_bundle_while_later_work_began():
     from tools import study_193_reading as R
     study = {"campaigns": [{"campaign_id": "8", "study_design": {"kind": "focus", "group": "D"}},

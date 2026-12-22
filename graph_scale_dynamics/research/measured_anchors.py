@@ -6,9 +6,6 @@ import statistics
 from graph_scale_dynamics.domain.names import PROBES
 
 
-ANCHOR_CONTRACT = "gsd-measured-anchors-1"
-
-
 MIN_SEEDS_FOR_ANCHOR = 3
 
 SPREAD_FLOOR = 0.02

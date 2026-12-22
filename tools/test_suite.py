@@ -28,8 +28,7 @@ LANES = {
     "scientific": ["tests/scientific", "tests/contract/test_science_freeze.py"],
     "release": ["tests/unit/test_dashboard_smoke.py",
                 "tests/unit/test_candidate_smoke.py",
-                "tests/unit/test_layout_check.py",
-                "tests/unit/test_the_study_explorer_in_a_browser.py"],
+                "tests/unit/test_layout_check.py"],
     "capacity": ["tests/capacity"],
 }
 

@@ -69,19 +69,6 @@ def test_each_lattice_start_is_built_at_every_size_a_law_runs_with_the_neighbour
         assert bool((edges[:, 0] != edges[:, 1]).all())
 
 
-def test_every_list_of_lattices_is_the_definition_s():
-    known = the_starts.known_lattices()
-    assert F.LATTICES == {start.family: (start.name, start.dimension) for start in known}
-    assert F.NAMED == {start.name: start.family for start in known}
-    assert list(R.LATTICES) == [start.name for start in known] and R.GROWN == {"empty": "empty", "given": "random"}
-    import sys
-    sys.path.insert(0, str(ROOT / "tools"))
-    import history_reading
-    import law_rows
-    assert law_rows.LATTICES == history_reading.LATTICES == tuple(start.name for start in known)
-    assert law_rows.LATTICE_DEGREE == history_reading.LATTICE_DEGREE == {s.name: s.neighbours for s in known}
-
-
 def test_the_dimension_rule_has_a_band_and_an_own_dimension_for_every_lattice_start():
     R.calibration.cache_clear()
     cal = R.calibration()

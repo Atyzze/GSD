@@ -6,7 +6,6 @@ from collections import defaultdict
 from dataclasses import asdict, dataclass
 
 DIMENSION_TEST_CONTRACT = "gsd-dimension-test-1"
-INPUTS = ("n", "d_s", "d_V", "d_B", "d_w", "reach", "mean_degree", "giant_fraction")
 
 
 @dataclass(frozen=True)

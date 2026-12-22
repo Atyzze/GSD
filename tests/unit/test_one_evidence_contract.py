@@ -81,17 +81,3 @@ def test_a_dex_is_written_in_contract_3_unless_the_rooted_3_is_asked_for():
     assert json.loads(X.pack(_second(), None)[X.MANIFEST])['contract'] == X.CONTRACT == 'gsd-dex-3'
     rooted = X.pack(_second(), None, contract=X.ROOTED)
     assert json.loads(rooted[X.MANIFEST])['contract'] == 'gsd-dex-3-rooted' and X.unpack(rooted)
-
-
-def test_a_rooted_dex_written_as_gsd_dex_4_before_1020_is_read_as_it_was():
-    from graph_scale_dynamics.operations import dex_contracts as DC
-    rooted = X.pack(_second(), None, contract=X.ROOTED)
-    manifest = json.loads(rooted[X.MANIFEST])
-    manifest['contract'] = DC.ROOTED_UNTIL_1020
-    manifest['root_sha256'] = X.manifest_hash(manifest)
-    before = dict(rooted, **{X.MANIFEST: json.dumps(manifest).encode()})
-    assert X.unpack(before) == X.unpack(rooted)
-    with pytest.raises(ValueError, match="not '5'"):
-        DC.written_as("5")
-    assert DC.written_as("3r") == X.ROOTED and set(DC.every()) == {"gsd-dex-1", "gsd-dex-2", "gsd-dex-3",
-                                                                   "gsd-dex-3-rooted", "gsd-dex-4"}

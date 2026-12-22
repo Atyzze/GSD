@@ -159,7 +159,6 @@ def ring_with_shortcuts(n: int, shortcuts_a_node: float, seed: int) -> tuple[int
 hyperbolic_triangles = hyperbolic_graphs.hyperbolic_triangles
 hyperbolic_squares = hyperbolic_graphs.hyperbolic_squares
 hyperbolic_points = hyperbolic_graphs.hyperbolic_points
-hyperbolically_within = hyperbolic_graphs.hyperbolically_within
 joined_within = hyperbolic_graphs.joined_within
 
 
@@ -176,20 +175,3 @@ def hyperbolic_geometric_graph(n: int, mean_degree: float, within: float,
                                seed: int) -> tuple[int, list[tuple[int, int]]]:
     from graph_scale_dynamics.research import planted_geometries as planted
     return planted._largest(*hyperbolic_graphs.hyperbolic_geometric_points_joined(n, mean_degree, within, seed))
-
-
-def four_point_thinness(n: int, edges, nodes: int, seed: int) -> dict:
-    from graph_scale_dynamics.measurements.walk_dimension import _bfs_distances
-    from graph_scale_dynamics.measurements.estimators import build_adjacency
-    adjacency = build_adjacency(n, edges)
-    rng = np.random.default_rng(seed)
-    picked = rng.choice(n, size=min(nodes, n), replace=False)
-    apart = np.stack([_bfs_distances(adjacency, int(v), n)[picked] for v in picked]).astype(float)
-    count = len(picked)
-    i, j, k, m = (np.asarray(x) for x in zip(*[(a, b, c, d) for a in range(count) for b in range(a + 1, count)
-                                                for c in range(b + 1, count) for d in range(c + 1, count)],
-                                              strict=True))
-    sums = np.sort(np.stack([apart[i, j] + apart[k, m], apart[i, k] + apart[j, m], apart[i, m] + apart[j, k]]), axis=0)
-    thinness = (sums[2] - sums[1]) / 2.0
-    return {"nodes": int(count), "fours": int(len(thinness)), "largest": float(thinness.max()),
-            "mean": float(thinness.mean()), "furthest_apart": float(apart.max())}

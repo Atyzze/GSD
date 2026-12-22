@@ -43,18 +43,6 @@ def test_a_dropped_line_breaks_the_chain(tmp_path):
     assert any("does not follow the line before it" in p for p in L.problems(path))
 
 
-def test_a_cell_is_measured_once_under_a_fingerprint_and_read_again_only_as_an_attestation(tmp_path):
-    path = L.ledger_path(tmp_path, "geometry", "abc")
-    [held] = L.append(path, [_measure("ring:64:0", 1.0)])
-    with pytest.raises(L.LedgerError, match="already measured"):
-        L.append(path, [_measure("ring:64:0", 1.0)])
-    with pytest.raises(L.LedgerError, match="does not hold"):
-        L.append(path, [{"kind": L.ATTEST, "of": "0" * 64}])
-    [attested] = L.append(path, [{"kind": L.ATTEST, "of": held["hash"], "agrees": True}])
-    assert L.attestations(tmp_path, "geometry", "abc") == {held["hash"]: [attested]}
-    assert L.problems(path) == []
-
-
 def test_another_fingerprint_is_another_file_and_the_first_is_untouched(tmp_path):
     old = L.ledger_path(tmp_path, "geometry", "old")
     L.append(old, [_measure("ring:64:0", 1.0)])

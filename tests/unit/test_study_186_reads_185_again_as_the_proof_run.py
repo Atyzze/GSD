@@ -39,26 +39,3 @@ def test_its_criterion_was_committed_with_its_design_and_names_what_may_differ()
     studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
     ids = [s["id"] for s in studies]
     assert ids[ids.index("185"):ids.index("187") + 1] == ["185", "186", "187"]
-
-
-def test_the_criterion_it_is_read_by_is_the_third_each_committed_before_it_starts():
-    from graph_scale_dynamics.research import study_compare as SC
-    first = json.loads((READINGS / "study_186_criterion.json").read_text(encoding="utf-8"))
-    second = json.loads((READINGS / "study_186_criterion_2.json").read_text(encoding="utf-8"))
-    third = json.loads((READINGS / SC.CRITERION).read_text(encoding="utf-8"))
-    assert SC.CRITERION == "study_186_criterion_3.json" and second["supersedes"].endswith("study_186_criterion.json")
-    assert third["supersedes"] == ["graph_scale_dynamics/resources/readings/study_186_criterion_2.json",
-                                   "graph_scale_dynamics/resources/readings/study_186_criterion.json"]
-    for later in (second, third):
-        assert later["design_sha256"] == first["design_sha256"]
-        assert tuple(later["predictions"]) == tuple(first["predictions"])
-    assert first["committed_utc"] < second["committed_utc"] < third["committed_utc"]
-    assert third["predictions"]["P1"] == first["predictions"]["P1"]
-    assert "12 significant digits" in third["predictions"]["P2"]
-    again = json.loads((READINGS / "proof_rehearsal_2_again_judged.json").read_text(encoding="utf-8"))
-    assert again["passes"] and again["jobs_to_the_bit"] == again["jobs"] == 106, (
-        "every run 185 made itself comes again on 952 to the bit once each run is paired with its own record")
-    control = json.loads((READINGS / "proof_rehearsal_1_control_944.json").read_text(encoding="utf-8"))
-    assert control["runs_the_same_as_952"] == control["of_runs"] == 5 and control["rungs_the_same_as_952"] == 8, (
-        "every run and rung rehearsal 1 found apart, build 944 reads alike: none is the overhaul's")
-    assert control["largest_gap"] < 1e-14 and SC.DIGITS == 12

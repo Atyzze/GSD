@@ -81,12 +81,6 @@ def test_a_fold_gives_back_every_row_as_the_payload_held_it():
         F.fold(full, "everything")
 
 
-def test_the_slim_payload_is_under_its_bound_where_the_full_one_is_ten_times_over():
-    full = payload(2000)
-    assert F.size_of(full) > 10 * F.BOUND
-    assert F.size_of(F.slim(full)) < F.BOUND
-
-
 def test_an_empty_list_is_not_folded_so_an_empty_fold_still_says_nothing():
     found = F.slim({"focus": {"done": [], "queue": [{"law": law(1)}]}, "groups": {"zones": [zone(1, 2)], "made": {}}})
     assert found["folded"] == {"queue": 1}

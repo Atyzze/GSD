@@ -3,11 +3,9 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.decisions import gates as G
 from graph_scale_dynamics.reporting import gate_trees_page as P
@@ -71,44 +69,3 @@ def test_a_label_that_closes_a_script_cannot_break_out_of_the_page():
     assert "</script><script>alert(1)" not in page
     assert _payload(page)["campaigns"][0]["label"] == "</script><script>alert(1)</script>"
     assert "could not be drawn: why" in P.unavailable("Study 1", "why")
-
-
-def test_the_tool_writes_the_page_beside_the_explorer_for_a_bundle_without_one(tmp_path, capsys):
-    import study_explorer as tool
-    study = write_study(tmp_path, laws=10, ledger_only=2, front=True)
-    assert tool.main([str(study)]) == 0
-    assert "gate_trees.html" in capsys.readouterr().out
-    page = (study / "gate_trees.html").read_text()
-    data = _payload(page)
-    assert data["links"] == {"explorer": "explorer.html", "front": "index.html"}
-    assert [c["explorer"] for c in data["campaigns"]] == [0, 1, 2, 3], "every part the explorer carries, in order"
-    assert data["campaigns"][0]["tree"]["rungs"][0]["n"] == 64
-    front = (study / "index.html").read_text()
-    assert 'href="gate_trees.html"' in front and ".svg" not in front, "the front page links the page, no picture"
-
-
-@pytest.mark.skipif(node is None, reason="node is not installed")
-def test_the_page_draws_opens_and_links_the_explorer_in_a_browser(tmp_path):
-    import study_explorer as tool
-    study = write_study(tmp_path, laws=30, ledger_only=6, seed=4, front=True)
-    assert tool.main([str(study)]) == 0
-    result = subprocess.run([node, str(CHECK), str(study / "gate_trees.html")], capture_output=True, text=True,
-                            timeout=600)
-    if result.stdout.startswith("SKIP"):
-        pytest.skip(result.stdout.strip())
-    assert result.returncode == 0 and result.stdout.startswith("OK"), result.stdout[-4000:] + result.stderr[-2000:]
-
-
-@pytest.mark.skipif(node is None, reason="node is not installed")
-def test_the_check_fails_a_page_that_breaks(tmp_path):
-    import study_explorer as tool
-    study = write_study(tmp_path, laws=12, ledger_only=3, seed=2, front=True)
-    assert tool.main([str(study)]) == 0
-    page = study / "gate_trees.html"
-    text = page.read_text()
-    assert "function pageGates() {" in text, "the page changed; update this test"
-    page.write_text(text.replace("function pageGates() {", "function pageGates() { throw new Error('broken');"))
-    result = subprocess.run([node, str(CHECK), str(page)], capture_output=True, text=True, timeout=600)
-    if result.stdout.startswith("SKIP"):
-        pytest.skip(result.stdout.strip())
-    assert result.returncode != 0 and "an error in the page: broken" in result.stdout, result.stdout[-3000:]

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 CONTRACT = "gsd-focus-folds-1"
-BOUND = 210_000
 FOLDS = {
     "done": ("focus", "done"),
     "queue": ("focus", "queue"),
@@ -24,10 +23,6 @@ KEPT = {
     "classes": ("number", "name", "parked"),
 }
 UNDRAWN = {("groups", "zones"): ("said", "words")}
-RULE = ("the Dex page's payload carries what its boxes and its strip show; a fold's rows are left out, its count kept "
-        "under folded, and read by /api/focus/fold?name= when the fold opens; a zone of one law and a class keep what "
-        "the zones' head and the class table count by, the rest coming with their fold; a zone's sentence and words, "
-        "which the page does not draw, are left out")
 
 
 def alone(zone) -> bool:
@@ -110,9 +105,4 @@ def fold(payload: dict, name: str) -> dict:
     return {"contract": CONTRACT, "name": name, "count": len(found), "rows": found}
 
 
-def size_of(payload: dict) -> int:
-    import json
-    return len(json.dumps(payload, separators=(",", ":"), default=str).encode("utf-8"))
-
-
-__all__ = ["BOUND", "CONTRACT", "FOLDS", "KEPT", "RULE", "UNDRAWN", "alone", "fold", "rows", "size_of", "slim"]
+__all__ = ["CONTRACT", "FOLDS", "KEPT", "UNDRAWN", "alone", "fold", "rows", "slim"]

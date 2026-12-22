@@ -226,3 +226,75 @@ to the bit, whether as islands the recorded chains are the same, and which skipp
 ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynamics/resources/readings/islands_effect_1.json`.
 
     python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]
+
+## Left on 2026-12-22 (last on `main` at aec0d38, build 1132)
+
+The operator, 2026-12-22 21:51: what nothing uses "can all go". The tools of finished studies, each read once on a bundle whose
+judged reading is committed; their sections and files are in git (`git show aec0d38:tools/<name>`,
+`git show aec0d38:docs/TOOLS.md`) and in the archive of 1132. **Kept on purpose**, though finished or seldom run: the readers
+`docs/agent/NEXT_BUILD.md` names for study 196's first bundle, the instrument's known answers, `outputs_of_a_law.py`, the paper's
+readers, the engines' comparison (`zone_benchmark.py`), and what measures the ends of a class (`range_edges_reading.py`, `class_rules.py`).
+
+| tool | what it read |
+|---|---|
+| `base_block_reading.py` | The laws whose chains read nothing on the base block |
+| `calibrate_census_memory.py` | Each calibration family's census memory price |
+| `class_compression.py` | A dex's zones named by their role and the lattices they keep |
+| `cluster_reading.py` | Every law read at 1,024 on every chain it runs |
+| `counters_reading.py` | The gates' counters read two ways on a study bundle |
+| `coverage_reading.py` | How evenly a stratified blind study drew and ran its declared space, axis by axis within each stratum |
+| `deep_reading.py` | The laws of a study that reached 65,536 nodes or more, and every start of those that hold, select or grow nothing |
+| `d_s_error_check.py` | d_s's reported error judged against the spread of its readings over eight seeds |
+| `dimension_reading.py` | A study's bundle read with the dimension test |
+| `damaged_torus.py` | The lattice law from damaged tori |
+| `mender_screen.py` | The parked keepers tested for mending |
+| `healing_screen.py` | Every zone's central law ranked by what it heals |
+| `healing_longer.py` | The laws that clear a damage, run longer and larger |
+| `moves_of_the_starts.py` | Writes the list of every distinct move of the empty start and the six lattices, by size |
+| `planted_control.py` | The planted control (923, contract gsd-planted-control-1; criterion graph_scale_dynamics/resources/readings/planted_control_criterion.json, C1 to C6, ... |
+| `central_laws.py` | What every class's central law must hold |
+| `seed_spread.py` | The seed spread read on a study's bundle |
+| `own_space_healing.py` | The healing of a law's own space |
+| `own_space_screen.py` | The healing of a law's own space read on a study's classes |
+| `compression_prediction.py` | The behaviours' rules committed before study 192 is read |
+| `early_gate.py` | The early gate replayed (1033, graph_scale_dynamics/research/early_gate.py, gsd-early-gate-1; the operator, 2026-12-09 20:03: "after enough hits, we ... |
+| `class_reading.py` | Reading B of 945, what a class is |
+| `class_anchors.py` | The class reader's anchors on the instrument's own known graphs |
+| `class_audit.py` | The soundness of the classes on any dex |
+| `data_audit.py` | The data of a study bundle and a dex as they stand |
+| `reach_geometry.py` | Reading C of 945, can the moves reach a geometry |
+| `richer_words.py` | What each start's word holds beside it, in shadow and deciding nothing |
+| `shadow_classes.py` | Which classes would change if the words were read the shadow's way |
+| `stopped_by_empty.py` | The laws of a bundle's study that stopped at a size their start from empty was not at rest at while another start was, each with the size and those ... |
+| `certificate_audit.py` | The certificate audited on known answers |
+| `study_188_reading.py` | Study 188 read against its criterion |
+| `study_189_reading.py` | Study 189 read against its criterion |
+| `study_190_reading.py` | Study 190 read against its criterion |
+| `study_191_reading.py` | Study 191, the merge, read against its criterion |
+| `study_192_reading.py` | Study 192, the default explore from empty, read against its criterion |
+| `certified_census.py` | How much of a study the rule of 989 would have let through |
+| `first_chunk_prices.py` | The ways to price a first chunk judged on what a study's laws cost |
+| `held_lattice_exactness.py` | How near its exact lattice each lattice a study's laws held ends |
+| `history_reading.py` | The laws whose starts end apart, by what keeps them apart, and every law whose lattice keeps its reach while changing up close |
+| `holders_lowest_energy.py` | Where each law that holds a lattice |
+| `holds_reading.py` | Which holds survive |
+| `laws_of_a_bundle.py` | Every law of a study's bundle, whole |
+| `perturb_reading.py` | Study 175's verdicts, read on its bundle |
+| `small_world_reach.py` | The random reach the small-world rule assumes, read on known answers |
+| `held_by_a_gate.py` | The laws a gate holds at one size, and which of them read something there |
+| `top_laws_alike.py` | What the laws the score settles share, read on a study's bundle |
+| `lexicon_reading.py` | Every law of a bundle against every known type |
+| `phenotype_reading.py` | Every law's phenotype in a bundle |
+| `dex_patterns.py` | What the laws of a dex are, read on a study bundle from the campaign that ran them again |
+| `paper_keepers.py` | Which lattices a law keeps, read from its energy with no run |
+| `pattern_scan.py` | What the readers do not look for |
+| `probes_baseline.py` | Every probe's reading, to the last digit, on a wide set of small graphs, and what moved between two such files |
+| `sample_reading.py` | What more laws buy |
+| `seed_edges.py` | Each edge of a zone, found on one set of seeds, read against the same zone's edge found on another |
+| `study_compare.py` | Study 186 read against study 185 |
+| `proof_rehearsal.py` | 952's rehearsals of the proof run |
+| `study_explorer.py` | A study bundle's front page, explorer, gate trees and advice, written for a bundle made without them |
+| `trial_campaign_manager.py` | Whether the Campaigns page does what it says, against a real database |
+
+Modules that left with them: `classes/known_answers.py`, `operations/paper_keepers.py`, `operations/seed_edges.py`, `research/certificate_audit.py`, `research/certificate_judged.py`, `research/certified_census.py`, `research/class_audit.py`, `research/data_audit.py`, `research/dimensional_cartography.py`, `research/flow_fitness.py`, `research/healing_longer.py`, `research/healing_screen.py`, `research/law_paths.py`, `research/probes_baseline.py`, `research/proof_rehearsal.py`, `research/reach_geometry.py`, `research/runaway_energy.py`, `research/small_world_reach.py`, `research/study_compare.py`. The proposer that steered its draws by what
+earlier laws did (`services/proposer/main.py`, before the blind draw) left too: since 1125 every campaign declares a blind draw or a hand-fed list.
