@@ -24,6 +24,8 @@ calibration/probe_calibration.json
 # folder-local PostgreSQL cluster and its socket.
 var/
 instance/
+# The films a folder makes (1121): each kept as video/<law>_N<n>_<start>_seed<seed>.mp4 beside var/, the folder's own.
+video/
 # The folder a study bundle is put into to seed a study from it (869): the operator's files, never the build's;
 # its README ships so a folder unpacked fresh has it before its first start (888).
 import/*

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-films-1"
+CONTRACT = "gsd-films-2"
 WORK_KIND = "film"
 AT_ONCE = 1
 LAYOUT_BYTES_PER_NODE_PAIR = 89
@@ -20,11 +20,14 @@ LOCK_KEY = 1_117_001
 GIB = 1024 ** 3
 NEWEST = 3
 PHASES = ("replay", "layout", "frames")
+VIDEO_FOLDER = "video"
+SHOWN = {"given": "random", "tesseract": "4D"}
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
         "that seed's own record (its memory and its chains' seconds) and the layout's arrays (89 bytes a pair of nodes), refused "
         "where it would not fit the host's room or its record cannot be filmed, and made by one slot at a time beside the "
-        "study's own work; the film and its JSON go to the blob store, never a graph")
+        "study's own work; the film and its JSON go to the blob store, never a graph, and the film is kept in the folder's "
+        "video/ as the law's id, N, the start and the seed, offered on the law's page as a download")
 
 
 class Stopped(Exception):
@@ -33,6 +36,61 @@ class Stopped(Exception):
 
 def attempt_id(law: str, n: int, start: str, seed: int) -> str:
     return f"film-{str(law)[:16]}-{start}-n{int(n)}-s{int(seed)}"
+
+
+def video_name(law: str, n: int, start: str, seed: int) -> str:
+    return f"{law}_N{int(n)}_{SHOWN.get(str(start), str(start))}_seed{int(seed)}.mp4"
+
+
+def video_of(var) -> Path:
+    return Path(var).resolve().parent / VIDEO_FOLDER
+
+
+def kept_in(video: Path, name: str, source: Path) -> Path:
+    import shutil
+    video.mkdir(parents=True, exist_ok=True)
+    target = video / name
+    part = video / f".{name}.{os.getpid()}.part"
+    try:
+        shutil.copyfile(source, part)
+        os.replace(part, target)
+    finally:
+        part.unlink(missing_ok=True)
+    return target
+
+
+def _kept(blobs, video: Path | None, film: dict) -> dict:
+    name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
+    if video is None:
+        return {"file": name, "video": None}
+    artifact = str((film.get("film") or {}).get("artifact") or "")
+    try:
+        source = blobs.path_of(artifact) if artifact else None
+        if source is None or not Path(source).is_file():
+            return {"file": name, "video": None, "video_error": "the film is not in the blob store"}
+        kept_in(Path(video), name, Path(source))
+    except (OSError, ValueError) as exc:
+        return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
+    return {"file": name, "video": f"{VIDEO_FOLDER}/{name}"}
+
+
+def keep_every_film(repo, blobs, video: Path) -> list[str]:
+    written = []
+    for film in films_of(repo):
+        if film["status"] != DONE or not (film.get("film") or {}).get("artifact"):
+            continue
+        name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
+        if (Path(video) / name).is_file() and (film.get("film") or {}).get("video"):
+            continue
+        found = _kept(blobs, video, film)
+        meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
+                                            (film["attempt"],)).fetchone()["metadata_json"] or "{}")
+        meta["film"] = dict(meta.get("film") or {}, **found)
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=? WHERE auxiliary_attempt_id=? AND status=?",
+                          (json.dumps(meta, sort_keys=True), film["attempt"], DONE))
+        if found["video"]:
+            written.append(found["video"])
+    return written
 
 
 def record_of(repo, law: str, n: int, start: str, seed: int | None = None) -> dict | None:
@@ -283,7 +341,8 @@ def finish(repo, attempt: str, owner: str, status: str, more: dict, *, wall: flo
                    wall_seconds=round(max(0.0, float(wall)), 3), process_cpu_seconds=round(max(0.0, float(cpu)), 3))
 
 
-def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, engine=None, heartbeat=None) -> dict:
+def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, engine=None, heartbeat=None,
+         video: Path | None = None) -> dict:
     from graph_scale_dynamics.operations import names
     from graph_scale_dynamics.research import film as F
     attempt = str(row["auxiliary_attempt_id"])
@@ -331,36 +390,60 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         return {"status": FAILED, "error": f"{type(exc).__name__}: {exc}"}
     film_hash, film_bytes = blobs.commit_file(out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
-    more = {"film": {"artifact": film_hash, "bytes": film_bytes, "file": F.file_name(F.header(
-                law, names.law_numbers(repo).get(law), candidate["spec"], start=start, n=n, seed=seed))},
+    kept = _kept(blobs, video, {"law": law, "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
+    more = {"film": {"artifact": film_hash, "bytes": film_bytes, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "name": said["name"], "stages_made": said["stages"],
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
     return {"status": DONE, "film": film_hash, "json": json_hash}
 
 
+def _longest(row: dict) -> tuple[int, int]:
+    return int(row.get("moves") or 0), -int(row["seed"])
+
+
 def offers(repo, law: str) -> dict:
     from graph_scale_dynamics.operations import rows
     from graph_scale_dynamics.research import film as F
-    best: dict[tuple[str, int], dict] = {}
+    runs: dict[tuple[str, int], dict[int, dict]] = {}
     for row in rows.chain_runs(repo, law=str(law)):
         if row.get("ran") is False or row.get("start") is None:
             continue
-        key = (str(row["start"]), int(row["n"]))
-        held = best.get(key)
-        if held is None or (int(row.get("moves") or 0), -int(row["seed"])) > (int(held.get("moves") or 0), -int(held["seed"])):
-            best[key] = row
-    jobs = sorted({str(row["job_id"]) for row in best.values()})
+        seeds = runs.setdefault((str(row["start"]), int(row["n"])), {})
+        held = seeds.get(int(row["seed"]))
+        if held is None or _longest(row) > _longest(held):
+            seeds[int(row["seed"])] = row
+    every = films_of(repo, law)
+    by_cell: dict[tuple[str, int], list[dict]] = {}
+    for film in every:
+        by_cell.setdefault((str(film["start"]), int(film["n"] or 0)), []).append(film)
+    room = room_bytes(repo)
+    cells = []
+    for (start, n), seeds in sorted(runs.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        here = by_cell.get((start, n), [])
+        taken = {int(film["seed"]) for film in here if film["status"] in OPEN + (DONE,)}
+        free = sorted((row for seed, row in seeds.items() if seed not in taken), key=_longest, reverse=True)
+        cells.append({"start": start, "n": n, "record": free[0] if free else None,
+                      "made": [{"attempt": film["attempt"], "seed": int(film["seed"]), "file": video_name(law, n, start, int(film["seed"])),
+                                "video": (film.get("film") or {}).get("video")} for film in here if film["status"] == DONE],
+                      "making": [{"attempt": film["attempt"], "seed": int(film["seed"]), "status": film["status"]}
+                                 for film in here if film["status"] in OPEN],
+                      "seeds": [{"seed": int(row["seed"]), "moves": int(row.get("moves") or 0)} for row in free]})
+    jobs = sorted({str(cell["record"]["job_id"]) for cell in cells if cell["record"] is not None})
     peaks = {}
     if jobs:
         marks = ",".join("?" for _ in jobs)
         peaks = {str(row["job_id"]): int(row["b"]) for row in repo.conn.execute(
             f"SELECT job_id, MAX(COALESCE(peak_pss_bytes, peak_uss_bytes, peak_rss_bytes)) AS b FROM attempts WHERE job_id IN ({marks}) "
             "GROUP BY job_id", tuple(jobs)).fetchall() if row["b"] is not None}
-    room = room_bytes(repo)
-    made = {(film["start"], int(film["n"] or 0), int(film["seed"] or 0)): film for film in films_of(repo, law)}
     out = []
-    for (start, n), record in sorted(best.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+    for cell in cells:
+        record, start, n = cell.pop("record"), cell["start"], cell["n"]
+        status = cell["making"][0]["status"] if cell["making"] else (DONE if cell["made"] else None)
+        if record is None:
+            out.append(dict(cell, seed=None, stages=None, bytes=None, attempt=None, status=status,
+                            refused="every seed of this start at this size has its film"))
+            continue
         sweeps = int(record.get("moves") or 0) // max(1, n)
         stages = len(F.marks(sweeps)) if sweeps >= 1 else F.STAGES
         need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), stages,
@@ -368,10 +451,10 @@ def offers(repo, law: str) -> dict:
         refused = F.refusal(record, n) or (None if need <= room else refused_by_room(
             {"n": n, "bytes": need, "room_bytes": room, "fits": False,
              "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), stages)}))
-        film = made.get((start, n, int(record["seed"])))
-        out.append({"start": start, "n": n, "seed": int(record["seed"]), "stages": stages, "bytes": need, "refused": refused,
-                    "status": None if film is None else film["status"], "attempt": attempt_id(law, n, start, int(record["seed"]))})
-    return {"contract": CONTRACT, "said": SAID, "at_once": AT_ONCE, "room_bytes": room, "offers": out, "films": films_of(repo, law)}
+        out.append(dict(cell, seed=int(record["seed"]), stages=stages, bytes=need, refused=refused, status=status,
+                        attempt=attempt_id(law, n, start, int(record["seed"]))))
+    return {"contract": CONTRACT, "said": SAID, "at_once": AT_ONCE, "room_bytes": room, "video": VIDEO_FOLDER, "offers": out,
+            "films": every}
 
 
 def _seconds_since(stamp: str | None, now: float) -> float | None:
@@ -413,7 +496,8 @@ def now(repo, *, clock: float | None = None) -> dict:
               for film in sorted((f for f in every if f["status"] in OPEN), key=lambda f: (f["status"] != RUNNING, f["asked_utc"] or ""))]
     newest = sorted((f for f in every if f["status"] == DONE), key=lambda f: f.get("finished_utc") or "", reverse=True)[:NEWEST]
     return {"contract": CONTRACT, "at_once": AT_ONCE, "making": making, "newest": newest,
-            "said": "each film being made, with its phase, a bar and its time left; the newest films made, each played on its law's page"}
+            "said": "each film being made, with its phase, a bar and its time left; the newest films made, each a download on its "
+                    "law's page and a file in this folder's video/"}
 
 
 PARTS = {"film": ("film", "video/mp4"), "json": ("json", "application/json; charset=utf-8")}
@@ -429,20 +513,21 @@ def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
     held = film.get(key) or {}
     if film["status"] != DONE or not held.get("artifact"):
         raise ValueError(f"the film {attempt!r} is {film['status']}, not made")
-    name = str((film.get("film") or {}).get("file") or f"{attempt}.mp4")
+    name = video_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
     return str(held["artifact"]), content_type, name if part == "film" else name[:-4] + ".json"
 
 
 def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build: int | None = None, heartbeat=None,
-                 engine=None) -> dict | None:
+                 engine=None, video: Path | None = None) -> dict | None:
     row = claim(repo, owner, build=build)
     if row is None:
         return None
-    return dict(make(repo, blobs, owner, row, stop_requested=stop_requested, engine=engine, heartbeat=heartbeat),
+    return dict(make(repo, blobs, owner, row, stop_requested=stop_requested, engine=engine, heartbeat=heartbeat, video=video),
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
 __all__ = ["AT_ONCE", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+           "SHOWN", "VIDEO_FOLDER", "keep_every_film", "kept_in", "video_name", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "counted", "films_of", "finish", "give_back",
            "largest_fitting", "left_of", "made_here", "make", "needed_bytes", "NEWEST", "now", "offers", "one_if_asked", "PHASES",
            "other_seconds", "PARTS", "pressed", "price",

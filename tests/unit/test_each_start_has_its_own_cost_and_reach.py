@@ -115,7 +115,7 @@ def test_a_law_with_too_little_to_fit_says_so_and_a_law_never_run_reads_nothing(
     assert read["fit"] is None and all(size["alone_bytes"] is None for row in read["starts"] for size in row["sizes"])
     assert all(row["reach_alone"] is None for row in read["starts"])
     assert S.reading(_Repo([]), "law", room_bytes=None, ladder=(1024,)) == {
-        "contract": S.CONTRACT, "said": S.SAID, "starts": [], "fit": None}
+        "contract": S.CONTRACT, "said": S.SAID, "starts": [], "rungs": [], "fit": None}
 
 
 def test_a_start_whose_chain_holds_no_edge_is_priced_and_a_law_with_no_fit_says_what_its_seeds_held():

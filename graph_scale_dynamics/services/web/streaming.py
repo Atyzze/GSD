@@ -12,6 +12,7 @@ from graph_scale_dynamics.domain.cadence import ticks
 
 CHUNK_BYTES = 1 << 20
 LARGE_BODY_BYTES = 4 << 20
+PASSED_HEADERS = ("ETag", "Content-Disposition")
 LARGE_BODY_SLOTS = 2
 LARGE_SLOT_WAIT_SECONDS = 2.0
 RETRY_AFTER_SECONDS = int(ticks(1))
@@ -255,8 +256,7 @@ def relay(handler, large: LargeBodies, response, *, scrub) -> None:
         handler._send(*scrub(response.read(ERROR_BODY_BYTES)), response.status)
         return
     length = upstream_length(response)
-    tag = response.getheader("ETag")
-    passed = {"ETag": tag} if tag else None
+    passed = {header: value for header in PASSED_HEADERS if (value := response.getheader(header))} or None
     if length is not None and length <= LARGE_BODY_BYTES:
         handler._send(response.read(length) if length else b"", content_type, response.status, extra_headers=passed)
         return

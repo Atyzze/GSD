@@ -694,11 +694,11 @@ function liveFilmLeft(m){ const l=m.left||{};
 function liveFilmsHtml(f){ const making=(f&&f.making)||[], newest=(f&&f.newest)||[]; if(!making.length&&!newest.length) return '';
   const one=m=>{ const l=m.left||{}, live=m.status==='running', pct=live?Math.round(1000*Math.max(0,Math.min(1,+l.share||0)))/10:0, said=live?String(l.said||m.status):'queued';
     return `<div class="live-film" data-film="${esc(m.attempt)}"><span class="live-group live-group-film" title="a film of a run: the seed run again from its first move to its last, drawn as it goes">film</span> `
-      +`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="its law's page, where the film plays once made">${esc(m.name||String(m.law).slice(0,12))}</a>`
+      +`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="its law's page, where the film is a download once made">${esc(m.name||String(m.law).slice(0,12))}</a>`
       +` from ${esc(liveFilmStart(m.start))} · N=${esc(Number(m.n).toLocaleString('en-US'))} · seed ${esc(m.seed)}`
       +`<span class="live-film-bar" title="${esc(said)}"><span class="live-film-fill" style="width:${pct}%"></span></span>`
       +`<span class="live-film-left">${esc(liveFilmLeft(m))}</span> <span class="live-film-phase muted">${esc(said)}</span></div>`; };
-  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: it plays on its law's page">${esc(m.name||'')} from ${esc(liveFilmStart(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
+  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: a download on its law's page, kept in this folder's video/">${esc(m.name||'')} from ${esc(liveFilmStart(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
   return making.map(one).join('')+(made?`<div class="live-films-made muted">the newest films: ${made}</div>`:''); }
 function livePatch(node, field, value, write){
   if(!node.gsdLive) node.gsdLive={};

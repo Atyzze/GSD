@@ -253,13 +253,13 @@ def dex_law(repo, query: dict) -> dict:
 def film(handler, repo, query: dict) -> bool:
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.operations import films
-    digest, content_type, _name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]))
+    digest, content_type, name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]))
     from graph_scale_dynamics.services.api import readings_route
     root = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root())
     path = BlobStore.reader(root).path_of(digest) if root is not None else None
     if path is None or not path.is_file():
         return handler._json({"error": "the film's file is not in this folder's blob store"}, 404)
-    return handler._send_file(path, content_type)
+    return handler._send_file(path, content_type, download=name)
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:

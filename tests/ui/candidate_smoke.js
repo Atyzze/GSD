@@ -192,7 +192,8 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
 const GIB = 2 ** 30;
 const sizeRow = (n, ran, median, seeds, trend, bytes, extra = {}) => Object.assign({ n, ran, seconds: ran && median != null ? [median * 0.9, median, median * 1.2] : null, seeds,
   runs: seeds, untimed: 0, trend_seconds: trend, priced_seconds: trend, edges: 7 * n, alone_bytes: bytes, fits: true }, extra);
-const START_COSTS = { contract: 'gsd-start-costs-3', said: 'each start its own cost', trend_said: 'a line through the logarithms', room_bytes: 68 * GIB,
+const START_COSTS = { contract: 'gsd-start-costs-4', said: 'each start its own cost', trend_said: 'a line through the logarithms', room_bytes: 68 * GIB,
+  rungs: [{ n: 1024, seeds: 3, of_every_start: 3, of_chosen_starts: 0 }, { n: 4096, seeds: 7, of_every_start: 3, of_chosen_starts: 4 }],
   fit: { base_bytes: 0.23 * GIB, bytes_an_edge: 147, seeds: 24, worst_ratio: 1.67, from_n: 1024 },
   starts: [{ start: 'empty', growth: 1.0, trend: { power: 1.0, fitted: 1.0, sizes: [1024, 4096], anchor: 4096, anchor_seconds: 4 }, reach_alone: null, checked: [],
              sizes: [sizeRow(1024, true, 0.3, 3, 0.3, 0.2 * GIB), sizeRow(4096, true, 4, 3, 4, 0.3 * GIB), sizeRow(16384, false, null, 0, 16, 0.5 * GIB)] },
@@ -222,9 +223,15 @@ check('1081, 1091: a start at a size is one cell: its chain’s time a seed, the
   }
   const bcc = START_COSTS.starts[2], rows = sandbox.startRows(START_COSTS).get('bcc');
   const ran = sandbox.startCell(START_PAGE, bcc, rows.get(4096), 4096, null);
-  if (ran.attributes['data-start'] !== 'bcc' || ran.attributes['data-n'] !== '4096' || !/\(6\)/.test(text(ran)) || !text(ran).includes('0.40 GiB')) {
+  if (ran.attributes['data-start'] !== 'bcc' || ran.attributes['data-n'] !== '4096' || !text(ran).includes('6 seeds') || !text(ran).includes('0.40 GiB')) {
     throw new Error(`1081: a size run says its time, its seeds and its memory: ${text(ran)}`);
   }
+  const counter = nodesWhere(ran, (n) => String((n.attributes || {}).class || '').split(/\s+/).includes('size-seeds'))[0];
+  if (!counter || counter.attributes['data-seeds'] !== '6' || text(counter) !== '6 seeds' || /\(6\)/.test(text(ran))) {
+    throw new Error(`1121: a start's cell counts its seeds in words of its own, never a number in brackets: ${text(ran)}`);
+  }
+  const one = sandbox.startCell(START_PAGE, bcc, { ...rows.get(4096), seeds: 1 }, 4096, null);
+  if (!text(one).includes('1 seed') || text(one).includes('1 seeds')) throw new Error(`1121: one seed is one seed: ${text(one)}`);
   for (const want of ['2 seeds with no time recorded left out', 'a seed of it and the chain from empty alone would hold 0.40 GiB',
                       'seed 7 of chosen starts: priced 0.45 GiB, held 0.50 GiB']) {
     if (!String(ran.attributes.title).includes(want)) throw new Error(`1081: the cell does not keep "${want}" for a pointer resting on it: ${ran.attributes.title}`);
@@ -1715,9 +1722,16 @@ async function pageChecks() {
     throw new Error(`1081: a row a size, each with a cell a start: ${uRows.map((n) => `${n.attributes['data-size-row']}:${n.children.length}`).join(' ')}`);
   }
   const at = (n, start) => nodesWhere(uRows.find((r) => r.attributes['data-size-row'] === String(n)), (c) => c.tagName === 'TD' && c.attributes['data-start'] === start)[0];
-  if (!String(at(4096, 'bcc').textContent).includes('(6)') || !String(at(4096, 'bcc').textContent).includes('0.40 GiB') || !String(at(64, 'bcc').textContent).startsWith('—') || String(at(262144, 'bcc').textContent) !== '—') {
+  if (!String(at(4096, 'bcc').textContent).includes('6 seeds') || !String(at(4096, 'bcc').textContent).includes('0.40 GiB') || !String(at(64, 'bcc').textContent).startsWith('—') || String(at(262144, 'bcc').textContent) !== '—') {
     throw new Error(`1081: a start’s cell says its time, its seeds and its memory where it ran, a dash where it did not: ${at(4096, 'bcc').textContent}`);
   }
+  const seedsColumn = uRows.map((r) => r.children[1]);
+  if (seedsColumn.map((c) => String(c.textContent)).join('|') !== '0|0|3|7|0|0|0' || seedsColumn.some((c) => !hasClass(c, 'seeds-read'))
+      || !String(seedsColumn[3].attributes.title).startsWith('7 seeds kept at N=4,096, each counted once whatever starts it ran: 3 of every start, 4 of chosen starts')) {
+    throw new Error(`1121: the seeds column counts every seed kept at a size, those of chosen starts with those of every start: ${seedsColumn.map((c) => String(c.textContent)).join('|')} | ${seedsColumn[3].attributes.title}`);
+  }
+  const seedsHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && hasClass(n, 'seeds-read-head'))[0];
+  if (!String(seedsHead.attributes.title).startsWith('every seed kept at this size, each counted once whatever starts it ran')) throw new Error(`1121: the seeds heading says what it counts: ${seedsHead.attributes.title}`);
   const whose = ['empty', 'given', 'bcc'].map((start) => `${start}:${nodesWhere(at(4096, start), (n) => hasClass(n, 'rung-seed')).map((n) => n.attributes['data-seed']).join(',')}`).join('|');
   if (whose !== 'empty:8,9|given:8,9|bcc:8') throw new Error(`1094: a seed of some starts under way has its bar in the column of each start it runs: ${whose}`);
   const inProgress = nodesWhere(uRows.find((r) => r.attributes['data-size-row'] === '4096'), (n) => n.tagName === 'TD' && hasClass(n, 'rung-progress'))[0];
@@ -1749,38 +1763,85 @@ async function pageChecks() {
       || JSON.stringify(posted[1].starts) !== '["random"]' || posted[1].n !== 4096) {
     throw new Error(`1081: a press in a start’s cell asks for seeds of that start at that size, by the study’s name for it: ${JSON.stringify(posted)}`);
   }
-  placePayload.films = { contract: 'gsd-films-1', said: 'a film is a chain\u2019s seed run again', at_once: 1, room_bytes: 80 * GIB,
-    offers: [{ start: 'bcc', n: 4096, seed: 8, stages: 150, bytes: 1.4 * GIB, refused: null, status: null, attempt: 'film-a-bcc-n4096-s8' },
-      { start: 'given', n: 4096, seed: 9, stages: 150, bytes: 1.5 * GIB, refused: null, status: 'running', attempt: 'film-a-given-n4096-s9' },
-      { start: 'empty', n: 4096, seed: 8, stages: 150, bytes: 1.4 * GIB, refused: null, status: 'done', attempt: 'film-a-empty-n4096-s8' },
-      { start: 'bcc', n: 65536, seed: 1, stages: 220, bytes: 356 * GIB, refused: 'a film at N=65,536 needs 356.0 GiB and the host\u2019s room is 80.0 GiB: the largest N that fits is 16,384', status: null, attempt: 'film-a-bcc-n65536-s1' }],
+  const EMPTY_FILM = `${id}_N4096_empty_seed8.mp4`;
+  placePayload.films = { contract: 'gsd-films-2', said: 'a film is a chain\u2019s seed run again', at_once: 1, room_bytes: 80 * GIB, video: 'video',
+    offers: [{ start: 'bcc', n: 4096, seed: 8, stages: 150, bytes: 1.4 * GIB, refused: null, status: null, attempt: 'film-a-bcc-n4096-s8', made: [], making: [],
+               seeds: [{ seed: 8, moves: 9000 }, { seed: 3, moves: 8000 }] },
+      { start: 'given', n: 4096, seed: 4, stages: 150, bytes: 1.5 * GIB, refused: null, status: 'running', attempt: 'film-a-given-n4096-s4', made: [],
+        making: [{ attempt: 'film-a-given-n4096-s9', seed: 9, status: 'running' }], seeds: [{ seed: 4, moves: 9000 }] },
+      { start: 'empty', n: 4096, seed: 5, stages: 150, bytes: 1.4 * GIB, refused: null, status: 'done', attempt: 'film-a-empty-n4096-s5',
+        made: [{ attempt: 'film-a-empty-n4096-s8', seed: 8, file: EMPTY_FILM, video: `video/${EMPTY_FILM}` }], making: [],
+        seeds: [{ seed: 5, moves: 9100 }, { seed: 2, moves: 7000 }] },
+      { start: 'bcc', n: 65536, seed: 1, stages: 220, bytes: 356 * GIB, refused: 'a film at N=65,536 needs 356.0 GiB and the host\u2019s room is 80.0 GiB: the largest N that fits is 16,384', status: null, attempt: 'film-a-bcc-n65536-s1', made: [], making: [], seeds: [{ seed: 1, moves: 100 }] }],
     films: [{ attempt: 'film-a-empty-n4096-s8', status: 'done', name: 'C3 abcd~12345678~ef01', start: 'empty', n: 4096, seed: 8, stages: 150, frames: 1282,
-      wall_seconds: 610, film: { artifact: 'f'.repeat(64), file: 'C3_abcd-12345678-ef01_empty_N4096_seed8.mp4' }, json: { artifact: 'e'.repeat(64) } },
+      wall_seconds: 610, film: { artifact: 'f'.repeat(64), file: EMPTY_FILM, video: `video/${EMPTY_FILM}` }, json: { artifact: 'e'.repeat(64) } },
     { attempt: 'film-a-given-n4096-s9', status: 'running', name: 'C3 abcd~12345678~ef01', start: 'given', n: 4096, seed: 9, progress: { phase: 'layout', done: 75, of: 150 } }] };
-  const filmed = nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
-  const filmButtons = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-more']);
+  const filmPage = async () => nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
+  let filmed = await filmPage();
+  const filmButtonsOf = (page) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-more']);
+  let filmButtons = filmButtonsOf(filmed);
   const filmAt = (key) => filmButtons.find((n) => n.attributes['data-film-more'] === key);
   if (filmButtons.map((n) => n.attributes['data-film-more']).sort().join(' ') !== 'film:bcc:4096 film:bcc:65536 film:empty:4096 film:given:4096') {
     throw new Error(`1118: a film button stands beside the + of each start and size the folder ran, and nowhere else: ${filmButtons.map((n) => n.attributes['data-film-more']).join(' ')}`);
   }
   if (filmAt('film:bcc:4096').disabled || !String(filmAt('film:bcc:4096').attributes.title).startsWith('a film of bcc at N=4,096 on seed 8, its longest run here')
+      || !String(filmAt('film:bcc:4096').attributes.title).includes('kept in this folder\u2019s video/') || String(filmAt('film:bcc:4096').textContent) !== '\u25b8'
       || !filmAt('film:bcc:65536').disabled || !String(filmAt('film:bcc:65536').attributes.title).includes('the largest N that fits is 16,384')
-      || !filmAt('film:given:4096').disabled || !String(filmAt('film:given:4096').attributes.title).includes('is being made')
-      || !filmAt('film:empty:4096').disabled || !String(filmAt('film:empty:4096').attributes.title).includes('is made: it plays under this table')) {
+      || !filmAt('film:given:4096').disabled || !String(filmAt('film:given:4096').attributes.title).includes('on seed 9 is being made')) {
     throw new Error('1118: the film button says what it would make, or why it cannot, as the + says its own');
   }
+  const get = filmAt('film:empty:4096');
+  if (get.disabled || String(get.textContent) !== '\u2913' || get.attributes['data-admin-write'] !== undefined
+      || !String(get.attributes.title).startsWith('the film of empty at N=4,096 on seed 8 is made: \u2913 asks whether to download it or make a new one of another seed')) {
+    throw new Error(`1121: once a film is made the button is a download, open to a viewer, that first asks: ${get.textContent} | ${get.attributes.title}`);
+  }
+  if (nodesWhere(filmed, (n) => (n.attributes || {})['data-film-choice']).length) throw new Error('1121: no box is open before the download button is pressed');
   await filmAt('film:bcc:4096').onclick();
   await settle();
   const filmAsked = posted[posted.length - 1];
   if (filmAsked.do !== 'film' || filmAsked.law !== id || filmAsked.n !== 4096 || filmAsked.start !== 'bcc' || filmAsked.seed !== undefined) {
     throw new Error(`1118: the film button asks for the film of that law, size and start: ${JSON.stringify(filmAsked)}`);
   }
+  get.onclick();
+  filmed = await filmPage();
+  const choice = nodesWhere(filmed, (n) => (n.attributes || {})['data-film-choice'] === 'film:empty:4096')[0];
+  if (!choice || choice.attributes.role !== 'dialog' || !String(choice.textContent).startsWith('the film of empty at N=4,096 is made: download it, or make a new one of another seed?')) {
+    throw new Error(`1121: pressing the download button opens a box that asks first: ${choice && choice.textContent}`);
+  }
+  const link = nodesWhere(choice, (n) => n.tagName === 'A' && n.attributes['data-film-get'])[0];
+  if (!link || link.attributes.download !== EMPTY_FILM || !String(link.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film')
+      || String(link.textContent) !== '\u2913 download the film of seed 8' || !String(link.attributes.title).includes(`kept in this folder as video/${EMPTY_FILM}`)) {
+    throw new Error(`1121: the box offers the film made, named for the law, its size, its start and its seed: ${link && JSON.stringify(link.attributes)}`);
+  }
+  const pick = nodesWhere(choice, (n) => n.tagName === 'SELECT')[0];
+  const picks = nodesWhere(pick, (n) => n.tagName === 'OPTION');
+  if (picks.map((n) => `${n.attributes.value}:${String(n.textContent)}`).join('|') !== '5:seed 5, its longest run left|2:seed 2' || picks[0].attributes.selected === undefined) {
+    throw new Error(`1121: a new film is offered on the seeds with none yet, the longest run first: ${picks.map((n) => String(n.textContent)).join('|')}`);
+  }
+  const anew = nodesWhere(choice, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-again'])[0];
+  pick.value = '2';
+  await anew.onclick();
+  await settle();
+  const againAsked = posted[posted.length - 1];
+  if (againAsked.do !== 'film' || againAsked.start !== 'empty' || againAsked.n !== 4096 || againAsked.seed !== 2) {
+    throw new Error(`1121: a new film asks for the seed chosen in the box: ${JSON.stringify(againAsked)}`);
+  }
+  filmed = await filmPage();
+  if (nodesWhere(filmed, (n) => (n.attributes || {})['data-film-choice']).length) throw new Error('1121: the box closes once a new film is asked');
+  filmButtons = filmButtonsOf(filmed);
+  filmAt('film:empty:4096').onclick();
+  filmed = await filmPage();
+  const cancel = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel'] === 'film:empty:4096')[0];
+  if (!cancel) throw new Error('1121: the box can be closed without a choice');
+  cancel.onclick();
+  filmed = await filmPage();
+  if (nodesWhere(filmed, (n) => (n.attributes || {})['data-film-choice']).length) throw new Error('1121: cancel closes the box');
   const filmsBox = nodesWhere(filmed, (n) => (n.attributes || {}).id === 'lawFilms')[0];
   const filmRows = nodesWhere(filmsBox, (n) => (n.attributes || {})['data-film']);
-  const video = nodesWhere(filmsBox, (n) => n.tagName === 'VIDEO')[0];
-  if (filmRows.length !== 2 || !video || video.attributes['data-keep'] === undefined || video.attributes.id !== 'film-video-film-a-empty-n4096-s8'
-      || !String(video.attributes.src).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film')) {
-    throw new Error('1118: every film of the law is listed under the table, a made one played from the blob store and kept across a redraw');
+  const listed = nodesWhere(filmsBox, (n) => n.tagName === 'A' && n.attributes['data-film-get'] === 'film-a-empty-n4096-s8')[0];
+  if (filmRows.length !== 2 || nodesWhere(filmsBox, (n) => n.tagName === 'VIDEO').length || !listed || listed.attributes.download !== EMPTY_FILM
+      || !String(listed.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film') || !String(filmsBox.textContent).includes(`kept as video/${EMPTY_FILM}`)) {
+    throw new Error('1121: every film of the law is listed under the table, a made one a download named as it is kept in video/, none played on the page');
   }
   const bar = nodesWhere(filmRows.find((n) => n.attributes['data-film'] === 'film-a-given-n4096-s9'), (n) => hasClass(n, 'film-bar-fill'))[0];
   if (!bar || !String(bar.attributes.style).includes('width:50.0%') || !String(filmsBox.textContent).includes('being made: layout 75 of 150')) {

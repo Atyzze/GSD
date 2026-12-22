@@ -51,7 +51,8 @@ also make it the handover build because it seems like until all dex results are 
 on doing a clean proper handover at the same time"): it records why seeds wait while slots stand free, and puts the roadmap in groups.
 1113, on their word of 14:41, plans the film of a run; 1114 (15:49) makes its standard procedural; 1115 (16:40) makes it a tool of the tree and hands over.
 1116 to 1119 on their word of 21:45 ("agree with all recommendations, start building please"): the fix of the free slots first, then the films, one made
-at a time, each build delivered as its archive and a pull request.
+at a time, each build delivered as its archive and a pull request; 1120 (11:30) gave them a slot when the mode had nothing, 1121 (13:13) set the
+law page right.
 No gate and no skip rule on the dex in any of them (2026-12-19 00:57). The order inside group A is set; which group comes next waits for
 their word ("Questions for the operator").
 
@@ -72,7 +73,8 @@ their word ("Questions for the operator").
 the film of a run from its first move to its last, made by running the seed again, no graph stored
 (`docs/roadmap/pictures/the_film_of_a_run.md`). **1115** the film made by a tool, refused where its end is not its record's (built); **1117** the film
 as queued work, one made at a time beside the study's work (built); **1118** a button beside each start's "+" on the law page (built); **1119** the films on the home
-page's "Now researching" (built). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
+page's "Now researching" (built); **1121** each film a download kept in the folder's `video/`, a made film's button asking whether to download it or
+make one of another seed (built). Then all eight starts side by side, and the largest N the host allows (a compiled layout: today's
 holds N by N arrays, 34 GB each at 65,536).
 
 **C. Science after 195**, each a build or a study of its own:

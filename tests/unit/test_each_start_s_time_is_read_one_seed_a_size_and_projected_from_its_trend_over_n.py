@@ -51,7 +51,7 @@ def test_each_start_carries_its_trend_and_each_size_its_projection():
     seeds = [seed(1024, 1, 10.0), seed(4096, 1, 40.0), seed(4096, 2, 44.0)]
     conn = _Conn(seeds)
     found = S.reading(_Repo(conn), "a" * 64, room_bytes=None, ladder=(1024, 4096, 16384))
-    assert found["contract"] == "gsd-start-costs-3" and found["trend_said"] == S.TREND_SAID
+    assert found["contract"] == "gsd-start-costs-4" and found["trend_said"] == S.TREND_SAID
     bcc = next(row for row in found["starts"] if row["start"] == "bcc")
     assert bcc["trend"]["sizes"] == [1024, 4096] and bcc["trend"]["anchor"] == 4096
     rows = {row["n"]: row for row in bcc["sizes"]}

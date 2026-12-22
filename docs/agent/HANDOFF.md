@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1120
+# Handoff: the state of GSD at build 1121
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -31,14 +31,19 @@ page**: where the two disagree the data wins, and the page is mended in the same
   with the largest N that fits, queued in `auxiliary_attempts` (no schema change), made by one simulation slot at a time on the fleet's engine,
   the film and its JSON in the blob store. A film runs no job and writes no chain or reading, so 195 reads as it did.
 - **1118 puts the film on the law page**: a button (▸) beside each start's "+" asks for the film of that start and size on its longest seed,
-  its mouse-over saying what it would make or why it cannot; every film of the law is listed under the size table and plays there once made,
-  served from the blob store by `GET /api/focus/film`.
+  its mouse-over saying what it would make or why it cannot; every film of the law is listed under the size table, served from the blob
+  store by `GET /api/focus/film` (played there to 1120; a download from 1121).
 - **1119 puts the films on the home page**: "Now researching" shows each film being made as its own group, with a bar and its time left at
   its own pace, and the newest films. **The series of the film the operator asked for at 14:41 is made** (1115 to 1119).
 - **1120 mends what did not start** (their word of 2026-12-21 11:30, with 195's bundle of 11:26 on 1119): two films and three seeds pressed for in
   campaign 5 waited with all 16 slots resting, the fleet's mode the blind ladder on campaign 1 alone (from 06:46:58Z, 195's dex having no work left)
   and the split of the slots counting the mode's campaigns only. The split now counts the pressed seeds beside the mode and the films
   (`repo.work_beside_the_mode`).
+- **1121 sets the law page right** (their word of 2026-12-21 13:13, with the page on 1120): the empty start's column is back in the size table
+  (unticking a start in the plots had hidden its column too); each start's cell counts its seeds in words, and the seeds column counts every
+  seed kept at the size once, those of chosen starts with those of every start; a film is a download kept in the folder's `video/` as
+  `<law id>_N<n>_<start>_seed<seed>.mp4`, and a made film's button is ⤓, which asks first whether to download it or make a new one of another
+  seed. The films made on 1120 go into `video/` when 1121's slots start.
 - **Study 195 has ended**: every one of its 754 members ended in campaign 4. Its reader still calls one law going (679b013f2996, parked at 64 for
   making no work, its decision a hold); counted as ended, every bar holds on the bundle of 2026-12-21 11:26 (T1 to T8; 654 read at 65,536, 404
   from all eight starts; 100 ended below it). The readers are held by the science freeze: the change waits for their word.
@@ -62,8 +67,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   page, then the home page's "Now researching" showing the films being made. The first film (law C9 334e~03cad673~cdca from empty at
   1,024, made at 1112 outside the tree) matched its record's end and showed that a law of degrees alone rewires itself between stages
   (`docs/roadmap/pictures/the_film_of_a_run.md`).
-- **What waits on the operator**: to put 1120 over 195's folder (stop it, unpack over it, start it again with the same command; no schema change):
-  the films and the seeds pressed for start at once; to merge the pull requests (#122 to #125 hold 1116 to 1119, 1120's follows); to say whether
+- **What waits on the operator**: to put 1121 over 195's folder (stop it, unpack over it, start it again with the same command; no schema change):
+  the films made so far land in `video/`; to merge the pull requests (#122 to #126 hold 1116 to 1120, 1121's follows); to say whether
   a law parked for making no work counts as ended in 195's reader, which reads 195 whole and commits it with the landscape against dex 194. Which group of the roadmap comes after
   195, whether directed graphs stay, and the parked ideas (`docs/ROADMAP.md`, "Questions for the operator").
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).

@@ -714,6 +714,13 @@ made; a time without a Z is the operator's local time.
 
 **Trees, folders and the host**
 
+* **A film is a download kept in the folder's `video/`** (2026-12-21 13:13, with the law page on 1120: "the video should be offered as a
+  download instead, store the file in /video with the law id, Nrung and start type and seed id in the file name, thus the button to
+  generate a video once its already generated instead becomes a download button for that video, though first with a confirmation box to
+  ask whether or not we want to generate a new video for a different seed or download the existing one for the existing seed"): 1121 keeps
+  each film as `video/<law id>_N<n>_<start>_seed<seed>.mp4` beside `var/`, plays none on the page, and turns a made film's ▸ into ⤓ with
+  that box. The same word asked that the empty start's column come back to the size table, each start's cell count its seeds and the
+  seeds column count every seed of its size.
 * A tree is self-contained (2026-10-21 21:34): "The archives need to be self contained and NEVER look up anything in
   another archive/folder of another instance". Another folder's RAM scratch is named, never ended (2026-10-22).
 * The folder's name means nothing (2026-10-21 21:27): "The top folder name shouldnt ever be relevant/used/relied upon

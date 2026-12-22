@@ -852,7 +852,7 @@ last stage, the other pieces packed on a ring and counted; `film.frames` moves t
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-1`)
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-2` from 1121)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
@@ -874,18 +874,30 @@ nothing for an hour goes back to the queue (`films.recover`). **The making** (`f
 (`services/worker/engine_rs`, the same chain to the bit as the Python engine that made the record in the test), in the slot's own
 process, saying its phase and stage every 2 s (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
 at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
-is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were.
+is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were. **The
+film as a file** (1121, the operator's word of 2026-12-21 13:13): the slot that made it also writes it into the folder's `video/`, beside
+`var/` (`films.video_of(var)`), as `<law id>_N<n>_<start>_seed<seed>.mp4` (`films.video_name`, the start as the page names it: `random`
+for `given`, `4D` for `tesseract`), copied from the blob store under a name of its own and renamed into place, so a half-written file is
+never seen; the row keeps `film.video` (`video/<name>`), or `film.video_error` where the folder could not be written. Every slot, as it
+starts, puts each made film that is not in `video/` yet there (`films.keep_every_film`, `executor._films_kept`), so the films made before
+1121 land there once the folder runs 1121. `video/` is the folder's own (ignored by git, skipped by the size ratchet); `main.py reset`
+leaves it, and the blob store, which a backup carries, holds every film it lists.
 
-**The law page asks for one and plays it** (1118). The page's payload carries `films` (`films.offers`, read in `law_place.reading`):
-for every start and size the folder ran, the seed with the longest run there, its stages, the memory it needs and why it would be refused
-(the record, or the room with the largest N that fits), with the state of its film if asked; and every film of the law (`films.films_of`).
-Beside each start's "+" in the size table stands a button (▸, `data-film-more`) that posts `{do: 'film', law, n, start}` to
-`/api/focus` (`focus.act`, `films.ask`; a refusal comes back as the press's error and stays beside the button, as the "+"'s does); its
-mouse-over says what it would make, or why it cannot, or that the film is queued, being made or made. Under the table, every film of
-the law: its name, start, size and seed, its state, a bar with its phase while it is made, and once made the film itself in a `<video>`
-kept across the page's redraws (`data-keep`, keyed by the film), with links to the file and its stages' JSON. The film is served by
-`GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`): only a film this folder made, by its digest in the
-blob store (`BlobStore.path_of`), never a path a request names.
+**The law page asks for one and offers it as a download** (1118, the download from 1121). The page's payload carries `films`
+(`films.offers`, read in `law_place.reading`): for every start and size the folder ran, a cell with the films made there (`made`: each
+film's seed, its file name and where `video/` keeps it), those queued or being made (`making`), the seeds with no film yet, the longest run
+first (`seeds`), and for the first of them its stages, the memory it needs and why it would be refused (the record, or the room with the
+largest N that fits; "every seed of this start at this size has its film" where none is left); and every film of the law
+(`films.films_of`). Beside each start's "+" in the size table stands a button (`data-film-more`): ▸ while no film is made there, which
+posts `{do: 'film', law, n, start}` to `/api/focus` (`focus.act`, `films.ask`; a refusal comes back as the press's error and stays beside
+the button, as the "+"'s does), disabled while one is queued or being made; once a film is made there it is ⤓, open to a viewer, and it
+first opens a box (`data-film-choice`, kept open across the page's redraws until it is closed) that offers the download of each film made
+there, or a new film of another seed, chosen among the seeds with none yet, longest run first (`{do: 'film', ..., seed}`, an
+admin's), or cancel. Under the table, every film of the law: its name, start, size and seed, its state, a bar with its phase while it is
+made, and once made a link that downloads it, its stages' JSON and where `video/` keeps it; no film plays on the page. The film is served
+by `GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`) as an attachment named as `video/` keeps it
+(`Content-Disposition`, which the web passes on with the ETag: `streaming.PASSED_HEADERS`): only a film this folder made, by its digest in
+the blob store (`BlobStore.path_of`), never a path a request names.
 
 **The home page shows the films being made** (1119). The overview carries `films` (`films.now`, read in `overview._films_now`, kept apart
 where it fails): each film waiting or being made, the one running first, and the three newest made. "Now researching" draws each film being
@@ -2125,20 +2137,26 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081): each start's median
+**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081, `-4` from 1121): each start's median
 seconds a seed by size, a seed run more than once counted once with its seconds summed (`one_a_seed`), a chain with no
 time recorded said so (`untimed`), and a line through their logarithms from 1,024 pricing every size of the ladder
 (`trend`, `along`). Since 1091 a chain's time is its whole run's, every stretch of it summed (`whole_seconds`, from the
 measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run started again after a stop gave its last
 stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
-its columns N, the seeds of every start read (`seedsCell`), one a start, then progress (1092; progress stood second, with
-the count and a **+** of its own, at 1091), the trend its last row. A start's cell (`startCell`) holds its time a seed,
-the seeds read in brackets with any of its own under way, the memory it would hold alone, and a **+**: one more seed of
+its columns N, the seeds (`seedsCell`), one a start, then progress (1092; progress stood second, with
+the count and a **+** of its own, at 1091), the trend its last row. From 1121 the seeds column counts every seed kept at
+the size, each once whatever starts it ran (`start_costs.rungs`: those of every start and those of chosen starts, from
+the same seeds as the starts' cells, so no cell counts more than its row; its mouse-over gives the two and how many of
+every start the probes have read), where to 1120 it counted the seeds of every start read. A start's cell (`startCell`)
+holds its time a seed and its own counter, "3 seeds" (`size-seeds`; in brackets to 1120), with any of its own under way,
+the memory it would hold alone, and a **+**: one more seed of
 that start, to one size past the deepest the law ran whole or that start ran on its own seeds
 (`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed of every start not yet read, a seed of some starts having its bar in each of their columns (1094), its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
 mouse-over. No press on the page asks for a seed of every start; `do: more_seeds` with no starts still does. Under the table the time and the memory over N as two charts
-(`sizesCharts`). The machine's other load is no longer read (`load_of` removed).
+(`sizesCharts`). The machine's other load is no longer read (`load_of` removed). A start unticked in the chains' key leaves the
+plots and keeps its column in the table (1121: the style rule that hides it, `.starts-off-<start>`, skips `.size-table`; to 1120 it
+hid the column too, and 195's law page lost its empty column that way).
 **A study that lists its laws** (1092; `study_design.LISTED`, a campaign of kind `listed`): its laws are read from the
 file its design names (`listed.source`, each law's fingerprint and the list's hash checked), no proposer, all put in at
 the start. In group A each start climbs on its own certified seeds, as in the blind draw. `focus_plan.search.by_hand`
