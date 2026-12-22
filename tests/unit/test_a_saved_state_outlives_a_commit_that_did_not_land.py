@@ -11,11 +11,12 @@ import pytest
 from graph_scale_dynamics.artifact_store import resume_state as R
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
+from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.scaleflow.one_shot import RESUME_CONTRACT
 from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
 from graph_scale_dynamics.services.worker import main as worker
-from tests.support.doubles import NullLog
 from tests.support.children import Child
+from tests.support.doubles import NullLog
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = {"contract": RESUME_CONTRACT, "checkpoint": {"n": 64}, "multiplier": 2, "consecutive": 1,
@@ -33,7 +34,8 @@ def _away():
 
 
 def test_the_child_keeps_its_state_after_it_publishes(tmp_path, monkeypatch):
-    from graph_scale_dynamics.domain.version import ROOT as PKG_ROOT, environment_fingerprint, source_fingerprint
+    from graph_scale_dynamics.domain.version import ROOT as PKG_ROOT
+    from graph_scale_dynamics.domain.version import environment_fingerprint, source_fingerprint
     from graph_scale_dynamics.dsl.dsl import fingerprint as law_fingerprint
     from graph_scale_dynamics.services.worker import child
 
@@ -87,11 +89,12 @@ class _Child(Child):
 
 class _Repo:
     backend = "postgresql"
+    transaction = Repo.transaction
 
     def __init__(self, commit, *, durable_fails: bool = False):
         self.commit, self.durable_fails = commit, durable_fails
         self.events, self.durable, self.closed, self.released = [], 0, [], []
-        self.conn = SimpleNamespace(rollback_if_open=lambda: False)
+        self.conn = SimpleNamespace(rollback_if_open=lambda: False, in_transaction=False)
 
     def record_attempt(self, *args):
         pass
