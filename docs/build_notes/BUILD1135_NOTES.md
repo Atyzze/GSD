@@ -1,23 +1,66 @@
-**Type: every start of a law gets its sizes to N=4,096, a run still moving goes on until its budget ends, and a start that ends so has a word of its own; study 197.**
+**Type: every start of a law gets its sizes to N=4,096, a run still moving goes on until it rests or its budget ends, and a start that ends so has a word of its own; one press starts or films every start of a size; study 197. It changes frozen run rules, for a study whose design asks.**
 
 # Build 1135: every start gets its sizes
 
-(Being made. What stands and what is left, for whoever goes on.)
+The operator, 2026-12-22 12:09, of law 60c6's page: "why was this law its base 4 rung now finished?"; at 13:39 the change of a frozen run rule and the word "still moving"; at 20:03: "wasnt this already the default
+tho? ... it should have been filled by default to 4k already, though yes we do want a button to start a seed/film for all starts on that rung, 1 seed each". The third of ten builds approved at 13:39
+(`docs/ROADMAP.md`). No schema change; it opens a folder of 1123 to 1134 and goes over a running one. **A folder of study 196 keeps 196's rules**: its campaign's own record says them.
 
-## Made, each with its test
+## Why law 60c6 never had its first four sizes
 
-- `decisions/every_start.py`, policy field `every_start_to` (0: as before; it is left out of a policy's fingerprint then): every start not at the cap gets the next size while that is at most the one named,
-  whatever a seed of it did; above it only the starts read at the top size. A recorded decision replays, since `every_chain.chain_cells` keeps a lost start's size as a refused rung.
-- `ladder.longest` in a design: the most multiples of its sweeps a run may take (`sampling_contract.max_sweeps_multiplier`); 1,048,576 leaves the budget to end it.
-- `limits.unmoved_starts_run_to` (`proved_starts.unmoved_runs_to`, `one_shot.unmoved`): a start the paper says can move is not at rest for having taken no move yet.
-- The word "still moving" (`conditions.IS_MOVING`): a start whose seeds not at rest were all ended by their budget. No dimension and no score from it; its law gets a class.
+At N=64 a third of the seeds of five of its starts were still moving when the rule stopped them, at 64 times the first length, about 1% of their budget. A start with a seed not at rest had no cell at that
+size and took no part in the law from there on. Let go on, every one of them comes to rest within 44% of its budget. 21 of 196's first 100 laws lost a start so.
 
-## Left
+## What changed
 
-- Study 197: design, criterion, reader, its entry in `studies.json`; the 48 laws never at rest, long at N=1,024.
-- One press fills a law to 4,096.
-- A PostgreSQL test that drives the decider with a start lost at 64; the freeze re-anchored with its reasons; the pages.
-- Tried in the sandbox on 196's first 100 laws, 60c6 among them: read from all eight starts before and after, and the hours.
+- **Every start gets the next size while that is at most 4,096**, whatever a seed of it did at a smaller one; only a start that hit the degree cap is not run on. Above 4,096 as before.
+- **A run ends at rest, at the degree cap or at its budget**, no longer at 64 times its first length. A long run that rests by itself is let rest; one that does not is ended by its budget.
+- **A start the paper says can move is not called at rest for having taken no move yet**: it goes on to 4,096 times its first length. 23 lattice starts of 195 were called at rest at their first look with a
+  move open to them.
+- **A start that cannot move ends after two shortest lengths** (1128's proof, asked for by 197): those moves are the check. About 2% of the hours of 195.
+- **"Still moving" is a start's word**: every seed of it that is not at rest was ended by its budget. Its law gets a class; no dimension and no score is read from it.
+- **One press for every start of a size**: "+ all" beside a size starts one seed of every start there, "▸ all" films every start. To 4,096 no start needs a run at the size below; above it only those that
+  have one are taken, and the answer names the others.
+- A time left whose two ends print alike is said once.
+- **Study 197**: 196's laws again from the same search seed on these rules, its criterion (V1 to V8) and reader committed before any start.
+
+## Tried
+
+SANDBOX
+
+## The frozen sources that moved, and why
+
+None of these changes what a campaign made before 1135 does: each new rule is a field its design does not name, and a field left at its default is left out of a policy's fingerprint.
+
+- `decisions/engine.py`: the policy field `every_start_to` (0).
+- `decisions/every_chain.py`: a lost start's size stays in its chain as a refused rung where the field is set; the decision goes through `every_start.decide`.
+- `decisions/every_start.py` (new): the rule.
+- `decisions/gates.py`, `decisions/let_through.py`: the rule `every_start` named among the streams, and among those that are no verdict on a law.
+- `scaleflow/one_shot.py`: `unmoved`: a start with no move taken goes on to the length its job names, where it names one.
+- `scaleflow/certified.py`: `out_of_budget`: whether a refused seed was ended by its budget while its last looks still changed, carried beside the refusal.
+- `observability/conditions.py`: the word `still moving`.
+- `research/behaviours.py`: the word is known.
+- `scheduling/run_length_floor.py`: a floor taken only from runs that rested, where a design asks (`run_length_floor_of: "rested"`).
+- `tools/study_197_reading.py` (new): the reader.
+
+`tests/fixtures/committed_readings.json` moved: 197's design and criterion are added, and `studies.json` carries 197's entry.
+
+## Code
+
+- `operations/push.py`: `short_of`, `every_start_at`; `more_seeds` with no `starts` is every start. `operations/films.py`: `of_every_start`. `resources/ui/candidate.html`: `everyStart`, `withEvery`.
+- `operations/study_design.py`: `ladder.longest`, the limits of a campaign merged over the design's. `scheduling/proved_starts.py`: `unmoved_runs_to`. `scheduling/job_creation.py` reads both.
+- `classes/reader.py`, `operations/law_place.py`, `operations/universality.py`, `research/study_record.py`, `resources/ui/map.js`: the new word's letter (M), colour and place.
+- Tests: `test_every_start_gets_its_sizes_to_the_one_its_design_names.py`, `test_a_lattice_that_can_move_is_not_at_rest_before_its_first_move.py`,
+  `test_a_start_still_moving_when_its_budget_ends_has_a_word_of_its_own.py`, `test_study_197_draws_196_s_laws_again_with_every_start_to_4096.py`,
+  `test_a_start_lost_at_64_still_gets_its_next_size_postgres.py`, page checks named 1135.
+
+## The pages
+
+The ten builds are widened as the operator asked at 20:03 (`docs/ROADMAP.md`, 1139 to 1141): every parameter of every class's central law, then of every classified law; and what the terms say of the ending.
+
+## What the operator decides
+
+Nothing new. Merge 1133, 1134 and this, in that order. Start 197 from this build in a new, empty folder (`docs/OPERATIONS.md`, "Study 197").
 
 ## Verification
 
