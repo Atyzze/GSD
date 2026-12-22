@@ -620,6 +620,23 @@ def read_published(root: Path, *, max_age: float = READING_MAX_AGE_SECONDS) -> d
     return out
 
 
+def status(reading: dict) -> dict:
+    said = reading.get if reading.get("published") else {}.get
+    return {
+        "source": "publisher", "path": said("btop_path"), "pid": said("btop_pid"), "running": bool(said("running")),
+        "watts": said("watts"), "watts_age_seconds": said("watts_age_seconds"),
+        "watts_withdrawn_age_seconds": said("watts_withdrawn"), "temperature_celsius": said("temperature_celsius"),
+        "sample_age_seconds": said("frame_age_seconds"), "published_age_seconds": said("published_age_seconds"),
+        "last_error": said("last_error") or reading.get("reason"), "retry_after_seconds": 0.0,
+        "frames_without_watts": int(said("frames_without_watts") or 0), "frames_without_a_reading": 0,
+        "cpu_line_without_watts": said("cpu_line_without_watts"),
+        "no_watts_because": why_no_watts(reading) if reading.get("published") and said("watts") is None else None,
+        **{key: said(key) for key in ("started_by", "exec_inside_scratch_namespace", "rapl_energy_path",
+                                      "rapl_readable_without_capability", "config_seeded_from", "config_inherited_keys")},
+        "btop_capabilities": list(said("btop_capabilities") or []), "argv": list(said("argv") or []),
+    }
+
+
 def describe_reading(reading: dict) -> str:
     if not reading.get("published"):
         return f"no CPU power sidecar ({reading.get('reason') or 'not started'}); the tile will show a dash"

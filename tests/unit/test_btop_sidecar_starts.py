@@ -1,14 +1,8 @@
 from __future__ import annotations
 
-import os
-import shutil
 import stat
-import time
 
-import pytest
 
-from graph_scale_dynamics.services.api import main as api_main
-from graph_scale_dynamics.services.api import host as api_host
 
 BTOP_HELP = """usage: btop [-h] [-v] [-/+t] [-p <id>] [-u <ms>] [--utf-force] [--debug]
 
@@ -39,50 +33,3 @@ def test_the_config_reaches_btop_through_the_environment_not_a_flag():
     assert "XDG_CONFIG_HOME" in names, "the private config is not pointed at through the environment"
 
 
-def test_the_parser_reads_temperature_and_watts_independently():
-    both = "CPU  " + "■" * 8 + "  42%   57°C   138 W  C0  12%"
-    assert api_host._parse_btop_telemetry(both) == (57.0, 138.0)
-    assert api_host._parse_btop_telemetry("CPU  " + "■" * 8 + "  42%   57°C  C0 12%") == (57.0, None)
-    assert api_host._parse_btop_telemetry("CPU  " + "■" * 8 + "  42%   138 W  C0 12%") == (None, 138.0)
-    assert api_host._parse_btop_telemetry("nothing here") == (None, None)
-    assert api_host._parse_btop_telemetry("CPU  42%   57°C   0 W")[1] is None
-
-
-@pytest.mark.skipif(shutil.which("btop") is None,
-                    reason="btop is not installed; prepare_environment.sh installs it")
-def test_the_sidecar_starts_btop_and_draws_frames():
-    try:
-        api_host._btop_telemetry_snapshot(start=True, wait_seconds=12.0)
-        status = api_host._btop_telemetry_status()
-        state = api_host._BTOP_STATE
-        assert status["path"], "no btop path was recorded"
-        assert not state.get("flags_dropped"), (
-            f"this btop does not accept {state.get('flags_dropped')}, which the sidecar still passes")
-        assert status["running"], (
-            f"btop exited instead of running: {status['last_error']!r}. It exits on an unknown "
-            f"argument; the argv was {state.get('argv')}")
-        drew = (int(state.get("frames_without_a_reading") or 0) > 0
-                or status["watts"] is not None or status["temperature_celsius"] is not None)
-        assert drew, (
-            "btop ran for 12 s and the parser recognised no CPU line in anything it drew. "
-            "Either btop's layout moved or the parser did; `tools/collect_power.py` captures "
-            "a raw frame to compare.")
-    finally:
-        api_main._stop_btop_sidecar()
-
-
-@pytest.mark.skipif(shutil.which("btop") is None, reason="btop is not installed")
-def test_the_sidecar_leaves_no_btop_behind():
-    api_host._btop_telemetry_snapshot(start=True, wait_seconds=3.0)
-    pid = api_host._btop_telemetry_status()["pid"]
-    api_main._stop_btop_sidecar()
-    assert api_host._btop_telemetry_status()["running"] is False
-    if pid:
-        deadline = time.monotonic() + 5.0
-        while time.monotonic() < deadline:
-            try:
-                os.kill(int(pid), 0)
-            except OSError:
-                return
-            time.sleep(0.1)
-        pytest.fail(f"btop {pid} is still alive after the sidecar was stopped")

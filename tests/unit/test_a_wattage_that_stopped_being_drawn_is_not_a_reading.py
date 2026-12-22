@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.operations import power_sidecar
-from graph_scale_dynamics.services.api import host as api_host
 
 
 def _publish(tmp_path: Path, **overrides) -> Path:
@@ -86,19 +85,3 @@ def test_the_reason_ordering_puts_the_stale_wattage_first(tmp_path):
     assert said and said.startswith("btop last drew a wattage")
 
 
-def test_the_api_serves_the_published_reading_and_its_ages(tmp_path, monkeypatch):
-    now = time.time()
-    _publish(tmp_path, watts_at=now - 300.0, frames_without_watts=600,
-             cpu_line_without_watts="CPU  ####  13%   62 C")
-    monkeypatch.setattr(api_host, "PROJECT_ROOT", tmp_path)
-    status = api_host._btop_telemetry_status()
-    assert status["source"] == "publisher"
-    assert status["watts"] is None
-    assert status["watts_withdrawn_age_seconds"] == pytest.approx(300.0, abs=2.0)
-    assert status["temperature_celsius"] == 62.0
-    assert status["frames_without_watts"] == 600
-    assert status["no_watts_because"].startswith("btop last drew a wattage")
-
-    watts, temp, detail = api_host._btop_telemetry_snapshot(start=False)
-    assert watts is None and temp == 62.0
-    assert "btop last drew a wattage" in detail

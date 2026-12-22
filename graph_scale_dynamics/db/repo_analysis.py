@@ -7,10 +7,11 @@ import time
 from graph_scale_dynamics.domain.model import EVIDENCE_SUMMARY_CONTRACT, utc_now
 from graph_scale_dynamics.observability.faults import hit as fault_hit
 from graph_scale_dynamics.observability.seed_of_starts import start_of_metrics
-from graph_scale_dynamics.db.repo_shared import release_deadline, TERMINAL_STATES, _probe_seconds_columns, analysis_runnable_candidate_sql, runnable_candidate_sql
+from graph_scale_dynamics.db.held_work import HeldWork, PROBES, REBUILDS
+from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, _probe_seconds_columns, analysis_runnable_candidate_sql, runnable_candidate_sql
 
 
-class AnalysisStore:
+class AnalysisStore(HeldWork):
     def ensure_analysis_queue(self, analysis_version: str) -> int:
         now = utc_now()
         status = ("CASE WHEN EXISTS(SELECT 1 FROM measurements m2 "
@@ -346,63 +347,19 @@ class AnalysisStore:
             self.conn.rollback_if_open()
             raise
 
-    def release_candidate_evidence_rebuild(self, campaign_id: str, candidate_id: str,
-                                            analysis_version: str, owner: str,
+    def release_candidate_evidence_rebuild(self, campaign_id: str, candidate_id: str, analysis_version: str, owner: str,
                                             claim_token: str, error: str | None = None) -> bool:
-        return self._write(
-            "UPDATE candidate_evidence_rebuilds SET status='queued',lease_owner=NULL,"
-            "claim_token=NULL,lease_expires_utc=NULL,error=?,updated_utc=? "
-            "WHERE campaign_id=? AND candidate_id=? AND analysis_version=? AND status='leased' "
-            "AND lease_owner=? AND claim_token=?",
-            (error, utc_now(), campaign_id, candidate_id, analysis_version, owner, claim_token),
-        )
+        return self._write(f"UPDATE {REBUILDS.table} SET status='queued',{REBUILDS.let_go},error=?,updated_utc=? "
+                           f"WHERE {REBUILDS.held}",
+                           (error, utc_now(), campaign_id, candidate_id, analysis_version, owner, claim_token))
 
-    def fail_candidate_evidence_rebuild(self, campaign_id: str, candidate_id: str,
-                                        analysis_version: str, owner: str,
+    def fail_candidate_evidence_rebuild(self, campaign_id: str, candidate_id: str, analysis_version: str, owner: str,
                                         claim_token: str, error: str) -> dict | None:
-        self.begin_transaction(attempts=12)
-        try:
-            row = self.conn.execute(
-                "SELECT attempts,max_attempts FROM candidate_evidence_rebuilds "
-                "WHERE campaign_id=? AND candidate_id=? AND analysis_version=? "
-                "AND status='leased' AND lease_owner=? AND claim_token=? FOR UPDATE",
-                (campaign_id, candidate_id, analysis_version, owner, claim_token),
-            ).fetchone()
-            if row is None:
-                self.conn.rollback_if_open()
-                return None
-            attempts = int(row["attempts"])
-            retry = attempts < int(row["max_attempts"])
-            status = "queued" if retry else "failed"
-            next_attempt = None
-            if retry:
-                delay = min(300, 2 ** max(0, attempts - 1))
-                next_attempt = time.strftime(
-                    "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + delay)
-                )
-            self.conn.execute(
-                "UPDATE candidate_evidence_rebuilds SET status=?,lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,next_attempt_utc=?,error=?,updated_utc=? "
-                "WHERE campaign_id=? AND candidate_id=? AND analysis_version=? "
-                "AND status='leased' AND lease_owner=? AND claim_token=?",
-                (status, next_attempt, error[:4000], utc_now(), campaign_id, candidate_id,
-                 analysis_version, owner, claim_token),
-            )
-            if not retry:
-                self.conn.execute(
-                    "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
-                    ("analysis_failed", json.dumps({
-                        "campaign_id": campaign_id, "candidate_id": candidate_id,
-                        "analysis_version": analysis_version, "stage": "evidence_rebuild",
-                        "error": error[:4000], "attempts": attempts, "retry": False,
-                    }), utc_now()),
-                )
-            self.conn.execute("COMMIT")
-            return {"status": status, "retry": retry, "attempts": attempts,
-                    "next_attempt_utc": next_attempt}
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+        return self._fail(
+            REBUILDS, (campaign_id, candidate_id, analysis_version, owner, claim_token), error=error, retryable=True,
+            backoff_seconds=1, topic="analysis_failed",
+            payload={"campaign_id": campaign_id, "candidate_id": candidate_id, "analysis_version": analysis_version,
+                     "stage": "evidence_rebuild"})
 
     def complete_candidate_evidence_rebuild(
             self, *, campaign_id: str, candidate_id: str, analysis_version: str,
@@ -832,170 +789,41 @@ class AnalysisStore:
 
     def renew_analysis_claim(self, campaign_id: str, artifact: str, analysis_version: str,
                              owner: str, claim_token: str, lease_seconds: int = 120) -> bool:
-        expires_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ",
-                                    time.gmtime(time.time() + lease_seconds))
-        return self._write(
-            "UPDATE analysis_queue SET lease_expires_utc=? WHERE campaign_id=? "
-            "AND input_artifact=? AND analysis_version=? AND status='leased' "
-            "AND lease_owner=? AND claim_token=?",
-            (expires_utc, campaign_id, artifact, analysis_version, owner, claim_token),
-        )
+        return self._renew(PROBES, (campaign_id, artifact, analysis_version, owner, claim_token), lease_seconds)
 
-    def settle_analysis_memory_reservation(self, campaign_id: str, artifact: str,
-                                           analysis_version: str, owner: str,
-                                           claim_token: str,
-                                           reservation_bytes: int) -> bool:
-        return self._write(
-            "UPDATE analysis_queue SET memory_reservation_bytes=? "
-            "WHERE campaign_id=? AND input_artifact=? AND analysis_version=? "
-            "AND status='leased' AND lease_owner=? AND claim_token=?",
-            (max(1, int(reservation_bytes)), campaign_id, artifact,
-             analysis_version, owner, claim_token),
-        )
+    def settle_analysis_memory_reservation(self, campaign_id: str, artifact: str, analysis_version: str, owner: str,
+                                           claim_token: str, reservation_bytes: int) -> bool:
+        return self._settle(PROBES, (campaign_id, artifact, analysis_version, owner, claim_token), reservation_bytes)
 
-    def release_analysis_claim(self, campaign_id: str, artifact: str, analysis_version: str,
-                               owner: str, claim_token: str,
+    def release_analysis_claim(self, campaign_id: str, artifact: str, analysis_version: str, owner: str, claim_token: str,
                                defer_seconds: int | None = None) -> bool:
-        now = utc_now()
-        next_attempt = release_deadline(defer_seconds)
-        return self._write(
-            "UPDATE analysis_queue SET status=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
-            "JOIN campaign_candidates cc ON cc.campaign_id=analysis_queue.campaign_id "
-            "AND cc.candidate_id=analysis_queue.candidate_id "
-            "WHERE c.campaign_id=analysis_queue.campaign_id AND c.status='active' "
-            "AND " + analysis_runnable_candidate_sql("cc.state") + ") THEN 'queued' ELSE 'cancelled' END,"
-            "lease_owner=NULL,claim_token=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
-            "next_attempt_utc=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
-            "JOIN campaign_candidates cc ON cc.campaign_id=analysis_queue.campaign_id "
-            "AND cc.candidate_id=analysis_queue.candidate_id "
-            "WHERE c.campaign_id=analysis_queue.campaign_id AND c.status='active' "
-            "AND " + analysis_runnable_candidate_sql("cc.state") + ") THEN ? ELSE NULL END,"
-            "attempts=GREATEST(0,attempts-1),updated_utc=? WHERE campaign_id=? "
-            "AND input_artifact=? AND analysis_version=? AND status='leased' "
-            "AND lease_owner=? AND claim_token=?",
-            (*TERMINAL_STATES, *TERMINAL_STATES, next_attempt, now, campaign_id, artifact,
-             analysis_version, owner, claim_token),
-        )
+        return self._release(PROBES, (campaign_id, artifact, analysis_version, owner, claim_token), defer_seconds)
 
-    def fail_analysis_claim(self, campaign_id: str, artifact: str, analysis_version: str,
-                            owner: str, claim_token: str, *, error: str,
-                            error_class: str, retryable: bool,
-                            base_backoff_seconds: int = 5,
-                            terminal_topic: str | None = None,
-                            terminal_payload: dict | None = None) -> dict | None:
+    def fail_analysis_claim(self, campaign_id: str, artifact: str, analysis_version: str, owner: str, claim_token: str, *,
+                            error: str, error_class: str, retryable: bool, base_backoff_seconds: int = 5,
+                            terminal_topic: str | None = None, terminal_payload: dict | None = None) -> dict | None:
         if str(error_class).endswith("no_space_left"):
-            back = self.release_analysis_claim(campaign_id, artifact, analysis_version, owner, claim_token,
-                                               defer_seconds=60)
+            back = self.release_analysis_claim(campaign_id, artifact, analysis_version, owner, claim_token, defer_seconds=60)
             return {"status": "queued", "retry": True, "attempts": 0, "max_attempts": 0} if back else None
-        self.begin_transaction(attempts=12)
-        try:
-            row = self.conn.execute(
-                "SELECT attempts,max_attempts FROM analysis_queue WHERE campaign_id=? "
-                "AND input_artifact=? AND analysis_version=? AND status='leased' "
-                "AND lease_owner=? AND claim_token=? FOR UPDATE",
-                (campaign_id, artifact, analysis_version, owner, claim_token),
-            ).fetchone()
-            if row is None:
-                self.conn.rollback_if_open()
-                return None
-            attempts = int(row["attempts"])
-            max_attempts = int(row["max_attempts"])
-            retry = bool(retryable and attempts < max_attempts)
-            status = "queued" if retry else "failed"
-            next_attempt = None
-            if retry:
-                delay = min(300, max(1, int(base_backoff_seconds)) * (2 ** max(0, attempts - 1)))
-                next_attempt = time.strftime(
-                    "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + delay)
-                )
-            changed = self.conn.execute(
-                "UPDATE analysis_queue SET status=?,lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=?,error=?,error_class=?,updated_utc=? "
-                "WHERE campaign_id=? AND input_artifact=? AND analysis_version=? "
-                "AND status='leased' AND lease_owner=? AND claim_token=?",
-                (status, next_attempt, error[:4000], error_class[:100], utc_now(),
-                 campaign_id, artifact, analysis_version, owner, claim_token),
-            )
-            if changed.rowcount != 1:
-                self.conn.rollback_if_open()
-                return None
-            if not retry and terminal_topic:
-                payload = dict(terminal_payload or {})
-                payload.update({"artifact": artifact, "campaign_id": campaign_id,
-                                "retry": False, "status": status, "error": error,
-                                "error_class": error_class, "attempts": attempts,
-                                "max_attempts": max_attempts})
-                self.conn.execute(
-                    "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
-                    (terminal_topic, json.dumps(payload), utc_now()),
-                )
-            self.conn.execute("COMMIT")
-            return {"status": status, "retry": retry, "attempts": attempts,
-                    "max_attempts": max_attempts, "next_attempt_utc": next_attempt,
-                    "error_class": error_class}
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+        return self._fail(
+            PROBES, (campaign_id, artifact, analysis_version, owner, claim_token), error=error, error_class=error_class,
+            retryable=retryable, backoff_seconds=base_backoff_seconds, topic=terminal_topic,
+            payload={**(terminal_payload or {}), "artifact": artifact, "campaign_id": campaign_id, "status": "failed",
+                     "error_class": error_class})
 
     def stop_analysis_at_resource_boundary(
-            self, *, campaign_id: str, input_artifact: str, analysis_version: str,
-            owner: str, claim_token: str, peak_rss_bytes: int, wall_seconds: float,
-            hard_limit_bytes: int, error: str,
-            peak_uss_bytes: int | None = None,
+            self, *, campaign_id: str, input_artifact: str, analysis_version: str, owner: str, claim_token: str,
+            peak_rss_bytes: int, wall_seconds: float, hard_limit_bytes: int, error: str, peak_uss_bytes: int | None = None,
             peak_pss_bytes: int | None = None, requeue: bool = False) -> bool:
-        from graph_scale_dynamics.db.repo_jobs import RUNAWAY_REQUEUE_SECONDS
         from graph_scale_dynamics.domain.model import ATTEMPT_CLASS_MEMORY_RUNAWAY
-        self.begin_transaction(attempts=12)
-        try:
-            row = self.conn.execute(
-                "SELECT candidate_id FROM analysis_queue WHERE campaign_id=? "
-                "AND input_artifact=? AND analysis_version=? AND status='leased' "
-                "AND lease_owner=? AND claim_token=? FOR UPDATE",
-                (campaign_id, input_artifact, analysis_version, owner, claim_token),
-            ).fetchone()
-            if row is None:
-                self.conn.rollback_if_open()
-                return False
-            now = utc_now()
-            again = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + RUNAWAY_REQUEUE_SECONDS))
-            changed = self.conn.execute(
-                "UPDATE analysis_queue SET status=?,lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=?,error=?,error_class=?,"
-                "wall_seconds=GREATEST(COALESCE(wall_seconds,0),?),"
-                "peak_rss_bytes=GREATEST(COALESCE(peak_rss_bytes,0),?),"
-                "peak_uss_bytes=GREATEST(COALESCE(peak_uss_bytes,0),?),"
-                "peak_pss_bytes=GREATEST(COALESCE(peak_pss_bytes,0),?),updated_utc=? "
-                "WHERE campaign_id=? AND input_artifact=? AND analysis_version=? "
-                "AND status='leased' AND lease_owner=? AND claim_token=?",
-                ("queued" if requeue else "failed", again if requeue else None, error[:4000],
-                 ATTEMPT_CLASS_MEMORY_RUNAWAY if requeue else "memory_hard_cap", max(0.0, float(wall_seconds)),
-                 max(0, int(peak_rss_bytes)), max(0, int(peak_uss_bytes or 0)),
-                 max(0, int(peak_pss_bytes or 0)), now, campaign_id, input_artifact,
-                 analysis_version, owner, claim_token),
-            )
-            if changed.rowcount != 1:
-                self.conn.rollback_if_open()
-                return False
-            if requeue:
-                self.conn.execute("COMMIT")
-                return True
-            self.conn.execute(
-                "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
-                ("analysis_ready", json.dumps({
-                    "campaign_id": campaign_id,
-                    "candidate_id": row["candidate_id"],
-                    "resource_hard_stop": True,
-                    "phase": "analysis",
-                    "artifact": input_artifact,
-                    "observed_peak_rss_bytes": int(peak_rss_bytes),
-                    "hard_limit_bytes": int(hard_limit_bytes),
-                }), now),
-            )
-            self.conn.execute("COMMIT")
-            return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+        most = {"wall_seconds": max(0.0, float(wall_seconds)), "peak_rss_bytes": max(0, int(peak_rss_bytes)),
+                "peak_uss_bytes": max(0, int(peak_uss_bytes or 0)), "peak_pss_bytes": max(0, int(peak_pss_bytes or 0))}
+        return self._stop(
+            PROBES, (campaign_id, input_artifact, analysis_version, owner, claim_token), requeue=requeue, error=error,
+            also={"error_class=?": ATTEMPT_CLASS_MEMORY_RUNAWAY if requeue else "memory_hard_cap",
+                  **{f"{name}=GREATEST(COALESCE({name},0),?)": value for name, value in most.items()}},
+            told={"phase": "analysis", "artifact": input_artifact, "observed_peak_rss_bytes": int(peak_rss_bytes),
+                  "hard_limit_bytes": int(hard_limit_bytes)})
 
     def commit_analysis_result(self, *, campaign_id: str, input_artifact: str,
                                analysis_version: str, owner: str, claim_token: str,

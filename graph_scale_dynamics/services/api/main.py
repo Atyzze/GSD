@@ -51,7 +51,7 @@ from graph_scale_dynamics.services.api import (
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
 from graph_scale_dynamics.services.api.host import (
-    _HOST_SNAPSHOT, _note_swallowed, _published_sidecar_reading, _stop_btop_sidecar, host_snapshot,
+    _HOST_SNAPSHOT, _note_swallowed, host_snapshot,
 )
 from graph_scale_dynamics.services.api.overview import (
     _age_seconds, _candidate_stability, _ensemble_code_for, _published_channels, _stranded_work_alerts,
@@ -1255,8 +1255,8 @@ def main(argv=None) -> int:
         print(f"{clock.line_stamp()} [api] report control campaign {report_campaign_id}; live immutable snapshot capability {'active' if internal_token else 'disabled'}")
     print(f"{clock.line_stamp()} [api] local admin capability active; secret intentionally not printed")
 
-    _sidecar_at_start = _published_sidecar_reading()
-    print(f"{clock.line_stamp()} [api] cpu power: {_power_sidecar.describe_reading(_sidecar_at_start)}")
+    print(f"{clock.line_stamp()} [api] cpu power: "
+          f"{_power_sidecar.describe_reading(_power_sidecar.read_published(ROOT))}")
 
     start_heartbeat_thread("api", args.db, detail=lambda: {
         "bind": f"{args.bind}:{args.port}",
@@ -1287,7 +1287,6 @@ def main(argv=None) -> int:
         pass
     finally:
         closing.set()
-        _stop_btop_sidecar()
         server.server_close()
         signal.signal(signal.SIGTERM, previous_sigterm)
         signal.signal(signal.SIGINT, previous_sigint)
