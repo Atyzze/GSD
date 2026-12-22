@@ -23,7 +23,7 @@ def test_197_is_196_but_for_the_rules_of_length_it_names():
     assert now["search_seeds"] == was["search_seeds"], "the same laws are drawn again"
     assert {k: v for k, v in now["engine"].items() if was["engine"].get(k) != v} == {"every_start_to": 4096}
     assert now["ladder"] == dict(was["ladder"], longest=1048576) and set(now["limits"]) - set(was["limits"]) == {
-        "unmoved_starts_run_to", "run_length_floor_of", "proved_starts_run_short"}
+        "unmoved_starts_run_to", "run_length_floor_of", "proved_starts_run_short", "moving_starts_run_to"}
     SD.lengths_agree(now)
     blind = SD.campaign_spec(now, control.shipped_spec(), SD.entry_of(now, 0), 0)
     dex = SD.ladder_to(SD.campaign_spec(now, control.shipped_spec(), SD.dex_entry(now), 1), now, SD.verify_level(now))

@@ -15,6 +15,7 @@
   "dex": "none read in. A dex put in the import folder has its laws run again on their record's own seeds before the blind draw, to N=4,096 unless a larger size is pressed (1133), on the same rules; a run that goes on past its record's length is counted and not compared. A start proved unable to move runs as long as its record there, so that it is compared",
   "collect": "what 195 recorded: every start's course after each chunk and at the end, to N=65,536, how many of its own start's edges the graph holds, the accepted moves by kind, and each reading naming its run",
   "proved": "a start the paper proves unable to move begins at the shortest length and ends at twice that (limits.proved_starts_run_short, 1128): 10,551 such runs of 195 and none moved. The operator, 2026-12-22 20:03: \"did we also already improve our blind draw to not waste time running sweeps beyond what the math says can guarantee is needed?\"",
+  "moving": "at a finite temperature a start none of whose seeds came to rest inside its budget runs, at every larger size, about 64 times its law's drawn sweeps and no longer (limits.moving_starts_run_to): tried in the sandbox, 5 of the first 48 laws took over half of the hours at 256 without it, and the starts still moving at 64 were still moving there in 90 of 93 runs. It still gets every size, and its word",
   "words": "a start whose seeds not at rest were all ended by their budget is \"still moving\": no dimension and no score from it, and its law has a class (the operator, 2026-12-22 13:39)"
  },
  "axes": {
@@ -207,7 +208,8 @@
   "run_length_floor_from": 256,
   "unmoved_starts_run_to": 4096,
   "run_length_floor_of": "rested",
-  "proved_starts_run_short": true
+  "proved_starts_run_short": true,
+  "moving_starts_run_to": 64
  },
  "starts_reading": {
   "hold_structure": true

@@ -4,7 +4,7 @@
  "committed_utc": "2026-12-22T19:40:00Z",
  "committed_before": "study 197's first start in its own folder; tried in the sandbox at 1135, its reader run on that try's bundle",
  "design": "graph_scale_dynamics/resources/readings/study_197_design.json",
- "design_sha256": "4ad9f5b621b4d6256c69d6b6f9f346d43391aaa2670aff9f0a84adc9f0f5d4bc",
+ "design_sha256": "e6ddfbb31ad2a366f8652fd100dc6585f210d0b25954dbc35e40320a81353464",
  "question": "Is every start of a blind law read at every size to N=4,096, and what do 196's laws make once they are?",
  "read_on": "a bundle of 197's folder, by tools/study_197_reading.py <bundle> [--before <a bundle of 196>]. V1 to V5 fail at their first exception, at any bundle; V6 is read on every run; V7 and V8 on the first 10,000 laws in the order they were drawn, once each has ended, and said as they stand before",
  "predictions": {

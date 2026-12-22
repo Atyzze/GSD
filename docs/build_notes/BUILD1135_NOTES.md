@@ -18,6 +18,8 @@ size and took no part in the law from there on. Let go on, every one of them com
 - **A start the paper says can move is not called at rest for having taken no move yet**: it goes on to 4,096 times its first length. 23 lattice starts of 195 were called at rest at their first look with a
   move open to them.
 - **A start that cannot move ends after two shortest lengths** (1128's proof, asked for by 197): those moves are the check. About 2% of the hours of 195.
+- **A start that never rests does not spend each size's whole budget** (finite temperature): where none of its seeds came to rest at a size, it runs about 64 times its law's sweeps at the next, as every run did
+  before this build. It still gets every size, and its word. Without this 5 of the first 48 laws took over half of the hours at N=256.
 - **"Still moving" is a start's word**: every seed of it that is not at rest was ended by its budget. Its law gets a class; no dimension and no score is read from it.
 - **One press for every start of a size**: "+ all" beside a size starts one seed of every start there, "▸ all" films every start. To 4,096 no start needs a run at the size below; above it only those that
   have one are taken, and the answer names the others.
@@ -44,7 +46,8 @@ But for the last line of `one_shot.py` and of `run_length_floor.py`, none of the
 - `scaleflow/certified.py`: `out_of_budget`: whether a refused seed was ended by its budget while its last looks still changed, carried beside the refusal.
 - `observability/conditions.py`: the word `still moving`.
 - `research/behaviours.py`: the word is known.
-- `scheduling/run_length_floor.py` (`gsd-run-length-floor-4`): a floor taken only from runs that rested, where a design asks (`run_length_floor_of: "rested"`); a pressed seed waits only for what runs or was
+- `scheduling/run_length_floor.py` (`gsd-run-length-floor-4`): a floor taken only from runs that rested, where a design asks (`run_length_floor_of: "rested"`), and there a run that passed its checks is at rest
+  where its budget ends below the floor; a pressed seed waits only for what runs or was
   pressed for too. These last two hold for every campaign.
 - `tools/study_197_reading.py` (new): the reader.
 
@@ -53,11 +56,11 @@ But for the last line of `one_shot.py` and of `run_length_floor.py`, none of the
 ## Code
 
 - `operations/push.py`: `short_of`, `every_start_at`; `more_seeds` with no `starts` is every start. `operations/films.py`: `of_every_start`. `resources/ui/candidate.html`: `everyStart`, `withEvery`.
-- `operations/study_design.py`: `ladder.longest`, the limits of a campaign merged over the design's. `scheduling/proved_starts.py`: `unmoved_runs_to`. `scheduling/job_creation.py` reads both.
+- `operations/study_design.py`: `ladder.longest`, the limits of a campaign merged over the design's. `scheduling/proved_starts.py`: `unmoved_runs_to`. `scheduling/spent_budgets.py` (new). `scheduling/job_creation.py` reads both.
 - `classes/reader.py`, `operations/law_place.py`, `operations/universality.py`, `research/study_record.py`, `resources/ui/map.js`: the new word's letter (M), colour and place.
 - Tests: `test_every_start_gets_its_sizes_to_the_one_its_design_names.py`, `test_a_lattice_that_can_move_is_not_at_rest_before_its_first_move.py`,
   `test_a_start_still_moving_when_its_budget_ends_has_a_word_of_its_own.py`, `test_study_197_draws_196_s_laws_again_with_every_start_to_4096.py`,
-  `test_a_start_lost_at_64_still_gets_its_next_size_postgres.py`, page checks named 1135.
+  `test_a_start_lost_at_64_still_gets_its_next_size_postgres.py`, `test_a_start_that_never_rests_does_not_spend_each_size_s_budget.py`, page checks named 1135.
 
 ## The pages
 

@@ -4,7 +4,7 @@ import re
 
 from graph_scale_dynamics.domain.model import JobKind, job_id as make_job_id
 from graph_scale_dynamics.dsl import dsl
-from graph_scale_dynamics.scheduling import proved_starts, told_ends
+from graph_scale_dynamics.scheduling import proved_starts, spent_budgets, told_ends
 from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed, work_budget, work_unit
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
@@ -223,6 +223,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     if float(budget_scale) != 1.0:
         policy = dict(policy, work_budget=budget)
     priority = int(queue_priority) if queue_priority is not None else n
+    spent = {start: spent_budgets.kept(repo, spec, candidate_spec, candidate["candidate_id"], start, n) if float(budget_scale) == 1.0 else {} for start in asked}
     for seed, start in ((seed, start) for seed in seed_values for start in asked if (seed, start) not in done):
         saved = (resume_from or {}).get(seed)
         jid = make_job_id(campaign["campaign_id"], candidate["candidate_id"], JobKind.SIMULATE.value,
@@ -230,7 +231,8 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         job_spec = {"candidate_spec": candidate_spec,
                     "engine_version": ENGINE_VERSION,
                     "execution": {"sweeps_multiplier": proved_starts.first_length(spec, candidate_spec, start, n, sweeps_multiplier),
-                                  "one_shot": dict(of_one_start(policy, start), **proved_starts.unmoved_runs_to(spec, candidate_spec, start, n)), **overrides,
+                                  "one_shot": dict(of_one_start(policy, start), **proved_starts.unmoved_runs_to(spec, candidate_spec, start, n), **spent[start]),
+                                  **overrides,
                                   **({RESUME_FROM: dict(saved)} if saved else {})},
                     "resource_limits": dict(resource_limits
                                             if resource_limits is not None

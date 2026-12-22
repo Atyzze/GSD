@@ -493,7 +493,10 @@ the paper proves it unable to move (`proved_starts.unmoved_runs_to`, `one_shot.u
 **A run waits for a smaller size of its start** that is queued or running, doubling its length meanwhile, since that size sets its floor. A seed pressed for goes before whatever was not, so since 1135 it waits
 only for what runs or was pressed for too; until then a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
 floor and only waits is at rest when its budget ends.
-`limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length.
+`limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length; and a run that passed its
+checks is at rest where its budget ends before the floor, which its record says (`under_its_floor`). `limits.moving_starts_run_to` (`scheduling/spent_budgets.py`): at a finite temperature a start none of whose
+seeds came to rest inside its budget at the size below runs about that many times its law's sweeps at the next and no longer; its budget there is priced from its own runs below (`still_moving_at` in its
+policy). In 197's trial such starts, of 5 of the first 48 laws, took over half of the hours at N=256 without it, and 90 of their 93 runs were still moving there too.
 **Still moving** is the word of a start whose seeds not at rest were all ended by their budget (`observability/conditions.IS_MOVING`, `certified.out_of_budget`: ended so and still changing at its last
 looks, whatever the reason's code). It gives a law its class and never a dimension or a score.
 **Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-4`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found

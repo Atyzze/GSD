@@ -67,6 +67,19 @@ def test_the_store_makes_the_next_size_for_every_start_the_rule_names(isolated_p
             "tesseract": [_refused(64, {"DEGREE_CAP": 3}, reason="mean_degree_cap")]}
         found = decide_every_chain(name, chains, replace(store.policy, gate_shares=()))
         assert found.next_n == 256 and "tesseract" not in found.facts["starts"] and {"square", "cubic"} <= set(found.facts["starts"])
+        parts = {"moves": 1000, "evaluations": 500, "changes": 10, "lists": 300, "entries": 900, "tests": 400}
+        for start, ended in (("square", "budget"), ("cubic", "budget"), ("bcc", "completed")):
+            for seed in (21, 22, 23):
+                repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,execution_key,"
+                                  "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,0,1,'k',?,?,'2026-12-22T00:00:00Z')",
+                                  (f"job-{start}-{seed}", "0", name, 64, seed if ended == "budget" or seed > 21 else 20, start, f"art-{start}-{seed}",
+                                   json.dumps([{"start": start, "run_ended": ended, "certified": ended == "completed", "parts": parts}])))
         store.enqueue_seeds("0", name, int(found.next_n), seeds=3, queue_order=0, starts=found.facts["starts"])
         made = {job["start"] for job in repo.jobs("0", candidate_id=name) if job["n"] == 256}
         assert made == {start for start in EVERY if start != "tesseract"}
+        policies = {job["start"]: job["spec"]["execution"]["one_shot"] for job in repo.jobs("0", candidate_id=name) if job["n"] == 256}
+        whole = policies["bcc"]["work_budget"]
+        assert "still_moving_at" not in policies["bcc"] and "still_moving_at" not in policies["empty"]
+        for start in ("square", "cubic"):
+            assert policies[start]["still_moving_at"] == 64 and policies[start]["work_budget"] < whole, (
+                "a start none of whose seeds rested at 64 has its next size, and not that size's whole budget")

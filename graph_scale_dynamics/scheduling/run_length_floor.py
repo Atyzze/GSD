@@ -21,7 +21,8 @@ RULE = ("from the size a design names, a seed of a start ends no lower in its mo
         "from that size is still queued or running, but a seed that was pressed for, which goes before whatever was not, waits only for what runs "
         "or was pressed for too (1135: the wait held it to the end of its budget); a frozen chain still ends; a seed whose budget in work ends it "
         "below its floor ends at its budget, and says so. A design may have the floor read the runs that came to rest alone "
-        "(limits.run_length_floor_of, rested, 1135): one that its budget ended still moving says nothing of the length a start needs. "
+        "(limits.run_length_floor_of, rested, 1135): one that its budget ended still moving says nothing of the length a start needs; and a run that passed its checks is at rest where its budget ends "
+        "before the floor, which its record says (under_its_floor). "
         "A design that names no size runs as before")
 
 
