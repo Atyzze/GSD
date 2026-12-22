@@ -3927,6 +3927,68 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
   }
 });
 
+const DEX_PROGRESS = { contract: 'gsd-dex-progress-1', folder: '/run/196/main/import', level: 4096, first: 4096, sizes: [4096, 16384, 65536], workers: 16, words: 'a larger size waits until it is pressed',
+  dexes: [{ name: 'dex_195_x.tar.zst', bundle: 'dex_195_x', in_folder: true, state: 'being checked', laws: 744, new: 744, shared: 12, checked: 0, compared: 312, share: 0.42, differ: 0, not_run: 316 },
+          { name: 'dex_194_y.tar.zst', bundle: 'dex_194_y', in_folder: false, state: 'checked', laws: 12, new: 0, shared: 12, checked: 12, compared: 12, share: 1, differ: 1, not_run: 0 },
+          { name: 'odd.tar.zst', bundle: 'odd', in_folder: true, state: 'not read', why: 'it is cut short' }],
+  larger: [{ n: 16384, laws: 744, seeds: 17856, core_seconds: 277200, seconds: 17325, between_seconds: [10800, 27720] },
+           { n: 65536, laws: 0, seeds: 0, core_seconds: 0, seconds: 0, between_seconds: [0, 0] }],
+  check: { laws: 744, checked: 3, differ: ['d'.repeat(64)], matching: 310, ended: false, ended_utc: null, share: 0.2151, whole: { left_seconds: 7200, between_seconds: [4500, 11520], ends_utc: '2027-01-01T12:00:00Z' },
+           now: { n: 1024, state: 'now', laws: 312, of: 744, left_seconds: 900, between_seconds: [780, 1050], ends_utc: '2027-01-01T10:15:00Z', late: null },
+           next: { n: 4096, state: 'ahead', laws: 0, of: 744, left_seconds: 6300, between_seconds: [3938, 10080], ends_utc: '2027-01-01T12:00:00Z' }, quiet: null } };
+checkAsync('1133: the Dex page opens on how far the check is, each dex of the folder on its own line, and a larger size waits for its press', async () => {
+  const SYS = sandbox.GSD_SYSTEM, C = sandbox.GSD_CLASSES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE;
+  const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8').split('<main id="gsdClasses"')[1].split('</main>')[0];
+  if (shell.indexOf('id="dexProgressBox"') < 0 || shell.indexOf('id="dexProgressBox"') > shell.indexOf('id="classesBody"')) throw new Error('1133: the progress box is not the first of the Dex page');
+  if (/how the dex is made/.test(shell) || !/dexProgressBox[\s\S]*?data-gsd-route="\/dex\/work"[^>]*>details</.test(shell)) throw new Error('1133: the box links to its details and nothing else names the work page');
+  let answer = DEX_PROGRESS; const posted = [];
+  SYS.getJson = async (url) => { if (url !== '/api/focus/dex-progress') throw new Error(`1133: the box asks ${url}`); return answer; };
+  SYS.postJson = async (url, body) => { posted.push([url, body]); return { dex_level: { n: body.n, before: 4096, laws: 700, let_go: 0 } }; };
+  const said = () => String(getElementById('dexProgress').innerHTML);
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'classes';
+    await C.refreshProgress();
+    for (const want of ['744 laws are being checked to N=4,096</b>: N=1,024 is running and <b>312 of 744</b> laws', 'width:21.5%', '21.5% of the work', '<b>310</b> match their record so far', '1 differ</b>',
+                        'this size, N=1,024</td><td>15 min</td><td class=muted>13 min to 18 min', 'the next, N=4,096</td><td>1 h 45 min', 'all of it</td><td>2 h 00 min',
+                        'data-dex-level="16384">check to N=16,384</button> about 4 h 49 min more (3 h 00 min to 7 h 42 min), 77 h of one worker, up to 744 laws', '/run/196/main/import',
+                        '<b>744</b> laws, 744 new, 12 another dex holds too, 312 compared so far, 316 archived, not run', 'width:42.0%', 'all checked', '(taken out of the folder)', 'not read: it is cut short']) {
+      if (!said().includes(want)) throw new Error(`1133: the box lacks ${want}: ${said().slice(0, 3000)}`);
+    }
+    if (said().includes('data-dex-level="65536"') || said().includes('data-dex-level="4096"')) throw new Error('1133: a size no law goes on to, or the size already asked, has no button');
+    answer = Object.assign({}, DEX_PROGRESS, { level: 16384 });
+    await C.press(16384);
+    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'dex_level', n: 16384 }]])) throw new Error(`1133: the press sent ${JSON.stringify(posted)}`);
+    for (const want of ['the dex is checked on to N=16,384: 700 laws go on now', 'data-dex-level="4096">stop at N=4,096</button>']) if (!said().includes(want)) throw new Error(`1133: after a press the box lacks ${want}: ${said().slice(0, 3000)}`);
+    answer = Object.assign({}, DEX_PROGRESS, { check: Object.assign({}, DEX_PROGRESS.check, { ended: true, ended_utc: '2026-12-22T10:00:00Z', now: null, next: null, whole: null, differ: [], matching: 744 }) });
+    await C.refreshProgress();
+    if (!/744 laws are checked to N=4,096<\/b>, done [^:]*\d\d:\d\d: <b>744<\/b> match their record, none differ/.test(said()) || said().includes('time left')) throw new Error(`1133: a check that has ended does not say so: ${said().slice(0, 900)}`);
+    answer = Object.assign({}, DEX_PROGRESS, { check: null, dexes: [], larger: [] });
+    await C.refreshProgress();
+    if (!said().includes('put one in the watched folder')) throw new Error(`1133: an empty folder says where a dex goes: ${said().slice(0, 900)}`);
+  } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
+checkAsync('1133: a table of the Dex page is sorted by its column headers, once down, again up, and no row of buttons does it', async () => {
+  const SYS = sandbox.GSD_SYSTEM, C = sandbox.GSD_CLASSES, held = SYS.getJson, was = sandbox.GSD_ACTIVE_PAGE, words = Object.fromEntries(C.ORDER.map(s => [s, 'dark']));
+  const row = (number, laws, best, apart, empty) => ({ number, laws, best, apart, shared: [], terms: [{ term: `t${10 - number}`, laws: 1 }], words: { ...words, empty }, ends: {}, zero_temperature: 0 });
+  const listed = { classes: [row(2, 5, 9, 0, 'kept'), row(10, 50, 3, 2, 'full'), row(3, 5, 40, 1, 'a line')], waiting: [], not_classed: 0, digest: 'sorted' };
+  SYS.getJson = async (url) => (url.startsWith('/api/focus/classes') ? listed : DEX_PROGRESS);
+  const order = () => [...String(getElementById('classesBody').innerHTML).matchAll(/>C(\d+)<\/a>/g)].map(m => +m[1]).join(' ');
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'classes';
+    await C.refresh();
+    if (order() !== '10 2 3') throw new Error(`1133: the list opens on the largest class: ${order()}`);
+    if (sandbox.GSD_SYSTEM.endWord('full') !== 'hit d32 cap' || sandbox.GSD_SYSTEM.endWord('dark') !== 'dark' || sandbox.GSD_SYSTEM.endWord(null) !== 'unread') throw new Error('1133: a run that hit the cap of degree 32 is said to be full');
+    for (const [key, want] of [['laws', '2 3 10'], ['number', '2 3 10'], ['number', '10 3 2'], ['best', '3 2 10'], ['best', '10 2 3'], ['apart', '10 3 2'], ['empty', '3 10 2'], ['terms', '10 3 2'], ['laws', '10 2 3']]) {
+      C.sortBy('classes', key); C.render();
+      if (order() !== want) throw new Error(`1133: sorted by ${key} the list reads ${order()} and not ${want}`);
+    }
+    const html = String(getElementById('classesBody').innerHTML);
+    if (!/<b>hit d32 cap<\/b>/.test(html) || /<b>full<\/b>/.test(html) || !C.matches(listed.classes[1], 'empty: hit d32') || !C.matches(listed.classes[1], 'empty: full')) throw new Error(`1133: the cap is not named on the list: ${html.slice(0, 1500)}`);
+    if (/sort by/.test(html) || (html.match(/data-cls-sort="classes:/g) || []).length !== 13 || (html.match(/aria-sort="descending"/g) || []).length !== 1) throw new Error(`1133: every header sorts and one says how: ${html.slice(0, 1500)}`);
+  } finally { SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
 checkAsync('1008 and 1049: Home draws neither the start table nor the fleet’s last hour', async () => {
   const app = sandbox.GSD_APP;
   if ('refreshStarts' in app || 'renderStarts' in app) throw new Error('the start table is still drawn');
@@ -4888,16 +4950,16 @@ check('1094: the Dex page says when the dex and the listed laws are done and how
   if (!/so far, about 30 s left by the last one/.test(write(10, { own: 38, archive: 2 })) || !/so far, 5\.\d times as long as the last one \(40 s\)/.test(write(203, { own: 38, archive: 2 })) || /left by|times as long/.test(write(10, undefined))) {
     throw new Error(`a dex being written does not say how long it still takes: ${write(10, { own: 38, archive: 2 }).slice(0, 600)}`);
   }
-  if (map.etaLine(null) !== '' || map.etaLine({}) !== '' || map.soFarLine({ laws: 0 }, 5) !== '') throw new Error('with nothing to say, nothing is drawn');
-  if (!/about (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d+\.\d+\. \d\d:\d\d/.test(map.etaLine(Object.assign({}, eta, { dex_ends_utc: at(24 * 9) })).replace(/<[^>]+>/g, ''))) throw new Error('an end more than six days off carries its date');
+  if (map.soFarLine({ laws: 0 }, 5) !== '') throw new Error('with nothing to say, nothing is drawn');
+  if (!/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d+\.\d+\. \d\d:\d\d$/.test(map.dayClock(at(24 * 9)))) throw new Error('an end more than six days off carries its date');
   const zone = { zone: 3, law: 'cd'.repeat(32), status: 'member', laws: 4, recorded_to: 1048576, here_to: null, terms: [] };
-  const page = (again) => ({ focus: true, again: { laws: 710, ended: 1, so_far: soFar, eta, in_turn: inTurn },
+  const page = (again) => ({ focus: true,
     register: { zones: [], classes: [{ name: 'ELLLLLLL', laws: 4, central: null, zones: [zone], run_again: again }], unclassed: [], unclassed_run_again: null } });
   const held = top.data;
   top.render(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 1 }));
   const board = getElementById('topRegister').innerHTML, words = board.replace(/<[^>]+>/g, ' ');
-  for (const want of ['3 of 4 laws at N=4,096', '1 differ from the dex', '5 of 710 through N=4,096', '40 h left', 'on 16 workers', '2.4 times as long as expected']) if (!words.includes(want)) throw new Error(`Top lacks "${want}": ${words.slice(0, 900)}`);
-  if (board.indexOf('id=topAgain') < 0 || board.indexOf('id=topAgain') > board.indexOf('<table')) throw new Error('the run again is said above the classes');
+  for (const want of ['3 of 4 laws at N=4,096', '1 differ from the dex']) if (!words.includes(want)) throw new Error(`Top lacks "${want}": ${words.slice(0, 900)}`);
+  if (/id=topAgain|40 h left/.test(board)) throw new Error('1133: how far the check is stands on the Dex page alone');
   if (+top.boardRows(page({ laws: 4, n: 4096, at: 3, ended: 0, matched_to: 4096, differ: 0 }).register)[0].here_to !== 4096) throw new Error('a class is verified up to the size its runs matched at');
   top.render(page({ laws: 4, n: null, at: 0, ended: 0, matched_to: null, differ: 0 }));
   if (!getElementById('topRegister').innerHTML.includes('0 of 4 laws so far')) throw new Error('a class none of whose laws has run says so');

@@ -229,6 +229,24 @@ made; a time without a Z is the operator's local time.
   classify/sort/describe them"): each film carries it as its cover, and `tools/film_covers.py` gives it to films already made (1126). Their file manager did not show the cover ("the last
   frame looks like a knot ... and still isnt anywhere visible in the thumbnails", 08:37), so the last frame is also the thumbnail the desktop keeps ("was well worthwhile Id say", 08:56), and
   the fleet writes it with each film ("Yes", 09:05, to a build of it): 1132.
+* **The ten builds to 1142, every recommendation taken** (2026-12-22 13:39: "yes", to the plan proposed that noon on their note and message of 12:09; in order in `docs/ROADMAP.md`). Its seven
+  decisions: the frozen rule of a run's length may change (1135), so that every start gets its sizes to 4,096 and a run still moving goes on; study 197 in a new folder on 1135, drawing 196's laws
+  again from the same seed; "still moving at the end of its budget" may be a start's word, so its law gets a class; zst goes after one converter, and they put in the new `apply_build.py` once; the
+  dex drops a shorter run where a longer one of the same seed is held, and of its archived laws keeps check numbers and a word; study 198 sweeps the move mix and the locality; campaigns are named
+  by their work.
+* **The dex is checked to 4,096 unless a larger size is pressed** (2026-12-22 12:09: "change the default confirmation/verification of the dex to 4k base and also give the user the option a button
+  to verify it up to whatever specified rung (and always doing bottom up work so the etas can be optimally computed for the next rung)"): 1133. It replaces "the dex is run whole" of 2026-12-19; no
+  gate and no skip rule stands on it. The page opens on how far the check is, with the watched folder and no upload button, several dexes as one pool ("data pools"), and sorts by its column headers.
+* **C0 is the class of what is not classed yet** (12:09: "it makes much more sense to literally call them C0 ... unclassified"), "how the dex is made" has a box of its own, a film is a work item like
+  any other, and Home's first box is Workers (1134). **zip and not zst** (12:09: "use/pick whatever standard has most support", a tenet). **The move mix and the locality are swept like the
+  parameters** (12:09: "ideally, what we're looking for is predictive power so that we can get the answer as to how a chain will stabilize or look like in the end is known without even needing to
+  compute it").
+* **The handover of the study of dex 195 taken into the ten builds, each of its four questions as advised** (2026-12-22 16:08: "fold it in our build plan also regarding the questions for the
+  operator mentioned in the handover, go with the advise"). A law whose starts hit the cap is archived only where a trial at 1,024 nodes with the cap lifted ends the same; the fleet's cap stays at 32.
+  The draw's complexity limit stays 7: laws worth trying above it are hand fed. The compact dex stands beside dex 195 until 1137 carries its index and its notes. Two sessions work at once, one making
+  the builds and one sending new files by pull requests that are no builds (`CLAUDE.md`). Their words to that session the same day: "compress it as much as possible, but without ever throwing away the
+  outliers. The outliers deserve deeper investigation"; "I believe we nudge the parameters used, but only the parameters in the actual Hamiltonian for the term set and not for the move set and move
+  mix"; 15:38, of the cap: "perhaps calling them 'full' isnt the right word anyway, should instead just say hit cap and hit d32 cap".
 * **The explorer searches every campaign** unless one is chosen (2026-12-21 16:55). **Backgrounds are black**, "rfb0,0,0 on all color channels and no let
   through", in the pages and the films (17:28).
 * **The plan of 2026-12-20 evening, every recommendation taken** (2026-12-20 21:45: "agree with all recommendations, start

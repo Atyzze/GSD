@@ -54,6 +54,8 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 
 ## Found and taken off
 
+* **1133**: the Top page's copy of how far the check is, with its route's part; the strip of steps where a study lists no laws of its own; one of two lines of ends; the four sort buttons. Eight starts'
+  time no longer stands for one run's in `eta` and `dex_groups._by_size`.
 * **1131**: the notes of 823 to 1120, five tools with their modules and tests (`docs/agent/TOOLS_ARCHIVED.md`), the roadmap's ten builds.
 * **1129**: the law page's trend and the second price beside it; the proof's own tool and pass, one now with the forecast's.
 * **1128**: `tools/frozen_on_paper.py` and the shadow's own store of a word a law and lattice, its budget a pass and its hold on the study's state: one list of moves answers for every law.

@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
+from graph_scale_dynamics.operations import dex_level
 from graph_scale_dynamics.operations import law_code as LC
 
 CONTRACT = "gsd-zone-now-1"
@@ -255,7 +256,7 @@ def law_rows(repo, rows: list[dict], medians_of, second: dict | None = None) -> 
     for campaign in sorted({c for c, _l in by}):
         laws = sorted(l for c, l in by if c == campaign)
         jobs, _reading, _decided = _tables(repo, campaign, laws)
-        spec = (repo.campaign(campaign) or {}).get("spec")
+        spec = dex_level.spec_of(repo, campaign)
         for law in laws:
             running = by[(campaign, law)]
             role = running[0]["role"]

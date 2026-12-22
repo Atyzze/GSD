@@ -5,6 +5,7 @@ import json
 from graph_scale_dynamics.db.decision_store import LAW_IDLE_SQL as _IDLE
 from graph_scale_dynamics.db.decision_store import REDECIDE_MARK
 from graph_scale_dynamics.domain.model import RUNNING_CANDIDATE_STATES, utc_now
+from graph_scale_dynamics.operations import dex_level
 
 STRANDED_CONTRACT = "gsd-stranded-laws-1"
 
@@ -38,7 +39,7 @@ def lasting(repo, *, now_utc: str | None = None) -> list[dict]:
         "AND d.candidate_id=c.candidate_id "
         f"WHERE c.state IN ({','.join('?' for _ in states)}) AND d.action NOT IN ('stop','done','hold') "
         f"AND d.created_utc < ? AND {_IDLE} ORDER BY d.created_utc", (*states, before)).fetchall()
-    return [dict(r) for r in rows]
+    return [dict(r) for r in rows if not dex_level.waits(repo, r["campaign_id"], r["next_n"])]
 
 
 def survey(repo) -> dict:

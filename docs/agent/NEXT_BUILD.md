@@ -1,4 +1,4 @@
-# The next build is 1133
+# The next build is 1134
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,16 +9,36 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
+**What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1133: study 196's first bundle
+## 1134: Home opens on Workers, and the law page says less
 
-Nothing is asked for beyond what the operator set on 2026-12-22 at 00:44: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and
-starts" (`docs/ROADMAP.md`, "After 1131", step 1). When a bundle of 196 comes, read it in this order and say first how the study stands against its criterion:
+Approved on 2026-12-22 at 13:39 with nine others (`docs/ROADMAP.md`, "Now, 1133 to 1142"). No rule of a run moves, no schema change; it goes over the running folder.
+
+1. **Workers is Home's first box**, tied to no campaign: every run, probe and film under way. It stood empty while a dex was checked, since `services/api/overview.py` asks the runs of one campaign.
+   The landscape, the Top 100 and the fleet ladder keep their C0 and come under it.
+2. **A film is a row like any other**: "what a film takes here" and "the newest films" go, and so do the marks before "evolving" and "probing" (`LIVE_KIND` in `app.js`). The header's COMPUTE is WORKERS.
+3. **C0 for a law not classed yet**, everywhere it reads C? (`law_code.UNCLASSED`, `lawName` in `system.js`); the numbers of classes begin at 1, so none moves.
+4. **The law page**: the text about a film goes; while one is queued or made, a bar and its time left, and nothing once it is done. The two lines of "scores recorded" and "makes" become one score with its
+   reason. The class line says what is missing, start by start, and that a law scores on what it read while its class waits for all eight. "next N=16,384" says it waits for a press (1133).
+5. **Campaigns are named by what they do**, not C1, C2, C3.
+
+**Done when** the box's rows are the header's busy workers while a dex is checked, a draw runs and a film is made.
+
+## 1135, measured already: why a law's base sizes stay unfinished
+
+Law 60c6e534 of 196, replayed on its own seeds 21 to 23: at N=64 random holds 2 of 3 seeds, square 1, cubic 2, the 4D one 2, the rest all; cubic none at 256 and 1,024 and one at 4,096. Each lost seed was
+**not at rest at 64 times the first length** (1,920 sweeps), about 1% of its budget. Let go on, each rests: at 64 by 7,680 sweeps, cubic at 256 by 30,720 (30% of the budget), at 1,024 by 61,440 (44%).
+Cubic's seed 23 at 4,096 was called at rest at 960 sweeps with no move taken, and run on it melts (12,288 edges to 22,923). Of 196's first 100 laws 21 lose a start at N=64, 4 at zero temperature and 17 at a
+finite one; of 72 finite seeds tried to 1,024 times, 50 still moved. So the rule and the word both change (`docs/HISTORY.md`, "The operator's standing decisions").
+
+## When a bundle of 196 comes
+
+Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
 
 1. **Its bars**: `tools/study_196_reading.py <bundle>` (Q1 to Q8; Q7 and Q8 wait for the first 10,000 laws).
-2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**, since 195's eight shared one length. Look at three things: any run of a start called
-   unable to move that moved (there must be none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
+2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**. Look at three things: any run of a start called unable to move that moved (there must be
+   none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
 3. **Where the time goes** now that a start is a run: `tools/fleet_reading.py`, and beside each chain what its run cost around it (1124 halved it here; the host has not said).
 4. **What the draw finds**: classes against dex 195's 78, and whether a law scores from nothing (Q8 is the find the search is for).
 

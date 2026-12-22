@@ -308,6 +308,7 @@ class DecisionStore:
         self.spec = campaign.get("spec") or {}
         self.policy = Policy.from_spec(self.spec)
         self._marks: dict[str, str] = {}
+        self._waits: set[tuple[str, str]] = set()
         self._measurements: dict[str, list] = {}
         self._borrowed: dict[str, dict[int, str]] = {}
         self._contracts: dict[str, str] = {}
@@ -743,7 +744,11 @@ class DecisionStore:
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
                       starts: list[str] | None = None, to_length: int | None = None) -> int:
+        from graph_scale_dynamics.operations import dex_level
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, starts_asked
+        if by == "decider" and dex_level.waits(self.repo, campaign_id, n):
+            self._waits.add((str(campaign_id), str(law)))
+            return 0
         scale = float(budget_scale or 1.0)
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
         wanted = [int(seed) for seed in named] if named else self.seeds_for(law, int(n), int(seeds))
@@ -876,6 +881,8 @@ class DecisionStore:
         return row["mark"] if row else ""
 
     def law_has_work(self, campaign_id: str, law: str) -> bool:
+        if (str(campaign_id), str(law)) in self._waits:
+            return True
         row = self.repo.conn.execute(
             f"SELECT {LAW_IDLE_SQL} AS idle FROM campaign_candidates c WHERE c.campaign_id=? AND c.candidate_id=?",
             (str(campaign_id), str(law))).fetchone()

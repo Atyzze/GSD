@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from datetime import datetime, timedelta, timezone
 
 CONTRACT = "gsd-eta-1"
@@ -7,6 +8,7 @@ TIMED_FROM = 15
 GROWS_FROM = 1024
 GROWTH = 1.1
 UTC = "%Y-%m-%dT%H:%M:%SZ"
+OF_LAWS, AHEAD, FROM_SHORT, WIDEST = 1.8, 1.6, 3.0, 4.0
 WORDS = ("the seeds still to run at each size, each at the mean time a seed took here, its run and its probes' reading, once {timed} have run at that size, over the "
          "workers; a size not timed here yet is taken at its record's time and what a seed took here beyond its record at the last size timed, "
          "or at that size's time grown with N where that is more and it is N=1,024 or larger")
@@ -20,7 +22,7 @@ def timed(repo, campaign: str | None) -> dict[int, tuple[float, int]]:
         "GROUP BY n", (str(campaign),)).fetchall()}
     return {int(row["n"]): (float(row["spent"] or 0.0) / int(row["seeds"]) + probed.get(int(row["n"]), 0.0), int(row["seeds"]))
             for row in repo.conn.execute(
-        "SELECT j.n AS n, SUM(a.wall_seconds) AS spent, COUNT(DISTINCT j.job_id) AS seeds FROM attempts a "
+        "SELECT j.n AS n, SUM(a.wall_seconds) AS spent, COUNT(DISTINCT (j.candidate_id, j.seed, j.replicate, j.start)) AS seeds FROM attempts a "
         "JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' "
         "AND a.wall_seconds IS NOT NULL GROUP BY j.n", (str(campaign),)).fetchall() if int(row["seeds"] or 0)}
 
@@ -47,7 +49,26 @@ def each_by_size(sizes, here: dict[int, tuple[float, int]], record: dict[int, fl
         beyond = max(0.0, each[last] - float(record[last])) if last is not None and record.get(last) and known else 0.0
         grown = each[last] * (n / last) ** GROWTH if last is not None and (last >= GROWS_FROM or not known) else 0.0
         each[n] = max(grown, known + beyond, mean)
+        if not each[n]:
+            below = max((size for size, seconds in each.items() if seconds), default=None)
+            each[n] = each[below] * (n / below) ** GROWTH if below else 0.0
     return each, guessed
+
+
+def spread(n: int, timed_at, through: int, laws: int) -> float:
+    below = [size for size in timed_at if size < int(n)]
+    if int(n) in timed_at:
+        by_law, apart = 1.0 / max(1, int(through)) + 1.0 / max(1, int(laws) - int(through)), 0.0
+    else:
+        by_law, apart = 2.0 / max(1, int(laws)), math.log(AHEAD if below and max(below) >= GROWS_FROM else FROM_SHORT)
+    return round(min(WIDEST, math.exp(math.sqrt(apart ** 2 + by_law * OF_LAWS ** 2))), 3)
+
+
+def share_done(whole: dict[int, int], left: dict[int, int], record: dict[int, float]) -> float:
+    weight, _guessed = each_by_size(whole, {}, record)
+    weight = {n: seconds or float(n) for n, seconds in weight.items()} if any(weight.values()) else {n: float(n) ** GROWTH for n in whole}
+    every = sum(whole[n] * weight[n] for n in whole)
+    return round(1.0 - sum(left[n] * weight[n] for n in whole) / every, 4) if every else 0.0
 
 
 def seeds_left(laws, sizes, seeds: int, cells: dict, ended: set[str]) -> dict[int, int]:
@@ -87,13 +108,21 @@ def at(seconds: float, now: datetime) -> str:
     return (now + timedelta(seconds=max(0.0, float(seconds)))).strftime(UTC)
 
 
-def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, recorded: dict, listed=(), now: datetime | None = None
-         ) -> dict:
+def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, recorded: dict, listed=(), larger=(),
+         now: datetime | None = None) -> dict:
     from graph_scale_dynamics.operations import dex_groups
     now = now or datetime.now(timezone.utc)
-    each, guessed = each_by_size(sizes, timed(repo, home), of_record(recorded))
+    here = timed(repo, home)
+    every = [int(n) for n in [*sizes, *larger]]
+    each, guessed = each_by_size(every, here, of_record(recorded))
     over = ended_laws(repo, home)
-    ours = seeds_left(laws, sizes, seeds, cells, over)
+    left, passed = seeds_left(laws, every, seeds, cells, over), through(laws, every, seeds, cells, over)
+    timed_at = {n for n, (_mean, seen) in here.items() if seen >= TIMED_FROM}
+    apart = {str(n): spread(n, timed_at, passed[str(n)], len(laws)) for n in every}
+    ahead = {"each": {str(n): round(each[n], 2) for n in every}, "left": {str(n): left[n] for n in every}, "through": passed,
+             "spread": apart, "workers": workers_of(repo)}
+    each, ours = ({n: found[n] for n in found if n in set(map(int, sizes))} for found in (each, left))
+    guessed = [n for n in guessed if n in each]
     theirs: dict[int, int] = dict.fromkeys(ours, 0)
     count = 0
     for campaign in listed:
@@ -102,15 +131,15 @@ def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, record
         for n, left in seeds_left(named, sizes, seeds, dex_groups._cells(repo, campaign),
                                   ended_laws(repo, campaign)).items():
             theirs[n] = theirs.get(n, 0) + left
-    workers = workers_of(repo)
+    workers = ahead["workers"]
     dex, rest = (sum(left * each[n] for n, left in part.items()) for part in (ours, theirs))
     known = any(each.values())
     whole = count * seeds * sum(each.values())
     return {"contract": CONTRACT, "workers": workers, "each": {str(n): round(seconds, 2) for n, seconds in each.items()},
             "guessed": guessed, "left": {str(n): left for n, left in ours.items()},
-            "through": through(laws, sizes, seeds, cells, over), "list_share": round(1.0 - rest / whole, 4) if whole else 0.0,
-            "dex_spent": round(sum(each[int(n)] * min(int(seeds), int(cell.get("done", 0))) for (law, n), cell in cells.items()
-                                   if int(n) in each), 1),
+            "through": {str(n): passed[str(n)] for n in ours}, "spread": {str(n): apart[str(n)] for n in ours}, "ahead": ahead,
+            "list_share": round(1.0 - rest / whole, 4) if whole else 0.0,
+            "dex_share": share_done({n: len(list(laws)) * int(seeds) for n in ours}, ours, of_record(recorded)),
             "dex_seconds": round(dex, 1), "list_seconds": round(rest, 1),
             "dex_ends_utc": at(dex / workers, now) if known and dex else None,
             "list_ends_utc": at((dex + rest) / workers, now) if known and rest else None,
@@ -118,4 +147,4 @@ def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, record
 
 
 __all__ = ["CONTRACT", "GROWTH", "TIMED_FROM", "WORDS", "at", "each_by_size", "ended_laws", "laws_of", "of_record", "read",
-           "seeds_left", "through", "timed", "workers_of"]
+           "seeds_left", "share_done", "spread", "through", "timed", "workers_of"]

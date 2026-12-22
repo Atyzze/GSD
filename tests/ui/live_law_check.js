@@ -279,7 +279,7 @@ function answersAt(dump, minute) {
         live: ['mapSync', 'mapWorking', 'topRegister', 'best', 'live', 'rungLadder'].every((id) => !!(document.getElementById(id) || {}).__gsdLive),
         boxes: window.GSD_SYSTEM.boxes().map((b) => b.key).sort().join(',') }));
       expect(seen.live, `${at}: the panels that update are patched in place`);
-      expect(seen.boxes === 'classes,dashboard capacity,dex and top,header', `${at}: the header, the System page's capacity and the Dex, class and Top pages join the one-second tick: ${seen.boxes}`);
+      expect(seen.boxes === 'classes,dashboard capacity,dex and top,dex-progress,header', `${at}: the header, the System page's capacity and the Dex, class and Top pages join the one-second tick: ${seen.boxes}`);
     }
     expect(homeErrors.length === 0, `the dashboard threw: ${homeErrors.slice(0, 3).join(' | ')}`);
   } finally {
