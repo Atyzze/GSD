@@ -358,6 +358,7 @@ function placeBlock(law,campaign,again=false){
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else if(!p.unclassed) classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine,el('div',{class:'candidate-place-line',id:'lawScoreLine'},...scoreLine(LAW_NOW.score,numbered==null)));
+    for(const note of p.notes||[]) box.append(el('div',{class:'candidate-place-line law-note','data-law-note':note.kind,title:note.by||''},el('b',{},'noted'),`: ${note.kind}: ${note.seen}`,note.status?el('span',{class:'muted'},` \u00b7 ${note.status}`):''));
     if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
       if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
         b.onclick=async()=>{ b.disabled=true; try{ await post({do:'bring_back',laws:[law]}); PRESS_REFUSED.delete('retired'); load(); } catch(e){ PRESS_REFUSED.set('retired',pressSaid(e)); b.disabled=false; if(last) draw(last); } };

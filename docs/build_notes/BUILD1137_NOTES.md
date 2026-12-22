@@ -1,0 +1,46 @@
+**Type: the dex kept small (contract gsd-dex-5): each run once, the archive as check numbers, every table by its parts; notes on outliers and a place for laws kept as one line; ten laws back from the archive. No reading moves.**
+
+# Build 1137: the dex made small
+
+The operator, 2026-12-22 12:09: "can we please cleanup the dex, I feel it keeps growing due to saving data from previous studies?"; of the outliers, the same day: "without ever throwing away the outliers". The
+fifth of ten builds approved at 13:39 and 16:08 (`docs/ROADMAP.md`), with the handover of the study of dex 195 in it. No schema change; it opens a folder of 1123 to 1136 and goes over a running one. **A dex
+written by this build needs this build or a later one to read it.** An older dex reads as before, and is small once a folder has written it again.
+
+## What changed
+
+- **Dex 195 is 16.9 MB where it was 34.8.** Of its 217,165 runs 188,857 are left: a seed's shorter run goes where a longer one of the same start is held. The runs of the archive's laws are left as the numbers a
+  run again is compared by.
+- **It is read in about half the time**: a table is read once where it was read three times.
+- **The 220 outliers have their notes**, on their laws' pages and in the dex, and are kept whole whether they are in the archive or not.
+- **A law can be kept as one line**, its make-up and its class. The compact dex of the study of dex 195 can be put into `import/`: its 810 lines and its notes are carried on, so it can stand in for dex 195.
+- **Ten laws are back from the archive.** A start that hits the degree cap may hide its end. Nine were known from the study of dex 195; the tenth, 323f, had no trial and was tried here: from the random start it
+  thins out to a star, one node joined to all the others.
+
+## Measured on dex 195
+
+| | before | after |
+|---|---|---|
+| size | 34.8 MB | 16.9 MB |
+| runs | 217,165 | 188,857 |
+| readings | 18,345 | 17,290 |
+| laws in the archive | 316 | 306 |
+
+Read back, every one of the 1,060 laws has the same class, the same score, the same archive mark and the same notes.
+
+The archive of dex 195 held 316 laws by this tree's reading and 318 in the table of its study: the two more have nothing left to read at 4,096 and were read by a space probe above it, so they are in the dex.
+
+## Code
+
+- `operations/dex_small.py`, `operations/dex_leaves.py`, `operations/law_notes.py`, `operations/cap_trials.py` (new). `operations/dex3.py`: a table's layout is its contract's; `unpack(parsed=True)` gives rows, not
+  bytes. `operations/dex.py`: `members(small=)`, `files(parsed=)`. `operations/retired.py`: `kept_apart` asks the trials.
+- `resources/readings/dex_195_notes.json` (220 laws, 255 notes), `cap_trials.json` (174 laws). `tools/cap_trial.py`.
+- Tests: `test_a_table_written_down_to_its_leaves_reads_back_as_it_was.py`, `test_the_dex_keeps_each_run_once_and_the_archive_as_check_numbers.py`,
+  `test_a_law_that_hit_the_cap_is_archived_only_where_a_trial_says_it_runs_away.py`, `test_a_law_s_note_and_a_law_kept_as_one_line_travel_with_the_dex.py`.
+
+## What the operator decides
+
+Nothing new. Merge 1135, 1136, then this. This is the first build that comes as a zip: `apply_build.py`, sent with 1136, puts it in.
+
+## Verification
+
+GATE_RESULT

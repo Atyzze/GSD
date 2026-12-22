@@ -1130,7 +1130,7 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
     from graph_scale_dynamics.operations import law_notes, names, retired
     dex[names.KEY] = names.load(repo)
     dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
-    law_notes.put(dex, parts)
+    dex["changes"]["words"] = [*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, parts))]
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))

@@ -391,7 +391,11 @@ def unpack(files3: dict[str, bytes], wanted=None, *, parsed: bool = False) -> di
 
 
 def readme(contract: str = CONTRACT) -> dict:
-    return {"contract": contract, "files": {
+    from graph_scale_dynamics.operations import dex_small, law_notes
+    small = {"small": dex_small.SAID, "notes and lines": law_notes.SAID,
+             "tables": ("every table is written by column, a column that holds parts by its parts, down to its values: `at` names it, `absent` the rows without "
+                        "it, `runs` a value and how often it repeats, and `how` a value its row holds elsewhere (operations/dex_leaves.py)")} if contract == SMALL else {}
+    return {"contract": contract, **small, "files": {
         MANIFEST: ("the contract, who made the dex and when, the science every reading was made under, the "
                    "calibration table it carries (its sha256, its cells hash as the science names it, and a second "
                    "hash over the cells' science fields alone), each table's rows, columns and sha256 of its "

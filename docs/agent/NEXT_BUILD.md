@@ -1,4 +1,4 @@
-# The next build is 1137
+# The next build is 1138
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,18 +11,15 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1137: the dex made small
+## 1138: 197's first bundle; and if it is late, 1139 first
 
-Approved on 2026-12-22 at 13:39 and 16:08 (`docs/ROADMAP.md`): "can we please cleanup the dex, I feel it keeps growing due to saving data from previous studies?". What the study of dex 195 measured by
-taking it apart is in its compact form: 8.2 MB against 34.8, and 201 laws to check against 742.
+**1138** answers 197's criterion on its first bundle ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
+mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
+first, on known answers, and no wrong call.
 
-1. **One row for a seed's longest run**: a shorter run of the same law, size, start and seed goes where a longer one is held.
-2. **An archived law is its spec, its word and its check numbers**, no rows of runs.
-3. **A place for a law kept as one line** (its spec, its class, what is known to end as it does) **and for an outlier's note**; no outlier is archived by pruning.
-4. **A law whose starts hit the cap is archived only where a trial at N=1,024 with the cap at 96 ends the same.** Nine laws come back.
-5. Columns that repeat are said once.
-
-**Done when** dex 195 written again is under half its size, every law's page reads the same, all 220 outliers are in it, and the compact dex can stand in for it.
+**1139, the limits of a class in every parameter** (the operator, 2026-12-22 20:03): each weight, the temperature, the locality and the shares of the moves, stepped out from the central law of every class and
+halved until a start's word changes. About 40 core hours to N=1,024. The ends of the move mix and of the locality are run already for 190 laws (the study of dex 195, `moves_changed`): start from them. Then the
+edges by a formula of the couplings, tested on laws not used to fit it; the first to try is `docs/ROADMAP.md`'s, the degree at which a node's energy is least.
 
 ## When a bundle of 196 comes
 

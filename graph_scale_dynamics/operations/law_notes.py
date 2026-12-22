@@ -23,9 +23,11 @@ def committed_notes() -> dict[str, list[dict]]:
 
 
 def of_entry(law: str, entry: dict | None) -> list[dict]:
-    out = [dict(note) for note in committed_notes().get(str(law)) or []]
-    seen = {(note.get("kind"), note.get("by")) for note in out}
-    return out + [dict(note) for note in (entry or {}).get(KEY) or [] if isinstance(note, dict) and (note.get("kind"), note.get("by")) not in seen]
+    out: dict[tuple, dict] = {}
+    for note in [*(committed_notes().get(str(law)) or []), *((entry or {}).get(KEY) or [])]:
+        if isinstance(note, dict):
+            out.setdefault((note.get("kind"), note.get("by")), dict(note))
+    return list(out.values())
 
 
 def put(dex: dict, parts: list[dict]) -> dict:
@@ -41,6 +43,14 @@ def put(dex: dict, parts: list[dict]) -> dict:
     return dex
 
 
+def words(dex: dict) -> list[str]:
+    noted, lines = sum(1 for entry in dex.get("laws") or [] if entry.get(KEY)), len(dex.get(LINES) or {})
+    return [*([f"{noted:,} law{' has a note' if noted == 1 else 's have notes'} of what is odd about {'it' if noted == 1 else 'them'}, and "
+               f"{'is' if noted == 1 else 'are'} kept whole"] if noted else []),
+            *([f"{lines:,} law{' is' if lines == 1 else 's are'} kept as one line: {'its' if lines == 1 else 'their'} make-up and class, enough to run "
+               f"{'it' if lines == 1 else 'them'} again"] if lines else [])]
+
+
 def of_document(document: dict) -> tuple[dict[str, list[dict]], dict[str, dict]]:
     lines = {str(law): dict(line) for law, line in (document.get(LINES) or {}).items() if isinstance(line, dict) and line.get("spec")}
     held = document.get(COMPACTED) if isinstance(document.get(COMPACTED), dict) else {}
@@ -53,4 +63,4 @@ def of_document(document: dict) -> tuple[dict[str, list[dict]], dict[str, dict]]
     return notes, lines
 
 
-__all__ = ["CONTRACT", "KEY", "LINES", "SAID", "committed_notes", "of_document", "of_entry", "put"]
+__all__ = ["CONTRACT", "KEY", "LINES", "SAID", "committed_notes", "of_document", "of_entry", "put", "words"]
