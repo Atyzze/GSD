@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -10,8 +9,7 @@ from tests.integration import test_a_dex_s_keepers_are_parked_and_what_changes_a
 from tests.integration import test_a_dex_without_verdicts_is_read_in_as_unverified_prior_postgres as P
 from tests.integration import test_a_register_of_this_host_and_science_is_read_in_with_no_law_run_again_postgres as R
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT = Path(__file__).resolve().parents[2]
 

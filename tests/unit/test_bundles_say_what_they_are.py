@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 
 import pytest
 
@@ -10,15 +9,12 @@ from graph_scale_dynamics.reporting import study_bundle as B
 from graph_scale_dynamics.reporting import study_front as F
 from tests.unit.test_one_bundle_for_the_whole_study import Repo, _members, _recorded, _report_root
 
-needs_zstd = pytest.mark.skipif(shutil.which("zstd") is None, reason="the bundle codec is zstd")
-
 
 def _study(entry, base) -> dict:
-    stem = entry["filename"][:-len(".tar.zst")]
+    stem = entry["filename"][:-len(".zip")]
     return json.loads(_members(B.bundles_dir(base) / entry["filename"])[f"{stem}/study.json"])
 
 
-@needs_zstd
 def test_a_cycle_that_did_not_finish_in_the_request_is_missing_not_an_older_one_bundled(tmp_path):
     base = _recorded(tmp_path / "F" / "var" / "reports")
     for cid in ("1", "2"):
@@ -28,7 +24,6 @@ def test_a_cycle_that_did_not_finish_in_the_request_is_missing_not_an_older_one_
     assert {m["campaign_id"]: m["why"] for m in entry["missing"]}["2"] == "its report cycle did not finish in this request"
 
 
-@needs_zstd
 def test_an_incoherent_part_is_named_and_the_rest_are_bundled(tmp_path):
     base = _recorded(tmp_path / "F" / "var" / "reports")
     _report_root(base, "1")
@@ -45,18 +40,17 @@ def test_the_ledgers_are_written_only_once_the_archive_is(tmp_path, monkeypatch)
     base = _recorded(tmp_path / "F" / "var" / "reports")
     _report_root(base, "1")
 
-    def fails(_target, members):
+    def fails(_target, members, **_how):
         for _ in members:
             raise OSError("the disk filled")
 
-    monkeypatch.setattr(B, "_write_tar_zstd", fails)
+    monkeypatch.setattr(B.archives, "write", fails)
     with pytest.raises(OSError):
         B.build(base, Repo(), ["1"])
     var = base.parent
     assert not (var / "salt" / "ledger.json").exists(), "no ledger from a bundle that was never made"
 
 
-@needs_zstd
 def test_every_campaign_of_the_folder_not_asked_for_is_named_with_its_status(tmp_path):
     base = _recorded(tmp_path / "F" / "var" / "reports")
     _report_root(base, "1")
@@ -69,7 +63,6 @@ def test_every_campaign_of_the_folder_not_asked_for_is_named_with_its_status(tmp
     assert set(absent) == {cid for cid in repo.specs if cid != "1"}, "every one, never left out without a word"
 
 
-@needs_zstd
 def test_the_rows_read_after_the_fleet_resumed_say_so(tmp_path):
     base = _recorded(tmp_path / "F" / "var" / "reports")
     _report_root(base, "1")

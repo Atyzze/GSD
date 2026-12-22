@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import gzip
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -178,7 +177,6 @@ def test_two_folders_of_one_study_are_told_apart_by_the_folder_not_by_its_name()
     assert R.here_by(check, HERE, "a" * 32) and not R.here_by(check, HERE, "b" * 32) and R.here_by({"by": HERE}, HERE, "b" * 32)
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_written_and_read_back_the_register_gives_every_law_region_hit_chain_and_reading_again(tmp_path):
     from graph_scale_dynamics.operations import register as R
     D, dex, state, law = _made()
@@ -211,7 +209,6 @@ def test_written_and_read_back_the_register_gives_every_law_region_hit_chain_and
     assert D.document(onward)["counts"]["here"] == 0
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_an_older_dex_its_laws_first_is_read_as_before(tmp_path):
     from graph_scale_dynamics.operations import dex as D
     from graph_scale_dynamics.operations import register as R
@@ -307,8 +304,8 @@ def test_the_copies_kept_are_the_newest_of_each_hour_day_and_the_month_before():
     kept = D.kept_of(stamps)
     assert len(kept) == 24 + 6 + 1 and (2026, 11, 30, 12, 0, 0) in kept and (2026, 12, 13, 12, 0, 0) not in kept
     assert D.kept_of([]) == set() and D.kept_of([(2026, 12, 1, 13, 45, 36)]) == {(2026, 12, 1, 13, 45, 36)}
-    assert D.stamp_of(Path("dex_183_2026-12-01T13-45-36Z.tar.zst")) == (2026, 12, 1, 13, 45, 36)
-    assert D.stamp_of(Path("dex_183.tar.zst")) is None
+    assert D.stamp_of(Path("dex_183_2026-12-01T13-45-36Z.zip")) == (2026, 12, 1, 13, 45, 36)
+    assert D.stamp_of(Path("dex_183.zip")) is None
 
 
 def test_a_reading_is_of_one_seed_when_no_number_of_any_start_carries_a_standard_error():
@@ -371,7 +368,6 @@ def test_the_top_page_s_register_is_every_zone_by_its_deepest_reading_in_the_rec
     assert R.top_of(repo) is None
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_a_law_s_readings_in_the_dex_are_read_by_source_beside_this_folder_s_own(tmp_path):
     import json as J
 

@@ -1,11 +1,8 @@
 from __future__ import annotations
 
-import io
 import json
 import os
-import subprocess
 import sys
-import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -56,17 +53,11 @@ def test_the_landscape_carries_the_plateau_break_and_the_deepest_rung(monkeypatc
 
 
 def test_a_refused_bundle_is_not_said_to_be_corrupt(tmp_path):
-    from graph_scale_dynamics.research.bundle_layout import extract
-    inner = tmp_path / "bundle.tar"
-    with tarfile.open(inner, "w") as tar:
-        data = os.urandom(4 << 20)
-        info = tarfile.TarInfo("part/report.json")
-        info.size = len(data)
-        tar.addfile(info, io.BytesIO(data))
-    subprocess.run(["zstd", "-q", "-f", str(inner), "-o", str(tmp_path / "bundle.tar.zst")], check=True)
+    from graph_scale_dynamics.infrastructure import archives
+    bundle = archives.write(tmp_path / "bundle.zip", [("part/report.json", os.urandom(4 << 20))])
     with pytest.raises(ValueError, match="refused"):
-        extract(tmp_path / "bundle.tar.zst", tmp_path / "out", max_bytes=100)
-    assert extract(tmp_path / "bundle.tar.zst", tmp_path / "again").joinpath("part/report.json").is_file()
+        archives.unpack(bundle, tmp_path / "out", at_most=100)
+    assert archives.unpack(bundle, tmp_path / "again", at_most=1 << 30).joinpath("part/report.json").is_file()
 
 
 def test_a_database_error_in_report_28_s_record_leaves_the_snapshot_usable(monkeypatch):

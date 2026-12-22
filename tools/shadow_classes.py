@@ -34,7 +34,7 @@ def said(found: dict, ends: int) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     from tools import behaviour_reading as T
     parser = argparse.ArgumentParser(description="tools/shadow_classes.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle's folder or its .tar.zst")
+    parser.add_argument("bundle", help="a study bundle's folder or its .zip")
     parser.add_argument("--json", help="write every row as JSON here")
     args = parser.parse_args(argv)
     held = T.opened(Path(args.bundle))

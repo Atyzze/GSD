@@ -49,7 +49,7 @@ def test_the_reader_reads_a_bundle_of_another_study_without_judging_it(tmp_path)
     (bundle / "study.json").write_text(json.dumps({"study_id": "190", "build_number": 1006,
                                                     "built_utc": "2026-12-09T07:21:32Z", "campaigns": []}))
     (bundle / "focus.json").write_text(json.dumps({"events": [{"at": "2026-12-09T07:00:00Z",
-                                                               "uploaded": "dex_190_x.tar.zst"}],
+                                                               "uploaded": "dex_190_x.zip"}],
                                                    "seeded": [{"bundle": "dex_190_x", "at": "2026-12-09T07:01:10Z",
                                                                "selected": True, "laws": {}}]}))
     with gzip.open(bundle / "tables" / "runs.ndjson.gz", "wt", encoding="utf-8") as handle:
@@ -62,11 +62,11 @@ def test_the_reader_reads_a_bundle_of_another_study_without_judging_it(tmp_path)
 
 def test_an_upload_is_read_where_the_focus_keeps_it_after_its_last_200_events_have_moved_on():
     from tools import study_191_reading as R
-    kept = {"uploads": [{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.tar.zst"}],
+    kept = {"uploads": [{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.zip"}],
             "events": [{"at": "2026-12-09T18:49:57Z", "law": "S191-C8-G2887"}] * 200,
             "seeded": [{"bundle": "dex_190_x", "at": "2026-12-09T12:14:04Z", "selected": True, "laws": {}}]}
     assert R.uploads_of(kept) == [{"name": "dex_190_x", "at": "2026-12-09T12:14:03Z"}]
     found = R.m1(kept)
     assert found["holds"] is True and "1 s after its upload" in found["read"]
-    both = dict(kept, events=[{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.tar.zst"}])
+    both = dict(kept, events=[{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.zip"}])
     assert len(R.uploads_of(both)) == 1, "an upload kept in both places is one upload"

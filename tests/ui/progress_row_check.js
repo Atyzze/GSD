@@ -34,7 +34,7 @@ function drawn() {
   const {dexLine} = make(SYS, esc);
   const now = Date.now() / 1000;
   const dex = {
-    path: '/data/projects/GSD/191/main/export/dex_191_2026-12-10T14-38-56Z.tar.zst', utc: '2026-12-10 15:39:05',
+    path: '/data/projects/GSD/191/main/export/dex_191_2026-12-10T14-38-56Z.zip', utc: '2026-12-10 15:39:05',
     counts: {zones: 316, mapped: 20, not_mapped: 4, parked: 72, one_reading: 220, laws: 514, readings: 5151, here: 4522,
              imported: 629, verified_zones: 36, outcomes: 20, classes: 35},
     kept: {hourly: 24, daily: 7, monthly: 1}, pruned: 1, steps: {own: 413, archive: 8},

@@ -204,10 +204,7 @@ def _published(base, campaign: str, state: str = "COMPLETE") -> None:
 
 def test_the_study_bundle_holds_every_campaign_whose_cycle_completed_and_names_the_rest(isolated_postgres_schema,
                                                                                        tmp_path, monkeypatch):
-    import shutil
 
-    if shutil.which("zstd") is None:
-        pytest.skip("the bundle codec is zstd")
     from graph_scale_dynamics.reporting import study_bundle
 
     base = tmp_path / "FOLDER" / "var" / "reports"

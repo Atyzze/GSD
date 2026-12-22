@@ -106,7 +106,7 @@ def test_the_front_page_carries_the_findings_the_advice_the_cost_and_every_view(
         assert reach not in inside, f"the page reaches out ({reach})"
     beside = F.render(study={"study_id": "999", "built_utc": "t", "build_number": 577}, campaigns=[],
                       links=F.links_beside("study_999_t"), advice=document)
-    assert 'href="study_999_t.explorer.html"' in beside and 'href="study_999_t.tar.zst"' in beside
+    assert 'href="study_999_t.explorer.html"' in beside and 'href="study_999_t.zip"' in beside
     assert 'href="study_999_t.gate_trees.html"' in beside, "the gate trees' page beside the archive (578)"
     assert 'title="inside the archive">study.json<' in beside, "a document inside the archive is named, not linked"
     assert "this page written on build" not in inside

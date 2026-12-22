@@ -61,7 +61,7 @@ def _bundle(tmp_path: Path, *, uploads: list[dict], seeded: list[dict], seed_cam
 
 def test_the_reader_says_192_blind_until_its_upload_and_the_upload_read_in_at_once(tmp_path):
     from tools import study_192_reading as R
-    bundle = _bundle(tmp_path, uploads=[{"at": "2026-12-10T10:00:00Z", "uploaded": "dex_191v4_x.tar.zst"}],
+    bundle = _bundle(tmp_path, uploads=[{"at": "2026-12-10T10:00:00Z", "uploaded": "dex_191v4_x.zip"}],
                      seeded=[{"bundle": "dex_191v4_x", "at": "2026-12-10T10:00:40Z", "selected": True, "laws": {}}],
                      seed_campaign_at="2026-12-10T10:00:40Z")
     found = R.read(bundle, whole=False)
@@ -89,7 +89,7 @@ def test_what_the_folder_found_by_itself_is_matched_to_the_dex_s_classes_by_thei
     kept = dict(dark, triangular="kept")
     classes = [{"name": "C4", "words": kept, "laws": 64}, {"name": "C9", "words": dict(dark, fcc="kept"), "laws": 26},
                {"name": "C1", "words": dict(dark, empty="a line"), "laws": 1}]
-    bundle = _bundle(tmp_path, uploads=[{"at": "2026-12-10T12:00:00Z", "uploaded": "dex_191v4_x.tar.zst"}],
+    bundle = _bundle(tmp_path, uploads=[{"at": "2026-12-10T12:00:00Z", "uploaded": "dex_191v4_x.zip"}],
                      seeded=[], seed_campaign_at="2026-12-10T12:00:30Z")
     runs = [{"campaign_id": "1", "candidate_id": "a", "n": 4096, "finished_utc": "2026-12-10T01:00:00Z"},
             {"campaign_id": "2", "candidate_id": "b", "n": 4096, "finished_utc": "2026-12-10T13:00:00Z"},

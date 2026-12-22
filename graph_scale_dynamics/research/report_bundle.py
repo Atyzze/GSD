@@ -10,9 +10,9 @@ from graph_scale_dynamics.operations.report_cycle import COMPLETE, normalize_sta
 from graph_scale_dynamics.research.report_catalog import REPORTS, REPORT_BY_CODE
 from graph_scale_dynamics.reporting.evidence import evidence_files
 
-BUNDLE_ZSTD_LEVEL = 10
+BUNDLE_LEVEL = 9
 
-BUNDLE_CONTRACT = "gsd-report-bundle-4-numbered-zstd-evidence"
+BUNDLE_CONTRACT = "gsd-report-bundle-5-numbered-zip-evidence"
 
 REPORT_CODES = tuple(definition.code for definition in REPORTS)
 
@@ -138,7 +138,7 @@ def build_bundle_manifest(manifest: Mapping, bodies: Mapping[str, Mapping],
         "resolved_errors": list(manifest.get("resolved_errors") or []),
         "report_numbers": coherence["report_numbers"],
         "checksums": dict(checksums),
-        "compression": {"format": "zstd", "level": BUNDLE_ZSTD_LEVEL, "container": "tar"},
+        "compression": {"format": "deflate", "level": BUNDLE_LEVEL, "container": "zip"},
         "exported_utc": (manifest.get("generation_finished_utc") or
                          (manifest.get("cycle") or {}).get("finished_utc")),
     }

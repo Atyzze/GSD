@@ -128,7 +128,7 @@ def render(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/deep_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", help="a study bundle (.zip) or its unpacked folder")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--md", type=Path)
     args = parser.parse_args(argv)

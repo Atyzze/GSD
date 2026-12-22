@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import gzip
 import json
-import shutil
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.operations import dex as D
@@ -138,7 +136,6 @@ def _gz(path: Path, rows) -> None:
             handle.write(json.dumps(row) + "\n")
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_a_prior_dex_written_and_read_again_is_kept_apart_on_its_way_in_and_whole_as_a_record(tmp_path):
     part, a, b = _part()
     made = D.merge([part], science=SCIENCE, made_by={"study": "187", "build": 969})

@@ -224,7 +224,7 @@ def read(path: Path, *, folder_dex: Path | None = None, uploaded: Path | None = 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_192_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--dex", help="the dex the folder wrote, for E5")
     parser.add_argument("--uploaded", help="dex 191 in contract 4 as uploaded (or before), for E4 and E5")
     parser.add_argument("--json", help="write the reading as JSON here")

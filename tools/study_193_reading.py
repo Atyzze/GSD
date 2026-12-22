@@ -354,7 +354,7 @@ def read(path: Path, *, before: Path | None = None, before_bundle: Path | None =
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_193_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--before", help="dex 192 as read in (dex_192_2026-12-11T23-53-06Z), for R3")
     parser.add_argument("--before-bundle", help="192's bundle of 2026-12-11T23:40:06Z, for R4")
     parser.add_argument("--json", help="write the reading as JSON here")

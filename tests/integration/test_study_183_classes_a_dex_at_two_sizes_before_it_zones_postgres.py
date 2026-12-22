@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -9,8 +8,7 @@ import pytest
 from tests.integration import test_a_dex_s_keepers_are_parked_and_what_changes_a_lattice_is_searched_postgres as T
 from tests.support.starts import EVERY
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT = Path(__file__).resolve().parents[2]
 

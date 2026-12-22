@@ -189,8 +189,8 @@ def costs(bundle: Path) -> dict[str, dict]:
         sys.path.insert(0, str(ROOT / "tools"))
         from read_bundle import scratch_dir
 
-        from graph_scale_dynamics.research.bundle_layout import extract
-        bundle = extract(bundle, scratch_dir("gsd_audit_"))
+        from graph_scale_dynamics.infrastructure import archives
+        bundle = archives.unpack(bundle, scratch_dir("gsd_audit_"))
     out: dict[str, dict] = {}
     for manifest in sorted(bundle.rglob("campaign_*_reports_*/manifest.json")):
         part = manifest.parent

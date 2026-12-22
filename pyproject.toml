@@ -33,9 +33,6 @@ gsd = "main:main"
 dev = [
     "pyflakes>=3.2",
   "pytest>=8,<10",
-  # 686 (the build 685 review): a unit test writes a .tar.zst with it, and `tools/setup_host.sh --verify` imports it;
-  # until 686 only the sandbox's bring-up installed it, outside the lock.
-  "zstandard>=0.23,<1",
 ]
 
 [tool.setuptools]

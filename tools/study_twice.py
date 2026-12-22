@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import copy
 import gzip
-import io
 import json
 import os
 import re
@@ -12,7 +11,6 @@ import shutil
 import signal
 import subprocess
 import sys
-import tarfile
 import time
 import uuid
 from pathlib import Path
@@ -20,6 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from graph_scale_dynamics.infrastructure import archives  # noqa: E402
 
 CONTRACT = "gsd-study-twice-1"
 STUDY = "172"
@@ -151,16 +151,9 @@ def _at(row: dict, dotted: str):
 
 
 def members(bundle: Path) -> dict[str, bytes]:
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise RuntimeError("zstd is needed to read a study bundle")
-    raw = subprocess.run([zstd, "-dc", str(bundle)], capture_output=True, check=True).stdout
     found = {}
-    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
-        for info in archive.getmembers():
-            if info.isfile():
-                name = info.name.split("/", 1)[1] if "/" in info.name else info.name
-                found[PART.sub(r"\1", name)] = archive.extractfile(info).read()
+    for name, _size, read in archives.entries(bundle):
+        found[PART.sub(r"\1", archives.inner(name))] = read()
     return found
 
 
@@ -402,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
                                "workers": args.workers}
             if args.json:
                 for run in runs:
-                    shutil.copy2(run["bundle"], args.json.parent / f"study_twice_{run['folder']}.tar.zst")
+                    shutil.copy2(run["bundle"], args.json.parent / f"study_twice_{run['folder']}{archives.ENDING}")
         finally:
             if not args.keep:
                 for run in runs:

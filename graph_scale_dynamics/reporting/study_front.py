@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
+from graph_scale_dynamics.infrastructure import archives
 
 from html import escape
 from pathlib import Path
@@ -254,4 +255,4 @@ def links_inside(parts: dict[str, str]) -> dict:
 
 def links_beside(stem: str) -> dict:
     return {"explorer": f"{stem}.explorer.html", "gate_trees": f"{stem}.gate_trees.html",
-            "advice": f"{stem}.advice.json", "archive": f"{stem}.tar.zst"}
+            "advice": f"{stem}.advice.json", "archive": f"{stem}{archives.ENDING}"}

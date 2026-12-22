@@ -341,7 +341,7 @@ def render(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/budget_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", help="a study bundle (.zip) or its unpacked folder")
     parser.add_argument("--json", help="where to write the reading")
     parser.add_argument("--md", help="where to write it as a page")
     args = parser.parse_args(argv)

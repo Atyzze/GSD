@@ -95,7 +95,7 @@ def test_a_dex_archive_of_contract_3_is_read_whole_and_converted_back(tmp_path):
     found = _second(table)
     third = X.pack(found, table)
     order = [X.MANIFEST] + [name for name in third if name != X.MANIFEST]
-    archive = D.archived(tmp_path / "dex_1_2026-12-03T00-00-00Z.tar.zst",
+    archive = D.archives.write(tmp_path / "dex_1_2026-12-03T00-00-00Z.zip",
                          [(f"dex_1_2026-12-03T00-00-00Z/{name}", third[name]) for name in reversed(order)])
     _same(found, D.files(archive, D.DEX_FILES))
     back = D.converted(archive, tmp_path / "back", contract=D.CONTRACT)

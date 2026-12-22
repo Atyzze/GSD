@@ -446,7 +446,7 @@ def render(found: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     from read_bundle import scratch_dir, unpacked
     parser = argparse.ArgumentParser(description="tools/two_runs.py: see docs/TOOLS.md")
-    parser.add_argument("first", type=Path, help="the first run's bundle, unpacked or its .tar.zst")
+    parser.add_argument("first", type=Path, help="the first run's bundle, unpacked or its .zip")
     parser.add_argument("second", type=Path, help="the second run's, of the same design")
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)

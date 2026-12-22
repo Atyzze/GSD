@@ -348,7 +348,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/dex_patterns.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", type=Path, help="a study bundle, unpacked or its .tar.zst")
+    parser.add_argument("bundle", type=Path, help="a study bundle, unpacked or its .zip")
     parser.add_argument("--campaign", help="the campaign to read; the bundle's dex campaign when not given")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--md", type=Path)

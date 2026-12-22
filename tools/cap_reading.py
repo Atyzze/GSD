@@ -269,7 +269,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/cap_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", type=Path, help="a study bundle, unpacked or its .tar.zst")
+    parser.add_argument("bundle", type=Path, help="a study bundle, unpacked or its .zip")
     parser.add_argument("--caps", type=float, nargs="+", default=list(CAPS))
     parser.add_argument("--json", type=Path)
     args = parser.parse_args(argv)

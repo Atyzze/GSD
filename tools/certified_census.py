@@ -16,7 +16,7 @@ from graph_scale_dynamics.resources import committed  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/certified_census.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--write", help="write the census into the tree's committed readings under this file name")
     args = parser.parse_args(argv)
     found = C.of_bundle(Path(args.bundle))

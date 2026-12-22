@@ -498,7 +498,7 @@ def render(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/fleet_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", help="a study bundle (.zip) or its unpacked folder")
     parser.add_argument("--against", help="an earlier study bundle, or this tool's .json of one")
     parser.add_argument("--json", help="where to write the reading")
     parser.add_argument("--md", help="where to write it as a page")

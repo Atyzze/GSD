@@ -108,7 +108,7 @@ def gate_trees(study: Path, index: dict, parts: list[dict]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_explorer.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle: its directory, or the .tar.zst")
+    parser.add_argument("bundle", help="a study bundle: its directory, or the .zip")
     parser.add_argument("--out-dir", help="where the front page, the explorer, the gate trees and the advice go "
                                           "(default: into an unpacked bundle, or a folder beside the archive named "
                                           "for it)")
@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.calibration:
             with tempfile.TemporaryDirectory() as other:
                 source = Path(args.calibration)
-                calibration = _table(source if source.is_file() or source.is_dir() and not source.name.endswith(".zst")
+                calibration = _table(source if source.is_file() or source.is_dir() and not source.name.endswith((".zst", ".zip"))
                                      else _unpacked(source, Path(other)))
         table = calibration if calibration is not None else _table(study)
         index, parts = parts_of(study, calibration=table)

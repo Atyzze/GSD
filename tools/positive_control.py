@@ -28,8 +28,8 @@ def _as_folder(path: Path) -> Path:
         return path
     from read_bundle import scratch_dir
 
-    from graph_scale_dynamics.research.bundle_layout import extract
-    return extract(path, scratch_dir("gsd-control-check-"))
+    from graph_scale_dynamics.infrastructure import archives
+    return archives.unpack(path, scratch_dir("gsd-control-check-"))
 
 
 def load_criterion(path: Path = CRITERION) -> dict:

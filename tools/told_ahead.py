@@ -83,7 +83,7 @@ def lines(found: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=told_ahead.SAID)
-    parser.add_argument("bundle", type=Path, help="a study bundle, its folder or its .tar.zst")
+    parser.add_argument("bundle", type=Path, help="a study bundle, its folder or its .zip")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--prices", type=Path, help="write how a move's price grows from size to size on this bundle")
     args = parser.parse_args(argv)

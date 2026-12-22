@@ -22,8 +22,9 @@ def time_of(row: dict) -> tuple[str | None, bool]:
     if row.get("recorded_utc"):
         return str(row["recorded_utc"]), True
     from graph_scale_dynamics.domain import clock
+    from graph_scale_dynamics.infrastructure import archives
     for named in (row.get("source"), row.get("via")):
-        found = clock.utc_of_name(str(named or "").removesuffix(".tar.zst"))
+        found = clock.utc_of_name(archives.stem(named or ""))
         if found is not None:
             return clock.utc_text(found), False
     return None, False

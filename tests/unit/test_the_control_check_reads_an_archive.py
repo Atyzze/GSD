@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
-import io
 import json
-import tarfile
 from pathlib import Path
 
-import zstandard
+from graph_scale_dynamics.infrastructure import archives
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -30,11 +28,8 @@ def _study(folder: Path) -> Path:
 def test_the_check_reads_an_archive(tmp_path):
     tool = _tool()
     study = _study(tmp_path / "src")
-    archive = tmp_path / "study.tar.zst"
-    raw = io.BytesIO()
-    with tarfile.open(fileobj=raw, mode="w") as tar:
-        tar.add(study, arcname=study.name)
-    archive.write_bytes(zstandard.ZstdCompressor().compress(raw.getvalue()))
+    archive = archives.write(tmp_path / "study.zip", [(path.relative_to(tmp_path / "src").as_posix(), path.read_bytes())
+                                                      for path in sorted(study.rglob("*")) if path.is_file()])
     folder = tool._as_folder(archive)
     assert (folder / "study_252_x" / "study.json").is_file()
     assert tool._as_folder(folder) == folder

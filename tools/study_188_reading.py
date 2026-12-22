@@ -191,7 +191,7 @@ def read(path: Path, base: dict, found: dict | None = None) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_188_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--json", help="write the reading as JSON here")
     args = parser.parse_args(argv)
     base = json.loads((ROOT / BASE).read_text(encoding="utf-8"))

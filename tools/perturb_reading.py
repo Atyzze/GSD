@@ -258,7 +258,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="the perturbation side study's verdicts, read on its bundle")
-    parser.add_argument("bundle", help="the side study's bundle (.tar.zst) or its folder")
+    parser.add_argument("bundle", help="the side study's bundle (.zip) or its folder")
     parser.add_argument("--study", default="175")
     parser.add_argument("--json")
     parser.add_argument("--md")

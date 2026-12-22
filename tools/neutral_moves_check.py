@@ -575,7 +575,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--laws", required=True)
     c.add_argument("--out", required=True)
     m = sub.add_parser("mark", help="every hold of a bundle, and every scoring law's lattice, by what its law sees")
-    m.add_argument("--bundle", required=True, help="the study bundle (.tar.zst) or its unpacked folder")
+    m.add_argument("--bundle", required=True, help="the study bundle (.zip) or its unpacked folder")
     m.add_argument("--laws", required=True)
     m.add_argument("--json")
     m.add_argument("--md")

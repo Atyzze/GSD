@@ -1,21 +1,15 @@
 from __future__ import annotations
 
-import io
 import json
-import shutil
-import subprocess
-import tarfile
 
-import pytest
 
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.operations import study as S
 from graph_scale_dynamics.operations.campaign_control import shipped_spec
 from graph_scale_dynamics.operations.report_home import root_for
 from graph_scale_dynamics.reporting import study_bundle as B
 from graph_scale_dynamics.research.gate_tree import build_gate_tree
 from graph_scale_dynamics.research.report_bundle import REPORT_CODES
-
-pytestmark = pytest.mark.skipif(shutil.which("zstd") is None, reason="the bundle codec is zstd")
 
 TREE = build_gate_tree({"A": [{"decision_id": "1", "at_n": 256, "action": "stop", "rule": "empty", "facts": {}}],
                         "B": [{"decision_id": "2", "at_n": 256, "action": "run_next", "rule": "base_block",
@@ -82,14 +76,7 @@ class Repo:
 
 
 def _members(path):
-    return {name: payload for name, _kind, payload in _listing(path)}
-
-
-def _listing(path):
-    with subprocess.Popen(["zstd", "-dc", str(path)], stdout=subprocess.PIPE) as unzstd:
-        data = unzstd.stdout.read()
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
-        return [(m.name, m.type, archive.extractfile(m).read() if m.isfile() else None) for m in archive]
+    return {name: read() for name, _size, read in archives.entries(path)}
 
 
 def _recorded(base, study="GSD533"):
@@ -113,7 +100,7 @@ def test_the_study_bundle_holds_every_campaign_whole_beside_the_study_and_the_tr
 
     archive = B.bundles_dir(base) / entry["filename"]
     members = _members(archive)
-    stem = entry["filename"][:-len(".tar.zst")]
+    stem = entry["filename"][:-len(".zip")]
     study = json.loads(members[f"{stem}/study.json"])
     assert study["contract"] == B.STUDY_BUNDLE_CONTRACT and study["request_id"] == "r-1"
     first = study["campaigns"][0]
@@ -153,7 +140,7 @@ def test_the_study_bundle_holds_every_campaign_whole_beside_the_study_and_the_tr
     assert advice["contract"] == "gsd-study-advice-1" and "unavailable" not in advice, advice.get("unavailable")
     assert study["advice"]["file"] == "advice.json" and study["front_page"] == "index.html"
     beside = (B.bundles_dir(base) / entry["front"]).read_text()
-    assert f'href="{stem}.explorer.html"' in beside and f'href="{stem}.tar.zst"' in beside, (
+    assert f'href="{stem}.explorer.html"' in beside and f'href="{stem}.zip"' in beside, (
         "the copy beside the archive points at the files beside it")
     assert json.loads((B.bundles_dir(base) / entry["advice"]).read_text()) == advice
 
@@ -164,11 +151,9 @@ def test_the_study_bundle_holds_every_campaign_whole_beside_the_study_and_the_tr
     assert f'"explorer":"{stem}.explorer.html"' in beside_trees, "the copy beside opens the explorer beside it"
     assert not [name for name in members if name.endswith(".svg")], "pages, not pictures (578)"
     assert "svg" not in entry and "maps" not in entry and not list(B.bundles_dir(base).glob("*.svg"))
-    listing = _listing(archive)
-    assert [name.split("/", 1)[1] for name, _kind, _payload in listing[:6]] == [
+    assert [archives.inner(name) for name in list(members)[:6]] == [
         "index.html", "explorer.html", "gate_trees.html", "study.json", "advice.json", "anchors.json"], (
         "the study's own files first: an unpacker that stops early has them")
-    assert all(kind == tarfile.REGTYPE for _name, kind, _payload in listing), "every member a plain file"
 
     index = B.read_index(base)
     assert index["bundles"][0]["filename"] == entry["filename"] and index["study_id"] == "GSD533"
@@ -245,11 +230,11 @@ def test_the_web_process_lists_and_serves_the_study_beside_the_campaign_roots(tm
         assert status == 200 and index["bundles"][0]["filename"] == entry["filename"]
         assert index["download_prefix"] == "/reports/study/bundles/"
         status, headers, body = get(index["download_prefix"] + entry["filename"])
-        assert status == 200 and headers["Content-Type"] == "application/zstd"
+        assert status == 200 and headers["Content-Type"] == "application/zip"
         assert "attachment" in headers["Content-Disposition"]
         assert body == (B.bundles_dir(base) / entry["filename"]).read_bytes()
         from urllib.parse import quote
-        local = B.bundles_dir(base) / "study_533_2026-12-19T19-46-26+0100.tar.zst"
+        local = B.bundles_dir(base) / "study_533_2026-12-19T19-46-26+0100.zip"
         local.write_bytes(body)
         status, _, served = get(index["download_prefix"] + quote(local.name, safe=""))
         assert status == 200 and served == body, "a name on the local clock, its + sent by the page as %2B"
@@ -274,7 +259,7 @@ def test_a_folder_s_focus_goes_into_its_bundle_whole_and_named_on_the_study_s_pa
              "regions": [{"number": 1, "name": "GG#1", "kind": "ring", "ranges": {"beta": [0.18, 0.2]}}]}
     repo.flags[focus.FLAG] = json.dumps(state)
     entry = B.build(base, repo, ["1"], request_id="r-2")
-    stem = entry["filename"][:-len(".tar.zst")]
+    stem = entry["filename"][:-len(".zip")]
     members = _members(B.bundles_dir(base) / entry["filename"])
     named = dict(state, current=dict(state["current"], label="SGSD533-C3-G7363"))
     found = json.loads(members[f"{stem}/focus.json"])
@@ -303,7 +288,7 @@ def test_the_dashboard_s_record_goes_into_the_bundle_once(tmp_path):
     record.answered("/api/overview/study", 200, 0.02)
     record.roll(record._began + 1.0)
     entry = B.build(base, Repo(), ["1", "2"], request_id="r-1039")
-    stem = entry["filename"][:-len(".tar.zst")]
+    stem = entry["filename"][:-len(".zip")]
     members = _members(B.bundles_dir(base) / entry["filename"])
     carried = [name for name in members if name.endswith(R.FILE)]
     assert carried == [f"{stem}/{R.FILE}"], "once for the study, never once a campaign"

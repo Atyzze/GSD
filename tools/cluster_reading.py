@@ -279,7 +279,7 @@ def render(result: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/cluster_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", help="a study bundle (.zip) or its unpacked folder")
     parser.add_argument("--json")
     parser.add_argument("--md")
     args = parser.parse_args(argv)

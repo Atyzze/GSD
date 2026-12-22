@@ -171,7 +171,7 @@ def read(path: Path, *, folder_dex: Path | None = None, recorded: Path | None = 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_191_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--dex", help="the dex the folder wrote, for M3 to M5")
     parser.add_argument("--recorded", help="dex 190 as uploaded, for M5")
     parser.add_argument("--record", help="dex 187 as uploaded, for M3 to M5")

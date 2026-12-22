@@ -8,9 +8,9 @@ OWN = "study 188's folder"
 
 
 def _imported() -> dict:
-    return {"name": "dex_187.tar.zst", "kind": "dex",
-            "laws": {law: {"law": law, "seen": [{"source": "dex_187.tar.zst", "score": 30}]} for law in (A, B, C)},
-            "chains": [{"law": law, "n": 4096, "seed": seed, "run": f"r{law[0]}{seed}", "via": "dex_187.tar.zst"}
+    return {"name": "dex_187.zip", "kind": "dex",
+            "laws": {law: {"law": law, "seen": [{"source": "dex_187.zip", "score": 30}]} for law in (A, B, C)},
+            "chains": [{"law": law, "n": 4096, "seed": seed, "run": f"r{law[0]}{seed}", "via": "dex_187.zip"}
                        for law in (A, B, C) for seed in (1, 2)],
             "rungs": [{"law": law, "n": 4096} for law in (A, B, C)],
             "zones": [{"zone": 1, "laws": {A: {}, B: {}}}, {"zone": 2, "laws": {C: {}}}],
@@ -21,8 +21,8 @@ def _imported() -> dict:
 
 def _own() -> dict:
     return {"name": OWN, "kind": "folder",
-            "laws": {B: {"law": B, "seen": [{"source": "dex_187.tar.zst", "score": 30}]},
-                     C: {"law": C, "seen": [{"source": "dex_187.tar.zst", "score": 30}]},
+            "laws": {B: {"law": B, "seen": [{"source": "dex_187.zip", "score": 30}]},
+                     C: {"law": C, "seen": [{"source": "dex_187.zip", "score": 30}]},
                      D: {"law": D, "seen": [{"source": OWN, "score": 12}]}},
             "chains": [{"law": C, "n": 4096, "seed": 9}], "rungs": [{"law": C, "n": 4096}],
             "regions": [{"holders": [B, D]}], "lucky": []}
@@ -68,9 +68,9 @@ def test_every_law_held_back_is_carried_with_its_spec_code_source_and_why():
     imported = _imported()
     imported["laws"][B]["spec"] = {"terms": [{"op": "ollivier_curvature"}]}
     imported["laws"][B]["codes"] = ["S176-C15-G7"]
-    imported["held"] = [{"law": "e" * 64, "code": "S170-C1-G1", "spec": {"terms": []}, "from": "dex_170.tar.zst",
+    imported["held"] = [{"law": "e" * 64, "code": "S170-C1-G1", "spec": {"terms": []}, "from": "dex_170.zip",
                          "why": "carried from the dex read in"},
-                        {"law": A, "code": "S1", "spec": {}, "from": "dex_170.tar.zst", "why": "verified since"}]
+                        {"law": A, "code": "S1", "spec": {}, "from": "dex_170.zip", "why": "verified since"}]
     kept = [X.kept_part(imported, {A}), X.kept_own(_own(), {A})]
     gone = X.held_back([imported, _own()], kept, [], {B: "cannot run here: operator 'ollivier_curvature' is not "
                                                        "whitelisted for this campaign"})
@@ -78,7 +78,7 @@ def test_every_law_held_back_is_carried_with_its_spec_code_source_and_why():
     assert set(held) == {B, "e" * 64} and gone["laws"] == 2, (
         "a law held back here and one a dex read in carried as held back are both named; one written is not")
     assert held[B]["spec"] == {"terms": [{"op": "ollivier_curvature"}]} and held[B]["code"] == "S176-C15-G7"
-    assert held[B]["from"] == "dex_187.tar.zst" and held[B]["why"].startswith("cannot run here: operator")
+    assert held[B]["from"] == "dex_187.zip" and held[B]["why"].startswith("cannot run here: operator")
     assert held["e" * 64]["why"] == "carried from the dex read in", "a carried reason stays as it was given"
     plain = X.held_back([_imported(), _own()], [X.kept_part(_imported(), {A}), X.kept_own(_own(), {A})], [])
     assert plain["held"][0]["why"] == X.WHY and plain["held"][0]["spec"] is None

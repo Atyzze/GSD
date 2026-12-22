@@ -240,7 +240,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="every law of a bundle placed in the catalogue of behaviours")
-    parser.add_argument("bundle", help="a study's bundle (.tar.zst) or its folder")
+    parser.add_argument("bundle", help="a study's bundle (.zip) or its folder")
     parser.add_argument("--json")
     parser.add_argument("--md")
     parser.add_argument("--no-scores", action="store_true")

@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import gzip
 import json
-import shutil
 from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 CURVED = {"coeff": {"c0": -0.0208333333333, "scale": "one"}, "op": "ollivier_curvature", "params": {}}
 ANCHOR = {"coeff": {"c0": 1.0, "scale": "one"}, "op": "degree_anchor", "params": {"k": 6}}
 

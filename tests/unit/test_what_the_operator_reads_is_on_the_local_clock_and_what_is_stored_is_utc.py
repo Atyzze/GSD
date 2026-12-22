@@ -70,22 +70,22 @@ def test_the_console_stamps_each_line_on_the_local_clock(amsterdam, monkeypatch)
 
 def test_a_dex_and_a_bundle_are_named_on_the_local_clock_and_the_dex_still_reads_old_names(amsterdam, monkeypatch, tmp_path):
     from graph_scale_dynamics.operations import dex as D
-    assert D.stamp_of(Path("dex_183_2026-12-01T13-45-36Z.tar.zst")) == (2026, 12, 1, 13, 45, 36)
-    assert D.stamp_of(Path("dex_195_2026-12-19T19-32-40+0100.tar.zst")) == (2026, 12, 19, 18, 32, 40), "kept and pruned by UTC"
+    assert D.stamp_of(Path("dex_183_2026-12-01T13-45-36Z.zip")) == (2026, 12, 1, 13, 45, 36)
+    assert D.stamp_of(Path("dex_195_2026-12-19T19-32-40+0100.zip")) == (2026, 12, 19, 18, 32, 40), "kept and pruned by UTC"
     monkeypatch.setattr(clock, "now", lambda: WINTER)
     names = []
-    monkeypatch.setattr(D, "archived", lambda target, members: names.append(Path(target).name) or Path(target))
+    monkeypatch.setattr(D.archives, "write", lambda target, members: names.append(Path(target).name) or Path(target))
     monkeypatch.setattr(D, "members_of_contract", lambda *args, **kwargs: [])
     D.write({}, tmp_path, "195", contract="gsd-dex-2")
-    assert names == ["dex_195_2026-12-19T19-32-40+0100.tar.zst"]
+    assert names == ["dex_195_2026-12-19T19-32-40+0100.zip"]
 
 
 def test_the_dexes_of_one_hour_are_kept_by_their_utc_hour_across_both_name_forms(tmp_path):
     from graph_scale_dynamics.operations import dex as D
     for name in ("dex_195_2026-12-19T18-10-00Z", "dex_195_2026-12-19T19-50-00+0100", "dex_195_2026-12-19T20-05-00+0100"):
-        (tmp_path / f"{name}.tar.zst").write_bytes(b"x")
+        (tmp_path / f"{name}.zip").write_bytes(b"x")
     gone = D.prune(tmp_path, "195")
-    assert [path.name for path in gone] == ["dex_195_2026-12-19T18-10-00Z.tar.zst"], (
+    assert [path.name for path in gone] == ["dex_195_2026-12-19T18-10-00Z.zip"], (
         "18:10Z and 19:50+01:00 are one hour, 18 UTC: the older is let go, whatever its name's form")
 
 

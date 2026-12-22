@@ -43,9 +43,9 @@ def test_scrub_leaves_the_repository_var_and_toolchain_caches(tmp_path, monkeypa
 def test_output_accepts_a_directory_or_a_file(tmp_path):
     inside = tmp_path / "releases"
     inside.mkdir()
-    assert package_release.release_output_path(inside, 339) == (inside / "GSD339.tar.zst").resolve()
-    assert package_release.release_output_path(tmp_path / "new", 339) == (tmp_path / "new" / "GSD339.tar.zst").resolve()
-    explicit = tmp_path / "custom.tar.zst"
+    assert package_release.release_output_path(inside, 339) == (inside / "GSD339.zip").resolve()
+    assert package_release.release_output_path(tmp_path / "new", 339) == (tmp_path / "new" / "GSD339.zip").resolve()
+    explicit = tmp_path / "custom.zip"
     assert package_release.release_output_path(explicit, 339) == explicit.resolve()
 
 

@@ -12,8 +12,6 @@ from tests.unit.test_one_bundle_for_the_whole_study import Repo, _recorded, _rep
 
 ROOT = Path(__file__).resolve().parents[2]
 NODE = shutil.which("node")
-needs_zstd = pytest.mark.skipif(shutil.which("zstd") is None, reason="the bundle codec is zstd")
-
 
 def test_the_clock_names_each_step_as_it_begins_and_keeps_what_each_took():
     now = [0.0]
@@ -43,7 +41,6 @@ def test_a_page_that_cannot_be_told_never_stops_the_bundle():
     assert set(clock.seconds) == {"parts"}
 
 
-@needs_zstd
 def test_a_bundle_reports_every_step_and_its_entry_keeps_what_each_took(tmp_path):
     base = _recorded(tmp_path / "F" / "var" / "reports")
     _report_root(base, "1")

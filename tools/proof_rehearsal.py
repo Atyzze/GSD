@@ -16,7 +16,7 @@ from graph_scale_dynamics.resources import committed  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/proof_rehearsal.py: see docs/TOOLS.md")
-    parser.add_argument("dex", help="dex 185, its folder or its .tar.zst")
+    parser.add_argument("dex", help="dex 185, its folder or its .zip")
     parser.add_argument("--laws", type=int, default=20)
     parser.add_argument("--law", action="append", default=[],
                         help="run these laws (a code's id or its first characters), in place of the rule's choice")

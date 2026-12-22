@@ -78,10 +78,10 @@ def lines(found: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_compare.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", type=Path, help="186's bundle, unpacked or its .tar.zst")
-    parser.add_argument("--dex", required=True, help="the dex 186's folder wrote, its folder or .tar.zst")
-    parser.add_argument("--was", type=Path, help="185's bundle, unpacked or its .tar.zst (P4)")
-    parser.add_argument("--was-dex", help="dex 185, its folder or .tar.zst (none: the runs the new dex holds from "
+    parser.add_argument("bundle", type=Path, help="186's bundle, unpacked or its .zip")
+    parser.add_argument("--dex", required=True, help="the dex 186's folder wrote, its folder or .zip")
+    parser.add_argument("--was", type=Path, help="185's bundle, unpacked or its .zip (P4)")
+    parser.add_argument("--was-dex", help="dex 185, its folder or .zip (none: the runs the new dex holds from "
                                           "every other study; each start's numbers and P5 are then not read)")
     parser.add_argument("--study", default="186", help="the runs of the new dex compared: this study's own")
     parser.add_argument("--was-study", default="",

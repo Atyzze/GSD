@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import gzip
 import json
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
+
+from graph_scale_dynamics.infrastructure import archives
 
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
@@ -124,13 +124,11 @@ def test_a_bundle_seeds_all_its_laws_and_its_regions_a_second_appends_only_what_
         elsewhere = _bundle(tmp_path, "study_175_a", [(holder, holder_spec, 19)], [region], study="175")
         assert study_seed.seed(repo, elsewhere, science=SCIENCE)["regions"] == ["Z4"], (
             "another study's region keeps its number unless it is taken")
-        if shutil.which("zstd"):
-            archive = tmp_path / "study_174_c.tar.zst"
-            tar = subprocess.run(["tar", "-C", str(tmp_path), "-cf", "-", "study_174_b"], check=True,
-                                 capture_output=True).stdout
-            subprocess.run(["zstd", "-q", "-o", str(archive)], input=tar, check=True)
-            found = study_seed.read(archive)
-            assert found["name"] == "study_174_c" and {e["law"] for e in found["scoring"]} == {holder, other}
+        root = tmp_path / "study_174_b"
+        archive = archives.write(tmp_path / "study_174_c.zip", [(path.relative_to(tmp_path).as_posix(), path.read_bytes())
+                                                                for path in sorted(root.rglob("*")) if path.is_file()])
+        found = study_seed.read(archive)
+        assert found["name"] == "study_174_c" and {e["law"] for e in found["scoring"]} == {holder, other}
     finally:
         repo.close()
 

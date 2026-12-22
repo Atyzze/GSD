@@ -15,7 +15,7 @@ from graph_scale_dynamics.operations import dex_history as DH  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/dex_history.py: see docs/TOOLS.md")
-    parser.add_argument("dex", help="a dex.json, a dex folder or its .tar.zst")
+    parser.add_argument("dex", help="a dex.json, a dex folder or its .zip")
     parser.add_argument("--json", help="write the whole tree here")
     parser.add_argument("--classes", type=int, default=20, help="how many classes to print, in the order they became known")
     args = parser.parse_args(argv)

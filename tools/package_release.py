@@ -9,10 +9,11 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
+import time
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -198,21 +199,16 @@ def _within_tree(path: Path) -> bool:
     return True
 
 
-def release_member(path: Path, arcname: str, number: int) -> tarfile.TarInfo:
+def release_member(path: Path, arcname: str, number: int) -> tuple[zipfile.ZipInfo, bytes]:
     rel = path.relative_to(ROOT).as_posix()
-    info = tarfile.TarInfo(arcname)
-    info.mtime, info.uid, info.gid, info.uname, info.gname = member_mtime(number), 0, 0, "", ""
+    info = zipfile.ZipInfo(arcname, time.gmtime(member_mtime(number))[:6])
+    info.create_system, info.compress_type = 3, zipfile.ZIP_DEFLATED
     if path.is_symlink():
-        target = os.readlink(path)
-        if os.path.isabs(target) or not _within_tree((path.parent / target).resolve()):
-            raise RuntimeError(f"refusing to package {rel}: a link to {target}, outside the tree")
-        info.type, info.linkname, info.mode = tarfile.SYMTYPE, target, 0o777
-        return info
+        raise RuntimeError(f"refusing to package {rel}: a link; an archive holds plain files")
     if not _within_tree(path.resolve()):
         raise RuntimeError(f"refusing to package {rel}: it is reached through a link out of the tree")
-    info.size = path.stat().st_size
-    info.mode = 0o755 if path.stat().st_mode & 0o111 else 0o644
-    return info
+    info.external_attr = (stat.S_IFREG | (0o755 if path.stat().st_mode & 0o111 else 0o644)) << 16
+    return info, path.read_bytes()
 
 
 def validate_required_release_paths(paths: set[str] | None = None) -> None:
@@ -300,7 +296,7 @@ def refuse_unstamped_notes(number: int) -> None:
 
 
 def release_output_path(requested: Path | None, number: int, *, unverified: bool = False) -> Path:
-    name = f"GSD{number}_unverified.tar.zst" if unverified else f"GSD{number}.tar.zst"
+    name = f"GSD{number}_unverified.zip" if unverified else f"GSD{number}.zip"
     if requested is None:
         return (ROOT.parent / name).resolve()
     requested = Path(requested)
@@ -355,31 +351,10 @@ def archive(number: int, output: Path) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True)
     partial = partial_path(output)
     partial.unlink(missing_ok=True)
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise RuntimeError("zstd is required to create the native .tar.zst release archive")
-    with tempfile.TemporaryDirectory(prefix="gsd-release-archive-", dir=output.parent) as raw:
-        temporary_dir = Path(raw)
-        tar_path = temporary_dir / f"{prefix}.tar"
-        compressed = temporary_dir / f"{prefix}.tar.zst"
-        with tarfile.open(tar_path, "w", format=tarfile.PAX_FORMAT) as tf:
-            for path in release_paths():
-                if not include_in_release(path):
-                    continue
-                if path.resolve() in (output.resolve(), partial.resolve()):
-                    continue
-                info = release_member(path, (Path(prefix) / path.relative_to(ROOT)).as_posix(), number)
-                if info.issym():
-                    tf.addfile(info)
-                    continue
-                with path.open("rb") as handle:
-                    tf.addfile(info, handle)
-        subprocess.run(
-            [zstd, "-19", "-T0", "-q", "-f", str(tar_path), "-o", str(compressed)],
-            cwd=ROOT, check=True,
-        )
-        subprocess.run([zstd, "-t", "-q", str(compressed)], cwd=ROOT, check=True)
-        os.replace(compressed, partial)
+    with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as packed:
+        for path in release_paths():
+            if include_in_release(path) and path.resolve() not in (output.resolve(), partial.resolve()):
+                packed.writestr(*release_member(path, (Path(prefix) / path.relative_to(ROOT)).as_posix(), number))
     return partial
 
 
@@ -442,30 +417,12 @@ def verify_archive(number: int, output: Path, published_as: Path | None = None, 
     written = written_by_the_release(number) if tested is not None else set(live)
     expected = {(Path(prefix) / rel).as_posix(): identity for rel, identity in (
         dict(tested or {}) | {rel: member_identity(path) for rel, path in live.items() if rel in written}).items()}
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise RuntimeError("zstd is required to verify the .tar.zst release archive")
-    with tempfile.TemporaryDirectory(prefix="gsd-release-verify-") as raw:
-        tar_path = Path(raw) / "release.tar"
-        subprocess.run(
-            [zstd, "-d", "-q", "-f", str(output), "-o", str(tar_path)],
-            cwd=ROOT, check=True,
-        )
-        actual: dict[str, str] = {}
-        with tarfile.open(tar_path, "r:") as tf:
-            for member in tf.getmembers():
-                if member.issym():
-                    actual[member.name] = LINK_PREFIX + member.linkname
-                    continue
-                if not member.isfile():
-                    raise RuntimeError(f"release archive contains non-file member: {member.name}")
-                extracted = tf.extractfile(member)
-                if extracted is None:
-                    raise RuntimeError(f"cannot read archive member: {member.name}")
-                digest = hashlib.sha256()
-                for chunk in iter(lambda read=extracted.read: read(1024 * 1024), b""):
-                    digest.update(chunk)
-                actual[member.name] = digest.hexdigest()
+    actual: dict[str, str] = {}
+    with zipfile.ZipFile(output) as packed:
+        for info in packed.infolist():
+            if info.is_dir() or not stat.S_ISREG(info.external_attr >> 16):
+                raise RuntimeError(f"release archive contains non-file member: {info.filename}")
+            actual[info.filename] = hashlib.sha256(packed.read(info)).hexdigest()
     required_members = {(Path(prefix) / rel).as_posix() for rel in REQUIRED_RELEASE_PATHS}
     missing_required = sorted(required_members - set(actual))
     if missing_required:
@@ -815,8 +772,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-wheel", action="store_true",
                         help="skip wheel build, clean-install, and fingerprint validation")
     parser.add_argument("--output", type=Path,
-                        help="archive path, or a directory to write GSD<N>.tar.zst into; "
-                             "default: GSD<N>.tar.zst beside the tree")
+                        help="archive path, or a directory to write GSD<N>.zip into; "
+                             "default: GSD<N>.zip beside the tree")
     parser.add_argument("--fast", action="store_true",
                         help="the fast lane (670): only the tests that touch what changed since the last build, and "
                              "the release's own checks; refused for a frozen source, the schema or the engine, and for "
@@ -856,7 +813,7 @@ def main(argv: list[str] | None = None) -> int:
                                      ("--skip-wheel", args.skip_wheel)) if on]
     if skipped and not args.no_bump:
         raise SystemExit(f"release refused: {', '.join(skipped)} spends no build number; with --no-bump it writes "
-                         f"GSD{current_build()}_unverified.tar.zst, which no folder should be given")
+                         f"GSD{current_build()}_unverified.zip, which no folder should be given")
     output = release_output_path(args.output, number, unverified=bool(skipped))
     why = before_a_release()
     if why:

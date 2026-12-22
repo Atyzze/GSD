@@ -90,7 +90,7 @@ def test_the_tool_reads_the_dex_s_keys_and_leaves_out_the_laws_they_were_found_o
     monkeypatch.setattr(T, "read_of", lambda path: (laid, laws))
     monkeypatch.setattr(T, "laws_in", lambda path: {row["law"] for row in laid[:20]} if path else set())
     out = tmp_path / "read.json"
-    assert T.main(["a_dex.tar.zst", "--leave-out", "the_dex_found_on.tar.zst", "--json", str(out)]) == 0
+    assert T.main(["a_dex.zip", "--leave-out", "the_dex_found_on.zip", "--json", str(out)]) == 0
     said = capsys.readouterr().out
     assert "100 laws judged, 20 of the dex left out" in said
     written = json.loads(out.read_text(encoding="utf-8"))

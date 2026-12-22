@@ -70,7 +70,7 @@ def lines(read: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/stopped_by_empty.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle's folder or its .tar.zst")
+    parser.add_argument("bundle", help="a study bundle's folder or its .zip")
     parser.add_argument("--json", help="write the laws as JSON here")
     args = parser.parse_args(argv)
     read = reading(Path(args.bundle))
