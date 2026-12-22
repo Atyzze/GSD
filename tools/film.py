@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from graph_scale_dynamics.research import film as F
+from graph_scale_dynamics.services.worker import engine_rs
 
 
 def opened(path: Path) -> tuple[list[dict], list[dict]]:
@@ -64,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out or Path("films") / F.file_name(str(law["law"]), args.n, args.start, seed)
     try:
         said = F.film(law=str(law["law"]), class_number=class_number_of(entry), spec=entry.get("spec") or {}, start=args.start,
-                      n=args.n, seed=seed, record=record, out=out, stages=args.stages)
+                      n=args.n, seed=seed, record=record, out=out, stages=args.stages, engine=engine_rs)
     except ValueError as refused:
         print(f"refused: {refused}", file=sys.stderr)
         return 2

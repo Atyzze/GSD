@@ -213,7 +213,7 @@ function filmsBlock(p){ const fs=((p.films||{}).films)||[]; if(!fs.length) retur
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
   return why?el('span',{class:'push-why','data-refused':String(key),title:'what the server answered this press; it stays until this is pressed again'},'refused: '+why):null; }
 function placeFolded(){ try{ return localStorage.getItem(PLACE_FOLD_KEY)==='folded'; }catch(_e){ return false; } }
-const CARRIED_SAID={empty:'no edge is left',settled:'its edge count settled','the limit':'still changing at the film’s limit'};
+const CARRIED_SAID={empty:'no edge is left',settled:'its edges and its energy settled','the limit':'still changing at the film’s limit'};
 const PUSH_LIVE=['running','unfreezing','probing'], PUSH_FULL=['whole','to probe','failed'];
 function placeClock(sec){ const t=Math.max(0,Math.floor(+sec||0)), h=Math.floor(t/3600), m=Math.floor(t%3600/60), x=String(t%60).padStart(2,'0');
   return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`; }
@@ -429,8 +429,8 @@ function placeBlock(law,campaign,again=false){
           get.onclick=()=>{ setTimeout(close,0); }; const play=filmPlayButton(m.attempt,`${where}, seed ${m.seed}`,`play the film of seed ${m.seed} here`), start=play.onclick; play.onclick=()=>{ start(); close(); };
           box.append(el('div',{class:'film-choice-line'},play),el('div',{class:'film-choice-line'},get,el('div',{class:'muted film-file'},m.file))); });
         if(making.length) box.append(el('div',{class:'film-choice-line muted'},making.map(m=>`a film of seed ${m.seed} is ${m.status==='running'?'being made':'queued'}`).join('; ')));
-        else if(o.seed!=null&&!o.refused){ const pick=el('select',{class:'film-seed-pick','data-film-seeds':key,title:'the seeds of this start at this size with no film yet, the longest run first'},
-            ...(o.seeds||[]).map((x,i)=>el('option',{value:String(x.seed),...(i===0?{selected:''}:{})},`seed ${x.seed}${i===0?', its longest run left':''}`)));
+        else if(o.seed!=null&&!o.refused){ const older=new Set(made.filter(m=>m.drawn_as_now===false).map(m=>+m.seed)), pick=el('select',{class:'film-seed-pick','data-film-seeds':key,title:'the seeds of this start at this size with no film drawn as films are now, the longest run first'},
+            ...(o.seeds||[]).map((x,i)=>el('option',{value:String(x.seed),...(i===0?{selected:''}:{})},`seed ${x.seed}${older.has(+x.seed)?', made again as films are drawn now':i===0?', its longest run left':''}`)));
           const again=el('button',{class:'film-again','data-film-again':key,'data-admin-write':'',title:`a new film of ${where} on the seed chosen, made on the next free slot, before the blind draw`},'make a new film of');
           again.onclick=()=>filmAsk(again,key,c,n,pick.value!=null&&pick.value!==''?pick.value:o.seed);
           box.append(el('div',{class:'film-choice-line'},again,' ',pick)); }
@@ -694,7 +694,6 @@ const TC_QUANTITIES=[
 const TC_ROWS=[{title:'the graph counted',keys:['mean_degree','giant_fraction','triangles_per_node','squares_per_node']},
                {title:'the four probes',keys:['d_s','d_V','d_B','d_w']},
                {title:'geometry and energy',keys:['reach','kappa','energy_per_node','einstein']}];
-const TC_TABLE=['mean_degree','giant_fraction','d_s','d_V','d_B','d_w','kappa','energy_per_node','triangles_per_node','squares_per_node','reach'];
 const TREND_PROBES=['d_s','d_V','d_B','d_w'];
 const TREND_QUANTITIES=[
   ...TREND_PROBES.map(p=>({key:'step_'+p,label:`${p}: change from the size below`,short:`\u0394 ${p}`,digits:3,derived:true,guides:[[0,'no change']],
@@ -716,7 +715,6 @@ const TREND_ROWS=[{title:'each probe\u2019s change from the size below',keys:TRE
                   {title:'the seeds\u2019 spread',keys:TREND_PROBES.map(p=>'spread_'+p)},
                   {title:'how many seeds each probe read',keys:TREND_PROBES.map(p=>'read_'+p)},
                   {title:'the chain and its geometry',keys:['moved','step_degree','einstein_gap','d_reach']}];
-function tcChainKeys(){ return TC_CHAINS.map(ch=>ch.key); }
 function tcDeriveTrends(rungs){
   const sorted=(rungs||[]).slice().sort((a,b)=>(+a.n)-(+b.n));
   const mean=(c,k)=>{ const v=((c||{})[k]||{}).mean; return v!==null&&v!==undefined&&isFinite(+v)?+v:null; };
@@ -1284,19 +1282,6 @@ function tcMeetTitle(r,names){
 function tcMetBy(r){
   const at=(r.per_seed||[]).flatMap(s=>Object.values(s.settled_from||{}));
   return !at.length||at.some(v=>v===null||v===undefined)?null:Math.max(...at); }
-function tcCell(s,q,names,chainKey){
-  if(!s) return el('td',{class:'muted'},'-');
-  if(s.mean!==null&&s.mean!==undefined){
-    const title=`${names[chainKey]}: ${tcFmt(s.mean,5)}`+(s.se!==null&&s.se!==undefined?` ± ${tcFmt(s.se,4)}`:'')
-      +` over ${s.seeds} of ${s.of} seeds`+((s.values||[]).length>1?`: ${s.values.map(v=>tcFmt(v,4)).join(', ')}`:'');
-    return el('td',{class:'tc-v tc-'+chainKey,title},tcFmt(s.mean,q.digits||3)+(s.seeds<s.of?` (${s.seeds}/${s.of})`:'')); }
-  if(s.withheld){ const why=Object.entries(s.withheld.reasons||{}).map(([k,v])=>`${v}/${s.of} ${k}`).join(', ');
-    return el('td',{class:'tc-v withheld-value tc-'+chainKey,title:`computed and withheld: ${tcFmt(s.withheld.mean,4)} on ${s.withheld.seeds} seed(s), not a reading (${why})`},'◌ '+tcFmt(s.withheld.mean,q.digits||3)); }
-  if(s.refused){ const entries=Object.entries(s.refused).sort((a,b)=>b[1]-a[1]);
-    return el('td',{class:'tc-v muted tc-'+chainKey,title:'no reading: '+entries.map(([c,v])=>`${v}/${s.of} ${c}`).join(', ')},
-      TC_REFUSED[entries[0][0]]||entries[0][0].toLowerCase().replace(/_/g,' ')); }
-  if(q.probe&&s.read===false) return el('td',{class:'tc-v muted tc-'+chainKey,title:'the probes read a chain from a given start only where that start is a declared shape; a chain from the historical random graph is compared with the one from empty, not read'},'not read');
-  return el('td',{class:'tc-v muted tc-'+chainKey,title:'not measured'},'-'); }
 function tcApart(a,b){
   if(!a||!b||a.mean===null||a.mean===undefined||b.mean===null||b.mean===undefined) return null;
   const gap=Math.abs(+a.mean-+b.mean), noise=Math.sqrt(Math.pow(+(a.se||0),2)+Math.pow(+(b.se||0),2));
@@ -1310,9 +1295,6 @@ const SS_PROPS=[['dimension','dimension','the median of d_s, d_V and d_B against
 const SS_GAP={d_s:'d_s',d_V:'d_V',d_B:'d_B',d_w:'d_w',mean_degree:'mean degree',triangles_per_node:'triangles a node',
   squares_per_node:'squares a node',kappa:'curvature',energy_per_node:'energy a node',reach:'reach',giant_fraction:'largest piece'};
 function ssNum(d){ d=+d; return d>=100?d.toFixed(0):d>=10?d.toFixed(1):d.toFixed(2); }
-function ssCell(p,title,cls=''){ if(!p||p.distance===null||p.distance===undefined) return el('td',{class:('ss-none '+cls).trim()},'-');
-  return el('td',{class:((+p.distance<=1?'ss-within':'ss-beyond')+' '+cls).trim(),title:title||''},ssNum(p.distance)); }
-function ssChainName(ch,names){ return ch==='empty'?'from the empty graph':TC_CHAINS.length>2?(names[ch]||ch):(names.given||'from the given start'); }
 function ssChainWords(ch,short){ return ch==='empty'?(short?'from empty':'from the empty graph'):TC_CHAINS.length>2?`the ${TC_SHORT[ch]||ch} chain`:'the given chain'; }
 function ssWorst(chain){ return (chain.rungs||[]).filter(r=>r.distance!==null&&r.distance!==undefined)
   .reduce((a,r)=>!a||r.distance>a.distance?r:a,null); }
@@ -1336,22 +1318,10 @@ function ssWhy(score,key,names){
   const worst=gaps.reduce((a,g)=>!a||g.distance>a.distance?g:a,null);
   return worst.distance<=1?'within 1 of each other at every size judged'
     :`apart by ${ssNum(worst.distance)} at N=${tcNFull(worst.n)}, in ${SS_GAP[worst.worst]||worst.worst}`; }
-const FS_FATES={holds:'kept 0.8 to 2 of its start’s reach (against a random wiring of its degrees), its mean degree within a tenth, and moved: the shape held',
-  partly:'kept 0.5 to 0.8 of its start’s reach: what a lattice with about 1% of its edges rewired at random keeps',
-  unmoved:'its census and reach its start’s to a millionth: the start itself, which nothing the law did changed',
-  changed:'kept its start’s reach, but its mean degree moved more than a tenth: another shape',
-  stretched:'reaches more than twice as far as its start: thinned towards chains or rings, or a shape of lower dimension',
-  melted:'kept under half its start’s reach: towards a random wiring’s',
-  fell_apart:'its largest piece under the 16 nodes the probes need: nothing to read',
-  dense:'its chain ended at the mean-degree cap on half its seeds or more, where no probe is read'};
 function fsKey(name){ return name==='empty'?'empty':(name===TC_SHORT.given||name==='given')?'given':name; }
 function fsShort(name){ return TC_SHORT[fsKey(name)]||name; }
 function fsColor(name){ const c=TC_CHAINS.find(x=>x.key===fsKey(name)); return c?c.color:'var(--muted)'; }
 function fsChip(name){ return el('span',{class:'fs-chain',style:'color:'+fsColor(name)},fsShort(name)); }
-function fsFateTitle(name,f){ const like=f.like_start||{};
-  return `${name} ${f.fate.replace('_',' ')}: ${FS_FATES[f.fate]||''}. Kept ${tcFmt(f.kept,3)}; mean degree ${tcFmt(f.degree,3)} against its start’s `
-    +`${tcFmt(f.start_degree,3)}`+(like.distance!==null&&like.distance!==undefined?`; from its start’s own reading ${ssNum(like.distance)}`
-    +(like.worst?` (worst: ${SS_GAP[like.worst]||like.worst})`:''):''); }
 function ssExplain(score,explain){
   if(!score||!Array.isArray(score.stages)||!explain) return;
   const facts=score.facts||{}, feels=facts.feels_n;

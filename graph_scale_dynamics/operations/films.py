@@ -246,6 +246,11 @@ def films_of(repo, law: str | None = None) -> list[dict]:
         f"SELECT * FROM auxiliary_attempts WHERE {where} ORDER BY submitted_utc DESC, auxiliary_attempt_id", values).fetchall()]
 
 
+def drawn_as_now(film: dict) -> bool:
+    from graph_scale_dynamics.research import film as F
+    return film["status"] != DONE or (film.get("film") or {}).get("drawn_as") == F.CONTRACT
+
+
 def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: int | None = None) -> dict:
     from graph_scale_dynamics.operations import law_code, names
     from graph_scale_dynamics.research import film as F
@@ -262,7 +267,7 @@ def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: 
         return {"refused": said, "price": found}
     attempt = attempt_id(law, n, start, int(record["seed"]))
     before = row_of(repo, attempt)
-    if before is not None and before["status"] in OPEN + (DONE,):
+    if before is not None and before["status"] in OPEN + (DONE,) and drawn_as_now(before):
         return {"asked": False, "attempt": attempt, "status": before["status"], "price": before.get("price")}
     meta = {"contract": CONTRACT, "law": str(law), "n": int(n), "start": str(start), "seed": int(record["seed"]),
             "name": law_code.name(str(law), names.law_numbers(repo).get(str(law))), "stages": int(stages or F.STAGES),
@@ -495,7 +500,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     film_hash, film_bytes = blobs.commit_file(out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
     kept = _kept(blobs, video, {"law": law, "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
-    more = {"film": {"artifact": film_hash, "bytes": film_bytes, **kept},
+    more = {"film": {"artifact": film_hash, "bytes": film_bytes, "drawn_as": F.CONTRACT, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "name": said["name"], "stages_made": said["stages"],
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
@@ -525,11 +530,12 @@ def offers(repo, law: str) -> dict:
     cells = []
     for (start, n), seeds in sorted(runs.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         here = by_cell.get((start, n), [])
-        taken = {int(film["seed"]) for film in here if film["status"] in OPEN + (DONE,)}
+        taken = {int(film["seed"]) for film in here if film["status"] in OPEN + (DONE,) and drawn_as_now(film)}
         free = sorted((row for seed, row in seeds.items() if seed not in taken), key=_longest, reverse=True)
         cells.append({"start": start, "n": n, "record": free[0] if free else None,
                       "made": [{"attempt": film["attempt"], "seed": int(film["seed"]), "file": file_of(film),
-                                "video": (film.get("film") or {}).get("video"), "bytes": (film.get("film") or {}).get("bytes")}
+                                "video": (film.get("film") or {}).get("video"), "bytes": (film.get("film") or {}).get("bytes"),
+                                "drawn_as_now": drawn_as_now(film)}
                                for film in here if film["status"] == DONE],
                       "making": [{"attempt": film["attempt"], "seed": int(film["seed"]), "status": film["status"]}
                                  for film in here if film["status"] in OPEN],

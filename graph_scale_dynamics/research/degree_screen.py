@@ -20,6 +20,7 @@ PER_NODE = {
 }
 SHAPE_TERMS = ("triangle_count", "triangle_edge_overlap", "square_count", "square_edge_overlap",
                "induced_square_count", "ollivier_curvature")
+NEVER_BELOW_ZERO = SHAPE_TERMS[:-1] + ("degree_neighbor_gradient",)
 
 EMPTY, PAIRS, RINGS, OPEN, DENSE = "empty", "pairs", "rings", "open", "dense"
 FORCED, SET_BY_DEGREE, SHAPED, LOOSE, TIED, NO_DEGREE = (
@@ -53,6 +54,13 @@ def per_node(spec: dict, n: int, degree: int, *, scaled: dict[int, float] | None
 
 def node_terms(spec: dict) -> list[int]:
     return [i for i, t in enumerate((spec or {}).get("terms") or []) if t.get("op") in PER_NODE]
+
+
+def floor_per_node(spec: dict, n: int) -> float | None:
+    others = [term for term in (spec or {}).get("terms") or [] if term.get("op") not in PER_NODE]
+    if not node_terms(spec) or any(term.get("op") not in NEVER_BELOW_ZERO or _coefficient(term, n) < 0 for term in others):
+        return None
+    return min(per_node(spec, n, degree) for degree in range(int(n)))
 
 
 def _class_of(degree: int, cap: float) -> str:
@@ -155,4 +163,4 @@ def edges_words(found: dict) -> list[str]:
 
 __all__ = ["CONTRACT", "DENSE", "EMPTY", "FORCED", "LOOSE", "NO_DEGREE", "ON_PAPER", "OPEN", "PAIRS", "PER_NODE",
            "RANKS", "RINGS", "SET_BY_DEGREE", "SHAPED", "SHAPE_COMPETES", "SHAPE_TERMS", "TIED", "edges_words",
-           "node_terms", "per_node", "screen", "term_label"]
+           "floor_per_node", "node_terms", "per_node", "screen", "term_label"]

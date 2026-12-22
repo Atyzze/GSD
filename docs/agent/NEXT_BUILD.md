@@ -1,4 +1,4 @@
-# The next build is 1126
+# The next build is 1127
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,17 +11,16 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1126: the Dex page as a list of classes
+## 1127: the rest of a class's page, and one name for a class
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 5): "an updated/condensed/simplified dex page that mainly lets you browse through all the CLASSESS".
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 6): "a new class page that then shows the overview/similarities/ranges of all the laws contained within this class". 1126 made the list and the
+page's first cut (each start by size, the laws apart, its laws, terms, centre and bounds). What is left:
 
-* **A class is whole or it is not a class yet.** A law with a start that was not read (refused) has no class of its own: it stands beside the classes it
-  fits. On dex 195: 182 classes, 104 of them holding a refused start; 78 whole classes hold 628 laws; of the 293 laws with a start not read, 78 fit one
-  class, 149 several and 66 none.
-* **The page opens on the classes**: each a row with its eight words, its laws, what its starts end as at its largest size (degree, d_s), the terms its laws
-  share, its best score, how many stand apart. The rest of today's page (the import folder, the sync, the work, the push) behind one fold or a page of its
-  own; the zones' boxes go where no study zones.
-* **Made when the dex is written**, kept in `study_state` (a list and one row a class), so the page reads one small row.
+* **The laws apart, one row a law**: C9 lists 32 laws in some 195 rows, a row a start and quantity. A row a law with where it differs most, the rest folded.
+* **What tells the class from its nearest**: the class one word away, and the terms or weights that separate the two on the dex's laws; "no single thing does" said where so.
+* **A picture of each start's end**: a film's last frame where the folder has a film of one of the class's laws at that start.
+* **One name for a class**: the number. The grouping's own names ("scheme 916" words, K codes) leave the law page and the page of the work, then `universality.found` and what only they used.
+* **The list on a phone**: ten columns do not fit; the words as letters under a width.
 
 ## Study 196, committed at 1125
 

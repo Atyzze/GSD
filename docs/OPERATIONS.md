@@ -630,8 +630,10 @@ seeds its record ran them on.
 
 **The register and the merge** (1029; the merge's control gone from the page since 1070). Under the sync, "The
 register" says what the folder's register is doing (a dex imported and checked, its laws classed, a class's zones
-searched, the dex exported), and holds the classes of the last dex written (each a law's eight settled words, its laws,
-its centre linked to its law page, the bounds of each parameter over its largest signature, its terms and dynamics).
+searched, the dex exported). The classes of the last dex written are the Dex page itself since 1126 (`/dex`): a class a row, sorted by its laws, its best
+score, its number or how many stand apart, found by its number (C9), a term or a word; a row opens the class's page (`/class/9`), with each start by size, the
+laws apart, its laws, its terms, and its centre with the bounds of its largest set of terms. What the folder does with its dex, this section and the
+next, is at `/dex/work`, by the link beside the list's heading.
 Since 1070 the folder's dex is itself the merge of everything its import folder holds, so the page has no merge
 button; `python3 tools/dex.py make` merges dexes by hand, and the API's `merge` action, which no page calls, waits for
 the clean to be removed with what only it uses. The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
@@ -914,7 +916,11 @@ time left, here and on Home. Once one is made the button is ⤓: play it in a wi
 another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's short id, N, the start and
 the seed (`f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the random start as `random`, the 4D lattice as `4D`), with its stages'
 JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
-picture. `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
+picture: its edges were still changing, or its energy still falling. A dot's colour is how many edges its node has; the line above the plot counts them ("5: 559", in
+that colour). A film made before 1126 can be made again as films are drawn now: open ⤓ and choose its seed.
+**A film's thumbnail** is its last frame: from 1126 each film carries it as its cover, which Dolphin shows (KDE's thumbnailer uses a video's own cover since 2020). For films already made,
+whatever they were renamed to: `uv run python tools/film_covers.py <folder>/video` (2 s a film, no frame encoded again, a second added to each file's time so the old thumbnail is dropped
+and the order stays). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
 from `video/` back.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's

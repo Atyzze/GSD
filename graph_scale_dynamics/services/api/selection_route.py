@@ -31,20 +31,4 @@ def get(handler, db_path: str, parts: list[str]) -> None:
         handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
 
 
-def hours(handler, db_path: str, parts: list[str]) -> None:
-    from graph_scale_dynamics.observability import study_hours
-    if len(parts) != 3:
-        return handler._json({"error": "use /api/study-hours/<campaign id or study>"}, 404)
-    try:
-        def now():
-            with Repo(db_path) as repo:
-                ids = None if parts[2] == STUDY else [parts[2]]
-                return study_hours.hours(repo, ids)
-        handler._json(dashboard_limit.cached(handler, ("study-hours", db_path, parts[2]), now))
-    except (dashboard_limit.Busy, dashboard_limit.Late) as why:
-        dashboard_limit.refuse(handler, why)
-    except Exception as exc:  # noqa: BLE001
-        handler._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-
-
-__all__ = ["STUDY", "answer", "get", "hours", "study_campaigns"]
+__all__ = ["STUDY", "answer", "get", "study_campaigns"]

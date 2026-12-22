@@ -221,11 +221,11 @@ class CampaignStore:
         return frozenset(str(r["key"])[len(self.EXTEND_ONLY_PREFIX):]
                          for r in rows if str(r["value"]) == "1")
 
-    def study_state(self, flag: str) -> tuple[str, dict[str, str]]:
+    def study_state(self, flag: str, keys: tuple[str, ...]) -> tuple[str, dict[str, str]]:
         found = self.conn.execute(
             "SELECT 'flag' AS kind, key, value AS body FROM control WHERE key=? "
-            "UNION ALL SELECT 'row' AS kind, key, body_json AS body FROM study_state",
-            (flag,),
+            f"UNION ALL SELECT 'row' AS kind, key, body_json AS body FROM study_state WHERE key IN ({','.join('?' for _ in keys)})",
+            (flag, *keys),
         ).fetchall()
         value = next((row["body"] for row in found if row["kind"] == "flag"), "")
         return value or "", {row["key"]: row["body"] for row in found if row["kind"] == "row"}

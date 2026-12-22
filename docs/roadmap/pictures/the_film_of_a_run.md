@@ -110,6 +110,14 @@ energy over N, with its lowest where the paper screen gives one), junctions, lar
 largest piece along the run at the bottom. At 1115 the tool of the tree makes it (`tools/film.py`, from a dex), its start built as the
 fleet builds it, so every start comes out as recorded (the operator, 16:40: "lets make the build 1115 here still to reproduce/match that").
 
+**Two balls and a waist** (2026-12-21 23:07; made at 1126 from a handover written against 1122). The film of C75 924a~580cf0a7~1cce from random at N=1,024, seed 9, showed two red
+balls joined at a waist and stopped at sweep 7,680. The balls are not alike: every node of one has degree 5 (559 nodes), of the other degree 6 (280), and 4 and more shared one red.
+And the chain was not at rest: over the last doubling its edges hardly moved (2,400 to 2,394) while H per node fell from 1.93 to 1.38. Carried on, the balls come apart between
+sweeps 41,667 and 44,003. So: a colour for each degree with a key that counts them; a film goes on while its energy falls; every piece of 12 nodes or more is laid out,
+or the second ball is drawn as a solid disc on the rim. What the handover measured on 51 chains of dex 195, run to four times their length: 26 of 44 at zero
+temperature go on under the new rule (3 under the old), none of 7 at a finite one, for about 11% more stages. A film may still go on to eight times its run; 32 would
+show more balls come apart (7 of 14 seeds of this law, 3 within 8) for about 39% more stages than the run.
+
 ## What it costs
 
 A replay costs what the run cost: seconds to minutes at 4,096, hours at 65,536. The layout of a frame is cheap at 4,096 and needs a

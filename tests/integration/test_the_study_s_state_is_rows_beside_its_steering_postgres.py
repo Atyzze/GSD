@@ -34,10 +34,12 @@ def test_the_study_s_state_is_rows_beside_a_flag_that_steers(isolated_postgres_s
         state = _state()
         focus.save(repo, json.loads(json.dumps(state)))
         assert focus.load(repo) == state, "the state reads back whole"
+        repo.put_study_state("class_page:1", json.dumps({"laws": ["x" * 64] * 1000}))
+        assert sorted(focus.stored(repo)[1]) == ["dex_groups", "done", "names", "zones"], "the focus reads its own rows and no other"
         flag = json.loads(repo.get_flag(focus.FLAG, ""))
         assert set(flag) == {"contract", "study", "queue", "lean", focus.IN_ROWS}
         assert flag[focus.IN_ROWS] == ["dex_groups", "done", "names", "zones"]
-        held = {row["key"]: row for row in repo.conn.execute("SELECT * FROM study_state").fetchall()}
+        held = {row["key"]: row for row in repo.conn.execute("SELECT * FROM study_state WHERE key NOT LIKE 'class_page:%'").fetchall()}
         assert {key: json.loads(row["body_json"]) for key, row in held.items()} == {
             key: state[key] for key in ("dex_groups", "done", "names", "zones")}
 
@@ -47,7 +49,7 @@ def test_the_study_s_state_is_rows_beside_a_flag_that_steers(isolated_postgres_s
         del state["names"]
         focus.save(repo, json.loads(json.dumps(state)))
         written = {row["key"]: row["written_utc"] for row in repo.conn.execute(
-            "SELECT key, written_utc FROM study_state").fetchall()}
+            "SELECT key, written_utc FROM study_state WHERE key NOT LIKE 'class_page:%'").fetchall()}
         assert written["zones"] == written["dex_groups"] == "2000-01-01T00:00:00Z", "a row is written when it changes"
         assert written["done"] != "2000-01-01T00:00:00Z"
         assert "names" not in written, "a key the state no longer holds leaves its row"

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.services.web.main import SPA_SHELL_PATHS
+from graph_scale_dynamics.services.web.main import CLASS_PAGE, SPA_SHELL_PATHS
 
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "tests" / "ui" / "dashboard_smoke.js"
@@ -24,12 +24,17 @@ def _run(ui_dir: Path, boot_path: str | None = None) -> subprocess.CompletedProc
 
 
 @requires_node
-@pytest.mark.parametrize("boot_path", sorted(SPA_SHELL_PATHS - {"/"}))
+@pytest.mark.parametrize("boot_path", sorted(SPA_SHELL_PATHS - {"/"}) + ["/class/9"])
 def test_the_app_boots_at_every_path_a_browser_can_land_on(boot_path: str):
     result = _run(UI_DIR, boot_path)
     assert result.returncode == 0, (
         f"the dashboard does not survive a direct load of {boot_path}:\n"
         + result.stdout + result.stderr)
+
+
+def test_a_class_s_own_address_is_served_the_page_and_no_other_is():
+    assert CLASS_PAGE.fullmatch("/class/9") and CLASS_PAGE.fullmatch("/class/178/")
+    assert not CLASS_PAGE.fullmatch("/class/") and not CLASS_PAGE.fullmatch("/class/9x") and not CLASS_PAGE.fullmatch("/class/9/law")
 
 
 @requires_node

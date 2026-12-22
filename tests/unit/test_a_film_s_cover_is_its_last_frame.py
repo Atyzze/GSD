@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from graph_scale_dynamics.research import film as F
+from tools import film_covers
+
+SHADES = (20, 90, 160, 230)
+
+
+def _film(path):
+    F.encode((np.full((F.HEIGHT, F.WIDTH, 3), shade, dtype=np.uint8) for shade in SHADES for _ in range(20)), path)
+    return path
+
+
+def _picture(path, stream: str, tmp_path) -> np.ndarray:
+    from matplotlib.image import imread
+    F._ffmpeg("-i", path, "-map", stream, "-frames:v", 1, tmp_path / "seen.png")
+    return imread(tmp_path / "seen.png")[:, :, :3] * 255
+
+
+def test_the_cover_is_the_last_frame_and_no_picture_of_the_film_changes(tmp_path):
+    film = _film(tmp_path / "a~b.mp4")
+    before = F.pictures_hash(film)
+    assert not F.has_cover(film)
+    F.cover(film)
+    assert F.has_cover(film) and F.pictures_hash(film) == before
+    assert abs(_picture(film, "0:v:1", tmp_path).mean() - SHADES[-1]) < 4 and abs(_picture(film, "0:v:0", tmp_path).mean() - SHADES[0]) < 4
+    F.cover(film)
+    assert F.pictures_hash(film) == before, "a cover made again replaces the first"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["a~b.mp4", "seen.png"], "nothing is left beside it"
+
+
+def test_the_films_of_a_folder_get_their_covers_once_and_keep_their_order(tmp_path, capsys):
+    films = [_film(tmp_path / name) for name in ("knot_d2.013_x.mp4", "y.mp4")]
+    times = [film.stat().st_mtime for film in films]
+    (tmp_path / "broken.mp4").write_bytes(b"no film")
+    assert film_covers.main([str(tmp_path)]) == 1, "one of the three is no film"
+    said = capsys.readouterr()
+    assert said.out.count("its last frame is its cover") == 2 and "broken.mp4: left as it was" in said.err
+    assert (tmp_path / "broken.mp4").read_bytes() == b"no film"
+    assert [film.stat().st_mtime for film in films] == [pytest.approx(was + 1) for was in times], (
+        "a second later: a file manager makes its thumbnail again and the films keep their order")
+    (tmp_path / "broken.mp4").unlink()
+    assert film_covers.main([str(tmp_path)]) == 0 and capsys.readouterr().out.count("had a cover, left as it is") == 2
+
+
+def test_a_film_whose_pictures_would_change_is_left_as_it_was(tmp_path, monkeypatch):
+    film = _film(tmp_path / "a.mp4")
+    held, hashes = film.read_bytes(), iter(("one", "another"))
+    monkeypatch.setattr(F, "pictures_hash", lambda _path: next(hashes))
+    with pytest.raises(ValueError, match="left as it was"):
+        F.cover(film)
+    assert film.read_bytes() == held

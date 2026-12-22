@@ -2,11 +2,11 @@
 'use strict';
 const SYS=window.GSD_SYSTEM, cfg=window.GSD_UI_CONFIG||{}, BASE=String(cfg.basePath||'');
 const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferrableRedraw,setPinned,getPinned}=window.GSD_SYSTEM;
-const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapPush','mapSeed','mapFocusList','mapPushEnded','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','campaignAuthor','gateBody','workAccounting','memoryLedger','bottleneck','services','studyNow'];
+const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapPush','mapSeed','mapFocusList','mapPushEnded','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','campaignAuthor','gateBody','workAccounting','memoryLedger','bottleneck','services'];
 SYS.liveHosts?.(LIVE_HOSTS);
 const esc=SYS.esc,fmt=SYS.fmt,TERMS=window.GSD_TERMS||{html:()=>'',summary:()=>'',version:'unavailable'};let campaign=null,last=null,landscape=null,landscapeRevision=null,landBusy=false,hitPoints=[];let landscapeFailure=null,landPending={campaign:null,polls:0};let explorerRows=[],explorerMeta={},explorerLoaded=false,explorerSelectedTerms=new Set(),explorerSort={key:'created',dir:-1},currentPage='home';
-const pageMap={home:'gsdHome',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
-const pagePath={home:'/',map:'/dex',top:'/top',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
+const pageMap={home:'gsdHome',classes:'gsdClasses',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
+const pagePath={home:'/',classes:'/dex',map:'/dex/work',top:'/top',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
 let REPORT_CATALOG=[];
 let REPORT_BY_CODE=Object.fromEntries(REPORT_CATALOG.map(r=>[r.code,r]));
 let reportCatalogLoaded=false;
@@ -42,10 +42,11 @@ function graphOrdinal(row){
 
 function candidateHref(id,camp){return SYS.lawHref(id,camp??campaign)}
 const oldPagePath={map:'/map'};
-function normalizePage(){const p=location.pathname;for(const page of ['map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
+function atClass(){return /\/class\/\d+\/?$/.test(location.pathname)}
+function normalizePage(){const p=location.pathname;if(atClass())return'classes';for(const page of ['classes','map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
 function routePathOf(path){try{return new URL(SYS.route(path),location.href).pathname}catch(_){return path}}
 function landingPage(page){return pageMap[page]?page:'home'}
-function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page==='map'?'Dex':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page))history.pushState({page},'',href||SYS.route(pagePath[page]));window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last)}
+function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)&&!(page==='classes'&&atClass())){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page==='map'||page==='classes'?'Dex':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page)&&!(href&&page==='classes'))history.pushState({page},'',href||SYS.route(pagePath[page]));else if(push&&href&&page==='classes'&&location.pathname!==new URL(href,location.href).pathname)history.pushState({page},'',href);window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='classes')window.GSD_CLASSES?.refresh(true);if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last)}
 let reportTick=0,reportStatus={},reportBusy=false,reportAdmin=false,reportTriggerError=null,bundleBusy=false,quietAskedAt=0;
 const QUIET_ASK_WAIT_MS=120000;
 let calibBusy=false,calibData=null,calibRefreshTimer=null;
@@ -78,52 +79,7 @@ function lawStatusWord(x){return (x&&x.status&&x.status.word)||STATE_WORDS[Strin
 function topClass(x){const s=lawScoreOf(x);if(s&&s.score>0)return'stable';const st=String(x.state||'');if(st.startsWith('REJECTED_'))return'unstable';return'provisional'}
 
 
-function etaProgressHtml(job){
-  const eta=job.eta, elapsed=job.since_s;
-  const ran = elapsed!=null ? `, ${durationText(elapsed)} elapsed` : '';
-  if(!eta) return ran;
-  const p=eta.progress||{};
-  if(p.overdue)
-    return `${ran} · <span class="eta-overdue" title="${esc(eta.reason||'past the upper quartile of comparable attempts')}">`
-      +`overdue by ${durationText(p.overdue_by_seconds)}</span>`;
-  if(p.remaining_seconds!=null)
-    return `${ran} · <span class="eta-live" title="median ${durationText(eta.median_seconds)} over `
-      +`${eta.attempts} attempt(s) at this rung, ${eta.censored} of them stopped at the time ceiling">`
-      +`~${durationText(p.remaining_seconds)} remaining</span>`;
-  return `${ran} · <span class="eta-unknown" title="${esc(eta.reason||'insufficient history')}">no reliable estimate</span>`;
-}
 function startSaid(start){ return start==='given'?'random':start==='tesseract'?'4D':String(start||''); }
-function runSaid(run){ return `${startSaid(run.start)} seed ${run.seed}`.trim(); }
-function deepestRunHtml(job, row){
-  if(!job) return '';
-  const stage=String(job.stage||'');
-  const mult=(stage.match(/_x(\d+)/)||[])[1];
-  const up=stage.toUpperCase();
-  const kind=up.startsWith('EXT')?'extension rung'
-            :up.startsWith('BASE')?'base rung'
-            :'rung';
-  const eta=job.eta||{}, p=eta.progress||{};
-  const elapsed=job.since_s!=null?+job.since_s:null;
-  const remaining=p.remaining_seconds!=null?+p.remaining_seconds:null;
-  let frac=null;
-  if(elapsed!=null&&remaining!=null&&elapsed+remaining>0) frac=Math.max(0,Math.min(1,elapsed/(elapsed+remaining)));
-  else if(p.overdue) frac=1;
-  const barClass=p.overdue?'overdue':(frac==null?'unknown':'live');
-  const bar=`<span class="run-bar ${barClass}" title="${esc(p.overdue?(eta.reason||'past the upper quartile of comparable attempts'):(eta.reason||''))}">`
-    +`<span class="run-bar-fill" style="width:${Math.round((frac==null?0:frac)*100)}%"></span></span>`;
-  const facts=[
-    `N=${esc(+job.n)}`,
-    job.seed!=null?esc(runSaid(job)):'sealed',
-    (kind==='rung'
-      ? `<span title="the job's stage (${esc(stage||'unset')}) does not say whether this is a base or an extension rung">rung</span>`
-      : kind)+(mult?` \u00b7 ${esc(mult)}x sweeps`:''),
-    elapsed!=null?`${durationText(elapsed)} elapsed`:'',
-    remaining!=null?`~${durationText(remaining)} left`:(p.overdue?`overdue by ${durationText(p.overdue_by_seconds)}`:'no estimate'),
-    eta.median_seconds!=null?`median ${durationText(eta.median_seconds)} over ${esc(eta.attempts)} attempt(s)${eta.censored?`, ${esc(eta.censored)} censored`:''}`:'',
-  ].filter(Boolean);
-  return `<span class="deepest-run"><span class="deepest-run-head">deepest live work \u00b7 <span class=candidate-link>${esc(candidateLabel(row))}</span></span>`
-    +bar+`<span class="deepest-run-facts">${facts.map(f=>`<span>${f}</span>`).join('')}</span></span>`;
-}
 function rungLadderRow(){
   const root=document.getElementById('rungLadder');
   if(!root)return;
@@ -215,13 +171,6 @@ function rungLadderRow(){
   const fourProbeCell=r=>{
     const s=fourProbeSum(r);
     return s===null?em:esc(probeSecs(s));
-  };
-  const windowText=v=>{
-    const n=Number(v);
-    if(v==null||v===''||!isFinite(n)||n<=0) return null;
-    if(n<60) return `${Math.round(n)}s`;
-    if(n<3600) return n%60?ladderBandDuration(n):`${Math.round(n/60)}m`;
-    return n%3600?ladderBandDuration(n):`${Math.round(n/3600)}h`;
   };
   const workBand=r=>{
     const cap=Number(r.work_budget), limit=isFinite(cap)&&cap>0?cap:null;
@@ -380,55 +329,6 @@ function regimeChip(regime){
   if(!regime||regime==='equilibrium')return '';
   return ` <span class="regime-chip regime-${esc(regime)}" title="${regime==='zero_temperature'?'accepts only moves that do not raise the energy, so it can come to rest where its start led it':''}">${esc(REGIME_LABEL[regime]||regime)}</span>`;}
 function shownLandscape(){return landscape&&String(landscape.campaign_id)===String(campaign)?landscape:null}
-function leaderRow(){
-  const rows=shownLandscape()?.top_candidates||[];
-  const root=document.getElementById('leader');
-  if(!root) return;
-  if(!rows.length){root.innerHTML='<div class=empty>no scored candidate yet</div>';return}
-  const best=rows[0];
-  const found=lawScoreOf(best);
-  const score=found?found.score:0;
-  if(score<=0){
-    root.innerHTML='<div class=empty>no law has scored above zero yet'
-      +`<span class=muted> \u00b7 ${esc(rows.length)} law(s) measured; a law scores once one of its starts is a geometry `
-      +`at N=1,024 or more${found?'':' (the first is not scored yet)'}</span></div>`;
-    return}
-  const tied=rows.filter(x=>lawScoreOf(x)?.score===score).length;
-  const active=(last?.active||[]).filter(x=>String(x.state||'')!=='PROPOSED');
-  const forBest=active.find(x=>String(x.candidate_id)===String(best.candidate_id));
-  const deepest=active.reduce((acc,x)=>{
-    const running=(x.running||[]).map(r=>+r.n);
-    const top=running.length?Math.max(...running):null;
-    return (top!=null&&(!acc||top>acc.n))?{n:top,row:x}:acc;
-  },null);
-  const deepestJob = job => (job.running||[]).slice().sort((a,b)=>(+b.n)-(+a.n))[0];
-  const own = forBest&&(forBest.running||[]).length ? deepestJob(forBest) : null;
-  const other = deepest ? deepestJob(deepest.row) : null;
-  const job = own || other;
-  const progress = job ? etaProgressHtml(job) : '';
-  const engineNote = (own||!best.engine_decision) ? ''
-    : `<span class="leader-work idle" title="the decision engine's latest decision for this law">engine: ${esc(engineDecisionText(best.engine_decision))}</span>`;
-  const workLine = (own
-    ?
-      `<span class="leader-work live">${own.lane==='extension'?'running a rung above its base block at':own.lane==='base'?'running its base block at':'running at'} N=${esc(+own.n)}${progress}</span>`
-    : other
-      ?
-        `<span class="leader-work idle" title="Nothing is queued or leased for this law right now. `
-        +`The deepest rung running anywhere in the campaign is shown below for context; it is on `
-        +`a different law.">nothing is running for this law${best.state?` \u00b7 ${esc(lawStatusWord(best))}`:''}</span>`
-        +`<span class="leader-work">deepest live work in the campaign is N=${esc(+other.n)} on <span class=candidate-link>${esc(candidateLabel(deepest.row))}</span><span class=muted> (a different law)</span>${progress}</span>`
-      : `<span class="leader-work idle">no rung is running right now${best.state?` \u00b7 this law is ${esc(lawStatusWord(best))}`:''}</span>`)+engineNote;
-  const tieNote = tied>1 ? `<span class="leader-tie">${tied} laws tie at ${esc(score)}</span>` : '';
-  root.innerHTML=`<a class="leader-card" href="${candidateHref(best.candidate_id,best.campaign_id)}" title="${esc(scoreTitle(best))}">`
-    +`<span class=leader-score>${esc(score)}</span>`
-    +`<span class=leader-body>`
-      +`<span class=candidate-link>${esc(candidateLabel(best))}</span>`
-      +`<span class=score-meta> \u00b7 ${esc(best.state?lawStatusWord(best):'measured')} \u00b7 ${esc(lawScoreText(best))}</span>`
-      +(best.terms?.length?TERMS.html(best.terms,{compact:true}):'')
-      +`<span class=leader-lines>${workLine}${tieNote}</span>`
-      +deepestRunHtml(job, own?forBest:(deepest&&deepest.row))
-    +`</span></a>`;
-}
 function engineDecisionText(d){
   if(!d) return 'no decision yet';
   if(d.action==='run_next') return `next N=${d.next_n}`+(d.priority?` \u00b7 priority ${d.priority}`:'')+` \u00b7 ${d.rule}`;
@@ -445,7 +345,6 @@ function topDepthText(x){
   parts.push(engineDecisionText(x.engine_decision));
   return ' \u00b7 '+esc(parts.join(' \u00b7 '));
 }
-const ENGINE_CLASS_HEAD={priority_1:'bought first \u00b7 d_s settled',running:'running',held:'held',undecided:'no decision yet',finished:'stopped or done'};
 function renderTop(){const root=document.getElementById('best');if(root){registerLiveRegion(root);if(deferrableRedraw(root,()=>renderTop()))return}const rows=wholeTop();if(!rows.length){root.innerHTML='<div class=empty>no law read yet</div>';return}root.innerHTML=rows.map((x,i)=>{const found=lawScoreOf(x);
   const rec=recordedOf(x);
   const scoreCell=rec?`<span class="score-dex ${esc(rec.verdict||'waiting')}">${esc(rec.score)}<small>dex${rec.verdict==='confirmed'?' \u2713':rec.verdict==='denied'?' \u2717':''}</small></span>`:found?esc(found.score):'<span class=muted title="not scored yet: the controller reads every decided law a page at a time">\u2026</span>';
@@ -1236,44 +1135,13 @@ function liveCampaignRows(){return (SYS.campaignRows||[]).filter(r=>r.status!=='
 function oneCampaign(){if(String(campaign)!=='study')return campaign;const rows=((studyNow||{}).campaigns||[]).filter(r=>r.study_batch).map(r=>String(r.campaign_id)).sort(NATSORT.compare);return rows[0]||(SYS.campaignRows||[])[0]?.campaign_id||campaign}
 function paintCampaignScope(){const id=campaign==null?'':String(campaign),all=id==='study';for(const key of CAMPAIGN_SCOPE_IDS){const el=document.getElementById(key);if(!el)continue;el.textContent=all?'':(id?`C${id}`:'');el.title=all?'':(id?`this panel reads campaign ${id} alone`:'')}const one=document.getElementById('explorerScopeOne');if(one){one.textContent=all?'all campaigns':(id?`campaign ${id}`:'this campaign');one.hidden=all}
   const others=document.getElementById('explorerScopeOthers');if(others){const ids=liveCampaignRows().map(r=>String(r.campaign_id)).filter(x=>x!==id).sort((a,b)=>NATSORT.compare(a,b));others.innerHTML=ids.map(x=>`<option value="c:${esc(x)}">campaign ${esc(x)}</option>`).join('');others.hidden=!ids.length}}
-let studyNow=null,studyNowAt=0,studyHours=null,studyNowAsking=false,studyNowError=null;
+let studyNow=null,studyNowAt=0,studyNowAsking=false;
 const STUDY_NOW_EVERY_MS=15000,STUDY_NOW_RETRY_MS=4000;
-async function refreshStudyNow(force=false){if(studyNowAsking)return;if(!force&&Date.now()-studyNowAt<(studyNow?STUDY_NOW_EVERY_MS:STUDY_NOW_RETRY_MS)){renderStudyNow(studyNow);return}studyNowAt=Date.now();studyNowAsking=true;try{studyNow=await get('/api/campaigns/overview');studyNowError=null;paintBlindScope()}catch(e){studyNowError=String((e&&e.message)||e);renderStudyNowWaiting();return}finally{studyNowAsking=false}try{studyHours=await get('/api/study-hours/study')}catch(e){}renderStudyNow(studyNow)}
-function renderStudyNowWaiting(){const root=document.getElementById('studyNow');if(!root||studyNow)return;root.innerHTML=`<div class=empty>every campaign of the study, loading… the last ask did not answer (${esc(studyNowError||'no answer')}); asking again in a few seconds</div>`}
-function hoursShare(h,parts){if(!h||!h.core_hours)return null;const all=['A','N','D','system'].reduce((t,k)=>t+(+h.core_hours[k]||0),0),mine=parts.reduce((t,k)=>t+(+h.core_hours[k]||0),0);return `${Math.round(mine).toLocaleString('en-US')} core-h, ${all>0?Math.round(100*mine/all):0}%`}
+async function refreshStudyNow(force=false){if(studyNowAsking||(!force&&Date.now()-studyNowAt<(studyNow?STUDY_NOW_EVERY_MS:STUDY_NOW_RETRY_MS)))return;studyNowAt=Date.now();studyNowAsking=true;try{studyNow=await get('/api/campaigns/overview');paintBlindScope()}catch(e){}finally{studyNowAsking=false}}
 function notPriced(rungs){const ns=[...new Set((rungs||[]).map(Number).filter(n=>n>0))].sort((a,b)=>a-b);return ` · time left not known yet${ns.length?` (no seed at N=${ns.map(n=>fmt(n)).join(', ')} has ended here)`:''}`}
-function workLeftText(queuedHours,queuedPace,expectedHours,expectedPace){
-  const pace=h=>h>0?`, ${fmt(Math.round(h*10)/10)} h at the last hour's pace`:'';
-  if(!(expectedHours>queuedHours)) return ` · at least ${fmt(queuedHours)} core-h left${pace(queuedPace)}`;
-  const said=`at least ${fmt(queuedHours)} core-hours are queued now, each seed at its size's median; this figure takes each at the mean, which the slow seeds raise, and adds the sizes the laws still climbing are expected to buy, from the share of laws that went on at each size`;
-  return ` · <span title="${esc(said)}">about ${fmt(Math.round(expectedHours*10)/10)} core-h left${pace(expectedPace)}</span>`;
-}
 const STANDING_CONTROLS='campaign-standing-controls';
 function isStandingControls(r){return String(r.name||'')===STANDING_CONTROLS||!!(r.control_verdict&&r.control_verdict.overall)}
 function isBlind(r){return r.design_kind==='blind'||(!r.design_kind&&!!r.study_batch)}
-function sideOf(rows){const s={laws:0,budget:0,waiting:0,graphs:0,done:0,running:0,analysing:0,queued:0,scoring:0,deep:0,campaigns:rows.length,left:0,expected:0,pace:0,unpriced:[]};
-  for(const r of rows){const b=r.law_budget||{},w=r.work_left||{};s.laws+=+(b.laws_held??r.laws_total)||0;s.budget+=+b.law_budget||0;s.waiting+=lawsWaitingOf(r);
-    s.done+=+(r.graphs_finished??r.graphs_total)||0;s.graphs+=+(r.graphs_bought??r.graphs_created??r.graphs_total)||0;s.running+=+r.slots_held||0;s.analysing+=+r.analyses_running||0;s.queued+=+r.work_queued||0;
-    s.scoring+=+((r.high_score||{}).scoring)||0;s.deep=Math.max(s.deep,+r.deepest_n||0);s.unpriced.push(...(w.unpriced_rungs||[]));
-    if(+w.core_hours_left>0){s.left+=+w.core_hours_left;s.expected+=Math.max(+w.core_hours_left,+w.core_hours_expected||0);if(+w.hours_at_last_hours_pace>0)s.pace+=+w.core_hours_left/+w.hours_at_last_hours_pace}}
-  s.rest=s.left>0?workLeftText(Math.round(s.left*10)/10,s.pace>0?s.left/s.pace:0,s.expected,s.pace>0?s.expected/s.pace:0):(s.queued>0||s.unpriced.length?notPriced(s.unpriced):(s.campaigns?' · nothing left to run':''));return s}
-function sideText(name,s,share,tip){const graphs=s.graphs>s.done?`${fmt(s.graphs)} graphs, ${fmt(s.done)} done`:`${fmt(s.graphs)} graphs`;
-  return `<span class="study-side-head"><b>${esc(name)}</b> ${share==null?'':`<span class=study-share>${esc(share)}</span>`}</span><span title="${esc(tip)}">${fmt(s.laws)} laws${s.budget?` of ${fmt(s.budget)}`:''}${s.waiting?`, ${fmt(s.waiting)} waiting`:''} · ${graphs} · ${fmt(s.scoring)} score</span><small>running ${fmt(s.running)} · analysing ${fmt(s.analysing)} · queued ${fmt(s.queued)}${s.deep?` · deepest N=${fmt(s.deep)}`:''}${s.rest} · ${fmt(s.campaigns)} campaign${s.campaigns===1?'':'s'}</small>`}
-function renderStudyNow(d){const root=SYS.liveHost?SYS.liveHost(document.getElementById('studyNow')):document.getElementById('studyNow');if(!root||!d)return;registerLiveRegion(root);if(String(root.innerHTML||'').includes('study-split')&&deferrableRedraw(root,()=>renderStudyNow(d)))return;const rows=(d.campaigns||[]).filter(r=>!r.archived).sort((a,b)=>NATSORT.compare(String(a.campaign_id),String(b.campaign_id)));
-  if(!rows.length){root.innerHTML='<div class=empty>no campaign in this study yet</div>';return}
-  const controls=rows.filter(isStandingControls),study=rows.filter(r=>!isStandingControls(r));
-  const blind=study.filter(isBlind),zoned=study.filter(r=>!isBlind(r)),b=sideOf(blind),z=sideOf(zoned),all=b.laws+z.laws;
-  const pct=v=>all?Math.round(100*v/all):0,bw=all?(100*b.laws/all):(blind.length?100:0);
-  const verdict=controls.map(r=>String((r.control_verdict||{}).overall||'')).filter(Boolean).join(', ');
-  const cur=String(campaign)==='study'||blind.some(r=>String(r.campaign_id)===String(campaign));
-  const each=controls.flatMap(r=>((r.control_verdict||{}).laws||[]).map(l=>`${l.label}: ${l.verdict}${l.why?' ('+l.why+')':''}`));
-  const tick=controls.length?`<span class="study-controls" title="the laws of known answer this folder was given before 1001, hand fed in a campaign of their own, the check that the instrument on this build and host reads right (campaign ${controls.map(r=>esc(String(r.campaign_id))).join(', ')}); since 1001 the dex is that check, its laws run again here, and the map checks itself by its neighbours, seeds and depth${each.length?esc('\n'+each.join('\n')):''}">known answers: ${esc(verdict||'not read yet')}${each.length?` <span class=muted>(${esc(each.filter(t=>/: fail/.test(t)).map(t=>t.split(':')[0]).join(', ')||'')})</span>`:''}</span>`:'';
-  const SEL=window.GSD_SELECTION,bars=SEL&&studyHours&&studyHours.core_hours?SEL.hours(studyHours):`<span class=study-split-track><span class=study-split-blind style="width:${bw.toFixed(1)}%"></span><span class=study-split-zoned style="width:${(100-bw).toFixed(1)}%"></span></span>`;
-  const bShare=hoursShare(studyHours,['A'])??`${pct(b.laws)}% of the laws`,zShare=hoursShare(studyHours,['N','D'])??`${pct(z.laws)}% of the laws`;
-  root.innerHTML=`<button type=button class="study-split${cur?' current':''}" data-campaign="study" title="the panels below read every blind campaign together; one campaign alone is read by choosing it on the Campaigns page">${bars}<span class=study-sides><span class="study-side blind">${sideText('blind',b,bShare,'laws drawn at random from the whole space, group A: the unbiased sample every rate is read from')}</span><span class="study-side zoned">${sideText('zoned',z,zShare,'laws chosen by the map: seeded from earlier bundles, each mapped law’s neighbours and seeds (group N), and the best laws taken deeper (group D)')}</span></span></button>${tick}`}
-function lawsWaitingOf(r){return +((r.laws_by_state||{}).PROPOSED)||0}
-function cardLawsText(held,budget,waiting){return `${fmt(held)}${budget?` of ${fmt(budget)}`:''} laws drawn`+(waiting?`, ${fmt(waiting)} waiting to start`:'')}
-const LAWS_WAITING_TIP='laws drawn counts every law drawn into the blind campaigns, those still waiting in the proposer\u2019s pool among them (32 a campaign at most); the fleet ladder counts a law from the size where its seeds run, so its first rung shows the drawn laws less the waiting ones. The graph count here is read by a slower scan than the ladder\u2019s, so while the fleet runs it trails the ladder a little';
 function classedLaw(p){const S=window.GSD_SYSTEM;return !!(S&&S.classOf&&p&&S.classOf(p.candidate_id)!=null)}
 function blindScope(p){if(!blindScopeOn())return true;const g=p&&p.group;if(g!=null&&g!=='')return String(g)==='A';const b=landscape&&landscape.blind_batches,c=p&&(p.campaign_id??p.batch);return !Array.isArray(b)||c==null||b.includes(String(c))}
 function blindScopeOn(){return String(campaign)==='study'}
@@ -1300,7 +1168,6 @@ function factPoint(row,points){const p=points.get(row[0]+'|'+row[1]),deepest=win
 function selectionKeep(){if(!selectionData||!blindScopeOn())return null;const pts=new Map(landChainPoints().map(p=>[String(p.campaign_id??campaign)+'|'+p.candidate_id,p]));const keep=new Set();
   for(const row of selectionData.facts||[])if(blindScope(factPoint(row,pts)))keep.add(row[0]+'|'+row[1]);return keep}
 function selectionRows(){const SEL=window.GSD_SELECTION;return SEL&&selectionData&&String(selectionData.campaign)===String(campaign)?SEL.ladder(selectionData.facts,selectionKeep()):null}
-const RULE_SHORT={disconnected:'discon',starts_alike:'alike',repeats_a_known_result:'known'};
 const STOP_KINDS=[
   {head:'broke', title:'Laws stopped because the law destroys the graph: empty, too dense, disconnected or no giant component.',
    rules:['empty','too_dense','disconnected','no_giant_component']},
@@ -1311,7 +1178,6 @@ const STOP_KINDS=[
   {head:'cost', title:'Out of reach: laws stopped by what the fleet can afford or run: over budget, memory ceiling, cut, failed, the deep lane full.',
    rules:['over_budget','memory_ceiling','cut','failed','deep_lane_full','invalid_spec']}];
 const STOP_KIND_OF=Object.fromEntries(STOP_KINDS.flatMap(kind=>kind.rules.map(rule=>[rule,kind.head])));
-function ruleShort(g){return RULE_SHORT[g]||String(g).replace(/_/g,' ')}
 function renderSelection(){rungLadderRow()}
 function renderHome(d){last=d;markHomeLoading();renderLive(d);renderTop();paintBlindScope();rungLadderRow();renderGatesBox();refreshStudyNow();refreshSelection();const use=landscape&&String(landscape.campaign_id)===String(campaign),pts=use?landChainPoints():[];if(use){const c=landChainCounts(),model=landscape.score_model||{},parts=model.components||{};channelCounts={d_s:c.d_s_estimates,d_V:c.d_V_estimates,d_B:c.d_B_estimates,d_w:c.d_w_estimates};
 const metaHtml=`<span>${fmt(c.measured_candidates)} measured candidates</span><span title="laws with no dimension estimate on any probe. Open the Explorer and filter Estimates to \u2018refused\u2019 to list them.">${fmt(c.refused_candidates)} refused</span><span title="laws whose measurement landed outside a declared limit: at or above the mean-degree cap, or out of seed budget. A standing property of the measurements, true of history the moment it can be read \u2014 not a count of filter actions.">${fmt(c.limit_hit_candidates)} at a limit</span><span class="${(c.band_candidates?.contracting||0)+(c.band_candidates?.tier2||0)+(c.band_candidates?.tier3||0)+(c.band_candidates?.tier4||0)+(c.band_candidates?.einstein||0)?'good':''}" title="Laws in each band, by how many of the four probes settled under the score (784: between two sizes from N=4,096, on a piece of 4,096 nodes or more): 1 probe, 2, 3 and 4, as the chart's bands are labelled, and the 5th band, all four settled and the Einstein relation d_s = 2 d_f / d_w held at two sizes. In three dimensions d_B and d_w first read at 16,384 (a 3D graph of 4,096 nodes is too small across for their fits), so a 3D law reaches the 5th band only once it is read at 65,536 too. More than one settled is a stronger claim than one: two channels that fail differently agreeing is the cheapest available check on a single probe's false positives; build 274 measured 78 of 104 CONVERGED blocks as probes still drifting. Zero is the expected reading on a young campaign and is a finding, not a fault.">${fmt(c.band_candidates?.contracting||0)} at 1 probe \u00b7 ${fmt(c.band_candidates?.tier2||0)} at 2 \u00b7 ${fmt(c.band_candidates?.tier3||0)} at 3 \u00b7 ${fmt(c.band_candidates?.tier4||0)} at 4 \u00b7 ${fmt(c.band_candidates?.einstein||0)} by Einstein</span>${landChainPicker()}`;const metaKey=`${campaign}|${landscape.revision||''}|${landscape.generated_utc||''}|${landLattices}`;if(metaKey!==landMetaKey){document.getElementById('landMeta').innerHTML=metaHtml;landMetaKey=metaKey}if(currentPage==='home'){drawLandscape(pts.filter(blindScope))}}else{document.getElementById('landMeta').innerHTML='<span>complete landscape warming independently; operational UI remains live</span>';landMetaKey=null}}
@@ -1848,7 +1714,7 @@ function renderSystem(d){
 for(const id of ['explorerQ','explorerGroup','explorerState','explorerEstimate','explorerSample','explorerCoupling','explorerScaling','explorerCoeffScale','explorerMinN','explorerTermMode']){const el=document.getElementById(id);if(el)el.oninput=(id==='explorerQ'?drawExplorerSoon:drawExplorer)}document.getElementById('explorerBody')?.addEventListener('click',ev=>{const th=ev.target.closest('th[data-sort]');if(th)explorerSortBy(th.dataset.sort)});document.getElementById('explorerTerms')?.addEventListener('click',ev=>{const b=ev.target.closest('button[data-op]');if(!b)return;const op=b.dataset.op;if(explorerSelectedTerms.has(op))explorerSelectedTerms.delete(op);else explorerSelectedTerms.add(op);renderExplorerFilters();drawExplorer()});const explorerReload=document.getElementById('explorerReload');if(explorerReload)explorerReload.onclick=()=>loadExplorer(true);const explorerScope=document.getElementById('explorerScope');if(explorerScope)explorerScope.oninput=()=>{const chosen=String(explorerScope.value||'');if(chosen.startsWith('c:')){explorerScope.value='';SYS.switchCampaign(chosen.slice(2));return}explorerLoaded=false;explorerRows=[];drawExplorer();loadExplorer(true)};document.getElementById('studyNow')?.addEventListener('click',ev=>{const card=ev.target.closest('[data-campaign]');if(card)SYS.switchCampaign(card.dataset.campaign)});document.getElementById('landMeta')?.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='landLattices')chooseLandLattices(ev.target.checked)});document.getElementById('topClassedOut')?.addEventListener('change',ev=>chooseTopClassed(ev.target.checked));const explorerClear=document.getElementById('explorerClear');if(explorerClear)explorerClear.onclick=clearExplorerFilters;const reportsManual=document.getElementById('reportsManual');if(reportsManual)reportsManual.onclick=()=>triggerReports('quiet');setInterval(()=>refreshReports(false),4000 );(SYS.every?SYS.every('dashboard capacity',()=>{if(currentPage==='system')return refreshCapacity()}):setInterval(()=>{if(currentPage==='system')refreshCapacity()},4000));(SYS.every?SYS.every('dex and top',()=>{if(currentPage==='map')return window.GSD_MAP?.refresh(false);if(currentPage==='top')return window.GSD_TOP?.refresh(false)},{now:false}):setInterval(()=>{if(currentPage==='map')window.GSD_MAP?.refresh(false);if(currentPage==='top')window.GSD_TOP?.refresh(false)},4000));setInterval(updateLiveClocks,250);
 function heardWork(said){said=said||{};if(currentPage==='top')window.GSD_TOP?.refresh(true);else if(currentPage==='map')window.GSD_MAP?.refresh(true);else if(currentPage==='home'&&said.readings){refreshSelection(true);scheduleLandscape(0)}}
 SYS.onWork?.(heardWork);
-window.addEventListener('rr:campaign',ev=>{const next=String(ev.detail.campaign);if(campaign!==next){campaign=next;explorerLoaded=false;explorerRows=[];explorerMeta={};explorerSelectedTerms.clear();landscapeRevision=null;homeLoading={campaign:next,overview:false};markHomeLoading()}renderStudyNow(studyNow);paintCampaignScope();scheduleLandscape(0);if(currentPage==='explorer')loadExplorer(true);if(currentPage==='reports')refreshReports(true);if(currentPage==='campaigns')refreshGate()});window.addEventListener('rr:overview',ev=>{if(homeLoading)homeLoading.overview=true;last=ev.detail;renderHome(last);if(currentPage==='system')renderSystem(last);
+window.addEventListener('rr:campaign',ev=>{const next=String(ev.detail.campaign);if(campaign!==next){campaign=next;explorerLoaded=false;explorerRows=[];explorerMeta={};explorerSelectedTerms.clear();landscapeRevision=null;homeLoading={campaign:next,overview:false};markHomeLoading()}paintCampaignScope();scheduleLandscape(0);if(currentPage==='explorer')loadExplorer(true);if(currentPage==='reports')refreshReports(true);if(currentPage==='campaigns')refreshGate()});window.addEventListener('rr:overview',ev=>{if(homeLoading)homeLoading.overview=true;last=ev.detail;renderHome(last);if(currentPage==='system')renderSystem(last);
   if(currentPage==='reports'){updateLiveClocks();reportTick=(reportTick||0)+1;if(reportTick%5===0)refreshReports()}});
 async function copyText(text){return SYS.copyText(text)}
 
@@ -2295,7 +2161,7 @@ function authorInheritedSign(){
 function authorPerTermHtml(){
   const ops=[...authorTerms];
   if(!ops.length)return '<h3>Terms</h3><div class="muted">select at least one term above</div>';
-  const defaultMags=authorGridValue('magnitudes'),defaultScales=authorGridValue('scales');
+  const defaultScales=authorGridValue('scales');
   const defaultSign=authorInheritedSign();
   const rows=ops.map(op=>{
     const own=authorTermGrid(op);
@@ -2387,7 +2253,7 @@ function authorInheritedHtml(){
   return `<details class="inherited"${differ?' open':''}><summary>Carried over from ${esc(source)}: ${rows.length} fields, ${differ?`<b>${differ} differ from the shipped defaults</b>`:'all of them the shipped defaults'}</summary>
     <table class="inherited-table"><thead><tr><th>field</th><th>what it is</th><th>value</th><th></th></tr></thead><tbody>${body}</tbody></table></details>`;}
 function authorGridHtml(){
-  const scales=authorGridValue('scales'),mags=authorGridValue('magnitudes');
+  const scales=authorGridValue('scales');
   const pills=GRID_SCALES.map(s=>`<button type="button" class="filter-pill${scales.indexOf(s)>=0?' active':''}" data-scale="${esc(s)}" title="how the coefficient depends on N">${esc(s)}</button>`).join('');
   const dirty=Object.keys(authorGrid).length;
   const ops=[...authorTerms],per=authorGrid.per_term||{};
@@ -2533,7 +2399,7 @@ document.getElementById('campaignsReload')?.addEventListener('click',()=>refresh
 document.getElementById('campaignsNew')?.addEventListener('click',()=>{
   const rows=(campaignsData&&campaignsData.campaigns)||[];
   if(rows.length)openCampaignAuthor(rows[0].campaign_id)});
-window.GSD_APP_READY=true; window.GSD_APP={LIVE_HOSTS,renderCapacity,refreshReports,pollLandscape,chooseTopClassed,paintBlindScope,get topClassedOut(){return topClassedOut},blindScope,blindScopeOn,wholeTop,landChainCounts,factPoint,set studyNowData(v){studyNow=v;},updateLiveClocks,liveElapsedHtml,STOP_KINDS,STOP_KIND_OF,heardWork,paintLiveMode,ladderPerLaw,lawCode,lawCodeQuery,lawGroupOf,paintLiveGroups,LAW_GROUPS,renderWorkerCount,setWorkerCount,renderWorkload,setWorkload,setUpFolds,toggleFold,chooseLandLattices,landChainPoints,loadExplorer,atlasEinstein,calibMarginBands,markHomeLoading,candidateHref,renderStudyBundles,renderStudyNow,get studyNowRetryMs(){return STUDY_NOW_RETRY_MS;},sideOf,isStandingControls,paintCampaignScope,explorerStudy,mergeFilterOptions,set homeLoading(v){homeLoading=v;},get homeLoading(){return homeLoading;},set landWaiting(v){landWaiting=v;},set studyBundles(v){studyBundles=v;},set reportStatusForTest(v){reportStatus=v;},refreshReports,oneSeedReading,readingFromLine,set reportsAnsweredAt(v){reportsAnsweredAt=v;},get reportsAnsweredAt(){return reportsAnsweredAt;},refreshCampaigns,drawLandscape,drawExplorer,explorerSortBy,set explorerRows(v){explorerRows=v||[];explorerLoaded=true;},get explorerRows(){return explorerRows;},set landscape(v){landscape=v;},set selectionData(v){selectionData=v;},get selectionData(){return selectionData;},set studyHours(v){studyHours=v;},renderSelection,selectionKeep,renderStudyNow,get landscape(){return landscape;},set campaign(v){campaign=v;},get campaign(){return campaign;},get explorerSort(){return explorerSort;},set explorerSort(v){explorerSort=v;},renderHome,renderLive,renderSystem,renderStranded,reportQuietHtml,set reportAdmin(v){reportAdmin=!!v;},memoryAdmissionRow,renderReports,renderCalibration,renderGate,refreshGate,landingPage,renderCampaigns,refreshCampaigns,renderCampaignPanel,renderCampaignAuthor,openCampaignAuthor,set authorGrid(v){authorGrid=v||{};},get authorGrid(){return authorGrid;},set authorWindow(v){authorWindow=v||null;},get authorWindow(){return authorWindow;},set authorCheck(v){authorCheck=v||null;},set campaignsData(v){campaignsData=v||null;},get campaignsData(){return campaignsData;},renderProbeAtlas,renderTop,leaderRow,budgetText,rungLadderRow,get hitPoints(){return hitPoints;},get bandLayout(){return bandLayout;},get labelHits(){return labelHits;},set channelCounts(v){channelCounts=v||{};},get channelCounts(){return channelCounts;},
+window.GSD_APP_READY=true; window.GSD_APP={LIVE_HOSTS,renderCapacity,refreshReports,pollLandscape,chooseTopClassed,paintBlindScope,get topClassedOut(){return topClassedOut},blindScope,blindScopeOn,wholeTop,landChainCounts,factPoint,set studyNowData(v){studyNow=v;},updateLiveClocks,liveElapsedHtml,STOP_KINDS,STOP_KIND_OF,heardWork,paintLiveMode,ladderPerLaw,lawCode,lawCodeQuery,lawGroupOf,paintLiveGroups,LAW_GROUPS,renderWorkerCount,setWorkerCount,renderWorkload,setWorkload,setUpFolds,toggleFold,chooseLandLattices,landChainPoints,loadExplorer,atlasEinstein,calibMarginBands,markHomeLoading,candidateHref,renderStudyBundles,isStandingControls,paintCampaignScope,explorerStudy,mergeFilterOptions,set homeLoading(v){homeLoading=v;},get homeLoading(){return homeLoading;},set landWaiting(v){landWaiting=v;},set studyBundles(v){studyBundles=v;},set reportStatusForTest(v){reportStatus=v;},refreshReports,oneSeedReading,readingFromLine,set reportsAnsweredAt(v){reportsAnsweredAt=v;},get reportsAnsweredAt(){return reportsAnsweredAt;},refreshCampaigns,drawLandscape,drawExplorer,explorerSortBy,set explorerRows(v){explorerRows=v||[];explorerLoaded=true;},get explorerRows(){return explorerRows;},set landscape(v){landscape=v;},set selectionData(v){selectionData=v;},get selectionData(){return selectionData;},renderSelection,selectionKeep,get landscape(){return landscape;},set campaign(v){campaign=v;},get campaign(){return campaign;},get explorerSort(){return explorerSort;},set explorerSort(v){explorerSort=v;},renderHome,renderLive,renderSystem,renderStranded,reportQuietHtml,set reportAdmin(v){reportAdmin=!!v;},memoryAdmissionRow,renderReports,renderCalibration,renderGate,refreshGate,landingPage,renderCampaigns,refreshCampaigns,renderCampaignPanel,renderCampaignAuthor,openCampaignAuthor,set authorGrid(v){authorGrid=v||{};},get authorGrid(){return authorGrid;},set authorWindow(v){authorWindow=v||null;},get authorWindow(){return authorWindow;},set authorCheck(v){authorCheck=v||null;},set campaignsData(v){campaignsData=v||null;},get campaignsData(){return campaignsData;},renderProbeAtlas,renderTop,budgetText,rungLadderRow,get hitPoints(){return hitPoints;},get bandLayout(){return bandLayout;},get labelHits(){return labelHits;},set channelCounts(v){channelCounts=v||{};},get channelCounts(){return channelCounts;},
 set landscapePayload(v){landscape=v?{campaign_id:campaign,...v}:null;} ,get landscapePayload(){return landscape;},set overviewPayload(v){last=v||null;},get overviewPayload(){return last;}};const stale=document.getElementById('gsdClientFailure');if(stale)stale.remove();const copyRaw=document.getElementById('copyRawJson');if(copyRaw)copyRaw.onclick=async()=>{const raw=document.getElementById('raw'),text=raw?.dataset.copyText||raw?.textContent||'';const prior=copyRaw.textContent;try{const ok=await copyText(text);copyRaw.textContent=ok?'copied':'copy failed'}catch(_){copyRaw.textContent='copy failed'}setTimeout(()=>{copyRaw.textContent=prior},1200)};
 const repaintLandscape=()=>{const shown=shownLandscape();if(shown&&currentPage==='home')drawLandscape(landChainPoints());if(currentPage==='explorer'&&explorerLoaded)drawExplorer()};
 addEventListener('resize',repaintLandscape);window.addEventListener('rr:hero-metrics',repaintLandscape);if(window.GSD_CAMPAIGN){campaign=String(window.GSD_CAMPAIGN);scheduleLandscape(0)}

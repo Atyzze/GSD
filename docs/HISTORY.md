@@ -189,6 +189,16 @@ made; a time without a Z is the operator's local time.
 * **What a film shows and how it is named** (2026-12-21 16:55 and 16:57): the mean degree whole in the bottom plot; a chain still changing at its end carried on
   "at least for a short while, show the transition"; the share of proposed moves accepted, as a line and a number ("it might look frozen, but is it ...
   really frozen?"); no text over another; the file named by the law's short id, "only the first 4 last 4 and middle 8 symbols".
+* **A film tells every degree apart and goes on while its energy falls** (2026-12-21 23:07, of the film of C75 924a~580cf0a7~1cce from random: "what the hell is happening in this
+  one? it makes me want to run it longer .... what does the rest of the data/math say?"; 23:35, asked whether to change the tool so: "yes"; 2026-12-22 00:13, of the handover that
+  worked it out: "can we fold/plan the following item/handover into the build road map please? go with the defaults it recommended"): 1126.
+* **What comes after the ten builds, in order** (2026-12-22 00:44): 196 is "just reconfirming the existing code/dex-results basically"; first "near perfect etas ready for all classes and
+  observed behavior including perfect thermalization prediction across the rungs and starts"; "when theres no more data left to squeeze/compress then we do one final update of the blind draw
+  gates", to skip laws "whos behavior is already known & classified"; the draw goes on "until its completely exhausted and nothing new shows up anymore even after a week of this
+  self-updating loop"; "then, only then ... will we add the curvature term back, and then another"; targeted sweeps; the engines and languages compared over the whole dex; "then only
+  then, might we consider directed graphs". And "somewhere in there" the schemas rethought, "always just planned migrations". The table is in `docs/ROADMAP.md`, "After 1131".
+* **A film's thumbnail is its last frame** (2026-12-22 00:44: "capturing the final state is more ... accurate/better-representative of the video, it would help me
+  classify/sort/describe them"): each film carries it as its cover, and `tools/film_covers.py` gives it to films already made (1126).
 * **The explorer searches every campaign** unless one is chosen (2026-12-21 16:55). **Backgrounds are black**, "rfb0,0,0 on all color channels and no let
   through", in the pages and the films (17:28).
 * **The plan of 2026-12-20 evening, every recommendation taken** (2026-12-20 21:45: "agree with all recommendations, start

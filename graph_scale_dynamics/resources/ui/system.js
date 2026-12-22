@@ -108,7 +108,7 @@
           <span class="gsd-build-dot"></span><span title="build ${esc(build)}: a law's full code is this build, its campaign and its graph, B${esc(build)}-C6-G7">GSD B${esc(build)}</span><span class="gsd-build-hash">#${esc(shortFingerprint)}</span>${cfg.devMode?'<span class="gsd-dev-mode" title="GSD_DEV_MODE is set: the science freeze is advisory and policy epochs are mutable. Every decision, report and bundle from this run is stamped development_mode=true.">DEV MODE</span>':''}
         </a>
         <nav class="gsd-main-nav">
-          ${navLink('Home','home','/')}${navLink('Dex','map','/dex')}${navLink('Top','top','/top')}${navLink('Campaigns','campaigns','/campaigns')}${navLink('Explorer','explorer','/explorer')}${navLink('Reports','reports','/reports')}${navLink('Calibration','calibration','/calibration')}${navLink('System','system','/system')}
+          ${navLink('Home','home','/')}${navLink('Dex','classes','/dex')}${navLink('Top','top','/top')}${navLink('Campaigns','campaigns','/campaigns')}${navLink('Explorer','explorer','/explorer')}${navLink('Reports','reports','/reports')}${navLink('Calibration','calibration','/calibration')}${navLink('System','system','/system')}
         </nav>
         <div class="gsd-header-actions">
           <span id="gsdClock" class="gsd-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
@@ -1055,10 +1055,6 @@
     element.addEventListener('pointerleave',()=>{ delete element.dataset.hovering; replay(); });
   }
 
-  function pointerIsOverLiveRegion(){
-    for(const element of hoverRegions){ if(element.isConnected!==false&&element.dataset.hovering) return true; }
-    return false;
-  }
 
   function deferrableRedraw(element,redraw,{force=false}={}){
     if(force||!element||!element.dataset.hovering){ if(element) element._deferredRedraw=null; return false; }
@@ -1068,5 +1064,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,pointerIsOverLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

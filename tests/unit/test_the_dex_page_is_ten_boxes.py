@@ -18,13 +18,12 @@ def _boxes(page: str) -> list[str]:
     return re.findall(r'<section class="panel[^"]*">\s*(?:<div[^>]*>\s*)*(?:<details[^>]*><summary[^>]*>)?<h2[^>]*>([^<]+)', page)
 
 
-def test_the_dex_page_is_twice_home_s_boxes_and_no_more():
+def test_the_page_of_the_dex_s_work_holds_nine_boxes_and_no_more():
     home, dex = _page("gsdHome"), _page("gsdMap")
     assert home.count('<section class="panel') == 5, "Home is five boxes: the landscape, the Top 100, the ladder, the gates, now researching"
-    assert dex.count('<section class="panel') == 2 * home.count('<section class="panel'), (
-        "the Dex page is twice Home's boxes: a thing added to the page goes into the box it belongs to")
+    assert dex.count('<section class="panel') == 9, "a thing added to the page goes into the box it belongs to; the classes are a page of their own"
     assert [name.strip() for name in _boxes(dex)] == [
-        "The dex", "In: the import folder", "Syncing to the dex", "Working now", "In focus", "The push", "Classes",
+        "The dex", "In: the import folder", "Syncing to the dex", "Working now", "In focus", "The push",
         "Class ranges", "The record read again", "What the classes tell"]
 
 
@@ -39,7 +38,7 @@ def test_every_place_the_page_writes_into_is_in_its_shell_once():
 def test_a_list_that_grows_with_the_study_scrolls_inside_its_box_or_waits_behind_a_fold():
     dex = _page("gsdMap")
     bounded = set(re.findall(r'id="(map[A-Za-z]+)" class="dex-scroll"', dex))
-    assert {"mapWorking", "mapCurrent", "mapFocusList", "mapQueue", "mapDone", "mapPush", "mapPushEnded", "mapRegister",
+    assert {"mapWorking", "mapCurrent", "mapFocusList", "mapQueue", "mapDone", "mapPush", "mapPushEnded",
             "mapGroups", "mapZonesDone", "mapRegions", "mapVerify", "mapDexLaws"} <= bounded, sorted(bounded)
     folded = set(re.findall(r'<details class="dex-fold" id="[A-Za-z]+"><summary[^>]*>.*?</summary><div id="(map[A-Za-z]+)"', dex))
     assert {"mapFocusList", "mapQueue", "mapDone", "mapPushEnded", "mapZonesDone", "mapRegions", "mapLegend",
@@ -52,4 +51,4 @@ def test_a_list_that_grows_with_the_study_scrolls_inside_its_box_or_waits_behind
 def test_what_a_heading_explains_is_on_its_line_not_under_it():
     dex = _page("gsdMap")
     assert '<div class="muted">' not in dex, "no paragraph of how-to stands under a heading of the Dex page"
-    assert dex.count("<h2 title=") == 10, "every box says what it is on its heading's own line"
+    assert dex.count("<h2 title=") == 9, "every box says what it is on its heading's own line"

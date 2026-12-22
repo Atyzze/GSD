@@ -31,20 +31,5 @@
     const foot=`<tr class=ladder-total><td><b>all</b></td><td></td><td class=num>${cell(sum('under_way'))}</td>${gates.map(g=>`<td class=num>${cell(rules.get(g))}</td>`).join('')}<td class=num>${cell(sum('waiting'))}</td><td class=num>${cell(sum('scoring'))}</td></tr>`;
     return `<table class="ladder selection-ladder"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table>`;
   }
-  const PART_NAMES={A:'blind',N:'focus',D:'depth',system:'system'};
-  function bar(values,unit,names,title){
-    const parts=['A','N','D','system'],total=parts.reduce((t,p)=>t+(+values[p]||0),0);
-    const whole=v=>Math.round(+v||0).toLocaleString('en-US');
-    const share=v=>total>0?Math.round(100*(+v||0)/total):0;
-    const track=parts.map(p=>`<span class="hours-part hours-${p==='system'?'system':p.toLowerCase()}" style="width:${total>0?(100*(+values[p]||0)/total).toFixed(2):0}%" title="${esc((names||{})[p]||p)}: ${esc(whole(values[p]))} ${esc(unit)}, ${share(values[p])}%"></span>`).join('');
-    const words=parts.map(p=>`<span class="hours-word hours-${p==='system'?'system':p.toLowerCase()}-word"><b>${esc(PART_NAMES[p])}</b> ${esc(whole(values[p]))} ${esc(unit)} <span class=muted>${share(values[p])}%</span></span>`).join(' · ');
-    return `<span class=hours-row title="${esc(title)}"><span class=hours-track>${track}</span><span class=hours-words>${words} · <span class=muted>${esc(whole(total))} ${esc(unit)} in all</span></span></span>`;
-  }
-  function hours(h){
-    if(!h||!h.core_hours)return '';
-    const read=h.host_read?`the host read since ${(window.GSD_SYSTEM&&window.GSD_SYSTEM.clockLocal)?window.GSD_SYSTEM.clockLocal(h.since,{date:true}):new Date(h.since).toLocaleString()}, ${h.host_cores} cores`:'the host not read yet: the system’s share waits for the telemetry';
-    return bar(h.core_hours,'core-h',h.names,`core-hours, counted from every attempt’s wall time (one worker one core): blind (A), the focus’s neighbours, seeds and seeded laws (N), the push (D), and the system’s own use, the host’s total less the workers’ (the laws of known answer a folder was given before 1001 among it); ${read}`)
-      +bar(h.memory_gib_hours,'GiB-h',h.names,`memory held over time: each attempt’s peak memory times its wall time, in GiB-hours, the same four parts; the system’s is the host’s memory in use less the workers’; ${read}`);
-  }
-  window.GSD_SELECTION={ladder,render,hours,bar,deepest};
+  window.GSD_SELECTION={ladder,render,deepest};
 })();

@@ -291,7 +291,7 @@ check('922: a trend is derived from the numbers the chains\u2019 plots already d
   const one = (key, extra) => Object.assign({ key, label: key, about: 'x' }, extra || {});
   const series = { empty: [{ n: 1024 }] }, hollow = { empty: [] };
   const names = sandbox.TC_CHAINS ? null : null;
-  const lacks = (q, rs) => { const all = {}, none = {}; sandbox.tcChainKeys().forEach((k) => { all[k] = k === 'empty' ? series.empty : []; none[k] = []; });
+  const lacks = (q, rs) => { const all = {}, none = {}; vm.runInContext('TC_CHAINS.map((ch) => ch.key)', sandbox).forEach((k) => { all[k] = k === 'empty' ? series.empty : []; none[k] = []; });
     const found = sandbox.tcMissing(rs, q, all, none); return found ? String(found.textContent) : null; };
   const deep = [{ n: 1024, empty: {} }, { n: 262144, empty: {} }, { n: 1048576, empty: { d_s: cell(null, null, 0, 3) } }];
   if (lacks(one('triangles_per_node', { maxN: 262144 }), deep) !== 'N=262,144: not read yet; N=1,048,576: not computed above N=262,144') {
@@ -319,7 +319,7 @@ check('995: a size whose seeds did not all certify is a gap in every plot across
                                      mean_degree: cell(4.0, 0, 3, 3), reach: cell(10, 0, 3, 3) } },
                  { n: 16384, empty: refusedSide }];
   const series = {}, hollow = {};
-  sandbox.tcChainKeys().forEach((k) => { series[k] = k === 'empty' ? [{ n: 1024 }] : []; hollow[k] = []; });
+  vm.runInContext('TC_CHAINS.map((ch) => ch.key)', sandbox).forEach((k) => { series[k] = k === 'empty' ? [{ n: 1024 }] : []; hollow[k] = []; });
   const said = 'N=16,384: refused: not at rest (1 of 3 seeds certified)';
   [['d_s', true], ['d_V', true], ['d_B', true], ['d_w', true], ['mean_degree', false]].forEach(([key, probe]) => {
     const box = sandbox.tcMissing(rungs, Object.assign({ key, label: key, about: 'x' }, probe ? { probe: true } : {}), series, hollow);
@@ -1835,7 +1835,7 @@ async function pageChecks() {
   const filmRows = nodesWhere(filmsBox, (n) => (n.attributes || {})['data-film']);
   const listed = nodesWhere(filmsBox, (n) => n.tagName === 'A' && n.attributes['data-film-get'] === 'film-a-empty-n4096-s8')[0];
   if (filmRows.length !== 2 || nodesWhere(filmsBox, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-play'] === 'film-a-empty-n4096-s8').length !== 1
-      || !String(filmsBox.textContent).includes('carried on past the run’s end from sweep 1,920 to 4,549 (its edge count settled)')
+      || !String(filmsBox.textContent).includes('carried on past the run’s end from sweep 1,920 to 4,549 (its edges and its energy settled)')
       || !String(filmsBox.textContent).includes('3.3 MB, made in 10 min (10 s run again, 7 min laid out, 3 min drawn)') || !listed || listed.attributes.download !== EMPTY_FILM
       || !String(listed.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film') || !String(filmsBox.textContent).includes(`kept as video/${EMPTY_FILM}`)) {
     throw new Error(`1122: every film of the law is listed under the table, a made one played here or downloaded, with its size and what it took: ${filmsBox.textContent}`);

@@ -44,7 +44,7 @@ function measure({ meta }) {
   }
   if (dumpPath && !fs.existsSync(dumpPath)) { console.log('FAIL the smoke wrote no layout dump'); process.exitCode = 1; await browser.close(); return; }
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8')
-    .replace(/__GSD_BUILD_NUMBER__/g, '0').replace(/<script[\s\S]*?<\/script>/g, '');
+    .replace(/__GSD_BUILD_NUMBER__/g, '0').replace(/__GSD_HOME_HREF__/g, '/').replace(/<script[\s\S]*?<\/script>/g, '');
   const page = await browser.newPage();
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());

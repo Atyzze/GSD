@@ -17,6 +17,7 @@ FOLDS = {
     "classes": ("groups", "classes"),
     "alone": ("groups", "zones"),
     "pushes_ended": ("push", "done"),
+    "classes_written": ("dex", "class_table", "classes"),
 }
 KEPT = {
     "alone": ("number", "status", "laws", "class"),
