@@ -38,7 +38,7 @@ def without_terms(design: dict, spec: dict, *, log=print) -> dict:
     out = deepcopy(spec)
     out["operator_whitelist"] = [op for op in whitelist if op not in left_out]
     log(f"study {design['study']} draws from {len(out['operator_whitelist'])} terms, {', '.join(left_out)} out of "
-        "its pool: every law drawn runs, and its law budget is the laws that run")
+        "its pool: every law drawn runs")
     return out
 
 
@@ -300,6 +300,7 @@ def around_the_draw(entry: dict) -> dict:
     return {key: value for key, value in dict(entry).items() if key != DRAW_ENGINE}
 
 
+FIRST_CAMPAIGN = "first_campaign"
 NO_DRAW = "study {study}'s design draws no law blind (its law budget is 0): the blind campaign is paused at its start"
 
 
@@ -407,6 +408,8 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
         from graph_scale_dynamics.scheduling import work_groups
         if not work_groups.shares(repo):
             work_groups.set_shares(repo, design["groups"])
+    if design.get(FIRST_CAMPAIGN) is not None:
+        repo.number_campaigns_from(design[FIRST_CAMPAIGN])
     first = None
     for index, entry, campaign, laws in planned:
         seed = seed_of(design, index, search_seed)
@@ -420,10 +423,10 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
         first = first or campaign_id
         for law in laws:
             campaign_laws.put(repo, campaign_id, law["spec"], CandidateState.PROPOSED.value, law=law["candidate_id"])
-        laws_budget = int(budget if budget is not None else design["law_budget"])
+        laws_budget = budget if budget is not None else design["law_budget"]
         if entry["kind"] == BLIND and laws_budget:
-            budget_once(repo, campaign_id, laws_budget, reason=f"study {design['study']}'s law budget")
-        if entry["kind"] == BLIND and not laws_budget:
+            budget_once(repo, campaign_id, int(laws_budget), reason=f"study {design['study']}'s law budget")
+        if entry["kind"] == BLIND and laws_budget == 0:
             from graph_scale_dynamics.operations import campaign_control
             campaign_control.pause(repo, campaign_id, reason=NO_DRAW.format(study=design["study"]))
         if entry["kind"] == MAP:
@@ -435,7 +438,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
             + (f"the {len(laws):,} laws the design lists" if entry["kind"] == LISTED else
                f"{len(laws):,} laws around the design's holders" if laws else
                "empty until a bundle seeds it (the Map page)" if entry["kind"] == SEED else
-               f"drawn blind, law budget {laws_budget:,}")
+               "drawn blind, " + ("with no limit of laws" if laws_budget is None else f"law budget {int(laws_budget):,}"))
             + f"; {', '.join(f'{k} {v}' for k, v in design['axes'].items())}; to N={campaign['budgets']['max_n']:,}; "
             + (f"chains from empty, {', '.join(start['name'] for start in design['starts'])}"
                if design.get("starts") else "each law with a chain from a shape at the atlas's degree")

@@ -36,6 +36,7 @@ READER_FILES = (
     "graph_scale_dynamics/scheduling/run_length_floor.py",
     "tools/study_194_reading.py",
     "tools/study_195_reading.py",
+    "tools/study_196_reading.py",
     "tools/floor_audit.py",
 )
 

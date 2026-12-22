@@ -230,6 +230,14 @@
    "readings": [
     "graph_scale_dynamics/resources/readings/study_195_reading.json"
    ]
+  },
+  {
+   "id": "196",
+   "notes": "the blind draw as what the fleet does whenever nothing else waits, committed at 1125: campaign 0, 193's draw on a new search seed with no limit of laws, every law, size, start and seed a job of its own, to 65,536; one gate of 193's fewer holds a law back (starts_alike); a fresh folder, no dex read in, no zone, no push and no healing by itself; read by tools/study_196_reading.py, Q1 to Q8",
+   "design": "graph_scale_dynamics/resources/readings/study_196_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_196_criterion.json",
+   "laws": null,
+   "status": "committed at 1125, not started"
   }
  ]
 }

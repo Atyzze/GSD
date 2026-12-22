@@ -1,4 +1,4 @@
-# The next build is 1125
+# The next build is 1126
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,16 +11,25 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1125: study 196, campaign 0
+## 1126: the Dex page as a list of classes
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 4): "start study 196 from a fresh data set again, where we again always
-default to the default action of doing blind draws if there is no other work ... call it campaign 0".
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 5): "an updated/condensed/simplified dex page that mainly lets you browse through all the CLASSESS".
 
-* **The design**: 193's blind draw (its grid, starts, ladder, seeds a start) on 195's rules of length, as one campaign with no limit of laws, numbered 0; the
-  focus by hand; no dex read in. Budgets are one start's since 1123 (`docs/build_notes/BUILD1123_NOTES.md`).
-* **Its gates**: on 195's laws, each a law a space probe reads, check what every gate of 193's draw would have stopped before keeping it.
-* **Its criterion, committed before it starts**: the rules it runs on, and what is asked of the draw, against 193's (`study_193_blind_census.json`).
-* **Its reader**, run on a bundle of the sandbox's try.
+* **A class is whole or it is not a class yet.** A law with a start that was not read (refused) has no class of its own: it stands beside the classes it
+  fits. On dex 195: 182 classes, 104 of them holding a refused start; 78 whole classes hold 628 laws; of the 293 laws with a start not read, 78 fit one
+  class, 149 several and 66 none.
+* **The page opens on the classes**: each a row with its eight words, its laws, what its starts end as at its largest size (degree, d_s), the terms its laws
+  share, its best score, how many stand apart. The rest of today's page (the import folder, the sync, the work, the push) behind one fold or a page of its
+  own; the zones' boxes go where no study zones.
+* **Made when the dex is written**, kept in `study_state` (a list and one row a class), so the page reads one small row.
+
+## Study 196, committed at 1125
+
+| part | where |
+|---|---|
+| design | `study_196_design.json`: campaign 0, 193's draw with no limit of laws on 195's rules of length, `starts_alike` recording only, the focus by hand, no dex |
+| criterion | `study_196_criterion.json`: Q1 to Q8, Q7 and Q8 on the first 10,000 laws |
+| reader | `tools/study_196_reading.py`, held by the freeze |
 
 ## Study 195, committed at 1106 and again at 1107
 

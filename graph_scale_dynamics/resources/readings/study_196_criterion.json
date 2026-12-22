@@ -1,0 +1,45 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "196",
+ "committed_utc": "2026-12-21T20:40:00Z",
+ "committed_before": "study 196's first start in its own folder; tried in the sandbox at 1125, its reader run on that try's bundle",
+ "design": "graph_scale_dynamics/resources/readings/study_196_design.json",
+ "design_sha256": "ac3de8dac13cc74af57debdd4d82e6bc4b70afb832b8025de1d8fba91eff7f87",
+ "question": "What do blind laws make when every start is a run of its own, and is the draw run, counted and stopped as its design says?",
+ "read_on": "a bundle of 196's folder, by tools/study_196_reading.py <bundle>. The draw has no end, so what counts laws (Q7, Q8) is judged on its first 10,000 laws in the order they were drawn, once every one of them has ended, and said as it stands before. Q1 to Q4 and Q6 fail at their first exception, at any bundle; Q5 is read on every run of the bundle",
+ "predictions": {
+  "Q1": "a run is one start: no job's record holds the chain of another start, or more than one",
+  "Q2": "no size of a start runs shorter than a smaller one: from N=256 none missed, by start, as tools/floor_audit.py counts it (the ended by a budget, frozen or never certified left out as the rule allows)",
+  "Q3": "every chain's counts add up: 195's six identities between a chain's accepted moves by kind, its edges and the edges it kept of its start, and every reading names the one run it was read on",
+  "Q4": "every stored mean and error of a start at a size is its seeds'",
+  "Q5": "the blind draw takes only what nothing else waits for: at most 5% of the core hours in runs that gave their slot up, no pushed run waiting over ten minutes and no run over two hours while a run of a later kind of work began (193's R6)",
+  "Q6": "no gate that holds stops a law that scores: of the laws empty, disconnected, too_dense and nothing_read stop, and of the tenth the first three let through, none has a score above 0. One that does names the gate, which then records only until it is mended",
+  "Q7": "laws score as often as in 193's draw or oftener: at least 85 of the first 10,000. 193 held back nine in ten of the laws whose starts all end alike; 196 holds none",
+  "Q8": "no law grows a plane from nothing: no law of the first 10,000 scores on the empty or the random start at a dimension of 1.5 or more. 193's largest was 1.21. This is the question the search is for: one law that breaks it is the find, and is run again on new seeds before anything is said of it"
+ },
+ "bars": {
+  "Q6": {
+   "gates": [
+    "disconnected",
+    "empty",
+    "nothing_read",
+    "too_dense"
+   ]
+  },
+  "Q7": {
+   "scoring": 85,
+   "laws": 10000
+  },
+  "Q8": {
+   "under": 1.5,
+   "before": 1.21,
+   "laws": 10000
+  }
+ },
+ "bars_from": "zero where a wrong call is possible (the operator, 2026-12-19 00:57: \"no we want 0%\"); Q7 and Q8 from 193's blind draw of 10,000 laws (study_193_blind_census.json: 85 score, 17 of them on the empty or the random start, the largest dimension there 1.21)",
+ "reported": {
+  "census": "how far the laws were read by kind of temperature, how many score and on which start (research/blind_census.py), beside 193's",
+  "degrees": "the degree predictor against every reading from empty from N=1,024 of a law of degrees alone at a finite temperature: 63 of 63 within 0.05 in 195"
+ },
+ "what_follows": "Q1 to Q4 fail: the runs are not what the design says, and the cause is mended before anything is read on them. Q5 fails: the order of the work is mended while the study runs on. Q6 fails: the gate named records only. Q7 fails: what 196 does differently costs laws that score, and the 10,000 are compared with 193's by kind. Q8 fails: that law, and what it is made of, comes before everything else"
+}

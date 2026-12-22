@@ -41,10 +41,10 @@ folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and
 1. **1122**, made: films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
 2. **1123**, made: a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
    alone. Whether empty and random agree is a reading, no condition. A fresh schema.
-3. **1124** (this build): labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
+3. **1124**, made: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
    already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
    its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
-4. **1125: study 196**, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
+4. **1125: study 196** (this build), a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
 5. **1126**: the Dex page becomes a list of classes; a start that was not read makes no class of its own (104 of 195's 182 classes hold one).
 6. **1127**: a class's page: what its laws share, their ranges, each start by size, the outliers.
 7. **1128**: proof by start and size that no move can be taken, checked against 195's runs, then used to skip them (52 of 422 core hours there).

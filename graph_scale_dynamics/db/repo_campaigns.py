@@ -37,6 +37,10 @@ class CampaignStore:
         proposed = secrets.token_hex(16)
         return self.set_flag_if_absent("research_instance_id", proposed)
 
+    def number_campaigns_from(self, number: int) -> None:
+        if not self.conn.execute("SELECT 1 FROM campaigns LIMIT 1").fetchone():
+            self.set_flag("next_campaign_number", str(int(number)))
+
     def _next_campaign_id_locked(self) -> str:
         self.conn.execute(
             "INSERT INTO control(key,value) VALUES('next_campaign_number','1') "
@@ -51,8 +55,8 @@ class CampaignStore:
             number = int(row["value"])
         except (TypeError, ValueError) as exc:
             raise RuntimeError("campaign number allocator is corrupt") from exc
-        if number <= 0:
-            raise RuntimeError("campaign number allocator must remain positive")
+        if number < 0:
+            raise RuntimeError("a campaign's number is a whole number from 0")
         campaign_id = str(number)
         while self.conn.execute(
             "SELECT 1 FROM campaigns WHERE campaign_id=?", (campaign_id,)

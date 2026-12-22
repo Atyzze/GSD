@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1124
+# Handoff: the state of GSD at build 1125
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -24,6 +24,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
 - **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
   pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
+- **1125** (its notes): study 196's design, criterion and reader (`study_196_*.json`, `tools/study_196_reading.py`): campaign 0, the blind draw with no limit
+  of laws, numbered 0, on 195's rules of length; of 193's gates `starts_alike` records only, set against what it would have stopped among 195's laws.
 - **1124** (its notes): every worker keeps one process with the children's modules loaded and forks a child a run (`operations/ready_children.py`); the last
   doubling in three words (`gsd-doubling-2`); a longer run is asked only of a start that has not run that long.
 - **1123** (its notes): **a job is one start.** One law, one size, one start, one seed, with its own certificate, budget, length and ending
@@ -34,7 +36,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **The films** (1115 to 1122): `research/film.py` makes one from a seed run again, refused where its end is not its record's; `operations/films.py` queues them in
   `auxiliary_attempts`, no schema of their own; `docs/ARCHITECTURE.md`, "Films as queued work".
 - **The dex's open size leads and never bars** (1116, `operations/bottom_up.py`): seeds at or below it first, then every other campaign, then the smallest size above it.
-- **What waits on the operator**: to put 1122 (never 1123) over 195's folder; to merge the pull requests (#122 and after hold 1116 on; `main` stood at 1106).
+- **What waits on the operator**: to start 196 on 1125 in a new folder (195's stays on 1122); to merge the pull requests (#122 and after hold 1116 on; `main` stood at 1106).
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
 - **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
   start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the

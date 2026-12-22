@@ -878,6 +878,17 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 
+## tools/study_196_reading.py
+
+Study 196's eight bars (`study_196_criterion.json`, committed at 1125) on its bundle: how many laws campaign 0 drew and how many of the first ended, in the
+order drawn; **Q1** no run's record holds more than one start; **Q2** the floor by start from 256 (`scheduling/run_length_floor.audit`), none missed;
+**Q3** 195's T7 over every chain; **Q4** 195's T8; **Q5** 193's R6 over the bundle's runs; **Q6** no law the gates that hold (`empty`, `disconnected`,
+`too_dense`, `nothing_read`) stopped or let through scores; **Q7** at least 85 of the first 10,000 laws score (193's count); **Q8** none of them scores on
+the empty or the random start at a dimension of 1.5 or more. Beside them the draw's census (`research/blind_census.py`) and the degree predictor.
+Q7 and Q8 are judged once the first 10,000 laws have ended, the rest at any bundle.
+
+    python3 tools/study_196_reading.py <bundle folder | .tar.zst> [--json <file>]
+
 ## tools/study_195_reading.py
 
 Study 195's eight bars (`study_195_criterion.json`, committed at 1106 and again at 1107 with T7 and T8) on its bundle, over the 754 members of dex 194 its law list names.

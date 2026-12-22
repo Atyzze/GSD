@@ -682,6 +682,12 @@ any time; T1 (no member differs from its record), T2 (no archived law runs), T7 
 add up; 1107) and T8 (every stored mean is its seeds'; 1107) fail at their first exception, the rest are judged once every member is read
 at 65,536 or has ended. From 1107 a chain's row says how many of its own start's edges its graph still holds, after each chunk and at the end. Who left the dex, and every number that moved: the Dex page's fold "two dexes compared", dex 194 against the folder's last.
 
+**Study 196, campaign 0** (committed at 1125): in a new, empty folder on 1125, nothing in its `import/`: `uv run python main.py run --allow-host <host>
+--study 196`. 195's folder may be stopped first and kept. Campaign 0 draws laws blind whenever nothing else waits, with no limit of laws: a seed pressed
+for, a film, a law pushed and a dex put in `import/` come first. 193's draw on 195's rules of length, every start a run of its own, `starts_alike` recording
+only. `python3 tools/study_196_reading.py <bundle>` reads Q1 to Q8, committed before any start; Q7 and Q8 are judged on the first 10,000 laws once each has
+ended.
+
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
 the zone's workers now; the next, who runs now against the zone's share. In the rings table, "running", "queued" and
