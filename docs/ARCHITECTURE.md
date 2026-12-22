@@ -1355,8 +1355,8 @@ the same kind overlaps it on every axis, which it then joins.
 **A study seeded from bundles** (865, `operations/study_seed.py`): a design with `"focus": true` begins the focus at
 its start, and a campaign of kind `seed` (hand policy, empty, its gates recording `starts_alike` and `nothing_read`)
 outside the let-through ledger and the learning batches (`db/decision_store.OUTSIDE_THE_LEDGER`, `_study_place`). The
-Map page's "seed from a bundle" (`do: seed`) reads a bundle's `study.json`, laws table and `focus.json` (a `.tar.zst`
-through `zstd`, streamed, or a folder), refuses another science hash, puts every law the bundle scores into the seeded
+Map page's "seed from a bundle" (`do: seed`) reads a bundle's `study.json`, laws table and `focus.json` (a `.zip`
+or a folder), refuses another science hash, puts every law the bundle scores into the seeded
 campaign by its spec, and joins its GG regions to the focus's state (`seeded_from`, the holder recorded as mapped); a
 region from a newer bundle of the same study widens the one it gave, a taken number from another study moves to the
 next. The records are the state's `seeded`, on the page and in the bundle's `focus.json`.
@@ -1450,9 +1450,14 @@ free laws, and is placed by `zoning.of_laws` as `cannot run here`, a placed stat
 list is empty; a plan's `search.after_zones: "score"` asks for the best free scoring law as before 927. Then
 `modes.zone_work` is none and the push runs beside the blind draw.
 
+**Every archive is a .zip** (1136, `infrastructure/archives.py`): bundles, dexes and builds, deflated, plain files only, the same bytes each
+time from the same members. It is the one place that opens or writes one (`entries`, `read`, `write`, `unpack`, `stem`); what a file is, its
+first bytes say, not its name. An older `.tar.zst` reads through the same functions where the host has the `zstd` program, and says what to do
+where it has not. On dex 195 a zip is 0.7% larger than the `.tar.zst` it replaces, since the tables inside are compressed already.
+
 **The dex** (882, `operations/dex.py`, contract `gsd-dex-1`; since 918 written as `gsd-dex-2`, "The register of
 zones" below, and this form still read). The data a study hands to the next, with no report in
-it: a `dex_<study>_<utc>.tar.zst` holding `dex.json` (every law that scores, best first: its spec, whose fingerprint
+it: a `dex_<study>_<utc>.zip` holding `dex.json` (every law that scores, best first: its spec, whose fingerprint
 is its id; every code it was known by; every reading of its score as `seen`, each with its source, study and science;
 its `score` under the dex's own science, null where no part of that science read it; the sizes its chains reach; its
 `verified` checks), `chains.ndjson.gz` (per law, size, seed and start: the moves, accepted moves, edges, largest degree
@@ -2601,7 +2606,7 @@ the register of zones; the list of the study's ten deepest laws (`push.deepest`)
 (929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`). From
 1109 what the machine writes for a person is on the host's own clock with its offset (`domain/clock.py`): every line
 of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervisor] ...`) and the names of the
-bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.tar.zst`); a name of before, ending in `Z`,
+bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.zip`); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
 the header's clock shows the server's time on its last answer (its `Date`), every second, amber after twelve
@@ -3100,7 +3105,7 @@ for every reportable campaign at once and resumes exactly what it paused; the AP
 (`/api/reports/study`). Every report is reporting-only: no search, evaluation or scheduling policy reads one. The
 catalog is `research/report_catalog.py`.
 
-**The study bundle**, `study_<id>_<utc>.tar.zst`, every member a plain file, the study's own first:
+**The study bundle**, `study_<id>_<utc>.zip`, every member a plain file, the study's own first:
 
 * `index.html` (`reporting/study_front.py`): what the study found, what deserves a closer look, and what a law costs
   before it runs (report 16's model);

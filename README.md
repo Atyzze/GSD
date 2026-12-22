@@ -101,7 +101,7 @@ finds what it cannot.
 
 Only `tools/package_release.py` makes an archive, and every archive that leaves this machine bumps the build number
 (`docs/agent/NEXT_BUILD.md`, "How to make a build"; the archive's contract, `docs/agent/ENVIRONMENT.md`, section 9).
-`apply_build.py` on the research host refuses a tar made any other way.
+`tools/apply_build.py`, which the operator keeps on the research host, refuses an archive made any other way.
 
 ## Four things that will cost you a campaign
 

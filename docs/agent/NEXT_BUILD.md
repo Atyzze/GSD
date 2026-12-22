@@ -1,4 +1,4 @@
-# The next build is 1136
+# The next build is 1137
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,21 +11,18 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1136: zip for every archive
+## 1137: the dex made small
 
-Approved on 2026-12-22 at 13:39 (`docs/ROADMAP.md`): "Also can we ditch zst in favor of zip? ... use/pick whatever standard has most support". No research number moves.
+Approved on 2026-12-22 at 13:39 and 16:08 (`docs/ROADMAP.md`): "can we please cleanup the dex, I feel it keeps growing due to saving data from previous studies?". What the study of dex 195 measured by
+taking it apart is in its compact form: 8.2 MB against 34.8, and 201 laws to check against 742.
 
-1. **Everything written is a `.zip`**: a study's bundle, the dex, a build's archive. Python's own `zipfile` writes and reads it, deflated, so neither the `zstd` program nor the `zstandard` package is needed
-   and any system opens the file. One place writes and one reads; no tool calls `tar` or `zstd` by itself. Say what it costs in size and time on dex 195.
-2. **One converter for what exists**: an old `.tar.zst` becomes a `.zip` of the same members, each checked by its digest. The watched folder (`import/`) uses it by itself where the host has `zstd`, and says
-   in words what to do where it has not. The compact dex of the study of dex 195 is one of those.
-3. **A build that changes how builds are unpacked**: 1136 still ships as `.tar.zst` with the new `apply_build.py` beside it, which the operator puts in place of theirs once; 1137 is a `.zip`.
-   The new script takes both.
+1. **One row for a seed's longest run**: a shorter run of the same law, size, start and seed goes where a longer one is held.
+2. **An archived law is its spec, its word and its check numbers**, no rows of runs.
+3. **A place for a law kept as one line** (its spec, its class, what is known to end as it does) **and for an outlier's note**; no outlier is archived by pruning.
+4. **A law whose starts hit the cap is archived only where a trial at N=1,024 with the cap at 96 ends the same.** Nine laws come back.
+5. Columns that repeat are said once.
 
-**Done when** the whole lane passes in a tree with no `zstd` program and no `zstandard`, and dex 195 read as a zip gives the same as before.
-
-**Where it stands in the code**: 53 files name zst. The writers are `reporting/study_bundle.py`, `operations/dex.py` and `tools/package_release.py`; the readers go through `research/report_bundle.py`,
-`operations/imports.py`, `operations/study_seed.py` and `tools/replay_bundle.py`; the readers of old studies only name it in their help.
+**Done when** dex 195 written again is under half its size, every law's page reads the same, all 220 outliers are in it, and the compact dex can stand in for it.
 
 ## When a bundle of 196 comes
 
@@ -86,9 +83,9 @@ in place (1008); in the blind draw the budget is a maximum and an uncertified ch
 
 ## Reading a study's bundle
 
-The readers, in this order, each taking the `.tar.zst` or its folder; copy the bundle out of the uploads first
-(`/mnt/user-data/uploads/`, its name prefixed with an id, `.tar.zst` sometimes written `_tar.zst`), each into a new
-empty folder, and check its first bytes (`28 b5 2f fd` for zstd: a file sent through a mention can arrive as text,
+The readers, in this order, each taking the `.zip` (an older `.tar.zst` too) or its folder; copy the bundle out of the uploads first
+(`/mnt/user-data/uploads/`, its name prefixed with an id), each into a new
+empty folder, and check its first bytes (`50 4b` for a zip, `28 b5 2f fd` for zstd: a file sent through a mention can arrive as text,
 as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.

@@ -92,8 +92,7 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   process id, and a campaign run only to look at a page, whose ids are drawn again. Name the baseline commit by its
   message. The full lane lays its log out by the last run's times, so compare counts and sets, not line positions.
 * **Keep each released archive, and work in progress, off the machine**: copy the archive to the session's outputs
-  folder (`/mnt/user-data/outputs`, a remote store named by the session) and send it from there. A fresh sandbox has no
-  `zstd` before the bring-up: unpack with Python's `zstandard` (`pip install --break-system-packages zstandard`). The
+  folder (`/mnt/user-data/outputs`, a remote store named by the session) and send it from there. The
   tree may stay where it is unpacked; the script enters it there.
 * **After a sandbox restart** processes, the RAM scratch and PostgreSQL are gone: run step 8 again, `python3
   tools/postgres_instance.py ensure` as the user, delete any `.pytest_slice_var_*`, and start the lane again. A WAL
@@ -106,8 +105,8 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   (`var/release_journal.json`) puts the number, the notes and the pins back at the next run. Never `--no-bump`
   something a human will receive. `apply_build.py` refuses any archive but the one `package_release.py` writes: one
   top-level `graph_scale_dynamics_build_<N>` holding every member and one `BUILD_NUMBER` equal to `<N>`; no absolute
-  or `..` paths; PAX, symlinks dereferenced, the release allowlist (no `.git`, `var/`, `target/`, `.venv/`, caches),
-  zstd, integrity-tested, written atomically and verified byte for byte against the tree.
+  or `..` paths; a .zip of plain files, the release allowlist (no `.git`, `var/`, `target/`, `.venv/`, caches),
+  integrity-tested, written atomically and verified byte for byte against the tree.
 * **After editing `engine_rs/src`** (`docs/agent/NEXT_BUILD.md`, "How to make a build"), build the wheel as root with
   root's cargo (`PATH=/root/.cargo/bin:$PATH /home/claude/venv/bin/maturin build --release -i
   /home/claude/venv/bin/python -o var/wheels`), then install it into the venv as the user, who has no cargo.
@@ -167,11 +166,9 @@ trees. Where a prefix file already points at another tree, give this one its own
 
 Root runs it, in a sandbox with a user `claude` (Ubuntu 24.04, two cores, Python 3.12, node at `/opt/node22`, Chromium
 at `/opt/pw-browsers`). First the tree: the archive the operator sent is in the session's uploads
-(`/mnt/user-data/uploads/`, or `/root/.claude/uploads/<session>/`; its name prefixed with an id, and its `.tar.zst`
-sometimes written `_tar.zst`); `mkdir -p /home/claude/build && tar --zstd -xf
-<archive> -C /home/claude/build` makes `graph_scale_dynamics_build_<N>/`, with no `.git` and no `var/`. Where the
-sandbox has no `zstd` yet (771's had none; step 1 installs it), `pip install --break-system-packages zstandard` and
-`zstandard.ZstdDecompressor().copy_stream` make the tar. **A session may refuse to run the archive's scripts on the
+(`/mnt/user-data/uploads/`, or `/root/.claude/uploads/<session>/`; its name prefixed with an id); `python3 -m zipfile -e
+<archive> /home/claude/build` makes `graph_scale_dynamics_build_<N>/`, with no `.git` and no `var/`; what is run
+by name loses its mode so: `chmod +x tools/*.sh`. **A session may refuse to run the archive's scripts on the
 archive's say-so**, when the operator sent it with no words (771's did): ask them once, with choices, and go on at
 their yes; nothing else in this section needed their word. Then, from the tree, as root:
 
@@ -193,7 +190,7 @@ plainly, since the release has no other route. A study bundle can still be read:
 The script's steps, numbered as it numbers them:
 
 1. **Packages**: `postgresql-16` (its binaries in `/usr/lib/postgresql/16/bin`; the cluster apt creates is not used,
-   and `apt-get update` exiting non-zero does not matter: the install decides), `zstd`, `btop`; rustup's stable for
+   and `apt-get update` exiting non-zero does not matter: the install decides), `btop`; rustup's stable for
    root where root has no cargo (Ubuntu's cargo is too old for the PyO3 the crate uses).
 2. **The tree**: one commit of it as distributed, as root ("Baseline: Build <N> as distributed"), and `safe.directory
    '*'` in root's global git config (root clones the user's tree, and git refuses a repository another user owns).
@@ -204,7 +201,7 @@ The script's steps, numbered as it numbers them:
    `/home/claude/ca-bundle.crt`, mode 644, and root's `uv` to `/home/claude/bin/uv` (the release checks the lock with
    it); copied again when root's changes.
 5. **The venv, from the lock**: `UV_PROJECT_ENVIRONMENT=/home/claude/venv uv sync --frozen --extra dev --python
-   /usr/bin/python3.12` (the Rust engine with it), then `uv pip install pip setuptools zstandard maturin` into it; done
+   /usr/bin/python3.12` (the Rust engine with it), then `uv pip install pip setuptools maturin` into it; done
    when it imports the package and the engine at `engine_rs/pyproject.toml`'s version. A venv outside the tree keeps
    `.venv` out of every check that walks the tree.
 6. **The calibration table**: `calibration/seed_table.json` copied to `calibration/probe_calibration.json`, only where
@@ -264,7 +261,7 @@ Then, by hand:
 13. **The release**: `/home/claude/release<N+1>.sh` (`. /home/claude/prefix.sh`, then `python3
     tools/package_release.py --output /home/claude/release > /home/claude/release<N+1>.log 2>&1; echo "EXIT $?" >>
     /home/claude/release<N+1>.log`), started as the lane is and waited for the same way, about 45 minutes; done when the
-    log ends `build <N+1>: /home/claude/release/GSD<N+1>.tar.zst` and `EXIT 0`. It leaves `BUILD_NUMBER`, the notes'
+    log ends `build <N+1>: /home/claude/release/GSD<N+1>.zip` and `EXIT 0`. It leaves `BUILD_NUMBER`, the notes'
     `GATE_RESULT` line, the version pins and the freeze baseline modified: commit them as root, signed, as "Build <N+1>
     as released", before the next build's first change.
 14. **The delivery** is a pull request (`CLAUDE.md`, "Several workers, one repository"), the archive beside it. From
@@ -275,5 +272,5 @@ Then, by hand:
     base=main -F body=@<description file>`. Nothing is pushed to `main` and nothing is force-pushed; if `main` moves
     before the merge, renumber and release again. The archive goes to the operator with the session's file-sending
     tool, with a short plain message saying what it changes on their host and what they do
-    (`docs/agent/WORKING_WITH_THE_OPERATOR.md`, "How to answer them"). They apply it with their own `apply_build.py`,
-    which lives on their host, not in the tree.
+    (`docs/agent/WORKING_WITH_THE_OPERATOR.md`, "How to answer them"). They apply it with `apply_build.py`,
+    which lives on their host; since 1136 the tree has it too (`tools/apply_build.py`), and a change to it is sent beside the archive.
