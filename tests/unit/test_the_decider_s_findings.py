@@ -445,3 +445,23 @@ def test_a_law_stopped_on_evidence_it_cannot_read_names_the_largest_n_it_has_a_g
     older = dict(inputs)
     older.pop("graphs_to_n")
     assert replay(older).at_n is None, "a decision recorded before 787 replays as it was made"
+
+
+def test_a_run_is_not_asked_again_for_a_length_it_already_ran(monkeypatch):
+    from graph_scale_dynamics.scheduling import job_creation
+    store, _repo = _store()
+    cap = S.LONGER_CHAIN_CAP_FACTOR * int(job_creation.one_shot_policy(SPEC, N)["max_sweeps_multiplier"])
+    ran = {"empty": {0: cap, 1: cap // 4, 2: cap // 2}, "given": {0: cap, 1: cap, 2: cap}}
+    monkeypatch.setattr(store, "starts_ran", lambda *_a: list(ran))
+    monkeypatch.setattr(store, "_runs_of_a_start", lambda _c, _l, _n, start: [
+        {"seed": seed, "input_artifact": f"{start}-{seed}", "terminal": {"final_multiplier": to}, "certified": False}
+        for seed, to in ran[start].items()])
+    monkeypatch.setattr(store, "saved_states", lambda runs: {})
+    asked = []
+    monkeypatch.setattr(job_creation, "enqueue_simulation_rung",
+                        lambda *args, **how: asked.append((how["starts"], args[5], how["sweeps_multiplier"])) or len(args[5]))
+    assert store.enqueue_seeds(CAMPAIGN, LAW, N, seeds=3, queue_order=10, longer=True) == 2
+    assert asked == [(["empty"], [1, 2], cap)], "a run at its cap would make no move and only be refused (31 runs of 195)"
+    asked.clear()
+    assert store.enqueue_seeds(CAMPAIGN, LAW, N, seeds=3, queue_order=10, longer=True, longer_to=2 * cap, named=[0], starts=["given"]) == 1
+    assert asked == [(["given"], [0], 2 * cap)], "a length past it, asked by name, is another run"

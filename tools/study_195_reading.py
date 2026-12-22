@@ -264,12 +264,8 @@ def shadow(held: dict, members: dict[str, dict]) -> dict:
 
 def ended_of(bundle: Path, members: dict[str, dict]) -> dict[str, str]:
     from tools import study_194_reading as R
-    out = {}
-    for row in R.table(Path(bundle), "laws"):
-        law = str(row["candidate_id"])
-        if law in members and (row.get("decision") or {}).get("action") in ("stop", "done"):
-            out[law] = str(row.get("state_reason") or (row.get("decision") or {}).get("action"))
-    return out
+    found = {str(row["candidate_id"]): R.ended_because(row) for row in R.table(Path(bundle), "laws")}
+    return {law: why for law, why in found.items() if law in members and why is not None}
 
 
 def reading(bundle: Path) -> dict:

@@ -40,8 +40,13 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 * A film's `shortest_path` is a third of a stage's time at 4,096 nodes; a breadth-first search by bits would do.
 * The readers of studies 172 to 193 in `tools/`: which are still run (`docs/TOOLS.md`).
 
+* The shares of the work groups (`work_groups.in_shares`, `set_shares`, a design's `groups`): where a folder has a focus, as each has since 861, the fleet takes
+  its work in one order and reads no share.
+
 ## Found and taken off
 
+* **1124**: a Python started twice a run; the quarter seconds a worker slept past its child's end; the program's files read whole five times a run to see that they
+  had not changed; both children's command lines.
 * **1123**: `chosen_starts.py` and the start list in a job's spec; the pair of twins in the certificate, its thresholds, four settings, a bucket, a class and a
   decision fact; `lattice_chains_meet`; the counts that multiplied by the starts; four of five readers of a campaign's start names;
   `tools/twin_split_reading.py`. 91 source files, 1,437 lines in, 2,311 out.

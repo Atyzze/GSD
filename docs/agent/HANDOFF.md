@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1123
+# Handoff: the state of GSD at build 1124
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -15,7 +15,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   criterion and law list: `study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; its reader `tools/study_195_reading.py`, bars T1 to T8
   said by their names (`docs/agent/NEXT_BUILD.md`, "Study 195").
 - **195 has ended** (bundle of 2026-12-21 11:26, read at 1120, and the one of 15:33): 654 members read at 65,536, 404 from all eight starts, 100 ended below it. Its
-  reader calls one law going (679b013f2996, parked at 64); on their word of 16:27 it counts as ended, so T1 to T8 hold. Applied and committed at 1124.
+  readers count a law parked for making no work as ended (679b013f2996, their word of 16:27), so **T1 to T8 hold** (`study_195_reading.json`, 1124).
 - **What 195's rows showed when read against the code** (2026-12-21, before the roadmap to 1131): 5,386 of 5,387 decisions replay, the one that differs being that
   law's; 87,318 chains equal an older study's row, none differs; every identity of 99,403 chains holds. 61 starts never ran, 42 of them in 3 laws because empty
   and random both ended at the cap at 64 (1123 took that rule out). 31 longer runs were asked for at the cap of their length, made no move and refused seeds that had been
@@ -24,6 +24,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
 - **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
   pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
+- **1124** (its notes): every worker keeps one process with the children's modules loaded and forks a child a run (`operations/ready_children.py`); the last
+  doubling in three words (`gsd-doubling-2`); a longer run is asked only of a start that has not run that long.
 - **1123** (its notes): **a job is one start.** One law, one size, one start, one seed, with its own certificate, budget, length and ending
   (`docs/ARCHITECTURE.md`, "The starts"); a seed is its starts joined where it is read (`observability/seed_of_starts.py`); a press under a start queues that start
   alone; whether two starts agree is a reading. A new schema: a folder of before is refused, so 195's stays on 1122 and 1123 waits for a fresh one.

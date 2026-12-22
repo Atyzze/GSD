@@ -571,8 +571,9 @@ from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
 A run's last doubling read from its course (1061, `gsd-doubling-reading-1`; `docs/roadmap/measurements/rest_read_on_the_last_doubling.md`):
 a chunk ends where the run's length has doubled, so a chain's last two course points are the run at half its moves and
 at its end. For every cell (a law at a size from one start, three seeds or more, each certified and off the cap, the
-course ending on an exact doubling at the chain's own end): frozen (not one edge changed in any seed), every seed
-moved the same way, the mean degree moved past twice its seeds' error, and the doubling before where it is on record;
+course ending on an exact doubling at the chain's own end): no move (none accepted in any seed), a count unchanged (every seed
+with as many edges as before) and, of those, the rearranged (their pieces, loops, degrees, width or edges left of the start did
+change; `gsd-doubling-2`, 1124: to 1123 both were called frozen), every seed moved the same way, the mean degree moved past twice its seeds' error, and the doubling before where it is on record;
 by size with the median moves a node; and for each probe read at both ends of the doubling from 1,024 nodes, the
 cells that moved past their seeds and by more than 0.1. It names the cells that moved most by law. Recorded only, no
 vote: a cell that moved is not shown not at rest, it is shown to have been moving until its end. On the bundle of

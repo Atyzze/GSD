@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import subprocess
-import sys
 import time
 
 from graph_scale_dynamics.artifact_store.resume_state import STOP_FILE_NAME, stop_file_for
 from graph_scale_dynamics.services.worker import main as worker
+from tests.support.children import Running
 
 WATCHER = """
 import sys, time
@@ -27,15 +26,14 @@ def test_the_worker_writes_the_stop_file_the_child_watches(tmp_path, monkeypatch
     job_file.write_text("{}")
     watched = stop_file_for(job_file)
     assert watched == staging / STOP_FILE_NAME
-    child = subprocess.Popen([sys.executable, "-c", WATCHER, str(watched)], start_new_session=True,
-                             stderr=subprocess.PIPE)
+    child = Running(WATCHER, str(watched))
     monkeypatch.setattr(worker, "CURRENT_CHILD", child)
     started = time.monotonic()
     try:
         worker.stop_current_child(staging, grace=20.0)
         code = child.wait(timeout=5)
-        assert code == 75, f"the child did not see the stop request ({code}): {child.stderr.read().decode()[-600:]}"
+        assert code == 75, "the child did not see the stop request"
         assert time.monotonic() - started < 10, "the stop waited out the grace instead of being seen"
     finally:
         if child.poll() is None:
-            child.kill()
+            child.process.kill()

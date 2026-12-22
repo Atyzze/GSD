@@ -226,7 +226,10 @@
    "design": "graph_scale_dynamics/resources/readings/study_195_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_195_criterion.json",
    "laws": 754,
-   "status": "committed at 1106, again at 1107, not started"
+   "status": "closed at 1124 on its bundle and its dex of 2026-12-21T14:33:25Z and 14:22:24Z: 654 of 754 members read at 65,536, 100 ended below it; T1 to T8 all hold: 0 of 754 laws differ from their record, 404 read there from all eight starts (bar 402)",
+   "readings": [
+    "graph_scale_dynamics/resources/readings/study_195_reading.json"
+   ]
   }
  ]
 }

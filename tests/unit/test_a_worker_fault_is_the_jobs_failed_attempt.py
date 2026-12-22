@@ -49,7 +49,7 @@ def _broken_job_file(monkeypatch, exc: BaseException):
         return real(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "write_text", write)
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *a, **k: pytest.fail("no child after the fault"))
+    monkeypatch.setattr(worker.ready_children, "start", lambda *a, **k: pytest.fail("no child after the fault"))
 
 
 @pytest.mark.parametrize(("prior", "status"), [([], "queued"), (["worker_fault"], "queued"),

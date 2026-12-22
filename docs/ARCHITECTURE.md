@@ -311,6 +311,15 @@ runs the rung for one seed from its start or saved state to its verdict, and pub
 saved, 74 a full filesystem (`child_diagnostics.exit_code_of`), for the analysis child too. The worker writes the
 job's file inside `run_one`'s `try`, so a full scratch hands the job back as an interruption.
 
+**A child is forked from a process that is ready** (`operations/ready_children.py`, 1124). To 1123 each run started a new Python twice, for its chain and
+for its probes, and each read the whole program in again: about 0.7 s apiece on an idle core of the sandbox, for a chain of 64 nodes that takes 0.05 s. Now
+every worker keeps one process (`python -m graph_scale_dynamics.operations.ready_children`, some 28 MB of its own) that has both children's modules loaded
+and forks one child a run: it starts in 1 to 2 ms, in a session of its own, with its own output files, on the CPUs its worker holds, and is killed the same
+way. It is one run's and ends with it: nothing it did reaches the next. It is named by what it runs ("sim N64", "probe N4096"), in btop too, and
+`startup_reaper` and `memory_ledger` know it by that name. The worker hears of its end at once; it used to look every quarter of a second. A
+worker whose ready process died starts another. Every run still checks that the source it was started from is the source on the disk
+(`domain/version.source_fingerprint`): it reads again only the files whose size or time changed, 16 ms where it took 240 to 370 ms.
+
 **A declared start** (`sampling_contract.given_start`, or `given_start_by_law`) gives every seed a second chain started
 at that family's graph, which must reach the rung's N exactly (`job_creation.resolve_given_start`). The edges come from
 `measurements/calibration.control_family_edges`, then `measurements/known_answers.py` (lattices folded to every power

@@ -39,9 +39,9 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
 1. **1122**, made: films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
-2. **1123** (this build): a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
+2. **1123**, made: a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
    alone. Whether empty and random agree is a reading, no condition. A fresh schema.
-3. **1124**: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
+3. **1124** (this build): labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
    already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
    its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
 4. **1125: study 196**, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
@@ -56,9 +56,8 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 
 **A. Finishing study 195** (with 1124):
 
-1. **195's final reading**: once every member is read at 65,536 or has ended, T1 to T8 judged on the criterion committed at 1107, and nothing
-   else (`tools/study_195_reading.py`); the landscape against dex 194 (`tools/landscape.py`, the compare page). Every member ended by the bundle of
-   2026-12-21 11:26; with the law parked for making no work counted as ended (their word of 16:27) every bar holds. Committed at 1124.
+1. **195's final reading**, made at 1124: T1 to T8 hold (`study_195_reading.json`). Left: the landscape against dex 194, which is on the host
+   (`tools/landscape.py <dex 194> <dex 195>`, or the compare page).
 2. **The claims that stop while seeds wait**: named by 195's bundle of 2026-12-20 20:49 (the dex's open size barred every claim above it
    while one law ran late seeds below it) and mended at **1116** (the open size leads, never bars). What is left: the next bundle after 1116
    is applied should show no stretch of free slots but the restarts (`tools/fleet_reading.py`, "every claimable seed above the size the dex

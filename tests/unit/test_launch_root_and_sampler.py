@@ -55,37 +55,25 @@ def _resolve_depth(value: ast.expr, _pattern) -> int | None:
     return None
 
 
-def test_a_child_carries_the_project_root_the_reaper_looks_for():
-    from graph_scale_dynamics.operations.startup_reaper import CHILD_ROOT_ENV
-    from graph_scale_dynamics.services.analyzer import main as analyzer
-    from graph_scale_dynamics.services.worker import main as worker
-
-    assert worker.ROOT == ROOT
-    assert analyzer.ROOT == ROOT
-    assert CHILD_ROOT_ENV == "GSD_PROJECT_ROOT"
-
-
 @pytest.mark.skipif(not Path("/proc").is_dir(), reason="the reaper reads /proc")
-def test_the_reaper_finds_a_child_launched_the_way_the_worker_launches_one():
-    from graph_scale_dynamics.operations import startup_reaper
-    from graph_scale_dynamics.services.worker import main as worker
-
-    env = dict(os.environ, PYTHONPATH=str(worker.ROOT), GSD_CHILD_KIND="simulation",
-               GSD_PROJECT_ROOT=str(worker.ROOT), GSD_CHILD_N="64")
-    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"],
-                             env=env, start_new_session=True)
+def test_the_reaper_and_the_memory_ledger_know_a_child_a_worker_started_by_its_name(tmp_path):
+    from graph_scale_dynamics.observability import memory_ledger
+    from graph_scale_dynamics.operations import ready_children, startup_reaper
+    job = tmp_path / "job.json"
+    os.mkfifo(job)
+    child = ready_children.start(ready_children.SIMULATION, [job, tmp_path / "out.json", tmp_path / "receipt.json"], n=64,
+                                 stdout=tmp_path / "o", stderr=tmp_path / "e")
     try:
+        found = {}
         deadline = time.monotonic() + 5.0
-        seen: list[int] = []
-        while time.monotonic() < deadline and not seen:
-            seen = [row["pid"] for row in startup_reaper.survey_orphan_children(ROOT)
-                    if row["pid"] == child.pid]
-            if not seen:
-                time.sleep(0.1)
-        assert seen, "a child stamped by this tree's worker is invisible to this tree's reaper"
+        while time.monotonic() < deadline and found.get(child.pid) != ("sim", 64):
+            found = {row["pid"]: (row["kind"], row["n"]) for row in startup_reaper.survey_orphan_children(ROOT)}
+        assert found[child.pid] == ("sim", 64) and found[child.server.process.pid] == ("ready", None)
+        comm = Path(f"/proc/{child.pid}/comm").read_text()
+        assert memory_ledger.classify(memory_ledger.process_cmdline(child.pid), comm) == ("simulation_child", 64)
     finally:
         child.kill()
-        child.wait(timeout=5)
+    assert child.wait(timeout=5) == -9 and child.returncode == -9
 
 
 def test_the_cpu_sampler_takes_one_reading_however_many_threads_ask():

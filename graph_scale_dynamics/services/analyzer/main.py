@@ -3,12 +3,9 @@ from __future__ import annotations
 from collections.abc import Callable
 import json
 import os
-import subprocess
-import sys
 import time
 
 
-from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
 from graph_scale_dynamics.observability.chain_mixing import rung_mixing
 from graph_scale_dynamics.observability import rung_run, rung_starts
@@ -28,7 +25,8 @@ from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
 from graph_scale_dynamics.operations.subprocesses import terminate_child
-from graph_scale_dynamics.operations import process_resources
+from graph_scale_dynamics.operations import process_resources, ready_children
+from graph_scale_dynamics.operations.ready_children import LOOKED_AT_EVERY_SECONDS
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.operations.campaign_control import analysis_stop_reason
 from graph_scale_dynamics.operations.memory_giveback import analysis_stop_bytes
@@ -53,7 +51,7 @@ from graph_scale_dynamics.scheduling.memory import (
 from graph_scale_dynamics.scheduling import fleet_halves
 
 ROOT = PROJECT_ROOT
-CURRENT_CHILD: subprocess.Popen | None = None
+CURRENT_CHILD: ready_children.ReadyChild | None = None
 ANALYSIS_LEASE_SECONDS = max(120, int(os.environ.get("GSD_ANALYSIS_LEASE_SECONDS", "180")))
 ANALYSIS_LEASE_RENEW_SECONDS = max(20.0, float(os.environ.get("GSD_ANALYSIS_LEASE_RENEW_SECONDS", "60")))
 DATABASE_RETRY_SECONDS = 5.0
@@ -340,15 +338,9 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
     failure_file = staging / "terminal_receipt.json"
     stdout_file = staging / "stdout.log"
     error_file = staging / "stderr.log"
-    env = dict(owned_env(), PYTHONPATH=str(ROOT), GSD_CHILD_KIND="analysis",
-               GSD_PROJECT_ROOT=str(ROOT),
-               GSD_CHILD_N=str(int(job["n"])), GSD_CHILD_CANDIDATE=str(job.get("candidate_id") or "")[:16],
-               GSD_CHILD_CAMPAIGN=str(job.get("campaign_id") or "")[:64])
     started = time.monotonic()
     last_renew = last_shed_check = last_pause_check = started
     global CURRENT_CHILD
-    stdout_handle = None
-    error_handle = None
     child = None
     preempted = False
     preempt_reason: str | None = None
@@ -372,28 +364,17 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
         }
 
     def captured_process(returncode: int | None) -> dict:
-        if stdout_handle is not None and not stdout_handle.closed:
-            stdout_handle.flush()
-            stdout_handle.close()
-        if error_handle is not None and not error_handle.closed:
-            error_handle.flush()
-            error_handle.close()
         return process_diagnostics(
             returncode=returncode, stdout_path=stdout_file, stderr_path=error_file,
             receipt_path=failure_file,
         )
 
     try:
-        stdout_handle = stdout_file.open("wb")
-        error_handle = error_file.open("wb")
         work_groups.pin_to_work(repo)
-        child = subprocess.Popen(
-            [sys.executable, "-m", "graph_scale_dynamics.services.analyzer.child", str(blobs.root), artifact,
-             str(job["seed"]), str(job["start"]), str(job["n"]), job["job_id"], job["candidate_id"],
-             str(job.get("lease_generation", 0)), str(out_file), str(failure_file)],
-            cwd=ROOT, env=env, start_new_session=True,
-            stdout=stdout_handle, stderr=error_handle,
-        )
+        child = ready_children.start(
+            ready_children.ANALYSIS, [blobs.root, artifact, job["seed"], job["start"], job["n"], job["job_id"], job["candidate_id"],
+                                      job.get("lease_generation", 0), out_file, failure_file], n=int(job["n"]),
+            stdout=stdout_file, stderr=error_file)
         CURRENT_CHILD = child
         pinned = work_groups.Pinned(repo, child.pid)
         while True:
@@ -487,7 +468,7 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                     break
                 if held is None:
                     last_renew = now - ANALYSIS_LEASE_RENEW_SECONDS + DATABASE_RETRY_SECONDS
-                    time.sleep(0.25)
+                    child.over_within(LOOKED_AT_EVERY_SECONDS)
                     continue
                 settled = unless_the_database_is_away(lambda: settled_reservation_bytes(
                     job.get("spec") or {}, int(job["n"]), "analysis",
@@ -511,7 +492,7 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                     "pss_now": int(sample.get("pss_bytes") or sample.get("rss_bytes") or 0),
                     "analysis_attempt": job.get("analysis_attempt_number")}))
                 last_renew = now
-            time.sleep(0.25)
+            child.over_within(LOOKED_AT_EVERY_SECONDS)
 
         diagnostics = captured_process(code)
         if preempted or claim_lost:
@@ -670,10 +651,6 @@ def run_analysis_job(repo: Repo, blobs: BlobStore, log: Log, owner: str,
                                                                     peak_rss_bytes, resource_peaks())
         return False
     finally:
-        if stdout_handle is not None and not stdout_handle.closed:
-            stdout_handle.close()
-        if error_handle is not None and not error_handle.closed:
-            error_handle.close()
         if child is not None:
             if child.poll() is None:
                 terminate_current_child()

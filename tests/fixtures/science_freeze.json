@@ -1,5 +1,5 @@
 {
- "baseline_build": 1123,
+ "baseline_build": 1124,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -92,7 +92,7 @@
   "graph_scale_dynamics/research/landscape.py": "b90d6dcbeec1c02c7c7dd0c399cc9c25b427326d936a0660387bf3ef5fdc0e22",
   "graph_scale_dynamics/scheduling/run_length_floor.py": "9d4e2ddd301edd238641bb87279907267f8aa919e63dd0049bcd536a9ed6648f",
   "tools/floor_audit.py": "0cbdb7269f5aef53d6a1a46f7c9ff3bea2a2bc21aacbed45b69581cc1d8c333e",
-  "tools/study_194_reading.py": "803ac71f6ef192b42d9cd262e9fce9f924fbfaf7f53d4efa75bb12b6b2490006",
-  "tools/study_195_reading.py": "a503eadf7a89b9c9023d97492396fc5259030d1c5f71da2d873ff86de50ebb48"
+  "tools/study_194_reading.py": "f047753f38b3cf507ddadd71ba61707105c31f5a57899f190c6503889673dbb5",
+  "tools/study_195_reading.py": "b8c4ad65150cba89844416d191eecb8f57b2eecee7fe0cb07f36ad7a00191fc2"
  }
 }

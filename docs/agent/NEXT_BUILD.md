@@ -1,4 +1,4 @@
-# The next build is 1124
+# The next build is 1125
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,28 +11,16 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1124: labels that say what was measured, and 195's reading
+## 1125: study 196, campaign 0
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 3).
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 4): "start study 196 from a fresh data set again, where we again always
+default to the default action of doing blind draws if there is no other work ... call it campaign 0".
 
-* **"Frozen, not one edge changed" compares edge counts** (`observability/doubling.py`, `cell_reading`: `all(m == 0)` over the change of the count between the last two
-  points of a course). It was said of 926 of 3,729 cells of 195 that accepted moves. Three words in its place, each from what a run records: no move
-  accepted (the moves counted since the point before), the edge count unchanged, the structure changed (edges of the start lost and new, the accepted moves
-  by kind). `structure_reading`, `own_space_healing` and the page say "frozen" of other things: each says which.
-* **A longer run already at its cap** is neither asked nor refused (31 in 195: they made no move and refused seeds that had been certified). Since 1123 a longer
-  run is asked start by start (`DecisionStore.enqueue_seeds(longer=True)`, `_longer_chain`; `dex_check.buy_longer`): compare the length the start ran with the
-  length it would be given before asking.
-* **A parked law counts as ended** (their word: law 679b013f2996, parked at 64 for making no work): `tools/study_195_reading.py` and
-  `tools/study_194_reading.py`, both held by the freeze (re-anchor).
-* **195's reading committed**: T1 to T8 on the criterion committed at 1107, `resources/readings/study_195_reading.json` and its page; the landscape against dex
-  194 where that dex is at hand.
-* **What a run costs around its chain, cut before 196 draws blind.** On the host (`docs/roadmap/cleaning/the_cleaning_road.md`) a job took about 1.4 s beside its chains and a
-  chain at N=64 0.05 to 0.07 s: a blind draw of 10,000 laws asked 30,000 jobs there and asks 240,000 now, some 80 core hours more, and as many again at 256.
-  Where it goes: a Python started twice a run (the chain's child and the probes'), each importing the tree again, and each waited for in steps of 0.25 s
-  (`services/worker/main.py`, `services/analyzer/main.py`). Proposed: each worker keeps one process that has the child's modules loaded and forks a child from it a run
-  (the same `main`, the same files, killed the same way), and is told at once when it ends. What must hold: `startup_reaper` and `memory_ledger` still know a
-  child (they read its command line and environment), nothing outlives its owner, a source changed under a running fleet is still caught.
-* The running list, as far as it goes: the engine's list of chains (`run_one_shot` runs several only for its tests), `seed_policy`, `certified.chain_alone`.
+* **The design**: 193's blind draw (its grid, starts, ladder, seeds a start) on 195's rules of length, as one campaign with no limit of laws, numbered 0; the
+  focus by hand; no dex read in. Budgets are one start's since 1123 (`docs/build_notes/BUILD1123_NOTES.md`).
+* **Its gates**: on 195's laws, each a law a space probe reads, check what every gate of 193's draw would have stopped before keeping it.
+* **Its criterion, committed before it starts**: the rules it runs on, and what is asked of the draw, against 193's (`study_193_blind_census.json`).
+* **Its reader**, run on a bundle of the sandbox's try.
 
 ## Study 195, committed at 1106 and again at 1107
 

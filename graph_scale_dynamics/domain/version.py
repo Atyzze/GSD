@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import stat
 import platform
 import sys
 from functools import lru_cache
@@ -35,30 +36,43 @@ class DeploymentProvenanceFence(RuntimeError):
     pass
 
 
+_DIGESTS: dict[str, tuple[tuple, bytes]] = {}
+
+
+def _digest_of(path: str) -> bytes | None:
+    try:
+        found = os.stat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(found.st_mode):
+        return None
+    stamp = (found.st_dev, found.st_ino, found.st_size, found.st_mtime_ns, found.st_ctime_ns)
+    held = _DIGESTS.get(path)
+    if held is None or held[0] != stamp:
+        held = _DIGESTS[path] = (stamp, hashlib.sha256(Path(path).read_bytes()).digest())
+    return held[1]
+
+
+def _sources(root: str) -> list[str]:
+    found = list(RUNTIME_FILES)
+    for directory in RUNTIME_DIRS:
+        for here, folders, names in os.walk(os.path.join(root, directory)):
+            folders[:] = [name for name in folders if name != "__pycache__" and not name.endswith(".egg-info")]
+            inside = os.path.relpath(here, root).replace(os.sep, "/")
+            found.extend(f"{inside}/{name}" for name in names if os.path.splitext(name)[1] in RUNTIME_SUFFIXES)
+    return sorted(found)
+
+
 def source_fingerprint(root: Path) -> str:
-    root = Path(root)
+    base = str(root)
     digest = hashlib.sha256()
     digest.update(f"gsd-build:{BUILD_NUMBER}\n".encode())
-    paths: list[Path] = []
-    for directory in RUNTIME_DIRS:
-        base = root / directory
-        if base.exists():
-            paths.extend(
-                path for path in base.rglob("*")
-                if path.is_file()
-                and "__pycache__" not in path.parts
-                and not any(part.endswith(".egg-info") for part in path.parts)
-                and path.suffix in RUNTIME_SUFFIXES
-            )
-    for name in RUNTIME_FILES:
-        path = root / name
-        if path.is_file():
-            paths.append(path)
-    for path in sorted(paths, key=lambda item: item.relative_to(root).as_posix()):
-        relative = path.relative_to(root).as_posix()
-        digest.update(relative.encode())
-        digest.update(b"\0")
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    for relative in _sources(base):
+        held = _digest_of(os.path.join(base, relative))
+        if held is not None:
+            digest.update(relative.encode())
+            digest.update(b"\0")
+            digest.update(held)
     return digest.hexdigest()
 
 

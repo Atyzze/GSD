@@ -230,10 +230,3 @@ def main(argv: list[str]) -> int:
     write_terminal_receipt(receipt, status="success", stage="simulation_child",
                            extra={"engine": dict(RUN_ENGINE)} if RUN_ENGINE else None)
     return code
-
-
-if __name__ == "__main__":
-    from graph_scale_dynamics.observability.child_diagnostics import exit_code_of
-    from graph_scale_dynamics.operations.process_ownership import die_with_owner
-    die_with_owner()
-    raise SystemExit(exit_code_of(lambda: main(sys.argv[1:])))

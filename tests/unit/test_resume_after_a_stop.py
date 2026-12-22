@@ -260,21 +260,19 @@ def test_the_child_exits_stopped_without_publishing_when_asked(tmp_path, monkeyp
 
 
 def test_a_worker_asks_its_child_to_stop_and_kills_only_a_child_that_does_not(tmp_path, monkeypatch):
-    import subprocess
-    import sys
     from graph_scale_dynamics.services.worker import main as worker
+    from tests.support.children import Running
     staging = tmp_path / "staging"
     staging.mkdir()
-    polite = subprocess.Popen([sys.executable, "-c", (
-        "import os, sys, time\n"
-        f"p = {str(staging / 'stop')!r}\n"
-        "while not os.path.exists(p): time.sleep(0.05)\n"
-        "sys.exit(75)\n")], start_new_session=True)
+    polite = Running("import os, sys, time\n"
+                     f"p = {str(staging / 'stop')!r}\n"
+                     "while not os.path.exists(p): time.sleep(0.05)\n"
+                     "sys.exit(75)\n")
     monkeypatch.setattr(worker, "CURRENT_CHILD", polite)
     worker.stop_current_child(staging, grace=10.0)
     assert polite.wait(timeout=5) == 75 and (staging / "stop").exists()
     (staging / "stop").unlink()
-    stubborn = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+    stubborn = Running()
     monkeypatch.setattr(worker, "CURRENT_CHILD", stubborn)
     started = time.monotonic()
     worker.stop_current_child(staging, grace=0.5)

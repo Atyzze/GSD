@@ -11,6 +11,7 @@ from graph_scale_dynamics.db.repo import FENCE_OUTRANKS
 from graph_scale_dynamics.observability import oom_evidence as O
 from graph_scale_dynamics.services.worker import main as worker
 from tests.support.doubles import NullLog
+from tests.support.children import Child
 
 JOB = {"job_id": "job-oom", "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
@@ -42,7 +43,7 @@ class _Repo:
         pass
 
 
-class _SavingChild:
+class _SavingChild(Child):
     def __init__(self, staging: Path, outcome: int, on_end=None):
         self.pid, self.returncode, self.staging, self.outcome, self.on_end = os.getpid(), None, staging, outcome, on_end
 
@@ -51,9 +52,6 @@ class _SavingChild:
             self.returncode = self.outcome
             if self.on_end:
                 self.on_end()
-        return self.returncode
-
-    def wait(self, timeout=None):
         return self.returncode
 
 
@@ -81,11 +79,11 @@ def _run(monkeypatch, tmp_path, repo, outcome, on_end, **kwargs):
     blobs = BlobStore(tmp_path / "blobs")
     made = []
 
-    def popen(args, **kw):
+    def popen(_kind, args, **_kw):
         made.append(_SavingChild(Path(args[-3]).parent, outcome, on_end))
         return made[-1]
 
-    monkeypatch.setattr(worker.subprocess, "Popen", popen)
+    monkeypatch.setattr(worker.ready_children, "start", popen)
     worker.run_one(repo, blobs, NullLog(), "executor-1", dict(JOB), **kwargs)
     (closed,) = repo.closed
     return closed
@@ -140,7 +138,7 @@ def test_a_rise_before_the_child_was_last_seen_alive_is_not_its_own(host, monkey
                 host()
             return super().poll()
 
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda args, **kw: _Survives(Path(args[-3]).parent, -9, None))
+    monkeypatch.setattr(worker.ready_children, "start", lambda kind, args, **kw: _Survives(Path(args[-3]).parent, -9, None))
     repo = _Repo()
     worker.run_one(repo, blobs, NullLog(), "executor-1", dict(JOB))
     (closed,) = repo.closed

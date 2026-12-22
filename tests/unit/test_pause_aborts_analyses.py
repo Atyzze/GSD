@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import sys
 import time
 
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.observability.log import Log
 from graph_scale_dynamics.services.analyzer import main as analyzer
+from tests.support.children import Running
 
 
 class _Repo:
@@ -35,12 +35,10 @@ def test_a_paused_campaigns_analysis_is_aborted_and_its_claim_returned(monkeypat
         asked.append(campaign_id)
         return "campaign paused; its chains have saved"
 
-    real_popen = analyzer.subprocess.Popen
     monkeypatch.setattr(analyzer, "analysis_stop_reason", stop_reason)
     monkeypatch.setattr(analyzer, "TICK_SECONDS", 0.2)
     monkeypatch.setattr(analyzer, "hard_process_limit_bytes", lambda spec, **_: 1 << 50)
-    monkeypatch.setattr(analyzer.subprocess, "Popen",
-                        lambda args, **kw: real_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kw))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda *_a, **_k: Running())
     repo = _Repo()
     job = {"result_artifact": "art-1", "analysis_claim_token": "claim-1", "campaign_id": "camp-6",
            "candidate_id": "law-1", "n": 16384, "seed": 0, "start": "empty", "job_id": "job-1", "spec": {},

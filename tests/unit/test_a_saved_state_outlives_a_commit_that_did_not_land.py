@@ -15,6 +15,7 @@ from graph_scale_dynamics.scaleflow.one_shot import RESUME_CONTRACT
 from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
 from graph_scale_dynamics.services.worker import main as worker
 from tests.support.doubles import NullLog
+from tests.support.children import Child
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = {"contract": RESUME_CONTRACT, "checkpoint": {"n": 64}, "multiplier": 2, "consecutive": 1,
@@ -76,18 +77,12 @@ def test_the_child_keeps_its_state_after_it_publishes(tmp_path, monkeypatch):
     assert disk.is_file(), "the disk copy a rung resumed from also waits for the commit"
 
 
-class _Child:
+class _Child(Child):
     def __init__(self, args):
         job_file, out_file, receipt = (Path(a) for a in args[-3:])
         out_file.write_text(json.dumps(MANIFEST))
         receipt.write_text(json.dumps({"status": "success", "stage": "simulation_child"}))
         self.pid, self.returncode = os.getpid(), 0
-
-    def poll(self):
-        return 0
-
-    def wait(self, timeout=None):
-        return 0
 
 
 class _Repo:
@@ -129,7 +124,7 @@ class _Repo:
 
 @pytest.fixture
 def saved(monkeypatch, tmp_path):
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda args, **kwargs: _Child(args))
+    monkeypatch.setattr(worker.ready_children, "start", lambda kind, args, **kw: _Child(args))
     monkeypatch.setenv("GSD_RESULT_COMMIT_WAIT_SECONDS", "0.3")
     blobs = BlobStore(tmp_path / "blobs")
     ram, disk = R.resume_path(blobs.volatile_root, JOB["job_id"]), R.resume_path(blobs.root, JOB["job_id"])

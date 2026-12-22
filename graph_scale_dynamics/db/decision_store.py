@@ -291,6 +291,10 @@ def held_sql(alias: str = "c") -> str:
             f"e.candidate_id={alias}.candidate_id) IS NOT DISTINCT FROM '{HOLD}'")
 
 
+def _ran_to(run: dict) -> int:
+    return int(run["terminal"].get("final_multiplier") or 1)
+
+
 def best_runs(measurements: list) -> list:
     from graph_scale_dynamics.measurements.analysis import select_best_runs
     return select_best_runs([m for m in measurements
@@ -765,10 +769,12 @@ class DecisionStore:
                 which = self._short_of(campaign_id, law, int(n), int(to_length), which, runs)
             elif longer_to is None and not named:
                 which = [seed for seed in which if not runs[seed]["certified"]]
+            how = self._longer_chain(law, int(n), {seed: runs[seed] for seed in which if seed in runs},
+                                     to=longer_to if to_length is None else int(to_length), only_to=to_length is not None)
+            if to_length is None:
+                which = [seed for seed in which if seed not in runs or _ran_to(runs[seed]) < how["sweeps_multiplier"]]
             if which:
-                made += ask(which, starts=[start], **self._longer_chain(
-                    law, int(n), {seed: runs[seed] for seed in which if seed in runs}, to=longer_to if to_length is None else int(to_length),
-                    only_to=to_length is not None))
+                made += ask(which, starts=[start], **how)
         return made
 
     def _runs_of_a_start(self, campaign_id: str, law: str, n: int, start: str) -> list[dict]:
@@ -798,8 +804,7 @@ class DecisionStore:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy
         one_shot = one_shot_policy(self.spec, int(n), law, (self.repo.candidate(law) or {}).get("spec"))
         cap = LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"])
-        ran = max([int(run["terminal"].get("final_multiplier") or 1) for run in runs.values()]
-                  + [initial_sweeps_multiplier(self.spec, int(n))])
+        ran = max([_ran_to(run) for run in runs.values()] + [initial_sweeps_multiplier(self.spec, int(n))])
         initial = int(to) if to is not None else min(2 * max(1, ran), cap)
         one_shot["max_sweeps_multiplier"] = max(initial, cap)
         if only_to:

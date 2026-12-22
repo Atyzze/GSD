@@ -3,12 +3,9 @@ from collections.abc import Callable
 import json
 import os
 import random
-import subprocess
-import sys
 import time
 
 from pathlib import Path
-from graph_scale_dynamics.operations.process_ownership import owned_env
 from graph_scale_dynamics import PROJECT_ROOT
 from graph_scale_dynamics.db.repo import (
     ATTEMPT_CLASS_FLEET_SHUTDOWN, ATTEMPT_CLASS_LEASE_LOST,
@@ -33,7 +30,8 @@ from graph_scale_dynamics.operations.campaign_control import (
 from graph_scale_dynamics.operations.subprocesses import terminate_child
 from graph_scale_dynamics.operations.central_work import store_of
 from graph_scale_dynamics.operations.graph_keep import archive_of
-from graph_scale_dynamics.operations import process_resources
+from graph_scale_dynamics.operations import process_resources, ready_children
+from graph_scale_dynamics.operations.ready_children import LOOKED_AT_EVERY_SECONDS
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.observability.child_diagnostics import (
     NO_SPACE_CLASS, NO_SPACE_COST_FROM, NO_SPACE_STOP, NO_SPACE_STOP_SECONDS, NO_SPACE_STOP_TEXT, concise_failure,
@@ -94,7 +92,7 @@ def _renewal_detail(job: dict, peaks: dict, sample: dict, peak_rss: int, generat
 def _resource_record_from_peaks(peaks: dict[str, float | int]) -> dict:
     return {
         "pss_timeline": list(peaks.get("pss_timeline") or []),
-        "sample_interval_seconds": 0.25,
+        "sample_interval_seconds": LOOKED_AT_EVERY_SECONDS,
         "peak_uss_bytes": int(peaks.get("uss_bytes", 0)),
         "peak_pss_bytes": int(peaks.get("pss_bytes", 0)),
         "peak_vms_bytes": int(peaks.get("vms_bytes", 0)),
@@ -248,15 +246,9 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
     receipt_file = staging / "child_terminal.json"
     child_payload = simulation_child_payload(job, owner, generation)
     child_payload.update(publication_roots(blobs), **archive_of(repo, blobs.root, job), **store_of(blobs.root, job))
-    env = dict(owned_env(), PYTHONPATH=str(ROOT), GSD_CHILD_KIND="simulation",
-               GSD_PROJECT_ROOT=str(ROOT),
-               GSD_CHILD_N=str(int(job["n"])), GSD_CHILD_CANDIDATE=str(job.get("candidate_id") or "")[:16],
-               GSD_CHILD_CAMPAIGN=str(job.get("campaign_id") or "")[:64])
     started = time.monotonic()
     host_start = _host_cpu_counters()
     global CURRENT_CHILD
-    stdout_handle = None
-    error_handle = None
     child = None
     resource_peaks: dict[str, float | int] = {
         "rss_bytes": 0, "uss_bytes": 0, "pss_bytes": 0, "vms_bytes": 0,
@@ -275,12 +267,6 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
     sample: dict = {}
 
     def captured_resource(returncode: int | None) -> tuple[dict, dict]:
-        if stdout_handle is not None and not stdout_handle.closed:
-            stdout_handle.flush()
-            stdout_handle.close()
-        if error_handle is not None and not error_handle.closed:
-            error_handle.flush()
-            error_handle.close()
         diagnostics = process_diagnostics(
             returncode=returncode, stdout_path=stdout_file, stderr_path=error_file,
             receipt_path=receipt_file,
@@ -305,14 +291,9 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
         if branch_note:
             log.write("branch_in_time", job=str(job["job_id"])[:16], said=branch_note)
         floor = KeptFloor.beside(repo, job, job_file, child_payload)
-        stdout_handle, error_handle = stdout_file.open("wb"), error_file.open("wb")
         work_groups.pin_to_work(repo)
-        child = subprocess.Popen(
-            [sys.executable, "-m", "graph_scale_dynamics.services.worker.child", str(job_file), str(out_file),
-             str(receipt_file)],
-            cwd=ROOT, env=env, start_new_session=True,
-            stdout=stdout_handle, stderr=error_handle,
-        )
+        child = ready_children.start(ready_children.SIMULATION, [job_file, out_file, receipt_file], n=int(job["n"]),
+                                     stdout=stdout_file, stderr=error_file)
         CURRENT_CHILD, oom_before = child, oom_evidence.counters(child.pid)
         pinned = work_groups.Pinned(repo, child.pid)
         while True:
@@ -432,7 +413,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                     generation=generation,
                 )
                 return
-            time.sleep(0.25)
+            child.over_within(LOOKED_AT_EVERY_SECONDS)
         wall = time.monotonic() - started
         _, diagnostics = captured_resource(code)
         if (error is None and code == 0 and out_file.exists()
@@ -463,7 +444,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                 "engine": ((diagnostics.get("terminal_receipt") or {}).get("engine")
                            if isinstance((diagnostics.get("terminal_receipt") or {}).get("engine"), dict)
                            else None),
-                "sample_interval_seconds": 0.25, "pss_timeline": list(resource_peaks.get("pss_timeline") or []),
+                "sample_interval_seconds": LOOKED_AT_EVERY_SECONDS, "pss_timeline": list(resource_peaks.get("pss_timeline") or []),
                 "supervisor_peak_rss_bytes": int(resource_peaks["rss_bytes"]),
                 "child_peak_rss_bytes": int(child_usage.get("peak_rss_bytes", 0) or 0),
                 "peak_uss_bytes": int(resource_peaks["uss_bytes"]),
@@ -659,10 +640,6 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
         failure = exc
         log.write("worker_fault", job=job["job_id"][:16], error=f"{type(exc).__name__}: {exc}"[:300])
     finally:
-        if stdout_handle is not None and not stdout_handle.closed:
-            stdout_handle.close()
-        if error_handle is not None and not error_handle.closed:
-            error_handle.close()
         if child is not None:
             if child.poll() is None:
                 terminate_current_child()
@@ -750,8 +727,8 @@ def stop_current_child(staging: Path, grace: float = STOP_GRACE_SECONDS) -> bool
         terminate_current_child()
         return ended
     limit = time.monotonic() + max(0.0, float(grace))
-    while child.poll() is None and time.monotonic() < limit:
-        time.sleep(0.25)
+    while child.over_within(LOOKED_AT_EVERY_SECONDS) is None and time.monotonic() < limit:
+        pass
     ended = child.poll() is not None
     terminate_current_child()
     return ended
