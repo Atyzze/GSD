@@ -143,3 +143,29 @@ running, taking up its saved state, stored, waiting, failed), as long as its tim
 the law page's sections in four tabs, the chains first and untouched. 922 sixteen trends over N on its second
 tab with their table, each from the numbers the chains' plots draw; a plot says why it lacks a size; the kept
 share read over every size the page draws.
+
+## The ten builds 1122 to 1131, as the roadmap of 1130 listed them
+
+**The ten builds to 1131**, approved on 2026-12-21 at 16:27 ("I agree with the overal recommendations"), in this order. Half of each build's effort goes to
+folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
+
+1. **1122**, made: films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
+2. **1123**, made: a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
+   alone. Whether empty and random agree is a reading, no condition. A fresh schema.
+3. **1124**, made: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
+   already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
+   its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
+4. **1125: study 196**, made, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
+5. **1126**, made: the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
+   **the film** (the handover of 2026-12-22, with its defaults): a colour and a count for every degree, a film goes on while its energy falls, every large piece laid out, the lowest H
+   only where it is a floor, a film of an earlier build asked for again.
+6. **1127**, made: the rest of a class's page: the classes nearest to it and the one number that tells them apart, the laws apart one row a law, the films of its laws by their last
+   frame; one name for a class, its number; a film renamed by hand is not put back.
+7. **1128**, made: proof by start and size that no move can be taken, with the reason where it cannot be said. On 195 it calls 10,551 runs and none moved (52.0 of 422.3 core
+   hours); beside every run in shadow from now on, and a design may have such starts run at the shortest length.
+8. **1129**, made: how long a run needs and takes, told from its start's smaller sizes before it begins, in shadow, with the reason where it cannot be told. On 195 at 65,536
+   0.8% needed longer than told, and the time was typically off by 1.13 times, where the page's old rule was off by 1.56.
+9. **1130**, made: a run may end as told, where a design asks and the folder's own count holds no wrong call; one in ten still goes on. In shadow until then: on 195 none of 1,773
+   would have ended wrongly, but only about 9 of 422 core hours are left to spare since 1123.
+10. **1131**, made: the consolidation and the handover; 196's first reading waits for its first bundle: "the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent
+   context" (2026-12-22 00:44).

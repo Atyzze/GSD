@@ -14,7 +14,7 @@ that a trend over N is a trend of the law and "certified" means the numbers the 
 
 ## Where 192 stands, and what it cannot say
 
-Read at 1061 with the readers committed beside each criterion (`docs/build_notes/BUILD1061_NOTES.md`): **C1, C2, D1,
+Read at 1061 with the readers committed beside each criterion (1061's notes): **C1, C2, D1,
 D2, E3 and E7 hold; E6 fails; E1 and E2 are not judged and E4 and E5 are left out, as at 1055**. D1 and D2 are judged
 now: 361 of 369 finite-temperature blind laws rise in mean degree (98%, the bar 90%) and 28 of 264 at zero temperature
 (11%, the bar 20%). E6 is worse than at 14:38: 49.41 of the last hour's 276.0 core-hours went to runs that gave their
@@ -207,7 +207,7 @@ dex read in at the start (the newest, of 10:31Z, or one the operator sends after
 ## Committed a third time at 1072
 
 The operator, 2026-12-12 17:42 and 17:56 ("yes to all, make 1072 please"), on 192's bundle of 16:22:50Z and dex of
-16:42:03Z (`docs/build_notes/BUILD1072_NOTES.md`, "Why"). `study_193_design.json` and `study_193_criterion.json` are
+16:42:03Z (1072's notes, "Why"). `study_193_design.json` and `study_193_criterion.json` are
 the third commitment; the second is kept byte for byte as `study_193_design_2.json` and `study_193_criterion_2.json`,
 and the third names it under `replaces`, the first under it. What moved:
 

@@ -65,7 +65,7 @@ is not held to the blind draw's term limits, both at 1004; `docs/HISTORY.md`):
 
 * **The rule of the next design's budgets** (asked at 999; 189 keeps its design's): 188's certified runs needed at
   most 25 G, 45 G, 225 G, 458 G and 3.3 T (95th percentile) at 64, 256, 1,024, 4,096 and 16,384, under budgets of
-  400 G, 400 G, 400 G, 1.6 T and 8 T, with 29, 18, 20, 3 and 0 runs cut (`docs/build_notes/BUILD999_NOTES.md`). Two
+  400 G, 400 G, 400 G, 1.6 T and 8 T, with 29, 18, 20, 3 and 0 runs cut (999's notes). Two
   rules, each stepping with N: four times what a certified run of the size needed (100 G, 180 G, 900 G, 1.8 T, 13 T:
   more room at 1,024, less at 64 and 256, where some slow runs that did certify would be cut), or the same never
   below today's (400 G, 400 G, 900 G, 1.8 T, 13 T). Recommended: the second, read again on 189's bundles before the
@@ -77,7 +77,7 @@ Open, from 991 (each stands at its default until the operator says otherwise; th
   when it was verified, by which build and rule, and how often; a new rule, not time, asks for it again (994).
 * **The probes' share along a run** (22:44): a quarter to begin, then priced from the law's lower rungs. Made at 995
   as a quarter of the work the run has done, not of the seed's budget, a ceiling a quarter of which could cost
-  several times the run (`docs/build_notes/BUILD995_NOTES.md`); `probe_share_along` in the one-shot policy.
+  several times the run (995's notes); `probe_share_along` in the one-shot policy.
 * **Study 188's law budget**: 2,500 laws in four batches on new search seeds, as 187 drew (996: so designed).
 
 Open, from 961 (2026-12-05 12:17, the operator's six decisions answered):
@@ -150,7 +150,7 @@ Open, from 902:
   Zenodo record from the operator's own account: a DOI a paper can cite, each new version its own DOI, deletable by
   its owner only within 30 days of publishing. Recommended: (a) now, (b) when the paper goes out.
 
-Closed in 902, answered or overtaken (the table in `docs/build_notes/BUILD902_NOTES.md`): past 65,536 (a law goes
+Closed in 902, answered or overtaken (the table in 902's notes): past 65,536 (a law goes
 past it when pushed, since 889, and stops at 1,048,576 unless pushed past it, the operator, 2026-11-27 15:47); E8 (the
 operator, 2026-11-25 00:40 and 07:35, `docs/HISTORY.md`); study 176's first ten and which law first (176 seeded from
 the map at 865, since 885 one order, the zone of the law in focus first); Home's refresh (since 894 the pages read
@@ -260,14 +260,14 @@ Open, from 886:
   or a sphere; a new appended probe group would count the cycles a graph keeps that its triangles and squares do not
   fill, its known answers first. Recommended after the first zones, if a zone reads d near 2.
 
-Open, from 856 (`docs/build_notes/BUILD856_NOTES.md`), none blocking study 176:
+Open, from 856 (856's notes), none blocking study 176:
 
 * **How far a map variant moves a coupling**: a tenth in 176; 175's smallest real radius was 0.001. Recommended: a
   tenth until the first regions are known and say whether a tenth changes a kind.
 * **How many halvings a line gets**: four, a boundary within a sixteenth of its line; a fifth costs one point a line.
 * **Which CPUs the system keeps**: none until named (`main.py workload --system-cpus`).
 
-Open, from 860 (`docs/build_notes/BUILD860_NOTES.md`), the first two before study 176 starts:
+Open, from 860 (860's notes), the first two before study 176 starts:
 
 * **The counts the pages and the paper's draft give** ("83 laws score, 54 of them 1", from 14:22Z): recommended, read
   again by the folder's score (the reader's build above) and restated, the old figure kept in the history beside why.
@@ -911,7 +911,7 @@ needed to get it done first, even if somewhat crudely"; each its own build, each
    counts the links across them, its output a committed reading checked like any other.
 8. **The sampler's trap from empty** (below, item 1 there): the operator's to order.
 9. **Older items, kept**: a draw aimed on paper (903); zone 1's lessons not yet made; the Rust engine's bytes an edge
-   (`docs/build_notes/BUILD901_NOTES.md`); each probe's own peak memory (908).
+   (901's notes); each probe's own peak memory (908).
 
 **Still open from 884 to 896**, each its own build, the first two waiting on study 178's first zones:
 

@@ -254,6 +254,13 @@ Then, by hand:
     --ff-only FETCH_HEAD`, or `git checkout -b build<N+1> FETCH_HEAD` where it cannot fast-forward (a push into the
     tree's checked-out branch is refused). **The clone has no `calibration/probe_calibration.json`**: words, scores and a few bundle tests
     read otherwise there, so anything read from a bundle or a dex is read in the tree (1097).
+    **Builds made ahead of the gate** (1124 to 1131): a worktree a build (`git worktree add -b build<N+1> /home/claude/w<N+1> build<N>`),
+    with `calibration/probe_calibration.json` and `runtime/bootstrap` copied in and owned by `claude`, runs every test, PostgreSQL's too, beside the
+    gate. When N is released its branch is fetched into the clone and N+1 put on it: `git rebase --onto released<N> <build<N>'s old end> build<N+1>`; where
+    `tests/fixtures/science_freeze.json` conflicts it is written again. `. /home/claude/prefix.sh` changes into the release tree: a command that sources it
+    enters its own tree after it, or Python run as root leaves files there that the lane cannot write (1128). Before the first of their gates, run every
+    unit, contract and PostgreSQL test once on the newest of them, as `claude`: on 1128 to 1131 that found five faults, each of which would have ended a
+    gate after an hour. The failures about `BUILD_NUMBER` there are the stack's own: it stands at the last build released.
 13. **The release**: `/home/claude/release<N+1>.sh` (`. /home/claude/prefix.sh`, then `python3
     tools/package_release.py --output /home/claude/release > /home/claude/release<N+1>.log 2>&1; echo "EXIT $?" >>
     /home/claude/release<N+1>.log`), started as the lane is and waited for the same way, about 45 minutes; done when the

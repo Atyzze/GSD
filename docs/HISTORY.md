@@ -166,7 +166,35 @@ the fcc start at 1,024); each reads what it read before the lock. 820 carried st
 500, every gate on from 256 with the learned let-through) and counted the fleet ladder in laws. 821 read study 169's
 last bundle (5,275 of 5,275 decisions replay) and measured its budgets in work: they hold to 1,024 and are too tight
 at 4,096. 822 began the cleanup the operator asked for at 03:09 by taking the old names out, every committed file and
-bundle read as written, in today's names. The notes from 823 on are in `docs/build_notes/`.
+bundle read as written, in today's names.
+
+**Gates, budgets and the stable build (823 to 844).** The gates' counters became the study's own and deterministic; the fact gates read three
+sizes in a row; no seed runs past its budget and a restart loses no chunk; 844 was the stable build, with study 174, 10,000 laws in ten batches. 171 to 173 were read on the way.
+
+**The score judged, the baseline, the focus (845 to 881).** The score's rules were judged twice on known answers and put in force; 850 placed every law in a catalogue of
+behaviours; 854 measured the trap from empty, wrote the calibration ledger's first plan and drafted the paper; 861 made the focus, the study's best laws one at a time beside the blind draw; the
+C and the assembly engines were written (876, 877) and rest.
+
+**The dex and the zone map (882 to 945).** The laws that mattered became the dex, read in, checked and written anew; the operator's heading of 11-26 made zones the result: a law
+searched by stepping and halving until its class ends, its central law pushed. 913 parked the laws that only keep a lattice; 915 made every way of reading a law a part that can be swapped; 932
+gave classes names that do not move. No keeper or central law mended a damaged lattice (924 to 945).
+
+**The overhaul, and one of everything (946 to 984).** The dex carries its calibration table, the primitives are rows, each start its own island; 186 proved the science unmoved.
+971 to 982 made one home for each thing: artifacts, evidence, words, state, failure, execution, the pages' parts.
+
+**Only certified readings (985 to 1026).** 989 is the operator's P0: a reading exists only where its seeds are certified, refused and never flagged. A refused rung runs on from its
+saved state (991); each start got its own verdict, room and ladder (1010 to 1021); classes keep their number wherever they are read (1013).
+
+**Dexes merged, the dashboard, the draw of 193 (1027 to 1091).** One merge rule and the Dex page as the register; the dashboard answers without touching the database; behaviours
+told by few rules; healing and the seed spread measured; a size's floor (1064 to 1077); three seeds or no reading (1071). 193 drew 10,000 laws blind: what grows from nothing is a line.
+
+**The dex verified (1092 to 1112).** 194 ran dex 193 again and 195 dex 194, from the smallest size up, every start counting the same: no law differs from its record. The skip rule
+of 194 failed and is armed nowhere (1099); two dexes are compared on a page (1101); a dex holds only what a probe reads (1104); every chain records what its moves did to its start (1107).
+
+**The film, a job a start, and what is told ahead (1113 to 1131).** The film of a run, first a tool, then work of the fleet (1115 to 1122). 1123 made every start a run of its own,
+1124 halved what a run costs around its chain, 1125 is study 196, campaign 0. A class is a page (1126, 1127). A start that cannot move is proved so before it runs, a run's length and time are told
+(1128 to 1130), all of it in shadow. 1131 is the consolidation that wrote these lines: the notes of 1121 on are in `docs/build_notes/`, each older build's in its own archive; one line a build is
+`docs/agent/past/BUILDS.md`.
 
 
 ## The operator's standing decisions
@@ -2451,7 +2479,7 @@ made; a time without a Z is the operator's local time.
   the one for the new study 184 then". At 05:10: "its also probably time for another handover built as well, so
   perhaps just finish up your 926 work/build and then let 928 be the handover built prepping the new environment
   which context data will be filled with study 184 its report bundle instead and 927 starts study 184 yes").
-  What the bundle showed is in 927's notes (`docs/build_notes/BUILD927_NOTES.md`); 927 mends it and holds study
+  What the bundle showed is in 927's notes; 927 mends it and holds study
   184's design; 928 is the handover; the push's remainder and the zoning as a benchmark come after. And at 06:08,
   of the same laws on the same seeds read again by a later build: "Exactly, that's the beauty of this thing,
   everything is self-checking/correcting, a ton of stability to rely on, just like lean proofs basically". 927;
@@ -2958,7 +2986,7 @@ made; a time without a Z is the operator's local time.
   then suddenly, ... it dropped to 0 works and remained there, thats when I made the export bundle [...] this changes
   our priorities as this is a critical bug, why isnt it allocating work? what stalled the fleet? starting a new study
   189 from scratch with a new build that specificially addresses this issue first". Answered with the cause and its
-  numbers first, then 998 (`docs/build_notes/BUILD998_NOTES.md`, "What stalled 188"). 11:30, of the names kept for the
+  numbers first, then 998 (998's notes, "What stalled 188"). 11:30, of the names kept for the
   build after: "It can/should probably be addressed in the same build :)": both in 998.
 * **The blind mapping confirmed before the old dex** (11:49, of 189 reading dex 188 in by default): "we will be testing
   the blind mapping again first to see whether or not this really is confirmed and only oce that is confirmed to be

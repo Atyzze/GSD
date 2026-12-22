@@ -19,7 +19,7 @@ is stored, what computes it again is) holds as it is.
 ## What the old renderer did, and what a new one changes
 
 Read at 1112 on the eight frames they sent of E4D1 (N=3,201, seed 0, iterations 1,829,312 to 29,000,000) and on random graphs of the
-same degrees (`docs/build_notes/BUILD1112_NOTES.md`, "The old renderer, read"):
+same degrees (1112's notes, "The old renderer, read"):
 
 1. **Every frame was laid out from nothing.** Spring, UMAP and MDS each start again at each frame, and only the axes' signs are fixed
    between frames, so a node does not move from one frame to the next; the film cross-fades between unrelated pictures for half a

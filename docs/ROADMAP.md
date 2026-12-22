@@ -11,8 +11,8 @@ operator, 2026-12-16 10:36). Three steps:
 
 1. **The dex made right**: every law of it read at every size from every start, on runs long enough (194, read at 1099; then 195, on 1107), and only the laws
    a probe reads kept in it (1104). From 1107 every chain also says what its moves did to the start it was given.
-2. **The same landscape with something new in it, compared by itself** (2026-12-17 11:16: "We can see whether or not anything changed in the landscape at all"): a
-   directed graph with a complex number on every edge; the curvature term, kept out of the draw since 2026-11-15, they asked about again on 2026-12-15. Since 2026-12-20 they are of two minds about directed graphs ("Questions for the operator").
+2. **The same landscape with something new in it, compared by itself** (2026-12-17 11:16: "We can see whether or not anything changed in the landscape at all"): the
+   curvature term, then one more; directed graphs last of all (2026-12-22 00:44).
 3. **The paper from the dex**: its claims, their readers and what each lacks are `docs/paper/SKELETON.md` (1089).
 
 November's plan for the paper (three studies A, B and C, A a blind draw of 100,000 laws) was not taken back, and has no date: the dex goes first since 2026-12-12, and 193's
@@ -35,36 +35,17 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 
 ## Planned builds, in order
 
-**The ten builds to 1131**, approved on 2026-12-21 at 16:27 ("I agree with the overal recommendations"), in this order. Half of each build's effort goes to
-folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
+**The ten builds 1122 to 1131 are made** (`docs/agent/past/ROADMAP_MADE.md`, its last section). Half of each build's effort went to folding, and goes on doing so
+(`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
-1. **1122**, made: films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
-2. **1123**, made: a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
-   alone. Whether empty and random agree is a reading, no condition. A fresh schema.
-3. **1124**, made: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
-   already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
-   its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
-4. **1125: study 196**, made, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
-5. **1126**, made: the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
-   **the film** (the handover of 2026-12-22, with its defaults): a colour and a count for every degree, a film goes on while its energy falls, every large piece laid out, the lowest H
-   only where it is a floor, a film of an earlier build asked for again.
-6. **1127**, made: the rest of a class's page: the classes nearest to it and the one number that tells them apart, the laws apart one row a law, the films of its laws by their last
-   frame; one name for a class, its number; a film renamed by hand is not put back.
-7. **1128**, made: proof by start and size that no move can be taken, with the reason where it cannot be said. On 195 it calls 10,551 runs and none moved (52.0 of 422.3 core
-   hours); beside every run in shadow from now on, and a design may have such starts run at the shortest length.
-8. **1129**, made: how long a run needs and takes, told from its start's smaller sizes before it begins, in shadow, with the reason where it cannot be told. On 195 at 65,536
-   0.8% needed longer than told, and the time was typically off by 1.13 times, where the page's old rule was off by 1.56.
-9. **1130** (this build): a run may end as told, where a design asks and the folder's own count holds no wrong call; one in ten still goes on. In shadow until then: on 195 none of 1,773
-   would have ended wrongly, but only about 9 of 422 core hours are left to spare since 1123.
-10. **1131**: the first reading of 196, a clean-up, and the handover: "the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent
-   context" (2026-12-22 00:44).
+**First, 1132**: study 196's first bundle read (`docs/agent/NEXT_BUILD.md`).
 
 **After 1131, in the operator's order** (2026-12-22 00:44, `docs/HISTORY.md`). Each step begins when the one before it is done; what "done" means here is proposed, theirs to change.
 Study 196 is the ground for the first three: "not really studying anything new just yet, just reconfirming the existing code/dex-results basically".
 
 | | step | done when |
 |---|---|---|
-| 1 | **Time and thermalization told ahead** for every class, start and size: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and starts" | on laws not used to make it, every ETA's stated range holds as often as it says, and no forecast of a run's length called a run ended that was not; what cannot be told is named with its reason (1128 to 1130 begin this) |
+| 1 | **Time and thermalization told ahead** for every class, start and size: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and starts" | on laws not used to make it, every ETA's stated range holds as often as it says, and no forecast of a run's length called a run ended that was not; what cannot be told is named with its reason. Where it stands after 1130: a start that cannot move is told with no wrong call; a run's time at 65,536 typically within 1.13 times; its length too short in 0.8%; no range is stated yet |
 | 2 | **One last update of the blind draw's gates**: laws "whos behavior is already known & classified, we can then safely skip" | the earliest size and marker at which each known class is told is written down, tested on laws read whole, with no wrong call; a share still runs whole as the check |
 | 3 | **The loop until nothing new shows**: detect a new behaviour, map its boundary, time it, class it, find its earliest marker, skip it from then on, by itself | "nothing new shows up anymore even after a week of this self-updating loop": a week of draws with no new class and no unexplained outlier |
 | 4 | **The curvature term back in the draw, then one more term**, "just to confirm the mechanics of the dex automatically updating itself" | the loop of step 3 runs dry again with each term, no hand on it |
@@ -78,10 +59,9 @@ starts from: `docs/roadmap/cleaning/the_running_list.md`, "What a run of one sta
 
 What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 
-**A. Finishing study 195** (with 1124):
+**A. Left of study 195**, read and closed at 1124:
 
-1. **195's final reading**, made at 1124: T1 to T8 hold (`study_195_reading.json`). Left: the landscape against dex 194, which is on the host
-   (`tools/landscape.py <dex 194> <dex 195>`, or the compare page).
+1. **The landscape against dex 194**, which is on the host (`tools/landscape.py <dex 194> <dex 195>`, or the compare page).
 2. **The claims that stop while seeds wait**: named by 195's bundle of 2026-12-20 20:49 (the dex's open size barred every claim above it
    while one law ran late seeds below it) and mended at **1116** (the open size leads, never bars). What is left: the next bundle after 1116
    is applied should show no stretch of free slots but the restarts (`tools/fleet_reading.py`, "every claimable seed above the size the dex
@@ -111,8 +91,7 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 - **Waits still without a bar or a time** (2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a dex
   in `import/`; a study bundle being made; a page that takes longer than four seconds to load.
 - **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): 5% of all core hours were spent beside the chains, at N=64 and
-  256; since 1123 a start is a job, so it is eight times as many jobs there. Cut at 1124, before 196 draws blind.
-- **A consolidation build**: the notes of 823 to 1112 (290 files) folded into `docs/HISTORY.md`'s eras ("Build cadence" below), on their word.
+  256; since 1123 a start is a job, eight times as many. About halved at 1124; 196's first bundle says what is left.
 
 **F. Parked**, each with its file in `docs/roadmap/`, to be closed with its reason or kept, on their word: the far road (the open network, a
 shared mapping effort, every folder its own seed); the C and assembly engines and a lean Rust engine; a release path for pages; the healing
@@ -227,8 +206,8 @@ prune this roadmap. A feature or fix found on the way is recorded here.
 
 Consolidation builds: when one is felt to be needed, on no schedule (the operator, 2026-11-24 10:22): when the notes
 pile up or the standing documents drift, never in the middle of a fix a live folder waits for; the operator can call
-one or skip one. A consolidation changes no behaviour and says so in its notes' Type line. At 1098 the notes of 823 to 1098 are all still in the tree
-(276 files, 1.6 MB): folding them is the next one's work.
+one or skip one. A consolidation changes no behaviour and says so in its notes' Type line. The last one is 1131:
+the notes of 823 to 1120 folded, 298 files.
 
 `tests/unit/test_build_cadence.py` reads the line above, holds that no line plans the next one, and holds a
 consolidation to changing no behaviour.

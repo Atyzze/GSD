@@ -1133,7 +1133,7 @@ the certificate decides the seed's sweeps multiplier for every chain at once (`d
 streams are keyed by start as before, so a chain no coupling touched gives the same bits either way: on 60 of 185's
 2,819 seeds to 1,024 whose lattice chains were skipped, run again in the sandbox, every seed tied is its record to
 the bit, and as islands its two twins are the same and all 360 skipped chains run
-(`graph_scale_dynamics/resources/readings/islands_effect_1.json`, `tools/islands_effect.py`).
+(`graph_scale_dynamics/resources/readings/islands_effect_1.json`, its tool archived at 1131).
 
 **The registry of starts** (`operations/start_registry.py`, `gsd-start-registry-1`): every start past the eight is
 registered once, under a hash of its name, builder, degree and dimension, with what it is (dimension, degree, local
@@ -1607,7 +1607,7 @@ cannot disagree, and say what the law in focus waits on.
 active and with workers, its law not in an end state, its next attempt due, and a zone's run not set behind
 (`focus._behind` raises a left law's runs by `work_groups.BEHIND`, and a claim takes those only after the blind draw).
 192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
-draw again each time (`docs/build_notes/BUILD1065_NOTES.md`).
+draw again each time (1065's notes).
 **Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
 `gsd-pressed-3`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). **Since 1081 a central law's reading keeps its
 slot against the mode** (`pressed.one_unit`: a job asked by `central_work.BY`): its replay is one unit of work that
@@ -1710,14 +1710,14 @@ focus is one of them); `dex_groups.zone_of` gives each law its candidate zone, w
 `dex_groups.sync` is the Dex page's sync: the check (laws compared, hours spent, each size's seeds done, running,
 queued and time left) and the grouping. On study 179's bundle of 2026-11-28 20:22Z: 230 laws, 113 candidate zones
 (51, 28, 11, 8, 7, then 4 and fewer; 98 of one law), 92 classes; of the 1,286 readings at 4,096, 433 have three sizes
-behind them, 690 two and 163 one (`docs/build_notes/BUILD910_NOTES.md`). **Drawn by size too** (911; the operator,
+behind them, 690 two and 163 one (910's notes). **Drawn by size too** (911; the operator,
 2026-11-28 23:03): a fingerprint also keeps, judging nothing, its `ladder` (the four highest sizes, `LADDER_SHOWN`) and
 for each start `lit`, how many of the four probes read at each of them, and `readout`: the middle of d_s, d_V and d_B
 at the top (`SPACE_PROBES`; d_w is the walk's own exponent, 2 on any ordinary space, and is left out), its `step`
 (`quarter`: a whole number within 0.25 of it, else the two it lies between) or, where the three are more than a
 quarter apart, `apart` and no step. `dex_groups.bar` carries them to the page beside `strip`; a zone searched says
 its `central` law and how many of its laws read `alike` to its centre (`standing`). What the dex's laws are, read
-this way and by how far each start was moved, is `tools/dex_patterns.py` (`docs/build_notes/BUILD911_NOTES.md`).
+this way and by how far each start was moved, is `tools/dex_patterns.py` (911's notes).
 
 **The condition of every start, a law's class, and parking** (913, `observability/conditions.py`,
 `gsd-conditions-1`; `operations/dex_groups.py`, `gsd-dex-groups-3`). The fingerprint above says what each probe read
@@ -2747,7 +2747,7 @@ hold it. The steps, the terms off and the centre beside them are bought to `JUDG
 nothing put into the zone campaign. 890 to 909 put them there to run again from 64 by the decision engine, and
 `focus.zone_first` keeps in front only that campaign's laws named in the law in focus's `points`, the ring's
 neighbours, of which a searched law has none: in study 179 P1's confirmation ran as leftovers and no edge was read in
-three hours (`docs/build_notes/BUILD910_NOTES.md`). The focus's step runs every 15 seconds while a search is in
+three hours (910's notes). The focus's step runs every 15 seconds while a search is in
 `edges` or `confirming` (`focus.interval_of`, `SEARCHING_INTERVAL_SECONDS`), once a minute otherwise. The curves
 still judge a step (`likeness.alike`); the fingerprint's verdict on the same two readings is kept beside it
 (`by_light`, a step's `light`), and `benchmark.judges` counts the steps both judged, those they agree on, and each

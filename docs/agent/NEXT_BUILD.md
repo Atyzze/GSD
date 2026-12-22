@@ -1,4 +1,4 @@
-# The next build is 1131
+# The next build is 1132
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,18 +7,26 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/agent/HANDOFF.md` (where things stand, what
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
-operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made, 1123's what a job is now; nothing under `docs/agent/past/` need be read first.
+operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1131: 196 read for the first time, a clean-up, and the handover
+## 1132: study 196's first bundle
 
-The operator, 2026-12-22 00:44: "make sure that the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent context".
+Nothing is asked for beyond what the operator set on 2026-12-22 at 00:44: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and
+starts" (`docs/ROADMAP.md`, "After 1131", step 1). When a bundle of 196 comes, read it in this order and say first how the study stands against its criterion:
 
-* **196's first reading**, if a bundle has come: `tools/study_196_reading.py` for its bars, `tools/told_ahead.py` for what was told of its runs. The first thing to look at is what one start
-  needs by itself: 195's eight starts shared one length.
-* **The clean-up**: what `docs/roadmap/cleaning/the_running_list.md` still holds that costs little and changes no result.
-* **The handover**: `docs/agent/HANDOFF.md` and this page short enough to be read cold, and true.
+1. **Its bars**: `tools/study_196_reading.py <bundle>` (Q1 to Q8; Q7 and Q8 wait for the first 10,000 laws).
+2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**, since 195's eight shared one length. Look at three things: any run of a start called
+   unable to move that moved (there must be none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
+3. **Where the time goes** now that a start is a run: `tools/fleet_reading.py`, and beside each chain what its run cost around it (1124 halved it here; the host has not said).
+4. **What the draw finds**: classes against dex 195's 78, and whether a law scores from nothing (Q8 is the find the search is for).
+
+**Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
+temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
+enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
+
+**Two switches wait on their word**, both in a design's `limits`: `proved_starts_run_short` (1128; safe in 196 too) and `runs_end_as_told` (1130; the next study only, 196's Q2 rules it out).
 
 ## Study 196, committed at 1125
 
@@ -28,19 +36,10 @@ The operator, 2026-12-22 00:44: "make sure that the very last build aims to be a
 | criterion | `study_196_criterion.json`: Q1 to Q8, Q7 and Q8 on the first 10,000 laws |
 | reader | `tools/study_196_reading.py`, held by the freeze |
 
-## Study 195, committed at 1106 and again at 1107
+## Study 195, read and closed
 
-| part | where |
-|---|---|
-| design | `study_195_design.json`: the 754 members of `dex_194_2026-12-18T23-20-51Z`, their record's seeds, all eight starts, to 65,536; the blind campaign at a law budget of 0, paused; every gate at a share of 1; `engine.any_start_climbs`, `engine.one_length_from: 1024`, `engine.no_longer_past_budget`, `limits.run_length_floor_from: 256` |
-| law list | `study_195_laws.json`: the 754 members and the 306 archived laws, each with its reason |
-| criterion | `study_195_criterion.json`: T1 no member differs from its record; T2 no archived law runs; T3 the floor from 256, none missed; T4 no seventh word; T5 at least 619 members read at 65,536 from some start and 402 from all eight; T6 at least 616 read again by a space probe at 4,096 or above; T7 every chain carries its start counts and its moves by kind, and they add up; T8 every stored mean is its seeds' |
-| what a chain records | `decided.collect` of the design: after each chunk and at the end, to 65,536, how many of its own start's edges the graph holds, where the lost and the new ones lie, the largest piece's leaves and degrees, the accepted moves by kind; each reading names its run (`observability/course.py`, 1107's notes) |
-| reader | `tools/study_195_reading.py`, held by the freeze |
-
-Tried here at 1106 (its notes): the dex read in, 306 laws held, 754 owed, the blind campaign paused and empty, the first members matching their record.
-Tried twice more at 1107 (its notes): every chain with its counts, no identity broken, every reading naming its run, every stored mean its seeds'.
-
+`study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`, `tools/study_195_reading.py`, `study_195_reading.json`: T1 to T8 hold (1124). Its bundle of 2026-12-21 15:33 is what 1128 to
+1130 were measured on; it is the operator's and not in the tree.
 
 ## What every build keeps
 
@@ -68,6 +67,8 @@ as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
+    python3 tools/study_196_reading.py <bundle> --json <file>              # 196's criterion, Q1 to Q8
+    python3 tools/told_ahead.py <bundle> --json <file>                     # what was told of each run before it ran, beside what it did
     python3 tools/study_195_reading.py <bundle> --json <file>              # 195's criterion, T1 to T8
     python3 tools/start_brackets.py <bundle> --json <file>                 # every lattice start frozen, flickering or rebuilt (1108)
     python3 tools/study_194_reading.py <bundle> --json <file>              # 194's criterion, S1 to S7
@@ -84,7 +85,7 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bun
     python3 tools/catalogue_reading.py <bundle> --md <dir>/kinds.md        # every law's kind, the score in force
     python3 tools/replay_bundle.py <bundle>                                 # every decision replayed (13 s)
 
-The readers of the older studies (172 and 188 to 192, the counters, the costs, the gates' variants, the growth): `docs/TOOLS.md`.
+The readers of the older studies (188 to 192, the counters, the costs, the gates' variants): `docs/TOOLS.md`; those gone: `docs/agent/TOOLS_ARCHIVED.md`.
 From 951 a bundle's `tables/` also holds the rows (`readings`, `rung_readings`, `zones`, `zone_edges`, `classes`,
 `law_class`, `outcomes`; `tables/README.json` names each), read as rows with no nested JSON to undo.
 

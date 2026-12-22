@@ -1,76 +1,47 @@
-# Handoff: the state of GSD at build 1130
+# Handoff: the state of GSD at build 1131
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
-page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
-`docs/agent/past/HANDOFF_STORY.md` and each build's notes.
+page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-22, night)
+## Where things stand (2026-12-22, morning)
 
-- **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law
-  is a few weighted terms of a graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and
-  read by four probes. The operator's own words for now (2026-12-16 10:36): "to optimally classify/index/identify all the observed behavior and to see if we can
-  find anything reliable to help predict higher N behavior faster/earlier ... or instead simply arrive at a complete description/list of all observed behavior".
-- **What ran: study 195**, on the host from 2026-12-19 at 19:32 their time to its last run's end on 2026-12-21 at 00:16Z, its folder on 1119 since 10:16Z
-  and kept up for films and pressed seeds: the 754 members of dex 194 run again on their record's seeds, all eight starts, to 65,536; its 306 archived laws held at import; no blind draw, no gate, no skip rule. Its design,
-  criterion and law list: `study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`; its reader `tools/study_195_reading.py`, bars T1 to T8
-  said by their names (`docs/agent/NEXT_BUILD.md`, "Study 195").
-- **195 has ended** (bundle of 2026-12-21 11:26, read at 1120, and the one of 15:33): 654 members read at 65,536, 404 from all eight starts, 100 ended below it. Its
-  readers count a law parked for making no work as ended (679b013f2996, their word of 16:27), so **T1 to T8 hold** (`study_195_reading.json`, 1124).
-- **What 195's rows showed when read against the code** (2026-12-21, before the roadmap to 1131): 5,386 of 5,387 decisions replay, the one that differs being that
-  law's; 87,318 chains equal an older study's row, none differs; every identity of 99,403 chains holds. 61 starts never ran, 42 of them in 3 laws because empty
-  and random both ended at the cap at 64 (1123 took that rule out). 31 longer runs were asked for at the cap of their length, made no move and refused seeds that had been
-  certified (1124). "Frozen, not one edge changed" is said of 926 of 3,729 cells that accepted moves: it compares edge counts (1124). 104 of 182
-  classes hold a start that was not read (1126). 10,551 chains at zero temperature are proved unable to move, and none did: 52.0 of 422.3 core hours (1128). The length a size needs, told
-  from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
-- **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
-  pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
-- **1130** (its notes): a run may end as told (`scheduling/told_ends.py`, `limits.runs_end_as_told`), where a design asks and the count holds no wrong call; in shadow until then. 196 cannot ask (Q2).
-- **1129** (its notes): a run's length and time are told before it begins from its start's smaller sizes (`research/run_forecast.py`), set beside what it took; the law page prices by it.
-- **1128** (its notes): a start that cannot move is proved so from the law alone (`research/frozen_paper.py`, a committed list of every start's moves), every finished run is set beside it
-  (`operations/told_ahead.py` since 1129), and a design may have such starts begin at the shortest length (`limits.proved_starts_run_short`; none asks yet).
-- **1127** (its notes): a class's nearest classes and what tells them apart (`classes/nearest.py`); its laws' films by their last frame; a class is named by its number alone.
-- **1126** (its notes): the Dex page is a list of classes (`classes/pages.py`, `classes.js`), a class has a page (`/class/<n>`), a law with a start that was not read has no class
-  but waits beside those it fits; the page of the dex's work is at `/dex/work`. The film (`gsd-film-3`): a colour a degree, carried on while its energy falls, large pieces laid out, the last frame its cover.
-- **1125** (its notes): study 196's design, criterion and reader (`study_196_*.json`, `tools/study_196_reading.py`): campaign 0, the blind draw with no limit
-  of laws, numbered 0, on 195's rules of length; of 193's gates `starts_alike` records only, set against what it would have stopped among 195's laws.
-- **1124** (its notes): every worker keeps one process with the children's modules loaded and forks a child a run (`operations/ready_children.py`); the last
-  doubling in three words (`gsd-doubling-2`); a longer run is asked only of a start that has not run that long.
-- **1123** (its notes): **a job is one start.** One law, one size, one start, one seed, with its own certificate, budget, length and ending
-  (`docs/ARCHITECTURE.md`, "The starts"); a seed is its starts joined where it is read (`observability/seed_of_starts.py`); a press under a start queues that start
-  alone; whether two starts agree is a reading. A new schema: a folder of before is refused, so 195's stays on 1122 and 1123 waits for a fresh one.
-- **1122** (its notes): films on every free slot before the blind draw, timed and played on the page; the law page follows its law's stamp each second and is read again only when
-  it moved; the seeds column adds up its row's starts; the explorer opens on every campaign; black backgrounds.
-- **The films** (1115 to 1122): `research/film.py` makes one from a seed run again, refused where its end is not its record's; `operations/films.py` queues them in
-  `auxiliary_attempts`, no schema of their own; `docs/ARCHITECTURE.md`, "Films as queued work".
-- **The dex's open size leads and never bars** (1116, `operations/bottom_up.py`): seeds at or below it first, then every other campaign, then the smallest size above it.
-- **What waits on the operator**: to start 196 on 1125 or later in a new folder (195's stays on 1122); to merge the pull requests (#122 and after hold 1116 on; `main` stood at 1106).
-- **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
-- **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
-  start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the
-  largest piece's leaves and largest degree, the moves accepted so far; at the end the largest piece's degrees and what the late window did to the start's
-  edges. From 1109 the chain rows also carry the seed's own probe values (`probes`), its end graph's census (`census`) and the late window's totals, and a
-  chain that reproduces a record's row to the bit gives that row what it lacks, with the run it came from (`filled_from`). No engine source, no score and
-  no decision changed with any of it.
+- **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
+  graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
+  00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
+- **Study 196 is what runs next**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
+  reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
+  (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet.
+- **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
+- **The ten builds 1122 to 1131 are made**, approved on 2026-12-21 at 16:27; each one's notes say what it did, `docs/agent/past/ROADMAP_MADE.md` in a line or two each.
+- **What waits on the operator**: to start 196; to merge the pull requests, in order (`main` stood at 1106); whether proved starts may run short in 196 (1128).
+
+## What a new context must know of the last ten builds
+
+- **A job is one start** (1123): one law, size, start and seed, with its own certificate, budget, length and ending. A seed is its starts joined where it is read
+  (`observability/seed_of_starts.py`); whether two starts agree is a reading and stops nothing.
+- **A free slot takes**, in order: a seed pressed for, a film, a law pushed, a dex read in, the blind draw (`scheduling/work_groups.py`).
+- **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
+- **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
+  the dex's work is `/dex/work`.
+- **A film** (`research/film.py`, `gsd-film-3`) is a seed run again, refused where its end is not its record's; its cover is its last frame; any name in `video/` that ends as it was named counts.
+- **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
+  finished run is set beside it. **All of it is in shadow.** Two switches of a design's `limits` would use it, and none asks: `proved_starts_run_short`, `runs_end_as_told` (196's Q2 rules the
+  second out).
 
 ## What the data says
 
-- **The dex holds.** 194 ran every one of dex 193's 710 laws again on its record's seeds and compared them chain by chain: 0 differ (S6). 620 are read at
-  N=65,536 (S7, where 222 were); 72 were refused below it and 18 went over budget.
-- **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the
-  cap or melt the lattices; a lattice start is sometimes kept.
-- **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen (194's S3). The reader's words
-  read a start that ended at the mean-degree cap as dark, or drop it: 257 starts in 88 laws at 65,536 (1102 keeps what they need).
-- **The skip rule fails** (S1): wrong on 112 of 3,836 starts (2.92%), on 26 of 3,346 at zero temperature and 86 of 490 at a finite one, where the mean degree rises
-  with N and the words flip as it climbs. Armed nowhere; the operator wants no wrong call (2026-12-19 00:57).
-- **The degree predictor holds to 65,536** (`research/degree_prediction.py`, the Gibbs saddle point): a law of degrees alone at a finite temperature, read from
-  empty, 152 of 152 readings of 40 laws from 1,024 to 65,536 within 0.05, the worst 0.040 off. It says what such a law's mean degree is without a run, and why it climbs.
-- **The floor** (S5): 306 of 17,825 sizes ran a chain shorter than a smaller size of it, 17 "missed". None was a miss of the floor, which holds a seed's
-  longest chain: read as it holds (`tools/floor_audit.py`, 1100), 0 of 8,322 seeds from 1,024 missed it.
-- **The dex** (dex 194 of 23:20:51Z on the 18th): 1,060 laws, 350 of them 194's sample laws; a space probe reads 672 at N=4,096 or above from some start, 306 were read
-  there and not by one, and 82 were not read at 4,096 on three seeds. From 1104 the 754 are the dex; the 306 go to its archive. From 1106 every member runs, the two every start of which ended empty at 4,096 that a
-  probe read above it among them, which 1104 had held.
-- **The trap from empty** stays open: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945), so "nothing grows" is said of
-  these laws *under these moves* (`docs/WHERE_WE_ARE.md`, "What they show").
+- **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the cap or melt the lattices; a
+  lattice start is sometimes kept. "Nothing grows" is said of these laws *under these moves*: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945).
+- **The dex holds.** 194 ran all 710 laws of dex 193 again and 195 the 754 of dex 194, on their records' seeds: no law differs. 87,318 of 195's chains equal an older study's row to the bit.
+- **78 classes hold 628 of dex 195's 1,060 laws**; 293 wait because a start was not read (78 of them fit one class), 139 are not classed. Ten of the 23 pairs of near classes that one number tells
+  apart are told by the weight of induced squares, which goes with keeping the triangular start (143 of the 148 laws that keep it).
+- **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen (194's S3).
+- **10,551 of 195's 99,403 runs are proved unable to move, and none did** (1128). They took 52.0 of 422.3 core hours because eight starts shared one run; since 1123 most of that is gone.
+- **A run's time is told within 1.13 times, typically, at N=65,536**, nine in ten within 1.49, from the runs that had ended before it (1129); 0.8% needed longer than told.
+- **No rule found yet ends runs sooner for much**: the one with no wrong call on 195 would spare about 9 of 422 core hours (1130). Long runs are long because their graphs go on moving.
+- **The skip rule fails** (194's S1): wrong on 112 of 3,836 starts (2.92%). Armed nowhere; the operator wants no wrong call (2026-12-19 00:57).
+- **The degree predictor holds to 65,536** (`research/degree_prediction.py`, the Gibbs saddle point): a law of degrees alone at a finite temperature, read from empty, 152 of 152 readings of 40
+  laws within 0.05. It says such a law's mean degree without a run.
 
 ## Settled: not asked again
 
@@ -85,7 +56,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
 | Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
 | When a gate is added | only where it saves about a quarter of the compute; no guessed bar, a count of exceptions (2026-12-13 10:47, 11:08, 13:44) |
-| Blind draw or dex | the dex first (2026-12-12 22:09; 2026-12-17 19:10: "are we working on the blind draw or on the dex here??"); 195 draws nothing blind |
+| Blind draw or dex | a dex read in first (2026-12-12 22:09; 2026-12-17 19:10); the blind draw whenever nothing else waits, campaign 0 (2026-12-21 15:45) |
 | Which starts count | all eight the same; a law goes on while any of them is at rest, from 195 (2026-12-17 10:44) |
 | How long a size runs | every size of a law as long as the longest any of them needed, from 195 (2026-12-17 14:47) |
 | A longer run where the budget ended the seeds | not bought, from 195 (2026-12-17 16:35); classing is not touched |
@@ -106,41 +77,26 @@ The operator's answers that a new context is most likely to ask about again, as 
 | The Dex page | ten boxes or fewer, new things in folds; the Explorer stays (2026-12-12 22:09) |
 | Words | classes, not zones (2026-12-13 14:31); a chain by its start's name; "they" for the operator |
 | Data from before study 169 | out of the tree (2026-11-18 16:43); a finished study's reader leaves once judged |
-| Directed graphs, a complex number on every edge | after 195, "thats for later" (2026-12-17 13:10); of two minds since 2026-12-20 12:54, proposed parked at 1112 (open: `docs/ROADMAP.md`) |
-| What 1112 is | the handover build: the stall record's reasons and the roadmap in groups (2026-12-20 12:54) |
-| What comes next | made: 1116 the dex's open size leads, never bars; 1117 to 1119 the film as queued work, a button beside each start's "+", the films on the home page (2026-12-20 14:41, 21:45); after them, their word |
+| Directed graphs | last of all, after the engines are compared (2026-12-22 00:44) |
+| What comes after 1131 | in this order: every class's times and lengths told ahead, the blind draw's gates updated once, the loop until a week shows nothing new, curvature and one more term, sweeps, engines compared, directed graphs (2026-12-22 00:44; `docs/ROADMAP.md`) |
 | The dex's open size | leads every claim of the dex and never leaves a worker idle: seeds at or below it first, then every other campaign, then the smallest size above it, from 1116 (2026-12-20 21:45) |
-| How many films at once | one, beside the study's own work (2026-12-20 21:45) |
+| How many films at once | as many as there are free slots, before the blind draw (2026-12-21 16:27) |
+| A start | its own work item: asked, run, certified, counted and shown by itself (2026-12-21 16:27) |
+| Backward compatibility, schemas included | may break where that simplifies; half of every build goes to folding, never at the cost of accuracy (2026-12-21 16:27) |
+| Backgrounds | full black, pages and films (2026-12-21 17:28) |
+| A film's thumbnail | its last frame (2026-12-22 00:44) |
 | How a build is delivered | its archive and a pull request against `main`, from 1116 (2026-12-20 21:45; `CLAUDE.md`) |
 | A film's name and header | the law page's: `law_code.name` ("C9 334e~03cad673~cdca") and its Hamiltonian composition (2026-12-20 13:55, 14:41) |
 | A film of a run | made by running the seed again, never from a stored graph (the decision of 2026-11-11 stands); a tool at 1115, queued work at 1117 (`docs/roadmap/pictures/the_film_of_a_run.md`) |
 
 **Before asking anything**: look here, in `docs/HISTORY.md`, and in the design of the last study that met it. Ask only where the answer changes what is built.
 
-## The session of 1099 to 1106, what it cost
+## What the session of 1116 to 1131 taught
 
-- **A rule tested on the dex became the study's aim.** 194 was built to audit the dex and finish its list; its criterion also judged a skip rule, and the reading
-  led with it. The operator (2026-12-18 10:04): "why are we creating skip rules when we're just trying to audit the existing set of candidates". A study of the dex
-  reads the dex first.
-- **A share set for one thing was read as a bar for another.** The 1% of 2026-12-13 11:08 is what a confirmed gate lets through; 194's S1 used it as the wrong calls
-  a rule may make. A bar is quoted with what it was set for.
-- **A dex took in every law its folder ran**, 194's 350 sample laws with it, 104 of them graphs that empty. 1104 gives the dex one rule for who is in it.
-- **What the tree already has is looked for first.** The degree formula found again in the review of 1098 is `research/degree_prediction.py`, in the tree since
-  before 886.
-
-## The session of 1107 to 1112, what it taught
-
-- **A bundle is made while seeds run.** Its tables are read one after another while the fleet goes on, so a seed can end between the chains and
-  the readings: 35 readings of two laws looked unlinked and one summary covered 1 of 3 seeds in the bundle of 2026-12-20 00:12. A progress reading
-  sets such cells apart by name (1110); only the final reading judges every cell.
-- **A floor is read as the run could ask it.** Four seeds looked as if they had missed the floor; it was recorded 21 to 25 s after they ended. The
-  audit holds a seed to the floor known when it ended (1110).
-- **Say a number only once it is measured, and take it back at once.** Twice this session a number was said and then measured otherwise (a time read
-  as 00:52 that was 20:52:23; 35 readings of one law that were of two); each was taken back in the next message.
-- **A picture's continuity is measured, not seen.** The first film of a dex law looked like one line unwinding; from one stage to the next it
-  kept 0% to 1% of its edges, every swap being free for a law of degrees alone (`docs/roadmap/pictures/the_film_of_a_run.md`).
-- **A count named "claimable" held seeds the claim cannot take.** The compute report's check counted as claimable every queued seed whose law
-  waited on a smaller size; from 1112 it follows the claim's own clauses in their order, so "claimable while the fleet stands idle" means what it says.
+- **A rule looks better on the runs it was chosen on.** Thirty rules for ending a run sooner were tried on 195; the one with no wrong call there is trusted nowhere until a folder's own runs say so.
+- **Where time goes is measured before it is saved.** 52 core hours looked like the proof's to win; 1123 had won most of them by making a start a run of its own, which only a replay showed.
+- **A reader is run on a real bundle before it is called ready.** 196's stopped with an error at its last line, which its tests had called only in parts (1125).
+- **A number said to the operator is taken back in the next message where it was wrong.** Earlier sessions' lessons: `docs/agent/past/HANDOFF_STORY.md`; the rules: `docs/LESSONS.md`.
 
 ## Start here, in a fresh context
 
@@ -274,9 +230,8 @@ again after the paper's three studies, on the final probes, with a criterion wri
 | the project on one page, in the operator's words | `docs/WHERE_WE_ARE.md` |
 | where the project is heading: zones, their behaviour, how one is mapped | `docs/agent/ZONE_MAP.md` |
 | the next build, how to make and release one | `docs/agent/NEXT_BUILD.md` |
-| what any build was, one line each, from 823 | `docs/agent/past/BUILDS.md`; its notes in `docs/build_notes/` |
+| what any build was, one line each, from 823 | `docs/agent/past/BUILDS.md`; the notes of 1121 on in `docs/build_notes/` |
 | every finished plan (985 to 1091), study reading, handover and older roadmap, as made | `docs/agent/past/`, its `README.md` first |
-| how study 194 was designed | `docs/agent/STUDY_194_DESIGN.md` |
 | the ideas not built yet, a file each | `docs/roadmap/` |
 | a reading exists only where its seeds are certified: the operator's P0, what is made and what is left | `docs/agent/CERTIFIED_READINGS.md` |
 | the paper, a working draft resting on the baseline, claiming nothing | `docs/paper/GSD_PAPER.md` |

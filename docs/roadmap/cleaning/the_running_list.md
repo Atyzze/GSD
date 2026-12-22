@@ -33,17 +33,27 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 * `PUSH_LIVE`, `PUSH_FULL` and the states of a seed, said once in Python and again in the page.
 * Colours: near-black fallbacks and one light box went at 1122; the tints that say a state are written out some forty times.
 
+* Said on `/dex/work` as if a dex were being verified, and not so under 196, which draws blind and reads no dex in: "this study runs the laws its design lists and every law of the dex
+  read in", "no law is in focus while the dex is verified", and "put a dex in the import folder below", where that box stands above. Seen on a trial of 196 (2026-12-22).
+
 ## Tools and readers
 
 * `films.costs` and `push.cost` each fit a time by size their own way; `run_forecast` tells one (1129), by start.
 * A film's `shortest_path` is a third of a stage's time at 4,096 nodes; a breadth-first search by bits would do.
-* The readers of studies 172 to 193 in `tools/`: which are still run (`docs/TOOLS.md`).
+* The readers of studies 188 to 193 in `tools/`: 196's reader stands on 193's; which of the others are still run (`docs/TOOLS.md`).
+
+* Report 23, the hang autopsy (which laws cost most and what stopped them): since 172's reader left at 1131 no code and no page opens it
+  (`tests/unit/test_report_audit.py`, `UNREAD`). It goes, or a page shows it.
 
 * The shares of the work groups (`work_groups.in_shares`, `set_shares`, a design's `groups`): where a folder has a focus, as each has since 861, the fleet takes
   its work in one order and reads no share.
 
+* Named once and never used: `chain_record.chain_names`, `chain_list.has_more`, `course.LATE_READ`, `space_score.PROPERTIES`, `degree_prediction_extended.PREDICTOR_CONTRACT`,
+  `frozen_paper.NOT_AT_ZERO`. Used by tests alone: `calibration_core.run_probe_ladders` (90 lines), `strata.reweighted_rate`, `research/law_paths.py`, `research/runaway_energy.py`.
+
 ## Found and taken off
 
+* **1131**: the notes of 823 to 1120, five tools with their modules and tests (`docs/agent/TOOLS_ARCHIVED.md`), the roadmap's ten builds.
 * **1129**: the law page's trend and the second price beside it; the proof's own tool and pass, one now with the forecast's.
 * **1128**: `tools/frozen_on_paper.py` and the shadow's own store of a word a law and lattice, its budget a pass and its hold on the study's state: one list of moves answers for every law.
 * **1127**: the page's merge of dexes with its claim, process, route and tests; the scheme's name and the grouping's class numbers on two pages.

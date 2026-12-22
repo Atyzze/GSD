@@ -204,7 +204,7 @@ on its dex of 2026-12-16 09:14Z, its heal steps and the last 64 laws of its push
 R7, `python3 tools/early_gate.py <bundle folder> <the folder's dex> --leave-out dex_192_2026-12-12T20-50-24Z.tar.zst`
 reads the dex's gates, committed at 1074 before any of its bundles was read and again at 1076 at the operator's word
 before its first bundle was opened (`study_193_dex_gates_criterion.json`, G1 to G4; the first kept as `_1`). Its first
-bundle (2026-12-13 09:39Z) is read in `docs/build_notes/BUILD1076_NOTES.md`.
+bundle (2026-12-13 09:39Z) is read in 1076's notes.
 
 **Study 192, the default explore from empty** (1034, `docs/agent/past/PLAN_1035.md`). With 191 stopped, in a new folder:
 `uv run python main.py run --allow-host <host> --study 192`. It draws blind on 190's design and four new search seeds,

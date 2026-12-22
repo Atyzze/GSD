@@ -11,15 +11,15 @@ seeding at all [...] And then afterwards, once the from scratch is confirmed run
 bundle from a previous study"; and of the bundles: "perhaps we shouldn't name them study bundles anymore, but instead
 map parts [...] data exports and imports"), each its own build, in this order:
 
-1. **881, made** (`docs/build_notes/BUILD881_NOTES.md`): the focus's step mended and shown when it fails, one depth
+1. **881, made** (881's notes): the focus's step mended and shown when it fails, one depth
    campaign and one depth worker, one law at a time, to half the host's memory, Home's study now, study 177 designed.
-2. **882, made** (`docs/build_notes/BUILD882_NOTES.md`, the operator's 14:21): the dex, written by every folder each
+2. **882, made** (882's notes, the operator's 14:21): the dex, written by every folder each
    hour, read in from `import/`, old bundles still read, another science's laws alone; outliers only once a law
    scores. Then study 177's bundle a day after its seeding: its criterion's P1 to P4 judged, P5 reported.
-3. **883, made** (`docs/build_notes/BUILD883_NOTES.md`, 16:20): the first zone unblocked (the depth list, the seeds
+3. **883, made** (883's notes, 16:20): the first zone unblocked (the depth list, the seeds
    compared at one size, nothing judged before the law's kind, the kind from its seeds' campaign, what the zone
    worker waits for), every law clickable, the dex checked like for like.
-4. **884, made, its first part** (`docs/build_notes/BUILD884_NOTES.md`, the operator, 17:22: "I'm mainly missing
+4. **884, made, its first part** (884's notes, the operator, 17:22: "I'm mainly missing
    insight to see whether or not it is actively mapping our first zone at all"): the zone live on the Map page, every
    law of it where it stands with a clock, who runs now, the work left; the Dex laws counted with the blind draw; the
    law in focus's zone ahead of earlier laws'. **Next, before anything else is built on the zone**: 177's first
@@ -35,34 +35,34 @@ map parts [...] data exports and imports"), each its own build, in this order:
    step at a time (the operator: "we did a bit too much work in one go").
 
 **From 870** (the handover, 2026-11-25 16:05; the operator's words of the day in `docs/HISTORY.md` and in
-`docs/build_notes/BUILD870_NOTES.md`), each its own build, in this order; a planned build takes its number when it is
+870's notes), each its own build, in this order; a planned build takes its number when it is
 made. The blocks after this one are the plans as they were made, kept for their reasons.
 
-1. **871, made** (`docs/build_notes/BUILD871_NOTES.md`): the seeded laws in the focus on their bundle's score, a
+1. **871, made** (871's notes): the seeded laws in the focus on their bundle's score, a
    bundle read twice refused, the seeds as a selection, every law named SnCnGn, the Map page's line, the ladder's header.
-2. **872, made** (`docs/build_notes/BUILD872_NOTES.md`): Home's study bar in core-hours and memory held, four parts;
+2. **872, made** (872's notes): Home's study bar in core-hours and memory held, four parts;
    "Which laws" leading; the fleet ladder in two, the selection's checked against a bundle's tables law by law.
-3. **873, made** (`docs/build_notes/BUILD873_NOTES.md`): the depth seeker's ladder open to 4,194,304, each size priced
+3. **873, made** (873's notes): the depth seeker's ladder open to 4,194,304, each size priced
    from the law's own peak memory and bought only where it fits; a seed's save packed to fit the stop's grace.
 4. **The neighbours read at a law's earliest identification** (13:11), once 866's early call says the early size
    agrees with 16,384 often enough; the rule is the operator's to choose on that reading.
-5. **874, made** (`docs/build_notes/BUILD874_NOTES.md`): the pages' and reports' build numbers in words, what they
+5. **874, made** (874's notes): the pages' and reports' build numbers in words, what they
    stood for kept in `docs/HISTORY.md`; a decision's reason keeps its words.
 6. **The engines' diet: Rust, then C, then x86-64 assembly** (08:35, 09:42, 11:10; item 6 below), each proven by
    replaying the same seeds to the bit and timed on them, so each engine is compared by how fast it moves through the
-   same search. **875, made** (`docs/build_notes/BUILD875_NOTES.md`): Rust's, a seed in about half the memory and
+   same search. **875, made** (875's notes): Rust's, a seed in about half the memory and
    less time, the same chains; a finished chain's edges packed is its next step. **876, made**
-   (`docs/build_notes/BUILD876_NOTES.md`): the C engine (R3 of `docs/agent/APPEND_ONLY_PLAN.md`), every parity case
-   to the bit. **877, made** (`docs/build_notes/BUILD877_NOTES.md`): the assembly engine (R4), its kernel's five
+   (876's notes): the C engine (R3 of `docs/agent/APPEND_ONLY_PLAN.md`), every parity case
+   to the bit. **877, made** (877's notes): the assembly engine (R4), its kernel's five
    terms declared and every parity case inside them to the bit; the next terms and a finished chain's edges packed
    come after.
 7. **The lexicon and every law against every known type** (12:03; item 5's text below; **878, made**,
-   `docs/build_notes/BUILD878_NOTES.md`), then **the phenotype as the shortest description of a law's sixteen
-   charts** (**879, made**, `docs/build_notes/BUILD879_NOTES.md`), the null map complete, and new terms, the Ricci
+   878's notes), then **the phenotype as the shortest description of a law's sixteen
+   charts** (**879, made**, 879's notes), the null map complete, and new terms, the Ricci
    curvature in its two forms first (12:12).
 8. **Study 177, on the gates 174 and 176 teach** (a reading of their two ledgers: the clean gates confirmed, the two
    leaking at 4,096 read again), seeded from 176's last bundle.
-9. **The outliers' queue** (08:04; item 4 below): **880, made** (`docs/build_notes/BUILD880_NOTES.md`).
+9. **The outliers' queue** (08:04; item 4 below): **880, made** (880's notes).
 10. **The shared effort** (11:08, 11:10): an invitation to run one's own node and add one's own terms, once one node
     has proven the zone mapping and the engines are timed.
 
@@ -71,22 +71,22 @@ own build, in this order; a planned build takes its number when it is made:
 
 **After 860** (the operator, 2026-11-25 07:33 to 09:02, `docs/HISTORY.md`), each its own build, in this order:
 
-1. **861, made**: the focus (`docs/build_notes/BUILD861_NOTES.md`): the study's best laws one at a time inside its own
+1. **861, made**: the focus (861's notes): the study's best laws one at a time inside its own
    folder and beside its blind draw (groups N and D, nothing to switch), each law's rings from 1e-9 to 0.4, its seeds
    read alone and three fresh ones (its seeds, its exact parameters, or robust), the top five to 262,144, confirmed,
    then rings outward or boundaries halved, a scoring law inside a mapped region passed over; the reports late, not
    offline, while a bundle is made; a reading one seed of three gave drawn faint (174's d_w outliers near 4 to 8.6);
    the science hash over the table's cells.
 2. **862, made: the Map page and a GG number for every mapped region** (08:10 and 08:55;
-   `docs/build_notes/BUILD862_NOTES.md`): the focus started, steered (the split, a law now, skip, put back, the next
+   862's notes): the focus started, steered (the split, a law now, skip, put back, the next
    law's settings), stopped and started again from the page behind the admin link, and shown there: the law in focus
    and its rings filling in, its seeds and its sensitivity, the depth, the queue, the ended laws, and every mapped
    region as GG#n with each axis's range (a term a law lacks at 0), a region of the same kind that overlaps joining the
    lower number, regions of other kinds that overlap said to touch.
-3. **863, made: the handover** (09:14 and 10:01; `docs/build_notes/BUILD863_NOTES.md`): what the context that made
+3. **863, made: the handover** (09:14 and 10:01; 863's notes): what the context that made
    860 to 862 read and what the operator decided, so a fresh context starts from the repository alone.
    **864, made: the held laws run on, the law page as a 4x4 grid, no law done** (09:42, 09:53, 10:03, 11:06;
-   `docs/build_notes/BUILD864_NOTES.md`): the run-on list committed first with its rule (40 of the 193 `starts_alike`
+   864's notes): the run-on list committed first with its rule (40 of the 193 `starts_alike`
    holds at 16,384 in 174's bundle of 09:59Z read something, all lines or rings, not 65), the Map page's "run them on"
    the decisions respect, outside the gates' counts; the law page's 16 charts, one size, in two styles; every page's
    status "waiting to be extended" or "settled at N=..." by what. Their reading when they end, against the 23 let
@@ -98,18 +98,18 @@ own build, in this order; a planned build takes its number when it is made:
    under 2.87 and 2.24), its own seeds and tiny rings telling a lucky strike (one seed, not repeated) from a region
    (its neighbours repeat it), a new region given the next GG number and a later outlier inside it joining it.
 5. **865, made: study 176 designed again, seeded from the map so far, Home's top one bar** (09:42, 11:06;
-   `docs/build_notes/BUILD865_NOTES.md`): A's ten blind batches on 176's seeds, the focus begun by the study's start,
+   865's notes): A's ten blind batches on 176's seeds, the focus begun by the study's start,
    an empty seeded campaign the Map page's "seed from a bundle" fills from any bundle of the same science (its scoring
    laws run again, its GG regions joined with their numbers, a newer bundle of the same study widening its regions);
    "The study now" one bar, blind against zoned, the standing controls a tick. Its gates are 174's until the 40 run
    on say otherwise (the questions above).
    **866, made: one slider, two ordered lists, one depth worker, the earliest identification** (13:11;
-   `docs/build_notes/BUILD866_NOTES.md`). **867, made: the law page read in one pass** (13:28, 13:34 and 14:11;
-   `docs/build_notes/BUILD867_NOTES.md`): every plot answers the pointer, one table of every value plotted, the
+   866's notes). **867, made: the law page read in one pass** (13:28, 13:34 and 14:11;
+   867's notes): every plot answers the pointer, one table of every value plotted, the
    curves a row a size, the sections lettered and the plots numbered. **868, made: plain words behind every plot**
-   (14:17 to 14:22; `docs/build_notes/BUILD868_NOTES.md`), a line between two readings naming both, a click pinning the
+   (14:17 to 14:22; 868's notes), a line between two readings naming both, a click pinning the
    card. **869, made: the import folder, the focus's settings folded, each running law's group** (15:08 to 15:18;
-   `docs/build_notes/BUILD869_NOTES.md`); the focus's laws on Home. **870, made: the handover** (16:05). Then, as planned
+   869's notes); the focus's laws on Home. **870, made: the handover** (16:05). Then, as planned
    at 869, **Home's four boxes as one** (14:24, 14:29), 872 since 870: the fleet ladder, the landscape, the Top 100 and the filters
    drawn from one selection of the laws, the focus's laws in the ladder, every box following the filters so the
    statistics can be read per phenotype; a consolidation build, each box checked against the bundle's tables.
@@ -162,7 +162,7 @@ own build, in this order; a planned build takes its number when it is made:
 **After 859** (the operator, 2026-11-24 17:51 to 18:32 and 2026-11-25 00:25 to 00:47), as planned then; items 2 and 6
 are taken up above:
 
-1. **860, made**: Home says what is true (`docs/build_notes/BUILD860_NOTES.md`): the orange banner only when the
+1. **860, made**: Home says what is true (860's notes): the orange banner only when the
    refreshes fall behind (00:25: "I'm still seeing that too often"), the frozen and still lattices back on the
    landscape (00:40), the Top 100 in one order (00:45), every law of a bundle whole (00:40: "generalize it so we can
    bootstrap new studies with that seed-data set").
@@ -216,12 +216,12 @@ are taken up above:
 **After study 172** (the operator, 2026-11-21 18:08: "I agree with all recommendations ... go ahead, start rebuilding
 exactly with all your recommendations"; "I will probably just run the study bundle of the current study one last
 time, and then just abort it and start the new study with the new gates and the new seeds"). 172's progress bundle was
-read at 839 (`docs/build_notes/BUILD839_NOTES.md`); its last bundle is read beside those numbers by whichever build it
+read at 839 (839's notes); its last bundle is read beside those numbers by whichever build it
 reaches. Every build says which outputs of a law move (`tools/outputs_of_a_law.py --against` the build before's
 record), and nothing under `decisions/`, `scaleflow/`, `measurements/`, `engine/` or `engine_rs/` moves without saying
 why.
 
-1. **841, made** (`docs/build_notes/BUILD841_NOTES.md`): `nothing_read`'s piece at 0.9 of the graph; the ledger
+1. **841, made** (841's notes): `nothing_read`'s piece at 0.9 of the graph; the ledger
    counting a priced law's verdicts; a longer chain on twice its size's budget; **the cut gate, recording only in 173**
    (the operator, 2026-11-21 21:03, "Record only", after 172's replay showed a stopping cut gate losing 7 of 22
    scoring laws); a design's own share held when a gate confirms; **a frozen lattice scores 1**; `priced` among the
@@ -237,28 +237,28 @@ why.
    memory bound guessed from the fleet, one gap read on a solve at its step limit in one run, one apart past 10^-8);
    the rerun held 23 slots, not 32, so its SMT figure is muddled (12:35). **843, made** (12:11 and 12:35):
    `--workers K` holds K; a seed stopped on a guessed memory bound runs again; no rule with its author and date in the
-   code; the ledger and `tools/two_runs.py` read cleanly (`docs/build_notes/BUILD843_NOTES.md`). **Then 173 run again
+   code; the ledger and `tools/two_runs.py` read cleanly (843's notes). **Then 173 run again
    on 843 with `--workers 32`**, holding 32: read 2026-11-22, every decision replays, the same as the first run law by
    law but for the law 841 failed on memory; SMT makes a whole study like 173 about 1.12 times faster (1.28 at 64,
    1.06 at 65,536), the results the same (`docs/agent/NEXT_BUILD.md`).
-3. **844, made: the stable build, carrying study 174** (2026-11-22 15:50 and 15:51; `docs/build_notes/BUILD844_NOTES.md`):
+3. **844, made: the stable build, carrying study 174** (2026-11-22 15:50 and 15:51; 844's notes):
    the gates chosen at 15:38 and 10,000 laws in ten batches of 1,000, run for days on 16 workers, nothing else.
    **845, made**: Home's map of ten batches arrives (one landscape built at a time had gone to batches 1 and 2 for
-   ever) and the ten batch buttons keep to one row (`docs/build_notes/BUILD845_NOTES.md`); it may be applied to 174's
-   folder. **846, made** (2026-11-23 11:21 and 11:48; `docs/build_notes/BUILD846_NOTES.md`): the score's candidate
+   ever) and the ten batch buttons keep to one row (845's notes); it may be applied to 174's
+   folder. **846, made** (2026-11-23 11:21 and 11:48; 846's notes): the score's candidate
    (counted seeds, the connectivity floor, a step that holds its scale and whose next step does not break it), judged
    on known answers committed first; criterion 4 missed on strips that are lines (its own prediction wrong) and on a
    tree, criterion 5 written fresh missed only on trees of long paths, so the score in force stays as it was and the
    candidate was read beside it; every decision of 174 replays. With it the System
    page's worker count, changed while a study runs. **847, made: study 175, the perturbation side study** (11:21;
-   `docs/build_notes/BUILD847_NOTES.md`): the 35 laws both scores settle in 174's first bundle, each run again and
+   847's notes): the 35 laws both scores settle in 174's first bundle, each run again and
    perturbed at random at four radii, from a change that moves only the random stream to a tenth, 595 laws, about 600
    core-hours, its region-or-point verdict committed first (`study_175_criterion.json`); and `tools/top_laws_alike.py`,
    which reads in 174 that the settled laws reward squares and run cold, with no shared recipe. **848, made**
-   (2026-11-23 15:45; `docs/build_notes/BUILD848_NOTES.md`): 846's score in force, `gsd-law-score-8`. **849, made** (2026-11-24; `docs/build_notes/BUILD849_NOTES.md`): 175's
+   (2026-11-23 15:45; 848's notes): 846's score in force, `gsd-law-score-8`. **849, made** (2026-11-24; 849's notes): 175's
    second bundle read by a reader that keeps unread apart from unlike, kept or made beside each holder; the
    tree public, its papers out. **850, made** (2026-11-24 10:22 and
-   10:43; `docs/build_notes/BUILD850_NOTES.md`): the catalogue of behaviours and its reader, every law placed with how
+   10:43; 850's notes): the catalogue of behaviours and its reader, every law placed with how
    early its kind was known; the still lattice scored lowest as a candidate, `still_lattice_criterion_1.json` committed
    first; no consolidation schedule. **Then 175's last reading** at its end (`tools/perturb_reading.py`,
    `tools/catalogue_reading.py`): the criterion judged on it or on 174's next bundle, whichever comes first, and if it
@@ -290,7 +290,7 @@ why.
    sizes (the operator recalls the effect fading at larger N); its cost measured in the sandbox first. Until it
    passes, a study in which no law scores from empty or random (172: 0 of 2,500) cannot tell a search that finds none
    from one that cannot get there. A build of its own, before study A. **Measured at 854** (an outside review of
-   2026-11-24 and 854's own run under the survey's policy, `docs/build_notes/BUILD854_NOTES.md`): P1, whose lowest
+   2026-11-24 and 854's own run under the survey's policy, 854's notes): P1, whose lowest
    energy is the square lattice, reaches 68% to 81% of the lattice's energy from empty, P2 70% to 83%, worse as N
    grows, where started on the lattice each stays within 0.4%. The review recommends this item before any more compute
    on laws from empty, and names the remedies cheapest first: parallel tempering, moves of a whole square or triangle,
@@ -314,7 +314,7 @@ why.
    `tools/planted_faults.py` with `tests/fixtures/planted_faults.json` (35 faults, one at a time, the tests that fail on
    any edit set aside) and `tools/study_twice.py` (a short study in two folders, its bundles compared). Run in part at
    838: 7 faults no test caught were each given one, and the short study gave the same bundle twice
-   (`docs/build_notes/BUILD838_NOTES.md`); the whole run is made again here. `decisions/gates.CONFIRM_AFTER` is read
+   (838's notes); the whole run is made again here. `decisions/gates.CONFIRM_AFTER` is read
    by nothing (the default is `Policy.confirm_after`): it goes with the next change to `decisions/`. Then study A's
    trial (5 x 1,000) and its full run (10 x 10,000, 100,000 laws, up to a month on the host; the operator, 04:29) on
    eight starts without the curvature term, then replicated.
