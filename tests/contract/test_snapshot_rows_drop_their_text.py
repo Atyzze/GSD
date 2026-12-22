@@ -16,7 +16,6 @@ MAY_NAME = {
     "research/anchors.py": "anchors read rung summaries from the database",
     "services/api/landscape_worker.py": "the landscape reads database rows",
     "services/api/main.py": "the API's pages read database rows",
-    "services/api/overview.py": "the API's pages read database rows",
     "services/api/explorer_rows.py": "a law's row of the Explorer, read from database rows",
     "reporting/reset_rules_report.py": "reads `metrics` and names the text only for a row that has no `metrics`",
     "research/report_pipeline.py": "the collector names the columns it parses (checked below)",
