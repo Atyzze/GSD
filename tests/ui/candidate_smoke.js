@@ -190,16 +190,16 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
 });
 
 const GIB = 2 ** 30;
-const sizeRow = (n, ran, median, seeds, trend, bytes, extra = {}) => Object.assign({ n, ran, seconds: ran && median != null ? [median * 0.9, median, median * 1.2] : null, seeds,
-  runs: seeds, untimed: 0, trend_seconds: trend, priced_seconds: trend, edges: 7 * n, needs_bytes: bytes, held_bytes: ran ? bytes : null, fits: true }, extra);
-const START_COSTS = { contract: 'gsd-start-costs-6', said: 'each start its own cost', trend_said: 'a line through the logarithms', room_bytes: 68 * GIB,
+const sizeRow = (n, ran, median, seeds, told, bytes, extra = {}) => Object.assign({ n, ran, seconds: ran && median != null ? [median * 0.9, median, median * 1.2] : null, seeds,
+  runs: seeds, untimed: 0, told: ran && median != null ? null : { n, reason: told != null ? 'told' : 'its first size', seconds: told, moves_a_node: 1920, from_n: 4096, basis: 'this folder\'s runs of its density' }, edges: 7 * n, needs_bytes: bytes, held_bytes: ran ? bytes : null, fits: true }, extra);
+const START_COSTS = { contract: 'gsd-start-costs-7', said: 'each start its own cost', room_bytes: 68 * GIB,
   rungs: [{ n: 1024, seeds: 9, by_start: { empty: 3, given: 3, bcc: 3 } }, { n: 4096, seeds: 12, by_start: { empty: 3, given: 3, bcc: 6 } }],
   fit: { base_bytes: 0.23 * GIB, bytes_an_edge: 147, seeds: 24, worst_ratio: 1.67, from_n: 1024 },
-  starts: [{ start: 'empty', growth: 1.0, trend: { power: 1.0, fitted: 1.0, sizes: [1024, 4096], anchor: 4096, anchor_seconds: 4 }, reach: null,
+  starts: [{ start: 'empty', reach: null,
              sizes: [sizeRow(1024, true, 0.3, 3, 0.3, 0.2 * GIB), sizeRow(4096, true, 4, 3, 4, 0.3 * GIB), sizeRow(16384, false, null, 0, 16, 0.5 * GIB)] },
-           { start: 'given', growth: 1.0, trend: null, reach: 16384,
+           { start: 'given', reach: 16384,
              sizes: [sizeRow(1024, true, null, 3, null, 0.2 * GIB, { untimed: 3 }), sizeRow(4096, true, 6, 3, 6, 0.3 * GIB), sizeRow(16384, false, null, 0, 24, 0.6 * GIB)] },
-           { start: 'bcc', growth: 2.0, trend: { power: 3.0, fitted: 3.4, sizes: [1024, 4096], anchor: 4096, anchor_seconds: 80 }, reach: 4096,
+           { start: 'bcc', reach: 4096,
              sizes: [sizeRow(1024, true, 5, 3, 1.25, 0.25 * GIB), sizeRow(4096, true, 80, 6, 80, 0.4 * GIB, { runs: 9, untimed: 2, needs_bytes: 0.5 * GIB }),
                      sizeRow(16384, false, null, 0, 5120, 90 * GIB, { fits: false })] }] };
 const START_PAGE = { focus: true, start_costs: START_COSTS, reach: { rooms: { both: 68 * GIB } },
@@ -1739,12 +1739,8 @@ async function pageChecks() {
   if (!String(seedsHead.attributes.title).startsWith('the seeds kept at this size, those of every start added up')) throw new Error(`1122: the seeds heading says what it counts: ${seedsHead.attributes.title}`);
   const whose = ['empty', 'given', 'bcc'].map((start) => `${start}:${nodesWhere(at(4096, start), (n) => hasClass(n, 'rung-seed')).map((n) => n.attributes['data-seed']).join(',')}`).join('|');
   if (whose !== 'empty:0,1|given:|bcc:8') throw new Error(`1123: a seed under way has its bar in the column of its own start and in no other: ${whose}`);
-  const trendRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && hasClass(n, 'size-trend-row'))[0];
-  const trendCells = nodesWhere(trendRow, (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
-  if (trendCells.map((n) => String(n.textContent)).join('|') !== 'N^1.00|—|N^3.00 held' || !String(trendCells[2].attributes.title).includes('fitted 3.40, held between 1 and 3')
-      || !String(trendCells[2].attributes.title).includes('fits the push’s room to N=4,096')) {
-    throw new Error(`1081: the last row is each start’s trend, a power held said, its reach on hover: ${trendCells.map((n) => String(n.textContent)).join('|')}`);
-  }
+  const bccHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && n.attributes['data-start'] === 'bcc')[0];
+  if (!String(bccHead.attributes.title).includes('a seed of it fits the push’s room to N=4,096')) throw new Error(`1129: a start’s heading says how far it reaches: ${bccHead.attributes.title}`);
   const paperRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizePaperRow')[0];
   const paperCells = nodesWhere(paperRow, (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
   if (paperCells.map((n) => String(n.textContent)).join('|') !== 'a move is taken|—|cannot move' || !String(paperCells[2].attributes.title).startsWith('every single move raises')) {

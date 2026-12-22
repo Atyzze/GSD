@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1128
+# Handoff: the state of GSD at build 1129
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -24,8 +24,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
 - **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
   pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
+- **1129** (its notes): a run's length and time are told before it begins from its start's smaller sizes (`research/run_forecast.py`), set beside what it took; the law page prices by it.
 - **1128** (its notes): a start that cannot move is proved so from the law alone (`research/frozen_paper.py`, a committed list of every start's moves), every finished run is set beside it
-  (`operations/paper_shadow.py`), and a design may have such starts begin at the shortest length (`limits.proved_starts_run_short`; none asks yet).
+  (`operations/told_ahead.py` since 1129), and a design may have such starts begin at the shortest length (`limits.proved_starts_run_short`; none asks yet).
 - **1127** (its notes): a class's nearest classes and what tells them apart (`classes/nearest.py`); its laws' films by their last frame; a class is named by its number alone.
 - **1126** (its notes): the Dex page is a list of classes (`classes/pages.py`, `classes.js`), a class has a page (`/class/<n>`), a law with a start that was not read has no class
   but waits beside those it fits; the page of the dex's work is at `/dex/work`. The film (`gsd-film-3`): a colour a degree, carried on while its energy falls, large pieces laid out, the last frame its cover.

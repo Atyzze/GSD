@@ -5323,7 +5323,7 @@ check('916: the page of the work says how far the zoning is and what paper says 
                         laws: 248, by: { parked: 152, mapped: 12, alone: 3, left: 81 }, hours_left: 6.2,
                         words: { parked: 'its class keeps a lattice' }, zones: { offered: 48, searched: 3, mapped: 2, left: 45 }, zones_an_hour: 7.3 };
   page.paper = { said: 'of 60,000 runs the paper says 10,551 cannot move, and 1 of them did; they took 52.0 of 422.3 core hours; the rest: 9,000 a finite temperature',
-                 about: 'each run of one start is set beside what the paper says', wrongs: 1, wrong: [{ law: 'e'.repeat(64), start: 'square', n: 256, seed: 21, accepted: 3 }] };
+                 about: 'each run of one start is set beside what was told of it', forecast_said: 'N=4,096: 120 runs told, none needed longer, their time off by a factor of 1.05 typically', wrongs: 1, wrong: [{ law: 'e'.repeat(64), start: 'square', n: 256, seed: 21, accepted: 3 }] };
   page.focus.current.radii = {};
   page.focus.current.search = { stage: 'confirming', judge_n: 4096, confirm_n: 16384, radius: 0.1, centre: { kind: 'made', curves: [], read_in: '16' },
     members: {}, off: {}, lines: { 'beta +': { param: 'beta', sign: 1, lo: 0.3, hi: 0.35, done: true, steps: {} } },
@@ -5337,7 +5337,7 @@ check('916: the page of the work says how far the zoning is and what paper says 
   const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
   for (const want of ['<div class="dex-zoning" id=dexZoning', '<b>the zoning</b> \u00b7 laws, 248 in all: 152 parked, 12 in mapped zones, 3 alone, 81 in zones left',
                       'zones, 3 of 48 dealt with: 3 searched (2 mapped), 0 passed over, 45 left, 7.3 an hour, about 6 h 12 min left', 'parked: its class keeps a lattice', '<div class="muted dex-paper" id=dexPaper',
-                      'the proof that a start cannot move, beside the runs: of 60,000 runs the paper says 10,551 cannot move', `<b class=warn>1 wrong</b>: ${sandbox.GSD_SYSTEM.lawName('e'.repeat(64))} square at N=256`]) {
+                      '<div class="muted dex-paper" id=dexForecast', 'told before it began, beside what it took: N=4,096: 120 runs told, none needed longer', 'the proof that a start cannot move, beside the runs: of 60,000 runs the paper says 10,551 cannot move', `<b class=warn>1 wrong</b>: ${sandbox.GSD_SYSTEM.lawName('e'.repeat(64))} square at N=256`]) {
     if (!g.includes(want)) throw new Error(`916: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
   }
   for (const want of ['<b class=warn>moved</b>', 'it moved outward with N: between 0.35 and 0.4 at N=16,384', 'told 14 of 16, 1 late',

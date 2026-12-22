@@ -62,13 +62,13 @@ def workers_of(repo) -> int | None:
 
 
 def answer(repo) -> dict:
-    from graph_scale_dynamics.operations import imports, paper_shadow, run_on, zone_live, zone_search
+    from graph_scale_dynamics.operations import imports, told_ahead, run_on, zone_live, zone_search
     from graph_scale_dynamics.scheduling import work_groups
     state = focus.load(repo)
     synced = sync_of(repo, state)
     return {"contract": PAGE_CONTRACT, "focus": focus.reading(repo), "studies": focus.studies(repo),
             "dex": dex_reading(repo), "zone_now": zone_live.safe(repo, state),
-            "work": focus.work_of(repo, state), "paper": dict(paper_shadow.kept(repo), about=paper_shadow.SAID),
+            "work": focus.work_of(repo, state), "paper": dict(told_ahead.kept(repo), about=told_ahead.SAID),
             "workload": work_groups.reading(repo), "defaults": focus.settings_of(focus.plan()),
             "run_on": run_on.reading(repo), "run_on_lists": run_on.lists(focus.studies(repo)),
             "imports": dict(imports.listing(import_folder(), seeded=(state or {}).get("seeded")),

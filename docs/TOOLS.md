@@ -559,15 +559,6 @@ own-space screen's records into a store, a seed once every start of it is read.
     python3 tools/central_laws.py owed <dex> [--store <folder>/central]
     python3 tools/central_laws.py keep records.ndjson [...] --store <folder> --root <graph archive>
 
-## tools/proof_check.py
-
-Every run of a bundle set beside what the paper says of its start before it runs (1128, `operations/paper_shadow.py`, `gsd-paper-shadow-2`): runs, those
-that moved and core hours by reason, the runs at a finite temperature whose odds of any move are under one in a million, and every wrong call by name. It
-ends in 1 where a call was wrong. On 195's bundle of 2026-12-21, 20 s: 10,551 of 99,403 runs cannot move and none did, 52.0 of 422.3 core hours. It
-took the place of a tool of 913, which built each lattice again for each law and compared dimensions of the end, not moves.
-
-    python3 tools/proof_check.py <bundle or its .tar.zst> [--json <out>]
-
 ## tools/seed_spread.py
 
 The seed spread read on a study's bundle (1052, `graph_scale_dynamics/observability/seed_spread.py`,
@@ -2157,6 +2148,16 @@ a change to one selects the tests that import it and those that use a fixture it
 Every lane is started with the interrupt and quit signals as a terminal gives them (`start_lane`, 985): a lane
 started detached from a script inherits both ignored, and a fleet a test starts would then never hear the signal 2
 the test stops it with.
+
+## tools/told_ahead.py
+
+What was told of every run of a bundle before it ran, set beside what it did (1129, `operations/told_ahead.py`, `gsd-told-ahead-1`), in the order the runs
+ended. The paper (1128): runs, those that moved and core hours by reason, the runs at a finite temperature whose odds of any move are under one in a
+million, and every wrong call by name; it ends in 1 where one was wrong. On 195's bundle of 2026-12-21 it says 10,551 of 99,403 runs cannot move, and none did.
+The forecast: by size, the runs told, those that needed longer, those whose graph changed later than told, the hours told and taken, and how far off the
+time typically was. 30 s on that bundle. `--prices` writes how the price of a move grows from size to size, the table a new folder begins from.
+
+    python3 tools/told_ahead.py <bundle or its .tar.zst> [--json <out>] [--prices <out>]
 
 ## tools/trial_campaign_manager.py
 

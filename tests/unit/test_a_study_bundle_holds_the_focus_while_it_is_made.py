@@ -65,7 +65,7 @@ def test_the_controller_takes_no_step_of_the_focus_or_the_scouts_while_a_bundle_
     monkeypatch.setattr(M.study_map, "step", mark("map"))
     monkeypatch.setattr(M.focus, "step", mark("focus"))
     monkeypatch.setattr(M.push_ladder, "tick", mark("push"))
-    monkeypatch.setattr(M.paper_shadow, "tick", mark("paper"))
+    monkeypatch.setattr(M.told_ahead, "tick", mark("paper"))
     monkeypatch.setattr(M.scouts, "tick", mark("scouts"))
     monkeypatch.setattr(kept_runs, "sweep", mark("kept"))
     from graph_scale_dynamics.operations import graph_keep

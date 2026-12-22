@@ -13,7 +13,7 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, class_rest, focus, paper_shadow, push_ladder, scouts, study_map
+from graph_scale_dynamics.operations import auto_extend, class_rest, focus, told_ahead, push_ladder, scouts, study_map
 from graph_scale_dynamics.operations.lifecycle_recovery import decided_by_no_engine
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
@@ -135,10 +135,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if pushed and (pushed.get("queued") or pushed.get("ended")):
         log.write("push_ladder", **{k: v for k, v in pushed.items() if k in ("law", "queued", "seeds", "at_once",
                                                                               "passes", "ended")})
-    on_paper = ticks.run(repo, log, ticks.PAPER, lambda: paper_shadow.tick(repo), event="paper_shadow_failed",
-                         errors=paper_shadow.ERRORS)
+    on_paper = ticks.run(repo, log, ticks.PAPER, lambda: told_ahead.tick(repo), event="told_ahead_failed",
+                         errors=told_ahead.ERRORS)
     if on_paper and on_paper["wrongs"]:
-        log.write("paper_shadow", said=on_paper["said"], wrongs=on_paper["wrongs"], last=on_paper["wrong"][-1])
+        log.write("told_ahead", said=on_paper["said"], wrongs=on_paper["wrongs"], last=on_paper["wrong"][-1])
     scouted = None if bundling else ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo),
                                               event="scouts_failed", errors=scouts.ERRORS)
     if scouted:

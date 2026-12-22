@@ -9,7 +9,7 @@ from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.engine.engine import _NODE_FUNCTIONALS
 from graph_scale_dynamics.measurements import random_starts
 from graph_scale_dynamics.measurements.calibration import control_family_edges
-from graph_scale_dynamics.operations import paper_shadow
+from graph_scale_dynamics.operations import told_ahead
 from graph_scale_dynamics.research import frozen_paper as FP
 from graph_scale_dynamics.scaleflow import certified, engine_door
 from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
@@ -127,22 +127,22 @@ def _run(law="a", start="square", n=64, accepted=0, moves=640, seconds=36.0, **m
 
 def test_the_runs_are_set_beside_the_paper_and_a_wrong_call_is_named():
     specs = {"a": DEGREE_FOUR, "cold": _law([_term("degree_anchor", 1.0, k=4)], zero=False, beta=40.0)}
-    found = paper_shadow.compared([_run(), _run(start="triangular", accepted=9), _run(start="given", accepted=5), _run(law="cold"),
-                                   _run(law="unknown"), _run(moves=0)], specs.get)
+    found = told_ahead.compared([_run(), _run(start="triangular", accepted=9), _run(start="given", accepted=5), _run(law="cold"),
+                                   _run(law="unknown"), _run(moves=0)], specs.get, lambda *_which: [])
     assert found["by_reason"] == {FP.CANNOT: {"runs": 1, "moved": 0, "seconds": 36.0}, FP.TAKEN: {"runs": 1, "moved": 1, "seconds": 36.0},
                                   FP.UNLIKE: {"runs": 1, "moved": 1, "seconds": 36.0}, FP.HEAT: {"runs": 1, "moved": 0, "seconds": 36.0}}
     assert found["unlikely"] == {"runs": 1, "moved": 0, "seconds": 36.0} and found["wrongs"] == 0
     assert found["said"].startswith("of 4 runs the paper says 1 cannot move, and none of them did;")
-    on = paper_shadow.compared([_run(accepted=2, seed=7)], specs.get, found)
+    on = told_ahead.compared([_run(accepted=2, seed=7)], specs.get, lambda *_which: [], found)
     assert on["wrongs"] == 1 and on["by_reason"][FP.CANNOT] == {"runs": 2, "moved": 1, "seconds": 72.0}, "added to what was counted before"
     assert on["wrong"] == [{"law": "a", "start": "square", "n": 64, "seed": 7, "accepted": 2, "least": 2.0, "odds": None}]
-    assert paper_shadow.said_of(paper_shadow.fresh()) == "no run set beside the paper yet"
+    assert told_ahead.said_of(told_ahead.fresh()) == "no run set beside the paper yet"
 
 
 def test_a_law_s_starts_are_said_before_they_run():
-    said = paper_shadow.of_law(DEGREE_FOUR)
+    said = told_ahead.of_law(DEGREE_FOUR)
     assert said["square"]["reason"] == FP.CANNOT and said["triangular"]["reason"] == FP.TAKEN and said["given"]["reason"] == FP.UNLIKE
-    assert len(said) == 8 and paper_shadow.of_law(None) == {}
+    assert len(said) == 8 and told_ahead.of_law(None) == {}
 
 
 def test_a_design_may_have_proved_starts_begin_at_the_shortest_length():
