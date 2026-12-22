@@ -295,7 +295,8 @@ def seed(repo, path, *, science: dict | None = None) -> dict:
     plan = _planned(state, bundle, _in(repo, campaign) if campaign else set(), campaign, carried=carried)
     laws = {e["law"]: {"score": e["score"], "code": e["code"]} for e in plan["scoring"]}
     laws_only = {law: bundle["codes"].get(law) for law in plan["laws_only"]}
-    if earlier is None and not plan["insert"] and not plan["joined"] and not plan["grown"] and not laws_only:
+    if earlier is None and not plan["insert"] and not plan["joined"] and not plan["grown"] and not laws_only \
+            and not (laws and focus.by_hand(state)):
         raise ValueError(f"bundle {bundle['name']} adds nothing: its {len(bundle['scoring'])} scoring laws are in "
                          f"this study's map already and its regions add none"
                          + (f" ({plan['mismatched']} laws whose spec is not their id left out)"

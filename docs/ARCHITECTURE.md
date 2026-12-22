@@ -2223,8 +2223,19 @@ going back to a smaller size for late seeds held the whole fleet: in 195's bundl
 two seeds at 16,384 held 1,014 seeds at 65,536 for 431 s with up to 12 of the 16 slots free, and 13 of them started 36 s
 after its second seed ended. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
 `dex_check.compare_so_far` compares each law at each size it finishes. `shown` gives the page each size's laws, end and the
-time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): seeds left
-a size, times a seed's time here once 15 have run there. **A start drawn on its own seeds** (`observability/start_by_start.py`):
+time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): the runs left
+at a size, times a run's time here once 15 have run there. A run is one start of one seed, and so is the time read of a record (`dex_check.seconds_of`;
+until 1133 a record's time was its eight starts' together, eight times too long for a size not timed here yet). Every told time has a **range**
+(`eta.spread`): for a size timed here by how few laws are through or left, for one ahead 1.6 times either way, three where only sizes under 1,024 have been timed.
+**The dex to 4,096, and further when it is pressed** (1133, `operations/dex_level.py`, flag `dex_level`, in a study whose focus is by hand). The campaign keeps its whole
+ladder; the flag holds the size it is checked to, 4,096 until a press. A purchase of the decider above it makes no run (`DecisionStore.enqueue_seeds`), the law counted as at work, so it is neither
+parked nor decided again, nor called stranded (`stranded_laws.lasting`); a push or a seed pressed for on a law's page is not held. Every reader of the level asks `dex_level.spec_of`. `keep`, before
+`bottom_up.keep` in each pass, sets the flag for a folder that has none and cancels what the decider had queued above it and no worker had begun; what runs goes on. `press` (`POST /api/focus`
+`{"do": "dex_level", "n": 16384}`) raises it: the laws that waited are marked to be decided again, their verdicts opened again at the new size with what was compared so far kept, and
+`bottom_up` opens the larger size once every law is through the one below; a smaller size pressed lets the queued runs go again. **Several dexes are one pool** there: one is read in
+a pass whether another is being checked or not (`dex_check.in_hand` holds a second one back only where zones are searched), a law two of them hold is put in once and judged against every record,
+and one judged before a dex that holds it came is judged again with no run. `operations/dex_progress.py` is what the page's box says (`GET /api/focus/dex-progress`): it never reads
+an archive itself, so a dex not read yet is said to be being read in. **A start drawn on its own seeds** (`observability/start_by_start.py`):
 in group A the law page's chains take, at a size one start refused, every start certified on its own
 (`certified.chain_alone`); the score, the class and the starts' reading still ask for every start. The strip of a listed study is
 `behaviour_list.strip`: the import, the re-run, the listed laws.
@@ -2468,7 +2479,8 @@ hashed one gives way to the name this folder gave it in its zone (`S<study>-Z<zo
 then to any whole code among the law's codes in the dex; `register.named_now` applies the names given since the dex
 was written when `/api/focus/top` is read.
 
-**The Dex page is a list of classes** (1126, `classes/pages.py`, contract `gsd-class-pages-2`, `resources/ui/classes.js`). When the
+**The Dex page is a list of classes** (1126, `classes/pages.py`, contract `gsd-class-pages-2`, `resources/ui/classes.js`), under a box that says how far the check of
+the dex is (1133, `renderProgress`; "The dex to 4,096" above). Its tables sort by their column headers (`CLASS_COLS`, `LAW_COLS`). When the
 folder writes its dex, `pages.kept` makes the list and one page a class from it and keeps each as a row of `study_state`
 (`class_list`, `class_page:<n>`), a class that is gone losing its row; the page asks every second with the digest it holds
 (`GET /api/focus/classes?since=`, `GET /api/focus/class?number=&since=`) and is answered `unchanged` until the next dex. A **class** is whole:
