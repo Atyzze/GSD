@@ -1,4 +1,4 @@
-# The next build is 1129
+# The next build is 1130
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,16 +11,16 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1129: how long a run needs, told ahead
+## 1130: a run no longer than its forecast, once forecasts are never wrong
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 8): "having a specific thermalization budget set informed by our current best math and last data set that can then self update/grow as it
-learns more about its given term set" (15:45); and on 2026-12-22 00:44 "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and starts".
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 9): "thus we can amplify our search by having a specific thermalization budget [...] that can then self update/grow as it learns more" (15:45).
 
-* **What is told**: for a law, a start and a size, the moves a node its run will need to its certificate, before it runs, from what the same start of the law needed at smaller sizes and what
-  laws of the same terms needed at this size. A start proved unable to move needs the shortest length (1128).
-* **Where it cannot be told, the reason**: no smaller size, too few laws of its terms, starts whose lengths disagree, a run that ended at its cap or budget.
-* **In shadow**: each forecast is written before the run starts and set beside what the run needed. Too short is a wrong call; too long is waste, counted in core hours.
-* **First on 195's runs**, sizes in order, each forecast made only from what had ended before it.
+* **What could be saved**: at 65,536 a run goes on until it is as long as its longest smaller size (`limits.run_length_floor_from`), though its graph often stopped changing long before. In 195
+  229 of 280 certified core hours at 65,536 were runs that still moved at their end while their edges, cycles and largest piece stood still.
+* **What the forecast rests on**: `course.settled`, told for a size from smaller ones. On 195, twice the told length would have cut short 1,958 runs at zero temperature at 65,536 and been wrong
+  on 1, and 1,984 at 16,384 and been wrong on 7; at a finite temperature it is wrong more often.
+* **The bar**: the operator wants no wrong call (2026-12-19 00:57). So the rule counts in shadow, by size, and a design may use it only where the folder's own runs have shown none.
+* **A share still runs long**, as the check, and one wrong call ends its use.
 
 ## Study 196, committed at 1125
 

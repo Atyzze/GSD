@@ -41,12 +41,12 @@ function dexLaw(id) {
     const id = dump.id;
     const law = `${base}/candidate?candidate=${id}&campaign=1`;
     const STARTS = { empty: 'empty', given: 'random', fcc: 'fcc' };
-    const COSTS = { contract: 'gsd-start-costs-6', said: 'each start its own cost', room_bytes: 68 * 1024 ** 3,
+    const COSTS = { contract: 'gsd-start-costs-7', said: 'each start its own cost', room_bytes: 68 * 1024 ** 3,
       fit: { base_bytes: 157286400, bytes_an_edge: 408.2, seeds: 9, worst_ratio: 1.03, from_n: 1024 },
       starts: [
-        { start: 'empty', growth: 1.0, reach: 4194304, sizes: [{ n: 65536, ran: true, seconds: [5.9, 6.3, 7.1], seeds: 3, priced_seconds: 6.3, edges: 65536, needs_bytes: null, held_bytes: null, fits: null }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 25.2, edges: 262144, needs_bytes: 300000000, fits: true }] },
-        { start: 'given', growth: 1.12, reach: 262144, sizes: [{ n: 65536, ran: true, seconds: [18.0, 19.6, 22.0], seeds: 3, priced_seconds: 19.6, edges: 262144, needs_bytes: 650000000, held_bytes: 650000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 89.3, edges: 1048576, needs_bytes: 2600000000, fits: true }] },
-        { start: 'fcc', growth: 1.6, reach: 65536, sizes: [{ n: 65536, ran: true, seconds: [24.0, 26.4, 30.0], seeds: 3, priced_seconds: 26.4, edges: 393216, needs_bytes: 900000000, held_bytes: 900000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, priced_seconds: 241.4, edges: 1572864, needs_bytes: 3500000000, fits: false }] }] };
+        { start: 'empty', reach: 4194304, sizes: [{ n: 65536, ran: true, seconds: [5.9, 6.3, 7.1], seeds: 3, told: null, edges: 65536, needs_bytes: null, held_bytes: null, fits: null }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 25.2, from_n: 65536, basis: 'study 195\'s runs' }, edges: 262144, needs_bytes: 300000000, fits: true }] },
+        { start: 'given', reach: 262144, sizes: [{ n: 65536, ran: true, seconds: [18.0, 19.6, 22.0], seeds: 3, told: null, edges: 262144, needs_bytes: 650000000, held_bytes: 650000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 89.3, from_n: 65536, basis: 'study 195\'s runs' }, edges: 1048576, needs_bytes: 2600000000, fits: true }] },
+        { start: 'fcc', reach: 65536, sizes: [{ n: 65536, ran: true, seconds: [24.0, 26.4, 30.0], seeds: 3, told: null, edges: 393216, needs_bytes: 900000000, held_bytes: 900000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 241.4, from_n: 65536, basis: 'study 195\'s runs' }, edges: 1572864, needs_bytes: 3500000000, fits: false }] }] };
     const place = Object.assign({}, dump.place, { control: CONTROL, starts: STARTS, start_costs: COSTS,
       runs: Object.assign({}, dump.place.runs, { sizes: dump.place.runs.sizes.filter((s) => s.n < 262144).map((s) => (s.n === 16384
         ? Object.assign({}, s, { seeds: [...s.seeds, { start: 'given', seed: 3, state: 'running', seconds: 4 }] }) : s)) }) });
@@ -154,7 +154,7 @@ function dexLaw(id) {
         return td ? { text: td.textContent.trim(), title: td.getAttribute('title') || '' } : { text: '', title: '' }; };
       return { heads: [...document.querySelectorAll('#sizeTable th.size-start-head')].map((th) => th.getAttribute('data-start')),
         ran: said('fcc', 65536), ahead: said('fcc', 262144), random: said('given', 65536),
-        trend: [...document.querySelectorAll('#sizeTrendRow td.size-start-trend')].map((td) => td.getAttribute('title') || ''),
+        reach: [...document.querySelectorAll('#sizeTable th.size-start-head')].map((th) => th.getAttribute('title') || ''),
         old: document.querySelectorAll('#startCosts, #startTrend, table.start-costs').length,
         tables: document.querySelectorAll('table.push-rungs').length,
         charts: [...document.querySelectorAll('#sizesBelow [data-size-chart]')].map((n) => n.getAttribute('data-size-chart')) }; });
@@ -165,8 +165,8 @@ function dexLaw(id) {
       `1081: a start's cell says its time a seed, its seeds and the memory they held: ${JSON.stringify(costs.ran)}`);
     expect(costs.ahead.text.startsWith('~') && costs.ahead.title.includes('does not fit the push’s room')&& costs.random.title.includes('a seed of it held'),
       `1081: a size not run is priced, one that does not fit says so, a size run says what its seeds held: ${JSON.stringify([costs.ahead, costs.random.title])}`);
-    expect(costs.trend.length === 3 && costs.trend[0].includes('fits the push’s room to N=4,194,304') && costs.trend[2].includes('fits the push’s room to N=65,536'),
-      `1081: the last row is each start's trend and its reach: ${JSON.stringify(costs.trend)}`);
+    expect(costs.reach.length === 3 && costs.reach[0].includes('fits the push’s room to N=4,194,304') && costs.reach[2].includes('fits the push’s room to N=65,536'),
+      `1129: each start's heading says how far it reaches: ${JSON.stringify(costs.reach)}`);
     expect(costs.charts.join(' ') === 'time memory', `1081: the time and the memory are each a chart under the table: ${costs.charts}`);
     expect(costsSaid.includes('fitted on 9 seeds of every start from N=1,024') && costsSaid.includes('that start alone, first in line'),
       `987: the memory fit said, and what a press does: ${costsSaid}`);

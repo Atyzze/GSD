@@ -107,7 +107,7 @@ function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class
   line.append(read); if(act) line.append(act); td.append(line);
   const words=(p.runs||{}).words, bars=seedBars(seedsGoing(p,r.start,n).map(seed=>seedBar(seed,words,name)));
   if(!x){ td.setAttribute('title',`${name} at N=${placeNumber(n)}: no seed of it read here yet`); read.append(el('span',{class:'muted'},'—')); if(bars) td.append(bars); return td; }
-  const timed=x.ran&&x.seconds, ahead=x.trend_seconds!=null?x.trend_seconds:x.priced_seconds;
+  const timed=x.ran&&x.seconds, told=x.told||{}, ahead=told.seconds;
   const count=x.ran?el('span',{class:'size-seeds','data-seeds':String(+x.seeds||0),title:`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'} of ${name} kept at N=${placeNumber(n)}`},`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'}`):null;
   const time=timed?el('span',{class:'size-time'},cellTime(x.seconds[1]))
     :x.ran?el('span',{class:'size-time muted'},'no time')
@@ -117,7 +117,7 @@ function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class
     :el('span',{class:`size-memory${held.about?' muted trend-priced':''}${x.fits===false?' size-no-fit':''}`},`${held.about?'~':''}${placeBytes(held.bytes)}`);
   const said=[timed?`${name} at N=${placeNumber(n)}: its time a seed ${cellTime(x.seconds[1])}, ${cellTime(x.seconds[0])} to ${cellTime(x.seconds[2])} over ${x.seeds} seed${x.seeds===1?'':'s'}`
       :x.ran?`${name} at N=${placeNumber(n)}: ${x.seeds} seed${x.seeds===1?'':'s'} ran with no time recorded`
-      :`${name} at N=${placeNumber(n)}: not run; its time a seed priced from its trend over N${ahead!=null?`, about ${cellTime(ahead)}`:''}`,
+      :`${name} at N=${placeNumber(n)}: not run; ${ahead!=null?`about ${cellTime(ahead)} a seed, told from its runs at N=${placeNumber(told.from_n)}, the price of a move grown as ${told.basis}`:'no smaller size to tell its time from'}${told.reason&&told.reason!=='told'&&ahead!=null?`; ${told.reason}, so it may need longer`:''}`,
     timed&&+x.untimed?`${x.untimed} seed${+x.untimed===1?'':'s'} with no time recorded left out`:'',
     held?held.said:'its memory is priced once two sizes from N=1,024 have run'].filter(Boolean).join('; ');
   td.setAttribute('title',said);
@@ -149,7 +149,7 @@ function quadTicks(lo,hi){ const out=[]; let k=Math.floor(Math.log2(lo)/2), top=
 function sizesLines(p){ const time=[], memory=[];
   ((p.start_costs||{}).starts||[]).forEach(r=>{ const color=PLACE_START_COLOR[r.start]||'#8b949e', name=sizeName(r.start);
     const tp=(r.sizes||[]).map(x=>x.ran&&x.seconds?{n:+x.n,v:+x.seconds[1],ran:true,said:`${cellTime(x.seconds[1])}, the median of ${x.seeds-(+x.untimed||0)} seed${x.seeds-(+x.untimed||0)===1?'':'s'}`}
-      :(!x.ran&&x.trend_seconds!=null?{n:+x.n,v:+x.trend_seconds,ran:false,said:`about ${cellTime(x.trend_seconds)}, priced from its trend`}:null)).filter(q=>q&&q.v>0);
+      :(!x.ran&&x.told&&x.told.seconds!=null?{n:+x.n,v:+x.told.seconds,ran:false,said:`about ${cellTime(x.told.seconds)}, told from its smaller sizes`}:null)).filter(q=>q&&q.v>0);
     const mp=(r.sizes||[]).map(x=>({x,held:cellMemory(x)})).filter(q=>q.held).map(q=>({n:+q.x.n,v:q.held.bytes,ran:!q.held.about,said:q.held.said}));
     if(tp.length) time.push({key:r.start,name,color,pts:tp});
     if(mp.length) memory.push({key:r.start,name,color,pts:mp}); });
@@ -405,7 +405,7 @@ function placeBlock(law,campaign,again=false){
     const reach=p.reach||null;
     const startCols=startColumns(p), startBy=startRows(p.start_costs);
     if(sizes.length){
-      const startThs=startCols.map(r=>el('th',{class:'size-start-head','data-start':r.start,title:`${sizeName(r.start)}: the time a seed of it takes and how many ran, under it the memory a seed of it holds; + runs one more seed of it, alone; \u25b8 makes a film of a seed of it, \u2913 downloads one made`},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),' '+sizeName(r.start)));
+      const startThs=startCols.map(r=>el('th',{class:'size-start-head','data-start':r.start,title:`${sizeName(r.start)}: the time a seed of it takes and how many ran, under it the memory a seed of it holds; + runs one more seed of it, alone; \u25b8 makes a film of a seed of it, \u2913 downloads one made${r.reach?`; a seed of it fits the push\u2019s room to N=${placeNumber(r.reach)}`:''}`},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),' '+sizeName(r.start)));
       const t=el('table',{class:'candidate-place-ranges push-rungs size-table',id:'sizeTable'},el('thead',{},el('tr',{},
         el('th',{title:'every size of the ladder, once'},'N'),
         el('th',{class:'seeds-read-head',title:`the seeds kept at this size, those of every start added up: the sum of the row\u2019s cells. ${cost.counted_words||''}`},'seeds'),
@@ -459,9 +459,6 @@ function placeBlock(law,campaign,again=false){
         const said=w?`one seed at N=${placeNumber(r.n)}, whichever its start: ${placeSpan(w.low,w.high)}, ${placeWindowWords(w)}; ${m?`${placeBytesSpan(m.low,m.high)}, ${placeMemoryWords(m)}`:'its memory not recorded'}`:`N=${placeNumber(r.n)}: not run here`;
         body.append(el('tr',{class:ran?'push-row-run':'push-row-ahead','data-size-row':String(r.n)},el('td',{title:said},placeNumber(r.n)),seedsCell(size,r.n,rungSeeds(p,r.n)),
           ...startCols.map(c=>{ const x=(startBy.get(c.start)||new Map()).get(+r.n); return startCell(p,c,x,r.n,startMore(c,x,r.n)); }))); });
-      if(startCols.length) body.append(el('tr',{class:'size-trend-row',id:'sizeTrendRow'},el('td',{class:'muted',title:(p.start_costs||{}).trend_said||''},'trend'),el('td',{},''),
-        ...startCols.map(c=>el('td',{class:'size-start-trend','data-start':c.start,title:[c.trend?`its time a seed grows as N to the power ${(+c.trend.power).toFixed(2)}, fitted on the sizes it ran from 1,024${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?`: fitted ${(+c.trend.fitted).toFixed(2)}, held between 1 and 3`:''}`:'its time a seed has no trend yet: it needs two sizes',c.reach==null?'its reach is not priced':`a seed of it fits the push\u2019s room to N=${placeNumber(c.reach)}`].join('; ')},
-          c.trend?`N^${(+c.trend.power).toFixed(2)}${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?' held':''}`:'\u2014'))));
       if(startCols.some(c=>paperOf(p,c.start))) body.append(el('tr',{class:'size-trend-row',id:'sizePaperRow'},el('td',{class:'muted',title:'what is known of each start before it runs, from the law alone'},'on paper'),el('td',{},''),
         ...startCols.map(c=>{ const said=paperOf(p,c.start); return el('td',{class:`size-start-trend${said&&said.untouched?'':' muted'}`,'data-start':c.start,title:said?said.why:''},said?said.reason:'\u2014'); })));
       t.append(body); ladder.append(t);

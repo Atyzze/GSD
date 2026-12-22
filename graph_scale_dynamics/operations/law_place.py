@@ -170,9 +170,17 @@ def census_limits() -> dict:
     return {"counts_to": int(COUNTED_TO), "gap_to": int(GAP_MAX_N), "square_work_budget": int(SQUARE_WORK_BUDGET)}
 
 
+def least_of(repo, campaign: str | None, law_spec: dict | None):
+    from graph_scale_dynamics.research import run_forecast
+    from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier
+    asked = (repo.campaign(str(campaign)) or {}).get("spec") if campaign and hasattr(repo, "campaign") else None
+    sweeps = ((law_spec or {}).get("dynamics") or {}).get("sweeps") or 1
+    return lambda n: run_forecast.least(sweeps, initial_sweeps_multiplier(asked or {}, n))
+
+
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.domain.campaign import start_names
-    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, paper_shadow, push, push_reach, standing_controls,
+    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, told_ahead, push, push_reach, standing_controls,
                                                  start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
@@ -186,6 +194,8 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     reach = push_reach.reading(
         repo, law, [{"n": n, "peaks": sorted(found), "peak_bytes": max(found)} for n, found in sorted(
             push.seed_peaks(repo, law, camp, kept=kept, rows=rows).items())], push.LADDER, state)
+    costs = start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH), ladder=push.RUNGS, prices=told_ahead.kept(repo)["prices"],
+                                least=least_of(repo, camp or campaign, spec)) if hasattr(repo, "conn") else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec),
             "settled": settled_of(found), "class": class_of(found), "conditions_from": source,
@@ -196,15 +206,14 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "cost": (cost := push.cost(repo, law, starts=len(starts), climbed=climbed_of(repo, state, law), windows=windows)),
             "ladder": list(push.LADDER), "base": list(push.BASE),
             "reach": reach,
-            "start_costs": start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH),
-                                               ladder=push.RUNGS) if hasattr(repo, "conn") else None,
+            "start_costs": costs,
             "runs": push.runs(rows, {int(row["n"]): float(row["seconds"]) for row in cost["sizes"]
                                      if not row.get("run") and row.get("seconds")},
-                              prefer=camp, kept=kept, probes=probes, windows=windows),
+                              prefer=camp, kept=kept, probes=probes, windows=windows, told=start_costs.told_seconds(costs)),
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law),
-            "starts": starts, "paper": paper_shadow.of_law(spec),
+            "starts": starts, "paper": told_ahead.of_law(spec),
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 

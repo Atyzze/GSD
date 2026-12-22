@@ -16,6 +16,10 @@ READ = ("edges", "max_degree", "components", "giant", "cycle_rank", "diameter_lo
 START_READ = ("kept", "lost_nodes", "lost_most", "new_nodes", "new_most")
 LATE_READ = ("from_move", "added", "removed", "start_lost", "start_back")
 KINDS = ("add", "delete", "swap")
+SETTLED_COUNTS = ("edges", "kept", "cycle_rank")
+SETTLED_SHARE = 0.005
+SETTLED_GIANT = 0.02
+LOOKED_AT = (*SETTLED_COUNTS, "giant")
 
 
 def _round(value, digits: int = 6):
@@ -185,6 +189,27 @@ def course_of(points: list[dict], end: dict | None, *, starts: dict | None = Non
     return out
 
 
+def agree(one: dict, other: dict, n: int) -> bool:
+    return (all(abs(float(one.get(key) or 0) - float(other.get(key) or 0)) <= SETTLED_SHARE * int(n) for key in SETTLED_COUNTS)
+            and abs(float(one.get("giant") or 0.0) - float(other.get("giant") or 0.0)) <= SETTLED_GIANT)
+
+
+def settled(looks: list[dict], n: int) -> int | None:
+    read = [look for look in looks if look.get("sweeps") and look.get("edges") is not None]
+    first = None
+    for look in reversed(read):
+        if not agree(look, read[-1], n):
+            break
+        first = int(look["sweeps"])
+    return first
+
+
+def looks_of_chain(compact: dict, chain: str | None) -> list[dict]:
+    course = compact.get("course") if isinstance(compact.get("course"), dict) else {}
+    return [{"sweeps": p.get("sweeps"), **{key: held.get(key) for key in LOOKED_AT}} for p in course.get("points") or []
+            for held in [(p.get("chains") or {}).get(str(chain)) or {}] if held.get("edges") is not None]
+
+
 def of_chain(compact: dict, chain: str | None) -> list | None:
     course = compact.get("course") if isinstance(compact.get("course"), dict) else None
     if course is None or chain is None or int(compact.get("n") or 0) < IN_THE_BUNDLE_FROM:
@@ -224,5 +249,5 @@ def largest_piece_of_chain(compact: dict, chain: str | None) -> dict | None:
 
 
 __all__ = ["CENSUS_UP_TO", "CONTRACT", "CONTRACTS", "DIAMETER_UP_TO", "IN_THE_BUNDLE_FROM", "KINDS", "LATE_READ", "READ",
-           "START_READ", "accepted_of", "at_the_chunk", "at_the_end", "course_of", "keys_of", "largest_piece_of_chain",
-           "late_of", "metrics_of", "of_chain", "point", "start_counts", "start_of_chain", "starts_of"]
+           "START_READ", "accepted_of", "agree", "at_the_chunk", "at_the_end", "course_of", "keys_of", "largest_piece_of_chain",
+           "late_of", "looks_of_chain", "metrics_of", "of_chain", "point", "settled", "start_counts", "start_of_chain", "starts_of"]

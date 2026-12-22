@@ -1787,9 +1787,16 @@ It says one of seven things: `cannot move` (every move raises the energy: the ru
 least change is zero to rounding), `a finite temperature`, `its nodes differ` (the random start), `a term with no count here`, `a size with no
 list`. At a finite temperature nothing is certain; `odds` bounds from above the chance that any move is taken in a run's own number of moves.
 
-**Its shadow** (`operations/paper_shadow.py`, `gsd-paper-shadow-2`): every finished run is set beside what the paper says of its start, once, a
-bounded number a pass, two minutes after it was committed; the tally by reason and every wrong call are a flag of their own, drawn on the page of
-the dex's work, and the law page says each start's word under its sizes. `tools/proof_check.py` does the same on a bundle.
+**What is told of a run before it runs** (1129, `research/run_forecast.py`, `gsd-run-forecast-1`). From the certified runs of the same start at smaller
+sizes: its length (the most moves a node any of them needed, and no less than a run of its size can end at), its time (the typical length at the size
+below, times the nodes, times the price of a move there, grown as other laws' graphs of the same density did: the folder's last 101, or study 195's
+in `resources/readings/price_of_a_move.json` until twenty have ended), and when its graph stops changing (`course.settled`, told only where a look
+at twice that length still agreed). Where it cannot: its first size, no smaller size certified, none timed.
+
+**The shadow of both** (`operations/told_ahead.py`, `gsd-told-ahead-1`; the paper's alone at 1128): every finished run is read once from its own row
+(`seed_chains.chains_json`), two minutes after it was committed, a bounded number a pass, and set beside what the paper says of its start and beside
+the forecast made from the runs that had ended when it began. The tallies, every wrong call and the prices learned are one flag, `told_ahead`; the
+page of the dex's work draws it, the law page prices sizes not run by it. `tools/told_ahead.py` replays a bundle by the same code.
 
 **Its use** (`scheduling/proved_starts.py`, `limits.proved_starts_run_short`): where a design asks, the job of a start that cannot move begins at the
 shortest length instead of its size's own. The loop already ends a run that took no move over two chunks in a row, so it ends at twice the
@@ -2156,15 +2163,13 @@ settings, and only `tools/early_gate.py` reads them, against `study_193_dex_gate
 `gate_rows` gives the laws a key holds and those its let-through runs on, `held_rows` its first part; `twin_patterns`
 and `kept_stays_kept` count a key's patterns and a dex's kept lattices, and `dex_verdicts` reads the second
 commitment's kinds (`count`, `none_grew`, `paper` with `otherwise_at_most_laws`, `kept_stays_kept`) beside the first's.
-**A start's time over N** (1079, `operations/start_costs.py`, `gsd-start-costs-3` since 1081, `-4` from 1121): each start's median
-seconds a seed by size, a seed run more than once counted once with its seconds summed (`one_a_seed`), a chain with no
-time recorded said so (`untimed`), and a line through their logarithms from 1,024 pricing every size of the ladder
-(`trend`, `along`). Since 1091 a chain's time is its whole run's, every stretch of it summed (`whole_seconds`, from the
-measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run started again after a stop gave its last
-stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
+**A start's time and memory by size** (1079, `operations/start_costs.py`, `gsd-start-costs-7`): each start's median seconds a seed by size, a seed run
+more than once counted once with its seconds summed (`one_a_seed`), a run with no time recorded said so (`untimed`); a size it has not run is told as
+every run is (`run_forecast.tell`, 1129; to 1128 a line through the logarithms of its times). Since 1091 a run's time is its whole one, every stretch
+of it summed (`whole_seconds`), and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
 its columns N, the seeds (`seedsCell`), one a start, then progress (1092; progress stood second, with
-the count and a **+** of its own, at 1091), the trend its last row. The seeds column counts the runs of every start kept at the
+the count and a **+** of its own, at 1091), each start's word on paper its last row (1128). The seeds column counts the runs of every start kept at the
 size, their sum (1122, and since 1123 each a job of its own; `start_costs.rungs`). A start's cell (`startCell`)
 holds its time a seed and its own counter, "3 seeds" (`size-seeds`; in brackets to 1120), with any of its own under way,
 the memory it would hold, and a **+**: one more run of

@@ -70,7 +70,7 @@ def publish_envelope_artifacts(
     from graph_scale_dynamics.artifact_store.retention import chain_summaries
     return {
         "artifact_manifest_contract": "simulation-artifact-manifest-v1",
-        "chains": chain_summaries(compact),
+        "chains": chain_summaries(compact, (envelope.get("rung_terminal") or {}).get("timing")),
         "execution_key": compact.get("execution_spec_hash"),
         "raw_digest": raw_digest,
         "raw_size": int(raw_size),

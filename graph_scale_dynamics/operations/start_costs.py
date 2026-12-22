@@ -5,26 +5,18 @@ import math
 
 from graph_scale_dynamics.research.range_edges import STARTS
 
-CONTRACT = "gsd-start-costs-6"
-TIME_LEAST, TIME_MOST = 1.0, 3.0
-EDGES_LEAST, EDGES_MOST = 1.0, 1.0
+CONTRACT = "gsd-start-costs-7"
 FIT_FROM = 1024
 MEMORY_SAFETY = 1.1
 SAID = ("a seed is one run of one start, with its own seconds, its own memory and the most edges its graph held, so a "
         "start's time a seed runs from its fastest seed to its slowest; every stretch of a run that was stopped and went "
         "on is counted, as its measurement sums them; a run two campaigns hold is one run; a seed run more than once at a "
         "size, as one whose longer run followed a refusal, is one seed, timed by the run that went furthest; a run with "
-        "no time recorded is counted and left out of the times. A size a start has not run is priced from its own growth "
-        "between the last two sizes it ran, held between N and N cubed. A seed's memory is the most the system saw its "
+        "no time recorded is counted and left out of the times. The time of a size a start has not run is told as every run is told ahead "
+        "(run_forecast): its length at smaller sizes times the price of a move there, grown as other laws' graphs of its density did. A seed's memory is the most the system saw its "
         "process hold; one line is fitted a law over its seeds of every start from N=1,024, a base and a price an edge, "
         "and prices a start where it has not run at its edges grown as N, a tenth more kept in hand; its reach is the "
         "largest size that fits the push's room. A size's seeds are those of its starts added up")
-
-
-TREND_SAID = ("each start's time a seed over N: a straight line through the logarithms of its median seconds at the sizes "
-              "it ran from N=1,024 (its last two below that where it ran no more), its power held between 1 and 3, "
-              "anchored at the largest size it ran, and so priced at every size of the ladder; its memory over N is "
-              "what its seeds held where it ran and the law's price of its edges grown as N where it did not")
 
 
 def _chains(raw) -> list[dict]:
@@ -78,6 +70,7 @@ def seeds_of(repo, law: str) -> list[dict]:
         seen.add(row["artifact"])
         runs.append({"n": int(row["n"]), "start": str(row["start"]), "seed": int(row["seed"]), "edges": _edges(chain),
                      "peak": int(row["peak"]) if row["peak"] else None, "seconds": float(chain.get("seconds") or 0.0),
+                     "moves": float((chain.get("parts") or {}).get("moves") or 0.0), "certified": chain.get("certified") is not False,
                      "whole": (totals.get(str(row["artifact"])) or {}).get(str(row["start"]))})
     return one_a_seed(runs)
 
@@ -89,7 +82,8 @@ def one_a_seed(runs: list[dict]) -> list[dict]:
 
     def most(held: list[dict], key: str):
         return max((run[key] for run in held if run.get(key)), default=None)
-    return [{"n": n, "start": start, "seed": seed, "runs": len(held), "edges": max(
+    return [{"n": n, "start": start, "seed": seed, "runs": len(held), "moves_a_node": max(float(run.get("moves") or 0.0) for run in held) / n,
+             "certified": any(run.get("certified", True) for run in held), "edges": max(
              (run["edges"] for run in held if run["edges"] is not None), default=None), "peak": most(held, "peak"),
              "seconds": float(most(held, "whole") or round(sum(float(run["seconds"]) for run in held), 6))}
             for (n, start, seed), held in sorted(found.items())]
@@ -98,12 +92,6 @@ def one_a_seed(runs: list[dict]) -> list[dict]:
 def _median(values: list[float]) -> float:
     ordered = sorted(values)
     return ordered[len(ordered) // 2]
-
-
-def _exponent(lower: tuple[int, float], upper: tuple[int, float]) -> float | None:
-    if lower[1] <= 0 or upper[1] <= 0 or upper[0] <= lower[0]:
-        return None
-    return math.log(upper[1] / lower[1]) / math.log(upper[0] / lower[0])
 
 
 def by_start(seeds: list[dict]) -> dict[str, dict[int, dict]]:
@@ -139,43 +127,6 @@ def memory_fit(seeds: list[dict]) -> dict | None:
             "worst_ratio": round(worst, 3), "from_n": min(seed["n"] for seed in seeds if seed["n"] >= FIT_FROM)}
 
 
-def _grow(sizes: dict[int, float], n: int, least: float, most: float) -> float | None:
-    if not sizes:
-        return None
-    if n in sizes:
-        return sizes[n]
-    ran = sorted(m for m in sizes if sizes[m] > 0)
-    if not ran:
-        return 0.0
-    last = ran[-1]
-    power = _exponent((ran[-2], sizes[ran[-2]]), (last, sizes[last])) if len(ran) > 1 else None
-    power = least if power is None else min(most, max(least, power))
-    return sizes[last] * (n / last) ** power
-
-
-def trend(seconds: dict[int, float]) -> dict | None:
-    sizes = sorted(n for n, value in seconds.items() if value > 0)
-    used = [n for n in sizes if n >= FIT_FROM] or sizes[-2:]
-    if len(used) < 2:
-        return None
-    xs, ys = [math.log(n) for n in used], [math.log(seconds[n]) for n in used]
-    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-    spread = sum((x - mx) ** 2 for x in xs)
-    if spread <= 0:
-        return None
-    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / spread
-    power = min(TIME_MOST, max(TIME_LEAST, slope))
-    anchor = used[-1]
-    return {"power": round(power, 3), "fitted": round(slope, 3), "sizes": used, "anchor": anchor,
-            "anchor_seconds": round(seconds[anchor], 3)}
-
-
-def along(fitted: dict | None, n: int) -> float | None:
-    if fitted is None:
-        return None
-    return float(fitted["anchor_seconds"]) * (float(n) / float(fitted["anchor"])) ** float(fitted["power"])
-
-
 def asks(fit: dict | None, edges: float | None) -> int | None:
     if fit is None or edges is None:
         return None
@@ -186,35 +137,37 @@ def placed(start: str) -> tuple[int, str]:
     return (STARTS.index(start) if start in STARTS else len(STARTS), start)
 
 
-def reading(repo, law: str, *, room_bytes: int | None, ladder) -> dict:
+def reading(repo, law: str, *, room_bytes: int | None, ladder, prices: dict | None = None, least=None) -> dict:
+    from graph_scale_dynamics.research import run_forecast
     seeds = seeds_of(repo, law)
     if not seeds:
         return {"contract": CONTRACT, "said": SAID, "starts": [], "rungs": [], "fit": None}
     fit, out = memory_fit(seeds), []
     for start, sizes in by_start(seeds).items():
-        seconds = {n: _median(held["seconds"]) for n, held in sizes.items() if held["seconds"]}
+        own_runs = [dict(seed, edges=seed["edges"] or 0) for seed in seeds if seed["start"] == start]
         edges = {n: _median(held["edges"]) for n, held in sizes.items() if held["edges"]}
-        ran, fitted, rows = sorted(sizes), trend(seconds), []
+        ran, rows = sorted(sizes), []
+        last = max(edges, default=None)
         for n in sorted(set(ran) | {int(m) for m in ladder if int(m) > max(ran)}):
-            time, own = _grow(seconds, n, TIME_LEAST, TIME_MOST), _grow(edges, n, EDGES_LEAST, EDGES_MOST)
+            own = edges.get(n) if n in edges or last is None else edges[last] * n / last
             held = sizes.get(n) or {"seconds": [], "peaks": [], "seeds": 0, "runs": 0}
             timed = held["seconds"]
             needs = max(held["peaks"]) if held["peaks"] else asks(fit, own)
             rows.append({"n": n, "ran": n in sizes, "seeds": int(held["seeds"]), "runs": int(held["runs"]),
                          "seconds": [round(min(timed), 2), round(_median(timed), 2), round(max(timed), 2)] if timed
                          else None, "untimed": int(held["seeds"]) - len(timed),
-                         "priced_seconds": None if time is None else round(time, 2),
-                         "trend_seconds": None if fitted is None else round(along(fitted, n), 2),
+                         "told": None if timed else run_forecast.tell(own_runs, n, prices or {}, least(n) if least else 0.0),
                          "edges": None if own is None else int(own), "needs_bytes": needs,
                          "held_bytes": int(_median(held["peaks"])) if held["peaks"] else None,
                          "fits": None if needs is None or room_bytes is None else needs <= room_bytes})
-        growth = _exponent((ran[-2], seconds[ran[-2]]), (ran[-1], seconds[ran[-1]])) if (
-            len(ran) > 1 and ran[-2] in seconds and ran[-1] in seconds) else None
-        out.append({"start": start, "sizes": rows, "growth": None if growth is None else round(growth, 2),
-                    "trend": fitted, "reach": max((row["n"] for row in rows if row["fits"]), default=None)})
+        out.append({"start": start, "sizes": rows, "reach": max((row["n"] for row in rows if row["fits"]), default=None)})
     out.sort(key=lambda row: placed(row["start"]))
-    return {"contract": CONTRACT, "said": SAID, "starts": out, "rungs": rungs(seeds), "fit": fit, "room_bytes": room_bytes,
-            "trend_said": TREND_SAID}
+    return {"contract": CONTRACT, "said": SAID, "starts": out, "rungs": rungs(seeds), "fit": fit, "room_bytes": room_bytes}
+
+
+def told_seconds(found: dict | None) -> dict[tuple[int, str], float]:
+    return {(int(size["n"]), str(row["start"])): float(size["told"]["seconds"]) for row in (found or {}).get("starts") or [] for size in row["sizes"]
+            if (size.get("told") or {}).get("seconds") is not None}
 
 
 def rungs(seeds: list[dict]) -> list[dict]:
@@ -227,5 +180,5 @@ def rungs(seeds: list[dict]) -> list[dict]:
             for _, held in sorted(out.items())]
 
 
-__all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "TREND_SAID", "along", "asks", "by_start", "memory_fit", "one_a_seed",
-           "reading", "rungs", "seeds_of", "trend", "whole_seconds"]
+__all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "asks", "by_start", "memory_fit", "one_a_seed",
+           "reading", "rungs", "seeds_of", "told_seconds", "whole_seconds"]

@@ -77,7 +77,10 @@ def compact_payload(envelope: dict, histograms: dict[str, dict]) -> dict:
 CHAIN_FINAL = ("edge_count", "peak_edge_count", "max_degree", "mean_degree", "energy")
 
 
-def chain_summaries(compact: dict) -> list[dict]:
+def chain_summaries(compact: dict, timing: dict | None = None) -> list[dict]:
+    from graph_scale_dynamics.observability.course import looks_of_chain
+    from graph_scale_dynamics.scaleflow import certified
+    terminal, whole = compact.get("rung_terminal") or {}, (timing or {}).get("chain_seconds") or {}
     out = []
     for chain in compact.get("chains") or []:
         final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
@@ -87,6 +90,8 @@ def chain_summaries(compact: dict) -> list[dict]:
             "ended": bool(chain.get("ended")),
             "termination": termination.get("reason") if isinstance(termination, dict) else termination,
             "accepted_moves": chain.get("accepted_moves"), "seconds": chain.get("seconds"),
+            "whole_seconds": whole.get(str(chain.get("start"))), "run_ended": terminal.get("reason"),
+            "certified": certified.refusal_of(terminal) is None, "looks": looks_of_chain(compact, chain.get("start")),
             "final": {key: final.get(key) for key in CHAIN_FINAL if key in final},
             "parts": (chain.get("accounting") or {}).get("parts")}))
     return out

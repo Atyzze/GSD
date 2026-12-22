@@ -717,7 +717,7 @@ def running_on(rows: list[dict], chosen: list[dict], clock) -> dict[int, list[di
 
 def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, prefer: str | None = None,
          kept: dict | None = None, probes: dict[int, float] | None = None,
-         windows: dict[int, dict] | None = None) -> dict:
+         windows: dict[int, dict] | None = None, told: dict[tuple[int, str], float] | None = None) -> dict:
     from datetime import datetime, timedelta, timezone
 
     from graph_scale_dynamics.operations import zone_live
@@ -754,7 +754,7 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
         for seed in seeds:
             if seed["state"] in (WHOLE, FAILED):
                 continue
-            own = by_start.get(seed["start"], typical)
+            own = by_start.get(seed["start"], (told or {}).get((n, seed["start"]), typical))
             seed["typical_seconds"] = None if own is None else round(float(own), 1)
             evolving = (None if own is None else 0.0 if seed["state"] in (PROBING, TO_PROBE)
                         else max(0.0, float(own) - seed["seconds"]))

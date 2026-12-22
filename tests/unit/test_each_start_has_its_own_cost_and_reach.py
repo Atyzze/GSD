@@ -5,6 +5,7 @@ import json
 import pytest
 
 from graph_scale_dynamics.operations import start_costs as S
+from graph_scale_dynamics.research import run_forecast
 
 GIB = 1024 ** 3
 BASE, AN_EDGE = 150 * 1024 ** 2, 400
@@ -60,10 +61,12 @@ def test_each_start_reads_its_own_time_and_growth():
     assert list(by) == ["empty", "given", "square", "fcc"], "in the page's order of starts"
     at = next(size for size in by["fcc"]["sizes"] if size["n"] == 16384)
     assert at["ran"] and at["seeds"] == 3 and at["seconds"] == [25.6, 28.16, 30.72], "fastest, median, slowest"
-    assert by["fcc"]["growth"] == pytest.approx(1.0, abs=0.01), "its own growth between the last two sizes"
     ahead = next(size for size in by["fcc"]["sizes"] if size["n"] == 65536)
-    assert not ahead["ran"] and ahead["priced_seconds"] == pytest.approx(28.16 * 4, rel=1e-3)
-    assert by["square"]["sizes"][-1]["priced_seconds"] < by["fcc"]["sizes"][-1]["priced_seconds"] / 20, (
+    grown = run_forecast.table()["65536"][run_forecast.density(6.0 * 16384, 16384)]
+    assert not ahead["ran"] and at["told"] is None and ahead["told"]["seconds"] == pytest.approx(28.16 * 4 * grown, rel=1e-3), (
+        "its time at the size below, four times the nodes, and a move dearer as study 195 found for graphs of its density")
+    assert ahead["told"]["basis"] == run_forecast.STUDY and by["fcc"]["sizes"][-1]["told"]["basis"] == run_forecast.BEYOND
+    assert by["square"]["sizes"][-1]["told"]["seconds"] < by["fcc"]["sizes"][-1]["told"]["seconds"] / 20, (
         "a start's cost is its own: the fcc run is 32 times the square one's here")
 
 
@@ -105,20 +108,6 @@ def test_a_size_counts_the_seeds_of_every_start_added_up():
         assert rung["seeds"] == sum(cells(found, start)[rung["n"]]["seeds"] for start in every), "the row's cells added up"
 
 
-def test_the_trend_is_a_line_through_the_logarithms_from_1024_held_between_one_and_three():
-    found = S.trend({256: 1.0, 1024: 4.0, 4096: 16.0, 16384: 64.0})
-    assert found["sizes"] == [1024, 4096, 16384] and abs(found["fitted"] - 1.0) < 1e-9 and found["power"] == 1.0
-    assert abs(S.along(found, 65536) - 256.0) < 1e-9, "anchored at the largest size it ran"
-    steep = S.trend({1024: 1.0, 4096: 1000.0})
-    assert steep["fitted"] > 3 and steep["power"] == 3.0
-    assert S.trend({64: 1.0, 256: 2.0})["sizes"] == [64, 256], "below 1,024 its last two sizes"
-    assert S.trend({1024: 3.0}) is None and S.along(None, 4096) is None
-    page = read([run(1024, 1, "bcc", 20.0), run(4096, 1, "bcc", 80.0), run(4096, 2, "bcc", 88.0)], ladder=(16384,))
-    trend = page["starts"][0]["trend"]
-    assert trend["sizes"] == [1024, 4096] and trend["anchor"] == 4096
-    assert abs(cells(page, "bcc")[16384]["trend_seconds"] - S.along(trend, 16384)) < 0.01
-
-
 def test_a_seed_run_twice_at_a_size_is_one_seed_its_seconds_summed():
     runs = [run(65536, 15, seconds=50.0), run(65536, 15, seconds=190.0), run(65536, 16, seconds=55.0),
             run(65536, 17, seconds=54.0), run(65536, 17, seconds=107.0)]
@@ -134,7 +123,7 @@ def test_a_run_with_no_time_recorded_is_counted_apart_and_left_out_of_the_times(
     assert (rows[4096]["seeds"], rows[4096]["untimed"], rows[4096]["seconds"]) == (3, 2, [30.0, 30.0, 30.0]), (
         "two runs carried at 0 s made the median 0 s: a start's time reads the runs that were timed")
     assert rows[16384]["ran"] and rows[16384]["seconds"] is None and rows[16384]["untimed"] == 1
-    assert rows[65536]["priced_seconds"] == 30.0 * 16, "priced from the last size it was timed at"
+    assert rows[65536]["told"]["from_n"] == 4096 and rows[65536]["told"]["seconds"] > 30.0 * 16, "told from the last size it was timed at"
 
 
 def test_a_seed_s_time_is_its_whole_run_s_and_a_run_two_campaigns_hold_is_one():

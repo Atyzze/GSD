@@ -35,7 +35,7 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 
 ## Tools and readers
 
-* `films.costs` and `start_costs` each fit a time by size from the folder's own runs; `push.cost` a third way.
+* `films.costs` and `push.cost` each fit a time by size their own way; `run_forecast` tells one (1129), by start.
 * A film's `shortest_path` is a third of a stage's time at 4,096 nodes; a breadth-first search by bits would do.
 * The readers of studies 172 to 193 in `tools/`: which are still run (`docs/TOOLS.md`).
 
@@ -44,6 +44,7 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 
 ## Found and taken off
 
+* **1129**: the law page's trend and the second price beside it; the proof's own tool and pass, one now with the forecast's.
 * **1128**: `tools/frozen_on_paper.py` and the shadow's own store of a word a law and lattice, its budget a pass and its hold on the study's state: one list of moves answers for every law.
 * **1127**: the page's merge of dexes with its claim, process, route and tests; the scheme's name and the grouping's class numbers on two pages.
 * **1126**: 104 classes that were a start short of a reading; the Dex page's two class tables; Home's leader panel, its bar of the study's hours with route and reader, and ten checks

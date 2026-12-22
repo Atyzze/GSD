@@ -75,7 +75,7 @@ def test_the_controller_s_pass_notes_each_failing_tick_and_runs_the_rest(monkeyp
     monkeypatch.setattr(controller.study_map, "step", lambda _repo: None)
     monkeypatch.setattr(controller.focus, "step", lambda _repo: ran.append("focus") or None)
     monkeypatch.setattr(controller.push_ladder, "tick", lambda _repo: ran.append("push") or _broken())
-    monkeypatch.setattr(controller.paper_shadow, "tick", lambda _repo: ran.append("paper") or None)
+    monkeypatch.setattr(controller.told_ahead, "tick", lambda _repo: ran.append("paper") or None)
     monkeypatch.setattr(controller.scouts, "tick", lambda _repo: ran.append("scouts") or None)
     monkeypatch.setattr(controller, "_dex_pass", lambda *_a: ran.append("dex") or (_ for _ in ()).throw(
         ValueError("the dex is not readable")))
