@@ -1,4 +1,4 @@
-# The next build is 1127
+# The next build is 1128
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,16 +11,17 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1127: the rest of a class's page, and one name for a class
+## 1128: proof that a start cannot move
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 6): "a new class page that then shows the overview/similarities/ranges of all the laws contained within this class". 1126 made the list and the
-page's first cut (each start by size, the laws apart, its laws, terms, centre and bounds). What is left:
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 7): "relying on math predictions on thermalization/finalization to guarantee its end state wheraes openly state where we cant guarantee
+that due to reason x/y/z which can then also be classified" (15:45).
 
-* **The laws apart, one row a law**: C9 lists 32 laws in some 195 rows, a row a start and quantity. A row a law with where it differs most, the rest folded.
-* **What tells the class from its nearest**: the class one word away, and the terms or weights that separate the two on the dex's laws; "no single thing does" said where so.
-* **A picture of each start's end**: a film's last frame where the folder has a film of one of the class's laws at that start.
-* **One name for a class**: the number. The grouping's own names ("scheme 916" words, K codes) leave the law page and the page of the work, then `universality.found` and what only they used.
-* **The list on a phone**: ten columns do not fit; the words as letters under a width.
+* **The proof**: at zero temperature a move is taken only where it does not raise the energy. On a lattice start every node is like every other, so the energy changes of all its moves are a short
+  list; where the least is above zero no move is ever taken, and the end is the start. The empty graph has one move. `research/frozen_paper.py` does this law by law at N=1,024; a table of the moves'
+  signatures by lattice and size does it once for every law.
+* **Where it cannot be said, the reason**: a finite temperature; a move that does not raise the energy; the random start, whose nodes differ; a term the table does not hold.
+* **First against 195's runs**: every chain it calls unable to move, against the moves that chain accepted. One wrong call and it is used nowhere.
+* **Then where a design asks for it**: a run whose start is proved ends at its first check. 196's design does not ask, so 196 runs as committed, with the proof beside it.
 
 ## Study 196, committed at 1125
 

@@ -609,3 +609,7 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .cls-word.cls-w-unsettled, .cls-word.cls-w-refused, .cls-word.cls-w-unread { background: rgba(232,163,61,.22); }
 .cls-back { margin: 0 0 8px; }
 .cls-work-link { font-size: 12px; font-weight: 400; margin-left: 10px; }
+.cls-films { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 12px; }
+.cls-film { margin: 0; width: 200px; font-size: 11px; }
+.cls-film video { width: 200px; background: #000; aspect-ratio: 1080 / 1500; display: block; border: 1px solid var(--line2); border-radius: 4px; }
+@media (max-width: 900px) { .cls-table { display: block; overflow-x: auto; } .cls-end small { display: none; } .cls-table th, .cls-table td { padding: 3px 4px; } .cls-terms { min-width: 180px; } }

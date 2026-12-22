@@ -2245,15 +2245,11 @@ fingerprint, in the state named): `register.hold`, `standing_controls`, `push_la
 **The Dex page is the register; the press on the page** (1029). `operations/dex_press.py` is the one press:
 `press` reads each part with `D.read_in`, merges by `D.merge`, keeps prior apart (`prior.total`), classes with centres
 (`with_classes`), writes the dex and says it (`gsd-dex-press-1`: laws, classes, the parts, each later part's classes
-matched by their words to those before it, `matching`); `tools/dex.py make` calls it. The page's `do: merge`
-(`focus_route.merge_dexes`) takes this folder's newest dex (`dex.written`'s path) and the dexes of the import folder
-ticked (`dex_press.chosen`: two or more, each one the listing reads as a dex), presses them on a thread of its own
-under the flag `dex_pressing` (one at a time) into the export folder as `dex_<studies>_merged_<utc>`, a name the
-folder's pruning never takes, and keeps what it made in `dex_pressed`. Each write of the folder's dex keeps its class
+matched by their words to those before it, `matching`); `tools/dex.py make` calls it. The page's own merge (`do: merge`), which no
+page called since 1070, went at 1127 with its flags and its process. Each write of the folder's dex keeps its class
 table for the page (`dex.class_rows`: each class's words, laws, centre with its code, and its three largest
-signatures with their bounds) in `dex_written`'s `class_table`. The register panel (`map.js`, `registerPanel`) draws
-what the register is doing from the sync, the import listing, the zoning and the two flags; the classes; and the
-merge's ticks. `dex_groups.timeline` says each dex read in (`dexes_of`, `register.progress_of`'s `ended_utc`) under
+signatures with their bounds) in `dex_written`'s `class_table`. The first box of the page of the work (`map.js`, `doingRows`) draws
+what the register is doing from the sync, the import listing and the zoning. `dex_groups.timeline` says each dex read in (`dexes_of`, `register.progress_of`'s `ended_utc`) under
 the read and verify phases; the class phase begins where the first verify ended or the second size began and ends no
 earlier than the last dex's check, the zone phase where the first zone was chosen, so a dex read in later no longer
 returns them to not begun.
@@ -2449,7 +2445,7 @@ hashed one gives way to the name this folder gave it in its zone (`S<study>-Z<zo
 then to any whole code among the law's codes in the dex; `register.named_now` applies the names given since the dex
 was written when `/api/focus/top` is read.
 
-**The Dex page is a list of classes** (1126, `classes/pages.py`, contract `gsd-class-pages-1`, `resources/ui/classes.js`). When the
+**The Dex page is a list of classes** (1126, `classes/pages.py`, contract `gsd-class-pages-2`, `resources/ui/classes.js`). When the
 folder writes its dex, `pages.kept` makes the list and one page a class from it and keeps each as a row of `study_state`
 (`class_list`, `class_page:<n>`), a class that is gone losing its row; the page asks every second with the digest it holds
 (`GET /api/focus/classes?since=`, `GET /api/focus/class?number=&since=`) and is answered `unchanged` until the next dex. A **class** is whole:
@@ -2460,10 +2456,14 @@ each start ends as at the largest size at least half its laws were read to (`end
 and the share in one piece where it is under a half), the terms every law shares or the three most common, its best score and how
 many of its laws stand apart. A class's page (`/class/<n>`) holds each start by size, the middle law's value with the least and the most of
 every quantity and how many laws read it; the laws **apart** (`SAID["far"]`: at a law's largest size from 1,024, a value more than three
-widths of the class's middle half outside it and more than three of its own errors, eight laws or more read there); its laws; its
-terms with their weights; its centre, bounds, zones, tags and what the register holds of the centre. The page that was the
+widths of the class's middle half outside it and more than three of its own errors, eight laws or more read there; from 1127 one row a law, the
+farthest first); its laws; its terms with their weights; its centre, bounds, zones, tags and what the register holds of the centre. The page that was the
 Dex page, what the folder does with its dex, is at `/dex/work`, without its two tables of classes. The shell names its files from the
 home address (`__GSD_HOME_HREF__`), so every page loads at any address.
+From 1127 (`gsd-class-pages-2`) the page also sets the class beside its **nearest** (`classes/nearest.py`): the three classes of five laws or more whose words differ in the fewest
+starts, and for each the number of a law and the threshold that best part the two (`told_by`; told apart at 90% against 10%), and it names the smaller classes one start away. Its laws' films
+come live (`GET /api/focus/class-films?number=`, `films.of_laws`), each by its last frame, which `films.make` keeps as a blob beside the film (part `cover` of `/api/focus/film`). The law page's
+class line links the number and says its words; no page names a class by the grouping's numbers, K codes or scheme 916 any more.
 
 **The timings of every campaign** (918). `kappa_seconds.scan` was called only from `run_engine_campaign`; the
 controller's loop skips the push campaign and the edges' campaign before it, so their sizes had no curvature
@@ -3264,8 +3264,7 @@ never finished, so a claim a build before 1039 left in the folder's database no 
 The first step is `dex.OWN_PARTS` parts (1044), each said as it starts and timed as it ends, the claim carrying
 `parts_done` and `parts_of` so the bar moves through them; `dex_written`'s `parts` and the dex's `took` keep the times;
 a dex is read from disk once in a write (`read_part`, kept by path, size and time on `_PARTS.read`).
-The Dex page's merge runs in the same writer (1042, `dex_writer --merge`, `dex_press.claim` naming the
-process), so a restart of the API no longer holds the merge for four hours. A law a folder or a merge holds back
+A law a folder or a merge holds back
 travels whole (1042, `dex_export.held_laws`): `held_back.held` names each with its spec, code, source and why
 ("cannot run here: ..." from the dex check's `cannot_run`), a dex read in hands its list on, and the page's
 record of a write keeps them without their specs (`dex.held_said`). In the chain rows `certified`, `refused` and

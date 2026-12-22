@@ -1,4 +1,4 @@
-# Where we are, at build 1126
+# Where we are, at build 1127
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -67,14 +67,15 @@ explorer. **1123** is made: every start is a job of its own, asked, run, certifi
 nothing else; whether empty and random agree is read afterwards and stops no run. It needs a fresh folder. **1124** is made: a run no longer waits for a new Python to start, "frozen" is said only of a start that moved nothing, and 195's reading is committed. **1125** is
 study 196, ready to start: campaign 0 draws blind whenever nothing else waits, with no limit, and the gate that parked laws whose starts all end alike
 holds none back any more (on 195's laws it would have stopped 16 that score, five at the dex's top score). **1126** is made: the Dex page is a list of classes, 78 on dex 195, and a
-click on one opens its page; a film gives every degree its colour, goes on while its energy falls and has its last frame as its thumbnail. **1127** finishes the class's page.
+click on one opens its page; a film gives every degree its colour, goes on while its energy falls and has its last frame as its thumbnail. **1127** is made: a class's page says which one
+number tells it from the classes nearest to it, and shows its laws' films.
 **1128** to **1130** let proofs and forecasts set how long a run is, each checked in shadow first and never trusted after a wrong call. **1131** reads 196 for the
 first time, and hands the tree over clean. After it, your order: every run's time and length told ahead, one last update of the blind draw's gates, the loop until a week shows nothing
 new, the curvature term and one more, the targeted sweeps, the engines compared, directed graphs last (`docs/ROADMAP.md`, "After 1131"). Half of each build goes to folding.
 
 ## The decision in front of you
 
-**Start study 196 in a new, empty folder, on 1125 or 1126**: `uv run python main.py run --allow-host <host> --study 196`. If it runs on 1125 already, stop it, unpack 1126 over it and start
+**Start study 196 in a new, empty folder, on 1125 or later**: `uv run python main.py run --allow-host <host> --study 196`. If it runs on 1125 already, stop it, unpack the newest over it and start
 it again with the same command: nothing it runs or judges changed. 195's folder stays on 1122 (1123 and later refuse it) and may be stopped first and kept. Nothing else waits on you. Later,
 when it suits: which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 

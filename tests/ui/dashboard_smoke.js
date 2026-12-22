@@ -3885,14 +3885,18 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
   const page = { number: 9, words: listed.classes[0].words, laws: 79, digest: 'p1', terms: [{ term: 'degree_fourth_sum', weights: { laws: 32, least: 0.006, middle: 0.26, most: 3.4 } }],
                  shared: [], dynamics: { laws: 79, zero_temperature: 54, beta: { laws: 25, least: 0.11, middle: 1.03, most: 86.6 } }, sizes: [4096, 65536],
                  starts: { empty: { 65536: { mean_degree: { laws: 73, least: 1.88, middle: 2.0, most: 2.72 }, d_s: { laws: 63, least: 0.93, middle: 1.01, most: 1.14 } } } },
-                 apart: [{ law: 'c'.repeat(64), start: 'bcc', n: 65536, what: 'mean_degree', value: 2.41, middle: 2.0 }],
+                 apart: [{ law: 'c'.repeat(64), start: 'bcc', n: 65536, what: 'mean_degree', value: 2.41, middle: 2.0, widths: 4, also: [{ start: 'fcc', what: 'd_s', value: 1.3, middle: 1.0 }] }],
+                 near: { classes: [{ number: 13, laws: 5, differs: [{ start: 'triangular', here: 'a line', there: 'kept' }],
+                                     by: { what: 'weight of induced_square_count', side: 'under', at: 0.23688, mine: 0.962, theirs: 0, told: true } },
+                                   { number: 65, laws: 61, differs: [{ start: 'empty', here: 'a line', there: 'dark' }], by: { what: 'beta', side: 'above', at: 24.7, mine: 0.6, theirs: 0.1, told: false } }],
+                         small: [{ number: 63, laws: 1, differs: [{ start: 'bcc', here: 'a line', there: 'kept' }] }] },
                  members: [{ law: 'c'.repeat(64), score: 38, code: 'S195-C4-G1', terms: ['degree_cube_sum'], zero_temperature: true, to_n: 65536, apart: 1 }],
-                 centre: 'c'.repeat(64), signatures: 2, regions: ['Z3'], tags: { 'empty: flat': 65 }, asked: [{ name: 'healing', sizes: [1024, 4096], seeds: 3, version: 'v' }],
+                 centre: 'c'.repeat(64), signatures: 2, regions: ['Z3'], tags: { 'empty: flat': 65, 'given: flat': 60, 'bcc: a web': 3 }, asked: [{ name: 'healing', sizes: [1024, 4096], seeds: 3, version: 'v' }],
                  held: { healing: { status: 'partial', sizes: { 1024: 'held' } } },
                  largest: { laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature', bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } },
                  said: { far: 'far from the rest' } };
   const asked = [];
-  SYS.getJson = async (url) => { if (url.startsWith('/api/focus/class')) asked.push(url); return url.startsWith('/api/focus/class?') ? page : (asked.length > 1 ? { unchanged: true, digest: 'd1' } : listed); };
+  SYS.getJson = async (url) => { if (url.startsWith('/api/focus/class')) asked.push(url); return url.startsWith('/api/focus/class-films?') ? { films: [{ attempt: 'film-c', law: 'c'.repeat(64), start: 'bcc', n: 1024, seed: 9, cover: true }] } : url.startsWith('/api/focus/class?') ? page : (asked.length > 1 ? { unchanged: true, digest: 'd1' } : listed); };
   try {
     sandbox.GSD_ACTIVE_PAGE = 'classes';
     await sandbox.GSD_CLASSES.refresh(true);
@@ -3911,7 +3915,10 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     html = String(getElementById('classesBody').innerHTML);
     for (const want of ['every class', '<b>C9</b>', '79 laws, 54 at zero temperature', 'beta 1.03', 'degree_fourth_sum', '2.00 <span class=muted>1.88 to 2.72</span></td>', '(63)',
                         'Apart', 'S195', 'apart 1', 'with 4 of the 5 laws of its terms and dynamics close by', 'The largest of its 2 sets of terms: edge_count, degree_anchor k=4; zero temperature; beta 2 to 3; swap 0.5.',
-                        'healing: <b>partial</b> 1,024 held, 4,096 missing', 'Zones: Z3.', 'empty: flat 65']) {
+                        'degree from bcc', '1 more', 'd_s from fcc: 1.300, the middle 1.000', 'href="/class/13"', 'triangular kept, here a line',
+                        'weight of induced_square_count under 0.2369: 96% of C9, 0% of C13', 'no single number does; the best: </span>beta above 24.7', 'One start away, of fewer laws: <a href="/class/63"',
+                        'Films of its laws', 'attempt=film-c&amp;part=cover"', 'bcc, N=1,024, seed 9',
+                        'healing: <b>partial</b> 1,024 held, 4,096 missing', 'Zones: Z3.', 'by start: flat: empty 65, random 60; a web: bcc 3.']) {
       if (!html.includes(want)) throw new Error(`1127: the class's page lacks ${want}: ${html.slice(0, 2000)}`);
     }
     if (asked[2] !== '/api/focus/class?number=9') throw new Error(`the class is asked by its number: ${asked}`);
@@ -5120,7 +5127,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   for (const want of ['<b>1 of 2</b> class ranges dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
                       'bcc start: kept (thinned, reads its own at 3.05)', 'tesseract start: another (thinned, reads another at 4.2); rising',
                       'class="dex-cond dex-cond-kept" style="background:#7746E0"', '>K</i>', '>A</i>', 'a class that keeps a lattice is parked',
-                      '<small class=muted>changes tesseract, keeps bcc</small>', 'the 1 laws alone']) {
+                      '<td title="alike laws over all term sets share a class">changes tesseract, keeps bcc</td>', 'the 1 laws alone']) {
     if (!c.includes(want)) throw new Error(`913: the classed dex lacks "${want}": ${c.slice(0, 2400)}`);
   }
   if (c.includes('dexFolded3') || /<tr class="dex-zone-parked">/.test(c)) throw new Error('913: a parked zone is not drawn among the zones offered to the search');
@@ -5285,7 +5292,7 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
                       '\u00b7 makes 7.5</small>']) {
     if (!g.includes(want)) throw new Error(`915: the Dex page lacks "${want}": ${g.slice(0, 1500)}`);
   }
-  for (const want of ['the centre of <b>candidate zone 4</b>', 'class <b>25</b> ', 'changes square and cubic, keeps bcc</span>', "study 178's <b>Z6</b>, searched again",
+  for (const want of ['the centre of <b>candidate zone 4</b>', 'changes square and cubic, keeps bcc</span>', "study 178's <b>Z6</b>, searched again",
                       '<div class=map-waits id=mapWaits', '<b>waits on</b> S176-C11-G94 (in focus): 4 a steps, to N=4,096: 9 seeds running, 3 queued',
                       '<div class=map-aside id=mapAside><b>beside it</b>', nm(a(9)), 'the centre of <b>candidate zone 7</b>',
                       'its search reads its 4 edges again at N=16,384, 1 read']) {
@@ -5684,15 +5691,11 @@ check('1029: the page of the work is the register: what it is doing (1070: no me
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
   const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.tar.zst', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
-    press_rule: 'each part read as a folder reads a dex in',
     class_table: { contract: 'gsd-class-table-2', rule: 'a class’s laws taken by their signature', radius: 0.1, not_classed: 49,
       classes: [{ number: 3, name: 'C3', laws: 7, regions: ['Z3'], outcomes: ['dark everywhere'], centre, code: 'S191-Z117-G0', signatures: 2,
         words: { empty: 'dark', given: 'dark', square: 'dark', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'kept' },
         groups: [{ centre, laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature',
-                   bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } }] }] },
-    pressed: { name: 'dex_190_191_merged_2026-12-09T16-05-00Z.tar.zst', utc: '2026-12-09T16:05:00Z', laws: 858, classes: 21, not_classed: 49, chains: 20111,
-      parts: ['dex_191_2026-12-09T16-00-00Z', 'dex_190_2026-12-09T07-20-07Z'], seconds: 31.2,
-      matching_words: ['dex_190_2026-12-09T07-20-07Z: 19 classes, 19 matched by their words to a class of the parts before it, 0 new'], prior: [] } };
+                   bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } }] }] } };
   const listed = { name: 'dex_190_2026-12-09T07-20-07Z.tar.zst', kind: 'archive', readable: true, part: 'dex', in_folder: true, study: '190', laws: 482, prior: 0 };
   const timeline = [{ key: 'read', name: 'read in', state: 'done', elapsed_seconds: 600, dexes: [{ bundle: 'dex_190_2026-12-09T07-20-07Z', mode: 'as recorded', judged: 482, laws: 482, state: 'done', ended_utc: '2026-12-09T13:10:00Z', since_utc: '2026-12-09T13:00:00Z' },
                                                           { bundle: 'dex_187_2026-12-06T21-43-59Z', mode: 'unverified prior', judged: 112, laws: 376, state: 'under way', ended_utc: null, since_utc: '2026-12-09T15:20:00Z' }] },

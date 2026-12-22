@@ -52,14 +52,22 @@ def gone(found: dict | None) -> bool:
     return found.get("ticks") is not None and ticks_of(found["pid"]) != found["ticks"]
 
 
+def _command(pid: int, *, looks: int = 20) -> str:
+    for _look in range(looks):
+        try:
+            line = Path(f"/proc/{int(pid)}/cmdline").read_bytes()
+        except OSError:
+            return ""
+        if line:
+            return line.replace(b"\0", b" ").decode("utf-8", "replace")
+        time.sleep(0.05)
+    return ""
+
+
 def is_writer(found: dict | None) -> bool:
     if gone(found) or not isinstance((found or {}).get("pid"), int) or found.get("host") != socket.gethostname():
         return False
-    try:
-        line = Path(f"/proc/{found['pid']}/cmdline").read_bytes().replace(b"\0", b" ").decode("utf-8", "replace")
-    except OSError:
-        return False
-    return MODULE in line
+    return MODULE in _command(found["pid"])
 
 
 def stop(found: dict | None, *, wait: float = 10.0) -> bool:
@@ -80,15 +88,13 @@ def stop(found: dict | None, *, wait: float = 10.0) -> bool:
     return True
 
 
-def start(db: str, root: Path, *, blobs: Path | None, why: str, merge: list[Path] | None = None) -> dict:
+def start(db: str, root: Path, *, blobs: Path | None, why: str) -> dict:
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.operations.process_ownership import owned_env, popen_owned
     root = Path(root)
     command = [sys.executable, "-m", MODULE, "--db", str(db), "--root", str(root), "--why", str(why)]
     if blobs is not None:
         command += ["--blobs", str(blobs)]
-    if merge:
-        command += ["--merge", *[str(path) for path in merge]]
     logs = root / "var" / "log"
     logs = logs if logs.is_dir() else root
     with open(logs / LOG, "ab") as log:
@@ -104,21 +110,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", required=True)
     parser.add_argument("--blobs", default=None)
     parser.add_argument("--why", default="written on the Dex page")
-    parser.add_argument("--merge", nargs="*", default=None)
     args = parser.parse_args(argv)
     from graph_scale_dynamics.operations.process_ownership import die_with_owner
     die_with_owner()
     from graph_scale_dynamics.db.repo import Repo
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import dex
-    if args.merge:
-        from graph_scale_dynamics.operations import dex_press
-        with Repo(args.db) as repo:
-            said = dex_press.press_folder(repo, Path(args.root), [Path(path) for path in args.merge], build=BUILD_NUMBER)
-        stamp = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
-        print(f"{stamp} dex merge {'failed: ' + said['failed'] if said.get('failed') else 'written: ' + str(said.get('path'))}",
-              flush=True)
-        return 1 if said.get("failed") else 0
     with Repo(args.db) as repo:
         try:
             path = dex.write_folder(repo, Path(args.root), blobs=Path(args.blobs) if args.blobs else None,

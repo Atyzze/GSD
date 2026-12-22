@@ -77,23 +77,56 @@ def _kept(blobs, video: Path | None, film: dict) -> dict:
     return {"file": name, "video": f"{VIDEO_FOLDER}/{name}"}
 
 
+def named_for(video: Path, name: str) -> Path | None:
+    found = sorted(path for path in Path(video).glob("*.mp4") if path.name.endswith(name)) if Path(video).is_dir() else []
+    return next((path for path in found if path.name == name), found[0] if found else None)
+
+
+def covered(blobs, film: dict, held: Path | None) -> dict:
+    from graph_scale_dynamics.research import film as F
+    picture = Path(blobs.staging_dir(film["attempt"])) / f"{film['attempt']}.jpg"
+    try:
+        F.last_frame(blobs.path_of(str(film["film"]["artifact"])), picture)
+        digest, size = blobs.commit_file(picture)
+        if held is not None and not F.has_cover(held):
+            F.cover(held)
+    except (OSError, ValueError) as exc:
+        return {"cover": {"error": f"{type(exc).__name__}: {exc}"[:300]}}
+    finally:
+        picture.unlink(missing_ok=True)
+    return {"cover": {"artifact": digest, "bytes": size}}
+
+
+def keep_every_film_once(repo, blobs, video: Path) -> list[str]:
+    import fcntl
+    Path(blobs.staging_root).mkdir(parents=True, exist_ok=True)
+    with open(Path(blobs.staging_root) / "films_kept.lock", "w") as held:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return []
+        return keep_every_film(repo, blobs, video)
+
+
 def keep_every_film(repo, blobs, video: Path) -> list[str]:
     written = []
     for film in films_of(repo):
         if film["status"] != DONE or not (film.get("film") or {}).get("artifact"):
             continue
-        name = file_of(film)
-        before = (film.get("film") or {}).get("video")
-        if (Path(video) / name).is_file() and before == f"{VIDEO_FOLDER}/{name}":
+        name, before = file_of(film), (film.get("film") or {}).get("video")
+        old = Path(video) / Path(before).name if before else None
+        if old is not None and not old.name.endswith(name) and old.is_file():
+            os.replace(old, Path(video) / name)
+        there = named_for(video, name)
+        found = _kept(blobs, video, film) if there is None else {"file": name, "video": f"{VIDEO_FOLDER}/{there.name}"}
+        more = {} if film.get("cover") else covered(blobs, film, named_for(video, name))
+        if found["video"] == before and not more:
             continue
-        if before and before != f"{VIDEO_FOLDER}/{name}" and (Path(video) / Path(before).name).is_file():
-            os.replace(Path(video) / Path(before).name, Path(video) / name)
-        found = _kept(blobs, video, film)
         meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
                                             (film["attempt"],)).fetchone()["metadata_json"] or "{}")
         meta["film"] = dict(meta.get("film") or {}, **found)
         repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=? WHERE auxiliary_attempt_id=? AND status=?",
-                          (json.dumps(meta, sort_keys=True), film["attempt"], DONE))
+                          (json.dumps(dict(meta, **more), sort_keys=True), film["attempt"], DONE))
         if found["video"]:
             written.append(found["video"])
     return written
@@ -233,7 +266,7 @@ def shown(row: dict) -> dict:
             "campaign": str(row["campaign_id"]), "n": meta.get("n"), "start": meta.get("start"), "seed": meta.get("seed"),
             "name": meta.get("name"), "asked_utc": row.get("submitted_utc"), "started_utc": row.get("started_utc"),
             "finished_utc": row.get("finished_utc"), "worker": row.get("worker"), "price": meta.get("price"),
-            "progress": meta.get("progress"), "film": film, "json": meta.get("json"),
+            "progress": meta.get("progress"), "film": film, "json": meta.get("json"), "cover": meta.get("cover"),
             "stages": meta.get("stages_made"), "frames": meta.get("frames"), "seconds": meta.get("seconds"),
             "phases": meta.get("phases"), "build": row.get("build_number"), "peak_bytes": meta.get("peak_bytes"),
             "child_pid": row.get("child_pid"),
@@ -249,6 +282,13 @@ def films_of(repo, law: str | None = None) -> list[dict]:
 def drawn_as_now(film: dict) -> bool:
     from graph_scale_dynamics.research import film as F
     return film["status"] != DONE or (film.get("film") or {}).get("drawn_as") == F.CONTRACT
+
+
+def of_laws(repo, laws) -> list[dict]:
+    wanted = {str(law) for law in laws}
+    return [{"attempt": film["attempt"], "law": film["law"], "start": film["start"], "n": film["n"], "seed": film["seed"],
+             "cover": bool((film.get("cover") or {}).get("artifact")), "stands": film["end"]}
+            for film in films_of(repo) if film["law"] in wanted and film["status"] == DONE]
 
 
 def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: int | None = None) -> dict:
@@ -486,7 +526,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
                       progress=told)
     except Stopped:
         give_back(repo, attempt, owner)
-        for leftover in (out, out.with_suffix(".json")):
+        for leftover in (out, out.with_suffix(".json"), out.with_suffix(".jpg")):
             leftover.unlink(missing_ok=True)
         return {"status": SUBMITTED, "given_back": True}
     except ValueError as refused:
@@ -499,9 +539,10 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         return {"status": FAILED, "error": f"{type(exc).__name__}: {exc}"}
     film_hash, film_bytes = blobs.commit_file(out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
+    cover_hash, cover_bytes = blobs.commit_file(out.with_suffix(".jpg"))
     kept = _kept(blobs, video, {"law": law, "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
     more = {"film": {"artifact": film_hash, "bytes": film_bytes, "drawn_as": F.CONTRACT, **kept},
-            "json": {"artifact": json_hash, "bytes": json_bytes}, "name": said["name"], "stages_made": said["stages"],
+            "json": {"artifact": json_hash, "bytes": json_bytes}, "cover": {"artifact": cover_hash, "bytes": cover_bytes}, "name": said["name"], "stages_made": said["stages"],
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
     return {"status": DONE, "film": film_hash, "json": json_hash}
@@ -668,7 +709,7 @@ def now(repo, *, clock: float | None = None) -> dict:
                     "law's page and in this folder's video/; what films took and weighed here, by size and by build"}
 
 
-PARTS = {"film": ("film", "video/mp4"), "json": ("json", "application/json; charset=utf-8")}
+PARTS = {"film": ("film", "video/mp4", ".mp4"), "json": ("json", "application/json; charset=utf-8", ".json"), "cover": ("cover", "image/jpeg", ".jpg")}
 
 
 def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
@@ -677,12 +718,11 @@ def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
     film = row_of(repo, str(attempt))
     if film is None:
         raise ValueError(f"no film {attempt!r} in this folder")
-    key, content_type = PARTS[part]
+    key, content_type, suffix = PARTS[part]
     held = film.get(key) or {}
     if film["status"] != DONE or not held.get("artifact"):
         raise ValueError(f"the film {attempt!r} is {film['status']}, not made")
-    name = file_of(film)
-    return str(held["artifact"]), content_type, name if part == "film" else name[:-4] + ".json"
+    return str(held["artifact"]), content_type, file_of(film)[:-4] + suffix
 
 
 def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build: int | None = None, heartbeat=None,
@@ -695,7 +735,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 
 __all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
-           "VIDEO_FOLDER", "file_of", "keep_every_film", "kept_in", "video_of",
+           "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "history", "largest_fitting", "leases", "left_of", "made_here", "make", "needed_bytes", "NEWEST",
            "next_that_fits", "NOT_TIMED", "now", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",

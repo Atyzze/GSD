@@ -632,15 +632,10 @@ seeds its record ran them on.
 register" says what the folder's register is doing (a dex imported and checked, its laws classed, a class's zones
 searched, the dex exported). The classes of the last dex written are the Dex page itself since 1126 (`/dex`): a class a row, sorted by its laws, its best
 score, its number or how many stand apart, found by its number (C9), a term or a word; a row opens the class's page (`/class/9`), with each start by size, the
-laws apart, its laws, its terms, and its centre with the bounds of its largest set of terms. What the folder does with its dex, this section and the
+laws apart, its laws, its terms, its centre with the bounds of its largest set of terms, the classes nearest to it with the one number that tells them apart, and the films of its laws. What the folder does with its dex, this section and the
 next, is at `/dex/work`, by the link beside the list's heading.
-Since 1070 the folder's dex is itself the merge of everything its import folder holds, so the page has no merge
-button; `python3 tools/dex.py make` merges dexes by hand, and the API's `merge` action, which no page calls, waits for
-the clean to be removed with what only it uses. The merged dex is written into the folder's `export/` as `dex_<studies>_merged_<utc>`
-(on the dexes of 191, 190 and 187 here, 15 seconds), never pruned and read nowhere until it is put into an import
-folder; the panel says the last one made, its laws and classes, how many of each dex's classes matched one before it
-by their words, and what was kept apart as unverified prior. One merge at a time. Whether moment 2's
-best-of-two dex is the folder's own or one pressed here is 1032's to say.
+Since 1070 the folder's dex is itself the merge of everything its import folder holds, so the page has no merge button. By hand:
+`python3 tools/dex.py make <dex> <dex> ... --out <folder>` (`docs/TOOLS.md`), written as `dex_<label>_<utc>`; a folder reads it once it is put into its `import/`.
 
 **The heal on the Dex page, and the dex in contract 4** (1031). Under "The register", each record read in as
 unverified prior says what the folder's last write found of it: its seeds verified, healed, differing, refused and
@@ -920,7 +915,7 @@ picture: its edges were still changing, or its energy still falling. A dot's col
 that colour). A film made before 1126 can be made again as films are drawn now: open ⤓ and choose its seed.
 **A film's thumbnail** is its last frame: from 1126 each film carries it as its cover, which Dolphin shows (KDE's thumbnailer uses a video's own cover since 2020). For films already made,
 whatever they were renamed to: `uv run python tools/film_covers.py <folder>/video` (2 s a film, no frame encoded again, a second added to each file's time so the old thumbnail is dropped
-and the order stays). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
+and the order stays); from 1127 a folder does it by itself for its own films when it starts, and leaves a film you renamed under your name (its end must stay as it was). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
 from `video/` back.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's

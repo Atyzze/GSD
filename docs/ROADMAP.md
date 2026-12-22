@@ -45,11 +45,11 @@ folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and
    already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
    its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
 4. **1125: study 196**, made, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
-5. **1126** (this build): the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
+5. **1126**, made: the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
    **the film** (the handover of 2026-12-22, with its defaults): a colour and a count for every degree, a film goes on while its energy falls, every large piece laid out, the lowest H
    only where it is a floor, a film of an earlier build asked for again.
-6. **1127**: the rest of a class's page: what tells its laws from the class nearest to it, the laws apart one row a law, pictures of its starts; the law page's words and names by the one
-   class; what is left of the grouping's own names.
+6. **1127** (this build): the rest of a class's page: the classes nearest to it and the one number that tells them apart, the laws apart one row a law, the films of its laws by their last
+   frame; one name for a class, its number; a film renamed by hand is not put back.
 7. **1128**: proof by start and size that no move can be taken, checked against 195's runs, then used to skip them (52 of 422 core hours there).
 8. **1129**: how long a run needs, told ahead for its set of terms, in shadow, with the reason where it cannot be told.
 9. **1130**: forecasts that made no wrong call set the budget and go on learning; a share still runs long as a check.
