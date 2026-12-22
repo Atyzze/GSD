@@ -102,7 +102,7 @@ function inspectAll(dumps) {
   }
   const dumps = JSON.parse(fs.readFileSync(dumpPath, 'utf8'));
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8')
-    .replace(/__GSD_BUILD_NUMBER__/g, '0').replace(/<script[\s\S]*?<\/script>/g, '');
+    .replace(/__GSD_BUILD_NUMBER__/g, '0').replace(/__GSD_HOME_HREF__/g, '/').replace(/<script[\s\S]*?<\/script>/g, '');
   const page = await browser.newPage();
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());

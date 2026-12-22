@@ -387,7 +387,8 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
 
         cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
         assert cell["status"] == films.DONE and cell["made"] == [
-            {"attempt": asked["attempt"], "seed": SEED, "file": name, "video": f"video/{name}", "bytes": made["film"]["bytes"]}]
+            {"attempt": asked["attempt"], "seed": SEED, "file": name, "video": f"video/{name}", "bytes": made["film"]["bytes"],
+             "drawn_as_now": True}]
         assert cell["seed"] == 6 and cell["seeds"] == [{"seed": 6, "moves": SWEEPS // 2 * N}] and cell["refused"] is None, (
             "a new film is offered on the longest run with no film yet")
         again = films.ask(repo, law=law, n=N, start="empty", seed=6, stages=10)
@@ -396,6 +397,15 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         assert [m["seed"] for m in cell["made"]] == [SEED] and cell["making"] == [
             {"attempt": again["attempt"], "seed": 6, "status": films.SUBMITTED}]
         assert cell["seed"] is None and cell["seeds"] == [] and cell["refused"] == "every seed of this start at this size has its film"
+
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=replace(metadata_json,?,'gsd-film-2') WHERE auxiliary_attempt_id=?",
+                          (F.CONTRACT, asked["attempt"]))
+        cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
+        assert cell["made"][0]["drawn_as_now"] is False and [s["seed"] for s in cell["seeds"]] == [SEED], "a film drawn as before can be made again"
+        held = dict(repo.conn.execute("SELECT status,metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?", (asked["attempt"],)).fetchone())
+        assert films.ask(repo, law=law, n=N, start="empty", seed=SEED, stages=10)["asked"], "and asking its seed makes it again"
+        repo.conn.execute("UPDATE auxiliary_attempts SET status=?,metadata_json=replace(?,'gsd-film-2',?) WHERE auxiliary_attempt_id=?",
+                          (held["status"], held["metadata_json"], F.CONTRACT, asked["attempt"]))
 
         kept.unlink()
         repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb #- '{film,video}')::text "

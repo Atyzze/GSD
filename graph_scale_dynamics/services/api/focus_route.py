@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
-
 import json
 import os
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
+from graph_scale_dynamics.classes import pages
+from graph_scale_dynamics.db.control_documents import StudyBusy, mutation_lock
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.operations import focus
 
@@ -276,32 +277,32 @@ def film(handler, repo, query: dict) -> bool:
 
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
-                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"]):
+                     ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
+                     ["api", "focus", "classes"], ["api", "focus", "class"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
-                                       "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film or /api/focus/fold"}, 404)
+                                       "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes "
+                                       "or /api/focus/class"}, 404)
+    asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
             if parts[-1] == "fold":
-                from urllib.parse import parse_qs, urlparse
-                return handler._json(fold_of(repo, parse_qs(urlparse(handler.path).query)))
+                return handler._json(fold_of(repo, asked))
+            if parts[-1] in ("classes", "class"):
+                since = (asked.get("since") or [None])[0]
+                return handler._json(pages.listing(repo, since) if parts[-1] == "classes" else
+                                     pages.page(repo, (asked.get("number") or [""])[0], since))
             if parts[-1] == "film":
-                from urllib.parse import parse_qs, urlparse
-                return film(handler, repo, parse_qs(urlparse(handler.path).query))
+                return film(handler, repo, asked)
             if parts[-1] == "dex-law":
-                from urllib.parse import parse_qs, urlparse
-                return handler._json(dex_law(repo, parse_qs(urlparse(handler.path).query)))
+                return handler._json(dex_law(repo, asked))
             if parts[-1] == "dex-laws":
                 from graph_scale_dynamics.operations import dex_law as listing
                 return handler._json(listing.listing(repo, import_folder()))
             if parts[-1] == "landscape":
-                from urllib.parse import parse_qs, urlparse
-
                 from graph_scale_dynamics.operations import landscape_page
-                return handler._json(landscape_page.answer(repo, import_folder(), folder_root(), parse_qs(urlparse(handler.path).query)))
+                return handler._json(landscape_page.answer(repo, import_folder(), folder_root(), asked))
             if parts[-1] in ("law", "law-now"):
-                from urllib.parse import parse_qs, urlparse
-                read = law if parts[-1] == "law" else law_as_it_stands
-                return handler._json(read(repo, parse_qs(urlparse(handler.path).query)))
+                return handler._json((law if parts[-1] == "law" else law_as_it_stands)(repo, asked))
             handler._json(top(repo) if parts[-1] == "top" else slim_answer(repo))
     except ValueError as exc:
         handler._json({"error": str(exc)}, 400)

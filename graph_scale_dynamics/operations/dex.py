@@ -1172,7 +1172,7 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
 
 
 TRAIL_CONTRACT = "gsd-law-trail-1"
-CLASS_TABLE_CONTRACT = "gsd-class-table-1"
+CLASS_TABLE_CONTRACT = "gsd-class-table-2"
 NOT_CLASSED = "not classed"
 TAGS = "tags"
 SHOWN_TAGS = 24
@@ -1182,7 +1182,8 @@ TAGS_RULE = ("beside each law's class, never in its key: what each start's word 
 CLASS_RULE = ("a class is a law's eight settled words: what each start reaches at N=4,096 and still reaches at "
               "N=16,384, read by the folder's class reading or, where it did not read the law, from the law's own "
               "recorded readings at those sizes; its number is the one the names' registry first gave those words; a "
-              "law not read at both sizes from every start is not classed")
+              "law not read at both sizes from every start is not classed, and a law with a start that was not read there "
+              "(refused or unread) waits: it has no class of its own")
 
 
 def trail_of(rows) -> dict:
@@ -1331,9 +1332,17 @@ def class_table(held: dict, found: dict, numbers: dict[str, int], conditions: di
         if outcome and outcome not in row["outcomes"]:
             row["outcomes"].append(outcome)
     rest = sorted(law for law in zone_of if law not in numbers)
+    waiting: dict[tuple, list[str]] = {}
+    for law in rest:
+        if len((conditions.get(law) or {}).get("starts") or {}) == len(C.ORDER):
+            waiting.setdefault(R.settled_words(conditions[law]), []).append(law)
+    held_back = {law for laws in waiting.values() for law in laws}
+    rest = [law for law in rest if law not in held_back]
     return {"contract": CLASS_TABLE_CONTRACT, "rule": CLASS_RULE, "tags_rule": TAGS_RULE,
             "classes": [dict(row, laws=len(row["members"]), **{TAGS: dict(sorted(row[TAGS].items(), key=lambda kv: (-kv[1], kv[0])))})
                         for _number, row in sorted(rows.items())],
+            "waiting": [{"words": dict(zip(C.ORDER, words, strict=True)), "members": laws}
+                        for words, laws in sorted(waiting.items(), key=lambda item: (-len(item[1]), item[0]))],
             "not_classed": {"name": NOT_CLASSED, "laws": len(rest), "members": rest}}
 
 
@@ -1594,6 +1603,8 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
     if callable(keep) and isinstance((full.get("classes") or {}).get("read"), dict):
         from graph_scale_dynamics.classes import reader
         keep(reader.ROW, json.dumps(full["classes"]["read"], sort_keys=True, separators=(",", ":")))
+        from graph_scale_dynamics.classes import pages
+        pages.kept(repo, full)
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import dex_history as DH
     getter = getattr(repo, "get_flag", None)

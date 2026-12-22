@@ -5,6 +5,7 @@ import http.client
 import json
 import mimetypes
 import os
+import re
 import sys
 import threading
 import time
@@ -29,8 +30,9 @@ DEADLINE_MARGIN_SECONDS = 0.25
 CAPACITY_PATH = "/api/capacity"
 GENERIC_FAULT = "internal server error"
 
+CLASS_PAGE = re.compile(r"/class/[0-9]+/?")
 SPA_SHELL_PATHS = frozenset({
-    "/", "/index.html", "/home", "/map", "/dex", "/top", "/explorer", "/reports", "/calibration", "/campaigns", "/system",
+    "/", "/index.html", "/home", "/map", "/dex", "/dex/work", "/top", "/explorer", "/reports", "/calibration", "/campaigns", "/system",
 })
 
 
@@ -95,7 +97,7 @@ class RuntimeImportHeartbeat:
 SLOW_ROUTES = (("/api/memory-ledger", 20.0), ("/api/runtime-imports", 10.0),
                ("/api/campaign/", 10.0), ("/api/candidate/", 10.0),
                ("/api/structure/", 10.0), ("/api/curves/", 10.0), ("/api/reports/", 10.0),
-               ("/api/focus", 10.0), ("/api/campaigns/overview", 30.0), ("/api/study-hours/", 10.0))
+               ("/api/focus", 10.0), ("/api/campaigns/overview", 30.0))
 
 WRITE_TIMEOUT_SECONDS = 300.0
 READ_METHODS = ("GET", "HEAD", "OPTIONS")
@@ -366,7 +368,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             if self._write_refused():
                 return
             path = self._path()
-            if path in SPA_SHELL_PATHS:
+            if path in SPA_SHELL_PATHS or CLASS_PAGE.fullmatch(path):
                 self._serve_index()
             elif path in ("/candidate", "/candidate.html"):
                 self._serve_ui_page("candidate.html")
@@ -378,7 +380,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._serve_ui_asset("app.js", "text/javascript; charset=utf-8")
             elif path == "/assets/term_visual.js":
                 self._serve_ui_asset("term_visual.js", "text/javascript; charset=utf-8")
-            elif path in ("/assets/map.js", "/assets/selection.js"):
+            elif path in ("/assets/map.js", "/assets/selection.js", "/assets/classes.js"):
                 self._serve_ui_asset(path.rsplit("/", 1)[1], "text/javascript; charset=utf-8")
             elif path.startswith("/candidate-data/"):
                 access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))

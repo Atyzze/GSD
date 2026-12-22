@@ -1,4 +1,8 @@
-# The Dex page in ten boxes
+# The page of the dex's work, in nine boxes
+
+**Since 1126 the Dex page is a list of classes** at `/dex`, each with a page of its own at `/class/<n>` (`docs/ARCHITECTURE.md`, "The Dex page is a
+list of classes"). What this document describes, what the folder does with its dex, is at `/dex/work`, one box fewer: its box of classes and the grouping's
+own classes went, and what every centre must hold is a line in the first box. The rest of this page is as it was written.
 
 Written at 1061, at the operator's word of 2026-12-12 00:56 (`docs/HISTORY.md`): the page "needs to be simplified, it
 is way too many long tables, bring it back down to home-page in terms of boxes and then double it". This page says
@@ -64,20 +68,19 @@ The five phases' table, with each phase's time, what is left and when it ends, w
 (`dexPhasesFold`), its fold kept open across a poll. The phases are named as the steps (`dex_groups.PHASES`); their
 stored keys (`read`, `verify`, `class`, `zone`, `push`) stay, as do the dex's.
 
-## The ten boxes
+## The boxes (nine since 1126)
 
 | box | opens on | behind its folds |
 |---|---|---|
-| The dex | tiles (zones, laws, readings, zones verified here, classes found), the last dex and its button, the register's five rows of what it is doing | what this dex adds, how it is written and kept (the rule, what the write took, the folder), the classes in the order found, merge dexes |
+| The dex | tiles (zones, laws, readings, zones verified here, classes found), the last dex and its button, the register's five rows of what it is doing, what every centre must hold | what this dex adds, how it is written and kept (the rule, what the write took, the folder), the classes in the order found, merge dexes |
 | In: the import folder | the folder with its buttons, each file in it as taken, waiting a pass, let go or refused (no tick or button since 1070); a run-on list when a bundle names one | |
 | Syncing to the dex | what the check and the grouping found, how each dex was read in, the sizes still to run | the five phases, each a row (1075) |
 | Working now | what the focus does, the fleet's order, the work by kind, each law with a run under way | the focus's settings, each run under way |
 | In focus | the law or zone in focus and its search | focus next, the queue, ended |
 | The push | the law pushed now, what it waits on and for how long, the list | pushes ended |
-| Classes | the counts and what every centre must hold, then a class a row: its eight words, its laws, its centre (its bounds on its mouse-over), what it holds | |
 | Zones | the zone choice and its tally, how far the zoning is, the candidate zones with their light | the candidates for the next zone, the laws alone, the zones dealt with, the mapped zones' ranges, how to read a light |
 | The record read again | each record's seeds by size (verified, healed, read apart, refused, unread), the laws read otherwise by name | the dex's laws as they read again |
-| What the classes tell | one line each: how few rules tell the classes, the early gate, the lucky hits, the scouts | each one's table, the universality classes, the outcomes, the scheme, the grouping's own classes |
+| What the classes tell | one line each: how few rules tell the classes, the early gate, the lucky hits, the scouts | each one's table, the universality classes, the outcomes, the scheme |
 
 Two mends came with it. **The push's first line**: a law that waits says so with since when, on the box's first line
 and in its own row ("pushing now · waits for 5 h 28 min: ..."); the listing carries `waits_since`
@@ -96,9 +99,8 @@ width the pages are read at.
   fold of the laws alone, which the grouping's classes also read when they open. On 193's first bundle's focus the
   page's parts are 180 kB of 1.7 MB, drawn the same in every box but the closed folds; the laws read otherwise wait
   closed with their count.
-- **The grouping's own classes** (found by the outcomes their starts reach, 31 on this dex) stay, folded, beside the
-  register's 67 classes of eight words; which of the two a page should name is the operator's question of 929, still
-  open (`docs/ROADMAP.md`).
+- **The grouping's own classes** (found by the outcomes their starts reach, 31 on this dex) stayed, folded, beside the
+  register's 67 classes of eight words until 1126; the pages name the numbered classes alone since.
 - **Working now and Home's Now researching** both list the runs under way; one of them could read the other.
 - **The Top page and the Explorer** are as they were (`docs/agent/past/PLAN_1061.md`, 1067).
 

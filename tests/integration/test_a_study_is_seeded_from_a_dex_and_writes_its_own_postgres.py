@@ -153,6 +153,8 @@ def test_a_dex_in_the_import_folder_seeds_the_study_and_its_own_dex_carries_it_o
         assert D.written(repo)["path"] != before and D.written(repo)["why"] == "written on the Dex page", (
             "the press wrote the folder's dex past the claim that named no process")
         assert focus_route.answer(repo)["dex"]["folder"] == str(root / D.FOLDER)
+        from graph_scale_dynamics.classes import pages
+        assert pages.listing(repo)["digest"] and pages.listing(repo)["study"], "the dex keeps its list of classes beside it"
         from graph_scale_dynamics.operations import dex_press
         monkeypatch.setattr(focus_route, "folder_root", lambda: root)
         merging = focus_route.act(repo, {"do": "merge", "own": True, "dexes": [dropped.name]},

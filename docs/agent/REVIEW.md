@@ -15,8 +15,8 @@ twice, `docs/agent/past/PLAN_985_993.md`).
 
 Met so far, not yet reviewed:
 
-- the parts of a focus campaign, known in six places (`modes.ZONE_PARTS`, `work_groups`, `zone_search.OWNED`,
-  `zone_live.roles_of`, `app.js`, `observability/study_hours.NAMES`);
+- the parts of a focus campaign, known in five places (`modes.ZONE_PARTS`, `work_groups`, `zone_search.OWNED`,
+  `zone_live.roles_of`, `app.js`);
 - three views of the work under way (Home's "Now researching", the Dex page's "Working now", the Top page);
 - the token read by three pages before 985 (`system.js`, the law page, the report pages): one door since 985;
 - a seed's cost read three ways: the push's windows by seed (`push.seed_windows`), each start's by chain

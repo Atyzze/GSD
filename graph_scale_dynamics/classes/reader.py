@@ -18,6 +18,13 @@ RULE = {"class": ("a law's class is the word each of its eight starts ends as wh
         "acts_on": "nothing: parking, the zones' order and the push read scheme 916 as before"}
 
 
+NOT_READ = ("refused", "unread")
+
+
+def whole(words) -> bool:
+    return bool(words) and not any(word in NOT_READ for word in words)
+
+
 def settled_words(found: dict) -> tuple:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.observability import schemes as S

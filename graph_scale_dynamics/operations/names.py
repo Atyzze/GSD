@@ -167,8 +167,8 @@ def numbered_laws(registry: dict, conditions: dict[str, dict], first: dict | Non
     from graph_scale_dynamics.classes import reader as R
     from graph_scale_dynamics.observability import conditions as C
     order = sorted(conditions.items(), key=lambda item: ((first or {}).get(str(item[0])) or FAR, str(item[0])))
-    return {str(law): class_number(registry, R.settled_words(found)) for law, found in order
-            if len((found or {}).get("starts") or {}) == len(C.ORDER)}
+    return {str(law): class_number(registry, words) for law, found in order
+            if len((found or {}).get("starts") or {}) == len(C.ORDER) and R.whole(words := R.settled_words(found))}
 
 
 def law_numbers(repo) -> dict[str, int]:

@@ -24,8 +24,8 @@ class _Rows(_Flags):
         self.rows: dict[str, str] = {}
         self.writes: list[str] = []
 
-    def study_state(self, flag):
-        return self.flags.get(flag, ""), dict(self.rows)
+    def study_state(self, flag, keys):
+        return self.flags.get(flag, ""), {key: body for key, body in self.rows.items() if key in keys}
 
     def save_study_state(self, flag, value, rows, owned):
         for key, body in rows.items():

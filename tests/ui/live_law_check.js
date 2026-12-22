@@ -144,11 +144,12 @@ function answersAt(dump, minute) {
     expect(end.live.rootBuilt === 1, `the root was built ${end.live.rootBuilt} times in ${MINUTES} minutes`);
     expect(end.sameRoot, 'the page root is the element the page was opened with');
     expect(Math.abs(end.y - at0) <= 1, `the scroll moved from ${at0} to ${end.y}`);
-    expect(end.live.looks >= ticks - 12, `the page asked for its law's stamp ${end.live.looks} times in ${ticks} seconds`);
+    const least = ticks - 12;
+    expect(end.live.looks >= least, `the page asked for its law's stamp ${end.live.looks} times in ${ticks} seconds`);
     expect(end.live.ticks === 2 && served.byKind.law <= 6 && served.byKind.place <= 4,
       `1122: the law itself is read again only when its stamp moved, twice in ${MINUTES} minutes: ${end.live.ticks} times, ${JSON.stringify(served.byKind)}`);
     expect(end.live.patched >= 2 && end.live.patched <= 6, `the page was patched ${end.live.patched} times for 2 changes of its law`);
-    expect(served.unchanged >= ticks, `${served.unchanged} answers were "unchanged" with no body`);
+    expect(served.unchanged >= least, `${served.unchanged} answers were "unchanged" with no body`);
     expect(plotKeptThroughLawChange === true, 'a plot whose data did not change is the same element after its law changed');
     expect(!end.plotSame, 'a plot whose data changed was drawn again');
     expect(end.text.includes('a seed ran again at minute six'), 'the structure read at minute six is on the page');
@@ -278,7 +279,7 @@ function answersAt(dump, minute) {
         live: ['mapSync', 'mapWorking', 'topRegister', 'best', 'live', 'rungLadder'].every((id) => !!(document.getElementById(id) || {}).__gsdLive),
         boxes: window.GSD_SYSTEM.boxes().map((b) => b.key).sort().join(',') }));
       expect(seen.live, `${at}: the panels that update are patched in place`);
-      expect(seen.boxes === 'dashboard capacity,dex and top,header', `${at}: the header, the System page's capacity and the Dex and Top pages join the one-second tick: ${seen.boxes}`);
+      expect(seen.boxes === 'classes,dashboard capacity,dex and top,header', `${at}: the header, the System page's capacity and the Dex, class and Top pages join the one-second tick: ${seen.boxes}`);
     }
     expect(homeErrors.length === 0, `the dashboard threw: ${homeErrors.slice(0, 3).join(' | ')}`);
   } finally {

@@ -44,13 +44,34 @@ folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and
 3. **1124**, made: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
    already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
    its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
-4. **1125: study 196** (this build), a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
-5. **1126**: the Dex page becomes a list of classes; a start that was not read makes no class of its own (104 of 195's 182 classes hold one).
-6. **1127**: a class's page: what its laws share, their ranges, each start by size, the outliers.
+4. **1125: study 196**, made, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
+5. **1126** (this build): the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
+   **the film** (the handover of 2026-12-22, with its defaults): a colour and a count for every degree, a film goes on while its energy falls, every large piece laid out, the lowest H
+   only where it is a floor, a film of an earlier build asked for again.
+6. **1127**: the rest of a class's page: what tells its laws from the class nearest to it, the laws apart one row a law, pictures of its starts; the law page's words and names by the one
+   class; what is left of the grouping's own names.
 7. **1128**: proof by start and size that no move can be taken, checked against 195's runs, then used to skip them (52 of 422 core hours there).
 8. **1129**: how long a run needs, told ahead for its set of terms, in shadow, with the reason where it cannot be told.
 9. **1130**: forecasts that made no wrong call set the budget and go on learning; a share still runs long as a check.
-10. **1131**: the first reading of 196, a clean-up, and the handover.
+10. **1131**: the first reading of 196, a clean-up, and the handover: "the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent
+   context" (2026-12-22 00:44).
+
+**After 1131, in the operator's order** (2026-12-22 00:44, `docs/HISTORY.md`). Each step begins when the one before it is done; what "done" means here is proposed, theirs to change.
+Study 196 is the ground for the first three: "not really studying anything new just yet, just reconfirming the existing code/dex-results basically".
+
+| | step | done when |
+|---|---|---|
+| 1 | **Time and thermalization told ahead** for every class, start and size: "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and starts" | on laws not used to make it, every ETA's stated range holds as often as it says, and no forecast of a run's length called a run ended that was not; what cannot be told is named with its reason (1128 to 1130 begin this) |
+| 2 | **One last update of the blind draw's gates**: laws "whos behavior is already known & classified, we can then safely skip" | the earliest size and marker at which each known class is told is written down, tested on laws read whole, with no wrong call; a share still runs whole as the check |
+| 3 | **The loop until nothing new shows**: detect a new behaviour, map its boundary, time it, class it, find its earliest marker, skip it from then on, by itself | "nothing new shows up anymore even after a week of this self-updating loop": a week of draws with no new class and no unexplained outlier |
+| 4 | **The curvature term back in the draw, then one more term**, "just to confirm the mechanics of the dex automatically updating itself" | the loop of step 3 runs dry again with each term, no hand on it |
+| 5 | **Targeted sweeps** "to really lock in all the stats/data" | every class's ranges and numbers have the errors asked of them |
+| 6 | **The engines against each other**: "iterate through different engines/programming languages and compare their speed/resource usage over re-verifying the entire known dex set of classes to a fixed degree" | the same chains to the bit from each engine (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`), with time, memory and energy by class and size in one table that a new engine is added to |
+| 7 | **Directed graphs**, and only then | begins with the probes' known answers on directed graphs (below, C) |
+
+**The schemas thought through again**, "somewhere in there": "a near-tabula rasa rethink/migration from the existing schemas to perhaps newer better more fitting to the current functionality ... always just
+planned migrations instead". Proposed place: between 2 and 3, before the loop fills a folder for weeks, with a migration that carries a 196 folder over and is tested on its bundle. The list it
+starts from: `docs/roadmap/cleaning/the_running_list.md`, "What a run of one start leaves behind" and "Names".
 
 What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 
@@ -66,7 +87,7 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
    from its own probe values; the words read with each start's moves and ending, as the folder reads them; the law page pooling a run's
    seeds with the dex's; each table at its own grain with one joined view.
 
-**B. Pictures**: the film of a run (`docs/roadmap/pictures/the_film_of_a_run.md`), made at 1115 to 1122. Left: all eight starts side by side.
+**B. Pictures**: the film of a run (`docs/roadmap/pictures/the_film_of_a_run.md`), made at 1115 to 1126. Left: all eight starts side by side.
 
 **C. Science after 195**, each a build or a study of its own:
 
@@ -77,9 +98,8 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 - **The trap from empty**: a tempering test on P1 (asked 2026-12-16).
 - **Directed graphs with a complex number on every edge** (2026-12-17 11:16): known answers for the probes on directed graphs first, the
   spectral dimension among them; then the eight starts; then the term, off at zero with the same random numbers drawn in the same order,
-  so that the landscape before and after is compared by itself (1096). Proposed at 1112 to park behind B and the known answers of
-  sparse spaces; their word decides (above).
-- **The curvature term** back in the draw (kept out since 2026-11-15, asked about again on 2026-12-15).
+  so that the landscape before and after is compared by itself (1096). Step 7 of the order above, by their word of 2026-12-22.
+- **The curvature term** back in the draw (kept out since 2026-11-15, asked about again on 2026-12-15): step 4 of the order above.
 
 **D. The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, from 195's final dex.
 

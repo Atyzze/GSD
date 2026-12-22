@@ -65,7 +65,7 @@ def plan(tree=None) -> dict:
 def stored(repo) -> tuple[str, dict[str, str]]:
     read = getattr(repo, "study_state", None)
     if callable(read):
-        return read(FLAG)
+        return read(FLAG, tuple(ROWS))
     return repo.get_flag(FLAG, "") or "", {}
 
 

@@ -833,7 +833,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-2` from 1122)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -845,17 +845,23 @@ with 1,029, 1,031 and 1,028 edges, their records' counts. `film.film` refuses a 
 mean-degree cap (the film does not pass the cap). `film.layouts` lays out the largest piece of each stage by classical MDS and 40 steps
 of stress majorisation on its graph distances (from 1122 the two largest directions alone are sought, by Lanczos, and the
 majorisation works 256 rows at a time: a stage at 4,096 nodes takes 9 s on one core where it took 34 s, its dots the same to 1 part in 10^12; 12 steps from the last positions where at least half the edges are kept), turned onto the
-last stage, the other pieces packed on a ring and counted; `film.frames` moves the dots between stages that keep half their edges and
+last stage. From 1126 every other piece of 12 nodes or more (`LAID_FROM`) is laid out the same way at the same scale and set beside those before it,
+none on another (`beside`); the smaller ones stand on a ring round them and are counted. `film.frames` moves the dots between stages that keep half their edges and
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
 **After the run's end** (`film.carried_on`, 1122, the operator's word of 2026-12-21 16:55): where the edges changed over the last doubling of the
-sweeps by more than twice the square root of their number (`still_changing`), the same chain runs on by the same engine and random numbers, in the
+sweeps by more than twice the square root of their number (`edges_changing`), or, from 1126, the energy still fell over it (`energy_falling`: a straight line
+through the energy of the last doubling's stages against log2 of the sweeps drops by more than twice the scatter about it; six stages at the least), the same chain runs on by the same engine and random numbers, in the
 same spacing, until no edge is left (`empty`), until a doubling changes no more than that noise (`settled`), or to eight times the run's sweeps
 (`the limit`). The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot and said
 on the frame, kept as `carried_on` in the film's JSON and row, and read by nothing. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
-frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line.
+frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line. **Colours**: a
+dot's colour is its node's degree (`colour_of`): 0 to 4 as before, from 5 on four more in turn, so any four neighbouring degrees differ; a line above the plot
+counts the nodes of each degree in its colour, 14 degrees at the most and "and N more" (`key_of`). **The lowest H per node** (`degree_screen.floor_per_node`) is named only where it
+is a floor: the least of the degree terms over every degree, where no other term of the law can fall below zero (a negative coefficient, or the curvature
+term, which has either sign); until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
 
 ## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122)
@@ -873,7 +879,8 @@ frame drawn took at that size on the newest build that made films here (`films.c
 layout as N cubed where one size is all there is); before a film is made here no time is said. **The queue** is the tree's record of auxiliary work, the
 `auxiliary_attempts` table (`work_kind` `film`): asked is `submitted`, then `running`, then `done`, `refused` or `failed`; no schema
 change, and telemetry already lists a submitted or running row as active work. A film asked again is one row (`attempt_id`: law, start,
-size, seed); one refused or failed may be asked again. **The claim** (`films.claim`, 1122, the operator's word of 2026-12-21 16:27: "movie generation should definitely be able to take up all the slots"):
+size, seed); one refused or failed may be asked again, and from 1126 one made by an earlier film contract (`film.drawn_as`, `films.drawn_as_now`): its seed is offered
+again beside its film, which stays in `video/` until the new one replaces it. **The claim** (`films.claim`, 1122, the operator's word of 2026-12-21 16:27: "movie generation should definitely be able to take up all the slots"):
 every slot that is free, whatever the split gave it, first asks for a seed pressed for and then for a film (`executor._asked_for_once`), under the lock
 that holds every memory claim; the first film in the order asked that fits the room admission has left (`next_that_fits`) is taken, and its price is held
 against every other claim while it is made (`memory.lease_memory_observations`). A film passed by for ten minutes lets no smaller one pass while
@@ -1956,9 +1963,10 @@ the folder's own class reading where it read the law (`dex_groups`, a dex read i
 readings at N=4,096 and N=16,384 (`dex_groups.read_from_readings`: each start's numbers as the dex keeps them,
 `per_start`, made back into the class reader's shape by `rung_starts.sides_of_per_start`, the conditions at 4,096 and
 the states at 16,384 as `above`, both said `from: its recorded readings`). The document's `classes` holds, beside the
-outcome classes the instrument's tolerance finds (`found`) and the numbers, a `table` (`gsd-class-table-1`): a row a
-class, its words, its members, the regions its members' zones mapped and the outcomes they reach, and the laws `not
-classed` (not read at both sizes from every start), the class a law begins in. Each law entry holds its `trail`
+outcome classes the instrument's tolerance finds (`found`) and the numbers, a `table` (`gsd-class-table-2`): a row a
+class, its words, its members, the regions its members' zones mapped and the outcomes they reach; since 1126 the laws that
+are `waiting`, grouped by their words (every start run, one or more not read: refused or unread), which until then made
+104 of 195's 182 classes; and the laws `not classed` (not read at both sizes from every start), the class a law begins in. Each law entry holds its `trail`
 (`gsd-law-trail-1`: at each size its seeds and how many are certified, refused by name or unjudged, the first and last
 UTC a run of it was recorded, the sources) and its `classes` over time, a line when its class changes (number, words,
 the dex's time, the folder), carried from dex to dex by `merge` (`register.LAW_KEPT`). `tools/dex.py make` writes both;
@@ -2440,8 +2448,22 @@ law is shown by a whole code where it has one (`register.shown_name`): a label o
 hashed one gives way to the name this folder gave it in its zone (`S<study>-Z<zone>-G<k>`, the focus state's `names`),
 then to any whole code among the law's codes in the dex; `register.named_now` applies the names given since the dex
 was written when `/api/focus/top` is read.
-The Dex page draws one table of classes (`classTable` in `map.js`): each found class with the scheme's words for its
-zones beside it, what parks, and its zones and laws; the outcomes fold beside it.
+
+**The Dex page is a list of classes** (1126, `classes/pages.py`, contract `gsd-class-pages-1`, `resources/ui/classes.js`). When the
+folder writes its dex, `pages.kept` makes the list and one page a class from it and keeps each as a row of `study_state`
+(`class_list`, `class_page:<n>`), a class that is gone losing its row; the page asks every second with the digest it holds
+(`GET /api/focus/classes?since=`, `GET /api/focus/class?number=&since=`) and is answered `unchanged` until the next dex. A **class** is whole:
+`names.numbered_laws` numbers a law only where all eight starts were read (`reader.whole`), so a start that was refused or not read
+makes none. A law with such a start **waits**, listed by its words beside the classes that agree with every start it read
+(`fits`); one that fits none is said to be something not yet seen whole. A row of the list holds the class's words, its laws, what
+each start ends as at the largest size at least half its laws were read to (`ends_of`: degree, d_s where half of them read one,
+and the share in one piece where it is under a half), the terms every law shares or the three most common, its best score and how
+many of its laws stand apart. A class's page (`/class/<n>`) holds each start by size, the middle law's value with the least and the most of
+every quantity and how many laws read it; the laws **apart** (`SAID["far"]`: at a law's largest size from 1,024, a value more than three
+widths of the class's middle half outside it and more than three of its own errors, eight laws or more read there); its laws; its
+terms with their weights; its centre, bounds, zones, tags and what the register holds of the centre. The page that was the
+Dex page, what the folder does with its dex, is at `/dex/work`, without its two tables of classes. The shell names its files from the
+home address (`__GSD_HOME_HREF__`), so every page loads at any address.
 
 **The timings of every campaign** (918). `kappa_seconds.scan` was called only from `run_engine_campaign`; the
 controller's loop skips the push campaign and the edges' campaign before it, so their sizes had no curvature
@@ -2783,10 +2805,8 @@ campaign and id, the sizes it has a reading at, `under way`, `waiting`, `settled
 at), from the live folder (`facts`) or from a bundle's `tables/laws` rows (`facts_of_rows`), and `ladder(facts, keep)`
 counts them by size; `GET /api/selection-ladder/<campaign or study>` (`services/api/selection_route.py`, the study's
 blind batches and its focus and seeded campaigns) answers the facts, and `resources/ui/selection.js` counts the ones
-Home's filters keep with the same function. `observability/study_hours.py` (`GET /api/study-hours/study`) adds each
-campaign's attempts (wall seconds, and peak bytes times wall seconds) into the parts A, N and D by
-`study_design.group` (blind A, seeded N), and the system's part as the host's from `resource_telemetry` (CPU share times
-seconds times cores; memory in use times seconds) less the workers'.
+Home's filters keep with the same function. The bar of the study's hours by part, which no page had drawn since 1008, went at 1126
+with its route and its reader.
 
 **Home is the blind map** (1006; its controls taken out at 1008). In the study's view Home reads the campaigns of
 group A alone (`app.js` `blindScope`, `blindScopeOn`): the landscape's points, the counts above it

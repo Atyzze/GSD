@@ -191,6 +191,7 @@ function check(label, fn) {
 check('load system.js', () => load('system.js'));
 check('load term_visual.js', () => load('term_visual.js'));
 check('load map.js', () => load('map.js'));
+check('load classes.js', () => load('classes.js'));
 check('load selection.js', () => load('selection.js'));
 check('load app.js', () => load('app.js'));
 
@@ -1779,24 +1780,6 @@ check('the board shows the score read from every start', () => {
   if (!html.includes('<span class=score>0</span>')) throw new Error(`the score read from every start is not: ${html}`);
 });
 
-check('the leader panel names no leader while every law scores zero', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [] };
-  sandbox.GSD_APP.landscapePayload = { top_candidates: [landscapeRow({}), landscapeRow({})] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (html.includes('G-361-373')) throw new Error('a zero-scoring law is presented as the leader');
-  if (!html.includes('scored above zero')) throw new Error('the panel does not say what it is waiting for');
-});
-
-check('the leader panel names no leader the board has not read', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [] };
-  sandbox.GSD_APP.landscapePayload = { top_candidates: [landscapeRow({ law_score: null })] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (html.includes('G-361-373')) throw new Error('a law not scored yet is presented as the leader');
-  if (!html.includes('not scored yet')) throw new Error(`the panel does not say the first law is not scored yet: ${html}`);
-});
-
 check('a longer chain of the same seed is said apart from a run resumed after a pause, and its phase stays on one line', () => {
   const lease = (job) => ({ kind: 'graph', job: Object.assign({ started_utc: '2026-12-07T09:00:00Z', since_s: 12 }, job) });
   const resumed = sandbox.GSD_APP.liveElapsedHtml(lease({ resumed_seconds: 52.8 }));
@@ -1810,98 +1793,6 @@ check('a longer chain of the same seed is said apart from a run resumed after a 
   if (!/\.lease-phase \{ white-space: nowrap; \}/.test(css)) throw new Error('the phase cell may break its committing word over two lines');
 });
 
-check('a law that scored is named, with who built its geometry', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [] };
-  sandbox.GSD_APP.landscapePayload = { top_candidates: [landscapeRow({ law_score: lawScore(17) })], lattice_who: LATTICE_WHO };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (!html.includes(sandbox.GSD_SYSTEM.lawName(landscapeRow({}).candidate_id))) throw new Error('a qualifying law is not named');
-  if (!html.includes('>17<')) throw new Error('the leader lost its score');
-  if (!html.includes('a lattice start, kept (honeycomb): 15 of 15 at N=65,536')) throw new Error(`the leader does not say who built it: ${html}`);
-});
-
-check('base-block work of another law is attributed to it', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [
-    { candidate_id: 'other'.padEnd(64, '0'), ensemble_code: 'G-2581-2593',
-      state: 'BASE_BLOCK_RUNNING', running: [{ n: 16384, started_utc: '2026-09-04T17:54:00Z' }] },
-  ] };
-  sandbox.GSD_APP.landscapePayload = { extension: { clears_floor: false, floor: 0.0 },
-    top_candidates: [landscapeRow({ law_score: lawScore(17) })] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (!html.includes('a different law')) {
-    throw new Error('the deep rung is not attributed to another law');
-  }
-});
-
-check('the panel says what the best law is doing, not only what others are', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [
-    { candidate_id: 'other'.padEnd(64, '0'), ensemble_code: 'G-30424',
-      state: 'BASE_BLOCK_RUNNING', running: [{ n: 65536, started_utc: '2026-09-12T22:00:00Z' }] },
-  ] };
-  sandbox.GSD_APP.landscapePayload = {
-    extension: { clears_floor: true, automatic: true, ready_at_floor: 664, floor: 0.0 },
-    top_candidates: [landscapeRow({ law_score: lawScore(34, 'random'),
-                                    state: 'PARKED' })] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (!/nothing is running for this law/.test(html)) {
-    throw new Error(`the panel does not say the best law itself is idle: ${html}`);
-  }
-  if (!/a different law/.test(html)) {
-    throw new Error('the deep rung is not marked as belonging to another law');
-  }
-  if (!html.includes(sandbox.GSD_SYSTEM.lawName('other'.padEnd(64, '0')))) throw new Error('the deepest live work vanished');
-  if (!/65536/.test(html)) throw new Error('the deepest rung vanished');
-});
-
-
-check('an unrecognised stage is not asserted to be a base rung', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [
-    { candidate_id: 'other'.padEnd(64, '0'), ensemble_code: 'G-30424',
-      state: 'BASE_BLOCK_RUNNING',
-      running: [{ n: 65536, stage: 'continuation_x2', started_utc: '2026-09-13T11:00:00Z' }] },
-  ] };
-  sandbox.GSD_APP.landscapePayload = { extension: { clears_floor: true, automatic: true,
-    ready_at_floor: 2511, ready_at_tier: 0, min_tier: 2, floor: 0.0 },
-    top_candidates: [landscapeRow({ law_score: lawScore(34, 'random'),
-                                    state: 'PARKED' })] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  const facts = (html.match(/<span class="deepest-run-facts">([\s\S]*?)<\/span><\/span>/) || [])[1] || '';
-  if (!facts) throw new Error('the deepest-run facts did not render');
-  if (/base rung/.test(facts)) {
-    throw new Error(`a stage that never said "base" is reported as a base rung: ${facts}`);
-  }
-  if (!/does not say whether/.test(facts)) {
-    throw new Error(`the unknown stage is not flagged as unknown: ${facts}`);
-  }
-});
-
-check('the leader row says what the engine last decided for an idle best law, and nothing about an extender', () => {
-  sandbox.GSD_APP.overviewPayload = { active: [] };
-  sandbox.GSD_APP.landscapePayload = {
-    top_candidates: [landscapeRow({ law_score: lawScore(34, 'random'), state: 'BASE_BLOCK_RUNNING',
-      engine_decision: { action: 'hold', rule: 'unsettled', at_n: 4096, next_n: 16384 } })] };
-  sandbox.GSD_APP.leaderRow();
-  let html = getElementById('leader').innerHTML;
-  if (!/engine: held at N=4096 \u00b7 unsettled/.test(html)) throw new Error(`the engine's decision is not stated: ${html}`);
-  sandbox.GSD_APP.landscapePayload.top_candidates[0].engine_decision = null;
-  sandbox.GSD_APP.leaderRow();
-  html = getElementById('leader').innerHTML;
-  if (/engine:/.test(html)) throw new Error(`an engine line is printed for a law the engine has not decided: ${html}`);
-});
-
-check('the leader row names a running rung\'s lane from the rung, not from its stage', () => {
-  sandbox.GSD_APP.landscapePayload = { top_candidates: [landscapeRow({ law_score: lawScore(34, 'random') })] };
-  const best = sandbox.GSD_APP.landscapePayload.top_candidates[0];
-  sandbox.GSD_APP.overviewPayload = { active: [{ candidate_id: best.candidate_id, state: 'BASE_BLOCK_RUNNING',
-    running: [{ n: 16384, lane: 'extension', stage: 'rung_n16384', started_utc: '2026-09-16T00:00:00Z' }] }] };
-  sandbox.GSD_APP.leaderRow();
-  const html = getElementById('leader').innerHTML;
-  if (!/running a rung above its base block at N=16384/.test(html)) throw new Error(`the lane is not read from the rung: ${html}`);
-  if (/running its base block at N=16384/.test(html)) throw new Error('a bought rung is called the base block');
-});
 
 
 
@@ -2766,7 +2657,7 @@ check('every render entry point is exported and callable', () => {
                     'renderSystem', 'renderReports', 'renderCalibration',
                     'renderGate', 'renderProbeAtlas', 'renderCampaigns',
                   'renderCampaignPanel', 'renderCampaignAuthor',
-                    'renderTop', 'leaderRow', 'rungLadderRow'];
+                    'renderTop', 'rungLadderRow'];
   const missing = required.filter((name) => typeof sandbox.GSD_APP[name] !== 'function');
   if (missing.length) throw new Error(`not callable on GSD_APP: ${missing.join(', ')}`);
   if (!Array.isArray(sandbox.GSD_APP.hitPoints)) {
@@ -3459,10 +3350,10 @@ check('945: the header names the project before its build, GSD B209', () => {
   if (mark !== 'GSD B209') throw new Error(`the header's build mark reads ${mark}`);
 });
 
-check('577, 862 and 889: the nav reads Home, Map, Top, Campaigns, Explorer, Reports, Calibration, System', () => {
+check('577, 862 and 889: the nav reads Home, Dex, Top, Campaigns, Explorer, Reports, Calibration, System', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const order = [...html.matchAll(/class="gsd-nav-link" data-gsd-page="([a-z]+)"/g)].map((m) => m[1]);
-  if (order.join(',') !== 'home,map,top,campaigns,explorer,reports,calibration,system') {
+  if (order.join(',') !== 'home,classes,top,campaigns,explorer,reports,calibration,system') {
     throw new Error(`the nav reads ${order.join(', ')}`);
   }
 });
@@ -3754,64 +3645,6 @@ check('the Explorer across the study finds a code in its own campaign and links 
   }
 });
 
-check('the study now is one bar: the laws drawn blind against the laws the map chose, the controls a tick', () => {
-  sandbox.GSD_APP.campaign = 'study';
-  const row = (id, extra) => ({ campaign_id: id, quadrant: `quadrant ${id}`, state: 'active', slots_held: 0,
-    analyses_running: 0, work_queued: 0, graphs_total: 100, graphs_created: 100, laws_total: 10, law_budget: null,
-    ...extra });
-  const batch = (id, extra) => row(id, { design_kind: 'blind', group: 'A', study_batch: true,
-    law_budget: { law_budget: 1000, laws_held: 600 }, high_score: { score: 19, scoring: 2 }, ...extra });
-  sandbox.GSD_APP.renderStudyNow({ campaigns: [
-    batch('1', { slots_held: 3, work_queued: 12, graphs_created: 1012, graphs_total: 1000,
-                 work_left: { core_hours_left: 21.5, hours_at_last_hours_pace: 1.4 } }),
-    batch('2', { deepest_n: 65536 }),
-    row('11', { name: 'campaign-standing-controls', control_verdict: { overall: 'pass' }, laws_total: 5 }),
-    row('12', { design_kind: 'seed', group: 'N', laws_total: 59, high_score: { scoring: 7 } }),
-    row('13', { design_kind: 'focus', group: 'N', laws_total: 44, slots_held: 2 }),
-    row('14', { design_kind: 'focus', group: 'D', laws_total: 6 }),
-    row('5', { archived: true, design_kind: 'blind', laws_total: 999 }),
-  ] });
-  const html = getElementById('studyNow').innerHTML;
-  if ((html.match(/<button/g) || []).length !== 1 || !html.includes('data-campaign="study"')) throw new Error(`not one bar: ${html}`);
-  if (/study-card|draw-batch/.test(html)) throw new Error('a batch or a campaign still has a card of its own');
-  const blind = html.split('study-side blind')[1].split('study-side zoned')[0], zoned = html.split('study-side zoned')[1];
-  for (const want of ['1,200 laws of 2,000', '92%', '1,112 graphs, 1,100 done', '4 score', 'running 3', 'queued 12',
-                      'deepest N=65,536', 'at least 21.5 core-h left, 1.4 h at the last hour', '2 campaigns']) {
-    if (!blind.includes(want)) throw new Error(`the blind side lacks "${want}": ${blind}`);
-  }
-  for (const want of ['109 laws', '8%', '7 score', 'running 2', '3 campaigns']) {
-    if (!zoned.includes(want)) throw new Error(`the zoned side lacks "${want}": ${zoned}`);
-  }
-  if (!/study-split-blind style="width:91\.7%/.test(html)) throw new Error('the bar is not split by the laws on each side');
-  if (!html.includes('known answers: pass') || html.includes('999')) throw new Error('the controls are not a tick, or an archived batch counts');
-  if (!/class="study-split current"/.test(html)) throw new Error('the bar is not marked while the panels read every batch');
-  sandbox.GSD_APP.paintCampaignScope();
-  if (getElementById('landScope').textContent !== '') throw new Error('893: no box title says "all batches"');
-  sandbox.GSD_APP.renderStudyNow({ campaigns: [row('11', { name: 'campaign-standing-controls', work_queued: 8,
-    work_left: { core_hours_left: 0, graphs_queued: 8, unpriced_rungs: [256] } })] });
-  const alone = getElementById('studyNow').innerHTML;
-  if (!alone.includes('known answers: not read yet') || !alone.includes('0 laws')) throw new Error(`a folder with only its controls: ${alone}`);
-  sandbox.GSD_APP.renderStudyNow({ campaigns: [batch('1', { work_queued: 8, high_score: null,
-    work_left: { core_hours_left: 0, graphs_queued: 8, unpriced_rungs: [256] } })] });
-  const unpriced = getElementById('studyNow').innerHTML;
-  if (!unpriced.includes('queued 8 · time left not known yet (no seed at N=256 has ended here)') || unpriced.includes('nothing left to run · 1 campaign')) {
-    throw new Error(`a queue with no price reads as nothing: ${unpriced}`);
-  }
-});
-
-check('the study now is drawn the first time even under the pointer, and a failed ask says so and asks again soon', () => {
-  const root = getElementById('studyNow');
-  root.innerHTML = '<div class="empty">every campaign of the study, loading…</div>';
-  root.dataset.hovering = '1';
-  sandbox.GSD_APP.renderStudyNow({ campaigns: [{ campaign_id: '1', design_kind: 'blind', group: 'A', study_batch: true,
-    state: 'active', laws_total: 3, graphs_total: 3, graphs_created: 3, slots_held: 0, work_queued: 0 }] });
-  delete root.dataset.hovering;
-  if (!root.innerHTML.includes('data-campaign="study"')) throw new Error(`the first drawing waited for the pointer to move: ${root.innerHTML}`);
-  if (typeof sandbox.GSD_APP.studyNowRetryMs !== 'number' || sandbox.GSD_APP.studyNowRetryMs > 5000) {
-    throw new Error('a study now not yet read is not asked for again within a few seconds');
-  }
-});
-
 check('the candidate column sorts by its first graph, smallest first, every law by its name', () => {
   sandbox.GSD_APP.campaign = '1';
   sandbox.GSD_APP.landscape = null;
@@ -4040,6 +3873,52 @@ check('672: the MEM BW tile says what it reads, and what a run of zeros usually 
 
 const asyncChecks = [];
 function checkAsync(label, fn) { if (bootPath === '/') asyncChecks.push([label, fn]); }
+
+checkAsync('1126: the Dex page lists the classes, each with its eight words, and a class opens its own page', async () => {
+  const SYS = sandbox.GSD_SYSTEM, held = SYS.getJson, was = sandbox.GSD_ACTIVE_PAGE, where = sandbox.location.pathname;
+  const words = { empty: 'a line', given: 'a line', square: 'kept', triangular: 'dark', cubic: 'dark', bcc: 'dark', fcc: 'dark', tesseract: 'refused' };
+  const listed = { classes: [{ number: 9, words: { ...words, tesseract: 'dark' }, laws: 79, best: 38, zero_temperature: 54, shared: [],
+                               terms: [{ term: 'degree_fourth_sum', laws: 32 }], apart: 3, tags: ['empty: flat'],
+                               ends: { empty: { n: 65536, mean_degree: [1.9, 2.0, 2.7], d_s: [0.93, 1.01, 1.14] } } }],
+                   waiting: [{ words, laws: ['a'.repeat(64), 'b'.repeat(64)], fits: [9], fits_in_all: 1 }], not_classed: 139,
+                   made_utc: '2026-12-21T14:22:24Z', digest: 'd1' };
+  const page = { number: 9, words: listed.classes[0].words, laws: 79, digest: 'p1', terms: [{ term: 'degree_fourth_sum', weights: { laws: 32, least: 0.006, middle: 0.26, most: 3.4 } }],
+                 shared: [], dynamics: { laws: 79, zero_temperature: 54, beta: { laws: 25, least: 0.11, middle: 1.03, most: 86.6 } }, sizes: [4096, 65536],
+                 starts: { empty: { 65536: { mean_degree: { laws: 73, least: 1.88, middle: 2.0, most: 2.72 }, d_s: { laws: 63, least: 0.93, middle: 1.01, most: 1.14 } } } },
+                 apart: [{ law: 'c'.repeat(64), start: 'bcc', n: 65536, what: 'mean_degree', value: 2.41, middle: 2.0 }],
+                 members: [{ law: 'c'.repeat(64), score: 38, code: 'S195-C4-G1', terms: ['degree_cube_sum'], zero_temperature: true, to_n: 65536, apart: 1 }],
+                 centre: 'c'.repeat(64), signatures: 2, regions: ['Z3'], tags: { 'empty: flat': 65 }, asked: [{ name: 'healing', sizes: [1024, 4096], seeds: 3, version: 'v' }],
+                 held: { healing: { status: 'partial', sizes: { 1024: 'held' } } },
+                 largest: { laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature', bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } },
+                 said: { far: 'far from the rest' } };
+  const asked = [];
+  SYS.getJson = async (url) => { if (url.startsWith('/api/focus/class')) asked.push(url); return url.startsWith('/api/focus/class?') ? page : (asked.length > 1 ? { unchanged: true, digest: 'd1' } : listed); };
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'classes';
+    await sandbox.GSD_CLASSES.refresh(true);
+    let html = String(getElementById('classesBody').innerHTML);
+    for (const want of ['1 classes</b> hold 79 laws', '2 wait for a start to be read', 'href="/class/9"', '>C9<', 'k 2.0 d 1.01', 'degree_fourth_sum <span class=muted>32',
+                        'cls-w-a-line', 'laws that wait for a start to be read', '>C9</a>']) {
+      if (!html.includes(want)) throw new Error(`1126: the class list lacks ${want}: ${html.slice(0, 1500)}`);
+    }
+    for (const [text, found] of [['C9', true], ['c1', false], ['Fourth', true], ['square: kept', true], ['random: a line', true], ['empty: flat', true], ['triangled', false]]) {
+      if (sandbox.GSD_CLASSES.matches(listed.classes[0], text) !== found) throw new Error(`1126: ${text} ${found ? 'finds' : 'does not find'} the class`);
+    }
+    await sandbox.GSD_CLASSES.refresh(false);
+    if (asked[1] !== '/api/focus/classes?since=d1') throw new Error(`1126: the list is asked again by its digest: ${asked}`);
+    sandbox.location.pathname = '/class/9';
+    await sandbox.GSD_CLASSES.refresh(true);
+    html = String(getElementById('classesBody').innerHTML);
+    for (const want of ['every class', '<b>C9</b>', '79 laws, 54 at zero temperature', 'beta 1.03', 'degree_fourth_sum', '2.00 <span class=muted>1.88 to 2.72</span></td>', '(63)',
+                        'Apart', 'S195', 'apart 1', 'with 4 of the 5 laws of its terms and dynamics close by', 'The largest of its 2 sets of terms: edge_count, degree_anchor k=4; zero temperature; beta 2 to 3; swap 0.5.',
+                        'healing: <b>partial</b> 1,024 held, 4,096 missing', 'Zones: Z3.', 'empty: flat 65']) {
+      if (!html.includes(want)) throw new Error(`1127: the class's page lacks ${want}: ${html.slice(0, 2000)}`);
+    }
+    if (asked[2] !== '/api/focus/class?number=9') throw new Error(`the class is asked by its number: ${asked}`);
+  } finally {
+    SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; sandbox.location.pathname = where;
+  }
+});
 
 checkAsync('1008 and 1049: Home draws neither the start table nor the fleet’s last hour', async () => {
   const app = sandbox.GSD_APP;
@@ -4780,24 +4659,6 @@ check('1012: the Top page lists the classes in one table, a leaderboard by the l
   top.filterBy('class', '');
 });
 
-check('932: the grouping’s own classes are one table, folded under what the classes tell, each by the outcomes its starts reach with the scheme’s words beside them', () => {
-  const groups = { contract: 'gsd-dex-groups-1', laws: 9, families: 3, campaign: '8', alone: 0, searched: 1,
-    zones: [{ number: 4, class: 1, name: 'keeps bcc; the rest another dimension', parked: null, laws: ['a'.repeat(64), 'b'.repeat(64)], codes: {}, terms: ['x'], dynamics: 'z', status: 'searched' },
-            { number: 7, class: 2, name: 'keeps bcc', parked: 'a lattice kept', laws: ['c'.repeat(64)], codes: {}, terms: ['y'], dynamics: 'z', status: 'parked' }],
-    classes: [{ number: 1, name: 'keeps bcc; the rest another dimension', offered: [4], zones: [4], laws: 2 }, { number: 2, name: 'keeps bcc', parked: 'a lattice kept', zones: [7], laws: 1 }],
-    found: { said: 'x', outcomes: [], unsettled: { zones: [11] },
-             classes: [{ name: 'K1a2b3c', said: 'a lattice kept at (2.92, 2.98, -)', reaches: ['O9f'], zones: [4], laws: 2, term_sets: 1 },
-                       { name: 'K4d5e6f', said: 'a lattice kept at (2.92, 2.98, -); nothing left', reaches: ['O9f', 'O1a'], zones: [7], laws: 1, term_sets: 1 }] } };
-  sandbox.GSD_MAP.render({ focus: { focus: { study: '184' } }, groups });
-  const html = getElementById('mapTell').innerHTML;
-  if (getElementById('mapGroups').innerHTML.includes('id=dexClasses')) throw new Error('1061: the zones\u2019 box holds the zones alone; the class table of the page is the register\u2019s');
-  for (const want of ['id=dexGroupingClasses', 'the grouping’s own classes, by what their starts reach (2)', 'id=dexClasses', '>K1a2b3c</b>', 'keeps bcc; the rest another dimension', '1 of 1 zone searched', '>K4d5e6f</b>', '>parked</span>',
-                      '1 zone: 4', '1 zone: 7', '1 zone whose starts have not settled: in no class yet']) {
-    if (!html.includes(want)) throw new Error(`the Dex page's one class table lacks "${want}": ${html.slice(0, 3000)}`);
-  }
-  if (html.includes('dex-classes"><thead><tr><th>class</th><th>what its laws do</th>')) throw new Error('the scheme’s class table is drawn beside the found classes');
-});
-
 check('the Map page shows the work law by law, each with its progress, and why a dex was written', () => {
   const map = sandbox.GSD_MAP;
   const laws = [{ role: 'Dex laws', part: 'a Dex law, read again here', campaign: '15', law: '56'.repeat(32), label: 'S178-C15-G3',
@@ -5114,7 +4975,7 @@ checkAsync('1076: a fold of the Dex page is read when it opens: the payload carr
   }
 });
 
-check('919: a term named by its number, and a class\u2019s term sets, carry the term\u2019s chip as the law\u2019s title card draws it', () => {
+check('919: a term named by its number carries the term\u2019s chip as the law\u2019s title card draws it', () => {
   const map = sandbox.GSD_MAP;
   const terms = [{ op: 'degree_anchor', params: { k: 3 }, coeff: { c0: 3.85785 } }, { op: 'edge_count', params: {}, coeff: { c0: -6.36824 } },
                  { op: 'triangle_count', params: {}, coeff: { c0: 0.581087 } }];
@@ -5136,19 +4997,6 @@ check('919: a term named by its number, and a class\u2019s term sets, carry the 
   }
   if (!working.includes('<td>the centre, read where its steps are, to N=4,096</td>')) throw new Error('a row that names no term is left as it is');
   if ((working.match(/a step, term 2 <span class="gsd-term-chip/g) || []).length !== 2) throw new Error('both tables of the work list name the term');
-  const groups = { contract: 'gsd-dex-groups-4', campaign: '8', laws: 23, families: 9, alone: 0, searched: 0, zones: [], sizes: [], ladder: [],
-    classes: [{ number: 1, name: 'keeps bcc; the rest another dimension', role: 'changes', role_words: 'changes a lattice', laws: 20, families: 3,
-                term_sets: ['degree_anchor k=2, induced_square_count', 'degree_cube_sum, square_edge_overlap', 'edge_count, triangle_count, wedge_count'],
-                zones: [], offered: [], parked: null, starts: [] }] };
-  map.render(Object.assign({}, FOCUS_PAGE, { groups }));
-  const c = groupingHtml();
-  const cell = (c.match(/<td class=dex-term-sets>[\s\S]*?<\/td>/) || [''])[0];
-  if (!/^<td class=dex-term-sets><b>3<\/b><div><span class=dex-term-set>/.test(cell)) throw new Error(`the count of term sets stands before the sets themselves: ${cell.slice(0, 400)}`);
-  for (const want of ['<b>degree anchor</b></span><span class="muted dex-term-param">k=2</span>', '<b>induced square</b>', '<b>\u03a3d\u00b3</b>',
-                      '<b>square overlap</b>', '<summary>and 1 more</summary>', '<b>wedge</b>']) {
-    if (!cell.includes(want)) throw new Error(`the class's term sets lack "${want}": ${cell.slice(0, 1800)}`);
-  }
-  if (cell.indexOf('<summary>') < cell.indexOf('square overlap')) throw new Error('two sets are shown, the rest folded');
 });
 
 check('909: the Dex page opens on a short sync, the work in two kinds, and the dex consolidated into candidate zones, each with its light', () => {
@@ -5270,20 +5118,13 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
   map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
   const c = groupingHtml();
   for (const want of ['<b>1 of 2</b> class ranges dealt with: 1 searched', '<b>2</b> laws parked in 1 classes: no zone, no search, no push',
-                      '<table class="dex-groups dex-classes">', '<b>changes tesseract, keeps bcc</b>', 'changes a lattice, which then reads another dimension',
-                      '<b>keeps triangular</b>', '<tr class="dex-class dex-class-parked">', 'title="a lattice kept: no zone drawn, no search, no central law, no push">parked</span>',
-                      '1 of 1 zone searched', '0 of 1 zone searched', '3 move it', sandbox.GSD_SYSTEM.lawName('c1'.repeat(32)) + '</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show</span>',
-                      '<details class=dex-class-folded id="dexClass3"><summary>its 2 laws</summary>', 'candidate=' + 'c2'.repeat(32) + '&amp;campaign=8',
                       'bcc start: kept (thinned, reads its own at 3.05)', 'tesseract start: another (thinned, reads another at 4.2); rising',
-                      'triangular start: kept (untouched, reads its own at 2); early', 'class="dex-cond dex-cond-kept" style="background:#7746E0"',
-                      'class="dex-cond dex-cond-a-line"', '>K</i>', '>A</i>', '>L</i>', 'a class that keeps a lattice is parked',
+                      'class="dex-cond dex-cond-kept" style="background:#7746E0"', '>K</i>', '>A</i>', 'a class that keeps a lattice is parked',
                       '<small class=muted>changes tesseract, keeps bcc</small>', 'the 1 laws alone']) {
     if (!c.includes(want)) throw new Error(`913: the classed dex lacks "${want}": ${c.slice(0, 2400)}`);
   }
   if (c.includes('dexFolded3') || /<tr class="dex-zone-parked">/.test(c)) throw new Error('913: a parked zone is not drawn among the zones offered to the search');
-  getElementById('dexClass3').open = true;
-  map.render(Object.assign({}, FOCUS_PAGE, { groups: classed }));
-  if (!groupingHtml().includes('<details class=dex-class-folded id="dexClass3" open>')) throw new Error('913: a class folded open stays open when the page is drawn again');
+  if (/dex-classes|dexGroupingClasses/.test(c)) throw new Error('1126: the classes are the Dex page\u2019s own list, not a table of the work\u2019s page');
   const parkedSync = JSON.parse(JSON.stringify(done));
   Object.assign(parkedSync.phases[1], { offered: 42, parked: { zones: 55, laws: 143, classes: 10 } });
   map.render(Object.assign({}, FOCUS_PAGE, { sync: parkedSync }));
@@ -5436,15 +5277,9 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
                changes: ['since dex_181: 249 laws then, 249 now (0 new, 0 gone)', '248 laws classed for the first time'] };
   map.render(page);
   const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
-  for (const want of [nm(a(2)) + '</a></b> <span class=muted title="the law this row opens on: the centre a search stood on, then the law read to the largest size, then the best score">to show: the centre being searched now</span>',
-                      '<b title="the centre being searched now"><a']) {
+  for (const want of ['<b title="the centre being searched now"><a']) {
     if (!g.includes(want)) throw new Error(`914: the Dex rows lack "${want}": ${g.slice(0, 2600)}`);
   }
-  const listed = g.slice(g.indexOf('id="dexClass25"'));
-  if (!(listed.indexOf(nm(a(2))) < listed.indexOf(nm(a(3))) && listed.indexOf(nm(a(3))) < listed.indexOf(nm(a(1))) && listed.indexOf(nm(a(2))) >= 0)) {
-    throw new Error(`914: a class's laws are not listed the shown law first: ${listed.slice(0, 900)}`);
-  }
-  if (g.includes(nm(a(1)) + '</a></b> <span class=muted')) throw new Error('914: a class still opens on its first law by code, not on the centre searched');
   for (const want of ['<details class=dex-scheme id=dexScheme><summary>read by scheme <b>915</b> \u00b7 3 laws on a threshold classed as recorded</summary>',
                       '<li><b>judge</b> margin: a start differs only where its word differs and a number is apart</li>',
                       '\u00b7 makes 7.5</small>']) {
@@ -5610,18 +5445,6 @@ check('the selection\u2019s ladder counts the laws read at each size and the fle
   app.landscape = null;
   app.selectionData = null;
 });
-
-check('the study bar counts core-hours and memory held in four parts, whole numbers (872)', () => {
-  const sel = sandbox.GSD_SELECTION;
-  const html = sel.hours({ core_hours: { A: 1234.4, N: 300.6, D: 80.2, system: 40.9 }, memory_gib_hours: { A: 900, N: 120, D: 500, system: 64 },
-                           host_read: true, host_cores: 32, since: '2026-11-25T15:00:00Z', names: {} });
-  for (const want of ['<b>blind</b> 1,234 core-h', '<b>focus</b> 301 core-h', '<b>depth</b> 80 core-h', '<b>system</b> 41 core-h',
-                      '1,656 core-h in all', '<b>depth</b> 500 GiB-h', 'hours-system']) {
-    if (!html.includes(want)) throw new Error(`the bars lack ${want}: ${html}`);
-  }
-  if (/\d\.\d/.test(html.replace(/style="[^"]*"/g, '').replace(/title="[^"]*"/g, ''))) throw new Error('a decimal on the bars');
-});
-
 
 check('with lattice starts ticked, a frozen or still lattice that scores is drawn at its start, as a changed or kept one', () => {
   const app = sandbox.GSD_APP;
@@ -5837,12 +5660,12 @@ check('shared table and formatting policies preserve their distinct boundaries',
   if(live.cls!=='overdue'||live.fraction!==0.8||done.fraction!==1||failed.fraction!==0.2)throw Error('progress policy');
 });
 
-check('1058: the register’s class table says what each class’s centre must hold, size by size, and how many centres hold it', () => {
+check('1058: the register says what every class’s central law must hold, how many hold it and what the fleet does about it', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
   const need = { name: "healing of the law's own space", sizes: [1024, 4096, 16384], seeds: 3, version: 'gsd-own-space-healing-1+own_space_healing_criterion_3' };
   const dex = { path: '/data/192/export/dex_192_2026-12-11T19-00-00Z.tar.zst', utc: '2026-12-11T19:00:00Z', counts: { laws: 331 }, kept: {}, folder: '/data/192/export',
-    class_table: { contract: 'gsd-class-table-1', rule: 'r', radius: 0.1, not_classed: 2, required: [need], held_said: 'what every class’s central law must hold',
+    class_table: { contract: 'gsd-class-table-2', rule: 'r', radius: 0.1, not_classed: 2, required: [need], held_said: 'what every class’s central law must hold',
       held_counts: { [need.name]: { held: 0, partial: 1, outdated: 0, missing: 62 } },
       classes: [{ number: 3, name: 'C3', laws: 7, regions: [], outcomes: [], centre, code: 'S192-Z1-G0', signatures: 1, words: { empty: 'dark' }, groups: [],
         held: { [need.name]: { status: 'partial', sizes: { 1024: 'held', 4096: 'missing', 16384: 'missing' } } } },
@@ -5851,31 +5674,18 @@ check('1058: the register’s class table says what each class’s centre must h
       queued_now: [{ law: centre, n: 1024, seed: 0 }], waits: 3, store: { readings: 21 } } };
   map.render(Object.assign({}, FOCUS_PAGE, { dex }));
   const html = registerHtml();
-  for (const want of ['what its centre must hold</th>', 'what each centre must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing',
-                      'class="central-held central-partial"', 'healing of the law&#39;s own space: <b>partial</b>', '1,024 held · 4,096 missing · 16,384 missing',
-                      'class="central-held central-missing"', 'on the fleet: 40 seeds owed, 6 under way, 1 queued at',
-                      '3 wait on a size their law has not run here; 21 readings kept']) {
-    if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(html.indexOf('mapRegisterClasses'), html.indexOf('mapRegisterClasses') + 3000)}`);
+  for (const want of ['What each class\u2019s central law must hold: healing of the law&#39;s own space: 0 held, 1 partial, 0 outdated, 62 missing.',
+                      'On the fleet: 40 seeds owed, 6 under way, 1 queued at', '3 wait on a size their law has not run here; 21 readings kept.']) {
+    if (!html.includes(want)) throw new Error(`the centres' readings lack "${want}": ${html.slice(0, 3000)}`);
   }
 });
 
-check('1111: each class carries its members\u2019 tags beside its words, and a word or tag finds its classes', () => {
-  const map = sandbox.GSD_MAP;
-  const k = { number: 3, name: 'C3', laws: 7, words: { empty: 'dark', bcc: 'kept' },
-              tags: { 'empty: a random graph at its degree': 6, 'bcc: triangled': 7 } };
-  const title = map.tagsTitle(k, { tags_rule: 'r' });
-  if (!title.includes('never in its key') || !title.includes('empty: a random graph at its degree 6') || !title.includes('bcc: triangled 7')) throw new Error(title);
-  if (!map.classMatches(k, 'Random Graph') || !map.classMatches(k, 'bcc: kept') || !map.classMatches(k, 'c3') || !map.classMatches(k, '')) throw new Error('a word or tag finds its class');
-  if (map.classMatches(k, 'in pieces')) throw new Error('a tag the class lacks finds nothing');
-  if (map.tagsTitle({ name: 'C4', words: {} }, {}) !== '') throw new Error('no tags, no title');
-});
-
-check('1029: the Dex page is the register: what it is doing, its classes with their centres and bounds (1070: no merge ticks)', () => {
+check('1029: the page of the work is the register: what it is doing (1070: no merge ticks)', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
   const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.tar.zst', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
     press_rule: 'each part read as a folder reads a dex in',
-    class_table: { contract: 'gsd-class-table-1', rule: 'a class’s laws taken by their signature', radius: 0.1, not_classed: 49,
+    class_table: { contract: 'gsd-class-table-2', rule: 'a class’s laws taken by their signature', radius: 0.1, not_classed: 49,
       classes: [{ number: 3, name: 'C3', laws: 7, regions: ['Z3'], outcomes: ['dark everywhere'], centre, code: 'S191-Z117-G0', signatures: 2,
         words: { empty: 'dark', given: 'dark', square: 'dark', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'kept' },
         groups: [{ centre, laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature',
@@ -5892,8 +5702,7 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   map.render(page);
   const html = registerHtml();
   for (const want of ['id=mapRegisterDoing', '<th>import</th>', 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376', '<th>classing</th>', '118 of 120 laws read at N=16,384',
-                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst', 'id=mapRegisterClasses', '1 classes in the last dex written', '49 laws in none', '<b>C3</b>', '<b>dark</b>: empty, random, square, triangular, cubic, fcc',
-                      '<b>kept</b>: bcc, tesseract', '4 of 5 within 0.1', 'the largest of its 2 signatures', 'edge_count + degree_anchor k=4, zero temperature', 'beta 2.000 to 3.000', 'swap 0.5000']) {
+                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst']) {
     if (!html.includes(want)) throw new Error(`the register lacks "${want}": ${html.slice(0, 3000)}`);
   }
   if (/<th>merge<\/th>|data-merge-name|data-map-do=merge/.test(html)) throw new Error('1070: no merge ticks on the Dex page');
@@ -5938,7 +5747,7 @@ check('1029: the Dex page is the register: what it is doing, its classes with th
   }
 });
 
-check('1061: the Dex page opens on ten boxes: the dex in tiles, the import box alone, a push that waits said first with how long, and every long list behind its count', () => {
+check('1061 and 1126: the page of the dex\u2019s work opens on nine boxes: the dex in tiles, the import box alone, a push that waits said first with how long, and every long list behind its count', () => {
   const map = sandbox.GSD_MAP;
   const waits = 'its 3 seeds at N=64 are queued in campaign 41, none running';
   const push = Object.assign({}, FOCUS_PAGE.push, { pushed: FOCUS_PAGE.push.pushed.map((e, i) => (i ? e : Object.assign({}, e, { waits, waits_said: waits, waits_since: '2026-11-20T02:32:00Z' }))) });
@@ -5981,7 +5790,7 @@ check('1061: the Dex page opens on ten boxes: the dex in tiles, the import box a
   if (!html('mapRunOn').includes('held laws a bundle names, to run on') || !html('mapRunOn').includes('data-map-do=run_on')) throw new Error('1061: a run-on list is offered in the import box');
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
   const boxes = (id) => (shell.split(`<main id="${id}"`)[1] || '').split('</main>')[0].split('<section class="panel').length - 1;
-  if (boxes('gsdMap') !== 10 || boxes('gsdHome') !== 5) throw new Error(`1061: the Dex page is twice Home's five boxes: ${boxes('gsdMap')} against ${boxes('gsdHome')}`);
+  if (boxes('gsdMap') !== 9 || boxes('gsdHome') !== 5) throw new Error(`1061 and 1126: the page of the dex's work holds nine boxes, Home five: ${boxes('gsdMap')} against ${boxes('gsdHome')}`);
   map.render(FOCUS_PAGE);
 });
 

@@ -32,6 +32,8 @@ def test_a_class_keeps_the_number_the_dex_first_gave_it_whatever_else_is_read():
     assert later == {"a" * 64: 2, LAW: 1}, "a class new to the dex takes the next number; the first keeps its own"
     assert N.numbered_laws(registry, {"b" * 64: {"starts": {"empty": {"state": "kept"}}}}) == {}, (
         "a law not read from all eight starts has no class: C?")
+    for word in ("refused", "unread"):
+        assert N.numbered_laws(registry, {"b" * 64: _read({"tesseract": word})}) == {}, "a start that was not read makes no class of its own"
     other = N.empty()
     N.numbered_laws(other, {"c" * 64: _read({"fcc": "dark"}), "a" * 64: _read({"empty": "empty"})})
     held = N.merged(registry, other)[N.NUMBERED]
