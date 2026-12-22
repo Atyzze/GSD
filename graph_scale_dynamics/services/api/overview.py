@@ -806,7 +806,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
     compute_utilization["memory_reservation"] = memory_reservations
     benchmark = repo.benchmark(version)
     analysis_queue = repo.analysis_queue_status(campaign_id, version)
-    explorer_since = explorer_rows.newest_event(repo) if include_exploration else None
+    explorer_since = {"since": explorer_rows.newest_event(repo), "read_utc": explorer_rows.newest_reading(repo)} if include_exploration else {}
     candidates = repo.candidates(campaign_id)
     rung_rows = repo.campaign_rung_summaries(campaign_id, version)
     latest_decisions = repo.latest_engine_decisions(campaign_id)
@@ -814,6 +814,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
     proposed, active, past = [], [], []
     exploration_codes = _ensemble_codes(repo, campaign_id) if include_exploration else {}
     exploration_numbers, shared = identity_context(repo, campaign_id, include_exploration)
+    unfiltered = repo.unfiltered_candidate_ids(campaign_id) if include_exploration else set()
     exploration_nodes: list[dict] = []
     dimension_nodes: list[dict] = []
     terminal = TERMINAL_CANDIDATE_STATES
@@ -846,19 +847,14 @@ def build_overview(repo: Repo, campaign_id: str, *,
                     candidate, identity=node_identity(cid, candidate["spec"], shared, campaign_id),
                     coupling=coupling_stratum(candidate["spec"]), status=None, law=entry["law"],
                     code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)), largest_n=None,
-                    measured_rungs=0, event_utc=entry.get("event_utc")))
+                    measured_rungs=0, event_utc=entry.get("event_utc"), unfiltered=cid in unfiltered))
             proposed.append(entry)
             continue
         rungs = rung_rows.get(cid, [])
         entry["rungs"] = [{"n": r["n"]} | _published_dims(r["summary"]) for r in rungs]
         measured = [r["n"] for r in rungs]
-        from graph_scale_dynamics.scaleflow.probes import LIMIT_TERMINALS as _LIMITS
-        campaign_limits = (spec or {}).get("limits") or {}
-        entry["probes_valid"] = sum(
-            1 for row in entry["rungs"] for key in ("d_s", "d_V", "d_B", "d_w") if row.get(key) is not None)
-        entry["limit_hits"] = sorted({
-            int(r["n"]) for r in rungs
-            if str(_summary_classification(r.get("summary"), campaign_limits) or "") in _LIMITS})
+        probed = explorer_rows.probed(rungs, (spec or {}).get("limits") or {})
+        entry.update(probed)
         decision = latest_decisions.get(str(cid))
         if decision:
             entry["engine_decision"] = decision
@@ -898,7 +894,8 @@ def build_overview(repo: Repo, campaign_id: str, *,
                                           "largest_n": entry.get("largest_n")}),
                 law=entry["law"], code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)),
                 largest_n=entry.get("largest_n"), measured_rungs=entry.get("measured_rungs"),
-                event_utc=entry.get("event_utc"), estimate=d_s_estimate, source=d_s_source))
+                event_utc=entry.get("event_utc"), estimate=d_s_estimate, source=d_s_source, unfiltered=cid in unfiltered,
+                **probed))
         if candidate["state"] in terminal:
             if include_past:
                 past.append(entry)
@@ -1017,7 +1014,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
             },
             "exploration_map": (
                 _build_exploration_map(exploration_nodes) | {
-                    "included": True, "since": explorer_since, "available_count": len(candidates),
+                    "included": True, **explorer_since, "available_count": len(candidates),
                     "filter_options": {
                         "operators": list(spec.get("operator_whitelist") or sorted(dsl.OPERATORS)),
                         "coupling_strata": list(COUPLING_STRATA),

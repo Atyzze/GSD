@@ -47,7 +47,7 @@
   <section class="panel explorer-panel">
     <div class="panel-title-row"><div><h2>Candidate explorer</h2><div class="muted">Exploration map, candidate lineage and Past research are merged into one coherent view of every candidate in every campaign of the folder, or in one of them (Campaigns, below): active, proposed, parked, promoted and rejected. Use the structured filters first; free-text search remains available for exact IDs and unusual details.</div></div><div class="toolbar"><button id="explorerReload" class="gsd-control">refresh data</button><button id="explorerClear" class="gsd-control">clear filters</button></div></div>
     <div class="explorer-filters">
-      <label class="explorer-search"><span>Search</span><input id="explorerQ" placeholder="candidate ID, law text, state or reason"></label>
+      <label class="explorer-search"><span>Search</span><input id="explorerQ" placeholder="class (C9 or 9), part of a hash, law text" title="a class number, part of a law's hash, or both (C9 ab12); a code of a study (C5-G12); or any text of its row: its law, state or reason"></label>
       <label><span>Campaigns</span><select id="explorerScope"><option value="study" selected>every campaign</option><option value="" id="explorerScopeOne">this campaign</option><optgroup id="explorerScopeOthers" label="another campaign"></optgroup></select></label>
       <label><span>Lifecycle</span><select id="explorerGroup"><option value="">all candidates</option><option value="active">active</option><option value="past">terminal / past</option><option value="proposed">proposed</option></select></label>
       <label><span>State</span><select id="explorerState"><option value="">all states</option></select></label>

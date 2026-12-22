@@ -88,11 +88,41 @@ def test_many_changes_come_in_parts_and_the_cursor_reaches_the_end(folder, monke
     assert set(laws[first]) <= seen and parts >= 3
 
 
+def _file(repo, campaign: str, law: str, n: int, at: str, summary: dict) -> None:
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    version = repo.campaign(campaign)["spec"].get("analysis_version") or ANALYSIS_VERSION
+    repo.conn.execute("INSERT INTO rung_summaries(campaign_id,candidate_id,n,analysis_version,summary_json,created_utc) VALUES(?,?,?,?,?,?)",
+                      (campaign, law, n, version, json.dumps(summary), at))
+
+
+def test_a_law_read_at_a_new_size_is_said_though_its_state_stands_and_says_what_the_filters_ask(folder):
+    from graph_scale_dynamics.services.api import explorer_rows
+    repo, (first, _second), laws = folder
+    read, refused, limited = laws[first][:3]
+    for law in (read, refused, limited):
+        repo.set_candidate_state(law, "BASE_BLOCK_RUNNING", "admitted", campaign_id=first)
+    repo.conn.execute("UPDATE candidate_state_history SET created_utc='2026-01-01T00:00:00Z'")
+    repo.conn.execute("UPDATE campaign_candidates SET unfiltered=TRUE WHERE candidate_id=?", (refused,))
+    before = _whole(repo, first)
+    since, moment = before["since"] + explorer_rows.LATE_EVENTS, before["read_utc"]
+    assert moment == explorer_rows.NO_READING_YET and explorer_rows.changes(repo, since, first, moment)["nodes"] == []
+    _file(repo, first, read, 64, "2026-02-01T00:00:00Z", {"d_s": {"mean": 2.0, "se": 0.1, "n_seeds": 3}, "d_V": {"mean": 2.1, "se": 0.1, "n_seeds": 3}})
+    _file(repo, first, refused, 64, "2026-02-01T00:00:01Z", {})
+    _file(repo, first, limited, 256, "2026-02-01T00:00:02Z", {"rung_terminal_classification": "REFUSED_COMPUTE_BUDGET"})
+    news = explorer_rows.changes(repo, since, first, moment)
+    rows, after = _rows(news["nodes"]), _whole(repo, first)
+    assert {law: (row["probes_valid"] > 0, row["measured_rungs"], row["limit_hits"], row["unfiltered"]) for law, row in rows.items()} == {
+        read: (True, 1, [], False), refused: (False, 1, [], True), limited: (False, 1, [256], False)}
+    assert news["read_utc"] == after["read_utc"] == "2026-02-01T00:00:02Z" and {**_rows(before["nodes"]), **rows} == _rows(after["nodes"])
+    assert explorer_rows.changes(repo, since, first, news["read_utc"])["nodes"] == [], "a reading is said once"
+    assert explorer_rows.changes(repo, since, first)["nodes"] == [], "a page that does not follow the readings is told of states alone"
+
+
 def test_the_question_says_since_which_event():
     from graph_scale_dynamics.services.api import explorer_rows
-    assert explorer_rows.asked({"since": ["12"]}) == (12, None)
-    assert explorer_rows.asked({"since": ["12"], "campaign": ["3"]}) == (12, "3")
-    assert explorer_rows.asked({"since": ["12"], "campaign": ["study"]}) == (12, None)
-    for given in ({}, {"since": ["-1"]}, {"since": ["now"]}):
+    assert explorer_rows.asked({"since": ["12"]}) == (12, None, None)
+    assert explorer_rows.asked({"since": ["12"], "campaign": ["3"]}) == (12, "3", None)
+    assert explorer_rows.asked({"since": ["12"], "campaign": ["study"], "read": ["2026-12-22T21:57:05Z"]}) == (12, None, "2026-12-22T21:57:05Z")
+    for given in ({}, {"since": ["-1"]}, {"since": ["now"]}, {"since": ["12"], "read": ["yesterday"]}):
         with pytest.raises(ValueError):
             explorer_rows.asked(given)

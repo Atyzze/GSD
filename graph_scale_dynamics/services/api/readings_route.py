@@ -181,10 +181,10 @@ def names(repo) -> dict:
 
 def explorer_changes(handler, db_path: str, parts: list[str]) -> None:
     if parts != explorer_rows.PARTS:
-        return handler._json({"error": "use /api/explorer/changes?since=<event>&campaign=<campaign id or study>"}, 404)
-    since, campaign_id = explorer_rows.asked(parse_qs(urlparse(handler.path).query))
+        return handler._json({"error": "use /api/explorer/changes?since=<event>&read=<moment>&campaign=<campaign id or study>"}, 404)
+    since, campaign_id, read = explorer_rows.asked(parse_qs(urlparse(handler.path).query))
     with dashboard_limit.held(handler, handler.dashboard_capacity.dashboard, "/".join(parts)), Repo(db_path) as repo:
-        found = explorer_rows.changes(repo, since, campaign_id)
+        found = explorer_rows.changes(repo, since, campaign_id, read)
     return handler._json(found)
 
 
