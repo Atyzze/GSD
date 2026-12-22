@@ -288,16 +288,18 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             finally:
                 conn.close()
 
+        def _home_href(self) -> str:
+            if base_path:
+                return base_path + "/"
+            return "../" * (self._path().count("/") - 1) or "./"
+
         def _render_ui_resource(self, name: str) -> bytes:
-            home = (base_path or "/")
-            if not home.endswith("/"):
-                home += "/"
             text = resource_files("graph_scale_dynamics.resources").joinpath("ui", name).read_text(encoding="utf-8")
             return text.replace("__GSD_BASE_PATH_JSON__", json.dumps(base_path)).replace(
                 "__GSD_BUILD_NUMBER__", str(BUILD_NUMBER)
             ).replace("__GSD_RUNTIME_FINGERPRINT__", runtime_fingerprint()).replace(
                 "__GSD_RUNTIME_SHORT__", runtime_fingerprint()[:8]
-            ).replace("__GSD_HOME_HREF__", home).replace(
+            ).replace("__GSD_HOME_HREF__", self._home_href()).replace(
                 "__GSD_DEV_MODE__", "true" if dev_mode_enabled() else "false"
             ).encode()
 

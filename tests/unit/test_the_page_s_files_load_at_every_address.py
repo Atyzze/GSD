@@ -10,8 +10,11 @@ import pytest
 from graph_scale_dynamics.services.web import main as web
 
 
-@pytest.mark.parametrize("base", ["", "/gsd"])
-def test_every_file_the_shell_names_is_answered_from_every_address_it_is_served_at(base: str):
+@pytest.mark.parametrize("base,taken_away", [("", ""), ("/gsd", ""), ("", "/research"), ("/research", "/research")],
+                         ids=["direct", "told its prefix", "behind a proxy that takes its prefix away",
+                              "told its prefix, behind a proxy that takes it away"])
+def test_every_file_the_shell_names_is_answered_from_every_address_it_is_served_at(base: str, taken_away: str):
+    outside = taken_away or base
     server = web.BoundedThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
         api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(), base_path=base, report_root=None))
     server.daemon_threads = True
@@ -30,18 +33,21 @@ def test_every_file_the_shell_names_is_answered_from_every_address_it_is_served_
     try:
         answers: dict[str, tuple[int, str]] = {}
         for page in sorted(web.SPA_SHELL_PATHS) + ["/class/9", "/class/9/"]:
-            address = f"http://127.0.0.1:{port}{base}{page}"
-            status, kind, shell = asked(base + page)
+            address = f"http://127.0.0.1:{port}{outside}{page}"
+            status, kind, shell = asked(outside[len(taken_away):] + page)
             assert status == 200 and kind.startswith("text/html") and "__GSD_" not in shell, page
             named = re.findall(r'(?:src|href)="([^"#]*assets/[^"]+)"', shell)
             assert len(named) >= 7, page
+            routed = re.findall(r'data-gsd-route="([^"]+)" href="([^"]+)"', shell)
+            assert routed and all(urlsplit(urljoin(address, href)).path == outside + route for route, href in routed), page
             for name in named:
                 path = urlsplit(urljoin(address, name)).path
                 if path not in answers:
-                    answers[path] = asked(path)[:2]
+                    assert path.startswith(outside + "/assets/"), (page, name, path)
+                    answers[path] = asked(path[len(taken_away):])[:2]
                 want = "text/css" if path.endswith(".css") else "text/javascript"
                 assert answers[path][0] == 200 and answers[path][1].startswith(want), (page, name, answers[path])
-        assert {path.rsplit("/", 1)[0] for path in answers} == {base + "/assets"}
+        assert {path.rsplit("/", 1)[0] for path in answers} == {outside + "/assets"}
     finally:
         server.shutdown()
         server.server_close()

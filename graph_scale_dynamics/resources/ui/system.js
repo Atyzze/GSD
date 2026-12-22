@@ -928,6 +928,7 @@
   }
 
   const headerHost = makeHeader();
+  document.querySelectorAll('a[data-gsd-route]').forEach(a => a.setAttribute('href', route(a.dataset.gsdRoute)));
   const ADMIN_SAYS = {
     link: ['admin', 'ok', "This browser keeps this run's admin link: every page and every new tab is admin, until you sign out or the fleet starts again."],
     passphrase: ['admin, this tab', 'ok', 'This tab is admin by the passphrase, until it is closed or signed out. A new tab is not.'],
