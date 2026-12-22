@@ -1,10 +1,43 @@
-# Every build from 823 to 1097, one line each
+# Every build from 823 to 1130, one line each
 
-Made at 1098 from the first line of each build's notes, newest first. The notes themselves: `docs/build_notes/BUILD<N>_NOTES.md`; a number in
-brackets in any page, as (1077), is the build that did it.
+Made at 1098 and 1131 from the first line of each build's notes, newest first. The notes of 1121 on are in `docs/build_notes/`; an older build's are in its own archive
+(`GSD<N>.tar.zst`) and in the repository's history. A number in brackets in any page, as (1077), is the build that did it.
 
 | build | what it was |
 |---|---|
+| 1130 | a run may end as told |
+| 1129 | how long a run needs, told ahead |
+| 1128 | proof that a start cannot move |
+| 1127 | the rest of a class's page |
+| 1126 | the Dex page as a list of classes |
+| 1125 | study 196, campaign 0 |
+| 1124 | labels that say what was measured, and 195's reading |
+| 1123 | a job a start |
+| 1122 | films first, a page that follows within a second |
+| 1121 | the empty column, the seed counters and the film as a download |
+| 1120 | the pressed seeds and the films that never started |
+| 1119 | the films on the home page |
+| 1118 | the film's button |
+| 1117 | the film as queued work |
+| 1116 | the free slots of study 195, mended |
+| 1115 | the film of a run, a tool of the tree |
+| 1114 | one standard for every film |
+| 1113 | the handover, with the film of a run planned |
+| 1112 | why seeds wait while slots stand free; the handover |
+| 1111 | the richer words beside each law's class; the landscape's statistics |
+| 1110 | what a bundle catches in flight is set apart, the floor read as the run could ask it, the richer words in shadow |
+| 1109 | what the folder stores reaches the dex's rows; the local clock on what a person reads; the bars by name; what holds the claims recorded; the Dex page without the upload |
+| 1108 | the first reader of what 1107 records: frozen, flickering, rebuilt |
+| 1107 | every chain counts its own start's edges; study 195 committed again with two more zero bars |
+| 1106 | study 195, committed and tried; a member of the dex runs, whatever its starts did at 4,096 |
+| 1105 | the words and the classes read again in shadow, beside scheme 916; every class that would change listed |
+| 1104 | who is in the dex; a law read and found empty of space goes to its archive, with the reason, and is not run |
+| 1103 | an archive that unpacks past its ceiling is refused; the passphrase after #; the readers held by the freeze |
+| 1102 | each start's end is kept beside its cells, in shadow; a start at the cap reads full there |
+| 1101 | two dexes compared on the Dex page, every difference listed, none cut |
+| 1100 | a run ends only once its floor is met; the floor's audit reads as the floor holds |
+| 1099 | study 194 read whole and closed; its skip rule armed nowhere |
+| 1098 | the pages a new context reads first say what holds now; what is finished is moved out of their way |
 | 1097 | a law with nothing left to read stays in the dex as a record and is not run again; the same test stands at its door |
 | 1096 | did anything change in the landscape, answered from two dexes; one run length for every size of a law, for 195 |
 | 1095 | the dex keeps every plot of a law's page and draws it the moment it is read in; every start counts the same, for 195 |

@@ -39,7 +39,7 @@ the Top page); the zones in six lists (dealt with, grouped, mapped, the queue, e
 sentence of about 150 words, every count and every timing in it; what the folder is doing in the sync's phases and
 again in the register's five rows. Four paragraphs under headings said how the page works. And one thing it did not
 say: the law pushed now read "pushing now" while it waited, so the push that stood for five and a half hours on the
-11th (`docs/build_notes/BUILD1061_NOTES.md`) showed nowhere on this page.
+11th (1061's notes) showed nowhere on this page.
 
 ## The rules it was made again by
 

@@ -157,3 +157,72 @@ prediction fails: `docs/agent/past/STUDY_187_READING.md`.
 The dry run of 968, 186's last bundle read as if it were 187's (dex 185 its record, 185's bundle its control): S1
 38,156 of 38,156 chains, S2 1,720 of 1,720 rung readings, S3 293 of 293 laws (22 on other numbers, not judged), P11
 73 of 73 edges, beside it 39 of 71 of the dex's; P10 fails, as it must on seeds 0 to 2.
+
+## Left at 1131 (last in GSD1130)
+
+Readers of what is finished, chosen by 964's rule: nothing the gate, the operator's pages or another tool reads them. 172 is judged; the growth of a bundle and the lattices' cost
+were questions of 838 and 842, asked of eight starts in one run; the shadow class reader's words were never taken up; and since 1123 a start is a run of its own, so there are no
+islands to compare. The modules `research/class_shadow.py` and `research/islands_effect.py` and four test files left with them.
+
+### tools/study_172_reading.py
+
+Study 172's criterion read on a bundle in one command (836, contract `gsd-study-172-reading-1`, against
+`graph_scale_dynamics/resources/readings/study_172_criterion.json`): R1 every decision replayed and the counters held
+to what was recorded (`tools/counters_reading.py`), R2 report 23's ranked laws for an unresolved zero-temperature seed
+after the ceiling, R3 the gates' ledger and how every law ended, R4 one die at 1,024 (each decision replayed with each
+fact gate alone acting, so a law's gates are known; the share that went on, by one gate or two or more; and, on a
+design with `one_die`, every law against its pick), R5 the share the three stopped at 1,024, R6 over_budget before
+65,536, R7 the core-hours from each campaign's `evidence/system.json`. On another study's bundle it says so and reads
+the same numbers as a dry run: on 171's progress bundle R4 and R7 fail, as separate dice and 1,000 unfinished laws
+should. About 12 s there; exits 1 if an item fails. Since 842 it reads its decisions from a disk index
+(`tools/decision_index.py`): 144 MB on 172's last bundle, where it held 1 GB.
+
+    python3 tools/study_172_reading.py <bundle or its .tar.zst> [--json <out>]
+
+### tools/bundle_growth.py
+
+What grows with the study, measured on a bundle (838, contract `gsd-bundle-growth-1`; the roadmap's "What grows with
+the study, measured on 172 before anything is built"): the bundle's bytes, each table's rows and bytes packed and
+unpacked, each campaign part's bytes and report cycle, the controller's last pass (`evidence/system.json`), and each
+reader's time and peak memory, each run as a child of its own (its `VmHWM`, read as it runs, so the figure is the reader's and not its parent's). Each quantity
+is then carried to 10,000 and 100,000 laws: on a line through this bundle and an earlier one (`--against`, 171's
+progress bundle by default, `tests/fixtures/bundle_growth_171.json`, measured at 838 on the sandbox: 1,005 laws,
+the decisions table 134.8 MB unpacked, `counters_reading.py` 15 s and 470 MB at its peak), or, with no earlier one, in
+proportion to the laws, an upper bound. A peak past the sandbox's 7 GB is marked. About a minute on 171's bundle.
+
+    python3 tools/bundle_growth.py <bundle or its folder> [--against <earlier --json>] [--readers <name> ...|none] \
+        [--json <out>] [--md <out>]
+
+### tools/lattice_cost.py
+
+What the six lattice starts cost above 4,096 (842, contract `gsd-lattice-cost-1`; the operator, 2026-11-21 19:52:
+"that's the one I want to investigate more on for sure"), from the bundle's chains table, which carries each chain's
+moves, accepted moves, work in the campaign's unit and seconds since 841. By size, the twins' work (the chains from
+empty and from random) and the lattices', by start, and the lattice chains frozen there (no move accepted on any of the
+law's seeds: no edge changed); from 4,096 on, the lattices' share of the work and of the engine's seconds; for each
+scoring law, the share of its work above 4,096 its lattice chains took and whether a twin chain earned any of the
+score's points. A bundle made before 841 has no chain's work, and the reader says so.
+
+    python3 tools/lattice_cost.py <bundle or its folder> [--json <out>]
+
+### tools/class_shadow.py
+
+The class reader in shadow (1056, `graph_scale_dynamics/research/class_shadow.py`, `gsd-class-shadow-1`): a start the
+class reader calls "another dimension" at 4,096 keeps the word only where its d_V moved by a quarter or less from 1,024
+(every lattice of the calibration table does) and its reach grew as its d says (`law_score.scale_at`); otherwise it is
+"unsettled" and the law's class key is read again. Says how many starts settle and why the rest do not, the laws that
+change class key and the moves, the class keys and their behaviours under both readings. On the dex of
+2026-12-11T14:56:19Z: 15 of 142 starts settle, 126 fail on d_V (which rises, median +0.51), 59 of 65 laws change key.
+
+    python3 tools/class_shadow.py <dex> [--json <file>]    # 18 s
+
+### tools/islands_effect.py
+
+What running a seed's chains as islands changes (948, `research/islands_effect.py`, contract
+`gsd-islands-effect-1`). From a study bundle it finds the seeds whose lattice chains were skipped because the chain
+from empty reached the cap, picks some of each size, each of its own law, and runs each again in this tree twice,
+tied and as islands, with the campaign's own policy from the study's design: whether tied it is the bundle's record
+to the bit, whether as islands the recorded chains are the same, and which skipped chains now run, with what they
+ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynamics/resources/readings/islands_effect_1.json`.
+
+    python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]

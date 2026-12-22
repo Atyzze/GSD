@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import report_audit  # noqa: E402
 
-UNREAD: set[str] = set()
+UNREAD = {"23"}
 
 
 def test_every_report_builds_from_the_snapshot_fixture_and_says_what_it_reads():

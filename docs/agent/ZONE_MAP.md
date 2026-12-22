@@ -18,7 +18,7 @@ list of zones" (19:21); "laws can obviously belong in multiple zones, there will
 ## What the zones of the dex are (911, 913)
 
 Read before building on the aim: `tools/conditions_reading.py` on study 181's bundle
-(`docs/build_notes/BUILD913_NOTES.md`). Of the dex's 230 laws none reads above a line from empty or random; 10 make
+(913's notes). Of the dex's 230 laws none reads above a line from empty or random; 10 make
 a line there and 7 turn a lattice into one; 139 only keep a lattice they were given (98 never move it, 41 thin or
 rewire it and it still reads as itself); 74 change a lattice, which then reads another dimension, and those are
 worn lattices: thickened, thinned or breaking, d_s and d_V mostly apart. 910's zones mapped where a lattice is left
@@ -113,7 +113,7 @@ boundary itself lies, and what grows there, is a later question (the operator, 1
    how often the call at 4,096 matched 16,384; the zone's ranges and its N. Each zone may behave differently; they are
    learned one by one (19:49). The ring method's run on the same law is in 177's dex: the 44 laws of G79's term set
    176's map drew, 5,280 chains, 3.2 core-hours, 78% of it at 16,384; the search is priced at 2.7 to 3.3 core-hours on
-   the same centre (`docs/build_notes/BUILD890_NOTES.md`), its real figures kept in its `benchmark`.
+   the same centre (890's notes), its real figures kept in its `benchmark`.
    Since 916 a candidate zone is one settled class in one term set: only the words that hold at 4,096 and at 16,384
    name it, and its laws are named for it (`S183-Z7-G0` its central law).
    Since 916 an edge that is not where it was at 16,384 is followed one step along the steps its line ran, and

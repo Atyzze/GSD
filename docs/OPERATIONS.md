@@ -61,9 +61,7 @@ batch's seed and its index.
     python3 tools/budget_reading.py <bundle> --md <scratch>/budgets.md --json <the same>.json  # cuts, stops, more
     python3 tools/cap_reading.py <bundle> --json <scratch>/cap.json                  # what a lower cap would cut (836)
     python3 tools/gate_variants.py <bundle> --json <scratch>/variants.json           # the gates on 1 and 4 sizes, one die (838)
-    python3 tools/bundle_growth.py <bundle> --json <scratch>/growth.json             # what grows with the study (838)
     python3 tools/design_on_a_bundle.py <bundle> --design <next study> --json <scratch>/design.json   # the next design on it (841)
-    python3 tools/lattice_cost.py <bundle> --json <scratch>/lattice.json             # the lattice starts above 4,096 (842)
     python3 tools/two_runs.py <first> <second> --json <scratch>/two_runs.json        # a rerun against its first run (842)
 
 **A replication** (the operator, 2026-11-15 14:07: study A, then the same again) is a second folder of the same design,

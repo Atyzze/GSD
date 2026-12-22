@@ -294,4 +294,4 @@ Cited by arXiv id; the tree keeps no copy of any paper.
 | 4, 5.1, 5.2, 5.6 | `tools/catalogue_reading.py` on each bundle; `still_lattice_judged_1.json` |
 | 5.3 | the bundles' `tables/rungs.ndjson.gz` (the chain from empty) and `measurements/estimators.volume_growth` on rings with chords (build 853's notes) |
 | 5.4, 5.5 | `finds.json` and `tables/rungs.ndjson.gz` of the bundles; the small world, `tools/catalogue_reading.py` and `tools/small_world_reach.py` (build 856's notes) |
-| 6 | `docs/build_notes/BUILD854_NOTES.md`, "The trap from empty", with the script that measured it |
+| 6 | 854's notes, "The trap from empty", with the script that measured it |

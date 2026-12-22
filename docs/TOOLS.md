@@ -114,20 +114,6 @@ when the crate version moved.
 
     ./tools/build_engine.sh
 
-## tools/bundle_growth.py
-
-What grows with the study, measured on a bundle (838, contract `gsd-bundle-growth-1`; the roadmap's "What grows with
-the study, measured on 172 before anything is built"): the bundle's bytes, each table's rows and bytes packed and
-unpacked, each campaign part's bytes and report cycle, the controller's last pass (`evidence/system.json`), and each
-reader's time and peak memory, each run as a child of its own (its `VmHWM`, read as it runs, so the figure is the reader's and not its parent's). Each quantity
-is then carried to 10,000 and 100,000 laws: on a line through this bundle and an earlier one (`--against`, 171's
-progress bundle by default, `tests/fixtures/bundle_growth_171.json`, measured at 838 on the sandbox: 1,005 laws,
-the decisions table 134.8 MB unpacked, `counters_reading.py` 15 s and 470 MB at its peak), or, with no earlier one, in
-proportion to the laws, an upper bound. A peak past the sandbox's 7 GB is marked. About a minute on 171's bundle.
-
-    python3 tools/bundle_growth.py <bundle or its folder> [--against <earlier --json>] [--readers <name> ...|none] \
-        [--json <out>] [--md <out>]
-
 ## tools/calibrate_census_memory.py
 
 Each calibration family's census memory price.
@@ -263,8 +249,7 @@ The decisions of a bundle on disk, for the readers that read every decision (842
 from there law by law (`by_law`), each law's latest decision at a size (`latest`), each law's last decision
 (`last_of_each_law`), every row in decision order (`every`) or one row by its id (`row`). The readers hold one law's
 decisions at a time, so their memory stays flat with the study's size: on 172's last bundle `tools/counters_reading.py`
-went from 1,032 MB to 139, `tools/study_172_reading.py` from 1,033 to 144 and `tools/design_on_a_bundle.py` from
-1,278 to 273, each reading as before byte for byte. The disk is the decisions' own size (about 40 GB at 100,000 laws).
+went from 1,032 MB to 139 and `tools/design_on_a_bundle.py` from 1,278 to 273, each reading as before byte for byte. The disk is the decisions' own size (about 40 GB at 100,000 laws).
 A library, not a command.
 
 ## tools/deep_reading.py
@@ -344,18 +329,6 @@ The settling rule's finite-size slack, fitted from the seed calibration table.
 
     python3 tools/finite_size_tolerance.py            # whether the committed fits are current
     python3 tools/finite_size_tolerance.py --write    # fit again from calibration/seed_table.json
-
-## tools/lattice_cost.py
-
-What the six lattice starts cost above 4,096 (842, contract `gsd-lattice-cost-1`; the operator, 2026-11-21 19:52:
-"that's the one I want to investigate more on for sure"), from the bundle's chains table, which carries each chain's
-moves, accepted moves, work in the campaign's unit and seconds since 841. By size, the twins' work (the chains from
-empty and from random) and the lattices', by start, and the lattice chains frozen there (no move accepted on any of the
-law's seeds: no edge changed); from 4,096 on, the lattices' share of the work and of the engine's seconds; for each
-scoring law, the share of its work above 4,096 its lattice chains took and whether a twin chain earned any of the
-score's points. A bundle made before 841 has no chain's work, and the reader says so.
-
-    python3 tools/lattice_cost.py <bundle or its folder> [--json <out>]
 
 ## tools/damaged_torus.py
 
@@ -492,17 +465,6 @@ second chain, and the count carried to the survey's larger sizes as a projection
     python3 tools/planted_control.py run --out <runs.json> [--jobs 2] [--sizes 64,256]
     python3 tools/planted_control.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
-## tools/islands_effect.py
-
-What running a seed's chains as islands changes (948, `research/islands_effect.py`, contract
-`gsd-islands-effect-1`). From a study bundle it finds the seeds whose lattice chains were skipped because the chain
-from empty reached the cap, picks some of each size, each of its own law, and runs each again in this tree twice,
-tied and as islands, with the campaign's own policy from the study's design: whether tied it is the bundle's record
-to the bit, whether as islands the recorded chains are the same, and which skipped chains now run, with what they
-ended at. On 185's bundle, 60 seeds to 1,024 in nine minutes: `graph_scale_dynamics/resources/readings/islands_effect_1.json`.
-
-    python3 tools/islands_effect.py <bundle> [--at-most 1024] [--per-size 4] [--engine rust] [--json <file>]
-
 ## tools/class_rules.py
 
 How few rules tell a dex's classes (1032, `graph_scale_dynamics/research/compression.py`, `gsd-class-compression-1`;
@@ -603,17 +565,6 @@ read otherwise (250 laws): 896 another number of seeds, 85 other seeds or starts
 chain, none the same moves read otherwise; 4,456 of 95,670 chains that ran had no time. 40 s.
 
     python3 tools/repeat_reading.py <dex> [--json <file>]
-
-## tools/class_shadow.py
-
-The class reader in shadow (1056, `graph_scale_dynamics/research/class_shadow.py`, `gsd-class-shadow-1`): a start the
-class reader calls "another dimension" at 4,096 keeps the word only where its d_V moved by a quarter or less from 1,024
-(every lattice of the calibration table does) and its reach grew as its d says (`law_score.scale_at`); otherwise it is
-"unsettled" and the law's class key is read again. Says how many starts settle and why the rest do not, the laws that
-change class key and the moves, the class keys and their behaviours under both readings. On the dex of
-2026-12-11T14:56:19Z: 15 of 142 starts settle, 126 fail on d_V (which rises, median +0.51), 59 of 65 laws change key.
-
-    python3 tools/class_shadow.py <dex> [--json <file>]    # 18 s
 
 ## tools/own_space_healing.py
 
@@ -1511,7 +1462,7 @@ and parked, the recorded scores by what a law does, any twin start reading above
 judged again by all eight starts against the curves' verdict, and where each line's first change falls by each
 judge; the edges (across which a condition changes, on which it still does at 16,384, which are edges by the new
 judge and hold by it); a kept lattice told early, per start and per law; each start from 4,096 to 16,384; where the
-search's time and the push list went by the centre's class. On study 181's bundle: `docs/build_notes/BUILD913_NOTES.md`.
+search's time and the push list went by the centre's class. On study 181's bundle: 913's notes.
 `--json` keeps every row, the lines and edges one by one.
 
     python3 tools/conditions_reading.py <bundle or its .tar.zst> [--json <out>]
@@ -1543,7 +1494,7 @@ probes read on a lattice no law moved, by lattice and size (the instrument alone
 lattices stand, a ring-maker or not, what the chain from empty does) and how many of them there are; where the
 evolving time goes, by size and start; and how the starts that read nothing end. It reads the dex campaign named in
 the bundle's `focus.json` unless `--campaign` names another. Under a second on study 180's bundle (230 laws to 4,096);
-its reading is in `docs/build_notes/BUILD911_NOTES.md`.
+its reading is in 911's notes.
 
     python3 tools/dex_patterns.py <bundle or its .tar.zst> [--campaign <id>] [--json <out>] [--md <out>]
 
@@ -1934,7 +1885,7 @@ size below told wrong; says since which size each start has read its state at 4,
 by size; and scores the dex by both scores. One table a bundle, a section a scheme, and whether each scheme passes
 the two bars 915 set (70% of its edges held, 95% of the laws read twice classed the same). `--list` prints every
 part and scheme with what it does. Its readings of studies 181 and 182 are in
-`docs/build_notes/BUILD915_NOTES.md`. About two minutes on 181's bundle.
+915's notes. About two minutes on 181's bundle.
 
     python3 tools/schemes_compared.py <bundle or its .tar.zst> [--scheme <name>]... [--json <out>]
     python3 tools/schemes_compared.py --list
@@ -2056,21 +2007,6 @@ size, core-hours by size, lattice fates and score on this tree's rule, with the 
 Nothing is committed from it since 799; a law's end is the folder's last word on it (the bundle's `tables/laws.ndjson.gz`), and its title names the bundle's own study.
 
     python3 tools/study_baseline.py <study bundle folder> --out <path without .json>
-
-## tools/study_172_reading.py
-
-Study 172's criterion read on a bundle in one command (836, contract `gsd-study-172-reading-1`, against
-`graph_scale_dynamics/resources/readings/study_172_criterion.json`): R1 every decision replayed and the counters held
-to what was recorded (`tools/counters_reading.py`), R2 report 23's ranked laws for an unresolved zero-temperature seed
-after the ceiling, R3 the gates' ledger and how every law ended, R4 one die at 1,024 (each decision replayed with each
-fact gate alone acting, so a law's gates are known; the share that went on, by one gate or two or more; and, on a
-design with `one_die`, every law against its pick), R5 the share the three stopped at 1,024, R6 over_budget before
-65,536, R7 the core-hours from each campaign's `evidence/system.json`. On another study's bundle it says so and reads
-the same numbers as a dry run: on 171's progress bundle R4 and R7 fail, as separate dice and 1,000 unfinished laws
-should. About 12 s there; exits 1 if an item fails. Since 842 it reads its decisions from a disk index
-(`tools/decision_index.py`): 144 MB on 172's last bundle, where it held 1 GB.
-
-    python3 tools/study_172_reading.py <bundle or its .tar.zst> [--json <out>]
 
 ## tools/study_explorer.py
 

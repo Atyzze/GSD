@@ -1,4 +1,4 @@
-# Where we are, at build 1130
+# Where we are, at build 1131
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -62,22 +62,23 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**1122** is made: films on every free slot, with their time left and a window to play them in; the law page read again within a second; every campaign in the
-explorer. **1123** is made: every start is a job of its own, asked, run, certified and shown by itself, so a **+** under triangular runs triangular and
-nothing else; whether empty and random agree is read afterwards and stops no run. It needs a fresh folder. **1124** is made: a run no longer waits for a new Python to start, "frozen" is said only of a start that moved nothing, and 195's reading is committed. **1125** is
-study 196, ready to start: campaign 0 draws blind whenever nothing else waits, with no limit, and the gate that parked laws whose starts all end alike
-holds none back any more (on 195's laws it would have stopped 16 that score, five at the dex's top score). **1126** is made: the Dex page is a list of classes, 78 on dex 195, and a
-click on one opens its page; a film gives every degree its colour, goes on while its energy falls and has its last frame as its thumbnail. **1127** is made: a class's page says which one
-number tells it from the classes nearest to it, and shows its laws' films. **1128** is made: a start that cannot move is proved so before it runs. On 195 that is 10,551 of 99,403 runs, and none of them moved.
-**1129** is made: every run's length and time are told before it begins. **1130** is made: a run may end as told, once a design asks and a folder's own count shows no wrong call. **1131** reads 196 for the
-first time, and hands the tree over clean. After it, your order: every run's time and length told ahead, one last update of the blind draw's gates, the loop until a week shows nothing
-new, the curvature term and one more, the targeted sweeps, the engines compared, directed graphs last (`docs/ROADMAP.md`, "After 1131"). Half of each build goes to folding.
+**The ten builds you approved on 2026-12-21 are made.** What they changed for you:
+
+- **Every start is a run of its own** (1123): a **+** under triangular runs triangular and nothing else, with its own seeds, bar, time and verdict. It needs a fresh folder.
+- **Films** (1122, 1126, 1127): made on every free slot before the blind draw, with a time left; every degree its own colour; on until the energy stops falling; the last frame as the thumbnail; a film you
+  rename stays yours.
+- **Classes** (1126, 1127): the Dex page is a list of them, 78 on dex 195, and a click opens one: what its laws share, their ranges, and the one number that tells it from the classes nearest to it.
+- **What is known before a run** (1128 to 1130): whether a start can move at all (10,551 of 195's 99,403 runs could not, and none did), how long a run needs and how much time it takes (at 65,536
+  typically within 1.13 times). All of it counts beside the runs and decides nothing yet. And a run no longer waits for a new Python to start (1124).
+
+**Then your order of 2026-12-22**: every run's time and length told ahead, one last update of the blind draw's gates, the loop until a week shows nothing new, the curvature term and one more, the targeted
+sweeps, the engines compared, directed graphs last (`docs/ROADMAP.md`, "After 1131"). Half of each build goes to folding.
 
 ## The decision in front of you
 
-**Start study 196 in a new, empty folder, on 1125 or later**: `uv run python main.py run --allow-host <host> --study 196`. If it runs on 1125 already, stop it, unpack the newest over it and start
-it again with the same command: nothing it runs or judges changed. 195's folder stays on 1122 (1123 and later refuse it) and may be stopped first and kept. Nothing else waits on you. Later,
-when it suits: which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
+**Start study 196 in a new, empty folder**, on 1125 or later: `uv run python main.py run --allow-host <host> --study 196`. If it runs already, stop it, unpack the newest build over it and start it again
+with the same command: nothing it runs or judges changed. 195's folder stays on 1122 and may be kept as it is. **May starts proved unable to move run short in 196?** They end sooner and nothing they show changes; as committed they do not. Later, when it suits: which parked ideas close (`docs/ROADMAP.md`,
+"Questions for the operator").
 
 ## Words you will see
 

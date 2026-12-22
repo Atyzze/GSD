@@ -29,7 +29,7 @@ listener; at most one core; back under target within 30 s of a burst; memory fla
 
 ## The rounds
 
-**1035, round 1, made** (`docs/build_notes/BUILD1035_NOTES.md`): one event stream a browser, hidden tabs silent,
+**1035, round 1, made** (1035's notes): one event stream a browser, hidden tabs silent,
 `Retry-After` honoured, a deadline on every fetch; the control lane; a slot held only for the work; one scan of the
 study; every read's deadline passed from the proxy to the database; the failing batch named; `/api/capacity` and the
 System page's panel. As built, against the analysis: a viewer waits for a slot at most half the time its proxy has
@@ -37,7 +37,7 @@ left (0.6 s for a 1.5 s route), and a read's statement stops at what is left, or
 with round 2's pool. Its gate as measured: ten Chrome tabs answer within 1 s on one stream; the bundle is made under
 the reproduction's load every time and the scan runs once; the reports status still met a full pool once in 34.
 
-**1036, round 2, made** (`docs/build_notes/BUILD1036_NOTES.md`): a viewer's request never touches the database.
+**1036, round 2, made** (1036's notes): a viewer's request never touches the database.
 The harness in the tree (`tools/load_dashboard.py`); one general shelf of snapshots (`services/api/snapshots.py`)
 made from the overview's cache, the Reports page's status on it; a law's shared answers served old while one rebuild
 runs, a reading marking them old; the producers, the viewers' reads and the control lane on one `psycopg_pool` pool;
@@ -48,7 +48,7 @@ the landscape's meta were already one shared answer or a file, and stay so; the 
 ledger, performance, schema, calibration) still read under a viewer's slot on each ask, and go onto shelves at round
 3. Its gate as measured is in the notes.
 
-**1037, round 3, made** (`docs/build_notes/BUILD1037_NOTES.md`): one stream for every browser, and the host's
+**1037, round 3, made** (1037's notes): one stream for every browser, and the host's
 study of 366 campaigns (its System page on 1036: every campaign's overview rebuilt each tick, three at a time, the
 header two minutes old): a campaign with nothing to do is rebuilt every 10 minutes, its landscape too, and the study
 merged once a change. The web process
@@ -64,14 +64,14 @@ reads of the System page still take a viewer slot when asked.
 
 **Seen beside it, not the dashboard's**: on the same page the controller's heartbeat was 102 s old at 95% of a core,
 its verdict `SCHEDULER_SNAPSHOT_LAG`, with 366 active campaigns: the fleet's own loop at that many campaigns is a
-question for the plan after round 4. **Taken first, as 1038** (`docs/build_notes/BUILD1038_NOTES.md`; the operator
+question for the plan after round 4. **Taken first, as 1038** (1038's notes; the operator
 at 14:18, "right 1 campaign for each class ...too many classes, that should reaaaly be consolidated", and at 15:24,
 "yes continue" to option A): a class's own campaigns rest once every law of them is decided, nothing of them is
 queued and the focus has moved on, and wake when work is put into them, so the controller passes only campaigns
 with something to do. Option B, one campaign a part for the whole study with the class a column of the law, is
 the step after if the count of active campaigns still grows; it touches the schema and every reader of a campaign.
 
-**1039, round 4, made** (`docs/build_notes/BUILD1039_NOTES.md`): the capacity lane runs alone in the release after the
+**1039, round 4, made** (1039's notes): the capacity lane runs alone in the release after the
 full lane, two runs of `tools/load_dashboard.py` judged against the target (50 viewers of three tabs at 0.24 of a
 core, the header's p99 9 to 15 ms, the press 0.07 s, the database work within 5% of one viewer's once the reports'
 status rebuilt on a steady beat); the CPU measured in every run; and, for the soak, the dashboard measures itself a

@@ -9,11 +9,11 @@ and which were closed.
 
 * **The budget is read only between chunks** (821 on 169, 99 seeds past it; 172, 127): made at 840, a stop inside the
   chunk in both engines at the same move, the seed ending on its last whole chunk; a stop waits 120 s for the save
-  and a seed saves inside a long chunk (`docs/build_notes/BUILD840_NOTES.md`). Left open by it: the first chunk runs
+  and a seed saves inside a long chunk (840's notes). Left open by it: the first chunk runs
   whole; a save is JSON of every chain's edges, 19 s at 65,536 at mean degree 32, and grows with N, so before a study
   deeper than 65,536 the state is written faster or the wait is scaled.
 
-* Taken at 837 (`docs/build_notes/BUILD837_NOTES.md`): a seed whose worker commits reads `committing`; the release
+* Taken at 837 (837's notes): a seed whose worker commits reads `committing`; the release
   ships only what git tracks and names what it left; `tests/integration/test_operator_path.py` runs its fleet in a
   folder of its own; the Campaigns page divides the fleet all or nothing and answers a failure as what failed; a
   deletion checks its guard again under the maintenance lock; the disordered reader leaves a study's controls out;
