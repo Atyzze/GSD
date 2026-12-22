@@ -83,3 +83,11 @@ def test_the_laws_both_studies_drew_are_set_side_by_side():
     now = T.by_law([_row(start, 4096) for start in EVERY])
     was = T.by_law([_row(start, 4096) for start in EVERY[:4]] + [_row("empty", 4096, candidate_id="other")])
     assert T.beside(now, was) == {"laws": 1, "all_eight_now": 1, "all_eight_before": 0, "starts_now": 8, "starts_before": 4}
+
+
+def test_a_larger_size_waits_for_the_smaller_ones_of_its_law_and_that_is_no_wait_for_a_slot():
+    from tools import study_197_reading as T
+    runs = [{"campaign_id": "3", "candidate_id": "law", "n": 1024, "created_utc": "2026-12-22T20:04:08Z", "finished_utc": "2026-12-22T20:27:17Z"},
+            {"campaign_id": "3", "candidate_id": "law", "n": 4096, "created_utc": "2026-12-22T20:09:51Z", "finished_utc": "2026-12-22T20:38:11Z"},
+            {"campaign_id": "0", "candidate_id": "law", "n": 4096, "created_utc": "2026-12-22T20:09:51Z", "finished_utc": None}]
+    assert [row["created_utc"][11:19] for row in T.once_free(runs)] == ["20:04:08", "20:27:17", "20:09:51"]

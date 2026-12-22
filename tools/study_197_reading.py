@@ -121,6 +121,19 @@ def beside(held: dict, before: dict, n: int = 4096) -> dict:
             "starts_now": sum(now[law] for law in both), "starts_before": sum(was[law] for law in both)}
 
 
+def once_free(runs: list[dict]) -> list[dict]:
+    ended: dict[tuple, dict[int, str]] = {}
+    for row in runs:
+        held = ended.setdefault((str(row.get("campaign_id")), str(row.get("candidate_id"))), {})
+        n = int(row.get("n") or 0)
+        held[n] = max(held.get(n, ""), str(row.get("finished_utc") or ""))
+    out = []
+    for row in runs:
+        below = [at for n, at in ended[(str(row.get("campaign_id")), str(row.get("candidate_id")))].items() if n < int(row.get("n") or 0)]
+        out.append(dict(row, created_utc=max([str(row.get("created_utc") or ""), *below])))
+    return out
+
+
 def reading(bundle: Path, before: Path | None = None) -> dict:
     from graph_scale_dynamics.operations import dex as D
     from tools import study_193_reading as S193
@@ -137,7 +150,7 @@ def reading(bundle: Path, before: Path | None = None) -> dict:
     out = {"study": STUDY, "bundle": bundle.name,
            "progress": {"drawn": len(mine), "ended_in_order": len(ended), "judged_at": wanted, "whole": whole}, "census": census,
            "V1": v1(held, ended, [int(n) for n in bars["V1"]["sizes"]]), "V2": v2(tables["chains"]), "V3": v3(said), "V4": v4(said),
-           "V5": S195.t7(tables["chains"], tables["readings"], members, {}, False), "V6": S193.r6(tables["runs"], study),
+           "V5": S195.t7(tables["chains"], tables["readings"], members, {}, False), "V6": S193.r6(once_free(tables["runs"]), study),
            "V7": S196.q7(census, bars["V7"]), "V8": S196.q8(census, bars["V8"])}
     if before is not None:
         out["beside_196"] = beside(held, by_law(list(S194.table(Path(before), "chains"))))
