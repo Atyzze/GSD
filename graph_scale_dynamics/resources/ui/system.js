@@ -111,7 +111,7 @@
           ${navLink('Home','home','/')}${navLink('Dex','classes','/dex')}${navLink('Top','top','/top')}${navLink('Campaigns','campaigns','/campaigns')}${navLink('Explorer','explorer','/explorer')}${navLink('Reports','reports','/reports')}${navLink('Calibration','calibration','/calibration')}${navLink('System','system','/system')}
         </nav>
         <div class="gsd-header-actions">
-          <span id="gsdClock" class="gsd-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves every four seconds while the page hears the server, and turns amber when it has not for twelve">—</span>
+          <span id="gsdClock" class="gsd-clock" title="the server's time on its last answer, in your time zone (${esc(zoneName())}): it moves while the page hears the server, and turns amber when it has not for twelve seconds">—</span>
           <span id="gsdAdmin" class="gsd-admin-link" hidden></span>
           <button id="gsdSignOut" class="gsd-control gsd-sign-out" type="button" hidden title="Forget the admin token this browser keeps and the passphrase this tab keeps. This page stops being admin now, and the browser's other tabs with it.">sign out</button>
           <button id="gsdTheme" class="gsd-control" title="Toggle light/dark theme">☼</button>
@@ -182,7 +182,7 @@
     el.textContent = clockLocal(HEARD.server, {date: true, seconds: true});
     if (el.classList) { if (quiet > STALE_AFTER_MS) el.classList.add('stale-reading'); else el.classList.remove('stale-reading'); }
   }
-  const TICK_MS = 1000, REST_SHARE = 4, SEEN_MOST = 240;
+  const TICK_MS = 250, ASK_MS = 1000, HEARTBEAT_MS = 4000, REST_SHARE = 4, SEEN_MOST = 240;
   const GET_DEADLINE_MS = 35000, POST_DEADLINE_MS = 330000, BACKOFF_SECONDS = 4;
   const BACKOFF = {until: 0, said: 0};
   const pageHidden = () => typeof document !== 'undefined' && !!document.hidden;
@@ -211,7 +211,22 @@
     }
   }
   const BOXES = new Map();
-  const LIVE = {ticks: 0, asked: 0, unchanged: 0, changed: 0, patched: 0, replaced: 0, kept: 0};
+  const HEADER = 'header';
+  const LIVE = {ticks: 0, asked: 0, unchanged: 0, changed: 0, patched: 0, replaced: 0, kept: 0, deltas: 0, frames: 0, pulses: 0};
+  const DELTA = 'gsd-delta-1', DELTA_STATUS = 226;
+  function applied(old, delta) {
+    if (delta == null) return old;
+    const [kind, first] = delta;
+    if (kind === 0) return first;
+    if (kind === 1) {
+      const made = Object.assign({}, old);
+      for (const [key, found] of Object.entries(first)) made[key] = applied(old[key], found);
+      return delta.length < 3 ? made : Object.fromEntries(delta[2].map(key => [key, made[key]]));
+    }
+    const made = kind === 2 ? old.slice() : first.flatMap(run => Array.isArray(run) ? old.slice(run[0], run[0] + run[1]) : run.new);
+    for (const [at, found] of Object.entries(delta[delta.length - 1])) made[at] = applied(made[at], found);
+    return made;
+  }
   function createHttpClient({resolve=api, requestHeaders=headers, capacity=SEEN_MOST, copy=false, stats=LIVE}={}) {
     const seen=new Map(), pending=new Map();
     const clone=value=>copy?(typeof structuredClone==='function'?structuredClone(value):JSON.parse(JSON.stringify(value))):value;
@@ -233,11 +248,12 @@
     }
     async function json(path,method='GET',body){const r=await request(path,method,body); await requireOk(r,path,method); return r.json()}
     async function read(path){
-      const known=seen.get(path), r=await request(path,'GET',undefined,known?{'If-None-Match':known.tag}:{}); stats.asked++;
+      const known=seen.get(path), r=await request(path,'GET',undefined,Object.assign({'A-IM':DELTA},known?{'If-None-Match':known.tag}:{})); stats.asked++;
       if(r.status===304&&known){stats.unchanged++;remember(path,known);return {data:known.data,changed:false,tag:known.tag}}
       await requireOk(r,path,'GET');
-      const data=await r.json(), tag=r.headers&&typeof r.headers.get==='function'?r.headers.get('ETag'):null;
-      stats.changed++; remember(path,tag?{tag,data}:null);
+      const said=await r.json(), tag=r.headers&&typeof r.headers.get==='function'?r.headers.get('ETag'):null, partial=r.status===DELTA_STATUS&&!!known;
+      const data=partial?applied(known.data,said):said;
+      stats.changed++; if(partial)stats.deltas++; remember(path,tag?{tag,data}:null);
       return {data,tag,changed:!known||!tag||known.tag!==tag};
     }
     async function getFresh(path){
@@ -246,10 +262,10 @@
       }
       const result=await pending.get(path); return {...result,data:clone(result.data)};
     }
-    return {getFresh,getJson:path=>json(path),postJson:(path,body)=>json(path,'POST',body)};
+    return {getFresh,getJson:async path=>(await getFresh(path)).data,postJson:(path,body)=>json(path,'POST',body)};
   }
   const HTTP=createHttpClient();
-  const getFresh=HTTP.getFresh, getJson=HTTP.getJson, postJson=HTTP.postJson;
+  const getFresh=Object.assign(HTTP.getFresh,{applied}), getJson=HTTP.getJson, postJson=HTTP.postJson;
   function liveResource({endpoint,current,accept,onError,hasNote,render}){
     let pending=null, generation=0, forceDraw=false, suspended=0;
     function refresh(force=false){
@@ -323,8 +339,8 @@
     if(ended){cls=ended.cls==='failed'?'failed':'done';if(ended.cls==='done')fraction=1}
     return {fraction,cls};
   }
-  function progressBar({classes,fraction,fillClass='',extra='',attributes='',decimals=0}){
-    return `<span class="${classes}"${attributes}><span${fillClass?' class='+fillClass:''} style="width:${(100*fraction).toFixed(decimals)}%"></span>${extra}</span>`;
+  function progressBar({classes,fraction,fillClass='',extra='',attributes='',decimals=null}){
+    return `<span class="${classes}"${attributes}><span${fillClass?' class='+fillClass:''} style="width:${decimals==null?+(100*fraction).toFixed(1):(100*fraction).toFixed(decimals)}%"></span>${extra}</span>`;
   }
   function phaseOf(key) {
     let h = 2166136261;
@@ -341,17 +357,17 @@
     if (box.timer) clearTimeout(box.timer);
     BOXES.delete(key);
   }
-  function every(key, fn, {phase = null, now = true} = {}) {
+  function every(key, fn, {phase = null, now = true, rest = () => ASK_MS, apart = ASK_MS / 2} = {}) {
     stopEvery(key);
-    const box = {key, busy: false, timer: null, runs: 0, rests: 0,
+    const box = {key, busy: false, timer: null, runs: 0, rests: 0, told: true, asked: 0,
                  phase: phase == null ? phaseOf(key) : Math.max(0, Math.min(TICK_MS - 1, Math.round(+phase)))};
     BOXES.set(key, box);
     const run = async () => {
       box.timer = null;
       if (BOXES.get(key) !== box) return;
-      if (!pageHidden() && !box.busy && Date.now() >= BACKOFF.until && Date.now() >= box.rests) {
-        box.busy = true; box.runs += 1; LIVE.ticks += 1;
-        const began = Date.now();
+      const began = Date.now(), since = began - box.asked + TICK_MS / 2, due = since > (box.told ? apart : rest());
+      if (due && !pageHidden() && !box.busy && began >= BACKOFF.until && began >= box.rests) {
+        Object.assign(box, {busy: true, told: false, asked: began, runs: box.runs + 1}); LIVE.ticks += 1;
         try { await fn(); } catch (_) {} finally { box.busy = false; box.rests = Date.now() + REST_SHARE * (Date.now() - began); }
       }
       if (BOXES.get(key) === box) box.timer = setTimeout(run, untilNext(box.phase));
@@ -359,6 +375,21 @@
     box.timer = setTimeout(run, now ? 0 : untilNext(box.phase));
     return () => stopEvery(key);
   }
+  function tell(...keys) { for (const [key, box] of BOXES) if (!keys.length || keys.includes(key)) box.told = true; }
+  const FRAMES = new Map();
+  let frameTimer = null;
+  function drawFrame() {
+    frameTimer = setTimeout(drawFrame, untilNext(0));
+    if (pageHidden()) return;
+    LIVE.frames += 1;
+    for (const draw of FRAMES.values()) { try { draw(Date.now()); } catch (_) {} }
+  }
+  function frame(key, draw) {
+    FRAMES.set(key, draw);
+    if (frameTimer == null) frameTimer = setTimeout(drawFrame, untilNext(0));
+    return () => FRAMES.delete(key);
+  }
+  Object.assign(every, {tell, frame});
   function boxes() { return [...BOXES.values()].map(b => ({key: b.key, phase: b.phase, runs: b.runs, busy: b.busy})); }
   const HANDLERS = ['onclick', 'onchange', 'oninput', 'onsubmit', 'onkeydown', 'onkeyup', 'ontoggle', 'onpointerdown'];
   const USER_HELD = {DETAILS: ['open'], DIALOG: ['open']};
@@ -474,7 +505,7 @@
   }
 
   let campaign = null, overview = null;
-  function setText(id, text) { const e=document.getElementById(id); if(e)e.textContent=text; }
+  function setText(id, text) { const e=document.getElementById(id); if(e&&e.textContent!==String(text))e.textContent=text; }
   function setActivePage(page) {
     document.querySelectorAll('[data-gsd-page]').forEach(a => a.classList.toggle('active', a.dataset.gsdPage === page));
   }
@@ -510,15 +541,26 @@
     }
     return total;
   }
-  function updateHeader(d, roundtripMs) {
-    overview = d;
-    const r = d.system_resources || {}, bw = r.memory_bandwidth || {}, util = d.compute_utilization || {};
-    const counts = studyCounts(d);
+  function paintHost(r) {
+    const util = (overview || {}).compute_utilization || {}, bw = r.memory_bandwidth || {}, iowait = ((overview || {}).io_summary || {}).cpu_iowait_percent;
     const cpu = cpuShown(num(r.cpu_percent), Number(util.active_total ?? ((util.simulation_busy||0)+(util.analysis_busy||0))));
     setText('gsdCpu', cpu.text);
     const cpuNode = document.getElementById('gsdCpu');
     if (cpuNode) { if (cpu.stale) cpuNode.classList.add('stale-reading'); else cpuNode.classList.remove('stale-reading'); }
     setText('gsdCpuDetail', `${temp(r.cpu_temperature_celsius)} · ${watts(r.cpu_power_watts)}`);
+    setText('gsdRam', `${gib(r.memory_used_bytes)} / ${gib(r.memory_total_bytes)}`);
+    setText('gsdRamDetail', `${pct(r.memory_load_percent)} used · ${gib(r.memory_free_bytes)} available`);
+    setText('gsdMembw', gbps(bw.bandwidth_gbps));
+    const history = `${spark(bw.history_gbps)} ${bw.utilization_percent==null?'':Math.round(bw.utilization_percent)+'%'}`.trim();
+    const bwNode = document.getElementById('gsdMembwHistory'); if (bwNode && bwNode.innerHTML !== history) bwNode.innerHTML = history;
+    setText('gsdDisk', r.disk_write_bytes_per_second==null ? '—' : `W ${mbps(r.disk_write_bytes_per_second)}`);
+    setText('gsdDiskDetail', r.disk_read_bytes_per_second==null ? 'rate warming' : `R ${mbps(r.disk_read_bytes_per_second)} · ${iowait==null?'—':iowait+'%'} wait`);
+    return cpu;
+  }
+  function updateHeader(d, roundtripMs) {
+    overview = d;
+    const r = d.system_resources || {}, bw = r.memory_bandwidth || {}, util = d.compute_utilization || {};
+    const counts = studyCounts(d), cpu = paintHost(r);
     const cpuTile = document.getElementById('gsdCpu');
     const side = r.cpu_power_sidecar || {};
     const sidecarBecause = side.no_watts_because ? `\nWhy: ${side.no_watts_because}` : '';
@@ -547,9 +589,6 @@
       + (r.cpu_temperature_source ? `\nTemperature from ${r.cpu_temperature_source}` : '')
       + (r.cpu_temperature_path ? ` (${r.cpu_temperature_path})` : '')
       + '\nRun `main.py hardware` outside the fleet to compare.';
-    setText('gsdRam', `${gib(r.memory_used_bytes)} / ${gib(r.memory_total_bytes)}`);
-    setText('gsdRamDetail', `${pct(r.memory_load_percent)} used · ${gib(r.memory_free_bytes)} available`);
-    setText('gsdMembw', gbps(bw.bandwidth_gbps));
     const bwTile = document.getElementById('gsdMembwTile');
     const bwZeros = (bw.history_gbps || []).length >= 3 && (bw.history_gbps || []).every(v => +v === 0);
     if (bwTile) bwTile.title =
@@ -560,7 +599,6 @@
       + (bw.available && bw.status ? `\nCollector status: ${bw.status}` : '')
       + (bwZeros ? '\nEvery recent sample reads 0: a collector reading zeros has usually lost the AMD UMC counters '
         + 'to another perf session; `pgrep -af umc_mem_bandwidth` names every one.' : '');
-    const bwNode=document.getElementById('gsdMembwHistory'); if(bwNode) bwNode.innerHTML=`${spark(bw.history_gbps)} ${bw.utilization_percent==null?'':Math.round(bw.utilization_percent)+'%'}`.trim();
     const active = util.active_total ?? ((util.simulation_busy||0)+(util.film_busy||0)+(util.analysis_busy||0));
     const exposed = util.total_slots ?? util.scheduler_total_slots;
     const runnable = (util.queued_simulations||0) + (util.claimable_analyses||0);
@@ -586,10 +624,7 @@
         + '\nThe full verdict and its storage attribution are on the System page.'
         + '\nThe core-hours below are every campaign of this folder, as GRAPHS is.';
     }
-    setText('gsdDisk', r.disk_write_bytes_per_second==null ? '—' : `W ${mbps(r.disk_write_bytes_per_second)}`);
-    const iowait = d.io_summary?.cpu_iowait_percent;
     const ioLabel = bottleneck.state==='DISK_IO_LIMITED' ? 'I/O limiting' : 'not I/O-limited';
-    setText('gsdDiskDetail', r.disk_read_bytes_per_second==null ? 'rate warming' : `R ${mbps(r.disk_read_bytes_per_second)} · ${iowait==null?'—':iowait+'%'} wait`);
     const diskTile = document.getElementById('gsdDisk');
     if (diskTile) diskTile.title =
       `Physical device aggregate. ${ioLabel}.\n`
@@ -697,8 +732,9 @@
   function refreshNames(force) {
     if (NAMES.asked) return NAMES.asked;
     if (!force && Date.now() - NAMES.at < NAMES_EVERY_MS) return Promise.resolve(NAMES.laws);
-    NAMES.asked = getJson('/api/names').then(found => {
-      if (found && found.laws && typeof found.laws === 'object') {
+    NAMES.asked = getFresh('/api/names').then(({data: found, changed}) => {
+      NAMES.at = Date.now();
+      if (changed && found && found.laws && typeof found.laws === 'object') {
         NAMES.laws = found.laws;
         NAMES.codes = found.codes && typeof found.codes === 'object' ? found.codes : {};
         NAMES.at = Date.now();
@@ -789,17 +825,22 @@
       renderIncidentBanner([], null);
     }
   }
+  const ASKED_APART = new Set(['access', 'dashboard_response', 'system_resources']);
+  function sameSnapshot(was, now) {
+    return !!was && String(was.campaign_id) === String(now.campaign_id) && Object.keys(now).every(key => ASKED_APART.has(key) || was[key] === now[key]);
+  }
   async function poll() {
     try {
       if (!campaign) await selectCampaign();
       const asked=campaign;
       refreshNames();
-      const t0=performance.now(), d=await getJson('/api/overview/'+encodeURIComponent(asked));
+      const t0=performance.now(), d=(await getFresh('/api/overview/'+encodeURIComponent(asked))).data;
       const roundtrip=performance.now()-t0;
       if (String(asked) !== String(campaign)) return;
       failedPolls = 0;
       if (!d.dashboard_response?.pending) {
-        updateHeader(d,roundtrip);
+        if (sameSnapshot(overview, d)) { overview = d; paintHost(d.system_resources || {}); setText('gsdFresh', Math.round(roundtrip)+' ms'); }
+        else updateHeader(d,roundtrip);
         showFreshness(freshnessOf(d.dashboard_response, 0), d.dashboard_response?.incidents || []);
       } else {
         setText('gsdFresh',Math.round(roundtrip)+' ms');
@@ -818,8 +859,8 @@
     }
     finally { showClock(); }
   }
-  const WORK_GATHER_MS = 800, WORK_SPREAD_MS = 1200;
-  const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null,
+  const WORK_GATHER_MS = 1000;
+  const EVENTS = {source: null, live: false, last: null, handlers: new Set(), timer: null, said: null, handed: 0, host: {},
                   channel: undefined, following: false, leading: false};
   const EVENTS_NAME = 'gsd-events', LEASE_MS = 6000, RENEW_MS = 2000;
   const TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -828,12 +869,24 @@
     const was = EVENTS.said || {tables: [], readings: false, runs: false};
     EVENTS.said = {tables: [...new Set([...(was.tables || []), ...((said && said.tables) || [])])],
                    readings: !!(was.readings || (said && said.readings)), runs: !!(was.runs || (said && said.runs))};
+    for (const [key, box] of BOXES) if (key !== HEADER) box.told = true;
     if (EVENTS.timer) return;
     EVENTS.timer = setTimeout(() => {
-      EVENTS.timer = null; const told = EVENTS.said; EVENTS.said = null;
+      EVENTS.timer = null; EVENTS.handed = Date.now(); const told = EVENTS.said; EVENTS.said = null;
       for (const fn of EVENTS.handlers) { try { fn(told); } catch (_) {} }
       try { window.dispatchEvent(new CustomEvent('gsd:work', {detail: told})); } catch (_) {}
-    }, WORK_GATHER_MS + Math.floor(Math.random() * WORK_SPREAD_MS));
+    }, Math.max(EVENTS.handed + WORK_GATHER_MS - Date.now(), Math.floor(Math.random() * TICK_MS)));
+  }
+  function heardPulse(said) {
+    LIVE.pulses += 1;
+    if (Number.isFinite(said.at)) { HEARD.server = said.at; HEARD.at = Date.now(); }
+    Object.assign(EVENTS.host, said.host || {});
+    const moved = said.moved || [];
+    if (moved.some(name => campaign === 'study' ? name.startsWith('overview:') : name === `overview:${campaign}`)) tell(HEADER);
+    if (moved.length) { try { window.dispatchEvent(new CustomEvent('gsd:moved', {detail: moved})); } catch (_) {} }
+    if (pageHidden()) return;
+    if (said.host && overview) paintHost(Object.assign({}, overview.system_resources, EVENTS.host));
+    showClock();
   }
   function eventsName() { return `${EVENTS_NAME}:${route('/')}`; }
   function tellTabs(kind, body) {
@@ -849,6 +902,7 @@
       if (told.kind === 'live') EVENTS.live = !!told.live;
       else if (told.kind === 'ask') { if (EVENTS.leading) tellTabs('live', {live: EVENTS.live}); }
       else if (told.kind === 'work') { EVENTS.live = true; heardWork(told.said || {}); }
+      else if (told.kind === 'pulse') { EVENTS.live = true; heardPulse(told.said || {}); }
     };
     return EVENTS.channel;
   }
@@ -861,6 +915,10 @@
       source.addEventListener('work', ev => {
         let said = {}; try { said = JSON.parse(ev.data); } catch (_) {}
         heardWork(said); tellTabs('work', {said});
+      });
+      source.addEventListener('pulse', ev => {
+        let said = {}; try { said = JSON.parse(ev.data); } catch (_) {}
+        heardPulse(said); tellTabs('pulse', {said});
       });
       source.onerror = () => { EVENTS.live = false; tellTabs('live', {live: false}); };
     } catch (_) { EVENTS.source = null; EVENTS.leading = false; }
@@ -1006,7 +1064,7 @@
     applyTheme(theme);
     document.getElementById('gsdTheme').onclick=()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
     document.getElementById('gsdSignOut').onclick=()=>{ signOut().catch(() => {}); };
-    installRouter(); watchHeaderHeight(headerHost); every('header', poll, {phase: 0});
+    installRouter(); watchHeaderHeight(headerHost); followEvents(); every(HEADER, poll, {phase: 0, apart: 0, rest: () => EVENTS.live ? HEARTBEAT_MS : ASK_MS});
   }
 
   const LOCAL_ZONE = (() => {
@@ -1023,6 +1081,13 @@
     return Number.isNaN(parsed.getTime())?null:parsed;
   }
 
+  const FORMATS=new Map();
+  function formatOf(opts){
+    const key=JSON.stringify(opts);
+    if(!FORMATS.has(key)) FORMATS.set(key,new Intl.DateTimeFormat(undefined,opts));
+    return FORMATS.get(key);
+  }
+
   function localTime(value,{seconds=true,dateOnly=false}={}){
     const parsed=parseUtc(value);
     if(!parsed) return value==null?'—':String(value);
@@ -1030,7 +1095,7 @@
       ? {year:'numeric',month:'short',day:'2-digit'}
       : {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',
          ...(seconds?{second:'2-digit'}:{}) ,hour12:false};
-    try { return parsed.toLocaleString(undefined,opts); }
+    try { return formatOf(opts).format(parsed); }
     catch (e) { return String(value); }
   }
 

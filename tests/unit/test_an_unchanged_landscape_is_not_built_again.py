@@ -116,3 +116,20 @@ def test_a_fresh_landscape_is_not_checked_at_all(api, monkeypatch):
         api.get("/api/landscape/c1?meta=1")
     api.settle()
     assert checked == [] and len(api.launched) == 1, "inside its TTL the landscape is served as it is"
+
+
+def test_a_page_that_has_the_landscape_before_is_sent_what_changed_and_any_other_page_the_whole(api):
+    from graph_scale_dynamics.services.api import deltas
+    api.get("/api/landscape/c1?meta=1")
+    api.settle()
+    before = json.loads(api.body.read_text())
+    grown = {"campaign_id": "c1", "revision": "r2", "dimension_points": [{"candidate_id": str(at), "d": at / 3} for at in range(200)]}
+    more = {**grown, "revision": "r3", "dimension_points": [*grown["dimension_points"], {"candidate_id": "new", "d": 2.0}]}
+    api.body.write_text(json.dumps(grown))
+    assert deltas.leave_beside(api.body, deltas.read_before(api.body), more, len(json.dumps(more)))
+    api.body.write_text(json.dumps(more))
+    status, said = api.get("/api/landscape/c1?since=r2")
+    assert status == 200 and (said["since"], said["revision"]) == ("r2", "r3") and len(json.dumps(said)) < 300
+    assert deltas.applied(grown, said["delta"]) == more
+    for path in ("/api/landscape/c1", f"/api/landscape/c1?since={before['revision']}"):
+        assert api.get(path)[1] == more

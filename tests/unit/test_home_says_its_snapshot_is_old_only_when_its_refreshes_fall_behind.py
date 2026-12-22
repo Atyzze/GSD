@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SYSTEM = (ROOT / "graph_scale_dynamics" / "resources" / "ui" / "system.js").read_text(encoding="utf-8")
 node = shutil.which("node")
 STEP = 0.05
+OTHER_READS_EVERY = 1.0
 BUSY = "dashboard database capacity busy"
 
 
@@ -39,6 +40,7 @@ class _Api:
         self.shared = shared
         self.jitter, self.other_reads, self.rand = jitter, other_reads, random.Random(seed)
         self.now, self.built, self.errors, self.refreshing = 0.0, {}, {}, set()
+        self.read_again = 0.0
         self.waiting, self.running, self.held_until, self.stopped = [], {}, [], False
         self.ms = {}
 
@@ -91,7 +93,8 @@ class _Api:
             self.waiting = kept
 
     def poll(self, scope):
-        if self.other_reads:
+        if self.other_reads and self.now >= self.read_again:
+            self.read_again = self.now + OTHER_READS_EVERY
             self.held_until.append(self.now + self.other_reads)
         handler = _Handler()
         scope.serve(handler, "overview", {})
@@ -182,18 +185,22 @@ def test_a_batch_whose_refresh_failed_is_named_in_the_study_s_answer():
 
 
 def test_one_campaign_keeps_its_bound_and_a_paused_one_its_longer_ttl():
-    assert F.stale_after_seconds(1.0, [0.8], 1) == pytest.approx(12.0), "never under three ticks: a page read each second is not an alarm"
+    assert F.stale_after_seconds(1.0, [0.8], 1) == pytest.approx(12.0), "never under three ticks: a page read each tick is not an alarm"
     assert F.stale_after_seconds(1.0, [None], 1) == pytest.approx(12.0), "no build time read: the least"
     assert F.stale_after_seconds(16.0, [0.8], 1) == pytest.approx(48.0), "paused: three of its own ttl, as before"
-    assert F.stale_after_seconds(1.0, [2.0] * 11, 4) == pytest.approx(2.0 * (1.0 + PAGE_SECONDS + 3 * 2.0))
+    assert F.stale_after_seconds(1.0, [2.0] * 11, 4) == pytest.approx(2.0 * (1.0 + F.LOOK_SECONDS + 3 * 2.0)) == pytest.approx(16.0)
+    assert F.stale_after_seconds(PAGE_SECONDS, [2.0] * 11, 4) == F.stale_after_seconds(1.0, [2.0] * 11, 4), "a page drawn four times a second raises the banner no sooner"
     assert F.stale_after_seconds(1.0, [12.0] * 11, 4) == F.MOST_STALE_AFTER_SECONDS == 60.0, "a minute at most"
     assert F.build_seconds({"dashboard_response": {"build_ms": 877.1}}) == pytest.approx(0.8771)
+    assert F.build_seconds({"dashboard_response": {"build_ms": 3000.0, "read_once_ms": 2400.0}}) == pytest.approx(0.6), (
+        "a part read once and kept is not read again by the next build, so the rest is of what every build costs")
     assert F.build_seconds({"dashboard_response": {}}) is None
     reading = F.reading(1.0, [4.0, 6.0], 4)
     assert reading["slowest_build_seconds"] == 6.0 and reading["stale_after_seconds"] == pytest.approx(16.0)
 
 
-def test_a_snapshot_rests_four_times_what_it_took_so_reading_a_page_each_second_never_fills_a_core():
-    assert F.rest_seconds(1.0, [0.1]) == 1.0 and F.rest_seconds(1.0, [None]) == 1.0, "a quick build: every second"
+def test_a_snapshot_rests_four_times_what_it_took_so_a_page_drawn_four_times_a_second_never_fills_a_core():
+    assert F.rest_seconds(PAGE_SECONDS, [0.05]) == PAGE_SECONDS == F.rest_seconds(PAGE_SECONDS, [None]), "a quick build: every page tick"
+    assert F.rest_seconds(PAGE_SECONDS, [0.1]) == pytest.approx(0.4)
     assert F.rest_seconds(1.0, [0.5, 0.25]) == pytest.approx(3.0), "two batches at work rest four times what both took"
     assert F.rest_seconds(1.0, [9.0] * 11) == F.MOST_REST_SECONDS == 16.0 and F.rest_seconds(48.0, [0.1]) == 48.0

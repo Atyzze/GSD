@@ -24,7 +24,7 @@ from graph_scale_dynamics.operations.lifecycle_recovery import decision_backlog_
 from graph_scale_dynamics.research.coupling import COUPLING_STRATA, coupling_stratum
 from graph_scale_dynamics.research.law_identity import identity_context, node_identity
 from graph_scale_dynamics.research.proposal_intelligence import (
-    SCALING_PROFILES, scaling_profile,
+    SCALING_PROFILES,
 )
 from graph_scale_dynamics.scaleflow.equilibration import rung_certified
 from graph_scale_dynamics.scaleflow.flow import summary_dimensions as _summary_dims
@@ -33,7 +33,7 @@ from graph_scale_dynamics.scheduling.memory import (
     admission_headroom, memory_deferred_simulations,
     recorded_lease_reservations,
 )
-from graph_scale_dynamics.services.api import campaign_manager
+from graph_scale_dynamics.services.api import campaign_manager, explorer_rows, kept_parts
 from graph_scale_dynamics.services.api.host import (
     _cpu_iowait_percent, _note_swallowed, _service_process_sample, host_snapshot,
 )
@@ -459,8 +459,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         _note_swallowed("build_fast_overview", exc)
         compute_seconds = {}
 
-    for row in repo.conn.execute(
-        "SELECT jobs.campaign_id,"
+    for row in kept_parts.part(repo, ("counts",), lambda own: campaign_manager._grouped(
+        own, "SELECT jobs.campaign_id,"
         "COUNT(*) FILTER (WHERE kind='simulate') AS graph_jobs_created,"
         "COALESCE(SUM(attempts) FILTER (WHERE kind='simulate'),0) AS simulation_leases,"
         "COALESCE(SUM(attempts) FILTER (WHERE kind='analyze'),0) AS analysis_leases,"
@@ -471,7 +471,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "AND result_artifact IS NOT NULL AND updated_utc>=?) AS graphs_finished_last_hour "
         "FROM jobs GROUP BY jobs.campaign_id",
         (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 3600.0)),)
-    ):
+    )):
         created = int(row["graph_jobs_created"] or 0)
         highest = int(row["highest_graph_ordinal"] or 0)
         runtime_counts[str(row["campaign_id"])] = {
@@ -550,7 +550,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         _note_swallowed("build_fast_overview", exc)
         memory_reservations = {"total": 0, "budget": 0, "percent": 0.0}
     compute_utilization["memory_reservation"] = memory_reservations
-    operational_alerts = _focus_alerts(repo) + _stranded_work_alerts(repo, campaign_id, version) + _scratch_alerts(repo)
+    operational_alerts = _focus_alerts(repo) + kept_parts.part(
+        repo, ("stranded", str(campaign_id)), lambda own: _stranded_work_alerts(own, campaign_id, version)) + _scratch_alerts(repo)
     stranded = next((a for a in operational_alerts if a.get("code") == "STRANDED_SCIENTIFIC_WORK"), None)
     queued_simulations = int(compute_utilization.get("queued_simulations", 0) or 0)
     queued_analyses = int(analysis_runnable.get("claimable", 0) or 0)
@@ -592,7 +593,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         ),
     }
     try:
-        work_supply = campaign_manager.work_supply(repo)
+        work_supply = kept_parts.part(repo, ("supply",), campaign_manager.work_supply)
     except Exception as exc:
         _note_swallowed("capacity_work_supply", exc)
         work_supply = None
@@ -641,7 +642,8 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "note": "Disk throughput alone is not treated as proof of an I/O bottleneck; runnable work, spare scheduler capacity, and measured I/O stall evidence must agree.",
     }
 
-    rung_distribution = rung_distribution_for(repo, campaign_id, duration_samples, spec)
+    rung_distribution = kept_parts.part(
+        repo, ("ladder", str(campaign_id)), lambda own: rung_distribution_for(own, campaign_id, duration_samples, spec))
 
     elapsed_ms = round((time.monotonic() - started) * 1000.0, 1)
     return {
@@ -686,43 +688,28 @@ def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
     campaign = repo.campaign(campaign_id)
     if not campaign:
         return {"error": "unknown campaign"}
-    spec = campaign["spec"]
-    version = spec.get("analysis_version", ANALYSIS_VERSION)
+    spec, since = campaign["spec"], explorer_rows.newest_event(repo)
     jobs_by_candidate = repo.dashboard_job_snapshot(campaign_id)["current_by_candidate"]
     candidates = repo.candidates(campaign_id)
-    rung_rows = repo.campaign_rung_summaries(campaign_id, version)
+    rung_rows = repo.campaign_rung_summaries(campaign_id, spec.get("analysis_version", ANALYSIS_VERSION))
     latest_decisions = repo.latest_engine_decisions(campaign_id)
     codes = _ensemble_codes(repo, campaign_id)
     numbers, shared = identity_context(repo, campaign_id, True)
     nodes = []
     for candidate in candidates:
-        cid, law = candidate["candidate_id"], candidate["spec"]
-        proposed = candidate["state"] == "PROPOSED"
+        cid, law = str(candidate["candidate_id"]), candidate["spec"]
+        proposed = candidate["state"] == explorer_rows.PROPOSED
         rungs = [] if proposed else rung_rows.get(cid, [])
         known = {r["n"] for r in rungs} | (set() if proposed else {j["n"] for j in jobs_by_candidate.get(cid, [])})
-        decision = None if proposed else latest_decisions.get(str(cid))
-        stamps = [stamp for stamp in (candidate.get("updated_utc"), candidate.get("created_utc"),
-                                      (decision or {}).get("created_utc")) if stamp]
-        point = _authoritative_dimension_point(cid, {"rungs": [
-            {"n": r["n"]} | _published_dims(r["summary"]) for r in rungs]}) or {}
-        terms = (law or {}).get("terms") or []
-        nodes.append({
-            "candidate_id": cid, "ensemble_code": codes.get(str(cid)), "candidate_number": numbers.get(str(cid)),
-            **node_identity(cid, law, shared, campaign_id),
-            "lineage_parent": candidate["lineage_parent"], "law": law_label(law), "terms": terms,
-            "state": candidate["state"], "state_reason": candidate.get("state_reason"),
-            **({} if proposed else {"status": law_status.of_row({
-                "state": candidate["state"], "state_reason": candidate.get("state_reason"),
-                "largest_n": max(known, default=0) or None})}),
-            "coupling_stratum": coupling_stratum(law), "scaling_profile": scaling_profile(law),
-            "coefficient_scales": sorted({str((term.get("coeff") or {}).get("scale") or "one") for term in terms}),
-            "term_operators": sorted({str(term.get("op") or "unknown") for term in terms}),
-            "created_utc": candidate.get("created_utc"), "event_utc": max(stamps) if stamps else None,
-            "complexity": candidate["complexity"], "largest_n": max(known, default=0) or None,
-            "measured_rungs": len(rungs), "d_s_estimate": point.get("d_s_estimate"),
-            "d_s_source": point.get("d_s_source"),
-            "status_group": ("proposed" if proposed else
-                             "past" if candidate["state"] in TERMINAL_CANDIDATE_STATES else "active"),
-        })
-    return _build_exploration_map(nodes) | {"included": True, "available_count": len(candidates),
+        largest = max(known, default=0) or None
+        decided = None if proposed else (latest_decisions.get(cid) or {}).get("created_utc")
+        point = _authoritative_dimension_point(cid, {"rungs": [{"n": r["n"]} | _published_dims(r["summary"]) for r in rungs]}) or {}
+        nodes.append(explorer_rows.node(
+            candidate, identity=node_identity(cid, law, shared, campaign_id), coupling=coupling_stratum(law),
+            status=None if proposed else law_status.of_row({"state": candidate["state"], "largest_n": largest,
+                                                            "state_reason": candidate.get("state_reason")}),
+            law=law_label(law), code=codes.get(cid), number=numbers.get(cid), largest_n=largest, measured_rungs=len(rungs),
+            event_utc=max((s for s in (candidate.get("updated_utc"), candidate.get("created_utc"), decided) if s), default=None),
+            estimate=point.get("d_s_estimate"), source=point.get("d_s_source")))
+    return _build_exploration_map(nodes) | {"included": True, "since": since, "available_count": len(candidates),
                                             "filter_options": _filter_options(spec, candidates)}

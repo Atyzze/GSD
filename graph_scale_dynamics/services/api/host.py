@@ -7,6 +7,7 @@ import time
 
 import psutil
 
+from graph_scale_dynamics.domain.cadence import SAMPLE_SECONDS
 from graph_scale_dynamics.observability.host_resources import cpu_iowait_sampled, cpu_percent_sampled, system_resources
 
 _SERVICE_PROC_SAMPLES: dict[int, tuple[float, float, int | None, int | None]] = {}
@@ -92,7 +93,7 @@ def _cpu_iowait_percent() -> float | None:
 _HOST_SNAPSHOT: dict = {"at": 0.0, "value": None}
 _HOST_SNAPSHOT_LOCK = threading.Lock()
 _HOST_SNAPSHOT_INTERVAL_SECONDS = max(
-    0.1, float(os.environ.get("GSD_HOST_SNAPSHOT_INTERVAL_SECONDS", "4.0")))
+    0.1, float(os.environ.get("GSD_HOST_SNAPSHOT_INTERVAL_SECONDS", str(SAMPLE_SECONDS))))
 
 
 def host_snapshot(now: float | None = None) -> dict:

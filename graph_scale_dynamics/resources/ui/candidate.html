@@ -224,8 +224,8 @@ function seedsCell(size,n,rung){ const left=size&&size.left_window?placeLeft(siz
     ...(left?[el('div',{class:'push-seeds-said muted',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}: `:''}the time a seed takes here less what each has run`},left)]:[])); }
 function pushTick(nodes,at){ const now=at==null?Date.now():+at, all=sel=>document.querySelectorAll?Array.from(document.querySelectorAll(sel)):[];
   Array.from(nodes||all('.push-clock')).forEach(node=>{ const from=+node.getAttribute('data-from'); if(from) node.textContent=placeClock((now-from)/1000); });
-  if(!nodes) all('.push-seed-fill[data-of]').forEach(node=>{ node.style.width=`${Math.round(100*seedShare((now-node.getAttribute('data-from'))/1000,+node.getAttribute('data-of')))}%`; }); }
-if(typeof setInterval==='function'&&typeof document!=='undefined'&&document.querySelectorAll) setInterval(()=>pushTick(),1000);
+  if(!nodes) all('.push-seed-fill[data-of]').forEach(node=>{ node.style.width=`${(100*seedShare((now-node.getAttribute('data-from'))/1000,+node.getAttribute('data-of'))).toFixed(1)}%`; }); }
+if(window.GSD_SYSTEM&&window.GSD_SYSTEM.every&&window.GSD_SYSTEM.every.frame) window.GSD_SYSTEM.every.frame('seed clocks',()=>pushTick());
 function lawHref(law,campaign){return window.GSD_SYSTEM.lawHref(law,campaign)}
 function snapshotEnd(app){
   const shown=Array.from(app.querySelectorAll('[data-num]')).filter(n=>n.getClientRects().length&&!n.closest('.law-tab-off'));
