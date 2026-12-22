@@ -2,9 +2,6 @@ from __future__ import annotations
 
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 
-CONTRACT = "gsd-law-elsewhere-1"
-
-
 def _version(repo, campaign_id: str) -> str:
     return str(((repo.campaign(str(campaign_id)) or {}).get("spec") or {}).get("analysis_version") or ANALYSIS_VERSION)
 
@@ -37,10 +34,6 @@ def _public(row: dict) -> dict:
     return public_row(row, "summary_json") | {"channels": _published_channels(row["summary"]), "read_in": row["read_in"],
                                               "compute": {"n": row["n"], "jobs": 0, "attempts": 0, "core_seconds": 0.0,
                                                           "read_in": row["read_in"]}}
-
-
-def rungs(repo, candidate_id: str, campaign_id: str, have) -> list[dict]:
-    return [_public(row) for row in rung_rows(repo, candidate_id, campaign_id, have)]
 
 
 def richer(repo, candidate_id: str, campaign_id: str, payload: list[dict]) -> list[dict]:
@@ -148,4 +141,4 @@ def pushed_as(repo, spec: dict | None, law: str) -> dict | None:
     return push.home_of(focus.load(repo), str(law))
 
 
-__all__ = ["CONTRACT", "being_read", "measurements", "others", "pushed_as", "richer", "rung_rows", "rungs"]
+__all__ = ["being_read", "measurements", "others", "pushed_as", "richer", "rung_rows"]

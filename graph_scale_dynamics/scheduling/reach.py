@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-GIB = 1024 ** 3
-
-
 def _fmt_bytes(value) -> str:
     try:
         v = float(value)

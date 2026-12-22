@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 import collections
-import gzip
 import hashlib
-import json
-from pathlib import Path
 
 CONTRACT = "gsd-early-gate-1"
 FIRST = 256
@@ -17,20 +14,8 @@ CHOSEN = ("256 and 1024 in its term set", 50, 1.0)
 DEFERRED = ("1024", 50, 0.98)
 MODE = "measured"
 SHOWN_MISSES = 8
-DEX_CONTRACT = "gsd-dex-gates-1"
 TWINS_KEY = "the twins at 1024"
-DEX_KEYS = (TWINS_KEY,)
 QUIET = ("empty", "dark")
-SQUARES = "induced_square_count"
-TRIANGULAR = "triangular"
-KEPT_SIZES = (4096, 16384)
-COUNTED = ("count", "none_grew", "kept_stays_kept")
-DEX_RULE = ("a key the dex of 192 suggests, read as the early gate reads its own: the twins at 1024 takes the words of "
-            "the chain from empty and the random start's at N=1,024 as the pattern and judges only those two words at "
-            "4,096, so a law whose twins have settled would be held whatever its lattice starts do, a kept lattice "
-            "included; a held law grew where either twin reads anything but empty or dark at 4,096; and beside it a "
-            "rule on paper: a law whose energy penalises induced squares keeps the triangular lattice; measured only, "
-            "holding nothing, and read apart from the early gate the dex writes")
 RULE = ("a law's eight words at N=1,024 (and at 256, and its term set: which terms it has and whether it runs at zero "
         "temperature) are its pattern; once a pattern has been followed to N=4,096 by "
         "enough laws, all or nearly all of them reading the same there, the gate would hold a law that shows it at "
@@ -54,11 +39,6 @@ def terms_of(spec: dict | None) -> tuple:
     spec = spec or {}
     return (tuple(sorted({str(term.get("op")) for term in spec.get("terms") or []}))
             + (bool((spec.get("dynamics") or {}).get("zero_temperature")),))
-
-
-def squares_penalised(spec: dict | None) -> bool:
-    return sum(float((term.get("coeff") or {}).get("c0") or 0.0) for term in (spec or {}).get("terms") or []
-               if term.get("op") == SQUARES) > 0
 
 
 def twins_of(words) -> tuple | None:
@@ -224,32 +204,6 @@ def rows_of_dex(dex: dict, scheme: str | None = None) -> list[dict]:
     return rows
 
 
-def rows_of_bundle(root) -> list[dict]:
-    from graph_scale_dynamics.observability import conditions as C
-    from graph_scale_dynamics.research import class_prediction as P
-    root = Path(root)
-    late, specs = P.words_of_bundle(root, at_n=LATE)
-    early, _ = P.words_of_bundle(root, at_n=EARLY)
-    first, _ = P.words_of_bundle(root, at_n=FIRST)
-    when: dict[tuple, str] = {}
-    seconds: collections.Counter = collections.Counter()
-    with gzip.open(root / "tables" / "runs.ndjson.gz", "rt", encoding="utf-8") as handle:
-        for line in handle:
-            run = json.loads(line)
-            key = (str(run["campaign_id"]), str(run["candidate_id"]))
-            if int(run.get("n") or 0) >= LATE:
-                seconds[key] += float(run.get("wall_seconds") or 0)
-                if run.get("finished_utc"):
-                    when[key] = min(when.get(key, "~"), str(run["finished_utc"]))
-    word = lambda words, key: tuple(words[key][name] for name in C.ORDER)  # noqa: E731
-    rows = [{"law": key[1], "campaign": key[0], "first": word(first, key) if key in first else None,
-             "early": word(early, key), "late": word(late, key), "terms": terms_of(specs.get(key)),
-             "seconds": seconds[key], "when": when.get(key, "~")}
-            for key in late if key in early]
-    rows.sort(key=lambda row: (row["when"], row["campaign"], row["law"]))
-    return rows
-
-
 def reading(rows: list[dict]) -> dict:
     settings = [replay(rows, key=key, hits=hits, agree=agree) for key in KEYS for hits, agree in SETTINGS]
     chosen = next(found for found in settings if (found["key"], found["hits"], found["agree"]) == CHOSEN)
@@ -260,185 +214,6 @@ def reading(rows: list[dict]) -> dict:
                       if one["held"] and not one["misses"]]}
     found["said"] = said(found)
     return found
-
-
-def grew(row: dict) -> bool:
-    return any(word not in QUIET for word in twins_of(row["late"]) or ())
-
-
-def held_grew(rows: list[dict], *, key: str, hits: int, agree: float) -> dict:
-    held, let_on = gate_rows(rows, key=key, hits=hits, agree=agree)
-    grown = [rows[place]["law"] for place in sorted(held) if grew(rows[place])]
-    stopped = sorted(held | let_on)
-    stopped_grown = [{"law": rows[place]["law"], "how": "held" if place in held else "let on",
-                      "read": list(twins_of(rows[place]["late"]) or ())} for place in stopped if grew(rows[place])]
-    return {"held": len(held), "grew": len(grown), "grew_laws": grown[:SHOWN_MISSES], "let_on": len(let_on),
-            "stopped": len(stopped), "stopped_grew": len(stopped_grown), "stopped_grew_laws": stopped_grown[:SHOWN_MISSES]}
-
-
-def twin_patterns(rows: list[dict]) -> list[dict]:
-    found: dict = {}
-    seconds = sum(float(row.get("seconds") or 0) for row in rows)
-    for row in rows:
-        pattern = twins_of(row["early"])
-        one = found.setdefault(pattern, {"twins": list(pattern or ()), "laws": 0, "quiet": 0, "grew": 0,
-                                         "first_grower": None, "seconds": 0.0})
-        one["laws"] += 1
-        one["seconds"] += float(row.get("seconds") or 0)
-        if grew(row):
-            one["grew"] += 1
-            one["first_grower"] = one["first_grower"] or one["laws"]
-        else:
-            one["quiet"] += 1
-    for one in found.values():
-        one["hours_share"] = one.pop("seconds") / seconds if seconds else 0.0
-        one["quiet_at_1024"] = all(word in QUIET for word in one["twins"])
-    return sorted(found.values(), key=lambda one: (-one["laws"], one["twins"]))
-
-
-def kept_stays_kept(laws: list[dict], sizes: tuple[int, ...] = KEPT_SIZES) -> dict:
-    from graph_scale_dynamics.domain.names import LATTICES
-    kept = read = 0
-    seen: dict = {str(size): {"read": 0, "kept": 0} for size in sizes}
-    keepers: set[str] = set()
-    turned: list[dict] = []
-    for law in laws:
-        conditions = law.get("conditions") or {}
-        below = (conditions.get("below") or {}).get("states") or {}
-        at = {str(conditions.get("n")): {start: (one or {}).get("state")
-                                         for start, one in (conditions.get("starts") or {}).items()}}
-        above = conditions.get("above") or {}
-        if above.get("read"):
-            at[str(above.get("n"))] = above.get("states") or {}
-        for start in LATTICES:
-            if below.get(start) != "kept":
-                continue
-            kept += 1
-            keepers.add(str(law["law"]))
-            for size in seen:
-                word = (at.get(size) or {}).get(start)
-                if word is None:
-                    continue
-                read += 1
-                seen[size]["read"] += 1
-                if word == "kept":
-                    seen[size]["kept"] += 1
-                else:
-                    turned.append({"law": str(law["law"]), "start": start, "at": int(size), "read": word})
-    return {"kept_at_1024": kept, "laws": len(keepers), "read": read, "sizes": seen, "turned": len(turned),
-            "turned_starts": turned[:SHOWN_MISSES]}
-
-
-def paper_rule(laws: list[dict]) -> dict:
-    penalised = [law for law in laws if squares_penalised(law.get("spec")) and law.get("words")]
-    kept = [law for law in penalised if (law.get("words") or {}).get(TRIANGULAR) == "kept"]
-    keepers = [law for law in laws if (law.get("words") or {}).get(TRIANGULAR) == "kept"]
-    return {"classed": sum(1 for law in laws if law.get("words")), "penalised": len(penalised), "kept": len(kept),
-            "keepers": len(keepers), "found": sum(1 for law in keepers if squares_penalised(law.get("spec"))),
-            "otherwise": [str(law["law"]) for law in penalised if law not in kept][:SHOWN_MISSES]}
-
-
-def classed_laws(dex: dict) -> list[dict]:
-    out = []
-    for entry in dex.get("laws") or []:
-        classes = (entry.get("entry") or entry).get("classes") or []
-        out.append({"law": str(entry.get("law")), "spec": (entry.get("entry") or entry).get("spec"),
-                    "words": (classes[-1].get("words") if classes else None),
-                    "conditions": (entry.get("entry") or entry).get("conditions")})
-    return out
-
-
-def dex_reading(rows: list[dict], criterion: dict | None = None, laws: list[dict] | None = None) -> dict:
-    settings = [replay(rows, key=key, hits=hits, agree=agree) for key in DEX_KEYS for hits, agree in SETTINGS]
-    for one in settings:
-        one.update(held_grew(rows, key=one["key"], hits=one["hits"], agree=one["agree"]))
-    found = {"contract": DEX_CONTRACT, "mode": MODE, "rule": DEX_RULE, "laws": len(rows),
-             "settings": [{k: v for k, v in one.items() if k != "missed"} for one in settings],
-             "missed": {f"{one['key']} {one['hits']} {one['agree']:.2f}": one["missed"] for one in settings
-                        if one["missed"]},
-             "patterns": twin_patterns(rows),
-             "paper": None if laws is None else paper_rule(laws),
-             "kept": None if laws is None else kept_stays_kept(laws)}
-    if criterion is not None:
-        found["verdicts"] = dex_verdicts(settings, found["paper"], criterion, found["kept"])
-    return found
-
-
-def _not_yet(seen: int, least: int, what: str) -> dict:
-    return {"verdict": "not yet", "said": f"{seen:,} {what}: judged from {least:,}"}
-
-
-def _setting(settings: list[dict], bar: dict) -> dict | None:
-    return next((s for s in settings if (s["key"], s["hits"], round(s["agree"], 2))
-                 == (bar["key"], int(bar["hits"]), round(float(bar["agree"]), 2))), None)
-
-
-def _counted(name: str, bar: dict, settings: list[dict], paper: dict | None, kept: dict | None) -> dict:
-    kind = bar["kind"]
-    if kind == "paper":
-        if paper is None:
-            return {"verdict": "not read", "said": "no dex read"}
-        otherwise = paper["penalised"] - paper["kept"]
-        return {"verdict": "holds" if otherwise <= int(bar["otherwise_at_most_laws"]) else "fails",
-                "said": f"{paper['kept']:,} of {paper['penalised']:,} classed laws that penalise induced squares keep "
-                        f"the triangular lattice; {otherwise:,} do not"
-                        + (f": {', '.join(law[:12] for law in paper['otherwise'])}" if paper["otherwise"] else "")}
-    if kind == "kept_stays_kept":
-        if kept is None:
-            return {"verdict": "not read", "said": "no dex read"}
-        sizes = "; ".join(f"{seen['kept']:,} of {seen['read']:,} kept at {int(size):,}"
-                          for size, seen in kept["sizes"].items())
-        return {"verdict": "holds" if kept["turned"] <= int(bar["turned_at_most_starts"]) else "fails",
-                "said": f"{kept['kept_at_1024']:,} lattice starts on {kept['laws']:,} laws kept at 1,024: {sizes}"
-                        + "".join(f"; {one['law'][:12]} {one['start']} reads {one['read']} at {one['at']:,}"
-                                  for one in kept["turned_starts"])}
-    one = _setting(settings, bar)
-    if one is None:
-        return {"verdict": "not read", "said": f"{name}'s setting is not among those read"}
-    if kind == "count":
-        return {"verdict": "counted", "said": f"would hold {one['held']:,} of {one['laws']:,} laws "
-                                              f"({one['held_share']:.0%}), {one['spared']:.0%} of the hours at 4,096 "
-                                              f"and above; its let-through runs on {one['let_on']:,} more"}
-    return {"verdict": "holds" if one["stopped_grew"] <= int(bar["grew_at_most_laws"]) else "fails",
-            "said": (f"{one['stopped_grew']:,} of the {one['stopped']:,} laws it stops ({one['held']:,} held, "
-                     f"{one['let_on']:,} let on) grew from empty or random at 4,096"
-                     + ("; it stopped no law yet" if not one["stopped"] else "")
-                     + "".join(f"; {law['law'][:12]} ({law['how']}) reads {'|'.join(law['read'])}"
-                               for law in one["stopped_grew_laws"]))}
-
-
-def dex_verdicts(settings: list[dict], paper: dict | None, criterion: dict, kept: dict | None = None) -> dict:
-    out = {}
-    for name, bar in (criterion.get("bars") or {}).items():
-        if bar.get("kind") in COUNTED or "otherwise_at_most_laws" in bar:
-            out[name] = _counted(name, bar, settings, paper, kept)
-            continue
-        if bar.get("kind") == "paper":
-            seen = 0 if paper is None else paper["penalised"]
-            if seen < int(bar["least_laws"]):
-                out[name] = _not_yet(seen, int(bar["least_laws"]), "classed laws that penalise induced squares")
-                continue
-            share = paper["kept"] / paper["penalised"]
-            out[name] = {"verdict": "holds" if share >= float(bar["kept_at_least"]) else "fails",
-                         "said": f"{paper['kept']:,} of {paper['penalised']:,} keep the triangular lattice "
-                                 f"({share:.0%}, the bar {float(bar['kept_at_least']):.0%})"}
-            continue
-        one = _setting(settings, bar)
-        if one is None or one["laws"] < int(bar["least_laws"]):
-            out[name] = _not_yet(0 if one is None else one["laws"], int(bar["least_laws"]),
-                                 "laws read at 1,024 and 4,096")
-            continue
-        if "held_at_least" in bar:
-            out[name] = {"verdict": "holds" if one["held_share"] >= float(bar["held_at_least"]) else "fails",
-                         "said": f"would hold {one['held']:,} of {one['laws']:,} laws ({one['held_share']:.0%}, the bar "
-                                 f"{float(bar['held_at_least']):.0%}), {one['spared']:.0%} of the hours at 4,096 "
-                                 f"and above"}
-        else:
-            share = one["grew"] / one["held"] if one["held"] else 0.0
-            out[name] = {"verdict": "holds" if share <= float(bar["grew_at_most"]) else "fails",
-                         "said": f"{one['grew']:,} of the {one['held']:,} laws it would hold grew from empty or "
-                                 f"random at 4,096 ({share:.1%}, the bar {float(bar['grew_at_most']):.1%})"}
-    return out
 
 
 def said(found: dict) -> str:
@@ -474,8 +249,7 @@ def of_dex(dex: dict) -> dict:
         return {"contract": CONTRACT, "mode": MODE, "failed": f"{type(exc).__name__}: {exc}"[:300]}
 
 
-__all__ = ["COUNTED", "KEPT_SIZES", "gate_rows", "kept_stays_kept", "twin_patterns", "acts_on", "DEX_CONTRACT", "DEX_KEYS", "DEX_RULE", "QUIET", "SQUARES", "TRIANGULAR", "TWINS_KEY", "classed_laws",
-           "dex_reading", "dex_verdicts", "grew", "held_grew", "paper_rule", "squares_penalised", "target_of",
-           "twins_of", "DEFERRED", "DEFER_RULE", "SHARES_SEEN", "deferred", "held_rows", "CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE", "MODE", "RULE", "SETTINGS",
-           "SHOWN_MISSES", "let_through", "of_dex", "share_of", "terms_of", "pattern_of", "reading", "replay", "rows_of_bundle", "rows_of_dex",
-           "said", "short"]
+__all__ = ["gate_rows", "acts_on", "QUIET", "TWINS_KEY", "target_of", "twins_of", "DEFERRED", "DEFER_RULE",
+           "SHARES_SEEN", "deferred", "held_rows", "CHOSEN", "CONTRACT", "EARLY", "FIRST", "GATE", "KEYS", "LATE",
+           "MODE", "RULE", "SETTINGS", "SHOWN_MISSES", "let_through", "of_dex", "share_of", "terms_of", "pattern_of",
+           "reading", "replay", "rows_of_dex", "said", "short"]

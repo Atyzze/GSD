@@ -298,17 +298,3 @@ def regions_of_laws(repo) -> dict[str, dict]:
         for law in [holder, *region["points"]]:
             out.setdefault(str(law), mark)
     return out
-
-
-def reading(repo) -> dict | None:
-    state = load(repo)
-    if state is None:
-        return None
-    regions = []
-    for law, region in state["regions"].items():
-        regions.append({"holder": law, "label": region.get("label"), "state": region["state"],
-                        "score": region.get("score"), "points": len(region["points"]),
-                        "kind": region.get("kind"), "spotted_at": region.get("spotted_at"),
-                        "kinds": region.get("kinds"), "boundaries": region.get("boundaries")})
-    return {"contract": CONTRACT, "study": state["study"], "campaign": state["campaign"], "top": state["top"],
-            "regions": regions}

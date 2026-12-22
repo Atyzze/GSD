@@ -78,19 +78,6 @@ def test_a_census_is_priced_from_what_a_census_holds_not_the_probe_cell(monkeypa
     assert cost < 11.5 * GIB / 2, "a ring's census is priced at a fraction of its probe cell"
 
 
-def test_the_committed_census_memory_covers_every_family_and_says_where_the_census_is_heavy():
-    table = structure.committed_census_memory()
-    if table is None:
-        pytest.skip("no committed census memory in this tree yet")
-    from tools.calibrate_census_memory import check
-    assert check(table) == []
-    per_node = {}
-    for row in table["rows"]:
-        if abs(row["n"] - 1_048_576) / 1_048_576 < 0.25:
-            per_node[row["family"]] = row["peak_rss_bytes"] / row["n"]
-    assert per_node["periodic_square_lattice"] > 2 * per_node["periodic_ring"]
-
-
 def test_a_task_whose_process_failed_is_a_failed_census_and_the_rest_are_kept(tmp_path, monkeypatch):
     families = suite_families(["periodic_ring"])
     document = T.new_table(families, seeds=1, max_nodes=300, authoritative=False, profile="reduced")

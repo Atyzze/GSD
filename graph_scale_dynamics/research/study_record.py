@@ -15,13 +15,6 @@ def letters(states: dict | None, order) -> str | None:
     return "".join(LETTERS.get(states.get(name), "-") for name in order)
 
 
-def words_of(code: str | None, order) -> dict | None:
-    if code is None:
-        return None
-    back = {letter: word for word, letter in LETTERS.items()}
-    return {name: back.get(letter) for name, letter in zip(order, code, strict=True)}
-
-
 def record_of(dex: dict, *, study: str, name: str, sha256: str) -> dict:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.observability import schemes as S

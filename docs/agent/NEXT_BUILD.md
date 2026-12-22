@@ -101,8 +101,6 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bun
     python3 tools/study_194_reading.py <bundle> --json <file>              # 194's criterion, S1 to S7
     python3 tools/behaviour_reading.py read <bundle> --json <file>          # every start's word by size, the rules, the classes
     python3 tools/landscape.py <dex before> <dex after> --json <file>       # did anything change, beyond chance (1096)
-    python3 tools/stopped_by_empty.py <bundle> --json <file>                # 194's laws stopped with other starts at rest
-    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle>  # 193's, R1 to R7 (its split of the floor serves S5)
     python3 tools/doubling_reading.py <bundle, or a dex from 1063>          # the last doubling of every cell
     python3 tools/repeat_reading.py <dex>                                  # which repeat readings are repeats (1065)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size

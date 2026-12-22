@@ -634,19 +634,6 @@ def describe_reading(reading: dict) -> str:
     return f"{line}; {reason}" if reason else line
 
 
-def describe(handle: Handle | None, error: str | None = None) -> str:
-    if handle is None:
-        return f"no CPU power sidecar ({error or 'not started'}); the dashboard's CPU tile will show a dash"
-    conditions = handle.conditions()
-    capabilities = ", ".join(conditions["btop_capabilities"]) or "none"
-    where = ("inside the scratch namespace, where a capability does not reach a root-owned file"
-             if conditions["exec_inside_scratch_namespace"] else
-             "outside the scratch namespace, under the host's own uid mapping")
-    reason = why_no_watts(conditions)
-    line = f"btop pid={handle.pid} started {where}; capabilities {capabilities}"
-    return f"{line}; {reason}" if reason else line
-
-
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "publish":
         raise SystemExit(_publish(Path(sys.argv[2])))

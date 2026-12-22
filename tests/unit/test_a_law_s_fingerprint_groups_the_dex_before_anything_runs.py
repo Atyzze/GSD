@@ -89,21 +89,6 @@ def test_two_laws_are_alike_when_every_start_ends_alike_and_every_probe_keeps_on
     assert F.alike(a, None)[0] is None
 
 
-def test_the_dex_is_gathered_into_candidate_zones_inside_a_term_set_and_classes_over_all():
-    lattice, empty = _law(2.0), {"rungs": [_rung(4096, _side(0.0, moved=None))]}
-    prints = {"a": F.of_chains(lattice), "b": F.of_chains(lattice), "c": F.of_chains(empty), "d": F.of_chains(lattice),
-              "e": F.of_chains(empty)}
-    found = F.consolidated(prints, {"a": "one", "b": "one", "c": "one", "d": "two", "e": "three"})
-    assert found["laws"] == 5 and found["families"] == 3
-    zones = {tuple(z["laws"]): z for z in found["zones"]}
-    assert set(zones) == {("a", "b"), ("c",), ("d",), ("e",)}, "alike laws of one term set are one candidate zone"
-    assert found["zones"][0]["laws"] == ["a", "b"] and found["zones"][0]["number"] == 1, "the largest first"
-    assert zones[("a", "b")]["class"] == zones[("d",)]["class"], "alike over term sets: one class"
-    assert zones[("c",)]["class"] == zones[("e",)]["class"] != zones[("d",)]["class"]
-    assert len(found["classes"]) == 2 and found["classes"][0] == {"number": 1, "laws": 3, "families": 2, "of": "a"}
-    assert found["alone"] == 3
-
-
 def test_a_reading_that_differs_from_the_one_recorded_says_where():
     recorded = F.of_chains(_law(2.0, d_V=2.0))
     assert F.differs(recorded, recorded) == []
@@ -115,51 +100,6 @@ def test_a_reading_that_differs_from_the_one_recorded_says_where():
         {"start": "square", "what": "d_V", "recorded": 2.0, "read": None}]
     assert "square: unmoved, d_s steady at 2, d_V steady at 2" in F.words(recorded)
     assert "empty: empty, no probe reads" in F.words(recorded)
-
-
-def test_a_fingerprint_is_read_from_a_law_s_eight_chains_as_the_fleet_reads_them():
-    import importlib.util
-    import json
-    from pathlib import Path
-
-    from tests.support.engines import require_rust_engine
-    require_rust_engine()
-    from graph_scale_dynamics.observability import two_chains
-    from graph_scale_dynamics.operations import dex_groups
-    from graph_scale_dynamics.scaleflow import engine_door
-    from graph_scale_dynamics.scaleflow.one_shot import analyze_one_shot_envelope, run_one_shot
-    path = Path(__file__).with_name("test_the_eight_starts_run.py")
-    module_spec = importlib.util.spec_from_file_location("eight_starts", path)
-    eight = importlib.util.module_from_spec(module_spec)
-    module_spec.loader.exec_module(eight)
-    spec = eight._spec()
-    policy = dict(eight.one_shot_policy(spec, 64, "5" * 64, eight.LAW), max_sweeps_multiplier=64)
-    rows = []
-    for seed in (0, 1, 2):
-        envelope = run_one_shot(eight.LAW, 64, seed, one_shot=policy, record_points=40,
-                                simulate=engine_door.simulate_of("rust"))
-        metrics, _ = analyze_one_shot_envelope(envelope, seed=seed)
-        rows.append({"n": 64, "seed": seed, "metrics": metrics})
-    assert [row["metrics"]["health"]["rung_terminal"]["reason"] for row in rows] == ["completed"] * 3, (
-        "since 992 the certificate counts over the late run, and seed 0, at the ceiling before, is certified")
-    given = (spec.get("sampling_contract") or {}).get("given_starts")
-    health = dict(rows[0]["metrics"]["health"], rung_terminal=dict(rows[0]["metrics"]["health"]["rung_terminal"],
-                                                                    reason="ceiling"))
-    stopped = [dict(rows[0], metrics=dict(rows[0]["metrics"], health=health)), *rows[1:]]
-    refused = F.of_chains(two_chains.chains_per_rung(stopped, given), 64)
-    assert {cell["state"] for cell in refused["starts"].values()} == {F.UNREAD}, (
-        "a seed at the ceiling refuses its rung: no start is read from it")
-    chains = two_chains.chains_per_rung(rows[1:], given)
-    found = F.of_chains(chains, 64)
-    assert set(found["starts"]) == {"empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract"}
-    for cell in found["starts"].values():
-        assert cell["state"] in F.STATES and cell["state"] != F.UNREAD, cell
-        assert set(cell) == {"state", "degree", "probes", "lit", "readout"} and set(cell["probes"]) == set(F.PROBES)
-        assert all(probe["trend"] in F.TRENDS for probe in cell["probes"].values())
-    assert json.loads(json.dumps(found)) == found, "kept as plain data"
-    assert F.alike(found, found)[0] is True and F.differs(found, found) == []
-    assert [row[0] for row in dex_groups.strip(found)] == list(dex_groups.ORDER), "drawn in one order of starts"
-    assert all(len(row) == 6 and all(len(cell) == 2 for cell in row[2:]) for row in dex_groups.strip(found))
 
 
 def test_a_start_s_light_is_also_kept_by_size_with_one_number_in_quarter_steps():

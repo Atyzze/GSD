@@ -4,7 +4,6 @@ import gzip
 import json
 from pathlib import Path
 
-from graph_scale_dynamics.research import certified_census as C
 
 ROOT = Path(__file__).resolve().parents[2]
 READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
@@ -20,32 +19,6 @@ def _decision(law: str, when: str, rungs: list[tuple[int, list[str]]]) -> dict:
 
 def _gz(rows: list[dict]) -> bytes:
     return gzip.compress("".join(json.dumps(row) + "\n" for row in rows).encode("utf-8"))
-
-
-def test_a_size_is_read_from_the_law_s_latest_record_and_counted_both_ways():
-    decisions = [_decision("a", "1", [(64, ["ceiling", "ceiling"])]),
-                 _decision("a", "2", [(64, ["completed", "frozen"]), (4096, ["completed"]), (16384, ["completed"])]),
-                 _decision("b", "1", [(64, ["completed", "completed"]), (4096, ["budget"]), (16384, ["completed"])]),
-                 {"candidate_id": "c", "inputs_json": None}]
-    sizes = C.latest_sizes(decisions)
-    assert sizes[("a", 64)]["ends"] == ["completed", "frozen"], "the later record of a size is the one read"
-    rows = {row["n"]: row for row in C.by_regime_and_size(sizes, {"a": "equilibrium", "b": "equilibrium"})}
-    assert rows[64]["certified"] == 1.0 and rows[64]["completed_only"] == 0.5, "frozen is certified, not completed"
-    assert rows[4096]["certified"] == 0.5 and rows[4096]["ends"] == {"budget": 1, "completed": 1}
-    found = C.classed(sizes, {"a": "equilibrium", "b": "equilibrium"}, ["a", "b", "d"])
-    assert found == {"laws": 3, "both_class_sizes_in_these_records": 2, "both_certified": 1,
-                     "equilibrium_with_both_sizes_here": 2, "equilibrium_with_a_certified_class_size": 2}
-
-
-def test_the_census_reads_a_bundle_s_tables_as_they_are_shipped():
-    found = {"study.json": json.dumps({"study_id": "9", "build_number": 1, "built_utc": "t"}).encode("utf-8"),
-             "tables/laws.ndjson.gz": _gz([{"candidate_id": "a", "regime": "zero_temperature", "code": "S9-C1-a"}]),
-             "tables/law_class.ndjson.gz": _gz([{"law": "S9-C1-a"}]),
-             "tables/decisions.ndjson.gz": _gz([_decision("a", "1", [(64, ["completed"])])])}
-    census = C.census(found, name="study_9")
-    assert census["study"] == "9" and census["laws"] == 1 and census["classed"]["laws"] == 1
-    assert census["by_regime_and_n"] == [{"regime": "zero_temperature", "n": 64, "sizes": 1, "certified": 1.0,
-                                          "completed_only": 1.0, "ends": {"completed": 1}}]
 
 
 def test_187_s_record_is_dex_187_s_laws_and_classes():

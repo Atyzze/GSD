@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-COMPARED_AT = 4096
 OUTCOME_AT = 65536
 
 
@@ -30,32 +29,3 @@ def outcome_by_law(measurements: list[dict] | None, *, outcome_at: int = OUTCOME
             by_law[str(row.get("candidate_id"))].append(row)
     return {law: law_structure(rows).get("finite_dimension") for law, rows in by_law.items()
             if any(int(r["n"]) == outcome_at for r in rows)}
-
-
-def auc(scores: list[float], outcomes: list[bool]) -> float | None:
-    positive = [s for s, o in zip(scores, outcomes, strict=True) if o]
-    negative = [s for s, o in zip(scores, outcomes, strict=True) if not o]
-    if not positive or not negative:
-        return None
-    wins = sum((p > q) + 0.5 * (p == q) for p in positive for q in negative)
-    return round(wins / (len(positive) * len(negative)), 4)
-
-
-def judge(rows: list[dict], rule: dict) -> dict:
-    at = str(COMPARED_AT)
-    pairs = [(float((row.get("kappa") or {})[at]), float((row.get("mean_degree") or {})[at]),
-              bool(row["finite_at_65536"]))
-             for row in rows
-             if at in (row.get("kappa") or {}) and at in (row.get("mean_degree") or {})
-             and row.get("finite_at_65536") is not None]
-    finite = sum(1 for _, _, o in pairs if o)
-    out = {"laws": len(pairs), "finite": finite, "not_finite": len(pairs) - finite,
-           "auc_curvature": auc([-abs(k) for k, _, _ in pairs], [o for _, _, o in pairs]),
-           "auc_mean_degree": auc([-abs(d - 2.0) for _, d, _ in pairs], [o for _, _, o in pairs])}
-    if finite < int(rule["min_finite"]) or out["not_finite"] < int(rule["min_not_finite"]):
-        out.update(verdict="NOT YET", beyond_degree="NOT YET")
-        return out
-    out["verdict"] = "HELD" if out["auc_curvature"] >= float(rule["auc_at_least"]) else "DID NOT HOLD"
-    out["beyond_degree"] = ("YES" if out["auc_curvature"] >= out["auc_mean_degree"] + float(rule["beyond_degree_by"])
-                            else "NO")
-    return out

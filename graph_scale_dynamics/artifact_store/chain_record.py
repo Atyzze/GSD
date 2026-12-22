@@ -89,7 +89,3 @@ def decode_record(blob: bytes) -> dict:
 
 def read_record(store, digest: str) -> dict:
     return decode_record(store.get_bytes(digest, verify=True))
-
-
-def chain_names(record: dict) -> list[str]:
-    return [str(chain.get("start")) for chain in record.get("chains") or []]

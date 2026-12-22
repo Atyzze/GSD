@@ -63,18 +63,3 @@ def record(row: dict, *, root: Path | None = None) -> None:
                 handle.write(line)
         except OSError:
             pass
-
-
-def recent(limit: int = 50, *, root: Path | None = None) -> list[dict]:
-    path = log_path(root)
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()[-int(limit):]
-    except OSError:
-        return []
-    rows = []
-    for line in lines:
-        try:
-            rows.append(json.loads(line))
-        except ValueError:
-            continue
-    return rows

@@ -25,7 +25,7 @@ def _refused(route: dict) -> dict:
 
 def test_viewers_read_snapshots_and_the_database_work_is_the_producers_alone(tmp_path):
     found = _measure(tmp_path, 4, "--press-every", "0")
-    assert found["contract"] == "gsd-load-dashboard-2" and found["viewers"] == 4 and found["tabs"] == 3
+    assert found["contract"] == "gsd-load-dashboard-3" and found["viewers"] == 4 and found["tabs"] == 3
     assert found["servers"]["cpu_cores"] is not None and found["servers"]["rss_mb_to"] > 0
     assert found["opening"]["page"]["answered"] == found["opening"]["page"]["asked"] == 4 * 3 * 3
     database = found["database"]

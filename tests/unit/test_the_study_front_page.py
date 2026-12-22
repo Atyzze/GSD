@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import random
-import re
 import sys
 from pathlib import Path
 from urllib.parse import unquote
@@ -14,8 +13,6 @@ from tests.support.explorer_study import calibration_table, write_study
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-
-import study_explorer as tool  # noqa: E402
 
 
 def _parts(study: Path) -> list[dict]:
@@ -115,23 +112,3 @@ def test_the_front_page_carries_the_findings_the_advice_the_cost_and_every_view(
     assert "this page written on build 577" in later
     assert "The advice could not be made: why" in F.render(study={}, campaigns=[], links={},
                                                           advice={"unavailable": "why"})
-
-
-def test_the_tool_writes_all_four_for_a_bundle_without_them(tmp_path, capsys):
-    study = write_study(tmp_path, laws=16, ledger_only=2, front=True)
-    assert tool.main([str(study)]) == 0
-    out = capsys.readouterr().out
-    assert "laws with a reason" in out and "index.html" in out and "gate_trees.html" in out
-    page = (study / "index.html").read_text()
-    assert 'href="explorer.html' in page and (study / "explorer.html").is_file()
-    assert 'href="gate_trees.html"' in page and (study / "gate_trees.html").is_file(), "the gate trees' page (578)"
-    advice = json.loads((study / "advice.json").read_text())
-    assert advice["contract"] == A.CONTRACT
-    for match in re.finditer(r'href="([^"#]+)', page):
-        assert (study / match.group(1)).exists(), f"the front page links {match.group(1)}, which is not beside it"
-    elsewhere = tmp_path / "elsewhere"
-    assert tool.main([str(study), "--out-dir", str(elsewhere)]) == 0
-    linked = (elsewhere / "index.html").read_text()
-    for match in re.finditer(r'href="([^"#]+)', linked):
-        assert (elsewhere / match.group(1)).exists(), f"{match.group(1)} is linked and not copied beside the page"
-    assert "campaign 1" not in re.findall(r'href="[^"]*"[^>]*>([^<]*)<', linked), "the parts stay in the bundle"

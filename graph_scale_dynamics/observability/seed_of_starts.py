@@ -3,10 +3,6 @@ from __future__ import annotations
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.observability import meeting_reading
 
-CONTRACT = "gsd-seed-of-starts-1"
-SAID = ("a seed as every reading takes it: the runs of its starts, each a job of its own, put side by side; what is said of the seed as a "
-        "whole (its probes, its degrees, its ending) is said of its run from empty, each start's own ending stands under its name, every "
-        "check says whose it is, and whether another start agrees with empty is read here, from the late half of each run, and asked of none")
 NOT_RUN = {"valid": False, "refusal": "NOT_RUN", "reason": "no run from empty at this seed"}
 BY_START = ("chain_probes", "census", "curvature", "move_accounting", "accepted_moves")
 ENDS = ("ended_at_cap", "ended_at_its_room")
@@ -119,4 +115,4 @@ def joined(rows: list[dict]) -> list[dict]:
     return sorted(out, key=lambda row: (int(row["n"]), int(row["seed"])))
 
 
-__all__ = ["CONTRACT", "SAID", "joined", "joined_metrics", "metrics_of_run", "start_of_metrics"]
+__all__ = ["joined", "joined_metrics", "metrics_of_run", "start_of_metrics"]

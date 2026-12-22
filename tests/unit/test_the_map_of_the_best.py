@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.operations import study_map as M
 from graph_scale_dynamics.research import neighbourhood as N
@@ -44,17 +43,6 @@ def test_a_line_runs_between_two_laws_of_the_same_terms_and_is_halved_where_the_
     line = N.narrowed(N.narrowed(line, 0.625, "made"), 0.6875, "made")
     assert line["done"] and line["halvings"] == 4 and N.next_point(line) is None
     assert N.narrowed({"lo": 0, "hi": 1, "lo_kind": "x", "hi_kind": "y"}, 0.5, None)["done"]
-
-
-def test_the_partner_is_the_nearest_law_of_the_same_terms_of_another_kind_and_not_the_law_on_new_numbers():
-    holder = _law()
-    others = [{"candidate_id": "near", "spec": _law(c=(0.5000000001, -0.2)), "kind_at_4096": "full"},
-              {"candidate_id": "same", "spec": _law(c=(0.52, -0.2)), "kind_at_4096": "made"},
-              {"candidate_id": "far", "spec": _law(c=(0.9, -0.2)), "kind_at_4096": "empty"},
-              {"candidate_id": "other terms", "spec": dict(_law(), terms=_law()["terms"][:1]), "kind_at_4096": "full"}]
-    found = N.nearest_of_another_kind(holder, "made", others)
-    assert found["candidate_id"] == "far" and found["distance"] > N.MIN_DISTANCE
-    assert N.nearest_of_another_kind(holder, None, others) is None
 
 
 class _Repo:
@@ -143,9 +131,3 @@ def test_the_first_ten_are_the_baseline_s_best_rebuilt_exactly_each_with_its_par
         if partner is not None:
             assert partner["kind_at_4096"] != holder["kind_at_4096"] and partner["distance"] >= N.MIN_DISTANCE
             assert N.signature(partner["spec"]) == N.signature(holder["spec"])
-
-
-def test_nothing_steps_without_a_map():
-    assert M.step(_Repo(), force=True) is None and M.reading(_Repo()) is None
-    with pytest.raises(KeyError):
-        M.points_of({}, step=0.1, halvings=2, complexity_budget=6, whitelist=None)

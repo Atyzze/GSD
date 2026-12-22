@@ -18,8 +18,8 @@ def main(argv=None) -> int:
     parser.add_argument("bundle", help="a study bundle's folder, or its .tar.zst")
     parser.add_argument("--json", help="write the reading to this file")
     args = parser.parse_args(argv)
-    from tools import study_192_reading as R192
-    found = E.reading(R192.bundle_folder(Path(args.bundle)))
+    from tools import read_bundle as RB
+    found = E.reading(RB.unpacked(Path(args.bundle), RB.scratch_dir("gsd-range-edges-")))
     print(f"study {found['study']}: {found['said']}")
     print("  where the hours go, by part and size (share of all)")
     for part, share in found["split"]["parts"].items():

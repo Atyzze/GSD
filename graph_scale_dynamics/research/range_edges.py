@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 
 CONTRACT = "gsd-range-edges-reading-1"
-SIZES = (64, 256, 1024, 4096, 16384, 65536)
 JUDGE_N = 4096
 CONFIRM_N = 16384
 PROBES = ("d_s", "d_v", "d_b", "d_w")

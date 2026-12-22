@@ -14,7 +14,6 @@ IN_THE_BUNDLE_FROM = 4_096
 READ = ("edges", "max_degree", "components", "giant", "cycle_rank", "diameter_lower", "diameter_upper",
         "assortativity", "giant_leaves", "giant_max_degree")
 START_READ = ("kept", "lost_nodes", "lost_most", "new_nodes", "new_most")
-LATE_READ = ("from_move", "added", "removed", "start_lost", "start_back")
 KINDS = ("add", "delete", "swap")
 SETTLED_COUNTS = ("edges", "kept", "cycle_rank")
 SETTLED_SHARE = 0.005
@@ -248,6 +247,7 @@ def largest_piece_of_chain(compact: dict, chain: str | None) -> dict | None:
             "max_degree": end.get("giant_max_degree"), "degrees": end.get("giant_degrees")}
 
 
-__all__ = ["CENSUS_UP_TO", "CONTRACT", "CONTRACTS", "DIAMETER_UP_TO", "IN_THE_BUNDLE_FROM", "KINDS", "LATE_READ", "READ",
-           "START_READ", "accepted_of", "agree", "at_the_chunk", "at_the_end", "course_of", "keys_of", "largest_piece_of_chain",
-           "late_of", "looks_of_chain", "metrics_of", "of_chain", "point", "settled", "start_counts", "start_of_chain", "starts_of"]
+__all__ = ["CENSUS_UP_TO", "CONTRACT", "CONTRACTS", "DIAMETER_UP_TO", "IN_THE_BUNDLE_FROM", "KINDS", "READ",
+           "START_READ", "accepted_of", "agree", "at_the_chunk", "at_the_end", "course_of", "keys_of",
+           "largest_piece_of_chain", "late_of", "looks_of_chain", "metrics_of", "of_chain", "point", "settled",
+           "start_counts", "start_of_chain", "starts_of"]

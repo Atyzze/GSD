@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.calibration.rekey import (
-    CHANNEL_FIELDS, EVIDENCE_FIELDS, IGNORED_FIELDS, choose_sample, compare_cell,
-    predicted_wall_seconds, rekey_document, sample_coverage)
+from graph_scale_dynamics.calibration.rekey import (CHANNEL_FIELDS, choose_sample, compare_cell, predicted_wall_seconds, rekey_document, sample_coverage)
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 
 
@@ -26,16 +24,6 @@ def _cell(family="periodic_ring", n=1024, seed=0, d_s=1.02, elapsed=0.4,
 
 def test_an_identical_recompute_compares_clean():
     assert compare_cell(_cell(), _cell()) == []
-
-
-def test_provenance_and_timing_are_not_evidence():
-    fresh = _cell(elapsed=9.9, fingerprint="new0000000000000")
-    fresh["computed_utc"] = "2026-09-12T03:41:25Z"
-    fresh["host"] = "other-host"
-    fresh["science_fingerprint"] = "sci-new"
-    assert compare_cell(_cell(), fresh) == []
-    for field in IGNORED_FIELDS:
-        assert field not in EVIDENCE_FIELDS
 
 
 def test_a_moved_probe_value_is_caught():

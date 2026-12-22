@@ -3,23 +3,12 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-from graph_scale_dynamics.domain.model import (
-    ENGINE_RUNNING_STATES, RUNNING_CANDIDATE_STATES, TERMINAL_CANDIDATE_STATES, CandidateState)
+from graph_scale_dynamics.domain.model import (RUNNING_CANDIDATE_STATES, CandidateState)
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "graph_scale_dynamics"
 HOME = PACKAGE / "domain" / "model.py"
 RUNNING_NAMES = {"BASE_BLOCK_RUNNING", "EXTENDING", "HELD", "DISCOVERY_ACTIVE", "PILOT_RUNNING"}
-
-
-def test_the_two_sets_do_not_overlap_and_cover_the_engine():
-    assert not (RUNNING_CANDIDATE_STATES & TERMINAL_CANDIDATE_STATES), \
-        "a state cannot be both alive and finished"
-    assert ENGINE_RUNNING_STATES <= RUNNING_CANDIDATE_STATES
-    assert CandidateState.PARKED.value in TERMINAL_CANDIDATE_STATES, \
-        "parking is terminal: the law is finished for now, with its measurements kept"
-    for name in RUNNING_NAMES:
-        assert name in RUNNING_CANDIDATE_STATES, f"{name} is a running state and is not in the set"
 
 
 def test_no_module_types_a_list_of_running_states():

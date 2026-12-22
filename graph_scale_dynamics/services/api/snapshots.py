@@ -15,7 +15,7 @@ TURN_WAIT_SECONDS = 60.0
 class Shelf:
     def __init__(self, name: str, build, *, slots, pool=None, turns=None, incident: str | None = None, describe=str,
                  slot_wait: float = freshness.REFRESH_SLOT_WAIT_SECONDS, turn_wait: float = TURN_WAIT_SECONDS,
-                 clock=time.monotonic, steady: bool = False):
+                 clock=time.monotonic, steady: bool = False, on_built=None):
         self.name, self.build, self.slots, self.pool, self.turns = str(name), build, slots, pool, turns
         self.steady = bool(steady)
         self._armed: dict = {}
@@ -23,7 +23,7 @@ class Shelf:
         self.waiting_turn = self.turns_given_up = 0
         self.incident, self.describe = incident or f"{name} refresh", describe
         self.slot_wait, self.clock = float(slot_wait), clock
-        self.built = 0
+        self.built, self.on_built = 0, on_built
         self._kept: dict = {}
         self._built_at: dict = {}
         self._took: dict = {}
@@ -140,6 +140,8 @@ class Shelf:
                 self._errors.pop(key, None)
                 self.built += 1
             incidents.clear("api", self.incident)
+            if self.on_built is not None:
+                self.on_built(key)
         except Exception as exc:
             fault = incidents.record("api", self.incident, exc, detail=self.describe(key))
             with self._lock:

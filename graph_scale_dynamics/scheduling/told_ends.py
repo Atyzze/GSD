@@ -1,11 +1,7 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-told-ends-1"
 KEY = "runs_end_as_told"
 CHECKED_ONE_IN = 10
-RULE = ("where a design asks, a run at zero temperature may end sooner than its start's smaller sizes ran: once it is twice as long as they took to stop changing, "
-        "its own looks at its graph over the last fourfold of its length agree, and its certificate passes. It is asked only while the folder's own count, over at least a "
-        "thousand runs that went on, holds no run that would have ended wrongly; one in ten goes on all the same and is counted. Otherwise a run goes on as it did")
 
 
 def armed(spec: dict | None) -> bool:
@@ -68,4 +64,4 @@ class Watched:
         return {"floor": long if done else None, "waiting": 0 if done else 1}
 
 
-__all__ = ["CHECKED_ONE_IN", "CONTRACT", "KEY", "RULE", "Watched", "armed", "checked", "of_policy", "problems", "told_for"]
+__all__ = ["CHECKED_ONE_IN", "KEY", "Watched", "armed", "checked", "of_policy", "problems", "told_for"]
