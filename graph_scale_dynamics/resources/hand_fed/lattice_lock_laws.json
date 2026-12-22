@@ -1,0 +1,674 @@
+{
+ "contract": "gsd-hand-fed-1",
+ "said": "thirteen laws, each keeping whole a set of lattices that no law of dex 195 keeps, inside the blind draw's complexity limit of 7 and its other gates. Which lattices a law keeps is told on paper by research/lattice_locks.py; each law was also run from the six lattices at N=1,024 for 300 sweeps, and only those under locks came out unchanged. From the empty and the random start none of them ended as a lattice. Put this file in a study's import folder to have its laws run",
+ "laws": [
+  {
+   "label": "cubic",
+   "locks": [
+    "cubic"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": -4.05131,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.271714,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      },
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "tesseract",
+   "locks": [
+    "tesseract"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.244867,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 8
+      },
+      "coeff": {
+       "c0": 2.3158,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "bcc+tesseract",
+   "locks": [
+    "bcc",
+    "tesseract"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.116664,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 7
+      },
+      "coeff": {
+       "c0": 3.31649,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "cubic+bcc",
+   "locks": [
+    "cubic",
+    "bcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.0484765,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 2.62872,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "fcc+tesseract",
+   "locks": [
+    "fcc",
+    "tesseract"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.0466502,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_square_sum",
+      "params": {},
+      "coeff": {
+       "c0": 0.749076,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "square+bcc",
+   "locks": [
+    "square",
+    "bcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.0563539,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      },
+      "coeff": {
+       "c0": 1.51383,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "triangular+bcc",
+   "locks": [
+    "triangular",
+    "bcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "induced_square_count",
+      "params": {},
+      "coeff": {
+       "c0": 0.664048,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_fourth_sum",
+      "params": {},
+      "coeff": {
+       "c0": 0.0142005,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "triangular+cubic",
+   "locks": [
+    "triangular",
+    "cubic"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.356874,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 6
+      },
+      "coeff": {
+       "c0": 2.01711,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "triangular+fcc",
+   "locks": [
+    "triangular",
+    "fcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "triangle_count",
+      "params": {},
+      "coeff": {
+       "c0": -3.99735,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "triangle_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.252342,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_square_sum",
+      "params": {},
+      "coeff": {
+       "c0": 0.0543473,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "edge_count",
+      "params": {},
+      "coeff": {
+       "c0": 5.0,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "bcc+fcc+tesseract",
+   "locks": [
+    "bcc",
+    "fcc",
+    "tesseract"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.0225252,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 5
+      },
+      "coeff": {
+       "c0": 2.67549,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "square+bcc+fcc",
+   "locks": [
+    "square",
+    "bcc",
+    "fcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.0306468,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 2
+      },
+      "coeff": {
+       "c0": 1.52122,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "triangular+cubic+bcc",
+   "locks": [
+    "triangular",
+    "cubic",
+    "bcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.051715,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 2.58872,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  },
+  {
+   "label": "triangular+cubic+bcc+fcc",
+   "locks": [
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc"
+   ],
+   "spec": {
+    "dsl_version": 1,
+    "init": "empty",
+    "terms": [
+     {
+      "op": "square_count",
+      "params": {},
+      "coeff": {
+       "c0": -5.0,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "square_edge_overlap",
+      "params": {},
+      "coeff": {
+       "c0": 0.00872544,
+       "scale": "one"
+      }
+     },
+     {
+      "op": "degree_anchor",
+      "params": {
+       "k": 4
+      },
+      "coeff": {
+       "c0": 3.14499,
+       "scale": "one"
+      }
+     }
+    ],
+    "dynamics": {
+     "kind": "equilibrium",
+     "beta": 2.0,
+     "locality": 0.3,
+     "move_mix": {
+      "add": 0.35,
+      "delete": 0.35,
+      "swap": 0.3
+     },
+     "sweeps": 30,
+     "zero_temperature": true
+    }
+   }
+  }
+ ]
+}
