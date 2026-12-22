@@ -6,12 +6,12 @@ from pathlib import Path
 
 from graph_scale_dynamics.operations import dev_mode as _dev_mode
 from graph_scale_dynamics.calibration import (
-    CalibrationGateError, ensure_calibration, load_table, resolve_table, science_fingerprint,
+    CalibrationGateError, ensure_calibration, load_table, science_fingerprint,
     write_table,
 )
 
-__all__ = ["CalibrationGateError", "ensure_probe_calibration", "science_fingerprint",
-           "pipeline_trial_stale", "record_pipeline_trial", "table_in_force"]
+__all__ = ["CalibrationGateError", "ensure_probe_calibration", "science_fingerprint", "pipeline_trial_stale",
+           "record_pipeline_trial"]
 
 
 def _now() -> str:
@@ -93,7 +93,3 @@ def ensure_probe_calibration(var: Path, *, build_number: int, log=print,
         f"verdict {status.get('verdict')}; {status.get('reused', 0)} cells reused, "
         f"{status.get('computed', 0)} computed")
     return status
-
-
-def table_in_force(root: Path, var: Path) -> tuple[Path, dict | None, str]:
-    return resolve_table(Path(root), Path(var))

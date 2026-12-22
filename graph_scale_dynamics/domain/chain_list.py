@@ -33,10 +33,6 @@ def lead(envelope: dict | None) -> str:
     return FROM_EMPTY if not names or FROM_EMPTY in names else names[0]
 
 
-def twin_names(envelope: dict | None) -> list[str]:
-    return [str(row.get("start")) for row in records(envelope) if is_a_twin(str(row.get("start")), row.get("init"))]
-
-
 def records(envelope: dict | None) -> list[dict]:
     return list((envelope or {}).get("chains") or [])
 
@@ -55,10 +51,6 @@ def block(envelope: dict | None, name: str) -> dict:
 
 def more_names(envelope: dict | None) -> list[str]:
     return [str(row.get("start")) for row in records(envelope) if row.get("start") not in (FROM_EMPTY, GIVEN)]
-
-
-def has_more(envelope: dict | None) -> bool:
-    return bool(more_names(envelope))
 
 
 def trajectory(envelope: dict | None, name: str = FROM_EMPTY) -> list:

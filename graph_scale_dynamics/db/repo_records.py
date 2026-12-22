@@ -59,13 +59,6 @@ class RecordStore:
             out.append(item)
         return out
 
-    def compute_ledger(self, campaign_id: str) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM compute_ledger WHERE campaign_id=? "
-            "ORDER BY started_utc,work_id", (str(campaign_id),)
-        ).fetchall()
-        return [dict(row) for row in rows]
-
     def record_resource_telemetry(self, sample: dict) -> None:
         self._write(
             "INSERT INTO resource_telemetry("
@@ -124,22 +117,6 @@ class RecordStore:
              row.get("trigger_source"), row.get("cycle_state")),
         )
 
-    def report_cycles(self, campaign_id: str, *, limit: int = 50) -> list[dict]:
-        rows = self.conn.execute(
-            "SELECT * FROM report_cycles WHERE campaign_id=? "
-            "ORDER BY started_utc DESC LIMIT ?",
-            (str(campaign_id), max(1, int(limit))),
-        ).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            try:
-                item["report_seconds"] = json.loads(item.pop("report_seconds_json") or "{}")
-            except (TypeError, ValueError):
-                item["report_seconds"] = {}
-            result.append(item)
-        return result
-
     def resource_governor_events(self, campaign_id: str, *, limit: int = 1000) -> list[dict]:
         rows = self.conn.execute(
             "SELECT * FROM resource_governor_events WHERE campaign_id=? "
@@ -154,50 +131,6 @@ class RecordStore:
                 item["detail"] = {}
                 item.pop("detail_json", None)
             result.append(item)
-        return result
-
-    def resource_telemetry(self, campaign_id: str, *, since_utc: str | None = None,
-                           expand_aggregates: bool = True) -> list[dict]:
-        if since_utc:
-            rows = self.conn.execute(
-                "SELECT * FROM resource_telemetry WHERE campaign_id=? AND sampled_utc>=? "
-                "ORDER BY sampled_utc,sample_id", (campaign_id, since_utc),
-            ).fetchall()
-        else:
-            rows = self.conn.execute(
-                "SELECT * FROM resource_telemetry WHERE campaign_id=? "
-                "ORDER BY sampled_utc,sample_id", (campaign_id,),
-            ).fetchall()
-        result = []
-        for row in rows:
-            item = dict(row)
-            try:
-                item["memory_bandwidth"] = json.loads(item.pop("memory_bandwidth_json") or "null")
-            except (TypeError, ValueError):
-                item["memory_bandwidth"] = None
-                item.pop("memory_bandwidth_json", None)
-            try:
-                item["active_work"] = json.loads(item.pop("active_work_json") or "[]")
-            except (TypeError, ValueError):
-                item["active_work"] = []
-                item.pop("active_work_json", None)
-            try:
-                item["source"] = json.loads(item.pop("source_json") or "{}")
-            except (TypeError, ValueError):
-                item["source"] = {}
-                item.pop("source_json", None)
-            try:
-                power_samples = json.loads(item.pop("power_samples_json") or "[]")
-            except (TypeError, ValueError):
-                power_samples = []
-                item.pop("power_samples_json", None)
-            count = max(1, int(item.get("aggregated_samples") or 1))
-            item["power_samples"] = power_samples
-            if not expand_aggregates or count <= 1:
-                result.append(item)
-                continue
-            from graph_scale_dynamics.observability.telemetry_aggregation import expand_aggregate_row
-            result.extend(expand_aggregate_row(item))
         return result
 
     def rung_attempt_durations(self, campaign_id: str) -> dict[tuple[int, float], list[dict]]:
@@ -306,8 +239,7 @@ class RecordStore:
     def replay_missing_transient_result(self, *, campaign_id: str, artifact_hash: str,
                                         analysis_version: str, owner: str,
                                         claim_token: str) -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             row = self.conn.execute(
                 "SELECT q.producer_job,q.status,q.lease_owner,q.claim_token,"
                 "j.status job_status,j.result_artifact,ar.body_state,ar.detail_json "
@@ -367,11 +299,7 @@ class RecordStore:
             if changed != 1:
                 self.conn.rollback_if_open()
                 return False
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def artifact_retention(self, artifact_hash: str) -> dict | None:
         row = self.conn.execute(

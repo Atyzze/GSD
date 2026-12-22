@@ -13,7 +13,7 @@ from graph_scale_dynamics.decisions.engine import is_engine_campaign
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import auto_extend, class_rest, focus, told_ahead, push_ladder, scouts, study_map
+from graph_scale_dynamics.operations import class_rest, focus, told_ahead, push_ladder, scouts, study_map
 from graph_scale_dynamics.operations.lifecycle_recovery import decided_by_no_engine
 from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
 
@@ -51,8 +51,6 @@ def _completion(repo: Repo, log: Log, campaign: dict, may_rest: set[str] | froze
     resting = campaign_id in may_rest
     if ((stored.get("mode", "bounded") == "continuous" and not resting)
             or not campaign_complete(repo, campaign, empty_done=resting)):
-        return
-    if auto_extend.holds(repo, campaign_id):
         return
     repo.set_campaign_status(campaign_id, "completed")
     repo.emit("campaign_closed", {"campaign_id": campaign_id,
@@ -110,7 +108,7 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
 
 
 def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None = None,
-                blobs: Path | None = None) -> dict | None:
+                blobs: Path | None = None) -> None:
     from graph_scale_dynamics.operations import ticks
     from graph_scale_dynamics.operations import quiet_report
     held = focus.load(repo)
@@ -122,9 +120,6 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     woken = [] if bundling else class_rest.wake_owed(repo, held)
     if woken:
         log.write("campaigns_woken", campaigns=[c[:17] for c in woken])
-    extended = None if bundling else auto_extend.extend_if_all_finished(repo)
-    if extended:
-        log.write("study_auto_extended", laws=extended["laws"], campaigns=sorted(extended["campaigns"]))
     mapped = None if bundling else study_map.step(repo)
     if mapped and (mapped["added"] or mapped["entered"]):
         log.write("study_map", added=mapped["added"], entered=mapped["entered"], mapping=mapped["mapping"],
@@ -168,7 +163,6 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if listed:
         log.write("behaviour_list", laws=listed["laws"], deepest=max((n for n, k in listed["read_to"].items() if k), default=0))
     dex_pass(repo, log, root, blobs)
-    return extended
 
 
 def main(argv=None) -> int:

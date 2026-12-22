@@ -1,10 +1,7 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-proved-starts-1"
 KEY = "proved_starts_run_short"
 SHORTEST = 1
-RULE = ("a start the paper says cannot move begins at the shortest length instead of its size's own. A run ends when it took no move over two "
-        "chunks in a row, so it ends at twice the shortest length, and those moves are the check of the proof. A run that moves after all goes on as any other")
 
 
 def armed(spec: dict | None) -> bool:
@@ -20,4 +17,4 @@ def problems(limits: dict) -> list[str]:
     return [] if limits.get(KEY) is None or isinstance(limits[KEY], bool) else [f"limits.{KEY} is true or false"]
 
 
-__all__ = ["CONTRACT", "KEY", "RULE", "SHORTEST", "armed", "first_length", "problems"]
+__all__ = ["KEY", "SHORTEST", "armed", "first_length", "problems"]

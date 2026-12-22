@@ -43,15 +43,6 @@ A folder runs any number of campaigns, each with a frozen spec: its term set (`o
 (`clone_spec`, `derive_spec`, `create_campaign`, the parent recorded). What may change is what it is given: its share
 (`workers_target`, 0 a pause), its extend-only switch and its law budget (flag `law_budget:<id>`: `top_up` proposes
 nothing past it, `law_budget_reached:<id>` records it once, `budget_state` says **done** once nothing is in flight).
-**Auto extend** (829, made to act at 830; `operations/auto_extend.py`, flag `auto_extend`, off unless set from the
-Campaigns page): at the end of every controller pass (`controller.finish_pass`), when every campaign with a law budget
-that is active or completed is finished, each gets 50 more laws (`set_law_budget`, from what it holds or its budget,
-the larger, which clears the budget's reached record so the proposer draws again) and a completed one is active again.
-Finished is the Campaigns page's **done** (`study.budget_state`: the budget reached and nothing in flight), or
-`completed`. A study's batches are continuous campaigns, never completed, so their **done** is what counts; a bounded
-campaign with a law budget is held from completing while it is on, so the fleet does not end before the pass extends
-it. A campaign without a law budget (the standing controls) neither counts nor is extended. `auto_extend_last` keeps
-the last extension, an event (`study_auto_extended`) each one.
 
 **A folder is a study**, chosen at its first start and recorded in `var/study.json` (`operations/study_record.py`,
 `study.study_choice`); its name chooses nothing. No `--study`: the default study (`operations/study.py`, `start_study`:
@@ -336,7 +327,7 @@ lattice), family, dimension, neighbours, and whether study A runs it. Eight run:
 `triangular`, `cubic`, `bcc`, `fcc`, `tesseract`; the honeycomb is known, a family of the calibration table, and no
 start. The module imports the lattices' builders and nothing of the calibration table's key imports it, so a change to
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
-`GROWN`, and the readers `tools/law_rows.py` and `tools/history_reading.py` are made from it; a design lists the
+`GROWN`, and the reader `tools/law_rows.py` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
 **A job is one start** (1123, the operator, 2026-12-21 16:27: "each law, each start, each rung, is its own equal sim"). A law's run at a
 size is one job for each start and each seed: `scheduling/job_creation.enqueue_simulation_rung` asks a job a seed and a start
@@ -1137,28 +1128,6 @@ read in) and this folder's chain runs at that size: where the record ran a seed 
 once more at it (`dex_check.buy_longer`, by "the second size"), the law's wait restarted, and its reading is the
 longest run of each seed, as at the read-in (955). Each law is asked once (`held["longer"]`).
 
-## Study 186 read against 185 (952)
-
-**The proof run.** Study 186's design (`study_186_design.json`) is 185's, field for field, on 185's own search seeds,
-chain seeds and seed policy (tied), with one plan key more: `focus_plan.search.check` is `every law`, so the register
-(`register.mode_for`) runs every law of dex 185 again here, none taken as recorded. **The comparison**
-(`research/study_compare.py`): both dexes read as parts with every chain's execution rebuilt from its study's design
-(`zone_bench.rebuilt`), so a chain is compared only with the one run the same way (law, N, seed, start, execution);
-a rung only with the reading of the same seeds under the same executions, analysis version and campaign; the words
-and 916 classes against 185's record; each decision sequence (campaign, law, size) against what 185's own facts give
-on this build's rules (`decisions/replay.replay`); each zone of the same class and term set by its centre and its
-edges (`seed_edges.compare`). 186's own runs are compared with every run dex 185 holds under the same execution, and
-floats to 12 significant digits, the floor between the operator's host and another (`study_186_criterion_3.json`).
-**The rehearsals** (`research/proof_rehearsal.py`) run laws of dex 185 again from the dex alone through the worker's
-own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
-pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
-since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
-**Judged whole at 959** (`study_186_judged.json`): a number that differs is named by the reading behind it
-(`study_compare.provenance`), a sequence still deciding is not apart, a zone is read against the old study's zone of
-its centre, else of its very class and term set, and a longer chain is rebuilt with the ceiling (four times the
-design's) and budget (`longer_chain_budget_scale` times the size's) its folder gave it (`zone_bench.longer_chain_of`),
-so the rehearsal's `--longer` runs the record's longest chain as it ran.
-
 ## The seed policy and the registry of starts (948)
 
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
@@ -1306,8 +1275,7 @@ over its seeds) and whether most seeds ended at the degree cap; the law's kind t
 `grown` (any probe on the empty or random start steps within the score's margin at three sizes in a row from 4,096,
 by its value alone; the operator, 2026-11-24 10:43), `small_world` (856: starts agree, and every agreeing chain read at
 the size and a quarter of it reads at both a reach at most twice ln(N/2)/ln(k) + 0.63, a random graph's of its own mean
-degree k, and a d that rises by a tenth: `rule.small_world`, its random reach read on the random start by
-`tools/small_world_reach.py`), `made` (two starts or more agree on d and mean degree within a
+degree k, and a d that rises by a tenth: `rule.small_world`, its random reach read on the random start), `made` (two starts or more agree on d and mean degree within a
 tenth, d at least 1.5), `ring` (the same below 1.5: told from made by the d they agree on, not the mean degree),
 `empty`, `full`, `frozen` (a lattice chain at its own degree, within 5%, that accepted no move), `still` (the same
 with at most 0.05 accepted moves an edge, some), `rewired` (at its own degree, moving more), `moved` (lattice chains
@@ -1527,15 +1495,7 @@ dex's campaign verifies the record on the record's own seeds), as `study_design.
 seeds and never numbers them, so nothing frozen moves. When the edges' campaign runs on other seeds, the dex's sample
 of one reading a zone is bought in a campaign of its own on the record's seeds (`zone_search.verify_campaign`, the
 focus's campaign `V`, made from the edges' spec without the first seed; `register.bought_again`), and a zone's centre
-read at 4,096 is not compared with the record's print (`zone_search.on_the_record_s_seeds`). An edge found on one
-set of seeds is read against the same zone's edge found on another by `operations/seed_edges.py`: the law's within a
-step, the seeds' further or gone.
-
-**A dex read without a run** (936). `operations/compressed_classes.py` names a zone by its role and the lattices it
-keeps, from its central law's `conditions` (the start words that hold at its two largest sizes), and each unread
-start by its piece and reach. `operations/paper_keepers.py` prices every move a law proposes from one node of each
-lattice with the engine's own energy model (`engine._energy_model`, read, not edited), so the energy says which
-lattices are a strict minimum at zero temperature. Neither is read by the score, a gate or a decision.
+read at 4,096 is not compared with the record's print (`zone_search.on_the_record_s_seeds`).
 
 **A dex verified first, then the first zone** (887, `operations/dex_check.py`, `operations/zone_choice.py`). A study
 whose design carries a `dex` entry with `verified_first` (178) makes no seeded campaign in advance: the first dex or
@@ -1758,8 +1718,7 @@ for each start `lit`, how many of the four probes read at each of them, and `rea
 at the top (`SPACE_PROBES`; d_w is the walk's own exponent, 2 on any ordinary space, and is left out), its `step`
 (`quarter`: a whole number within 0.25 of it, else the two it lies between) or, where the three are more than a
 quarter apart, `apart` and no step. `dex_groups.bar` carries them to the page beside `strip`; a zone searched says
-its `central` law and how many of its laws read `alike` to its centre (`standing`). What the dex's laws are, read
-this way and by how far each start was moved, is `tools/dex_patterns.py` (911's notes).
+its `central` law and how many of its laws read `alike` to its centre (`standing`). 
 
 **The condition of every start, a law's class, and parking** (913, `observability/conditions.py`,
 `gsd-conditions-1`; `operations/dex_groups.py`, `gsd-dex-groups-3`). The fingerprint above says what each probe read
@@ -1823,7 +1782,7 @@ stepped nor switched off); the path stays for a plan that turns it on.
 a move is taken when the energy does not rise. A lattice start is the same at every node, so all its moves come down to a short list: what one
 delete, add or swap does to each of the nine counts the terms are made of (at most about 150 different moves a lattice; the empty graph has one).
 `resources/readings/moves_of_the_starts.json` holds that list for the empty start and the six lattices, worked out with the engine's own counts to
-N=65,536 and kept to the size from which it no longer changes (`tools/moves_of_the_starts.py`). A law's energy change for a move is its
+N=65,536 and kept to the size from which it no longer changes; the tool that made it left the tree (`docs/agent/TOOLS_ARCHIVED.md`). A law's energy change for a move is its
 coefficients times the move's counts, plus what the degree terms give, so `reading(spec, start, n)` is a sum over the list and no lattice is built.
 It says one of seven things: `cannot move` (every move raises the energy: the run ends as it began), `a move is taken`, `on the edge of zero` (the
 least change is zero to rounding), `a finite temperature`, `its nodes differ` (the random start), `a term with no count here`, `a size with no
@@ -3159,8 +3118,7 @@ catalog is `research/report_catalog.py`.
   (`reporting/study_tables.py`, a row per
   law and per law and rung, `*.ndjson.gz`, `draws.ndjson.gz` among them, and since 798 `decisions.ndjson.gz`, every decision with its inputs; each law's row carries its regime,
   and since 860 the law whole (`spec`, its fingerprint its id) and the folder's own score of it (`law_score`, the
-  score board's entry), so a study can start from a bundle's laws (`tools/laws_of_a_bundle.py` draws an older
-  bundle's again from its design's seeds);
+  score board's entry), so a study can start from a bundle's laws;
   since 836 `chains.ndjson.gz`, a row per seed and chain from each run's compact evidence in the folder's blob store
   (`var/blobs`), its final and peak edges and mean degree, whether it ended at the cap and the seed's peak memory, read
   by `tools/cap_reading.py`; since 841 also its moves, the moves it accepted (none means no edge changed), its work in
@@ -3169,7 +3127,7 @@ catalog is `research/report_catalog.py`.
 * every campaign's bundle, `campaign_<id>_reports_<utc>_<rev>/`: its reports as numbered JSON files with a `body`, and
   `evidence/` (`memory_ledger.json`, `system.json`, `calibration.json`, `probe_calibration.json`, API samples).
 
-`tools/study_explorer.py` writes the pages and `advice.json` for a bundle that lacks them. `reporting/study_reading.py`
+`reporting/study_reading.py`
 reads a bundle the same way every time (`tools/read_bundle.py --against` sets two side by side) and writes nothing
 into it. A bundle holds only the cycles
 finished in its own request, checks each part before it writes (`report_bundle.check_coherence`), names every campaign
@@ -3225,20 +3183,7 @@ probes), `tools/replication_conrady.py` (paper 2), `tools/replication_konopka.py
 energy and the instrument's readings, never its decisions; the papers are cited by arXiv id and version in
 `docs/RESEARCH_METHOD.md`, "The papers read".
 
-**The planted control** (`research/planted_control.py`, `tools/planted_control.py`, gsd-planted-control-1, 923)
-asks whether the moves and the budget can reach a known graph from empty when the energy names each of its edges.
-It runs the Python engine's own `run_simulation` and changes no source of it: for the length of a run the engine's
-`GraphState` is a subclass whose `op_deltas` signs the edge count by the target (-1 for a target edge, +1 for any
-other), so the law of one term, `edge_count` at +1, at zero temperature, is the planted energy less the target's
-size; the class is put back in a `finally`. A chain of 30 sweeps is continued from its checkpoint in steps a
-quarter longer until the target is whole or the engine stops at the survey's budget, which a seed's two chains
-share (`chains.run_chains`: the work of the other chains is taken from a chain's room). What a run records is read
-from the checkpoint's own blocks, stopped or not: a chain's moves (`accounting.parts.moves`), the move its last
-target edge went in (`last_decrease_move`), the moves that lowered its energy by kind and scope
-(`accounting.counts`), each chain's work, and the chain the budget ran out in. The Rust engine has no planted
-energy and is not run.
-
-**The damaged tori** (`research/damaged_torus.py`, `tools/damaged_torus.py`, gsd-damaged-torus-1, 924) ask what
+**The damaged tori** (`research/damaged_torus.py`, gsd-damaged-torus-1, 924) ask what
 the lattice law P1 does with a torus it is given damaged. Nothing of an engine is replaced: the engine a worker
 resolves (`engine_registry.resolve_engine`) is called as a job calls it, with `given_start` and `more_given`
 carrying edge lists, so one run of a seed holds the chain from empty and a chain from each start, and a start
@@ -3249,7 +3194,7 @@ checkpoint's block: the edges that differ from the torus by label, its energy be
 (`research/chained_family.read_graph`). `checks` holds the criterion's nine predictions over the medians and
 names each place one fails.
 
-**The mender screen** (`research/mender_screen.py`, `tools/mender_screen.py`, gsd-mender-screen-1, 926) asks of
+**The mender screen** (`research/mender_screen.py`, gsd-mender-screen-1, 926) asks of
 every law a dex parks as a keeper whether it mends a lattice or only keeps one that is whole. `keepers` takes
 them from a dex by the dex's own classing (`observability/conditions.class_of`, role `keeps`), each with the
 lattices it keeps; `lattice` is the start's own graph (`measurements/starts`), `rewired` the same with a share of

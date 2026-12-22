@@ -162,34 +162,3 @@ class TelemetryAggregator:
 
     def drain(self) -> dict | None:
         return self._emit()
-
-
-def expand_aggregate_row(row: dict) -> list[dict]:
-    item = dict(row)
-    count = max(1, int(item.get("aggregated_samples") or 1))
-    if count <= 1:
-        return [item]
-    power_samples = item.get("power_samples") or []
-    if not isinstance(power_samples, list) or len(power_samples) != count:
-        power_samples = [[item.get("cpu_package_watts"), item.get("cpu_power_limit_watts")]] * count
-    interval = item.get("interval_seconds")
-    energy = item.get("interval_energy_j")
-    per_interval = (float(interval) / count) if isinstance(interval, (int, float)) and not isinstance(interval, bool) else None
-    per_energy = (float(energy) / count) if isinstance(energy, (int, float)) and not isinstance(energy, bool) else None
-    started = item.get("window_started_utc") or item.get("sampled_utc")
-    ended = item.get("sampled_utc")
-    out: list[dict] = []
-    for index in range(count):
-        expanded = dict(item)
-        expanded["aggregate_source_samples"] = count
-        expanded["aggregated_samples"] = 1
-        expanded["window_seconds"] = per_interval
-        expanded["interval_seconds"] = per_interval
-        expanded["interval_energy_j"] = per_energy
-        expanded["sampled_utc"] = ended if index == count - 1 else started
-        pair = power_samples[index] if isinstance(power_samples[index], list) else []
-        expanded["cpu_package_watts"] = pair[0] if len(pair) > 0 else item.get("cpu_package_watts")
-        expanded["cpu_power_limit_watts"] = pair[1] if len(pair) > 1 else item.get("cpu_power_limit_watts")
-        expanded["power_samples"] = [pair]
-        out.append(expanded)
-    return out

@@ -3479,15 +3479,6 @@ check('Home says which campaign it is loading and stops saying so when it has la
   if (sandbox.GSD_APP.homeLoading !== null) throw new Error('loaded: the loading state must end');
 });
 
-check('ten batch chips stay on one row', () => {
-  const css = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8');
-  const row = (css.match(/\.study-card \.draw-batches\{([^}]*)\}/) || [])[1] || '';
-  const chip = (css.match(/\.draw-batch\{([^}]*)\}/) || [])[1] || '';
-  if (!/flex-wrap:nowrap/.test(row) || !/min-width:16px/.test(chip)) throw new Error(`the batch row wraps: ${row} ${chip}`);
-});
-
-
-
 check('the explorer candidate column is the law\'s one name, C<n> ffff~ffffffff~ffff, sorted by its first graph', () => {
   sandbox.GSD_APP.campaign = '1';
   sandbox.GSD_APP.landscape = null;

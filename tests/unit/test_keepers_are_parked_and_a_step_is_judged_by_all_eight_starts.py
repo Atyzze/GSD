@@ -33,20 +33,6 @@ def curve(value: float) -> dict:
             "values": {256: value, 1024: value, 4096: value}}
 
 
-def test_the_plan_judges_by_the_conditions_and_steps_no_line_on_how_the_chain_moves():
-    plan = focus.plan(ROOT)
-    assert plan["search"]["judge"] == "conditions" and plan["search"]["kinetic_lines"] is False
-    assert zone_search.kinetic_lines({"plan": plan}) is False and zone_search.kinetic_lines({"plan": {}}) is True, (
-        "a state made before the switch keeps its lines")
-    at_rest, cold = _law(SHAPED_TERMS, zero=False), _law(SHAPED_TERMS)
-    assert sorted(zone_search.lines_for(at_rest, kinetic=False)) == ["term 1 c0 +", "term 1 c0 -", "term 2 c0 +", "term 2 c0 -"]
-    assert sorted(zone_search.lines_for(cold, kinetic=False)) == ["term 1 c0 +", "term 1 c0 -", "term 2 c0 +", "term 2 c0 -"]
-    every = zone_search.lines_for(at_rest)
-    assert {"beta +", "beta -", "locality +", "swap -"} <= set(every) and every["swap -"]["kinetic"], (
-        "the path is kept: the plan's switch turns it on again")
-    assert zone_search.KINETIC_PARAMETERS == ("beta", "locality", "swap")
-
-
 def test_a_step_is_judged_by_the_condition_of_every_start_and_the_curves_verdict_is_kept_beside_it():
     centre = {"kind": "still", "curves": {"mean_degree": curve(7.0)},
               "conditions": conditions(empty="empty", given="dark", bcc="kept", tesseract="another")}

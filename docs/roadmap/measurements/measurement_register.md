@@ -83,10 +83,8 @@ An experiment is a measurement that needs new runs of the engine: it sets up a c
 | --- | --- | --- | --- | --- |
 | Neighbour rings (the focus's N campaign) | The law's neighbours: every parameter moved at once, rings from 1e-9 to 0.4 (outward to 0.8), each run to 16,384 | Whether each neighbour keeps the law's kind; confirmed when two thirds of the 0.1 ring do | `research/perturb.py` (`variants`), `operations/focus.py` | In the fleet |
 | Seeds read alone (the focus's S campaign) | The law on twice the design's seeds to 16,384, each seed read on its own | Each seed's reading beside its own campaign's | `operations/focus.py` | In the fleet |
-| Damaged tori (build 924) | The lattice law P1 given a square torus with a share of its edges (1 in 256, 64, 16 or 4) moved to random pairs | Edges that differ from the torus, energy, squares, degree-4 nodes, probes | `research/damaged_torus.py`, `tools/damaged_torus.py` | Research tool |
-| Mender screen (926) | Each law a dex keeps as a keeper, given its lattices whole and damaged | One of seven words (below) | `research/mender_screen.py`, `tools/mender_screen.py` | Research tool |
-| Healing screen (940) | Every zone's central law at all six lattices, whole and damaged 1 in 256 and 1 in 16, at 4,096 nodes, 250 sweeps, three seeds | The seven words plus `fills`; points 4 mends, 3 clears, 2 eases, 1 frozen | `research/healing_screen.py`, `tools/healing_screen.py` | Research tool |
-| Healing, longer and larger (941) | The pairs that cleared, run again at larger sizes and up to ten times the sweeps | The same words, and how far each ends from the damage put in | `research/healing_longer.py`, `tools/healing_longer.py` | Research tool |
+| Damaged tori (build 924) | The lattice law P1 given a square torus with a share of its edges (1 in 256, 64, 16 or 4) moved to random pairs | Edges that differ from the torus, energy, squares, degree-4 nodes, probes | `research/damaged_torus.py` | Research tool |
+| Mender screen (926) | Each law a dex keeps as a keeper, given its lattices whole and damaged | One of seven words (below) | `research/mender_screen.py` | Research tool |
 | **Healing of the law's own space** (new) | Specified below | Specified below | Not written yet | Proposed |
 
 The words of the mender and healing screens, each judged on the medians over seeds:

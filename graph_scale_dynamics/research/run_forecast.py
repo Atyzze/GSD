@@ -6,7 +6,6 @@ import math
 import statistics
 from functools import lru_cache
 
-CONTRACT = "gsd-run-forecast-1"
 TABLE = "price_of_a_move.json"
 TABLE_CONTRACT = "gsd-price-of-a-move-1"
 STEP = 4
@@ -16,14 +15,8 @@ TOLD, FIRST, UNCERTIFIED, UNTIMED = ("told", "its first size", "no smaller size 
 PASSES = 2
 AGREED = 2
 END_TIMES, END_OVER, WORTH = 2, 4, 0.75
-REASONS = {TOLD: "a smaller size of this start ended with a certificate and a time",
-           FIRST: "nothing of this start has ended at a smaller size",
-           UNCERTIFIED: "every run of this start at a smaller size ended without a certificate, so none says how long is enough: its time is told as if it took as long again",
-           UNTIMED: "no certified run of this start at a smaller size has its time recorded"}
 HERE, EVERY_DENSITY, STUDY, BEYOND = ("this folder's runs of its density", "this folder's runs of every density", "study 195's runs",
                                       "beyond every size run: the last step's growth again")
-SAID = ("a run's length is told as the most moves a node any certified seed of its start needed at a smaller size, and no less than a run of its size can end "
-        "at; its time as the typical length there times this size's nodes times the price of a move; its graph is told to stop changing when it did at the smaller sizes, where a look at twice that length still agreed; the price grows from size to size as it did for other laws' graphs of the same density")
 
 
 def density(edges: float, n: int) -> int:
@@ -113,5 +106,6 @@ def learn(prices: dict[str, list[float]], runs: list[dict], run: dict) -> None:
     prices[key] = ((prices.get(key) or []) + [float(f"{here / statistics.median(below):.4g}")])[-KEPT:]
 
 
-__all__ = ["BEYOND", "CONTRACT", "DENSITIES", "END_OVER", "END_TIMES", "EVERY_DENSITY", "FIRST", "HERE", "KEPT", "LEAST", "REASONS", "SAID", "STEP", "STUDY", "TABLE",
-           "TABLE_CONTRACT", "TOLD", "UNCERTIFIED", "UNTIMED", "WORTH", "at_rest", "density", "end_of", "end_told", "growth", "learn", "least", "may_end", "price", "table", "tell"]
+__all__ = ["BEYOND", "DENSITIES", "END_OVER", "END_TIMES", "EVERY_DENSITY", "FIRST", "HERE", "KEPT", "LEAST", "STEP",
+           "STUDY", "TABLE", "TABLE_CONTRACT", "TOLD", "UNCERTIFIED", "UNTIMED", "WORTH", "at_rest", "density",
+           "end_of", "end_told", "growth", "learn", "least", "may_end", "price", "table", "tell"]

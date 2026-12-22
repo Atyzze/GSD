@@ -12,7 +12,6 @@ from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
 
-CONTRACT = "gsd-study-seed-2"
 KIND = "seed"
 STUDY, LAWS, FOCUS = "study.json", "tables/laws.ndjson.gz", "focus.json"
 MAPPED = "mapped"
@@ -482,5 +481,5 @@ def choose(repo, name: str) -> dict:
     return dict({k: v for k, v in record.items() if k != "laws"}, regions_back=back, laws_standing=len(record["laws"]))
 
 
-__all__ = ["CONTRACT", "KIND", "OWN_DEX", "bundles_let_go", "own_dex", "campaign_of", "choose", "hand_fed", "let_go", "name_of", "origin_of",
-           "read", "records", "refusal", "release", "seed", "seeded_campaign", "selected", "standing"]
+__all__ = ["KIND", "OWN_DEX", "bundles_let_go", "own_dex", "campaign_of", "choose", "hand_fed", "let_go", "name_of",
+           "origin_of", "read", "records", "refusal", "release", "seed", "seeded_campaign", "selected", "standing"]

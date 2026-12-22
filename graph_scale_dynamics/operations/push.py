@@ -9,7 +9,6 @@ from graph_scale_dynamics.domain.model import utc_now
 CONTRACT = "gsd-push-1"
 KEY = "pushed"
 TOP = 10
-GIB = 1024 ** 3
 
 
 CEILING = 1_048_576
@@ -40,11 +39,6 @@ def laws(state: dict | None) -> list[str]:
 
 def central(state: dict | None) -> list[str]:
     return [str(e["law"]) for e in (state or {}).get("central") or [] if e.get("law")]
-
-
-def front(state: dict | None, line: list[str], held) -> list[str]:
-    first = [law for law in laws(state) + central(state) if law in held]
-    return first + [law for law in line if law not in first]
 
 
 OWN_LINE = "the law pushed when the push list began"
@@ -858,10 +852,6 @@ def memory_windows(peaks: dict[int, list[int]], ran: set[int] | list[int], sizes
 
 
 MEMORY_SAFETY = 1.1
-ONE_PRICE = ("a seed's memory at a size is one window on every page and in every decision of the push: where the "
-             "seeds a push row counts ran the size, their lowest to their highest peak; where none did, the window of "
-             "the largest size they ran, grown by the steps below it; the push asks the window's highest, and a "
-             "tenth more where the size has not run")
 
 
 def peaks_of_rows(rows: list[dict]) -> dict[int, list[int]]:
@@ -1053,8 +1043,12 @@ def slot(repo, state: dict) -> dict:
             "waiting": [{"law": law, "label": names.get(law), "of": homes.get(law)} for law in on[1:] if law in begun]}
 
 
-__all__ = ["PRESSED", "since_of", "ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER", "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now",
-           "ahead", "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "front", "laws",
-           "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE", "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of", "to", "toggle",
-           "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS", "counted",
-           "memory_windows", "MEMORY_SAFETY", "ENDED_SHOWN", "LIST_CONTRACT", "listing", "ONE_PRICE", "peaks_of_rows", "seed_memory", "seed_peaks", "seed_sizes", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT", "STORED", "UNFREEZING", "WAITING", "WHOLE"]
+__all__ = ["PRESSED", "since_of", "ADOPTED", "BASE", "BY_THE_OPERATOR", "CEILING", "CONTRACT", "KEY", "LADDER",
+           "RUNGS", "growth_between", "LET_GO", "OWN_LINE", "TOP", "add", "adopt_central", "adopt_now", "ahead",
+           "bytes_at", "ceiling_of", "central", "cost", "deepest", "ended", "entries", "for_the_bundle", "laws",
+           "listed", "more_seeds", "MORE_SEEDS", "move", "past", "probe_prices", "probe_state", "PROBING", "TO_PROBE",
+           "reading", "run_rows", "run_seconds", "runs", "seed_windows", "side_by_side", "sizes", "slot", "state_of",
+           "to", "toggle", "WINDOW_CONTRACT", "WINDOW_WORDS", "window_left", "COUNTED_WORDS", "MEMORY_WORDS",
+           "counted", "memory_windows", "MEMORY_SAFETY", "ENDED_SHOWN", "LIST_CONTRACT", "listing", "peaks_of_rows",
+           "seed_memory", "seed_peaks", "seed_sizes", "home_of", "FAILED", "RUNNING", "RUN_STATES", "RUNS_CONTRACT",
+           "STORED", "UNFREEZING", "WAITING", "WHOLE"]

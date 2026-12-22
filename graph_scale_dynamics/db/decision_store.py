@@ -853,13 +853,8 @@ class DecisionStore:
         if self.repo.conn.in_transaction:
             yield
             return
-        self.repo.begin_transaction(attempts=12)
-        try:
+        with self.repo.transaction():
             yield
-        except BaseException:
-            self.repo.conn.rollback_if_open()
-            raise
-        self.repo.conn.execute("COMMIT")
 
     def set_law_state(self, campaign_id: str, law: str, state: str, *, rule: str, next_n,
                       parked_ok: bool = False, done_ok: bool = False, stopped_ok: bool = False) -> int:

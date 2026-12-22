@@ -7,9 +7,6 @@ import time
 from collections import OrderedDict
 
 CONTRACT = "gsd-law-now-1"
-SAID = ("one law's stamp: a digest of what its page is drawn from (its jobs, probes, summaries, films and decisions by their "
-        "states and counts, and the rows of the study's state it reads by their own digests), read in one short query, so an "
-        "open page asks every second and reads the law again only when the stamp moved")
 KEPT_LAWS = 48
 KEPT_SECONDS = 60.0
 HERE = "campaign_id IN (SELECT campaign_id FROM campaigns) AND candidate_id=?"
@@ -67,4 +64,4 @@ def kept(repo, law: str, campaign: str | None, read, *, clock=time.monotonic) ->
     return dict(found, stamp=now_stamp)
 
 
-__all__ = ["CONTRACT", "KEPT_LAWS", "KEPT_SECONDS", "SAID", "going", "kept", "reading", "stamp"]
+__all__ = ["CONTRACT", "KEPT_LAWS", "KEPT_SECONDS", "going", "kept", "reading", "stamp"]

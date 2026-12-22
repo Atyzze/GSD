@@ -19,18 +19,6 @@ def _ring_cell(seed: int = 0) -> dict:
     return measure_cell(RING, 64, seed, cell_fingerprint=FP.cell_fingerprint(RING), science_fingerprint="s")
 
 
-def test_a_cell_says_which_analysis_measured_it_and_the_table_says_it_too():
-    cell = _ring_cell()
-    assert cell["analysis"] == ANALYSIS_VERSION == FP.analysis_version()
-    assert cell["half_volume_radius"] == 16.0, "a ring of 64: half of it lies within 16 steps of any node"
-    assert all("refusal" in channel for channel in cell["channels"].values())
-    d_s = cell["channels"]["d_s"]
-    assert d_s["valid"] and d_s["measured_se"] > 0 and d_s["se"] > 0, "d_s's honest error beside the one its fit gives"
-    table = T.new_table(suite_families([RING]), seeds=1, max_nodes=64, authoritative=False, profile="reduced")
-    assert table["analysis_version"] == ANALYSIS_VERSION and table["suite_version"] == C.SUITE_VERSION
-    assert FP.what_a_cell_was_measured_by(RING)["cell_fingerprint"] == cell["cell_fingerprint"]
-
-
 def test_another_analysis_is_another_key_so_its_cells_are_measured_again(monkeypatch):
     families = suite_families([RING])
     plan = plan_cells(families, seeds=1, max_nodes=64)

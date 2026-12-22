@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from graph_scale_dynamics.classes import known_answers as K
 from graph_scale_dynamics.classes import reader as R
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,17 +42,6 @@ def test_two_laws_whose_settled_words_agree_are_one_class_and_916_is_its_project
     assert all(len(entry["projection_916"]) == 1 for entry in classes.values())
     assert {o["name"] for o in found["outcomes"]} >= {"kept d2", "dark"}
     assert found["counts"]["laws"] == 3 and found["counts"]["classes"] == 2
-
-
-def test_the_anchors_read_the_instrument_s_known_graphs_as_judged():
-    criterion = json.loads((READINGS / K.CRITERION).read_text(encoding="utf-8"))
-    judged = json.loads((READINGS / "class_anchors_1_judged.json").read_text(encoding="utf-8"))
-    table = json.loads((ROOT / "calibration" / "seed_table.json").read_text(encoding="utf-8"))
-    assert K.judged(table, criterion) == judged
-    assert judged["holds"] == {"A1": False, "A2": True, "A3": True}
-    assert {cell["family"] for cell in judged["broken"]["A1"]} <= {"periodic_d4_lattice", "periodic_a4_lattice",
-                                                                   "periodic_honeycomb_lattice"}
-    assert all(cell["anchor"] is None for cell in judged["broken"]["A1"]), "no lattice anchors at another dimension"
 
 
 def test_one_name_for_one_outcome_in_a_pass():

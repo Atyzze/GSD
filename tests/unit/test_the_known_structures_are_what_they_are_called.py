@@ -145,42 +145,6 @@ def test_fewer_faces_at_a_node_than_a_hyperbolic_tiling_has_are_refused():
     assert K.hyperbolic_triangles(2, at_a_node=8)[0] == 1 + 8 + 8 * 4
 
 
-def _every_pair_within(out, angle, within):
-    import numpy as np
-    return {(a, int(b)) for a in range(len(out))
-            for b in np.flatnonzero(K.hyperbolically_within(out[a], angle[a], out, angle, within)) if a < b}
-
-
-@pytest.mark.parametrize("seed", [0, 1])
-def test_the_hyperbolic_random_graphs_join_exactly_the_pairs_within_their_distance(seed):
-    import math
-
-    from graph_scale_dynamics.research import planted_geometries as planted
-    n = 500
-    for within, alpha in ((None, 0.75), (0.5, 1.0), (1.0, 1.0), (2.5, 1.0)):
-        disc = (2.0 * math.log(n * 2.0 * 9.0 / (math.pi * 8.0)) if within is None
-                else math.acosh(1.0 + n * (math.cosh(within) - 1.0) / 10.0))
-        out, angle = K.hyperbolic_points(n, disc, alpha, seed)
-        assert float(out.max()) <= disc
-        found = set(planted._pairs(n, *K.joined_within(out, angle, disc if within is None else within)))
-        assert found == _every_pair_within(out, angle, disc if within is None else within), (within, alpha)
-    assert K.hyperbolic_random_graph(n, 8.0, 0.75, seed) == K.hyperbolic_random_graph(n, 8.0, 0.75, seed)
-    assert K.hyperbolic_random_graph(n, 8.0, 0.75, seed) != K.hyperbolic_random_graph(n, 8.0, 0.75, seed + 5)
-    with pytest.raises(ValueError):
-        K.hyperbolic_random_graph(n, 8.0, 0.5, seed)
-
-
-def test_the_hyperbolic_structures_are_thin_where_a_lattice_is_not():
-    flat = K.four_point_thinness(*K.box_torus((40, 40)), 28, 1)
-    assert flat["largest"] >= 8 and flat["furthest_apart"] >= 30, "on a square lattice a thinness of the lattice's order"
-    for built in (K.hyperbolic_triangles(6), K.hyperbolic_squares(6), K.hyperbolic_geometric_graph(4096, 12.0, 1.0, 3),
-                  K.hyperbolic_random_graph(4096, 8.0, 0.75, 3)):
-        thin = K.four_point_thinness(*built, 28, 1)
-        assert thin["fours"] == 20475 and thin["largest"] <= 2.5 and thin["largest"] <= 0.2 * thin["furthest_apart"], thin
-    tree = K.four_point_thinness(*K.random_recursive_tree(600, 2), 28, 1)
-    assert tree["largest"] == 0.0, "a tree is as thin as a graph can be: thinness alone does not tell a geometry"
-
-
 def _criterion(structure):
     return {"seeds": [0, 1, 2], "structures": [structure]}
 

@@ -5,7 +5,6 @@ import random
 from copy import deepcopy
 from graph_scale_dynamics.domain.names import SHARES
 
-CONTRACT = "gsd-perturb-1"
 RADII = (1e-9, 1e-3, 1e-2, 1e-1)
 PER_RADIUS = 4
 SIGNIFICANT_FIGURES = 12
@@ -111,5 +110,5 @@ def variants(spec: dict, holder: str, *, salt: str, complexity_budget: int, whit
     return out
 
 
-__all__ = ["CONTRACT", "PER_RADIUS", "RADII", "SIGNIFICANT_FIGURES", "label", "moved", "parameters", "problem_of",
-           "stream", "value_of", "variant", "variants"]
+__all__ = ["PER_RADIUS", "RADII", "SIGNIFICANT_FIGURES", "label", "moved", "parameters", "problem_of", "stream",
+           "value_of", "variant", "variants"]

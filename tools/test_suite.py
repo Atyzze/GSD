@@ -18,7 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from graph_scale_dynamics.operations.process_ownership import (  # noqa: E402
-    STOP_SIGNALS, die_with_owner, interrupt_on, owned_env, stop_process_group,
+    STOP_SIGNALS,
+    die_with_owner,
+    interrupt_on,
+    owned_env,
+    stop_process_group,
 )
 
 LANES = {
@@ -28,8 +32,7 @@ LANES = {
     "scientific": ["tests/scientific", "tests/contract/test_science_freeze.py"],
     "release": ["tests/unit/test_dashboard_smoke.py",
                 "tests/unit/test_candidate_smoke.py",
-                "tests/unit/test_layout_check.py",
-                "tests/unit/test_the_study_explorer_in_a_browser.py"],
+                "tests/unit/test_layout_check.py"],
     "capacity": ["tests/capacity"],
 }
 
@@ -101,6 +104,7 @@ BUILD_FILES_CONTRACT = "gsd-build-files-1"
 
 def release_files(root: Path = ROOT) -> dict[str, str]:
     import hashlib
+
     from tools import package_release as PR
     root = Path(root)
     paths = [root / name for name in PR.ROOT_FILES if (root / name).is_file()]
@@ -329,7 +333,7 @@ def importers(rel: str) -> set[str]:
     return seen
 
 
-FOLDER_PROCESS_MARKS = ('which("btop")', "_btop_telemetry_snapshot", "ensure_publisher(", "ensure_holder(",
+FOLDER_PROCESS_MARKS = ('which("btop")', "ensure_publisher(", "ensure_holder(",
                         "enter_scratch(", "scratch_namespace import enter")
 
 

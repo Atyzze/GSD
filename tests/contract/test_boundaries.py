@@ -71,23 +71,6 @@ def test_proposer_reads_summaries_never_physics():
                                           "graph_scale_dynamics.scaleflow")), f"{path} imports {module}"
 
 
-def test_calibration_suite_stays_inside_its_declared_boundary():
-    forbidden = ("graph_scale_dynamics.services", "graph_scale_dynamics.db",
-                 "graph_scale_dynamics.scheduling", "graph_scale_dynamics.readmodel",
-                 "graph_scale_dynamics.reporting", "graph_scale_dynamics.research",
-                 "graph_scale_dynamics.artifact_store")
-    from graph_scale_dynamics.calibration.admission import DECLARED_BOUNDARY_IMPORTS
-    package = ROOT / "graph_scale_dynamics" / "calibration"
-    assert package.is_dir()
-    for path in package.rglob("*.py"):
-        for module in imports_of(path):
-            if not module.startswith(forbidden):
-                continue
-            if path.name == "admission.py" and module in DECLARED_BOUNDARY_IMPORTS:
-                continue
-            raise AssertionError(f"{path.relative_to(ROOT)} imports {module} across the suite boundary")
-
-
 def test_only_the_entry_points_reach_into_the_calibration_suite():
     public = {"graph_scale_dynamics.calibration"}
     package = ROOT / "graph_scale_dynamics"

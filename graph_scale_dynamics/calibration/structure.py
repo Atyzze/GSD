@@ -10,7 +10,6 @@ CLIQUE_MAX_N = 1_048_576
 SQUARE_MAX_N = 1_048_576
 LIMITS_BEFORE_531 = {"gap_max_n": 1_048_576, "clique_max_n": 262_144, "square_max_n": 262_144}
 CENSUS_MEMORY_FILE = "census_memory.json"
-CENSUS_MEMORY_CONTRACT = "census-memory-1"
 
 
 def census_memory_path():
