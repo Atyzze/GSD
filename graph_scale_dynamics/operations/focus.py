@@ -1958,7 +1958,7 @@ def reading_of(state: dict) -> dict:
             "dex_check": dex_check.reading(state),
             "pushed": [dict(e) for e in state.get("pushed") or []],
             "aside": [placed(state, _summary(held)) for held in state.get("aside") or []],
-            "waits": state.get("waits"), "zoning": state.get("zoning"), "paper": state.get("paper"),
+            "waits": state.get("waits"), "zoning": state.get("zoning"),
             "scouts": {"said": (state.get("scouts") or {}).get("said")} if state.get("scouts") else None,
             "hits": [dict(hit) for hit in state.get("hits") or []],
             "universality": ({k: (state["universality"] or {}).get(k) for k in ("said", "classes", "laws", "at")}

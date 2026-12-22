@@ -4,9 +4,8 @@ import json
 
 import pytest
 
-from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.observability import schemes as S
-from graph_scale_dynamics.operations import focus, paper_shadow, push, push_ladder, zoning
+from graph_scale_dynamics.operations import focus, push, push_ladder, zoning
 from graph_scale_dynamics.operations import zone_search as Z
 
 
@@ -64,17 +63,6 @@ def test_a_search_under_way_or_aside_and_a_check_not_ended_keep_the_zoning_open(
     assert zoning.of_laws(dict(paper, dex_groups={"zones": []}))["a"] == "on paper"
 
 
-def _term(op, c0, **params):
-    return {"op": op, "params": params, "coeff": {"c0": c0, "scale": "one"}}
-
-
-def _law(terms, swap: float = 0.0, zero: bool = True) -> dict:
-    rest = (1.0 - swap) / 2.0
-    return dsl.normalize({"dsl_version": 1, "init": "empty", "terms": terms,
-                          "dynamics": {"kind": "equilibrium", "beta": 1.0, "zero_temperature": zero, "sweeps": 6,
-                                       "move_mix": {"add": rest, "delete": rest, "swap": swap}}})
-
-
 class _Flags:
     def __init__(self):
         self.flags = {}
@@ -84,58 +72,6 @@ class _Flags:
 
     def set_flag(self, key, value):
         self.flags[key] = value
-
-
-def test_paper_says_which_lattice_a_law_leaves_untouched_with_no_run():
-    four = _law([_term("degree_anchor", 1.0, k=4)])
-    assert paper_shadow.read(four, "square", 256) is True, "every node at degree 4: each single move raises the energy"
-    assert paper_shadow.read(four, "triangular", 256) is False, "degree 6 where 4 is wanted: a delete is taken"
-    assert paper_shadow.read(_law([_term("degree_anchor", 1.0, k=4)], zero=False), "square", 256) is None, (
-        "at a finite temperature the paper has no word")
-    assert paper_shadow.lattices() == ("square", "triangular", "cubic", "bcc", "fcc", "tesseract")
-
-
-def test_the_paper_is_read_a_little_each_pass_and_kept(monkeypatch):
-    read = []
-    monkeypatch.setattr(paper_shadow, "read", lambda spec, name, n=1024: read.append((spec["id"], name)) or name == "bcc")
-    ticks = iter(range(100))
-    repo = _Flags()
-    laws = {"a": {"id": "a"}, "b": {"id": "b"}}
-    assert paper_shadow.step(repo, laws, budget=3.0, clock=lambda: float(next(ticks))) == 3, (
-        "a reading a second in this clock: three fit a budget of three, and one is always read")
-    assert read == [("a", "square"), ("a", "triangular"), ("a", "cubic")]
-    assert paper_shadow.owed(["a", "b"], paper_shadow.kept(repo))[0] == ("a", "bcc")
-    while paper_shadow.step(repo, laws, budget=100.0):
-        pass
-    held = paper_shadow.kept(repo)
-    assert held["a"]["bcc"] is True and held["b"]["tesseract"] is False and len(read) == 12, "each start read once"
-    assert paper_shadow.step(repo, laws) == 0 and paper_shadow.owed(["a", "b"], held) == []
-    monkeypatch.setattr(paper_shadow, "read", lambda spec, name, n=1024: 1 / 0)
-    assert paper_shadow.step(repo, {"c": {"id": "c"}}, budget=100.0) == 6
-    assert paper_shadow.kept(repo)["c"]["square"] == "not read: ZeroDivisionError", "a law the paper cannot read says so"
-
-
-def _conditions(**did):
-    names = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
-    return {"n": 4096, "starts": {name: {"state": "kept" if did.get(name) == "untouched" else "dark",
-                                         "did": did.get(name, "thinned")} for name in names}}
-
-
-def test_the_paper_is_compared_with_what_the_runs_did_and_nothing_acts_on_it():
-    conditions = {"a": _conditions(bcc="untouched", square="untouched"), "b": _conditions(bcc="untouched"),
-                  "hot": _conditions(bcc="untouched")}
-    held = {"a": {"square": True, "triangular": False, "cubic": False, "bcc": True, "fcc": False, "tesseract": False},
-            "b": {"square": True, "triangular": False, "cubic": False, "bcc": False, "fcc": False, "tesseract": False},
-            "hot": dict.fromkeys(paper_shadow.lattices()), "gone": {"square": True}}
-    found = paper_shadow.compared(conditions, held, {"b": "S182-C8-G94"})
-    assert (found["laws"], found["starts"], found["agree"], found["differ"]) == (2, 12, 10, 2)
-    assert found["paper_only"] == [["S182-C8-G94", "square"]], "untouched on paper, moved in the run"
-    assert found["run_only"] == [["S182-C8-G94", "bcc"]], "moved on paper, untouched in the run"
-    assert found["not_at_zero_temperature"] == 1
-    assert found["said"] == ("paper beside the runs, in shadow: on 10 of 12 lattice starts of 2 laws at zero "
-                             "temperature the paper and the run agree on untouched or moved; 1 laws at a finite "
-                             "temperature are not read on paper; nothing acts on it")
-    assert paper_shadow.compared({}, {})["said"] == "paper beside the runs: no lattice start read on paper yet"
 
 
 def _reading(n, numbers=None, **states):

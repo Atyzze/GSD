@@ -48,9 +48,10 @@ folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and
 5. **1126**, made: the Dex page is a list of classes, each with a page of its own; a start that was not read makes no class (104 of 195's 182 classes held one). And
    **the film** (the handover of 2026-12-22, with its defaults): a colour and a count for every degree, a film goes on while its energy falls, every large piece laid out, the lowest H
    only where it is a floor, a film of an earlier build asked for again.
-6. **1127** (this build): the rest of a class's page: the classes nearest to it and the one number that tells them apart, the laws apart one row a law, the films of its laws by their last
+6. **1127**, made: the rest of a class's page: the classes nearest to it and the one number that tells them apart, the laws apart one row a law, the films of its laws by their last
    frame; one name for a class, its number; a film renamed by hand is not put back.
-7. **1128**: proof by start and size that no move can be taken, checked against 195's runs, then used to skip them (52 of 422 core hours there).
+7. **1128** (this build): proof by start and size that no move can be taken, with the reason where it cannot be said. On 195 it calls 10,551 runs and none moved (52.0 of 422.3 core
+   hours); beside every run in shadow from now on, and a design may have such starts run at the shortest length.
 8. **1129**: how long a run needs, told ahead for its set of terms, in shadow, with the reason where it cannot be told.
 9. **1130**: forecasts that made no wrong call set the budget and go on learning; a share still runs long as a check.
 10. **1131**: the first reading of 196, a clean-up, and the handover: "the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent

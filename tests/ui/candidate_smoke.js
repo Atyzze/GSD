@@ -1704,6 +1704,8 @@ async function pageChecks() {
   placePayload.starts = START_PAGE.starts;
   placePayload.runs.sizes[0].seeds.push({ start: 'bcc', seed: 8, state: 'waiting' });
   posted.length = 0;
+  placePayload.paper = { empty: { reason: 'a move is taken', why: 'an add does not raise the energy (-1): it is taken', untouched: false },
+    bcc: { reason: 'cannot move', why: 'every single move raises the energy, the least by 2 (a delete)', untouched: true } };
   const unified = await draw();
   const uPlace = nodesWhere(unified, (n) => hasClass(n, 'candidate-place'))[0];
   const ladders = nodesWhere(uPlace, (n) => n.tagName === 'TABLE' && hasClass(n, 'push-rungs'));
@@ -1742,6 +1744,11 @@ async function pageChecks() {
   if (trendCells.map((n) => String(n.textContent)).join('|') !== 'N^1.00|—|N^3.00 held' || !String(trendCells[2].attributes.title).includes('fitted 3.40, held between 1 and 3')
       || !String(trendCells[2].attributes.title).includes('fits the push’s room to N=4,096')) {
     throw new Error(`1081: the last row is each start’s trend, a power held said, its reach on hover: ${trendCells.map((n) => String(n.textContent)).join('|')}`);
+  }
+  const paperRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizePaperRow')[0];
+  const paperCells = nodesWhere(paperRow, (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
+  if (paperCells.map((n) => String(n.textContent)).join('|') !== 'a move is taken|—|cannot move' || !String(paperCells[2].attributes.title).startsWith('every single move raises')) {
+    throw new Error(`1128: a start the paper can call before it runs says so in its column: ${paperCells.map((n) => String(n.textContent)).join('|')}`);
   }
   const plus = nodesWhere(uPlace, (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']);
   const offered = plus.map((n) => n.attributes['data-start-more']).join(' ');

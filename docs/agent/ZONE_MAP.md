@@ -26,7 +26,7 @@ standing: 11 of the 18 zones of study 181 had a keeper at their centre and took 
 913 a law's **class** is what it does to its starts (`observability/conditions.py`), a candidate zone is one class
 inside one term set, and **a class that keeps a lattice is parked**: no zone drawn, no search, no central law, no
 push. 42 zones are left of 112. At zero temperature (208 of 231 laws) whether a lattice is left untouched is known on
-paper, exactly, with no run (`tools/frozen_on_paper.py`: 1,248 of 1,248 lattice starts on 181's bundle). What is not
+paper, exactly, with no run (`tools/proof_check.py`; 10,551 of 10,551 runs on 195's bundle). What is not
 known: whether any changer holds a dimension as N grows (60 of 87 still read another dimension at 16,384, 14 read
 their lattice's again), and whether any law makes anything but a line from nothing: study 182's P7.
 

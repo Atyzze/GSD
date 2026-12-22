@@ -1,134 +1,121 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.db.control_documents import study_mutation
-
 import json
 import time
+from datetime import datetime, timedelta, timezone
 
-CONTRACT = "gsd-paper-shadow-1"
-FLAG = "dex_paper"
-KEY = "paper"
-BUDGET_SECONDS = 1.0
-EVERY_SECONDS = 5.0
-_LAST: dict[str, float] = {}
-AT_N = 1024
+CONTRACT = "gsd-paper-shadow-2"
+FLAG = "proofs_beside_the_runs"
+EVERY_SECONDS = 30.0
+SETTLED_SECONDS = 120
+AT_ONCE = 4000
 LISTED = 20
+UNLIKELY = -6.0
+UTC = "%Y-%m-%dT%H:%M:%SZ"
+_LAST: dict[int, float] = {}
 ERRORS = (ArithmeticError, IndexError, KeyError, TypeError, ValueError)
+SAID = ("each run of one start is set beside what the paper says of that start before it runs: a start the paper says cannot move "
+        "must have accepted no move. Where the paper cannot say it, the reason is counted. At a finite temperature nothing is certain: "
+        "the bound on the odds that any move is taken over the run's own moves is read, and runs under one in a million are counted")
 
 
-def lattices() -> tuple[str, ...]:
-    from graph_scale_dynamics.observability import conditions as C
-    return tuple(name for name in C.ORDER if name not in C.TWINS)
+def fresh() -> dict:
+    from graph_scale_dynamics.research import frozen_paper
+    return {"contract": CONTRACT, "paper": frozen_paper.CONTRACT, "to": "", "by_reason": {}, "wrong": [], "wrongs": 0,
+            "unlikely": {"runs": 0, "moved": 0, "seconds": 0.0}}
 
 
-def kept(repo) -> dict[str, dict]:
+def kept(repo) -> dict:
     getter = getattr(repo, "get_flag", None)
     try:
         found = json.loads(getter(FLAG, "") or "{}") if callable(getter) else {}
     except (TypeError, ValueError):
-        return {}
-    return found if isinstance(found, dict) else {}
+        found = {}
+    now = fresh()
+    return found if isinstance(found, dict) and all(found.get(key) == now[key] for key in ("contract", "paper")) else now
 
 
-def owed(laws: list[str], held: dict[str, dict]) -> list[tuple[str, str]]:
-    return [(law, name) for law in laws for name in lattices() if name not in (held.get(law) or {})]
+def counted(held: dict, moved: bool, seconds: float) -> None:
+    held["runs"] = held.get("runs", 0) + 1
+    held["moved"] = held.get("moved", 0) + int(moved)
+    held["seconds"] = round(held.get("seconds", 0.0) + seconds, 3)
 
 
-def read(spec: dict, name: str, n: int = AT_N) -> bool | None:
-    from graph_scale_dynamics.research import frozen_paper
-    if not frozen_paper.zero_temperature(spec):
+def compared(rows, spec_of, found: dict | None = None) -> dict:
+    from graph_scale_dynamics.research import frozen_paper as FP
+    found = fresh() if found is None else found
+    readings: dict[tuple, dict] = {}
+    for row in rows:
+        law, start, n, moves = str(row["candidate_id"]), str(row["start"]), int(row["n"]), int(row.get("moves") or 0)
+        spec = spec_of(law) if moves else None
+        if spec is None:
+            continue
+        said = readings.get((law, start, n)) or readings.setdefault((law, start, n), FP.reading(spec, start, n))
+        moved, seconds = int(row.get("accepted_moves") or 0) > 0, float(row.get("seconds") or 0.0)
+        counted(found["by_reason"].setdefault(said["reason"], {}), moved, seconds)
+        bound = FP.odds(spec, start, n, moves) if said["reason"] == FP.HEAT else None
+        if bound is not None and bound <= UNLIKELY:
+            counted(found["unlikely"], moved, seconds)
+        if moved and (said["reason"] == FP.CANNOT or bound is not None and bound <= UNLIKELY):
+            found["wrongs"] += 1
+            found["wrong"] = (found["wrong"] + [{"law": law, "start": start, "n": n, "seed": row.get("seed"), "accepted": int(row["accepted_moves"]),
+                                                 "least": said["least"], "odds": bound}])[-LISTED:]
+    return dict(found, said=said_of(found))
+
+
+def said_of(found: dict) -> str:
+    from graph_scale_dynamics.research import frozen_paper as FP
+    runs, seconds = (sum(held[key] for held in found["by_reason"].values()) for key in ("runs", "seconds"))
+    if not runs:
+        return "no run set beside the paper yet"
+    proved = found["by_reason"].get(FP.CANNOT) or {"runs": 0, "moved": 0, "seconds": 0.0}
+    rest = ", ".join(f"{held['runs']:,} {reason}" for reason, held in sorted(found["by_reason"].items(), key=lambda kv: -kv[1]["runs"]) if reason != FP.CANNOT)
+    return (f"of {runs:,} runs the paper says {proved['runs']:,} cannot move, and {proved['moved'] or 'none'} of them did; "
+            f"they took {proved['seconds'] / 3600:.1f} of {seconds / 3600:.1f} core hours; the rest: {rest or 'none'}")
+
+
+def rows_of(repo, since: str, to: str) -> tuple[list[dict], str]:
+    last = repo.conn.execute("SELECT created_utc AS at FROM seed_chains WHERE created_utc>? AND created_utc<=? ORDER BY created_utc OFFSET ? LIMIT 1",
+                             (since, to, AT_ONCE - 1)).fetchone()
+    to = str(last["at"]) if last else to
+    out = []
+    for row in repo.conn.execute("SELECT candidate_id,n,seed,start,chains_json FROM seed_chains WHERE created_utc>? AND created_utc<=? "
+                                 "ORDER BY created_utc,job_id", (since, to)).fetchall():
+        chain = next((each for each in json.loads(row["chains_json"]) if str(each.get("start")) == str(row["start"])), None)
+        if chain is not None:
+            out.append({"candidate_id": row["candidate_id"], "n": row["n"], "seed": row["seed"], "start": row["start"], "seconds": chain.get("seconds"),
+                        "moves": (chain.get("parts") or {}).get("moves"), "accepted_moves": chain.get("accepted_moves")})
+    return out, to
+
+
+def specs_of(repo, laws: set[str]) -> dict[str, dict]:
+    rows = repo.conn.execute(f"SELECT candidate_id,spec_json FROM candidate_specs WHERE candidate_id IN ({','.join('?' for _ in laws)})",
+                             tuple(sorted(laws))).fetchall() if laws else []
+    return {str(row["candidate_id"]): json.loads(row["spec_json"]) for row in rows}
+
+
+def tick(repo, *, now: datetime | None = None, force: bool = False) -> dict | None:
+    clock = time.monotonic()
+    if getattr(repo, "conn", None) is None or not force and clock - _LAST.get(id(repo), -1e18) < EVERY_SECONDS:
         return None
-    return frozen_paper.reading(spec, name, int(n), whole=False)["untouched"]
+    _LAST[id(repo)] = clock
+    found = kept(repo)
+    until = (now or datetime.now(timezone.utc)) - timedelta(seconds=SETTLED_SECONDS)
+    rows, to = rows_of(repo, found["to"], until.strftime(UTC))
+    if not rows:
+        return None
+    found = dict(compared(rows, specs_of(repo, {str(row["candidate_id"]) for row in rows}).get, found), to=to)
+    repo.set_flag(FLAG, json.dumps(found, sort_keys=True, separators=(",", ":")))
+    return found
 
 
-def step(repo, laws: dict[str, dict], *, budget: float = BUDGET_SECONDS, n: int = AT_N, clock=time.monotonic) -> int:
-    held = kept(repo)
-    began, done = clock(), 0
-    for law, name in owed(sorted(laws), held):
-        if done and clock() - began >= float(budget):
-            break
-        try:
-            found = read(laws[law], name, n)
-        except ERRORS as exc:
-            found = f"not read: {type(exc).__name__}"
-        held.setdefault(law, {})[name] = found
-        done += 1
-    if done:
-        repo.set_flag(FLAG, json.dumps(held, sort_keys=True, separators=(",", ":")))
-    return done
-
-
-def compared(conditions: dict[str, dict], held: dict[str, dict], codes: dict[str, str] | None = None) -> dict:
+def of_law(spec: dict | None, n: int | None = None) -> dict[str, dict]:
     from graph_scale_dynamics.observability import conditions as C
-    laws = starts = agree = at_rest = 0
-    paper_only, run_only = [], []
-    for law, words in sorted(held.items()):
-        mine = (conditions.get(law) or {}).get("starts") or {}
-        if not mine:
-            continue
-        said = {name: value for name, value in words.items() if isinstance(value, bool) and name in mine}
-        if not said:
-            at_rest += all(value is None for value in words.values())
-            continue
-        laws += 1
-        for name, untouched in said.items():
-            ran = mine[name]["did"] == C.UNTOUCHED
-            starts += 1
-            agree += untouched == ran
-            if untouched != ran:
-                (paper_only if untouched else run_only).append([(codes or {}).get(law) or law[:12], name])
-    return {"contract": CONTRACT, "at_n": AT_N, "laws": laws, "starts": starts, "agree": agree,
-            "paper_only": paper_only[:LISTED], "run_only": run_only[:LISTED],
-            "differ": len(paper_only) + len(run_only), "not_at_zero_temperature": at_rest,
-            "said": said_of(laws, starts, agree, at_rest)}
+    from graph_scale_dynamics.research import frozen_paper as FP
+    if not spec:
+        return {}
+    return {name: {key: found[key] for key in ("reason", "why", "untouched")} for name in C.ORDER
+            for found in [FP.reading(spec, name, int(n or FP.DEFAULT_N))]}
 
 
-def said_of(laws: int, starts: int, agree: int, at_rest: int) -> str:
-    if not starts:
-        return "paper beside the runs: no lattice start read on paper yet"
-    rest = f"; {at_rest} laws at a finite temperature are not read on paper" if at_rest else ""
-    return (f"paper beside the runs, in shadow: on {agree:,} of {starts:,} lattice starts of {laws:,} laws at zero "
-            f"temperature the paper and the run agree on untouched or moved{rest}; nothing acts on it")
-
-
-def keep(repo, state: dict, *, budget: float = BUDGET_SECONDS) -> dict | None:
-    from graph_scale_dynamics.operations import dex_check, dex_groups, focus, study_seed
-    if not dex_check.first(state) or not (state.get(dex_groups.STATE) or {}).get("zones"):
-        return None
-    campaign = study_seed.campaign_of(state)
-    conds = dex_groups.conditions(repo)
-    held = kept(repo)
-    wanted = [law for law in sorted(conds) if any(name not in (held.get(law) or {}) for name in lattices())]
-    specs = {}
-    for law in wanted[:4]:
-        spec = focus._spec_of(repo, campaign, law) if campaign is not None else None
-        if spec:
-            specs[law] = spec
-    read_now = step(repo, specs, budget=budget) if specs else 0
-    codes = {str(law): entry.get("code") for law, entry in ((state.get(dex_check.STATE) or {}).get("laws") or {}).items()}
-    found = compared(conds, kept(repo) if read_now else held, codes)
-    found["owed"] = max(0, len(wanted) - (1 if read_now and not owed(sorted(specs), kept(repo)) else 0))
-    state[KEY] = found
-    return found
-
-
-@study_mutation
-def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
-    from graph_scale_dynamics.operations import focus
-    state = focus.load(repo)
-    if state is None or state.get("stopped"):
-        return None
-    clock = time.monotonic() if now is None else float(now)
-    if not force and clock - _LAST.get(str(state["study"]), -1e18) < EVERY_SECONDS:
-        return None
-    _LAST[str(state["study"])] = clock
-    was = dict(state.get(KEY) or {})
-    found = keep(repo, state)
-    if found is None or {k: v for k, v in found.items()} == was:
-        return None
-    focus.save(repo, state)
-    return found
-
-
-__all__ = ["AT_N", "BUDGET_SECONDS", "CONTRACT", "EVERY_SECONDS", "FLAG", "KEY", "compared", "keep", "kept", "lattices",
-           "owed", "read", "said_of", "step", "tick"]
+__all__ = ["CONTRACT", "ERRORS", "EVERY_SECONDS", "FLAG", "SAID", "UNLIKELY", "compared", "fresh", "kept", "of_law", "rows_of", "said_of", "specs_of", "tick"]

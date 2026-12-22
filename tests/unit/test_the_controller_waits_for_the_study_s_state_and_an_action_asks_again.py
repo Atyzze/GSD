@@ -81,8 +81,8 @@ def test_a_guarded_function_is_named_in_the_pass():
 
 
 def test_the_controller_passes_and_the_actions_are_all_guarded():
-    from graph_scale_dynamics.operations import dex_check, dex_groups, focus, paper_shadow, push, push_ladder, scouts, study_seed
+    from graph_scale_dynamics.operations import dex_check, dex_groups, focus, push, push_ladder, scouts, study_seed
     guarded = [focus.step, focus.reorder, focus.lean, focus.begin, focus.skip, focus.back, focus.stop, focus.set_next,
-               push.move, push.toggle, push.past, push.to, push.more_seeds, push_ladder.tick, paper_shadow.tick,
+               push.move, push.toggle, push.past, push.to, push.more_seeds, push_ladder.tick,
                scouts.tick, study_seed.seed, study_seed.release, study_seed.choose, dex_check.keep, dex_groups.keep]
     assert all(hasattr(function, "__wrapped__") for function in guarded)

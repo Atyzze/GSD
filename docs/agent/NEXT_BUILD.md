@@ -1,4 +1,4 @@
-# The next build is 1128
+# The next build is 1129
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,17 +11,16 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1128: proof that a start cannot move
+## 1129: how long a run needs, told ahead
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 7): "relying on math predictions on thermalization/finalization to guarantee its end state wheraes openly state where we cant guarantee
-that due to reason x/y/z which can then also be classified" (15:45).
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 8): "having a specific thermalization budget set informed by our current best math and last data set that can then self update/grow as it
+learns more about its given term set" (15:45); and on 2026-12-22 00:44 "near perfect etas ready for all classes and observed behavior including perfect thermalization prediction across the rungs and starts".
 
-* **The proof**: at zero temperature a move is taken only where it does not raise the energy. On a lattice start every node is like every other, so the energy changes of all its moves are a short
-  list; where the least is above zero no move is ever taken, and the end is the start. The empty graph has one move. `research/frozen_paper.py` does this law by law at N=1,024; a table of the moves'
-  signatures by lattice and size does it once for every law.
-* **Where it cannot be said, the reason**: a finite temperature; a move that does not raise the energy; the random start, whose nodes differ; a term the table does not hold.
-* **First against 195's runs**: every chain it calls unable to move, against the moves that chain accepted. One wrong call and it is used nowhere.
-* **Then where a design asks for it**: a run whose start is proved ends at its first check. 196's design does not ask, so 196 runs as committed, with the proof beside it.
+* **What is told**: for a law, a start and a size, the moves a node its run will need to its certificate, before it runs, from what the same start of the law needed at smaller sizes and what
+  laws of the same terms needed at this size. A start proved unable to move needs the shortest length (1128).
+* **Where it cannot be told, the reason**: no smaller size, too few laws of its terms, starts whose lengths disagree, a run that ended at its cap or budget.
+* **In shadow**: each forecast is written before the run starts and set beside what the run needed. Too short is a wrong call; too long is waste, counted in core hours.
+* **First on 195's runs**, sizes in order, each forecast made only from what had ended before it.
 
 ## Study 196, committed at 1125
 

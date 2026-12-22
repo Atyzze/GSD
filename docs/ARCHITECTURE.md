@@ -1777,16 +1777,23 @@ zone's own laws are judged against its centre from the conditions the check kept
 the couplings only when the plan's `search.kinetic_lines` is false (beta, locality and the swap share neither
 stepped nor switched off); the path stays for a plan that turns it on.
 
-**The frozen zone on paper** (913, `research/frozen_paper.py`, `gsd-frozen-on-paper-1`; `tools/frozen_on_paper.py`).
-The canonical kernel proposes four kinds of single move: delete an edge, add any pair, toggle a pair of one node's
-neighbours (a part of the first two), and where the law's swap share is above zero, take two edges and cross them.
-At zero temperature each is taken when the energy does not rise (`took = delta_h <= 0.0`), a swap by its non-degree
-terms alone (it keeps every degree). So a lattice start is untouched exactly when every such move raises the energy,
-and since the energy is linear in the couplings that region of law space is bounded by flat faces through the
-origin. `reading(spec, name, n)` builds the lattice start in the reference engine's own state and takes its own
-energy change for each move at one node (the lattices are the same at every node), swaps against the edges within
-four steps and one far away (farther pairs are four separate toggles); it returns the least change by kind and
-`untouched`, `None` at a finite temperature. It reads energies, no chain, and nothing in the fleet acts on it.
+**A start that cannot move, on paper** (913, made general at 1128; `research/frozen_paper.py`, `gsd-frozen-on-paper-2`). At zero temperature
+a move is taken when the energy does not rise. A lattice start is the same at every node, so all its moves come down to a short list: what one
+delete, add or swap does to each of the nine counts the terms are made of (at most about 150 different moves a lattice; the empty graph has one).
+`resources/readings/moves_of_the_starts.json` holds that list for the empty start and the six lattices, worked out with the engine's own counts to
+N=65,536 and kept to the size from which it no longer changes (`tools/moves_of_the_starts.py`). A law's energy change for a move is its
+coefficients times the move's counts, plus what the degree terms give, so `reading(spec, start, n)` is a sum over the list and no lattice is built.
+It says one of seven things: `cannot move` (every move raises the energy: the run ends as it began), `a move is taken`, `on the edge of zero` (the
+least change is zero to rounding), `a finite temperature`, `its nodes differ` (the random start), `a term with no count here`, `a size with no
+list`. At a finite temperature nothing is certain; `odds` bounds from above the chance that any move is taken in a run's own number of moves.
+
+**Its shadow** (`operations/paper_shadow.py`, `gsd-paper-shadow-2`): every finished run is set beside what the paper says of its start, once, a
+bounded number a pass, two minutes after it was committed; the tally by reason and every wrong call are a flag of their own, drawn on the page of
+the dex's work, and the law page says each start's word under its sizes. `tools/proof_check.py` does the same on a bundle.
+
+**Its use** (`scheduling/proved_starts.py`, `limits.proved_starts_run_short`): where a design asks, the job of a start that cannot move begins at the
+shortest length instead of its size's own. The loop already ends a run that took no move over two chunks in a row, so it ends at twice the
+shortest length, those moves are the check, and a run that moved after all goes on as any other: a wrong call costs nothing. No design asks yet.
 
 **Zones side by side, and a search that buys at once** (914, `operations/zone_search.py`, `gsd-zone-search-6`;
 `operations/focus.py`; the plan's `search.side_by_side`, `ahead_depth`, `confirm_to`). Study 182's first zone used
@@ -1899,17 +1906,13 @@ reads them from the dex read in). `score_makes` reads only the enriched conditio
 way of reading is wired: a new judge, reader or score is one function and one line of `SCHEMES`.
 
 **The zoning's state, and what is kept beside its runs** (916, `operations/zoning.py`, `gsd-zoning-1`;
-`operations/paper_shadow.py`, `gsd-paper-shadow-1`; `zone_search.told_before`, `_follow`; `push_ladder.surprise`).
+`zone_search.told_before`, `_follow`; `push_ladder.surprise`).
 `zoning.of_laws(state)` gives every law the check holds one of six states from `dex_groups.reading`'s zones (a
 parked zone's laws parked; a waiting or searching zone's left; a searched zone's mapped where its stage is mapped,
 else alone), the term sets the choice wrote on paper, and not read for the rest; `reading` counts them, lists the
 zones left, prices them at the zones searched an hour since the check ended, and says done when the check has
 ended, no zone is left, nothing stands aside and only what the check denied is unread; `keep`, called by
-`focus._step`, stamps `done_utc` once and writes the event. `paper_shadow.tick`, called by the controller's
-`finish_pass` at most every five seconds, takes up to four laws of the flag `dex_conditions` not yet read on paper,
-reads each lattice by `frozen_paper.reading(spec, name, 1024, whole=False)` until a second is spent (one reading is
-always made), keeps the words in the flag `dex_paper`, and writes `state["paper"]`: `compared` sets each word
-beside `did == untouched` of the same start in the check's conditions. Nothing reads `dex_paper` to act. In
+`focus._step`, stamps `done_utc` once and writes the event. In
 `zone_search._confirm` an edge is created with `forecast` (`told_before` of each of its two laws at the judge
 size: the states and the numbers), and once read carries `told` (`told_after`: right, late where `schemes.apart`
 finds the numbers apart, or in word only); `summary` drops the forecast's numbers and keeps the tally. An edge not

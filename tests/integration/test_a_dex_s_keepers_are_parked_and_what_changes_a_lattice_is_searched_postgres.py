@@ -182,11 +182,6 @@ def test_keepers_get_no_zone_and_no_push_the_changer_s_zone_is_searched_by_the_c
             "three starts of the inside law and three of the outside, each as told; the summary keeps the tally only")
         assert search["forecast"]["starts"] == search["forecast"]["right"] > 0 and search["forecast"]["late"] == 0
         assert state["zones"][-1]["forecast"] == search["forecast"], "and the zone carries it into the dex"
-        from graph_scale_dynamics.operations import paper_shadow
-        on_paper = paper_shadow.tick(repo, force=True)
-        assert on_paper["contract"] == "gsd-paper-shadow-1" and "nothing acts on it" in on_paper["said"] or on_paper["starts"] == 0
-        assert focus.load(repo)["paper"]["at_n"] == 1024 and paper_shadow.kept(repo), (
-            "the paper's word for the dex's laws is read a little each pass and kept beside the runs")
         edge = search["edges"]["term 1 c0 +"]
         assert edge["held"] is True and edge["changed"] is True and edge["curves"] is False, (
             "held at 16,384 by the same judge; the curves, blind to the lattice starts, see no edge")
