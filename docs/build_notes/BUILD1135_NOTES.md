@@ -79,6 +79,11 @@ The ten builds are widened as the operator asked at 20:03 (`docs/ROADMAP.md`, 11
 
 Nothing new. 1133 and 1134 are merged; merge this. Start 197 from this build in a new, empty folder (`docs/OPERATIONS.md`, "Study 197").
 
+## What it lies on
+
+Main as it stood on 2026-12-23, with the two pull requests of the other session in it: 143, which takes out what nothing used, and 144, by which the pages follow the folder four times a second. Two files had to be
+joined by hand: `candidate.html` (the style of the two buttons) and `scheduling/proved_starts.py` (its texts nobody read are gone here too).
+
 ## Verification
 
 GATE_RESULT
