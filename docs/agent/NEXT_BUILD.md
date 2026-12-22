@@ -1,4 +1,4 @@
-# The next build is 1135
+# The next build is 1136
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,36 +11,21 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1135: every start gets its sizes to 4,096, and study 197
+## 1136: zip for every archive
 
-Approved on 2026-12-22 at 13:39 (`docs/ROADMAP.md`). **It changes frozen run rules**: say in the notes which and why, re-anchor (`tools/science_freeze.py --write`), commit 197's criterion before it starts. A
-fresh folder; a folder of 196 keeps 196's rules, since its campaign's spec says them.
+Approved on 2026-12-22 at 13:39 (`docs/ROADMAP.md`): "Also can we ditch zst in favor of zip? ... use/pick whatever standard has most support". No research number moves.
 
-1. **A start refused at a small size still gets the next**, to 4,096. One that hit the cap is not run on.
-2. **A run still moving goes on past 64 times its sweeps** until it rests or its budget ends; then its word is "still moving": no dimension and no score from it, and its law gets a class.
-   At a finite temperature it goes on only where its own samples say the budget is enough.
-3. **A lattice that 1128's proof says can move is not at rest for having taken no move yet**: it goes on at least as long as its start needed at the smaller sizes. In 195, 23 runs ended so.
-4. **One press fills a law to 4,096**, smallest size first, with the time told; a second takes a C0 law to 16,384, where a word is settled.
-5. **Study 197**: 196's laws again from the same search seed (4729077977656253406) on these rules, its design, criterion and reader. With it, by the handover of 2026-12-22 16:08, **the 48 laws never at rest,
-   run long at N=1,024** (eight starts, three seeds, 30,000 sweeps, about 10 worker hours) and not short at larger sizes: law 170d let go after about 275 sweeps at N=128 and 10,500 at 2,048.
-   Its criterion says first what would count as a late ending.
+1. **Everything written is a `.zip`**: a study's bundle, the dex, a build's archive. Python's own `zipfile` writes and reads it, deflated, so neither the `zstd` program nor the `zstandard` package is needed
+   and any system opens the file. One place writes and one reads; no tool calls `tar` or `zstd` by itself. Say what it costs in size and time on dex 195.
+2. **One converter for what exists**: an old `.tar.zst` becomes a `.zip` of the same members, each checked by its digest. The watched folder (`import/`) uses it by itself where the host has `zstd`, and says
+   in words what to do where it has not. The compact dex of the study of dex 195 is one of those.
+3. **A build that changes how builds are unpacked**: 1136 still ships as `.tar.zst` with the new `apply_build.py` beside it, which the operator puts in place of theirs once; 1137 is a `.zip`.
+   The new script takes both.
 
-**Done when** law 60c6 is read from all eight starts at every size to 4,096 with its cubic start melted on every seed, and the notes say how many of 196's first 100 laws are read from all eight before and
-after, and the hours it took.
+**Done when** the whole lane passes in a tree with no `zstd` program and no `zstandard`, and dex 195 read as a zip gives the same as before.
 
-**Where it stands in the code**, read already. The limit of 64 is a campaign's own number (`sampling_contract.max_sweeps_multiplier`, `job_creation.one_shot_policy`, `run_one_shot`'s `cap`), so a study can
-raise it with no change to a frozen source; past it the budget ends a run (`terminal_reason = "budget"`), and at a finite temperature `equilibration.next_multiplier` already goes straight to the length its
-samples ask for, which ends it at once where the budget is too small. A start drops out in two places: `every_chain.chain_cells` stops at its first size with a seed not at rest, and
-`with_the_starts_climbing` buys the next size only for the starts read at the top size (`gone_on_without_empty` where the empty start is the one lost). A policy field, off for every campaign made before,
-should let all starts not at the cap go on while the next size is 4,096 or less. The floor of a run's length (`run_length_floor`, from N=256) already keeps a larger size from ending sooner than a smaller
-one did, so rule 3 is left with the start that never moved at any size.
-
-## 1135, measured already: why a law's base sizes stay unfinished
-
-Law 60c6e534 of 196, replayed on its own seeds 21 to 23: at N=64 random holds 2 of 3 seeds, square 1, cubic 2, the 4D one 2, the rest all; cubic none at 256 and 1,024 and one at 4,096. Each lost seed was
-**not at rest at 64 times the first length** (1,920 sweeps), about 1% of its budget. Let go on, each rests: at 64 by 7,680 sweeps, cubic at 256 by 30,720 (30% of the budget), at 1,024 by 61,440 (44%).
-Cubic's seed 23 at 4,096 was called at rest at 960 sweeps with no move taken, and run on it melts (12,288 edges to 22,923). Of 196's first 100 laws 21 lose a start at N=64, 4 at zero temperature and 17 at a
-finite one; of 72 finite seeds tried to 1,024 times, 50 still moved. So the rule and the word both change (`docs/HISTORY.md`, "The operator's standing decisions").
+**Where it stands in the code**: 53 files name zst. The writers are `reporting/study_bundle.py`, `operations/dex.py` and `tools/package_release.py`; the readers go through `research/report_bundle.py`,
+`operations/imports.py`, `operations/study_seed.py` and `tools/replay_bundle.py`; the readers of old studies only name it in their help.
 
 ## When a bundle of 196 comes
 
@@ -56,7 +41,18 @@ Whichever build is open reads it first, in this order, and says first how the st
 temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
 enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
 
-**Two switches wait on their word**, both in a design's `limits`: `proved_starts_run_short` (1128; safe in 196 too) and `runs_end_as_told` (1130; the next study only, 196's Q2 rules it out).
+**One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
+
+## Study 197, committed at 1135
+
+| part | where |
+|---|---|
+| design | `study_197_design.json`: 196 with `engine.every_start_to` 4,096, `ladder.longest` 1,048,576, `limits.unmoved_starts_run_to` 4,096, `run_length_floor_of` rested, `proved_starts_run_short` |
+| criterion | `study_197_criterion.json`: V1 to V8; V7 and V8 on the first 10,000 laws |
+| reader | `tools/study_197_reading.py <bundle> [--before <a bundle of 196>]`, held by the freeze |
+
+**When its bundle comes**: its bars first, then the four things below for 196, which hold for it too. With a bundle of 196 beside it, law by law (the same laws, the same seeds): which starts 196 lost, how
+they ended when let go on, and whether any law's class changed.
 
 ## Study 196, committed at 1125
 
@@ -97,6 +93,7 @@ as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
+    python3 tools/study_197_reading.py <bundle> --json <file>              # 197's criterion, V1 to V8; --before <a bundle of 196>
     python3 tools/study_196_reading.py <bundle> --json <file>              # 196's criterion, Q1 to Q8
     python3 tools/told_ahead.py <bundle> --json <file>                     # what was told of each run before it ran, beside what it did
     python3 tools/study_195_reading.py <bundle> --json <file>              # 195's criterion, T1 to T8

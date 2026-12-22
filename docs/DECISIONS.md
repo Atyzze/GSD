@@ -167,6 +167,11 @@ empty; in classing a rung is read only where every seed is certified, as before.
 **Any start at rest goes on** (1095, `engine.policy.any_start_climbs`, off unless a design sets it; from study 195): where the
 chain from empty is refused at N after its longer run, the law is decided on its other starts at rest there, and stops only
 where none is, or none short of the degree cap (`every_chain.without_empty`).
+**Every start gets its sizes to the one a design names** (1135, `decisions/every_start.py`, `engine.policy.every_start_to`, 0 unless a design sets it; 197 names 4,096; the operator, 2026-12-22 13:39 and
+20:03). While the next size is at most that one, it is bought for every start that has not hit the degree cap, whatever a seed of it did at a smaller size; above it only for the starts read at the largest
+size, as before. The law's rules are asked of the first start read at the largest size; where none is, the next size is bought all the same (rule `every_start`), and past the named size the law stops with
+everything it measured kept. A lost start's size stays in its chain as a refused rung (`every_chain.chain_cells`), so a decision says which starts were lost and where (`facts.starts_lost`). The field is
+left out of a policy's fingerprint while it is 0, so no campaign made before moved.
 **One run length for every size of a law** (1096, `decisions/one_length.py`, `engine.policy.one_length_from`, off unless a design
 sets it; from study 195; the operator, 2026-12-17 14:37 and 14:47). Before a law buys a larger size, is done or stops, its sizes
 from the one the design names are held against the longest run any of its certified seeds there needed. A size with a seed that was
@@ -374,6 +379,7 @@ tested. The code and records keep the older word salt (`salted`, `salt_spent`, `
 | 6 | `no_plateau`, `deep_lane_full` | into 262,144 or deeper (`plateau_from_n`): the step before settled too; a lane rung needs room (1,048,576: 4 laws, `deep_lane_widths`) | HOLD, with what was missing |
 | 5 | `reading_lost` | d_s lost at the top after a settled step | PARKED |
 | 5 | `longer_chain` | no d_s at the top two rungs, the top one refused by the sampling (chains disagreed, no effective sample, never at rest), not yet rerun, and, where a design sets `no_longer_past_budget` (1097), none of its seeds ended by the budget: every seed again from twice its longest chain to four times the cap (`longer_n<N>_x<M>` jobs), its window unchanged; a base-block rerun waits at the base block's rank | the same N, priority 2 |
+| 5 | `every_start` | 1135, where a design sets `every_start_to`: no start is at rest at the largest size and the next is at most the one named | the next N for every start not at the degree cap, priority 2 |
 | 5 | `one_length` | 1096, where a design sets `one_length_from`: a size was called at rest on less than three quarters of the run another size of the law needed, and the length fits its budget | the same N, its seeds on to that length, priority 2 |
 | 5 | `no_reading` | no d_s at the top two rungs: after the longer chain where the sampling refused, at once where the graph or the search limits did (`facts.d_s_refusal`) | PARKED |
 | 5 | `unsettled_twice` | d_s unsettled at two rungs in a row from the base block's top (a pair across a refused rung counts once; a rung with no step counts as a look) | PARKED |

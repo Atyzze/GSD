@@ -1,22 +1,25 @@
-# Handoff: the state of GSD at build 1134
+# Handoff: the state of GSD at build 1135
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-22, afternoon)
+## Where things stand (2026-12-22, evening)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
   00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
-- **Study 196 is what runs next**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
+- **Study 197 is what runs next, in a new folder** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
+  rests or its budget ends (`docs/agent/NEXT_BUILD.md`, "Study 197"). It takes 196's place; a study's number costs nothing (the operator, 2026-12-22 20:03).
+- **Study 196 came before it**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
   reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand.
-- **What waits on the operator**: to merge 1133, then 1134, and unpack them over 196's folder; later to start 197 in a new one (1135) and to put in the new `apply_build.py` once (1136).
+- **What waits on the operator**: to merge 1133, 1134 and 1135 in that order, and to start 197 from 1135 in a new, empty folder; 196's folder may be stopped and kept. Later, to put in the new
+  `apply_build.py` once (1136).
 
 ## What a new context must know of the last ten builds
 
@@ -29,8 +32,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A film** (`research/film.py`, `gsd-film-3`) is a seed run again, refused where its end is not its record's; its cover is its last frame, and so is the thumbnail the desktop keeps for it
   (`operations/film_thumbnails.py`, 1132; why the operator's Dolphin passes a film's own cover by is not known); any name in `video/` that ends as it was named counts.
 - **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
-  finished run is set beside it. **All of it is in shadow.** Two switches of a design's `limits` would use it, and none asks: `proved_starts_run_short`, `runs_end_as_told` (196's Q2 rules the
-  second out).
+  finished run is set beside it. **It is in shadow but for one**: 197 asks for `proved_starts_run_short`, so a start that cannot move ends after two shortest lengths (about 2% of the hours of 195).
+  `runs_end_as_told` is asked by none.
 
 ## What the data says
 
@@ -38,6 +41,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
   lattice start is sometimes kept. "Nothing grows" is said of these laws *under these moves*: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945).
 - **Why law 60c6 of 196 never had its first four sizes from every start** (measured for the plan of 2026-12-22, `docs/agent/NEXT_BUILD.md`): at N=64 a third of the seeds of five of its starts are
   still moving when the rule stops them, at 64 times the first length and 1% of the budget. Let go on, all come to rest within 30% to 44% of it. 21 of 196's first 100 laws lose a start so.
+  From 1135 they go on (study 197).
+- **The balance of a law's couplings tells how it ends in 78% of 822 laws with nothing fitted** (2026-12-22, `docs/ROADMAP.md`, "Whether the terms decide the ending"): the degree at which a node's
+  energy is least is 0 (it empties), 1 (pieces), 2 (strings) or 3 and more (a web). It is 1141's to use.
 - **The dex holds.** 194 ran all 710 laws of dex 193 again and 195 the 754 of dex 194, on their records' seeds: no law differs. 87,318 of 195's chains equal an older study's row to the bit.
 - **78 classes hold 628 of dex 195's 1,060 laws**; 293 wait because a start was not read (78 of them fit one class), 139 are not classed. Ten of the 23 pairs of near classes that one number tells
   apart are told by the weight of induced squares, which goes with keeping the triangular start (143 of the 148 laws that keep it).
@@ -62,6 +68,10 @@ The operator's answers that a new context is most likely to ask about again, as 
 | How many wrong calls a gate may make | none: a gate of the blind draw is added only where a test committed first finds no wrong call (2026-12-19 00:57: "no we want 0%") |
 | Gates and skip rules on the dex | none; saving compute is the blind draw's (2026-12-19 00:57) |
 | How far the dex is checked | to N=4,096, every start and seed, one size at a time; to a larger one when it is pressed (2026-12-22 12:09), which replaces "run whole" |
+| Every start's sizes to 4,096 | the default, no button (2026-12-22 20:03), from 1135; beside each size one press starts a seed of every start, another films every start |
+| When a delivery stops the work | never: go on with the next build until they say stop or a question only they can answer blocks it (2026-12-22 20:03) |
+| A study's number | goes up as often as is useful (2026-12-22 20:03) |
+| Which parameters are swept | all of them: weights, temperature, locality and move mix, on the central law of every class first, then on every classified law (2026-12-22 20:03), 1139 and 1140 |
 | A law not classed yet | C0 (2026-12-22 12:09), from 1134; a campaign is named by its work and no longer C and a number |
 | Archives | zip, from 1137; one converter for the old ones (2026-12-22 12:09, 13:39) |
 | A start still moving at the end of its budget | a word of its own, so its law gets a class; no dimension and no score from it (2026-12-22 13:39), from 1135 |

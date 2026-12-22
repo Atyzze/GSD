@@ -837,6 +837,16 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
 
+## tools/study_197_reading.py
+
+Study 197's eight bars (`study_197_criterion.json`, committed at 1135 before any start) on its bundle: **V1** every start of an ended law ran every size the law ran to N=4,096, but one that hit the degree
+cap; **V2** a run ends at rest, at the cap or at its budget, none at a length; **V3** no start the paper says can move is called at rest unmoved under 4,096 times its first length; **V4** none proved unable to
+move moved; **V5** every chain's counts add up; **V6** the draw takes only what nothing else waits for; **V7** at least 85 of the first 10,000 laws score; **V8** none scores from the empty or the random start
+at a dimension of 1.5 or more. Beside them how many laws have all eight starts to 4,096, and the words every start ended with. `--before` takes a bundle of 196 and compares the laws both hold.
+V7 and V8 are judged once the first 10,000 laws have ended.
+
+    python3 tools/study_197_reading.py <bundle folder | .tar.zst> [--before <a bundle of 196>] [--json <file>]
+
 ## tools/study_196_reading.py
 
 Study 196's eight bars (`study_196_criterion.json`, committed at 1125) on its bundle: how many laws campaign 0 drew and how many of the first ended, in the

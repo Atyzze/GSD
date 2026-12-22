@@ -12,7 +12,7 @@ HELD, NOT_HELD, NOT_READ, OPEN = "held", "not_held", "not_read", "open"
 CLAIMS = {"starts_shape": "still shaped", "starts_apart": "found a shape", "salted": "found a shape",
           "d_s_settled": "settled again", "second_rung": "settled again", "gate_audit": "a finite dimension",
           "plateau_follow": "settled again"}
-IN_PROGRESS = frozenset({"start", "complete_rung", "longer_chain", "one_length", "lane_resumed"})
+IN_PROGRESS = frozenset({"start", "complete_rung", "longer_chain", "one_length", "every_start", "lane_resumed"})
 
 
 def _facts(row: dict) -> dict:
