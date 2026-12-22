@@ -1,0 +1,48 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "197",
+ "committed_utc": "2026-12-22T19:40:00Z",
+ "committed_before": "study 197's first start in its own folder; tried in the sandbox at 1135, its reader run on that try's bundle",
+ "design": "graph_scale_dynamics/resources/readings/study_197_design.json",
+ "design_sha256": "4ad9f5b621b4d6256c69d6b6f9f346d43391aaa2670aff9f0a84adc9f0f5d4bc",
+ "question": "Is every start of a blind law read at every size to N=4,096, and what do 196's laws make once they are?",
+ "read_on": "a bundle of 197's folder, by tools/study_197_reading.py <bundle> [--before <a bundle of 196>]. V1 to V5 fail at their first exception, at any bundle; V6 is read on every run; V7 and V8 on the first 10,000 laws in the order they were drawn, once each has ended, and said as they stand before",
+ "predictions": {
+  "V1": "every start of a law that has ended ran every size the law ran, to N=4,096, but for a start with a seed that hit the degree cap at a smaller size",
+  "V2": "a run ends at rest, at the degree cap or at its budget: none ends at a length",
+  "V3": "no lattice or empty start that the paper says can move is called at rest with no move taken under 4,096 times its law's sweeps",
+  "V4": "no start the paper proves unable to move takes a move (195: none of 10,551)",
+  "V5": "every chain's counts add up, as 196's Q3",
+  "V6": "the blind draw takes only what nothing else waits for, as 196's Q5",
+  "V7": "laws score as often as in 193's draw or oftener: at least 85 of the first 10,000",
+  "V8": "no law grows a plane from nothing: no law of the first 10,000 scores on the empty or the random start at a dimension of 1.5 or more; one that does is run again on new seeds before anything is said of it"
+ },
+ "bars": {
+  "V1": {
+   "sizes": [
+    64,
+    256,
+    1024,
+    4096
+   ]
+  },
+  "V3": {
+   "multiples": 4096
+  },
+  "V7": {
+   "scoring": 85,
+   "laws": 10000
+  },
+  "V8": {
+   "under": 1.5,
+   "before": 1.21,
+   "laws": 10000
+  }
+ },
+ "bars_from": "zero where a wrong call is possible (the operator, 2026-12-19 00:57: \"no we want 0%\"); V7 and V8 from 193's blind draw of 10,000 laws, as 196's Q7 and Q8",
+ "reported": {
+  "beside_196": "of the laws both studies drew, how many ran all eight starts at N=4,096 in each, given a bundle of 196",
+  "census": "as 196's"
+ },
+ "what_follows": "V1 to V5 fail: the runs are not what the design says, and the cause is mended before anything is read on them. V6 fails: the order of the work is mended while the study runs on. V7 fails: the longer runs cost laws that score, and the laws both studies drew say which. V8 fails: that law, and what it is made of, comes before everything else"
+}

@@ -61,7 +61,7 @@ def at_its_room(metrics: dict | None, name: str) -> dict | None:
 def chain_alone(metrics: dict | None, name: str) -> dict:
     if own_run(metrics, name) is not None:
         found = seed(metrics, name)
-        return {key: value for key, value in found.items() if key in ("certified", "refused", "why")}
+        return {key: value for key, value in found.items() if key in ("certified", "refused", "why", "out_of_budget")}
     rows, terminal = checks_of(metrics), terminal_of(metrics)
     required = _required(terminal)
     cut = at_its_room(metrics, name)
@@ -126,6 +126,11 @@ def refusal_of(terminal: dict) -> str | None:
     return BUDGET if reason == "budget" else NOT_AT_REST
 
 
+def out_of_budget(terminal: dict | None) -> bool:
+    terminal = terminal or {}
+    return terminal.get("reason") == "budget" and int(terminal.get("passes_in_a_row") or 0) < _required(terminal)
+
+
 def seed(metrics: dict | None, name: str | None = None) -> dict:
     terminal = terminal_of(metrics, name)
     refused = refusal_of(terminal)
@@ -134,6 +139,8 @@ def seed(metrics: dict | None, name: str | None = None) -> dict:
     if refused is not None:
         out["refused"] = refused
         out["why"] = failures_of(terminal)[:4]
+        if out_of_budget(terminal):
+            out["out_of_budget"] = True
     return out
 
 
@@ -164,6 +171,7 @@ def refused_block(found: list[dict], certified: int, total: int) -> dict:
         if one.get("refused"):
             counts[one["refused"]] = counts.get(one["refused"], 0) + 1
     first = max(counts, key=lambda code: (counts[code], -REFUSALS.index(code))) if counts else NOT_RECORDED
+    ran_out = sum(1 for one in found if one.get("out_of_budget"))
     why = []
     for one in found:
         for failure in one.get("why") or []:
@@ -171,7 +179,7 @@ def refused_block(found: list[dict], certified: int, total: int) -> dict:
                 why.append(failure)
     return {"refused": first, "seeds": f"{certified} of {total}", "certified": certified, "of": total,
             "words": f"refused: {WORDS[first]} ({certified} of {total} seeds certified)",
-            "ends": dict(sorted(counts.items())), "why": why}
+            "ends": dict(sorted(counts.items())), "why": why, **({"out_of_budget": ran_out} if ran_out else {})}
 
 
 def refused(block) -> bool:

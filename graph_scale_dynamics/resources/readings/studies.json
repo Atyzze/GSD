@@ -238,6 +238,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_196_criterion.json",
    "laws": null,
    "status": "committed at 1125, not started"
+  },
+  {
+   "id": "197",
+   "notes": "196's laws drawn again from the same search seed on 1135's rules: every start gets every size to 4,096, a run goes on until it rests or its budget ends, a start that can move is not at rest before its first move, a start proved unable to move runs short; a fresh folder, no dex read in, no zone and no push by itself; read by tools/study_197_reading.py, V1 to V8",
+   "design": "graph_scale_dynamics/resources/readings/study_197_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_197_criterion.json",
+   "laws": null,
+   "status": "committed at 1135, not started"
   }
  ]
 }

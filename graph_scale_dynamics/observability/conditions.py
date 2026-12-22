@@ -20,7 +20,6 @@ OWN, LINE, ANOTHER, DARK = "its own", "a line", "another", "nothing"
 IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK = "full", "empty", "kept", "a line", "another", "dark"
 IS_REFUSED = "refused"
 IS_MOVING = "still moving"
-OUT_OF_BUDGET = "BUDGET"
 STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK, IS_MOVING, IS_REFUSED)
 APART, RISING, EARLY = "apart", "rising", "early"
 QUARTER = 0.25
@@ -208,7 +207,8 @@ def refused_start(side: dict | None, given: dict | None = None) -> dict | None:
 
 
 def still_moving(refused: dict | None) -> bool:
-    return set((refused or {}).get("ends") or ()) == {OUT_OF_BUDGET}
+    lost = sum(int(count) for count in ((refused or {}).get("ends") or {}).values())
+    return lost > 0 and int((refused or {}).get("out_of_budget") or 0) == lost
 
 
 def of_start(name: str, side: dict | None, n: int, *, below: dict | None = None, early: dict | None = None,

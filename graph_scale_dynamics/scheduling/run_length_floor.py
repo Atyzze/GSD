@@ -7,6 +7,8 @@ from pathlib import Path
 
 CONTRACT = "gsd-run-length-floor-3"
 KEY = "run_length_floor_from"
+OF = "run_length_floor_of"
+RESTED = "rested"
 FILE_NAME = "floor.json"
 ENDED_BELOW_IT = ("budget", "frozen", "mean_degree_cap")
 AUDIT = ("ended as the floor allows", "never certified", "ran before its floor was recorded", "missed")
@@ -17,7 +19,9 @@ RULE = ("from the size a design names, a seed of a start ends no lower in its mo
         "run's result is committed, in any campaign), not of the analysis and not when its job is made. A run the "
         "certificate passes below its floor runs its next doubling, and so does one while a smaller size of its start "
         "from that size is still queued or running; a frozen chain still ends; a seed whose budget in work ends it "
-        "below its floor ends at its budget, and says so. A design that names no size runs as before")
+        "below its floor ends at its budget, and says so. A design may have the floor read the runs that came to rest alone "
+        "(limits.run_length_floor_of, rested, 1135): one that its budget ended still moving says nothing of the length a start needs. "
+        "A design that names no size runs as before")
 
 
 def armed_from(spec: dict | None) -> int | None:
@@ -36,7 +40,8 @@ def asked_from(one_shot: dict | None) -> int | None:
 
 def of_policy(spec: dict | None, n) -> dict:
     start = armed_from(spec)
-    return {KEY: start} if start is not None and n is not None and int(n) > start else {}
+    of = {OF: RESTED} if ((spec or {}).get("limits") or {}).get(OF) == RESTED else {}
+    return {KEY: start, **of} if start is not None and n is not None and int(n) > start else {}
 
 
 def floored(one_shot: dict | None, floor: int | None) -> dict | None:
@@ -46,24 +51,25 @@ def floored(one_shot: dict | None, floor: int | None) -> dict | None:
                 max_sweeps_multiplier=max(int(one_shot.get("max_sweeps_multiplier") or 1), int(floor)))
 
 
-def moves_a_node(chains_json, n: int) -> float | None:
+def moves_a_node(chains_json, n: int, rested: bool = False) -> float | None:
     try:
         chains = json.loads(chains_json) if isinstance(chains_json, str) else (chains_json or [])
     except ValueError:
         return None
-    moves = [float(((chain or {}).get("parts") or {}).get("moves") or 0.0) for chain in chains if isinstance(chain, dict)]
+    moves = [float(((chain or {}).get("parts") or {}).get("moves") or 0.0) for chain in chains
+             if isinstance(chain, dict) and (not rested or chain.get("certified"))]
     most = max(moves, default=0.0)
     return most / float(n) if most > 0 and int(n) > 0 else None
 
 
-def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start: str) -> dict:
+def floor_now(repo, law: str, n: int, smallest: int, declared_sweeps: int, start: str, *, rested: bool = False) -> dict:
     conn = getattr(repo, "conn", None)
     if conn is None or int(n) <= int(smallest):
         return {"floor": None, "moves_a_node": None, "waiting": 0}
     most = None
     for row in conn.execute("SELECT n, chains_json FROM seed_chains WHERE candidate_id=? AND start=? AND n>=? AND n<?",
                             (str(law), str(start), int(smallest), int(n))).fetchall():
-        found = moves_a_node(row["chains_json"], int(row["n"]))
+        found = moves_a_node(row["chains_json"], int(row["n"]), rested)
         if found is not None and (most is None or found > most):
             most = found
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
@@ -153,7 +159,7 @@ def keep(repo, job: dict, job_file) -> dict | None:
     if smallest is None:
         return None
     sweeps = int((((job.get("spec") or {}).get("candidate_spec") or {}).get("dynamics") or {}).get("sweeps") or 1)
-    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), smallest, sweeps, str(job["start"])),
+    found = dict(floor_now(repo, str(job["candidate_id"]), int(job["n"]), smallest, sweeps, str(job["start"]), rested=one_shot.get(OF) == RESTED),
                  contract=CONTRACT, smallest=smallest)
     write(file_for(job_file), found)
     return found
@@ -168,5 +174,5 @@ def asker(path):
     return ask
 
 
-__all__ = ["AUDIT", "CONTRACT", "ENDED_BELOW_IT", "EVERY_SECONDS", "FILE_NAME", "KEY", "RULE", "armed_from", "asked_from",
+__all__ = ["AUDIT", "CONTRACT", "ENDED_BELOW_IT", "EVERY_SECONDS", "FILE_NAME", "KEY", "OF", "RESTED", "RULE", "armed_from", "asked_from",
            "asker", "audit", "file_for", "floor_now", "floored", "keep", "moves_a_node", "of_policy", "read", "write"]

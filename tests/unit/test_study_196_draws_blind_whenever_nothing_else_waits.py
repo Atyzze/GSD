@@ -27,7 +27,7 @@ def test_196_is_193_s_draw_with_no_limit_of_laws_numbered_0_on_195_s_rules():
     assert design["campaigns"][0]["kind"] == SD.BLIND and not design.get("groups"), "no group keeps a share of the slots"
     assert design["campaigns"][0]["grid"] == before["campaigns"][0]["grid"] and design["axes"] == before["axes"]
     assert design["starts"] == before["starts"] and design["ladder"] == dict(before["ladder"], first_seed=21)
-    assert not set(design["search_seeds"]) & {seed for study in SD.designed_studies(ROOT) if study != "196"
+    assert not set(design["search_seeds"]) & {seed for study in SD.designed_studies(ROOT) if study not in ("196", "197")
                                               for seed in SD.design_for(ROOT, study).get("search_seeds") or []}
     assert validate_campaign(spec) == [] and F.armed_from(spec) == 256 and spec["ladder"][-1] == 65536
     policy = Policy.from_spec(spec)
