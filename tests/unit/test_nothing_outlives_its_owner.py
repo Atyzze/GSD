@@ -181,9 +181,7 @@ def test_a_stop_signal_unwinds_and_the_handler_is_restored(sig):
 
 def _entry_modules() -> set[str]:
     found: set[str] = set()
-    sources = [ROOT / "main.py", ROOT / "graph_scale_dynamics/services/worker/main.py",
-               ROOT / "graph_scale_dynamics/services/analyzer/main.py"]
-    for path in sources:
+    for path in (ROOT / "main.py",):
         for node in ast.walk(ast.parse(path.read_text())):
             if (isinstance(node, ast.Constant) and isinstance(node.value, str)
                     and node.value.startswith("graph_scale_dynamics.services.")
@@ -195,7 +193,6 @@ def _entry_modules() -> set[str]:
 def test_every_launched_entry_point_arms_itself_before_it_runs():
     modules = _entry_modules()
     assert "graph_scale_dynamics.services.executor.main" in modules
-    assert "graph_scale_dynamics.services.worker.child" in modules
     unarmed = []
     for module in sorted(modules):
         path = ROOT / (module.replace(".", "/") + ".py")

@@ -5,6 +5,8 @@ import re
 import time
 from pathlib import Path
 
+from graph_scale_dynamics.operations import ready_children
+
 LEDGER_CONTRACT = "gsd-memory-ledger-1"
 
 _MEMINFO_KEYS = ("MemTotal", "MemFree", "MemAvailable", "Buffers", "Cached", "Shmem",
@@ -59,12 +61,14 @@ def process_parent(pid: int) -> int | None:
     return int(match.group(1)) if match else None
 
 
-def classify(cmdline: list[str]) -> tuple[str, int | None]:
+CHILDREN = {ready_children.SIMULATION: "simulation_child", ready_children.ANALYSIS: "analysis_child", None: "service:ready_children"}
+
+
+def classify(cmdline: list[str], comm: str = "") -> tuple[str, int | None]:
     joined = " ".join(cmdline)
-    if "graph_scale_dynamics.services.worker.child" in joined:
-        return "simulation_child", _n_from_args(cmdline)
-    if "graph_scale_dynamics.services.analyzer.child" in joined:
-        return "analysis_child", _n_from_args(cmdline)
+    if ready_children.MODULE in joined:
+        kind, n = ready_children.named(comm)
+        return CHILDREN[kind], n
     if "graph_scale_dynamics.services." in joined:
         match = re.search(r"graph_scale_dynamics\.services\.(\w+)", joined)
         return f"service:{match.group(1) if match else 'unknown'}", None
@@ -76,30 +80,6 @@ def classify(cmdline: list[str]) -> tuple[str, int | None]:
     if "main.py" in joined and " run" in joined:
         return "service:supervisor", None
     return "other", None
-
-
-def _n_from_args(cmdline: list[str]) -> int | None:
-    for part in cmdline[1:]:
-        match = re.search(r"[_\-/](?:n|N)(\d{2,8})(?:[_\-.]|$)", part)
-        if match:
-            return int(match.group(1))
-    return None
-
-
-def child_tags(pid: int) -> tuple[str | None, int | None]:
-    raw = _read(Path("/proc") / str(pid) / "environ")
-    if not raw:
-        return None, None
-    kind = n = None
-    for item in raw.split("\0"):
-        if item.startswith("GSD_CHILD_KIND="):
-            kind = item.split("=", 1)[1] or None
-        elif item.startswith("GSD_CHILD_N="):
-            try:
-                n = int(item.split("=", 1)[1])
-            except ValueError:
-                n = None
-    return kind, n
 
 
 def scratch_breakdown(root: Path | None, *, max_seconds: float = 2.0) -> dict:
@@ -161,14 +141,9 @@ def build_ledger(service_pids: dict[str, list[int]], *, scratch_root: Path | Non
     parents = {pid: process_parent(pid) for pid in all_pids}
     for pid in all_pids:
         cmd = process_cmdline(pid)
-        cls, n = classify(cmd)
+        cls, n = classify(cmd, _read(Path("/proc") / str(pid) / "comm") or "")
         if pid in known:
             cls = known[pid]
-        if cls in ("simulation_child", "analysis_child") or cls == "other":
-            kind, tagged_n = child_tags(pid)
-            if kind in ("simulation", "analysis"):
-                cls = f"{kind}_child"
-                n = tagged_n if tagged_n is not None else n
         if cls == "other":
             parent = parents.get(pid)
             hops = 0

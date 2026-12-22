@@ -5987,15 +5987,15 @@ check('1061: the Dex page opens on ten boxes: the dex in tiles, the import box a
 
 check('1063: the record read again opens on the last doubling the dex counts, by size', () => {
   const map = sandbox.GSD_MAP;
-  const doubling = { contract: 'gsd-doubling-1', laws: 386, cells: { cells: 890, frozen: 230, same_way: 472, past_its_seeds: 455 },
+  const doubling = { contract: 'gsd-doubling-2', laws: 386, cells: { cells: 890, no_move: 180, count_unchanged: 230, rearranged: 31, same_way: 472, past_its_seeds: 455 },
                      by_size: { 4096: { cells: 533, frozen: 167, same_way: 256, past_its_seeds: 251 }, 65536: { cells: 92, frozen: 13, same_way: 63, past_its_seeds: 64 } } };
   map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_192.tar.zst', utc: 'now', counts: {}, kept: {}, doubling } }));
   const html = getElementById('mapVerify').innerHTML;
-  for (const want of ['id=mapDoubling', '<b>the last doubling</b> of 890 certified cells', '230 frozen', '472 every seed moving the same way', '455 past their seeds',
+  for (const want of ['id=mapDoubling', '<b>the last doubling</b> of 890 certified cells', '180 without a move', '230 of an unchanged count (31 of them rearranged)', '472 every seed moving the same way', '455 past their seeds',
                       'N=4,096: 256 of 533', 'N=65,536: 63 of 92']) {
     if (!html.includes(want)) throw new Error(`1063: the last doubling lacks "${want}": ${html.slice(0, 900)}`);
   }
-  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.tar.zst', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-1', cells: null, said: 'no chain of this dex carries its course' } } }));
+  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.tar.zst', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-2', cells: null, said: 'no chain of this dex carries its course' } } }));
   if (!getElementById('mapVerify').innerHTML.includes('no chain of this dex carries its course')) throw new Error('1063: an older dex says it carries no course');
   map.render(FOCUS_PAGE);
 });

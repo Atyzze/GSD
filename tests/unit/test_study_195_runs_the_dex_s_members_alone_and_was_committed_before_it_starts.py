@@ -110,3 +110,15 @@ def test_t1_fails_on_a_member_that_differs_while_it_still_runs_and_t5_waits_for_
     found = T.t1(going, members)
     assert found["holds"] is False and found["differ"] == ["b"], "a member that differs at N=256 fails T1 before its law ends"
     assert T.COUNTED == ("T5", "T6")
+
+
+def test_its_reading_judges_every_bar_of_the_criterion_it_names_and_every_one_holds():
+    reading = json.loads((READINGS / "study_195_reading.json").read_text(encoding="utf-8"))
+    found = reading["reading"]
+    assert reading["criterion_sha256"] == hashlib.sha256((ROOT / reading["criterion"]).read_bytes()).hexdigest()
+    assert reading["verdicts"] == dict.fromkeys(("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"), "holds")
+    assert reading["verdicts"] == {bar: "holds" if found[bar]["holds"] else "fails" for bar in reading["verdicts"]}
+    progress = found["progress"]
+    assert (progress["laws"], progress["read"], sum(progress["ended_below"].values()), progress["open"]) == (754, 654, 100, 0)
+    assert found["T1"]["differ"] == [] and found["T3"]["under"]["missed"] == 0 and found["T7"]["chains"] == 99403
+    assert (found["T5"]["some_start"], found["T5"]["every_start"], found["T6"]["read_again"]) == (654, 404, 634)

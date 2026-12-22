@@ -14,6 +14,7 @@ from graph_scale_dynamics.operations import scratch_relief as R
 from graph_scale_dynamics.services.executor import main as executor
 from graph_scale_dynamics.services.worker import main as worker
 from tests.support.doubles import NullLog
+from tests.support.children import Child
 
 NO_SPACE = OSError(errno.ENOSPC, "No space left on device")
 
@@ -87,7 +88,7 @@ def test_a_job_file_that_cannot_be_written_hands_the_job_back(monkeypatch, tmp_p
 
     monkeypatch.setattr(Path, "write_text", full)
     spawned = []
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *a, **k: spawned.append(a) or None)
+    monkeypatch.setattr(worker.ready_children, "start", lambda *a, **k: spawned.append(a) or None)
     with pytest.raises(OSError) as raised:
         worker.run_one(repo, blobs, NullLog(), "executor-1", dict(JOB))
     assert raised.value.errno == errno.ENOSPC and not spawned
@@ -272,14 +273,8 @@ class _FullAgainRepo:
         self.events.append((topic, payload))
 
 
-class _FullChild:
+class _FullChild(Child):
     pid, returncode = os.getpid(), D.NO_SPACE_EXIT_CODE
-
-    def poll(self):
-        return self.returncode
-
-    def wait(self, timeout=None):
-        return self.returncode
 
 
 def test_a_job_that_fills_the_scratch_seven_times_in_a_row_stops_and_says_why(monkeypatch, tmp_path):
@@ -290,7 +285,7 @@ def test_a_job_that_fills_the_scratch_seven_times_in_a_row_stops_and_says_why(mo
     assert not worker.no_space_stop([full] * 6, full) and worker.no_space_stop([full] * 7, full).startswith("7 full")
     assert not worker.no_space_stop([full] * 6 + ["oom_killed"], "oom_killed"), "only a full scratch is capped so"
     assert not worker.no_space_stop([full] * 3 + ["preempted_fleet_paused"] + [full] * 4, full), "in a row"
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *a, **k: _FullChild())
+    monkeypatch.setattr(worker.ready_children, "start", lambda *a, **k: _FullChild())
     blobs = BlobStore(tmp_path / "blobs")
     sixth = _FullAgainRepo(before=5)
     worker.run_one(sixth, blobs, NullLog(), "executor-1", dict(JOB))
@@ -313,7 +308,7 @@ def test_a_full_scratch_s_tries_are_bounded_by_what_they_cost_as_well(monkeypatc
     assert not worker.no_space_stop([full] * 2, full, day - 1.0)
     cost = worker.no_space_stop([full] * 2, full, day)
     assert cost.startswith(f"2 {D.NO_SPACE_STOP_TEXT}") and "24 h bound" in cost
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *a, **k: _FullChild())
+    monkeypatch.setattr(worker.ready_children, "start", lambda *a, **k: _FullChild())
     blobs = BlobStore(tmp_path / "blobs")
     deep = _FullAgainRepo(before=1, wall=108000.0)
     worker.run_one(deep, blobs, NullLog(), "executor-1", dict(JOB))

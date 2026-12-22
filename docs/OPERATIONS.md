@@ -567,7 +567,8 @@ from the next child each worker starts (an empty string gives them back). A grou
 to the other until it has work again, so the map of a study that has found nothing yet takes no slot. In btop with 16
 workers and both groups working: about 8 simulations of each, none on the CPUs named. The System page's Workload panel
 does the same behind the admin link, and says which kept CPU shares a core with one that is not: keep both threads of
-a core when the dashboard goes stale under a full fleet (856's notes).
+a core when the dashboard goes stale under a full fleet (856's notes). From 1124 btop names a run by what it does and its size:
+`sim N4096`, `probe N65536`; beside each worker stands one `python3 -m graph_scale_dynamics.operations.ready_children` they are forked from.
 
 **A law run again at the record's length** (955). Where the dex read in holds a law's chains run longer at a size
 than the dex campaign's first run, the law is run once more at that length on the same seeds before it is judged;

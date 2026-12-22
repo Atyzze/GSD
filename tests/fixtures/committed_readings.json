@@ -91,7 +91,7 @@
   "graph_scale_dynamics/resources/readings/starts_known_answers_judged.json": "44b4255944b899aa208c762afe7b1444324cb61ca6c809ea5c632235536c9ef4",
   "graph_scale_dynamics/resources/readings/still_lattice_criterion_1.json": "beefd0f1e37306efa19849f8929e86f6ded1ddb413c2b7e10329b68091c1c81c",
   "graph_scale_dynamics/resources/readings/still_lattice_judged_1.json": "a0118cf36df87c945f1a9871df061563e05576f46567189b7c4ed44e697d8d19",
-  "graph_scale_dynamics/resources/readings/studies.json": "cfc7da71cb3e57df45691c32ee825199a7b2dd3e3beed8b0751fc930e7e49d7f",
+  "graph_scale_dynamics/resources/readings/studies.json": "59749df48030cf540d0e7efe8658afbd1100d4cf85dbbe4bb42c1d36b5ee5b2b",
   "graph_scale_dynamics/resources/readings/study_169_criterion.json": "4be49e142d12097051d8425ca8868cfb4090d3d93d805b1ea3a020312c5e70d8",
   "graph_scale_dynamics/resources/readings/study_169_design.json": "c0a14e4e15f6f08eeb42445caa3a74ac54771411075104d60d6b24a02dbd7b97",
   "graph_scale_dynamics/resources/readings/study_170_criterion.json": "5099e964caac6941513e861bd1c40c3b4ba5dc642828565f05c7f3cce9a053b4",
@@ -159,6 +159,7 @@
   "graph_scale_dynamics/resources/readings/study_194_reading.json": "78f15306a9d408ce315eb0dca1202d2f2b1ff432fd778c1a46752705b978df39",
   "graph_scale_dynamics/resources/readings/study_195_design.json": "238dc283e104dba00b03157e467c4762d16c09856f5d91e152b7f50f148ee964",
   "graph_scale_dynamics/resources/readings/study_195_criterion.json": "fc671105611e3adaec1c77b8844394d6fcb26a129372dd33f9276d846de5063d",
-  "graph_scale_dynamics/resources/readings/study_195_laws.json": "01ddb2502d6f3fe339cce132ea7a1f4bec00f9f1d2fb2a39ea0ba7041746115b"
+  "graph_scale_dynamics/resources/readings/study_195_laws.json": "01ddb2502d6f3fe339cce132ea7a1f4bec00f9f1d2fb2a39ea0ba7041746115b",
+  "graph_scale_dynamics/resources/readings/study_195_reading.json": "7988531715eadd5062d11f6eae936dcbd7fdedc4c72e348ab9ba2ce01e319744"
  }
 }

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from graph_scale_dynamics.domain.model import CandidateState  # noqa: E402
 from graph_scale_dynamics.research import behaviours as B  # noqa: E402
 from graph_scale_dynamics.resources import committed  # noqa: E402
 
@@ -163,6 +164,12 @@ def table(bundle: Path, name: str):
     return lines_of(D.files(bundle, (member,))[member])
 
 
+def ended_because(row: dict) -> str | None:
+    action = (row.get("decision") or {}).get("action")
+    parked = row.get("state") == CandidateState.PARKED.value
+    return str(row.get("state_reason") or (row.get("state") if parked else action)) if parked or action in ("stop", "done") else None
+
+
 def ended(bundle: Path, laws: dict[str, dict], held: dict) -> dict:
     short: collections.Counter = collections.Counter()
     open_ = 0
@@ -170,11 +177,11 @@ def ended(bundle: Path, laws: dict[str, dict], held: dict) -> dict:
         law = str(row["candidate_id"])
         if law not in laws or B.TO_N in (held["held"].get(law) or {}):
             continue
-        action = (row.get("decision") or {}).get("action")
-        if action in ("stop", "done"):
-            short[str(row.get("state_reason") or action)] += 1
-        else:
+        why = ended_because(row)
+        if why is None:
             open_ += 1
+        else:
+            short[why] += 1
     read = sum(1 for law in laws if B.TO_N in (held["held"].get(law) or {}))
     return {"laws": len(laws), "read": read, "ended_below": dict(short.most_common()), "open": open_,
             "whole": read + sum(short.values()) >= len(laws)}

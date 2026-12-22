@@ -9,6 +9,7 @@ from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.services import db_watchdog
 from graph_scale_dynamics.services.worker import main as worker
 from tests.support.doubles import NullLog
+from tests.support.children import Child
 
 JOB = {"job_id": "job-away", "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
@@ -60,15 +61,9 @@ class _AwayRepo:
         self.closed.append(error_class)
 
 
-class _Child:
+class _Child(Child):
     def __init__(self):
         self.pid, self.returncode, self.stopped = os.getpid(), None, False
-
-    def poll(self):
-        return self.returncode
-
-    def wait(self, timeout=None):
-        return self.returncode
 
 
 @pytest.fixture
@@ -79,7 +74,7 @@ def harness(monkeypatch, tmp_path):
         calls.append("saved")
         child.returncode = 75
 
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *a, **k: child)
+    monkeypatch.setattr(worker.ready_children, "start", lambda *a, **k: child)
     monkeypatch.setattr(worker, "stop_current_child", stop)
     monkeypatch.setattr(worker, "terminate_current_child", lambda: calls.append("killed"))
     monkeypatch.setattr(worker, "lane_yield_reason", lambda repo, job: None)
@@ -240,7 +235,7 @@ class _AnalysisRepo:
         return None
 
 
-class _AnalysisChild:
+class _AnalysisChild(Child):
     def __init__(self, args, seconds: float):
         import time
         self.pid, self.returncode, self.args = os.getpid(), None, args
@@ -254,9 +249,6 @@ class _AnalysisChild:
             Path(self.args[-2]).write_text(json.dumps({"metrics": {"d_s": {"d_s": 2.0}}, "curves": {}}))
             Path(self.args[-1]).write_text(json.dumps({"status": "success"}))
             self.returncode = 0
-        return self.returncode
-
-    def wait(self, timeout=None):
         return self.returncode
 
 
@@ -283,7 +275,7 @@ def analysis_harness(monkeypatch, tmp_path):
 
 def test_the_analyzer_keeps_its_child_through_a_database_outage(analysis_harness, monkeypatch):
     popen, killed, blobs = analysis_harness
-    monkeypatch.setattr(analyzer.subprocess, "Popen", lambda args, **kw: popen(args, 1.6))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda kind, args, **kw: popen(args, 1.6))
     repo = _AnalysisRepo(_Outage(0.2, 1.2))
     assert analyzer.run_analysis_job(repo, blobs, NullLog(), "executor-1", dict(ANALYSIS)) is True
     assert killed == [], "the child ran on through the outage"
@@ -294,7 +286,7 @@ def test_the_analyzer_keeps_its_child_through_a_database_outage(analysis_harness
 
 def test_a_result_finished_while_the_database_is_away_is_committed_when_it_is_back(analysis_harness, monkeypatch):
     popen, killed, blobs = analysis_harness
-    monkeypatch.setattr(analyzer.subprocess, "Popen", lambda args, **kw: popen(args, 0.3))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda kind, args, **kw: popen(args, 0.3))
     repo = _AnalysisRepo(_Outage(0.25, 1.4))
     assert analyzer.run_analysis_job(repo, blobs, NullLog(), "executor-1", dict(ANALYSIS)) is True
     assert killed == [] and repo.commits[0] is True and repo.commits[-1] is False, (
@@ -304,7 +296,7 @@ def test_a_result_finished_while_the_database_is_away_is_committed_when_it_is_ba
 
 def test_an_analysis_commit_whose_reply_was_lost_is_read_again_not_made_again(analysis_harness, monkeypatch):
     popen, killed, blobs = analysis_harness
-    monkeypatch.setattr(analyzer.subprocess, "Popen", lambda args, **kw: popen(args, 0.1))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda kind, args, **kw: popen(args, 0.1))
     repo = _AnalysisRepo(_Outage(10.0, 20.0))
     landed = {"status": "done", "held": False, "measured": True}
 
@@ -396,7 +388,7 @@ def test_an_executor_gives_back_a_claim_whose_reply_was_lost(monkeypatch, tmp_pa
 
 def test_a_heartbeat_the_database_cannot_take_ends_no_analysis(analysis_harness, monkeypatch):
     popen, killed, blobs = analysis_harness
-    monkeypatch.setattr(analyzer.subprocess, "Popen", lambda args, **kw: popen(args, 0.6))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda kind, args, **kw: popen(args, 0.6))
     repo = _AnalysisRepo(_Outage(10.0, 20.0))
     beats = []
 

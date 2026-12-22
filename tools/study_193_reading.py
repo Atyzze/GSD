@@ -157,13 +157,13 @@ def r3(chains: list[dict], before: dict | None) -> dict:
     frozen, same_way = [0, 0], [0, 0]
     for key, seeds in course.items():
         cell = DB.cell_reading(seeds)
-        if cell is None or not (cell["frozen"] or cell["same_way"]):
+        if cell is None or not (cell["count_unchanged"] or cell["same_way"]):
             continue
         longer = [row for row in now.get(key, []) if a_node(row) >= LONGER * cell["moves_a_node"]]
         if len(longer) < DB.SEEDS_LEAST:
             continue
         end = statistics.fmean(float(row["final_mean_degree"]) for row in longer)
-        if cell["frozen"]:
+        if cell["count_unchanged"]:
             frozen[1] += 1
             frozen[0] += int(abs(end - cell["end"]) <= FROZEN_WITHIN * cell["seeds_error"] + 1e-9)
         else:

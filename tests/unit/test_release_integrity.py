@@ -94,7 +94,7 @@ def test_worker_spawn_failure_releases_lease_and_cleans_staging(monkeypatch, tmp
         "seed": 11,
         "start": "empty",
     }
-    monkeypatch.setattr(worker.subprocess, "Popen", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("spawn")))
+    monkeypatch.setattr(worker.ready_children, "start", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("spawn")))
 
     with pytest.raises(OSError, match="spawn"):
         worker.run_one(repo, blobs, NullLog(), "executor-1", job)
@@ -119,7 +119,7 @@ def test_analyzer_spawn_failure_releases_claim_and_cleans_staging(monkeypatch, t
         "n": 8,
         "lease_generation": 2,
     }
-    monkeypatch.setattr(analyzer.subprocess, "Popen", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("spawn")))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda *args, **kwargs: (_ for _ in ()).throw(OSError("spawn")))
 
     with pytest.raises(OSError, match="spawn"):
         analyzer.run_analysis_job(repo, blobs, NullLog(), "executor-1", job)

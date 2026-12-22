@@ -1,4 +1,4 @@
-# Where we are, at build 1123
+# Where we are, at build 1124
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -36,8 +36,8 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 ## What is running
 
 **Study 195 has ended**: its last runs finished on the 21st at 01:16 your time. At its bundle of 11:26 all 754 members had ended, 654 read at 65,536
-(404 from all eight starts). Its folder stays up for the films and the seeds you press for. On your word a law parked for making no work counts as ended, so
-every bar holds; the reading is committed at 1124.
+(404 from all eight starts). Its folder stays up for the films and the seeds you press for. **Every bar set before it started holds**: no law of the dex differs
+from its record, over 99,403 runs whose counts all add up (1124's notes have the table). The dex its folder wrote is the dex.
 
 ## What they show
 
@@ -64,7 +64,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 **1122** is made: films on every free slot, with their time left and a window to play them in; the law page read again within a second; every campaign in the
 explorer. **1123** is made: every start is a job of its own, asked, run, certified and shown by itself, so a **+** under triangular runs triangular and
-nothing else; whether empty and random agree is read afterwards and stops no run. It needs a fresh folder. **1124** mends labels that said more than was measured and commits 195's reading. **1125** is
+nothing else; whether empty and random agree is read afterwards and stops no run. It needs a fresh folder. **1124** is made: a run no longer waits for a new Python to start, "frozen" is said only of a start that moved nothing, and 195's reading is committed. **1125** is
 study 196: campaign 0 draws blind whenever nothing else waits, with no limit. **1126** and **1127** make the Dex page a list of classes, and give each class a page.
 **1128** to **1130** let proofs and forecasts set how long a run is, each checked in shadow first and never trusted after a wrong call. **1131** reads 196 for the
 first time. Half of each build goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).

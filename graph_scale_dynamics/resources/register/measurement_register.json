@@ -1049,7 +1049,7 @@
   {
    "name": "the last doubling of a run",
    "kind": "metric",
-   "definition": "for each cell, a law at a size from one start over three seeds or more, each certified and off the cap, whose course ends on an exact doubling at the chain's end: frozen where not one edge changed in any seed over the last doubling, the same way where every seed's mean degree moved up or every seed's down, past its seeds where the mean move is more than twice the standard error of the seeds' mean degree at the end; and each probe read at both ends of the doubling from 1,024 nodes. Read from a bundle or a dex; the dex's write counts it by size",
+   "definition": "for each cell, a law at a size from one start over three seeds or more, each certified and off the cap, whose course ends on an exact doubling at the chain's end: no move where no seed accepted one over the last doubling, the count unchanged where every seed ended with as many edges as before, rearranged where the count stayed and its pieces, loops, degrees, width or edges left of the start did not, the same way where every seed's mean degree moved up or every seed's down, past its seeds where the mean move is more than twice the standard error of the seeds' mean degree at the end; and each probe read at both ends of the doubling from 1,024 nodes. Read from a bundle or a dex; the dex's write counts it by size",
    "reference": [
     "graph_scale_dynamics/observability/doubling.py::reading",
     "graph_scale_dynamics/observability/doubling.py::of_dex",
@@ -1058,7 +1058,7 @@
    "values": [
     "doubling"
    ],
-   "version": "gsd-doubling-1",
+   "version": "gsd-doubling-2",
    "calibration": null,
    "criterion": null,
    "vote": "none",
@@ -1071,7 +1071,7 @@
    "of_central_laws": null,
    "dex": {
     "scope": "of every reading",
-    "version": "gsd-doubling-1",
+    "version": "gsd-doubling-2",
     "requirement": {
      "seeds": 3,
      "seeds_from": 1071,

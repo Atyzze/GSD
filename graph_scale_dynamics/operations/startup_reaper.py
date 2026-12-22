@@ -5,14 +5,15 @@ import signal
 import time
 from pathlib import Path
 
+from graph_scale_dynamics.operations import ready_children
+
 REAPER_CONTRACT = "gsd-startup-reaper-1"
 
 NAMESPACE_PREFIXES = ("gsd-", "rrv2-")
 SCRATCH_ROOTS = ("/dev/shm",)
 DATABASE_MARKERS = ("postgres-runtime", "postgres-temp-tablespace")
 MIN_STALE_AGE_SECONDS = 900.0
-CHILD_KIND_ENV = "GSD_CHILD_KIND"
-CHILD_ROOT_ENV = "GSD_PROJECT_ROOT"
+ROOT_ENV = "GSD_PROJECT_ROOT"
 TERMINATE_GRACE_SECONDS = 5.0
 
 
@@ -35,6 +36,13 @@ def _proc_cmdline(pid: int) -> str:
     except OSError:
         return ""
     return " ".join(part for part in raw.split("\0") if part)
+
+
+def _proc_name(pid: int) -> str:
+    try:
+        return Path("/proc", str(pid), "comm").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
 
 
 def _pids() -> list[int]:
@@ -184,16 +192,14 @@ def survey_orphan_children(project_root: Path | None = None) -> list[dict]:
     root = str(Path(project_root).resolve()) if project_root else None
     out = []
     for pid in _pids():
-        env = _proc_env(pid)
-        kind = env.get(CHILD_KIND_ENV)
         cmd = _proc_cmdline(pid)
-        if not (bool(kind) or ".services.worker.child" in cmd or ".services.analyzer.child" in cmd):
+        if ready_children.MODULE not in cmd:
             continue
-        owner = env.get(CHILD_ROOT_ENV) or env.get("PYTHONPATH", "").split(os.pathsep)[0]
+        owner = _proc_env(pid).get(ROOT_ENV)
         if root and (not owner or str(Path(owner).resolve()) != root):
             continue
-        out.append({"pid": pid, "kind": kind or "child", "n": env.get("GSD_CHILD_N"), "project_root": owner,
-                    "cmdline": cmd[:200]})
+        kind, n = ready_children.named(_proc_name(pid))
+        out.append({"pid": pid, "kind": kind or "ready", "n": n, "project_root": owner, "cmdline": cmd[:200]})
     return out
 
 

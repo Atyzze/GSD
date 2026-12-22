@@ -132,7 +132,8 @@ def test_what_main_starts_by_a_name_it_holds_is_seen_by_the_fast_lane():
     for service in ("executor", "maintenance", "controller", "telemetry", "proposer", "web"):
         assert "main.py" in suite.importers(f"graph_scale_dynamics/services/{service}/main.py"), service
     assert "main.py" in suite.launched_by("tests/integration/slice_driver.py"), "[sys.executable, \"main.py\", ...]"
-    assert "graph_scale_dynamics/services/worker/child.py" in suite.launched_by("graph_scale_dynamics/services/worker/main.py")
+    started = suite.launched_by("graph_scale_dynamics/operations/ready_children.py")
+    assert {"graph_scale_dynamics/services/worker/child.py", "graph_scale_dynamics/services/analyzer/child.py"} <= started
     assert not suite.launched_by("graph_scale_dynamics/observability/resource_telemetry.py"), "names, not launches"
 
 

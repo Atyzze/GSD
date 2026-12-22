@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 import time
 
 import pytest
@@ -9,6 +8,7 @@ from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.calibration import CalibrationGateError
 from graph_scale_dynamics.calibration import table as CT
 from graph_scale_dynamics.observability.log import Log
+from tests.support.children import Running
 
 
 def test_the_gate_never_writes_a_stub_over_a_table_it_cannot_read(monkeypatch, tmp_path):
@@ -100,12 +100,10 @@ def test_a_fault_on_the_analyzer_s_path_is_the_claim_s_failed_attempt(monkeypatc
     def broken(repo, campaign_id, now=None):
         raise ValueError("a reading the supervisor cannot parse")
 
-    real_popen = analyzer.subprocess.Popen
     monkeypatch.setattr(analyzer, "analysis_stop_reason", broken)
     monkeypatch.setattr(analyzer, "TICK_SECONDS", 0.2)
     monkeypatch.setattr(analyzer, "hard_process_limit_bytes", lambda spec, **_: 1 << 50)
-    monkeypatch.setattr(analyzer.subprocess, "Popen",
-                        lambda args, **kw: real_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kw))
+    monkeypatch.setattr(analyzer.ready_children, "start", lambda *_a, **_k: Running())
     repo = _AnalysisRepo()
     job = {"result_artifact": "art-1", "analysis_claim_token": "claim-1", "campaign_id": "camp-6",
            "candidate_id": "law-1", "n": 16384, "seed": 0, "start": "empty", "job_id": "job-1", "spec": {},
