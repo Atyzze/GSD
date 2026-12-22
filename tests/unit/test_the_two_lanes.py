@@ -87,8 +87,7 @@ def test_a_fast_release_is_followed_by_a_full_one(tmp_path, monkeypatch):
 def test_a_test_of_the_folder_s_own_processes_runs_beside_no_fleet():
     groups = suite.plan_shards(list(suite.HERMETIC_DIRS), 4)
     sharded = {f for g in groups for f in g}
-    for path in ("tests/unit/test_btop_sidecar_starts.py", "tests/unit/test_no_btop_outlives_its_owner.py",
-                 "tests/unit/test_scratch_namespace.py"):
+    for path in ("tests/unit/test_no_btop_outlives_its_owner.py", "tests/unit/test_scratch_namespace.py"):
         assert path in suite.with_the_folder_s_processes([path]) and path not in sharded, (
             "670's first sharded gate: the slice's btop ran beside a lane that asked none be left")
 

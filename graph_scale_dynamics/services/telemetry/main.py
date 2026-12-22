@@ -8,8 +8,7 @@ import time
 from graph_scale_dynamics.observability import fleet_stalls
 from graph_scale_dynamics.domain.cadence import ticks
 from graph_scale_dynamics.observability.ladder_history import LadderRecorder
-from graph_scale_dynamics.observability.host_resources import (cpu_percent_sampled, stop_btop_sidecar,
-                                                                 system_resources)
+from graph_scale_dynamics.observability.host_resources import cpu_percent_sampled, power_switched_off, system_resources
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability.log import Log
@@ -115,7 +114,7 @@ def main(argv=None) -> int:
                 watts=watts, phase=phase,
                 external_cpu_percent_estimate=external_pct,
             )
-            power_thermal_disabled = os.environ.get("GSD_DISABLE_POWER_TELEMETRY", "").strip().lower() in {"1", "true", "yes", "on"}
+            power_thermal_disabled = power_switched_off()
             source = {
                 "power_source": resources.get("cpu_power_source"),
                 "power_detail": resources.get("cpu_power_detail"),
@@ -208,11 +207,8 @@ def main(argv=None) -> int:
                 repo.record_resource_telemetry(tail)
         except Exception:
             pass
-        try:
-            stop_btop_sidecar()
-        finally:
-            log.close()
-            repo.close()
+        log.close()
+        repo.close()
 
 
 if __name__ == "__main__":

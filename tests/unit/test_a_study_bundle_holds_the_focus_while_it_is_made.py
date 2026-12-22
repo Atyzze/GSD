@@ -61,7 +61,6 @@ def test_the_controller_takes_no_step_of_the_focus_or_the_scouts_while_a_bundle_
     monkeypatch.setattr(M.focus, "load", lambda _repo: {})
     monkeypatch.setattr(M.class_rest, "may_rest", lambda _held: set())
     monkeypatch.setattr(M.class_rest, "wake_owed", mark("wake", []))
-    monkeypatch.setattr(M.auto_extend, "extend_if_all_finished", mark("extend"))
     monkeypatch.setattr(M.study_map, "step", mark("map"))
     monkeypatch.setattr(M.focus, "step", mark("focus"))
     monkeypatch.setattr(M.push_ladder, "tick", mark("push"))
@@ -80,7 +79,7 @@ def test_the_controller_takes_no_step_of_the_focus_or_the_scouts_while_a_bundle_
             pass
 
     for stage, wanted in ((Q.DRAINING, {"push", "paper", "kept", "graphs", "dex"}),
-                          (None, {"wake", "extend", "map", "focus", "push", "paper", "scouts", "kept", "graphs",
+                          (None, {"wake", "map", "focus", "push", "paper", "scouts", "kept", "graphs",
                                   "central", "dex"})):
         called.clear()
         monkeypatch.setattr(Q, "holds_the_study", lambda _repo, stage=stage: stage is not None)

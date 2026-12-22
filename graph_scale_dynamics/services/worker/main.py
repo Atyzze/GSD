@@ -186,15 +186,11 @@ def commit_completed_result(repo: Repo, log: Log, *, job: dict, owner: str,
 
 def done_and_state_let_go(repo: Repo, blobs: BlobStore, job: dict, digest: str, generation: int,
                           waited: float) -> None:
-    repo.begin_transaction()
-    try:
+    with repo.transaction(attempts=8):
         repo.emit("job_done", {"job_id": job["job_id"], "candidate_id": job["candidate_id"],
                                "campaign_id": job["campaign_id"], "artifact": digest,
                                "lease_generation": generation, "result_commit_wait_seconds": round(waited, 3)})
         repo.commit_durably()
-    except BaseException:
-        repo.conn.rollback_if_open()
-        raise
     for root in (blobs.volatile_root, blobs.root):
         discard_resume_state(resume_path(root, str(job["job_id"])))
 

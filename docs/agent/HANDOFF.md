@@ -136,7 +136,7 @@ Every build is made from the archive before it, sometimes with the operator's wo
 How each works: `docs/ARCHITECTURE.md`, "What the fleet does".
 
 - **Workers** (System page): a lower count stops slots at once, each seed saved where it is; nothing is charged to a law.
-- **Pause and resume a campaign** (Campaigns page); **more laws** for a batch that is done: a larger number in its box; **auto extend**, off until ticked.
+- **Pause and resume a campaign** (Campaigns page); **more laws** for a batch that is done: a larger number in its box.
 - **A law run again that is a record only**: "run again" on the law's page or in the Dex page's fold (1097).
 - **A build over a running folder**: the operator's own `apply_build.py`, then a restart; decisions, queue and readings stay. `GET /api/capacity` names what holds a busy page.
 

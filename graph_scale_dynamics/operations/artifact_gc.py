@@ -109,16 +109,12 @@ def _collect_artifacts_locked(repo: Repo, store: BlobStore, *, apply: bool = Fal
             f"(state={quiescence})"
         )
 
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         deleted_rows = repo.conn.execute(
             f"DELETE FROM artifacts a WHERE {_UNREFERENCED} "
             "RETURNING a.artifact_hash,a.size_bytes"
         ).fetchall()
         repo.commit_durably()
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
 
     removed_files = 0
     missing_files = 0

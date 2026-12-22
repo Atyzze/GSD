@@ -134,37 +134,7 @@ def resume(repo, campaign_id: str, *, reason: str = "operator resumed the campai
 
 
 def fence_campaign_leases(repo, campaign_id: str, *, reason: str) -> int:
-    now = _utc_now()
-    repo.begin_transaction(attempts=12)
-    try:
-        leased = [str(row["job_id"]) for row in repo.conn.execute(
-            "SELECT job_id FROM jobs WHERE campaign_id=? AND status='leased' FOR UPDATE",
-            (str(campaign_id),)).fetchall()]
-        if leased:
-            marks = ",".join("?" for _ in leased)
-            repo.conn.execute(
-                "UPDATE attempts SET finished_utc=COALESCE(finished_utc,?),"
-                "wall_seconds=COALESCE(wall_seconds,GREATEST(0,EXTRACT(EPOCH FROM "
-                "(CURRENT_TIMESTAMP-started_utc::timestamptz)))),"
-                "exit_code=COALESCE(exit_code,-15),error=COALESCE(error,?),"
-                f"error_class=COALESCE(error_class,'{ATTEMPT_CLASS_CAMPAIGN_PAUSED}') "
-                f"WHERE finished_utc IS NULL AND job_id IN ({marks})",
-                (now, reason, *leased))
-        jobs = repo.conn.execute(
-            "UPDATE jobs SET status='queued',lease_owner=NULL,lease_expires_utc=NULL,"
-            "memory_reservation_bytes=0,lease_generation=lease_generation+1,"
-            "attempts=GREATEST(0,attempts-1),next_attempt_utc=NULL,updated_utc=?,error=NULL "
-            "WHERE campaign_id=? AND status='leased'", (now, str(campaign_id))).rowcount
-        repo.conn.execute(
-            "UPDATE analysis_queue SET status='queued',lease_owner=NULL,claim_token=NULL,"
-            "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=NULL,"
-            "attempts=GREATEST(0,attempts-1),error=NULL,error_class=NULL,updated_utc=? "
-            "WHERE campaign_id=? AND status='leased'", (now, str(campaign_id)))
-        repo.conn.execute("COMMIT")
-        return int(jobs or 0)
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
+    return repo.give_work_back(campaign_id, reason=reason, run_class=ATTEMPT_CLASS_CAMPAIGN_PAUSED)[0]
 
 
 def campaign_chains_running(repo, campaign_id: str) -> int:

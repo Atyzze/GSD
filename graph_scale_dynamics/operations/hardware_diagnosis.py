@@ -9,7 +9,8 @@ from pathlib import Path
 
 
 def diagnose_hardware(args, *, build_number) -> int:
-    from graph_scale_dynamics.services.api import host
+    from graph_scale_dynamics.observability import host_resources as host
+    from graph_scale_dynamics.operations import power_sidecar
 
     exact_energy = Path("/sys/class/powercap/intel-rapl:0/energy_uj")
     exact_value, exact_error = host._read_number_diagnostic(exact_energy)
@@ -26,15 +27,14 @@ def diagnose_hardware(args, *, build_number) -> int:
         stat_info = {"stat_error": f"{exc.__class__.__name__}: {exc}"}
 
     host._RAPL_ENERGY_STATE.clear()
-    host._stop_btop_sidecar()
-    first = host._rapl_power_snapshot_detailed()
+    first = host.rapl_power()
     time.sleep(max(0.1, float(args.sample_seconds)))
-    second = host._rapl_power_snapshot_detailed()
+    second = host.rapl_power()
 
-    temp, temp_source, temp_path = host._cpu_temperature_snapshot()
-    configured_sensor, btop_config_path = host._btop_configured_cpu_sensor()
-    sensors = host._btop_hwmon_temperature_sensors()
-    sidecar = host._btop_telemetry_status()
+    temp, temp_source, temp_path = host.cpu_temperature()
+    configured_sensor, btop_config_path = power_sidecar.configured_cpu_sensor()
+    sensors = host.temperature_sensors()
+    sidecar = power_sidecar.status(power_sidecar.read_published(host.PROJECT_ROOT))
     membw_sample = host.MEMBW_MONITOR.snapshot(
         start=True, wait_seconds=max(0.0, float(args.membw_wait_seconds))
     )

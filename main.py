@@ -412,44 +412,12 @@ def _delete_campaign_easy(repo: Repo, campaign_id: str, *, yes: bool = False,
     return 0
 
 
-def _archive_campaign_cli(repo: Repo, blobs: Path, campaign_id: str, *, yes: bool = False,
-                          allow_incomplete: bool = False) -> int:
-    campaign = repo.campaign(campaign_id)
-    if campaign is None:
-        print(f"unknown campaign {campaign_id}")
-        return 2
-    profile = repo.campaign_storage_profile(campaign_id)
-    unmeasured = int(repo.conn.execute(
-        "SELECT COUNT(*) c FROM jobs j WHERE j.campaign_id=? AND j.result_artifact IS NOT NULL "
-        "AND NOT EXISTS (SELECT 1 FROM measurements m WHERE m.campaign_id=j.campaign_id "
-        "AND m.input_artifact=j.result_artifact)", (campaign_id,),
-    ).fetchone()["c"] or 0)
-    if not _confirm_action(
-            f"ARCHIVE {campaign_id}: verify/condense {_fmt_bytes(profile.get('blob_bytes'))} of raw blobs; "
-            f"finish analysis for {unmeasured} unmeasured run(s); retain compact evidence in the database; "
-            "retire live rows; and make unshared blobs GC-eligible?",
-            yes=yes):
-        print("nothing archived")
-        return 1
-    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    from graph_scale_dynamics.operations.campaign_archive import archive_campaign
-    report = archive_campaign(
-        repo, BlobStore(blobs), campaign_id,
-        progress=lambda message: print(message, flush=True),
-        allow_incomplete=allow_incomplete,
-    )
-    print(json.dumps(report, indent=2, sort_keys=True))
-    print("archive complete. Raw graph blobs are no longer required by this campaign. ")
-    print("Preview reclaimable storage with `python main.py artifacts gc`; apply GC when convenient.")
-    return 0
-
-
-def _campaign_manager(repo: Repo, blobs: Path) -> int:
+def _campaign_manager(repo: Repo) -> int:
     rows = _print_campaign_table(repo)
     if not rows or not sys.stdin.isatty():
         return 0
     print("\nActions take a CAMPAIGN ID, not a row number:")
-    print("  a <id> archive   d <id> delete   s <id> stop   u <id> report on   q quit")
+    print("  d <id> delete   s <id> stop   u <id> report on   q quit")
     while True:
         raw = input("campaign> ").strip()
         if not raw or raw.lower() in {"q", "quit", "exit"}:
@@ -462,9 +430,7 @@ def _campaign_manager(repo: Repo, blobs: Path) -> int:
                   + "   (from the `campaign` column, not the `#` column)")
             continue
         action, cid = parts[0].lower(), parts[1]
-        if action == "a":
-            code = _archive_campaign_cli(repo, blobs, cid)
-        elif action == "d":
+        if action == "d":
             code = _delete_campaign_easy(repo, cid)
         elif action == "s":
             print(json.dumps(repo.stop_campaign_work(cid), indent=2, sort_keys=True))
@@ -569,7 +535,7 @@ def cmd_campaign(args):
     init_db(db)
     with Repo(db) as repo:
         if args.sub is None:
-            return _campaign_manager(repo, blobs)
+            return _campaign_manager(repo)
         if args.sub == "list":
             _print_campaign_table(repo)
             return 0
@@ -662,13 +628,6 @@ def cmd_campaign(args):
                 return 2
             return _delete_campaign_easy(repo, campaign_id, yes=bool(args.yes),
                                          cascade=bool(args.cascade))
-        if args.sub == "archive":
-            campaign_id = _campaign_id_arg(args)
-            if not campaign_id:
-                print("campaign id required")
-                return 2
-            return _archive_campaign_cli(repo, blobs, campaign_id, yes=bool(args.yes),
-                                         allow_incomplete=bool(args.allow_incomplete))
 
         spec = read_spec_file(args.spec)
         problems = validate_campaign(spec) + _engine_required(spec)
@@ -1654,7 +1613,6 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                 "--report-campaign", str(campaign_id), "--report-root", str(report_root),
                 "--internal-token-file", str(internal_api_file),
                 "--snapshot-tmp", str(runtime_tmp),
-                "--exploration-map-mode", "lazy", "--past-research-mode", "lazy",
             ]
         elif module == "graph_scale_dynamics.services.web.main":
             cmd = [sys.executable, "-m", module, "--port", str(args.port), "--bind", str(args.bind),
@@ -2165,8 +2123,7 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
         api_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.api.main", "--db", service_database_reference(db),
                    "--blobs", str(blobs), "--port", str(api_port), "--bind", "127.0.0.1",
                    "--report-campaign", campaign_id, "--report-root", str(report_root),
-                   "--internal-token-file", str(internal_file), "--snapshot-tmp", str(runtime_tmp),
-                   "--exploration-map-mode", "off", "--past-research-mode", "off"]
+                   "--internal-token-file", str(internal_file), "--snapshot-tmp", str(runtime_tmp)]
         processes.append(subprocess.Popen(api_cmd, cwd=ROOT, env=api_env, start_new_session=True))
         web_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.web.main", "--port", str(args.port), "--bind", str(args.bind),
                    "--api-port", str(api_port), "--reports", str(report_root),
@@ -2419,12 +2376,6 @@ def build_parser() -> argparse.ArgumentParser:
     delete.add_argument("campaign_id", nargs="?")
     delete.add_argument("--yes", action="store_true", help="skip the interactive confirmation")
     delete.add_argument("--cascade", action="store_true", help="also delete linked child campaigns")
-    archive = campaign_sub.add_parser("archive", help="condense blob evidence into PostgreSQL and retire raw campaign rows")
-    archive.add_argument("campaign_id", nargs="?")
-    archive.add_argument("--yes", action="store_true", help="skip the interactive confirmation")
-    archive.add_argument("--allow-incomplete", action="store_true",
-                         help="scan to the end and record every missing or corrupt blob before aborting; an archive with any error "
-                              "never retires live evidence")
     artifacts = sub.add_parser("artifacts", help="inspect or reclaim content-addressed artifact storage")
     artifacts_sub = artifacts.add_subparsers(dest="sub", required=True)
     gc = artifacts_sub.add_parser("gc", help="dry-run safe unreferenced-artifact garbage collection")
@@ -2469,10 +2420,6 @@ def build_parser() -> argparse.ArgumentParser:
                      help="additional dashboard hostname allowed by DNS-rebinding protection")
     run.add_argument("--base-path", default="",
                      help="external dashboard URL prefix such as /research behind a path-based reverse proxy")
-    run.add_argument("--exploration-map-mode", choices=("lazy", "always", "off"), default="lazy",
-                     help="dashboard exploration-map payload: lazy on demand (default), always, or off")
-    run.add_argument("--past-research-mode", choices=("lazy", "always", "off"), default="lazy",
-                     help="dashboard past-research payload: lazy on demand (default), always, or off")
     run.add_argument("--wall", type=float, default=None)
     run.add_argument("--no-browser", action="store_true",
                      help="do not auto-open the dashboard in the default browser")
@@ -2494,8 +2441,6 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--bind", default="0.0.0.0")
     serve.add_argument("--allow-host", action="append", default=[])
     serve.add_argument("--base-path", default="")
-    serve.add_argument("--exploration-map-mode", choices=("lazy", "always", "off"), default="lazy")
-    serve.add_argument("--past-research-mode", choices=("lazy", "always", "off"), default="lazy")
     return parser
 
 
