@@ -30,19 +30,17 @@ class Queue:
 RUNS = Queue("jobs", ("job_id",), "lease_generation")
 PROBES = Queue("analysis_queue", ("campaign_id", "input_artifact", "analysis_version"), "claim_token")
 REBUILDS = Queue("candidate_evidence_rebuilds", ("campaign_id", "candidate_id", "analysis_version"), "claim_token", False)
+ATTEMPTS = {RUNS: "attempts", PROBES: "analysis_attempts"}
+CLOSED = ("finished_utc=COALESCE(finished_utc,?),exit_code=COALESCE(exit_code,-15),error=COALESCE(error,?),"
+          "error_class=COALESCE(error_class,?),wall_seconds=COALESCE(wall_seconds,"
+          "GREATEST(0,EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP-started_utc::timestamptz))))")
 
 
 class HeldWork:
     @contextmanager
     def _holding(self, queue: Queue, who: tuple, columns: str = "1"):
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             yield self.conn.execute(f"SELECT {columns} FROM {queue.table} WHERE {queue.held} FOR UPDATE", who).fetchone()
-            if self.conn.in_transaction:
-                self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def _renew(self, queue: Queue, who: tuple, lease_seconds: float) -> bool:
         return self._write(f"UPDATE {queue.table} SET lease_expires_utc=? WHERE {queue.held}",
@@ -61,6 +59,37 @@ class HeldWork:
             f"UPDATE {queue.table} SET status=CASE WHEN {runnable} THEN 'queued' ELSE 'cancelled' END,{queue.let_go},"
             f"next_attempt_utc=CASE WHEN {runnable} THEN ? ELSE NULL END,attempts=GREATEST(0,attempts-1),updated_utc=? "
             f"WHERE {queue.held}", (*TERMINAL_STATES, *TERMINAL_STATES, release_deadline(defer_seconds), utc_now(), *who))
+
+    def _cancel_work(self, scope: str, values: tuple, *, reason: str, classed: str, over: bool = False) -> tuple[int, int]:
+        def said(column: str) -> str:
+            return f"{column}=?" if over else f"{column}=COALESCE({column},?)"
+        own = {RUNS: ("lease_generation=lease_generation+CASE WHEN status='leased' THEN 1 ELSE 0 END", ()),
+               PROBES: (f"next_attempt_utc=NULL,{said('error_class')}", (classed,)), REBUILDS: ("next_attempt_utc=NULL", ())}
+        runs, probes, rebuilds = (int(self.conn.execute(
+            f"UPDATE {queue.table} SET status='cancelled',{queue.let_go},{more},{said('error')},updated_utc=? "
+            f"WHERE {scope} AND status IN ('queued','leased')", (*given, reason, utc_now(), *values)).rowcount)
+            for queue, (more, given) in own.items())
+        return runs, probes + rebuilds
+
+    def give_work_back(self, campaign_id: str | None = None, *, reason: str, run_class: str) -> tuple[int, int, int]:
+        held = "status='leased'" + ("" if campaign_id is None else " AND campaign_id=?")
+        values = () if campaign_id is None else (str(campaign_id),)
+        own = {RUNS: ",lease_generation=lease_generation+1,attempts=GREATEST(0,attempts-1)",
+               PROBES: ",attempts=GREATEST(0,attempts-1),error_class=NULL", REBUILDS: ""}
+        back = []
+        with self.transaction():
+            for queue, more in own.items():
+                keys = ",".join(queue.keys)
+                self.conn.execute(f"SELECT 1 FROM {queue.table} WHERE {held} FOR UPDATE", values).fetchall()
+                if queue in ATTEMPTS:
+                    self.conn.execute(
+                        f"UPDATE {ATTEMPTS[queue]} SET {CLOSED} WHERE finished_utc IS NULL AND ({keys}) IN "
+                        f"(SELECT {keys} FROM {queue.table} WHERE {held})",
+                        (utc_now(), reason, run_class if queue is RUNS else "user_cancelled", *values))
+                back.append(int(self.conn.execute(
+                    f"UPDATE {queue.table} SET status='queued',{queue.let_go},next_attempt_utc=NULL,error=NULL{more},"
+                    f"updated_utc=? WHERE {held}", (utc_now(), *values)).rowcount))
+        return tuple(back)
 
     def _tell(self, topic: str, payload: dict) -> None:
         self.conn.execute("INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",

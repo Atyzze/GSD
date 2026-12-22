@@ -258,8 +258,7 @@ class RecordStore:
     def replay_missing_transient_result(self, *, campaign_id: str, artifact_hash: str,
                                         analysis_version: str, owner: str,
                                         claim_token: str) -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             row = self.conn.execute(
                 "SELECT q.producer_job,q.status,q.lease_owner,q.claim_token,"
                 "j.status job_status,j.result_artifact,ar.body_state,ar.detail_json "
@@ -319,11 +318,7 @@ class RecordStore:
             if changed != 1:
                 self.conn.rollback_if_open()
                 return False
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def artifact_retention(self, artifact_hash: str) -> dict | None:
         row = self.conn.execute(

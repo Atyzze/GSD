@@ -212,8 +212,7 @@ def _reinstate(repo, entry: dict, *, why: str | None = None, contract: str = SCR
 
 
 def repair(repo) -> dict:
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         closed = _close_never_closed(repo)
         jobs, analyses = _repairable_jobs(repo), _repairable_analyses(repo)
         laws = _laws(repo, jobs, analyses)
@@ -227,10 +226,6 @@ def repair(repo) -> dict:
             requeued_jobs += done["jobs"]
             requeued_analyses += done["analyses"]
             reinstated[entry["campaign_id"]] = reinstated.get(entry["campaign_id"], 0) + 1
-        repo.conn.execute("COMMIT")
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
     return {"contract": SCRATCH_REPAIR_CONTRACT, "attempts_closed": closed, "jobs_requeued": requeued_jobs,
             "analyses_requeued": requeued_analyses, "laws_reinstated": reinstated,
             "laws_left_stopped": len(laws["left"]), "other_failures": _other_failures(repo)}

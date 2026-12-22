@@ -180,8 +180,7 @@ class JobStore(HeldWork):
                           digest: str, size: int, media_type: str, meta: dict,
                           analysis_version: str, attempt: dict | None = None,
                           retention: dict | None = None, chains: dict | None = None) -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             held = self.conn.execute(
                 "SELECT * FROM jobs WHERE job_id=? AND status='leased' AND lease_owner=? "
                 "AND lease_generation=? FOR UPDATE",
@@ -333,17 +332,12 @@ class JobStore(HeldWork):
                  int(held["n"]), int(held["seed"]), str(held["start"]), job_id, int(held["priority"]), now, now),
             )
             fault_hit("simulation.after_analysis_enqueue_before_commit")
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def keep_job(self, *, job_id: str, campaign_id: str, candidate_id: str, stage: str, n: int, seed: int,
                  replicate: int, spec: dict, priority: int, requested_by: str | None, twin_job: str,
                  analysis_version: str, start: str = "empty") -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             if not self.lock_candidate(campaign_id, candidate_id):
                 self.conn.rollback_if_open()
                 return False
@@ -429,11 +423,7 @@ class JobStore(HeldWork):
                 "next_attempt_utc=NULL,error=NULL,updated_utc=excluded.updated_utc",
                 (str(campaign_id), str(candidate_id), str(analysis_version), int(revision["c"]),
                  revision["newest"], now, now))
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def wait_for_twin(self, job_id: str, until_utc: str) -> bool:
         return self._write(
@@ -519,8 +509,7 @@ class JobStore(HeldWork):
         batch_size = max(1, min(5000, int(batch_size)))
         vanished_events: list[dict] = []
         changed_count = 0
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             expired = self.conn.execute(
                 "SELECT job_id,campaign_id,candidate_id,n,lease_owner,lease_generation,lease_expires_utc,"
                 "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=jobs.job_id AND a.error_class=?) AS vanished "
@@ -650,11 +639,7 @@ class JobStore(HeldWork):
                     "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
                     ("worker_vanished", json.dumps(payload), utc_now()),
                 )
-            self.conn.execute("COMMIT")
             return changed_count
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def record_attempt(self, attempt_id: str, job_id: str, number: int, worker: str) -> None:
         from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint

@@ -67,8 +67,7 @@ class AnalysisStore(HeldWork):
             return 0
         now = utc_now()
         changed = 0
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             for campaign_id, artifact, version in keys:
                 cursor = self.conn.execute(
                     "UPDATE analysis_queue SET status='cancelled',lease_owner=NULL,claim_token=NULL,"
@@ -80,10 +79,6 @@ class AnalysisStore(HeldWork):
                     (now, campaign_id, artifact, version),
                 )
                 changed += max(0, int(cursor.rowcount or 0))
-            self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
         return changed
 
     def ensure_candidate_evidence_rebuilds(self, analysis_version: str) -> int:
@@ -281,8 +276,7 @@ class AnalysisStore(HeldWork):
                                          "campaign/candidate no longer claimable") -> int:
         now = utc_now()
         terminal_marks = ",".join("?" for _ in TERMINAL_STATES)
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             raw = self.conn.execute(
                 "UPDATE analysis_queue q SET status='cancelled',lease_owner=NULL,"
                 "claim_token=NULL,lease_expires_utc=NULL,next_attempt_utc=NULL,"
@@ -305,11 +299,7 @@ class AnalysisStore(HeldWork):
                 f"AND cc.state NOT IN ({terminal_marks}))",
                 (reason, now, *TERMINAL_STATES),
             ).rowcount
-            self.conn.execute("COMMIT")
             return int(raw) + int(rebuilds)
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def claim_candidate_evidence_rebuild(self, owner: str, analysis_version: str,
                                          lease_seconds: int = 180) -> dict | None:
@@ -318,8 +308,7 @@ class AnalysisStore(HeldWork):
             "%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + lease_seconds)
         )
         token = secrets.token_hex(16)
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             row = self.conn.execute(
                 "SELECT * FROM candidate_evidence_rebuilds WHERE analysis_version=? "
                 "AND status='queued' AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) "
@@ -339,13 +328,9 @@ class AnalysisStore(HeldWork):
             if changed.rowcount != 1:
                 self.conn.rollback_if_open()
                 return None
-            self.conn.execute("COMMIT")
             return dict(row) | {"rebuild_claim_token": token, "lease_owner": owner,
                                 "lease_expires_utc": expires,
                                 "rebuild_attempt_number": int(row["attempts"]) + 1}
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def release_candidate_evidence_rebuild(self, campaign_id: str, candidate_id: str, analysis_version: str, owner: str,
                                             claim_token: str, error: str | None = None) -> bool:
@@ -368,8 +353,7 @@ class AnalysisStore(HeldWork):
             transitions: list[tuple[int, int, dict]],
             certified_rungs: dict[int, bool] | None = None,
             diagnostics: dict[int, dict] | None = None) -> str:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             if not self.lock_candidate(campaign_id, candidate_id):
                 self.conn.rollback_if_open()
                 return "fenced"
@@ -437,11 +421,7 @@ class AnalysisStore(HeldWork):
                     },
                 }), now),
             )
-            self.conn.execute("COMMIT")
             return "done"
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def analysis_queue_status(self, campaign_id: str,
                               analysis_version: str | None = None) -> dict:
@@ -631,8 +611,7 @@ class AnalysisStore(HeldWork):
         return dict(row) if row else None
 
     def sync_operational_alerts(self, source: str, findings: list[dict]) -> None:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             now = utc_now()
             keys = []
             for finding in findings:
@@ -661,10 +640,6 @@ class AnalysisStore(HeldWork):
                     "UPDATE operational_alerts SET resolved_utc=? WHERE source=? "
                     "AND resolved_utc IS NULL", (now, source),
                 )
-            self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def operational_alerts(self, *, active_only: bool = True, limit: int = 100) -> list[dict]:
         where = "WHERE resolved_utc IS NULL" if active_only else ""
@@ -835,8 +810,7 @@ class AnalysisStore(HeldWork):
                                peak_pss_bytes: int | None = None,
                                provenance_status: str | None = None,
                                provenance_detail: dict | None = None) -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             if not self.lock_candidate(campaign_id, candidate_id):
                 self.conn.rollback_if_open()
                 return False
@@ -921,8 +895,4 @@ class AnalysisStore(HeldWork):
                 self.conn.rollback_if_open()
                 return False
             fault_hit("analysis.after_queue_done_before_commit")
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
