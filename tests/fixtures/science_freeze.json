@@ -1,5 +1,5 @@
 {
- "baseline_build": 1124,
+ "baseline_build": 1125,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -93,6 +93,7 @@
   "graph_scale_dynamics/scheduling/run_length_floor.py": "9d4e2ddd301edd238641bb87279907267f8aa919e63dd0049bcd536a9ed6648f",
   "tools/floor_audit.py": "0cbdb7269f5aef53d6a1a46f7c9ff3bea2a2bc21aacbed45b69581cc1d8c333e",
   "tools/study_194_reading.py": "f047753f38b3cf507ddadd71ba61707105c31f5a57899f190c6503889673dbb5",
-  "tools/study_195_reading.py": "b8c4ad65150cba89844416d191eecb8f57b2eecee7fe0cb07f36ad7a00191fc2"
+  "tools/study_195_reading.py": "b8c4ad65150cba89844416d191eecb8f57b2eecee7fe0cb07f36ad7a00191fc2",
+  "tools/study_196_reading.py": "bb82f2100ea29ffe917b6debe5df7e9129c72b3d4264c5d5db8aab6a630e2407"
  }
 }
