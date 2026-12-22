@@ -74,7 +74,6 @@ DASHBOARD_OVERVIEW_TTL_PAUSED_SECONDS = ticks(1)
 DASHBOARD_LANDSCAPE_TTL_SECONDS = ticks(4)
 DASHBOARD_HEAVY_TTL_SECONDS = ticks(8)
 
-DASHBOARD_HEAVY_SECTION_MODES = ("lazy", "always", "off")
 
 
 _DB_UNAVAILABLE_LOG = {"last": 0.0, "suppressed": 0}
@@ -104,8 +103,6 @@ def _paper_of(spec: dict) -> dict | None:
 def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                   *, bind_host: str = "127.0.0.1", allowed_hosts: tuple[str, ...] = (),
                   base_path: str = "",
-                  exploration_map_mode: str = "lazy",
-                  past_research_mode: str = "lazy",
                   report_root: str | Path | None = None,
                   report_campaign_id: str | None = None,
                   internal_token: str | None = None,
@@ -119,10 +116,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     from graph_scale_dynamics.calibration import durable_artifact_path as _durable_path
     durable_calibration_root = (Path(repository_root).resolve() if repository_root is not None
                                 else _durable_path().parents[1])
-    if exploration_map_mode not in DASHBOARD_HEAVY_SECTION_MODES:
-        raise ValueError(f"invalid exploration_map_mode {exploration_map_mode!r}")
-    if past_research_mode not in DASHBOARD_HEAVY_SECTION_MODES:
-        raise ValueError(f"invalid past_research_mode {past_research_mode!r}")
     launch_report_campaign = str(report_campaign_id) if report_campaign_id is not None else None
     launch_report_root = Path(report_root).resolve() if report_root is not None else None
     if launch_report_root is not None:
@@ -205,9 +198,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                         "base_path": f"{base_path}/reports" if base_path else "/reports"}
             else:
                 payload["reporting"] = {"integrated": False}
-            sections = payload.setdefault("dashboard_sections", {})
-            sections.setdefault("exploration_map", {})["mode"] = "off" if exploration_map_mode == "off" else "lazy"
-            sections.setdefault("past_research", {})["mode"] = "off" if past_research_mode == "off" else "lazy"
             payload.setdefault("dashboard_response", {}).update({
                 "pending": False, "stale": False, "cache_contract": "gsd-dashboard-async-cache-2",
                 "db_concurrency_limit": dashboard_db_concurrency})
@@ -242,50 +232,46 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                     str(campaign_id) in landscape_refreshing,
                     landscape_refresh_errors.get(str(campaign_id)))
 
+    def _worker(module: str, timeout: float, *arguments: str) -> str | None:
+        try:
+            done = subprocess.run([sys.executable, "-m", f"graph_scale_dynamics.services.api.{module}", *arguments],
+                                  cwd=ROOT, timeout=timeout, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        except subprocess.TimeoutExpired:
+            return f"{module} timed out"
+        except Exception as exc:  # noqa: BLE001
+            incidents.record("api", module, exc)
+            return f"{type(exc).__name__}: {exc}"
+        return None if done.returncode == 0 else f"RuntimeError: {(done.stderr or f'{module} failed')[-2000:]}"
+
+    def _in_the_background(kind: str, campaign_id: str, lock, running: set, refresh) -> bool:
+        with lock:
+            if campaign_id in running or not workers.take((kind, campaign_id)):
+                return False
+            running.add(campaign_id)
+        threading.Thread(target=refresh, args=(campaign_id,), name=f"gsd-{kind}-{campaign_id}", daemon=True).start()
+        return True
+
     def _refresh_landscape(campaign_id: str) -> None:
-        campaign_id = str(campaign_id)
         body_path, meta_path = _landscape_paths(campaign_id)
         try:
             inputs = landscape_inputs.read_now(lambda: Repo(db_path), dashboard_db_slots, _note_swallowed)
-            if not landscape_inputs.kept(inputs, body_path, meta_path):
-                cmd = [sys.executable, "-m", "graph_scale_dynamics.services.api.landscape_worker",
-                       "--db", db_path, "--campaign", campaign_id,
-                       "--output", str(body_path), "--meta", str(meta_path), *landscape_inputs.argv(inputs)]
-                completed = subprocess.run(
-                    cmd, cwd=ROOT, timeout=landscape_timeout_seconds,
-                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
-                )
-                if completed.returncode != 0:
-                    detail = (completed.stderr or "landscape worker failed")[-2000:]
-                    raise RuntimeError(detail)
-            with landscape_cache_lock:
-                landscape_refresh_errors.pop(campaign_id, None)
-        except subprocess.TimeoutExpired:
-            with landscape_cache_lock:
-                landscape_refresh_errors[campaign_id] = "landscape worker timed out"
-        except Exception as exc:
-            with landscape_cache_lock:
-                landscape_refresh_errors[campaign_id] = f"{type(exc).__name__}: {exc}"
-        finally:
-            workers.done(("landscape", campaign_id), campaign_id not in landscape_refresh_errors)
-            with landscape_cache_lock:
-                landscape_refreshing.discard(campaign_id)
+            error = None if landscape_inputs.kept(inputs, body_path, meta_path) else _worker(
+                "landscape_worker", landscape_timeout_seconds, "--db", db_path, "--campaign", campaign_id,
+                "--output", str(body_path), "--meta", str(meta_path), *landscape_inputs.argv(inputs))
+        except Exception as exc:  # noqa: BLE001
+            error = f"{type(exc).__name__}: {exc}"
+        with landscape_cache_lock:
+            landscape_refresh_errors.update({campaign_id: error}) if error else landscape_refresh_errors.pop(campaign_id, None)
+        workers.done(("landscape", campaign_id), error is None)
+        with landscape_cache_lock:
+            landscape_refreshing.discard(campaign_id)
         try:
             study.batch_done(campaign_id)
         except Exception as exc:  # noqa: BLE001
             _note_swallowed("the study's next landscape", exc)
 
     def _schedule_landscape_refresh(campaign_id: str) -> bool:
-        campaign_id = str(campaign_id)
-        with landscape_cache_lock:
-            if campaign_id in landscape_refreshing or not workers.take(("landscape", campaign_id)):
-                return False
-            landscape_refreshing.add(campaign_id)
-        threading.Thread(
-            target=_refresh_landscape, args=(campaign_id,),
-            name=f"gsd-landscape-{campaign_id}", daemon=True,
-        ).start()
-        return True
+        return _in_the_background("landscape", str(campaign_id), landscape_cache_lock, landscape_refreshing, _refresh_landscape)
 
     study = study_scope.Scope(
         batches=workers.batches, landscape_status=_landscape_status, schedule_landscape=_schedule_landscape_refresh,
@@ -295,62 +281,30 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
         incidents=lambda handler: admin_view.incidents(incidents.recent(4), handler._privileged()),
         cache_root=dashboard_cache_root, python=sys.executable, root=ROOT)
 
-    def _heavy_cache_path(key: tuple[str, bool, bool]) -> Path:
-        campaign_id, include_exploration, include_past = key
+    def _heavy_cache_path(campaign_id: str) -> Path:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", campaign_id)[:48] or "campaign"
-        suffix = ("e" if include_exploration else "") + ("p" if include_past else "")
-        return snapshot_tmp_path / f"dashboard-heavy-{safe}-{suffix or 'none'}.json"
+        return snapshot_tmp_path / f"dashboard-heavy-{safe}.json"
 
-    def _heavy_status(key: tuple[str, bool, bool]) -> tuple[Path, float | None, bool, str | None]:
-        path = _heavy_cache_path(key)
+    def _heavy_status(campaign_id: str) -> tuple[Path, float | None, bool, str | None]:
+        path = _heavy_cache_path(campaign_id)
         try:
             age = max(0.0, time.time() - path.stat().st_mtime)
         except OSError:
             age = None
         with heavy_cache_lock:
-            return path, age, key in heavy_refreshing, heavy_refresh_errors.get(key)
+            return path, age, campaign_id in heavy_refreshing, heavy_refresh_errors.get(campaign_id)
 
-    def _refresh_heavy_cache(key: tuple[str, bool, bool]) -> None:
-        campaign_id, include_exploration, include_past = key
-        target = _heavy_cache_path(key)
-        try:
-            cmd = [sys.executable, "-m", "graph_scale_dynamics.services.api.overview_worker",
-                   "--db", db_path, "--campaign", campaign_id, "--output", str(target)]
-            if include_exploration:
-                cmd.append("--exploration")
-            if include_past:
-                cmd.append("--past")
-            completed = subprocess.run(
-                cmd, cwd=ROOT, timeout=heavy_timeout_seconds,
-                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
-            )
-            if completed.returncode != 0:
-                detail = (completed.stderr or "heavy overview worker failed")[-2000:]
-                raise RuntimeError(detail)
-            with heavy_cache_lock:
-                heavy_refresh_errors.pop(key, None)
-        except subprocess.TimeoutExpired:
-            with heavy_cache_lock:
-                heavy_refresh_errors[key] = "heavy overview worker timed out"
-        except Exception as exc:
-            incidents.record("api", "heavy overview refresh", exc)
-            with heavy_cache_lock:
-                heavy_refresh_errors[key] = f"{type(exc).__name__}: {exc}"
-        finally:
-            workers.done(("heavy", key), key not in heavy_refresh_errors)
-            with heavy_cache_lock:
-                heavy_refreshing.discard(key)
-
-    def _schedule_heavy_refresh(key: tuple[str, bool, bool]) -> bool:
+    def _refresh_heavy_cache(campaign_id: str) -> None:
+        error = _worker("overview_worker", heavy_timeout_seconds, "--db", db_path, "--campaign", campaign_id,
+                        "--output", str(_heavy_cache_path(campaign_id)))
         with heavy_cache_lock:
-            if key in heavy_refreshing or not workers.take(("heavy", key)):
-                return False
-            heavy_refreshing.add(key)
-        threading.Thread(
-            target=_refresh_heavy_cache, args=(key,),
-            name=f"gsd-overview-heavy-{key[0]}", daemon=True,
-        ).start()
-        return True
+            heavy_refresh_errors.update({campaign_id: error}) if error else heavy_refresh_errors.pop(campaign_id, None)
+        workers.done(("heavy", campaign_id), error is None)
+        with heavy_cache_lock:
+            heavy_refreshing.discard(campaign_id)
+
+    def _schedule_heavy_refresh(campaign_id: str) -> bool:
+        return _in_the_background("heavy", campaign_id, heavy_cache_lock, heavy_refreshing, _refresh_heavy_cache)
 
     def _build_ledger(_key) -> dict:
         with Repo(db_path) as repo_for_evidence:
@@ -859,14 +813,11 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 return
 
             if parts[:2] == ["api", "overview"] and len(parts) == 3:
-                want_exploration = (query.get("exploration") or ["0"])[0] == "1"
-                want_past = (query.get("past") or ["0"])[0] == "1"
-                if want_exploration or want_past:
-                    heavy_key = (parts[2], bool(want_exploration), bool(want_past))
-                    path, heavy_age, heavy_running, heavy_error = _heavy_status(heavy_key)
+                if (query.get("exploration") or ["0"])[0] == "1":
+                    path, heavy_age, heavy_running, heavy_error = _heavy_status(parts[2])
                     heavy_stale = heavy_age is None or heavy_age >= heavy_ttl_seconds
                     if heavy_stale and not heavy_running:
-                        heavy_running = _schedule_heavy_refresh(heavy_key)
+                        heavy_running = _schedule_heavy_refresh(parts[2])
                     if path.is_file():
                         self._send_file(path, "application/json; charset=utf-8")
                     else:
@@ -1204,8 +1155,6 @@ def main(argv=None) -> int:
     parser.add_argument("--allow-host", action="append", default=[])
     parser.add_argument("--base-path", default="")
     parser.add_argument("--max-request-threads", type=int, default=16)
-    parser.add_argument("--exploration-map-mode", choices=DASHBOARD_HEAVY_SECTION_MODES, default="off")
-    parser.add_argument("--past-research-mode", choices=DASHBOARD_HEAVY_SECTION_MODES, default="off")
     parser.add_argument("--report-campaign")
     parser.add_argument("--report-root")
     parser.add_argument("--internal-token-file")
@@ -1242,7 +1191,6 @@ def main(argv=None) -> int:
             args.db, args.blobs, admin_token, args.port,
             bind_host=args.bind, allowed_hosts=tuple(args.allow_host),
             base_path=args.base_path,
-            exploration_map_mode=args.exploration_map_mode, past_research_mode=args.past_research_mode,
             report_root=report_root, report_campaign_id=report_campaign_id,
             internal_token=internal_token, snapshot_tmp=args.snapshot_tmp,
         ),

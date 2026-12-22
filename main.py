@@ -1613,7 +1613,6 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                 "--report-campaign", str(campaign_id), "--report-root", str(report_root),
                 "--internal-token-file", str(internal_api_file),
                 "--snapshot-tmp", str(runtime_tmp),
-                "--exploration-map-mode", "lazy", "--past-research-mode", "lazy",
             ]
         elif module == "graph_scale_dynamics.services.web.main":
             cmd = [sys.executable, "-m", module, "--port", str(args.port), "--bind", str(args.bind),
@@ -2124,8 +2123,7 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
         api_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.api.main", "--db", service_database_reference(db),
                    "--blobs", str(blobs), "--port", str(api_port), "--bind", "127.0.0.1",
                    "--report-campaign", campaign_id, "--report-root", str(report_root),
-                   "--internal-token-file", str(internal_file), "--snapshot-tmp", str(runtime_tmp),
-                   "--exploration-map-mode", "off", "--past-research-mode", "off"]
+                   "--internal-token-file", str(internal_file), "--snapshot-tmp", str(runtime_tmp)]
         processes.append(subprocess.Popen(api_cmd, cwd=ROOT, env=api_env, start_new_session=True))
         web_cmd = [sys.executable, "-m", "graph_scale_dynamics.services.web.main", "--port", str(args.port), "--bind", str(args.bind),
                    "--api-port", str(api_port), "--reports", str(report_root),
@@ -2422,10 +2420,6 @@ def build_parser() -> argparse.ArgumentParser:
                      help="additional dashboard hostname allowed by DNS-rebinding protection")
     run.add_argument("--base-path", default="",
                      help="external dashboard URL prefix such as /research behind a path-based reverse proxy")
-    run.add_argument("--exploration-map-mode", choices=("lazy", "always", "off"), default="lazy",
-                     help="dashboard exploration-map payload: lazy on demand (default), always, or off")
-    run.add_argument("--past-research-mode", choices=("lazy", "always", "off"), default="lazy",
-                     help="dashboard past-research payload: lazy on demand (default), always, or off")
     run.add_argument("--wall", type=float, default=None)
     run.add_argument("--no-browser", action="store_true",
                      help="do not auto-open the dashboard in the default browser")
@@ -2447,8 +2441,6 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--bind", default="0.0.0.0")
     serve.add_argument("--allow-host", action="append", default=[])
     serve.add_argument("--base-path", default="")
-    serve.add_argument("--exploration-map-mode", choices=("lazy", "always", "off"), default="lazy")
-    serve.add_argument("--past-research-mode", choices=("lazy", "always", "off"), default="lazy")
     return parser
 
 
