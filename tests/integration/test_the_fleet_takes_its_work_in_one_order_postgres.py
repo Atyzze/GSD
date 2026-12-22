@@ -37,8 +37,8 @@ def _probe(repo, campaign: str, law: str, n: int, job_id: str, priority: int) ->
                       "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/octet-stream", job_id, "{}",
                                               "2026-11-26T18:00:00Z"))
     repo.conn.execute(
-        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-        "priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+        "priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
         (campaign, artifact, "test-version", law, n, 0, job_id, priority, "queued", "2026-11-26T18:00:00Z",
          "2026-11-26T18:00:00Z"))
     return artifact

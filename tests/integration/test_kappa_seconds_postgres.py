@@ -17,8 +17,8 @@ def _measure(repo, campaign_id: str, version: str, i: int, n: int, kappa, now: s
                       "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", now))
     seconds = {"d_s": d_s} if kappa is None else {"d_s": d_s, "kappa": kappa}
     repo.conn.execute(
-        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-        "metrics_json,curves_artifact,created_utc,probe_seconds_d_s) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+        "metrics_json,curves_artifact,created_utc,probe_seconds_d_s) VALUES(?,?,?,?,?,'empty',?,?,?,?,?,?)",
         (campaign_id, f"an-{i:05d}", "law".ljust(64, "0"), n, i, version, artifact,
          json.dumps({"probe_seconds": seconds, "curvature": {"empty": {"measured": True, "mean": -0.5}},
                      **({"health": {"rung_terminal": {"work": {"units": work, "budget": 400}}}} if work else {})}),

@@ -65,8 +65,8 @@ def test_an_archived_run_s_chain_record_is_never_garbage(isolated_postgres_schem
                           ("camp-a", "campaign-archive-v1", "complete", "closed", json.dumps(SPEC), content_hash(SPEC),
                            "2026-10-01T00:00:00Z"))
         repo.conn.execute(
-            "INSERT INTO campaign_archive_runs(campaign_id,job_id,candidate_id,n,seed,replicate,source_artifact,"
-            "source_size_bytes,verified,compact_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO campaign_archive_runs(campaign_id,job_id,candidate_id,n,seed,start,replicate,source_artifact,"
+            "source_size_bytes,verified,compact_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?,?)",
             ("camp-a", "job-law-live", "law-live", 64, 0, 0, "s" * 64, 1, 1,
              json.dumps({"schema": "compact-simulation-evidence-v1", CHAIN_RECORD_KEY: record}),
              "2026-10-01T00:00:00Z"))

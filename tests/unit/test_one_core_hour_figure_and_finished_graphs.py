@@ -30,11 +30,11 @@ def test_the_card_s_core_hours_carry_the_analysis_the_engine_does():
     assert "analysis_attempts" in manager._ANALYSIS_COMPUTE
 
 
-def test_a_finished_graph_is_a_seed_once_however_many_jobs_ran_it():
+def test_a_finished_graph_is_one_start_s_seed_once_however_many_jobs_ran_it():
     sql = manager._LAWS_BY_RUNG
-    assert "COUNT(DISTINCT (candidate_id,seed)) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) " \
+    assert "COUNT(DISTINCT (candidate_id,start,seed)) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) " \
            "AS finished" in sql
-    assert "COUNT(DISTINCT (candidate_id,seed)) AS bought" in sql
+    assert "COUNT(DISTINCT (candidate_id,start,seed)) AS bought" in sql
 
 
 def test_report_28_charges_each_part_of_a_rung_once():

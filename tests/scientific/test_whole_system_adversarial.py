@@ -36,7 +36,7 @@ def _score(builds) -> dict:
         n, edges = build()
         per_seed = [_measure(n, edges, seed) for seed in range(2)]
         rows.append({"n": n, "summary": rung_summary(per_seed),
-                     "terminal_classification": None, "chains_verdict": None})
+                     "terminal_classification": None})
     return score_rung_rows(rows, floors=floors, floors_by_n=floors_by_n, connectivity_floor=FLOOR)
 
 

@@ -27,7 +27,7 @@ def _science():
 
 
 def _chain(law: str, n: int, seed: int, init: str, source: str, sweeps: int) -> dict:
-    return {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": 0, "init": init, "moves": 1000 * n * sweeps,
+    return {"law": law, "n": n, "seed": seed, "replicate": 0, "chain": {"random": "given"}.get(init, init), "init": init, "moves": 1000 * n * sweeps,
             "ran": True, "accepted_moves": 400 * n, "final_edges": 2 * n + sweeps, "peak_edges": 2 * n + 3,
             "max_degree": 6, "work_units": 5000 * n * sweeps, "termination": "certified",
             "seed_ended": "completed", "certified": True, "certified_under": "gsd-certified-3",
@@ -81,17 +81,19 @@ def test_a_law_its_record_ran_longer_is_run_once_more_on_that_chain_before_it_is
         assert dex_check.keep(repo, root, blobs=None, force=True) == {"checked": 0, "owed": 1, "chosen": None,
                                                                      "none": False}
         bought = focus.load(repo)[dex_check.STATE][dex_check.LONGER][law]
-        assert list(bought) == ["256"] and {k: bought["256"][k] for k in ("sweeps", "seeds", "here", "jobs")} == {
-            "sweeps": 8, "seeds": [0, 1], "here": 4, "jobs": 2}, "the record's length, on the record's seeds"
+        assert list(bought) == ["256"] and {k: bought["256"][k] for k in ("starts", "jobs")} == {
+            "starts": {start: {"sweeps": 8, "seeds": [0, 1], "here": 4} for start in ("empty", "given")}, "jobs": 4}, (
+                "the record's length, on the record's seeds and from the starts it ran longer")
         jobs = repo.jobs(made, candidate_id=law, n=256)
-        assert sorted((job["stage"], job["seed"]) for job in jobs) == [("longer_n256_x8", 0), ("longer_n256_x8", 1)]
+        assert sorted((job["stage"], job["start"], job["seed"]) for job in jobs) == [
+            ("longer_n256_x8", start, seed) for start in ("empty", "given") for seed in (0, 1)]
         assert all(job["spec"]["execution"]["sweeps_multiplier"] == 8 for job in jobs)
         assert repo.candidate(law, made)["state"] == CandidateState.EXTENDING.value, "taken up again to run it"
         assert "1 run once more on the longer chain their record ran" in focus.reading(repo)["doing"]
 
         assert dex_check.keep(repo, root, blobs=None, force=True)["owed"] == 1, (
             "decided before, it waits on its longer chain all the same")
-        assert len(repo.jobs(made, candidate_id=law, n=256)) == 2, "bought once"
+        assert len(repo.jobs(made, candidate_id=law, n=256)) == 4, "bought once"
 
         here.extend(row for row in recorded if row["sweeps_multiplier"] == 8)
         monkeypatch.setattr(dex_check, "read_to_level", lambda _repo, _campaign, laws=None: set(laws or []))

@@ -313,7 +313,7 @@ def test_the_page_draws_a_law_s_eight_chains_as_the_fleet_wrote_them(tmp_path):
     payload = json.loads(gzip.decompress(written.read_bytes()).decode("utf-8"))
     five = payload["starts_reading"]
     assert [chain["name"] for chain in five["chains"]] == EIGHT and five["references"] is True
-    assert [rung["n"] for rung in five["rungs"]] == [1024, 4096], "the sparse anchor law on the eight starts, grown here on build 823"
+    assert [rung["n"] for rung in five["rungs"]] == [1024, 4096], "the sparse anchor law on the eight starts, each start a run of its own, grown here on build 1123"
     assert all(set(rung["fates"]) == set(LATTICES_RUN) and rung["unreferenced"] == [] for rung in five["rungs"])
     assert [chain["name"] for chain in payload["chains"]["every_chain"]] == EIGHT
     path = tmp_path / "chains.json"

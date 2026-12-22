@@ -40,16 +40,6 @@ def summary_dimensions(summary: dict, *, digits: int = 3) -> dict:
     return values
 
 
-def _worst_split(per_seed_metrics: list[dict], key: str):
-    worst = None
-    for metrics in per_seed_metrics:
-        split = ((metrics.get("health") or {}).get("equilibration") or {}).get(key) or {}
-        for value in split.values():
-            if isinstance(value, (int, float)) and not isinstance(value, bool):
-                worst = float(value) if worst is None else max(worst, float(value))
-    return None if worst is None else round(worst, 3)
-
-
 def _probe_refusal_counts(per_seed_metrics: list[dict]) -> dict[str, dict[str, int]]:
     from graph_scale_dynamics.scaleflow.probes import PROBES, RefusalCode
     out: dict[str, dict[str, int]] = {}
@@ -91,28 +81,6 @@ def _diffusive_evidence(per_seed_metrics: list[dict]) -> dict:
                     "property of the graph rather than of N, so a rung-to-rung "
                     "change in it is a change in the object"),
     }
-
-
-def _structural_split_record(per_seed_metrics: list[dict]) -> dict | None:
-    values: dict[str, list] = {}
-    judged: dict[str, list] = {}
-    limits = None
-    for metrics in per_seed_metrics:
-        health = metrics.get("health") or {}
-        split = (health.get("equilibration") or {}).get("structural_split") or {}
-        last = next((row.get("certificate") or {} for row in reversed(health.get("sampling_checkpoints") or [])
-                     if (row.get("certificate") or {}).get("structural_limits")), {})
-        limits = last.get("structural_limits") or limits
-        for key, value in split.items():
-            if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
-                values.setdefault(key, []).append(float(value))
-                judged.setdefault(key, []).append((last.get("structural_thresholds") or {}).get(key))
-    if not values:
-        return None
-    return {key: {"per_seed": vals, "max": max(vals), "mean": float(np.mean(vals)),
-                  "seed_sd": (float(np.std(vals, ddof=1)) if len(vals) > 1 else None),
-                  "limit": (limits or {}).get(key), "judged_by": judged.get(key)}
-            for key, vals in sorted(values.items())}
 
 
 def _withheld_readings(per_seed_metrics: list[dict]) -> dict:
@@ -281,14 +249,11 @@ def rung_summary(per_seed_metrics: list[dict]) -> dict:
         "late_edge_jaccard": stat(collect(("health", "activity", "late_edge_jaccard"))),
         "iat_sweeps": stat(collect(("health", "equilibration", "tau_int_sweeps"))),
         "effective_samples": stat(collect(("health", "equilibration", "effective_samples"))),
-        "equilibration_split_z": _worst_split(per_seed_metrics, "split"),
-        "equilibration_structural_delta": _worst_split(per_seed_metrics, "structural_split"),
         "stationarity_drift": stat(collect(("health", "stationarity", "normalized_drift"))),
         "log_diameter_flags": sum(1 for m in per_seed_metrics if m.get("log_diameter_flag")),
         "log_diameter_false": sum(1 for m in per_seed_metrics if m.get("log_diameter_flag") is False),
         "log_diameter_unknown": sum(1 for m in per_seed_metrics
                                     if "log_diameter_flag" in m and m.get("log_diameter_flag") is None),
-        "equilibration_structural_split": _structural_split_record(per_seed_metrics),
         "withheld": _withheld_readings(per_seed_metrics),
         "census": _census_summary(per_seed_metrics),
         "couplings": next((m.get("couplings") for m in per_seed_metrics if m.get("couplings")), None),

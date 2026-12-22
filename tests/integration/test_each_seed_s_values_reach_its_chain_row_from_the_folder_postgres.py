@@ -44,8 +44,8 @@ def _run(repo, store, campaign, job, seed):
 
 
 def _measure(repo, campaign, raw, seed, analysis, when, d_s):
-    repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                      "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                      "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                       (campaign, analysis, LAW, N, seed, "analysis-test", raw, json.dumps(_metrics(d_s)), when))
 
 

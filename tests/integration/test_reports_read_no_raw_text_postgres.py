@@ -20,7 +20,7 @@ def _documents() -> list[dict]:
 def _job_spec(n: int, k: int) -> dict:
     return {"candidate_spec": dict(SPEC, dynamics=dict(SPEC["dynamics"], sweeps=30)), "engine_version": "engine-3.0.0",
             "execution": {"sweeps_multiplier": 1 << (n // 128), "proposal_locality": 0.25 * (k % 2),
-                          "one_shot": {"contract": "one-shot-sampling-1", "work_budget": 10 ** 12}},
+                          "one_shot": {"contract": "one-shot-sampling-3", "work_budget": 10 ** 12}},
             "resource_limits": {"contract": "gsd-deep-memory-lane-1", "interpretation": "why the limits are what they are"}}
 
 
@@ -61,8 +61,8 @@ def _campaign(repo) -> str:
                 repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                                   "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job, "{}", now))
                 repo.conn.execute(
-                    "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                    "input_artifact,metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                    "input_artifact,metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?)",
                     (campaign_id, f"an-{job}", law, n, seed, version, artifact, json.dumps(metrics), None, now))
                 per_seed.append(metrics)
             repo.conn.execute(
@@ -105,6 +105,7 @@ def _stable_difference(first, again, other, path="$"):
 
 def test_every_report_is_the_same_without_the_raw_text(isolated_postgres_schema):
     from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.observability.seed_of_starts import joined
     from graph_scale_dynamics.reporting.snapshot_transport import in_transport_types
     from graph_scale_dynamics.research.report_pipeline import BUILDERS, build_report, collect_replication_snapshot
     from graph_scale_dynamics.research.snapshot_rows import UNREAD_METRICS_SECTIONS
@@ -119,14 +120,16 @@ def test_every_report_is_the_same_without_the_raw_text(isolated_postgres_schema)
     primary = replication["campaign_snapshots"][0]
     assert len(primary["measurements"]) == 24 and len(primary["rungs"]) == 8
     assert sum(len(rows) for rows in primary["engine_decisions"].values()) == 6
-    assert not any(name in row["metrics"] for row in primary["measurements"] for name in UNREAD_METRICS_SECTIONS)
+    assert not any(name in row["metrics"] for part in ("runs", "measurements") for row in primary[part] for name in UNREAD_METRICS_SECTIONS)
     assert all("spec_json" not in row for row in primary["jobs"] + primary["attempts"])
-    measured = ["analysis_id", "input_artifact", "candidate_id", "n", "seed", "metrics_json", "created_utc"]
+    measured = ["analysis_id", "input_artifact", "candidate_id", "n", "seed", "start", "metrics_json", "created_utc"]
     texted = copy.deepcopy(replication)
     old = texted["campaign_snapshots"][0]
-    for row in old["measurements"]:
+    for row in old["runs"]:
         row["metrics"] = stored[row["analysis_id"]]
-    old["measurements"] = _with_text(old["measurements"], "metrics_json", "metrics", measured)
+    old["measurements"] = joined(copy.deepcopy(old["runs"]))
+    for part in ("runs", "measurements"):
+        old[part] = _with_text(old[part], "metrics_json", "metrics", measured)
     old["rungs"] = _with_text(old["rungs"], "summary_json", "summary", ["candidate_id", "n", "summary_json"])
     old["jobs"], old["engine_decisions"] = as_549["jobs"], as_549["engine_decisions"]
     spec_text = {job["job_id"]: job["spec_json"] for job in old["jobs"]}
@@ -170,6 +173,6 @@ def test_the_snapshot_fixture_is_what_the_collector_collects(isolated_postgres_s
 
     def shape(snapshot):
         primary = snapshot["campaign_snapshots"][0]
-        return (sorted(snapshot), sorted(primary), sorted(primary["measurements"][0]), sorted(primary["rungs"][0]),
+        return (sorted(snapshot), sorted(primary), sorted(primary["runs"][0]), sorted(primary["measurements"][0]), sorted(primary["rungs"][0]),
                 sorted(primary["jobs"][0]), sorted(primary["attempts"][0]), sorted(primary["candidates"][0]))
     assert shape(fixture) == shape(fresh), "the collector changed: GSD_WRITE_REPORT_SNAPSHOT_FIXTURE=1 writes it again"

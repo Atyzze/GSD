@@ -37,8 +37,8 @@ def _measure(repo, campaign_id, version, i, seed, metrics):
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                       "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", now))
     repo.conn.execute(
-        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-        "metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+        "metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?)",
         (campaign_id, f"an-{i:05d}", LAW, 1024, seed, version, artifact, json.dumps(metrics), None, now))
 
 

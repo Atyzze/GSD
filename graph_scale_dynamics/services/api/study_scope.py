@@ -121,7 +121,7 @@ def revision_of(revisions: list) -> str:
     return hashlib.sha256("|".join(str(r) for r in revisions).encode("utf-8")).hexdigest()[:20]
 
 
-_LADDER_RANGE = frozenset({"seeds_per_law", "chains_per_seed"})
+_LADDER_RANGE = frozenset({"seeds_per_law", "starts_per_law"})
 
 
 def _most_ran_under(numbers: list[tuple]):

@@ -38,8 +38,8 @@ def _probe_done_jobs(repo, campaign_id):
         artifact = f"artifact-{job['job_id']}"
         repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                           "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job["job_id"], "{}", now))
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign_id, artifact, ANALYSIS_VERSION, LAW, job["n"], job["seed"], job["job_id"],
                            "done", now, now))
 
@@ -60,14 +60,14 @@ def test_a_new_law_is_started_at_64_with_three_seeds_and_the_window_as_their_dea
         assert tally[("run_next", "start")] == 1
         jobs = repo.conn.execute("SELECT n,seed,priority,spec_json,status FROM jobs WHERE campaign_id=? "
                                  "AND candidate_id=? ORDER BY seed", (campaign_id, LAW)).fetchall()
-        assert [(j["n"], j["status"]) for j in jobs] == [(64, "queued")] * 3
+        assert [(j["n"], j["status"]) for j in jobs] == [(64, "queued")] * 6, "three seeds of two starts"
         assert all(j["priority"] == 10 * 10_000_000 + 64 for j in jobs)
         assert all(json.loads(j["spec_json"])["execution"]["one_shot"]["work_budget"] == store.policy.work_budget(64)
                    for j in jobs)
         assert all('"timeout_seconds"' not in j["spec_json"] for j in jobs), "no clock watches a seed"
         row = repo.conn.execute("SELECT action,rule,jobs_created,rows_changed FROM engine_decisions "
                                 "WHERE campaign_id=? AND candidate_id=?", (campaign_id, LAW)).fetchone()
-        assert (row["action"], row["rule"], row["jobs_created"]) == ("run_next", "start", 3)
+        assert (row["action"], row["rule"], row["jobs_created"]) == ("run_next", "start", 6)
         assert store.laws_awaiting_decision(campaign_id) == [], "a law with queued work is not reconsidered"
 
 

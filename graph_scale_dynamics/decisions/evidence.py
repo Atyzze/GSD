@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.scheduling.base_block import base_sizes
-from graph_scale_dynamics.scaleflow.equilibration import CHAINS_DISAGREED_CODES, certificate_pass as _b143_certificate_pass, failure_codes, activity_label as _b143_activity_label
+from graph_scale_dynamics.scaleflow.equilibration import certificate_pass as _b143_certificate_pass, activity_label as _b143_activity_label
 
 
 SPECTRAL_NULL_MIN_TRAILING_RUNGS = 3
@@ -109,7 +109,6 @@ def _refusal(summary: dict) -> dict:
 def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
     from graph_scale_dynamics.scaleflow.probes import PROBES, bucket_for_rung
     from graph_scale_dynamics.scheduling.limits import connectivity_floor as _limits_floor
-    _CHAINS_DISAGREED = CHAINS_DISAGREED_CODES
     _conn_floor = _limits_floor(campaign_spec)
     history = state.get("history") or []
     health = (history[-1].get("health") if history else {}) or {}
@@ -122,8 +121,6 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
     ds_no_window = float(summary.get("d_s_no_window_fraction") or 0.0)
     refusals = summary.get("probe_refusals") or {}
     terminal = state["classification"]
-    chains_disagreed = bool(failure_codes(state.get("failures")) & _CHAINS_DISAGREED)
-    chains_verdict_now = "CHAINS_DISAGREED" if chains_disagreed else None
     probes_at_n = {}
     for probe in PROBES:
         node = summary.get(probe) if isinstance(summary.get(probe), dict) else None
@@ -136,7 +133,7 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
             entry["refusal"] = max(sorted(codes), key=lambda c: codes[c])
         bucket = bucket_for_rung(
             entry if (value is not None or codes) else None,
-            terminal_classification=terminal, chains_verdict=chains_verdict_now,
+            terminal_classification=terminal,
             connectivity_floor_failed=bool(connected is not None and float(connected) < _conn_floor),
         )
         probes_at_n[probe] = {
@@ -151,13 +148,10 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
         "cumulative_sweeps": health.get("sweeps"),
         "sweeps_multiplier": state.get("current_multiplier"),
         "rung_terminal_classification": terminal,
-        "chains_verdict": chains_verdict_now,
         "certificate_failures": list(state.get("failures") or []),
         "iat_sweeps": ((health.get("equilibration") or {}).get("tau_int_sweeps")),
         "effective_samples": ((health.get("equilibration") or {}).get("effective_samples")),
         "stationarity_drift": ((health.get("stationarity") or {}).get("normalized_drift")),
-        "chains_split": ((health.get("equilibration") or {}).get("split")),
-        "structural_split": ((health.get("equilibration") or {}).get("structural_split")),
         "accepted_changes_per_node_late": activity.get("accepted_topology_changes_per_node_late"),
         "accepted_changes_per_node_cumulative": activity.get("accepted_topology_changes_per_node_cumulative"),
         "late_edge_jaccard": activity.get("late_edge_jaccard"),
@@ -181,7 +175,6 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
         "withheld": summary.get("withheld") or {},
         "census": summary.get("census"),
         "log_diameter_unknown": summary.get("log_diameter_unknown"),
-        "equilibration_structural_split": summary.get("equilibration_structural_split"),
         "couplings": summary.get("couplings"),
         **_refusal(summary),
     }
@@ -196,7 +189,6 @@ def _rung_cell(campaign_spec: dict, n: int, summary: dict, state: dict) -> dict:
 def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
                                rung_states: dict[int, dict]) -> dict:
     from graph_scale_dynamics.scaleflow.probes import PROBES, bucket_for_rung
-    _CHAINS_DISAGREED = CHAINS_DISAGREED_CODES
 
     per_n = {}
     probe_vectors: dict[str, list] = {probe: [] for probe in PROBES}
@@ -211,7 +203,6 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
     heterogeneity_vector = []
     activity_vector = []
     equilibration_vector = []
-    chains_verdict_vector = []
     no_window_vector = []
     from graph_scale_dynamics.scheduling.limits import connectivity_floor as _limits_floor
     _conn_floor = _limits_floor(campaign_spec)
@@ -232,7 +223,6 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
         heterogeneity_vector.append(cell["degree_heterogeneity"])
         activity_vector.append(cell["accepted_changes_per_node_late"])
         equilibration_vector.append(cell["rung_terminal_classification"])
-        chains_verdict_vector.append(cell["chains_verdict"])
         no_window_vector.append(cell["d_s_no_window_fraction"] >= 1.0)
     ds_vector = probe_vectors["d_s"]
     recovered_ds_64 = ds_vector[0] is None and ds_vector[-1] is not None
@@ -264,17 +254,14 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
         try:
             ext_state = rung_states.get(n) or _b143_rung_sampling_state(campaign_spec, n, summary, [])
             terminal_ext = ext_state.get("classification")
-            chains_verdict_ext = ("CHAINS_DISAGREED"
-                        if failure_codes(ext_state.get("failures")) & _CHAINS_DISAGREED else None)
         except Exception:
-            terminal_ext, chains_verdict_ext = None, None
+            terminal_ext = None
         connected_ext = _mean(summary, "connected_fraction")
         clustering_ext = _mean(summary, "clustering")
         radius_ext = _mean(summary, "half_volume_radius")
         degree_ext = _mean(summary, "mean_degree")
         cell = {"n": n,
                 "rung_terminal_classification": terminal_ext,
-                "chains_verdict": chains_verdict_ext,
                 "mean_degree": degree_ext,
                 "giant_mean_degree": _mean(summary, "giant_mean_degree"),
                 "connected_fraction": connected_ext,
@@ -302,7 +289,7 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
                 entry["refusal"] = max(sorted(codes), key=lambda c: codes[c])
             bucket = bucket_for_rung(
                 entry if (value is not None or codes) else None,
-                terminal_classification=terminal_ext, chains_verdict=chains_verdict_ext,
+                terminal_classification=terminal_ext,
                 connectivity_floor_failed=floor_failed_ext,
             )
             cell["probes"][probe] = {
@@ -354,7 +341,6 @@ def _build_four_rung_phenotype(campaign_spec: dict, summaries: dict[int, dict],
         "degree_heterogeneity_vector": heterogeneity_vector,
         "activity_vector": activity_vector,
         "equilibration_state_vector": equilibration_vector,
-        "chains_verdict_vector": chains_verdict_vector,
         "spectral_no_window_vector": no_window_vector,
         "recovery": {
             "invalid_ds_at_64_valid_by_4096": recovered_ds_64,

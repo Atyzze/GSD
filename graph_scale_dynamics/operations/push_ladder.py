@@ -104,6 +104,11 @@ def seeds_at(state: dict | None, law: str, n: int | None) -> int:
     return int(six.get("seeds") or SEEDS) if start is not None and int(n) >= int(start) else SEEDS
 
 
+def runs_a_rung(repo, campaign_id: str, seeds: int = SEEDS) -> int:
+    from graph_scale_dynamics.domain.campaign import runs_a_size
+    return runs_a_size((repo.campaign(str(campaign_id)) or {}).get("spec"), seeds)
+
+
 def rungs(repo, campaign_id: str, law: str, *, kept: dict[int, list[dict]] | None = None) -> dict[int, dict]:
     from statistics import median
     out: dict[int, dict] = {}
@@ -124,7 +129,6 @@ def rungs(repo, campaign_id: str, law: str, *, kept: dict[int, list[dict]] | Non
             held[status if status in ("queued", "leased") else "done"] += 1
         held["seeds"] += len(seeds)
         held["kept"] = len(seeds)
-        held["kept_seeds"] = [int(seed["seed"]) for seed in seeds]
         runs.update(_runs_of(repo, [str(seed["job_id"]) for seed in seeds]))
     for n, held in out.items():
         mine = [r for r in runs.values() if r["n"] == n]
@@ -201,15 +205,15 @@ def trim(repo, campaign_id: str, law: str, kept: dict[int, list[dict]] | None = 
     from graph_scale_dynamics.domain.model import utc_now
     from graph_scale_dynamics.scheduling.job_labels import LONGER_STAGE
     cut = 0
-    for n in {int(r["n"]) for r in repo.conn.execute(
-            "SELECT n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued'",
+    for n, start in {(int(r["n"]), str(r["start"])) for r in repo.conn.execute(
+            "SELECT n, start FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued'",
             (str(campaign_id), str(law))).fetchall()}:
         jobs = repo.conn.execute(
             "SELECT job_id, status, seed, requested_by FROM jobs WHERE campaign_id=? AND candidate_id=? "
-            "AND kind='simulate' AND n=? AND status IN ('queued','leased','done') AND stage NOT LIKE ? "
+            "AND kind='simulate' AND n=? AND start=? AND status IN ('queued','leased','done') AND stage NOT LIKE ? "
             "ORDER BY CASE status WHEN 'done' THEN 0 WHEN 'leased' THEN 1 ELSE 2 END, seed",
-            (str(campaign_id), str(law), int(n), f"{LONGER_STAGE}%")).fetchall()
-        held = {int(seed["seed"]) for seed in (kept or {}).get(int(n)) or []}
+            (str(campaign_id), str(law), n, start, f"{LONGER_STAGE}%")).fetchall()
+        held = {int(seed["seed"]) for seed in (kept or {}).get(n) or [] if str(seed["start"]) == start}
         mine = [row for row in jobs if PRESSED not in str(row["requested_by"] or "")]
         again = [row for row in mine if str(row["status"]) == "queued" and row["seed"] is not None
                  and int(row["seed"]) in held]
@@ -354,28 +358,34 @@ def holders(kept: dict[int, list[dict]] | None) -> dict[int, str]:
     return out
 
 
-def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, named=None) -> int:
+def _queue(repo, campaign_id: str, law: str, n: int, seeds: int, *, named: dict[str, list[int]] | None = None) -> int:
     store = _store(repo, campaign_id)
-    return int(store.enqueue_seeds(str(campaign_id), str(law), int(n), seeds=int(seeds), queue_order=0,
-                                   **({"named": [int(seed) for seed in named]} if named else {})) or 0)
+    asked = [{"seeds": int(seeds)}] if not named else [
+        {"seeds": len(which), "named": which, "starts": [start]} for start, which in named.items()]
+    return sum(int(store.enqueue_seeds(str(campaign_id), str(law), int(n), queue_order=0, **each) or 0) for each in asked)
 
 
-def own_seeds(repo, campaign_id: str, law: str, n: int) -> set[int]:
-    return {int(row["seed"]) for row in repo.conn.execute(
-        "SELECT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
-        "AND status<>'cancelled' AND seed IS NOT NULL", (str(campaign_id), str(law), int(n))).fetchall()}
-
-
-def owed(repo, state: dict | None, campaign_id: str, law: str, found: dict[int, dict], n: int) -> list[int]:
+def owed(repo, state: dict | None, campaign_id: str, law: str, found: dict[int, dict], n: int,
+         kept: dict[int, list[dict]] | None = None) -> dict[str, list[int]]:
+    from graph_scale_dynamics.domain.campaign import starts_of
     from graph_scale_dynamics.scheduling.job_creation import seeds_of
     row, wanted = found.get(int(n)), seeds_at(state, law, n)
     if row is None or not (row.get("kept") or wanted > SEEDS):
-        return []
-    missing = wanted - row["done"] - row["queued"] - row["leased"]
-    if missing <= 0:
-        return []
-    have = {int(seed) for seed in row.get("kept_seeds") or ()} | own_seeds(repo, campaign_id, law, n)
-    return [seed for seed in seeds_of(_store(repo, campaign_id).spec, wanted) if seed not in have][:missing]
+        return {}
+    held = [dict(run) for run in repo.conn.execute(
+        "SELECT start, seed, status FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
+        "AND status<>'cancelled' AND seed IS NOT NULL", (str(campaign_id), str(law), int(n))).fetchall()]
+    held += [run for run in (kept or {}).get(int(n)) or []]
+    spec, out = _store(repo, campaign_id).spec, {}
+    planned = seeds_of(spec, wanted)
+    for start in starts_of(spec):
+        mine = [run for run in held if str(run["start"]) == start]
+        have = {int(run["seed"]) for run in mine}
+        missing = wanted - sum(1 for run in mine if str(run["status"]) in ("done", "queued", "leased"))
+        which = [seed for seed in planned if seed not in have][:max(0, missing)]
+        if which:
+            out[start] = which
+    return out
 
 
 ENDED_BY_THE_PUSH = "decision engine: the push: "
@@ -555,19 +565,22 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     ceiling = push.ceiling_of(state, first)
     ladder = [n for n in whole if n <= ceiling]
     top = max(found) if found else None
-    short = next((n for n in ladder if top is not None and n <= top and owed(repo, state, camp, first, found, n)), None)
+    short = next((n for n in ladder if top is not None and n <= top
+                  and owed(repo, state, camp, first, found, n, kept)), None)
     if short is not None:
         below = sorted(size for size, r in found.items() if size < short and (r["queued"] or r["leased"]))
         if below:
             return _waits(state, first, seeds_said(found, below, kept, f"below N={short:,}"))
-        named = owed(repo, state, camp, first, found, short)
-        if not _queue(repo, camp, first, short, len(named), named=named):
-            raise ValueError(NOT_QUEUED.format(n=short, seeds=", ".join(str(seed) for seed in named), campaign=camp))
-        return _going(state, first, {"law": first, "queued": short, "seeds": len(named),
+        named = owed(repo, state, camp, first, found, short, kept)
+        if not _queue(repo, camp, first, short, 0, named=named):
+            raise ValueError(NOT_QUEUED.format(n=short, campaign=camp, seeds="; ".join(
+                f"{start} {', '.join(str(seed) for seed in which)}" for start, which in named.items())))
+        return _going(state, first, {"law": first, "queued": short, "seeds": sum(len(which) for which in named.values()),
                                      "kept": int(found[short].get("kept") or 0)})
     if top is None:
-        chosen = plan(None, room_of(repo, state, first, lead), workers(repo), seeds_at(state, first, ladder[0]))
-        _queue(repo, camp, first, ladder[0], chosen["seeds"])
+        seeds = seeds_at(state, first, ladder[0])
+        chosen = plan(None, room_of(repo, state, first, lead), workers(repo), runs_a_rung(repo, camp, seeds))
+        _queue(repo, camp, first, ladder[0], seeds)
         return _going(state, first, {"law": first, "queued": ladder[0], **chosen})
     from graph_scale_dynamics.operations import first_chunks
     past = first_chunks.past_sizes(repo, camp, first)
@@ -595,7 +608,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
         return _waits(state, first, f"beside the first law it climbs to N={side_to(state):,}; N={following:,} waits")
     held = room_of(repo, state, first, lead)
     priced = None if following is None else price(repo, camp, first, found, following, held)
-    chosen = (_plan_of(priced, held, workers(repo), seeds_at(state, first, following)) if following is not None
+    seeds = seeds_at(state, first, following)
+    chosen = (_plan_of(priced, held, workers(repo), runs_a_rung(repo, camp, seeds)) if following is not None
               else {"fits": False})
     if chosen["fits"]:
         refused = first_chunks.checked(repo, camp, first, following, by="the push's ladder")
@@ -605,7 +619,7 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
             deepest = max((n for n, r in found.items() if r["done"]), default=top)
             return _end(state, first, entry, first_chunks.RULE, deepest, first_chunks.words(refused), repo=repo,
                         campaign_id=camp)
-        _queue(repo, camp, first, following, chosen["seeds"])
+        _queue(repo, camp, first, following, seeds)
         return _going(state, first, {"law": first, "queued": following,
                                      "needs_bytes": (priced or {}).get("needs_bytes"),
                                      "asked_bytes": (priced or {}).get("asked_bytes"), **chosen})
@@ -761,7 +775,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
     windows = push.seed_windows(seeds_counted, push.probe_prices(repo, law))
     clock = time.time() if now is None else float(now)
     at, rows, limit, under_way, last_end = clock, [], None, None, clock
-    whole = _ladder(repo, campaign_id)
+    whole, a_rung = _ladder(repo, campaign_id), runs_a_rung(repo, campaign_id)
     for n in whole:
         if ceiling is not None and n > int(ceiling):
             break
@@ -777,7 +791,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
                          "starts_utc": r.get("began_utc"), "ends_utc": r.get("ended_utc")})
             continue
         priced = price(repo, campaign_id, law, found, n, room, peaks=peaks)
-        chosen = _plan_of(priced, room, cores)
+        chosen = _plan_of(priced, room, cores, a_rung)
         if not chosen["fits"]:
             limit = {"n": n, "needs_bytes": priced["grown_bytes"], "asked_bytes": priced["asked_bytes"],
                      "reach_bytes": room}
@@ -805,7 +819,7 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
         timed = _rung_times(at, took, passes_left, min(elapsed) if runs_now and elapsed else None,
                             float((window or {}).get("probe") or 0.0))
         row = {"n": n, "state": "running" if r else "ahead", "seeds": seeds, "left": left,
-               "at_once": at_once, "passes": math.ceil(seeds / at_once),
+               "at_once": at_once, "passes": passes_left,
                "needs_bytes": priced["needs_bytes"], "asked_bytes": priced["asked_bytes"],
                "grown_bytes": priced["grown_bytes"], "expected_bytes": priced["expected_bytes"],
                "hold_bytes": priced["hold_bytes"], "waits": priced["waits"], "seed": window,
@@ -822,19 +836,12 @@ def forecast(repo, campaign_id: str, law: str, *, workers_now: int | None = None
         rows.append(row)
     ahead = [row for row in rows if row["state"] != "done"]
 
-    def first(test) -> dict | None:
-        found_row = next((row for row in ahead if test(row)), None)
-        return None if found_row is None else {"n": found_row["n"], "at_utc": found_row["starts_utc"],
-                                               "at_once": found_row["at_once"], "seeds": found_row["seeds"]}
-    marks = {"fewer": first(lambda row: row["at_once"] < min(cores, row["seeds"])),
-             "two_passes": first(lambda row: row["passes"] >= 2),
-             "one_worker": first(lambda row: row["at_once"] == 1 < row["seeds"])}
     timed = all(row.get("hours") is not None for row in ahead)
     end = None if not ahead or not timed else {"n": ahead[-1]["n"], "ends_utc": ahead[-1].get("ends_utc"),
                                                "hours": round((last_end - clock) / 3600, 2)}
     return {"contract": CONTRACT, "law": law, "campaign": str(campaign_id), "workers": cores, "reach_bytes": room,
             "kept": kept, "keeps": push_reach.KEEPS[kept],
-            "rungs": rows, "limit": limit, "marks": marks, "end": end, "under_way": under_way,
+            "rungs": rows, "limit": limit, "end": end, "under_way": under_way,
             "ceiling": _past(repo, campaign_id, law, found, whole, ceiling, room, peaks, times, windows),
             "window_words": push.WINDOW_WORDS,
             "now_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(clock))}
@@ -980,5 +987,5 @@ def tick(repo, *, now: float | None = None, force: bool = False) -> dict | None:
 
 __all__ = ["BY_DESIGN", "CEILING_RULE", "CONTRACT", "DESIGNED", "ENDED_BY_THE_PUSH", "FIRST", "design_pushes", "EVERY_SECONDS", "LET_STAND", "MEMORY_WAIT", "NOW", "REOPENED", "STOPPED_BEFORE", "ended_by_the_push", "memory_wait", "PUSH", "PUSHED_SLACK", "SEEDS", "asked", "campaign",
            "at_once", "beside", "central_laws", "claim_bytes", "claim_ceiling", "deeper_where_surprised", "forecast", "holders", "is_push", "plan", "price", "pushed", "pushed_ask",
-           "LET_GO", "NOT_QUEUED", "PART", "owed", "own_seeds", "part_of", "reach", "room_of", "rungs", "running", "SCORED", "SIX", "seeds_at", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
+           "LET_GO", "NOT_QUEUED", "PART", "owed", "part_of", "reach", "room_of", "rungs", "running", "SCORED", "SIX", "seeds_at", "score_pushed", "side_to", "step", "surprise", "tick", "trim",
            "waits_of", "WAITS", "workers"]

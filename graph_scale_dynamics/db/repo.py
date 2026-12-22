@@ -55,7 +55,7 @@ def connect(db_target: str | Path):
     return connect_database(db_target)
 
 
-class SchemaLedgerMismatch(RuntimeError):
+class SchemaLedgerMismatch(SystemExit):
     pass
 
 
@@ -84,23 +84,10 @@ def init_db(db_target: str | Path) -> None:
         if ledger == {SCHEMA_FILE.name: checksum}:
             return
         if ledger:
-            foreign = sorted(v for v in ledger if v != SCHEMA_FILE.name)
-            if foreign:
-                detail = (
-                    f"the ledger lists {len(foreign)} migration script(s) the shipped schema does not "
-                    f"know ({foreign[0]} .. {foreign[-1]})"
-                )
-            else:
-                detail = (
-                    f"{SCHEMA_FILE.name} was applied at checksum "
-                    f"{ledger[SCHEMA_FILE.name][:12]} but the shipped file is {checksum[:12]}"
-                )
             raise SchemaLedgerMismatch(
-                f"schema ledger does not match the shipped schema: {detail}. "
-                "There is no in-place upgrade. Archive what you need "
-                "(`main.py campaign archive`), stop the runtime, remove `instance/` "
-                "`var/` and `.env.postgres`, and run `main.py init` on a fresh database."
-            )
+                "This build cannot open this folder: its database was made by another build, whose tables this one does not read "
+                f"({', '.join(sorted(ledger))} at {', '.join(sorted(c[:12] for c in ledger.values()))}; here {SCHEMA_FILE.name} at {checksum[:12]}). "
+                "Nothing in it was changed. Start this folder again with the build that made it, and unpack this build into a new empty folder.")
         conn.execute("BEGIN")
         try:
             conn.executescript(body)

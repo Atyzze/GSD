@@ -1,4 +1,4 @@
-# Where we are, at build 1122
+# Where we are, at build 1123
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -62,16 +62,17 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**1122** is made: films on every free slot, with their time left, a window to play them in, the mean degree whole in the plot, the share of moves accepted, and a
-chain still changing carried on past its run's end; the law page read again within a second, its seeds added up over the starts; every campaign in the
-explorer; black backgrounds. **1123** makes every start a job of its own. **1124** mends labels that said more than was measured and commits 195's reading. **1125** is
+**1122** is made: films on every free slot, with their time left and a window to play them in; the law page read again within a second; every campaign in the
+explorer. **1123** is made: every start is a job of its own, asked, run, certified and shown by itself, so a **+** under triangular runs triangular and
+nothing else; whether empty and random agree is read afterwards and stops no run. It needs a fresh folder. **1124** mends labels that said more than was measured and commits 195's reading. **1125** is
 study 196: campaign 0 draws blind whenever nothing else waits, with no limit. **1126** and **1127** make the Dex page a list of classes, and give each class a page.
 **1128** to **1130** let proofs and forecasts set how long a run is, each checked in shadow first and never trusted after a wrong call. **1131** reads 196 for the
 first time. Half of each build goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
 
 ## The decision in front of you
 
-**Put 1122 over 195's folder**: stop it, unpack over it, start it again with the same command. Nothing else waits on you. Later, when it suits: whether directed graphs
+**Put 1122 over 195's folder**: stop it, unpack over it, start it again with the same command. **Not 1123**: it does not open 195's folder, and is for the fresh one study
+196 gets with 1125. Nothing else waits on you. Later, when it suits: whether directed graphs
 stay, and which parked ideas close (`docs/ROADMAP.md`, "Questions for the operator").
 
 ## Words you will see

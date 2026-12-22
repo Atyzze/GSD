@@ -163,20 +163,12 @@ The cost, said plainly: while someone keeps guessing, a passphrase login is most
 is never held up. No address is kept and nobody is locked out. A second a guess still leaves a short passphrase
 within reach of a patient guesser (four lowercase letters fall in under six days), so a long line is what keeps it.
 
-### Seeds of chosen starts (986)
+### One more seed of one start
 
-On a law's page, each start's entry in the chains' key has a box (987; a row in the controls at 986). Untick a start
-to hide it in the plots and in "each start over N"; the page remembers it. In the law's one table of sizes (since
-1091) the **+** in a start's cell runs one more seed of that start, with the chain from empty and its random twin, up to
-one size past the deepest the law ran whole or that start ran by itself (1092). A seed of one start means fewer chains,
-so less time and memory (at 65,536, empty and random took 143 s and 594 MiB where all eight took 626 s and 1.41 GiB).
-Those seeds run first, in the push's campaign beside the law's whole seeds, each job carrying its start list (since
-1019; before it, in a campaign of their own), and are shown as **partial**: named with their start in the progress
-column while they run, and as rows marked partial in "each start over N", with the largest component beside each. The random start runs in every seed,
-ticked or not: it is the twin the chain from empty is compared with. Each start is read from the seeds that ran it;
-the push's prices, sizes and counts read whole seeds only. The blind draw and
-the push list are untouched. Each start's cell says its own time a seed at that size, measured where it ran and priced
-from its trend where it did not; each seed under way is a bar of its own in the progress column, with its clock.
+On a law's page the **+** under a start runs one more seed of that start and nothing else (1123): one job, first in the queue, in the
+push's campaign. Its time and memory are that start's own, measured where it ran and priced from its trend where it did not. A start goes
+up to one size past the deepest it ran itself. The seeds column is the sum over the starts, and each run under way or waiting is a bar of its
+own under its start, with its clock. The box beside a start in the chains' key hides its lines in the plots; the page remembers it.
 
 ### Starting a campaign
 

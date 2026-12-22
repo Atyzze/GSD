@@ -678,7 +678,7 @@
    "of_central_laws": null,
    "dex": {
     "scope": "of every reading",
-    "version": "two-chains-1",
+    "version": "two-chains-2",
     "requirement": {
      "seeds": 3,
      "seeds_from": 1071,
@@ -711,7 +711,7 @@
    "of_central_laws": null,
    "dex": {
     "scope": "of every reading",
-    "version": "gsd-certified-3",
+    "version": "gsd-certified-4",
     "requirement": {
      "seeds": 3,
      "seeds_from": 1071,
@@ -1092,7 +1092,7 @@
    "values": [
     "over_run"
    ],
-   "version": "rung-run-1",
+   "version": "rung-run-2",
    "calibration": null,
    "criterion": null,
    "vote": "none",
@@ -1105,7 +1105,7 @@
    "of_central_laws": null,
    "dex": {
     "scope": "of every reading",
-    "version": "rung-run-1",
+    "version": "rung-run-2",
     "requirement": {
      "seeds": 3,
      "seeds_from": 1071,

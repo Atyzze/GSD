@@ -38,13 +38,12 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 **The ten builds to 1131**, approved on 2026-12-21 at 16:27 ("I agree with the overal recommendations"), in this order. Half of each build's effort goes to
 folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and names may break; accuracy never gives.
 
-1. **1122** (this build): films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
-2. **1123: a job a start.** Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis alone. The
-   pair of empty and random that every seed is made to run goes, with the rule that skips the other starts where both end at the cap (it left 61 starts unrun in 195).
-   The run rules may change for it (their "Yes." of 16:27); a chain is the same to the bit whatever runs beside it (checked on two laws). At a
-   finite temperature "empty and random agree" is a reading of its own, no longer a condition for passing. A fresh schema with it.
+1. **1122**, made: films on every free slot, the law page within a second, seeds added up, every campaign in the explorer.
+2. **1123** (this build): a job a start. Every law, size, start and seed is asked, run, certified, counted and shown as work of its own; grouping is for analysis
+   alone. Whether empty and random agree is a reading, no condition. A fresh schema.
 3. **1124**: labels that say what was measured ("frozen" splits into: no move accepted, the edge count unchanged, the structure changed); a longer run
-   already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed.
+   already at its cap is neither asked for nor refused; a parked law counts as ended (their word), and 195's reading is committed. And **what a run costs around
+   its chain**: on the host a job took about 1.4 s beside its chains, a chain at N=64 0.05 to 0.07 s; eight starts were one job, and are eight since 1123.
 4. **1125: study 196**, a fresh folder: campaign 0 draws blind whenever nothing else waits, with no limit of laws. Its criterion is committed before it starts.
 5. **1126**: the Dex page becomes a list of classes; a start that was not read makes no class of its own (104 of 195's 182 classes hold one).
 6. **1127**: a class's page: what its laws share, their ranges, each start by size, the outliers.
@@ -89,8 +88,8 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
 
 - **Waits still without a bar or a time** (2026-12-16 20:08): the folder's start in the terminal with its calibration and the reading of a dex
   in `import/`; a study bundle being made; a page that takes longer than four seconds to load.
-- **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): at N=64 and 256 a job spends more of its
-  time around its chains than in them, 5% of all core hours.
+- **The host's hours around a run** (measured at 1087, `docs/roadmap/cleaning/the_cleaning_road.md`): 5% of all core hours were spent beside the chains, at N=64 and
+  256; since 1123 a start is a job, so it is eight times as many jobs there. Cut at 1124, before 196 draws blind.
 - **A consolidation build**: the notes of 823 to 1112 (290 files) folded into `docs/HISTORY.md`'s eras ("Build cadence" below), on their word.
 
 **F. Parked**, each with its file in `docs/roadmap/`, to be closed with its reason or kept, on their word: the far road (the open network, a

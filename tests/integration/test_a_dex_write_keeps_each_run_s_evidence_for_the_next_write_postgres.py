@@ -63,8 +63,8 @@ def test_a_chain_s_seconds_follow_its_latest_measurement_and_are_parsed_once(iso
         kept = K.opened(tmp_path, build=1081, science="s")
         before = {row["chain"]: row["seconds"] for row in T.chain_rows(repo, [campaign], store, kept=kept)}
         assert before == {"empty": 0.75, "square": 0.0, "cubic": None}
-        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign, "analysis-1", LAW, N, 1, "analysis-test", "a" * 64,
                            json.dumps({"chain_mixing": {"chain_seconds": {"empty": 6.5, "square": 2.25}}}), WHEN))
         counted = Counted(store)
@@ -90,8 +90,8 @@ def test_a_chain_s_seconds_follow_its_latest_measurement_and_are_parsed_once(iso
         assert once == after and parsed == [] and later.used[K.SECONDS] == 1, (
             "the next write parses no measurement it kept the seconds of: on 1,500 runs of a 59 kB measurement "
             "each, three quarters of the reader's time was that parse")
-        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                          "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign, "analysis-2", LAW, N, 1, "analysis-test", "a" * 64,
                            json.dumps({"chain_mixing": {"chain_seconds": {"empty": 7.5, "square": 2.5}}}),
                            "2026-12-12T03:00:00Z"))

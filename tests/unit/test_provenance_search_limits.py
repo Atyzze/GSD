@@ -17,7 +17,7 @@ from graph_scale_dynamics.scheduling.provenance import (
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE = ROOT / "tests" / "fixtures" / "campaign_5rung_sparse_survey.json"
 
-BUILD_806_SEARCH_POLICY_HASH = "cd3b8c12ee510272db757210ef8856fb0ef3ed83e1e992e002e2743d288a9a27"
+BUILD_1123_SEARCH_POLICY_HASH = "c5d80a85097ada9da0f01ae53454999a9380f18bc8d9e05e5e96ecfe74a3af4d"
 
 
 def _template() -> dict:
@@ -40,13 +40,13 @@ BUILD_305_SCALES = ["one", "log_N", "inv_log_N", "inv_N", "inv_sqrt_N", "power"]
 def test_a_default_window_campaign_keeps_its_search_policy_hash():
     spec = _pre_304()
     spec["search_policy"]["grid"]["scales"] = list(BUILD_305_SCALES)
-    assert _hashes(spec)["search_policy_hash"] == BUILD_806_SEARCH_POLICY_HASH
+    assert _hashes(spec)["search_policy_hash"] == BUILD_1123_SEARCH_POLICY_HASH
 
 
 def test_narrowing_the_scale_grid_forks_the_search_policy_hash():
     narrowed = _pre_304()
     assert narrowed["search_policy"]["grid"]["scales"] == ["one"], "the shipped grid"
-    assert _hashes(narrowed)["search_policy_hash"] != BUILD_806_SEARCH_POLICY_HASH
+    assert _hashes(narrowed)["search_policy_hash"] != BUILD_1123_SEARCH_POLICY_HASH
 
 
 def test_omitting_the_limits_block_hashes_the_same_as_spelling_the_defaults_out():
@@ -71,13 +71,13 @@ def test_every_declared_boundary_moves_the_search_policy_hash(field, value):
     varied = _pre_304()
     varied.setdefault("limits", {})[field] = value
     assert not declares_default_limits(varied)
-    assert _hashes(varied)["search_policy_hash"] != BUILD_806_SEARCH_POLICY_HASH
+    assert _hashes(varied)["search_policy_hash"] != BUILD_1123_SEARCH_POLICY_HASH
 
 
 def test_the_extension_ladder_moves_the_search_policy_hash():
     with_ladder = _pre_304()
     with_ladder["extension_ladder"] = [65536, 262144, 1048576]
-    assert _hashes(with_ladder)["search_policy_hash"] != BUILD_806_SEARCH_POLICY_HASH
+    assert _hashes(with_ladder)["search_policy_hash"] != BUILD_1123_SEARCH_POLICY_HASH
 
 
 def test_the_window_moves_only_the_search_policy_hash():

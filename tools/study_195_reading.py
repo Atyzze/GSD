@@ -71,7 +71,7 @@ def t3(chains: list[dict], start: int | None) -> dict:
     from graph_scale_dynamics.scheduling import run_length_floor as F
     if start is None:
         return _verdict(None, "the bundle names no size its floor holds from", under={})
-    found = F.audit(chains, start)
+    found = F.audit(chains, start, by_start=False)
     missed = int(found["under"][F.AUDIT[3]])
     told = ", ".join(f"{why} {count:,}" for why, count in found["under"].items())
     return _verdict(missed == 0, f"from N={start:,}, {sum(found['under'].values()):,} of {found['seeds']:,} seeds short of the most a "

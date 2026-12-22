@@ -42,11 +42,11 @@ def _analysed_body(repo, store, campaign, index, *, raw=None, compact=True, chec
     repo.conn.execute("INSERT INTO artifact_retention(artifact_hash,storage_class,body_state,checkpoint_artifact,"
                       "compact_artifact,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?)",
                       (raw, "raw_simulation", "transient", checkpoint, compact_digest, OLD, updated))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
                       (campaign, raw, ANALYSIS_VERSION, LAW, 64, index, job, "done", OLD, OLD))
-    repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,"
-                      "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,"
+                      "input_artifact,metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                       (campaign, f"analysis-{index:04d}", LAW, 64, index, ANALYSIS_VERSION, raw, "{}", OLD))
     return raw
 

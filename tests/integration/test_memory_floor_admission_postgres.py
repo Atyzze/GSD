@@ -50,8 +50,8 @@ def fleet(isolated_postgres_schema):
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", ("art-probe", 1, "application/json", "deep-measured", "{}", now))
     repo.conn.execute(
-        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-        "status,lease_owner,memory_reservation_bytes,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+        "status,lease_owner,memory_reservation_bytes,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?)",
         (campaign_id, "art-probe", ANALYSIS_VERSION, LAW, 1048576, 0, "deep-measured", "leased", "analyzer-1",
          3 * GIB, OLD, OLD))
     _heartbeat(repo, "analyzer-1", {"artifact": "art-probe", "pss": 1 * GIB, "pss_now": int(0.5 * GIB)})

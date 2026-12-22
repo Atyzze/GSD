@@ -97,7 +97,7 @@ def roles_of(repo, state: dict) -> dict[str, str]:
 
 def _running(repo) -> list[dict]:
     return [dict(row) for row in repo.conn.execute(
-        "SELECT j.campaign_id, j.candidate_id, j.n, j.seed, j.updated_utc, "
+        "SELECT j.campaign_id, j.candidate_id, j.n, j.start, j.seed, j.updated_utc, "
         "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) "
         "AS started_utc FROM jobs j WHERE j.status='leased' AND j.kind='simulate'").fetchall()]
 
@@ -233,17 +233,18 @@ def _count(cell: dict, status: str) -> int:
 
 
 def planned_of(spec: dict | None, role: str, second: dict | None = None) -> tuple[list[int], int]:
+    from graph_scale_dynamics.domain.campaign import runs_a_size
     from graph_scale_dynamics.operations import dex_check, dex_groups
     spec = spec or {}
     if role == DEX:
-        sizes, _level, seeds = dex_check.level_of(spec)
+        sizes, _level, seeds = dex_check.counted_of(spec)
         return sizes, seeds
     if role == CLASSING:
         top = int((second or {}).get("n") or dex_groups.SECOND_N)
         return ([int(n) for n in spec.get("ladder") or [] if int(n) <= top],
-                int((second or {}).get("seeds") or dex_groups.SECOND_SEEDS))
+                runs_a_size(spec, (second or {}).get("seeds") or dex_groups.SECOND_SEEDS))
     policy = ((spec.get("engine") or {}).get("policy") or {})
-    return [int(n) for n in spec.get("ladder") or []], int(spec.get("default_seeds") or policy.get("seeds") or 3)
+    return [int(n) for n in spec.get("ladder") or []], runs_a_size(spec, spec.get("default_seeds") or policy.get("seeds") or 3)
 
 
 def law_rows(repo, rows: list[dict], medians_of, second: dict | None = None) -> list[dict]:
@@ -273,7 +274,7 @@ def law_rows(repo, rows: list[dict], medians_of, second: dict | None = None) -> 
                         "label": running[0].get("label"), "home": running[0].get("home") or campaign, "sizes": sizes, "seeds": seeds, "planned": planned,
                         "done": done, "running": len(running),
                         "queued": sum(_count(cells.get(n) or {}, "queued") for n in sizes),
-                        "now": [{"n": n, "seeds": sorted(int(r["seed"]) for r in running if int(r["n"]) == n)}
+                        "now": [{"n": n, "runs": sorted([str(r["start"]), int(r["seed"])] for r in running if int(r["n"]) == n)}
                                 for n in now],
                         "seconds": max((r["seconds"] or 0.0) for r in running), "started_utc": min(starts) if starts else None,
                         "progress": round(min(1.0, (done + under_way) / planned), 4) if planned else None})
@@ -355,10 +356,11 @@ def _left(jobs: dict[int, dict], ladder: list[int], read_n: int, seeds: int, med
 
 
 def _zone_points(repo, state: dict, current: dict, running: list[dict], medians: dict, now: datetime) -> dict:
+    from graph_scale_dynamics.domain.campaign import runs_a_size
     from graph_scale_dynamics.operations import focus as F
     campaign = str(state["campaigns"][F.NEIGHBOURS])
     spec = (repo.campaign(campaign) or {}).get("spec") or {}
-    seeds = int(spec.get("default_seeds") or state.get("seeds") or 3)
+    seeds = runs_a_size(spec, spec.get("default_seeds") or state.get("seeds") or 3)
     read_n = int(state["plan"]["neighbourhood"]["read_n"])
     ladder = sorted(int(n) for n in spec.get("ladder") or [] if int(n) <= read_n)
     laws = list((current.get("points") or {}))
@@ -473,7 +475,7 @@ def reading(repo, state: dict | None, *, now: datetime | None = None) -> dict | 
         rows.append({"role": role, "part": part_of(state, role, campaign, law), "campaign": campaign, "law": law,
                      "terms": named[(campaign, law)],
                      "label": (home or {}).get("label") or labels.get((campaign, law)),
-                     "home": (home or {}).get("campaign") or campaign, "n": int(row["n"]), "seed": int(row["seed"]),
+                     "home": (home or {}).get("campaign") or campaign, "n": int(row["n"]), "start": str(row["start"]), "seed": int(row["seed"]),
                      "started_utc": at, "seconds": seconds_since(at, now), "typical": medians.get(str(int(row["n"])))})
     rows.sort(key=lambda r: (ROLES.index(r["role"]), -(r["seconds"] or 0.0)))
     laws = law_rows(repo, rows, lambda role: zone_medians if role in ZONE_LIKE else fleet, second_of(state))

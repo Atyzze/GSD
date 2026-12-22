@@ -37,21 +37,25 @@ def seed_work(measurement: dict) -> dict:
     return {"units": work.get("units"), "budget": work.get("budget"), "reason": terminal.get("reason")}
 
 
+def _run_key(row: dict) -> tuple:
+    return str(row["candidate_id"]), int(row["n"]), row.get("start"), row.get("seed")
+
+
 def _seed_budgets(snapshot: dict) -> dict:
     last: dict = {}
-    for row in snapshot.get("measurements") or []:
+    for row in snapshot.get("runs") or []:
         if row.get("n") is None:
             continue
-        key = (str(row["candidate_id"]), int(row["n"]), row.get("seed"))
+        key = _run_key(row)
         if key not in last or str(row.get("created_utc") or "") >= str(last[key].get("created_utc") or ""):
             last[key] = row
     out: dict = defaultdict(list)
-    for (cid, n, _seed), row in sorted(last.items(), key=lambda kv: (kv[0][0], kv[0][1], str(kv[0][2]))):
+    for (cid, n, _start, _seed), row in sorted(last.items(), key=lambda kv: tuple(map(str, kv[0]))):
         out[(cid, n)].append(seed_work(row))
     return out
 
 
-SEED_COLUMNS = ("law", "n", "seed", "attempts", "simulation_seconds", "cpu_seconds", "peak_memory_bytes",
+SEED_COLUMNS = ("law", "n", "start", "seed", "attempts", "simulation_seconds", "cpu_seconds", "peak_memory_bytes",
                 "final_edges", "final_mean_degree", "ended", "work_budget", "budget_fraction",
                 "d_s_seconds", "d_V_seconds", "d_B_seconds", "d_w_seconds", "interrupted",
                 "kappa_seconds", "kappa_mean",
@@ -67,7 +71,7 @@ def _seed_table(snapshot: dict, policy: Policy, budgets: dict | None = None) -> 
     for row in snapshot.get("attempts") or []:
         if row.get("kind") not in (None, "simulate") or row.get("n") is None or row.get("attempt_id") is None:
             continue
-        key = (str(row["candidate_id"]), int(row["n"]), row.get("seed"))
+        key = _run_key(row)
         if row.get("error_class") in INTERRUPTED_ATTEMPT_CLASSES:
             interrupted[key] += 1
             continue
@@ -76,17 +80,17 @@ def _seed_table(snapshot: dict, policy: Policy, budgets: dict | None = None) -> 
                 key not in sims or str(row.get("finished_utc") or "") >= str(sims[key].get("finished_utc") or "")):
             sims[key] = row
     probes: dict = {}
-    for row in snapshot.get("measurements") or []:
+    for row in snapshot.get("runs") or []:
         if row.get("n") is None:
             continue
-        key = (str(row["candidate_id"]), int(row["n"]), row.get("seed"))
+        key = _run_key(row)
         if key not in probes or str(row.get("created_utc") or "") >= str(probes[key].get("created_utc") or ""):
             probes[key] = row
     laws: dict = {}
     rows = []
     rounded = lambda v, k=3: (round(float(v), k) if v is not None else None)
-    for key in sorted(set(sims) | set(probes) | set(interrupted), key=lambda k: (k[0], k[1], str(k[2]))):
-        cid, n, seed = key
+    for key in sorted(set(sims) | set(probes) | set(interrupted), key=lambda k: (k[0], k[1], str(k[3]), str(k[2]))):
+        cid, n, start, seed = key
         sim, probe = sims.get(key) or {}, probes.get(key) or {}
         wall = sim.get("wall_seconds")
         cpu = None
@@ -96,7 +100,7 @@ def _seed_table(snapshot: dict, policy: Policy, budgets: dict | None = None) -> 
         work = seed_work(probe)
         budget = work["budget"] or budgets.get(str(sim.get("job_id"))) or (
             policy.work_budget(n) if policy.work_budgets else None)
-        rows.append([laws.setdefault(cid, len(laws)), n, seed, counts.get(key, 0), rounded(wall), rounded(cpu),
+        rows.append([laws.setdefault(cid, len(laws)), n, start, seed, counts.get(key, 0), rounded(wall), rounded(cpu),
                      memory, sim.get("final_edge_count"), rounded(sim.get("final_mean_degree"), 4),
                      _ended(sim, probe), budget,
                      rounded(work["units"] / budget, 5) if work["units"] is not None and budget else None,
@@ -136,8 +140,8 @@ def _speed_cells(attempt: dict) -> tuple:
 def _kappa_cells(measurement: dict) -> tuple:
     metrics = (measurement or {}).get("metrics") or {}
     seconds = (metrics.get("probe_seconds") or {}).get("kappa")
-    from_empty = (metrics.get("curvature") or {}).get("empty") or {}
-    mean = from_empty.get("mean") if from_empty.get("measured") else None
+    read = (metrics.get("curvature") or {}).get((measurement or {}).get("start")) or {}
+    mean = read.get("mean") if read.get("measured") else None
     return (round(float(seconds), 3) if isinstance(seconds, (int, float)) else None,
             round(float(mean), 5) if isinstance(mean, (int, float)) else None)
 
@@ -190,8 +194,8 @@ def _audit_losses(snapshot: dict, decisions: dict, policy: Policy) -> dict:
 
 
 def _chain_order(spec: dict) -> list[str]:
-    from graph_scale_dynamics.decisions.every_chain import chain_names
-    return chain_names(spec)[1:]
+    from graph_scale_dynamics.domain.campaign import start_names
+    return list(start_names(spec).values())[1:]
 
 
 def budgets_section(spec: dict, policy: Policy, budgets: dict) -> dict:
@@ -275,7 +279,7 @@ def build_decision_engine_report(snapshot: dict, policy: Policy | None = None) -
         "stop_losses_on_the_audit_sample": _audit_losses(snapshot, decisions, policy),
         "gate_tree": gates,
         "outcome_ledger": outcomes,
-        "graphs_by_rung": build_graphs_by_rung(seeds, snapshot.get("measurements"), decisions),
+        "graphs_by_rung": build_graphs_by_rung(seeds, snapshot.get("runs"), decisions),
         "lanes": build_lane_reading(decisions, spend, deep_from=policy.plateau_from_n, lanes=policy.lane_rungs()),
         "the_record": build_record_sections(snapshot.get("record"), snapshot.get("measurements"),
                                             snapshot.get("phenotypes"), chain_order=_chain_order(spec)),

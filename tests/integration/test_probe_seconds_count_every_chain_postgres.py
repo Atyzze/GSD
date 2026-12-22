@@ -32,9 +32,9 @@ def _measure(repo, campaign_id: str, version: str, i: int, n: int, metrics: dict
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                       "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", now))
     repo.conn.execute(
-        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
+        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
         "metrics_json,curves_artifact,created_utc,probe_seconds_d_s,probe_seconds_d_v,probe_seconds_d_b,"
-        "probe_seconds_d_w) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "probe_seconds_d_w) VALUES(?,?,?,?,?,'empty',?,?,?,?,?,?,?,?,?)",
         (campaign_id, f"an-{i:05d}", LAW, n, i % 3, version, artifact, json.dumps(metrics), None, now, *columns))
 
 

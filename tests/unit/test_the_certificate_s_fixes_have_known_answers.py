@@ -81,16 +81,6 @@ def test_drift_offset_changes_no_verdict(runs):
             assert _fails(series + 1e6) == verdict and _fails(series * 1e3) == verdict
 
 
-def _frozen_pair(a: float, b: float) -> dict:
-    rows = lambda energy: [{"move": float(t), "energy": energy * 100.0, "mean_degree": 4.0} for t in range(60)]  # noqa: E731
-    return SC.pair(100, rows(a), rows(b))
-
-
-def test_split_rounding_and_split_real():
-    assert C.pair_split(_frozen_pair(7.0, 7.0 * (1 + 1e-11)), CL.FROM_EMPTY, CL.GIVEN)["energy_per_node_z"] == 0.0
-    assert C.pair_split(_frozen_pair(7.0, 7.007), CL.FROM_EMPTY, CL.GIVEN)["energy_per_node_z"] > 3.0
-
-
 def _resting(largest_from: float, largest_to: float) -> dict:
     n, total, late_from = 100, 24000, 20400
     rows = []

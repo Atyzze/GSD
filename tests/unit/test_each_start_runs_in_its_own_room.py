@@ -123,7 +123,6 @@ def test_one_start_s_cut_leaves_the_others_certified(monkeypatch):
     assert cut["square"]["units"] >= cut["square"]["room"], "it ended where it had spent its room"
     assert CL.block(envelope, "square")["ended"] == cut["square"]
     assert eq.deciding_chains(envelope)["left_out"] == {"square": eq.ENDED_AT_ITS_ROOM}
-    assert eq.deciding_chains(envelope)["meet"] == ["empty", "given"], "the twins still meet"
     metrics, _ = O.analyze_one_shot_envelope(envelope, seed=0)
     assert metrics["ended_at_its_room"] == ["square"] and "ended_at_cap" not in metrics
     assert certified.seed(metrics)["certified"]
@@ -162,13 +161,12 @@ def test_the_chain_from_empty_cut_alone_refuses_the_seed_s_own_reading_and_the_r
     assert all(alone.values()), alone
 
 
-def test_a_twin_cut_alone_leaves_the_other_to_decide_without_a_meeting(monkeypatch):
+def test_a_start_cut_alone_leaves_the_others_to_decide(monkeypatch):
     _cutting(monkeypatch, CL.GIVEN)
     envelope = _run(256, _policy(256))
     chosen = eq.deciding_chains(envelope)
-    assert chosen["left_out"] == {CL.GIVEN: eq.ENDED_AT_ITS_ROOM} and chosen["meet"] == []
+    assert chosen["left_out"] == {CL.GIVEN: eq.ENDED_AT_ITS_ROOM}
     assert "empty" in chosen["decide"]
-    assert all(not ((row["certificate"].get("pairs")) or {}) for row in envelope["sampling_checkpoints"][2:])
     metrics, _ = O.analyze_one_shot_envelope(envelope, seed=0)
     assert certified.seed(metrics)["certified"] and not certified.chain(metrics, CL.GIVEN)
 

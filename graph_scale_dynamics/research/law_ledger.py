@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.dsl.dsl import dynamics_record, dynamics_regime
 from graph_scale_dynamics.research.degree_prediction import (
     KIND_DEGREES, accuracy, law_kind, predicted_mean_degree,
@@ -42,13 +43,13 @@ def compact_spec(spec: dict) -> dict:
 
 def mean_degrees(seed_table: dict) -> dict:
     columns = list((seed_table or {}).get("columns") or [])
-    if not {"law", "n", "final_mean_degree"} <= set(columns):
+    if not {"law", "n", "start", "final_mean_degree"} <= set(columns):
         return {}
-    law_i, n_i, md_i = columns.index("law"), columns.index("n"), columns.index("final_mean_degree")
+    law_i, n_i, start_i, md_i = (columns.index(name) for name in ("law", "n", "start", "final_mean_degree"))
     laws = list(seed_table.get("laws") or [])
     values: dict = defaultdict(lambda: defaultdict(list))
     for row in seed_table.get("rows") or []:
-        if row[md_i] is not None:
+        if row[md_i] is not None and row[start_i] == CL.FROM_EMPTY:
             values[str(laws[row[law_i]])][int(row[n_i])].append(float(row[md_i]))
     return {law: {n: round(sum(v) / len(v), 4) for n, v in sorted(by_n.items())} for law, by_n in values.items()}
 
@@ -88,5 +89,5 @@ def build_law_ledger(candidates: list[dict], seed_table: dict, laws: list[dict],
             "prediction_l2": {stratum: accuracy(v) for stratum, v in sorted(l2_pairs.items())},
             "reading": ("A law that sees only degrees is predicted by arithmetic before its chain runs "
                         "(research/degree_prediction.py): its mean degree at N = 4,096 against the measured one, "
-                        "over its seeds. Nothing here is fitted to this campaign."),
+                        "over its seeds from empty. Nothing here is fitted to this campaign."),
             "rows": rows}

@@ -48,7 +48,6 @@ class Bucket(str, Enum):
     INSIDE_NOISE_TOO_FEW_RUNGS = "INSIDE_NOISE_TOO_FEW_RUNGS"
     REFUSED_NO_SCALING_WINDOW = "REFUSED_NO_SCALING_WINDOW"
     REFUSED_NEVER_EQUILIBRATED = "REFUSED_NEVER_EQUILIBRATED"
-    REFUSED_CHAINS_DISAGREED = "REFUSED_CHAINS_DISAGREED"
     REFUSED_NO_EFFECTIVE_SAMPLE = "REFUSED_NO_EFFECTIVE_SAMPLE"
     REFUSED_BELOW_CONNECTIVITY_FLOOR = "REFUSED_BELOW_CONNECTIVITY_FLOOR"
     REFUSED_MEAN_DEGREE_ABOVE_WINDOW = "REFUSED_MEAN_DEGREE_ABOVE_WINDOW"
@@ -66,10 +65,9 @@ LIMIT_TERMINALS: frozenset[str] = frozenset({
 
 
 NEVER_EQUILIBRATED_TERMINALS: frozenset[str] = frozenset({
-    "FROZEN_OR_ABSORBING", "METASTABLE_OR_NONMIXING", "RELAXING_AT_CEILING",
+    "FROZEN_OR_ABSORBING", "RELAXING_AT_CEILING",
 })
 NO_EFFECTIVE_SAMPLE_TERMINALS: frozenset[str] = frozenset({"INSUFFICIENT_EFFECTIVE_SAMPLES"})
-CHAIN_DISAGREEMENT_VERDICTS: frozenset[str] = frozenset({"CHAINS_DISAGREED"})
 
 _CODE_TO_BUCKET: dict[RefusalCode, Bucket] = {
     RefusalCode.COMPONENT_BELOW_MEASURABLE_SIZE: Bucket.REFUSED_BELOW_CONNECTIVITY_FLOOR,
@@ -106,14 +104,11 @@ def parse_refusal(value) -> RefusalCode | None:
 
 
 def bucket_for_rung(probe_entry, *, terminal_classification: str | None,
-                    chains_verdict: str | None = None,
                     connectivity_floor_failed: bool = False) -> Bucket | None:
     if terminal_classification in LIMIT_TERMINALS:
         return Bucket(terminal_classification)
     if connectivity_floor_failed:
         return Bucket.REFUSED_BELOW_CONNECTIVITY_FLOOR
-    if chains_verdict in CHAIN_DISAGREEMENT_VERDICTS:
-        return Bucket.REFUSED_CHAINS_DISAGREED
     if terminal_classification in NEVER_EQUILIBRATED_TERMINALS:
         return Bucket.REFUSED_NEVER_EQUILIBRATED
     if terminal_classification in NO_EFFECTIVE_SAMPLE_TERMINALS:

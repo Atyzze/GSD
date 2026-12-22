@@ -39,7 +39,7 @@ class _Repo:
         self.memberships = memberships
         self.asked = []
 
-    def measurements(self, candidate_id, analysis_version, campaign_id):
+    def runs(self, candidate_id, analysis_version, campaign_id):
         self.asked.append(campaign_id)
         return []
 
@@ -79,7 +79,7 @@ def test_the_reading_is_the_campaign_s_own_analysis():
             super().__init__(["4"])
             self.version, self.versions = version, []
 
-        def measurements(self, candidate_id, analysis_version, campaign_id):
+        def runs(self, candidate_id, analysis_version, campaign_id):
             self.versions.append(analysis_version)
             return []
 

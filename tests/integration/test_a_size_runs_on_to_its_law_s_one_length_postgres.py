@@ -34,8 +34,8 @@ def test_the_same_seeds_go_on_from_their_saved_states_to_the_length_named_and_en
                               "updated_utc) VALUES(?,'raw_simulation','present',?,'t','t')", (raw, saved))
             metrics = {"health": {"rung_terminal": {"reason": "completed", "final_multiplier": ran, "passes_in_a_row": 2},
                                   "equilibration": {"sweeps_multiplier": ran}}}
-            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-                              "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+                              "metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                               (campaign_id, f"a{seed}", law, 1024, seed, ANALYSIS_VERSION, raw, json.dumps(metrics), "t"))
         store = DecisionStore(repo, Log(), {"campaign_id": campaign_id, "spec": SPEC})
         decision = Decision(law=law, action=RUN_NEXT, rule=ONE_LENGTH, reason="", at_n=1024, next_n=1024, priority=2,
@@ -48,7 +48,8 @@ def test_the_same_seeds_go_on_from_their_saved_states_to_the_length_named_and_en
         assert execution["sweeps_multiplier"] == 256 and one_shot["min_sweeps_multiplier"] == 256
         assert one_shot["required_consecutive_passes"] == 1, "its shorter run passed twice: one pass at the length ends it there"
         assert one_shot["max_sweeps_multiplier"] == 4 * int(one_shot_policy(SPEC, 1024)["max_sweeps_multiplier"])
-        assert set(execution[RESUME_FROM]) == {"0", "1", "2"}
+        assert [json.loads(row["spec_json"])["execution"][RESUME_FROM] for row in rows] == [
+            {"artifact": f"saved{seed}", "input": f"raw{seed}"} for seed in (0, 1)], "each goes on from its own saved state"
         assert store.longer_chains(campaign_id, law) == [1024], "it may run to the longest length there is: no second longer run follows it"
 
 
@@ -67,11 +68,12 @@ def test_a_size_read_from_another_campaign_is_run_whole_so_its_seeds_stay_togeth
             raw = f"raw{seed}"
             _artifact(repo, raw)
             metrics = {"health": {"rung_terminal": {"reason": reason, "final_multiplier": ran}, "equilibration": {"sweeps_multiplier": ran}}}
-            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-                              "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+            repo.conn.execute("INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+                              "metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
                               (before, f"a{seed}", law, 1024, seed, ANALYSIS_VERSION, raw, json.dumps(metrics), "t"))
         store = DecisionStore(repo, Log(), {"campaign_id": now, "spec": SPEC})
         store._borrowed = {law: {1024: before}}
-        assert store._short_of(now, law, 1024, 256, [0, 1, 2]) == [0, 1, 2], "borrowed"
         own = DecisionStore(repo, Log(), {"campaign_id": before, "spec": SPEC})
-        assert own._short_of(before, law, 1024, 256, [0, 1, 2]) == [0], "a frozen chain has nowhere to go"
+        runs = {run["seed"]: run for run in own._runs_of_a_start(before, law, 1024, "empty")}
+        assert sorted(runs) == [0, 1, 2] and store._short_of(now, law, 1024, 256, [0, 1, 2], runs) == [0, 1, 2], "borrowed"
+        assert own._short_of(before, law, 1024, 256, [0, 1, 2], runs) == [0], "a frozen chain has nowhere to go"

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-CONTRACT = "gsd-certified-3"
+CONTRACT = "gsd-certified-4"
 RULE = "a reading exists only where its seeds are certified"
 COMPLETED, FROZEN = "completed", "frozen"
 PASSES_REQUIRED = 2
@@ -13,9 +13,22 @@ STILL_MOVING = frozenset({"NOT_AT_REST", "STRUCTURAL_TREND"})
 FROZEN_CHECKS = 2
 
 
-def terminal_of(metrics: dict | None) -> dict:
-    found = ((metrics or {}).get("health") or {}).get("rung_terminal")
+def own_run(metrics: dict | None, name: str | None) -> dict | None:
+    if name is None:
+        return None
+    found = ((metrics or {}).get("health") or {}).get("starts")
+    return dict((found or {}).get(str(name)) or {}) if isinstance(found, dict) else None
+
+
+def terminal_of(metrics: dict | None, name: str | None = None) -> dict:
+    alone = own_run(metrics, name)
+    found = ((metrics or {}).get("health") or {}).get("rung_terminal") if alone is None else alone.get("rung_terminal")
     return found if isinstance(found, dict) else {}
+
+
+def checks_of(metrics: dict | None, name: str | None = None) -> list[dict]:
+    found = ((metrics or {}).get("health") or {}).get("sampling_checkpoints")
+    return [row for row in found or [] if isinstance(row, dict) and (name is None or row.get("start") in (None, name))]
 
 
 def failures_of(terminal: dict) -> list[dict]:
@@ -46,9 +59,10 @@ def at_its_room(metrics: dict | None, name: str) -> dict | None:
 
 
 def chain_alone(metrics: dict | None, name: str) -> dict:
-    rows = [row for row in ((metrics or {}).get("health") or {}).get("sampling_checkpoints") or []
-            if isinstance(row, dict)]
-    terminal = terminal_of(metrics)
+    if own_run(metrics, name) is not None:
+        found = seed(metrics, name)
+        return {key: value for key, value in found.items() if key in ("certified", "refused", "why")}
+    rows, terminal = checks_of(metrics), terminal_of(metrics)
     required = _required(terminal)
     cut = at_its_room(metrics, name)
     if cut is not None:
@@ -64,6 +78,10 @@ def chain_alone(metrics: dict | None, name: str) -> dict:
 
 
 def read_alone(metrics: dict | None, name: str) -> dict:
+    alone = own_run(metrics, name)
+    if alone is not None:
+        health = dict(metrics["health"], rung_terminal=alone.get("rung_terminal"), sampling_checkpoints=checks_of(metrics, name))
+        return dict(metrics, health=health)
     if not isinstance(metrics, dict) or (seed(metrics)["certified"] and at_its_room(metrics, name) is None):
         return metrics if isinstance(metrics, dict) else {}
     from graph_scale_dynamics.scaleflow.equilibration import activity_label
@@ -108,8 +126,8 @@ def refusal_of(terminal: dict) -> str | None:
     return BUDGET if reason == "budget" else NOT_AT_REST
 
 
-def seed(metrics: dict | None) -> dict:
-    terminal = terminal_of(metrics)
+def seed(metrics: dict | None, name: str | None = None) -> dict:
+    terminal = terminal_of(metrics, name)
     refused = refusal_of(terminal)
     out = {"certified": refused is None, "reason": terminal.get("reason"),
            "passes_in_a_row": terminal.get("passes_in_a_row"), "passes_required": _required(terminal)}
@@ -120,8 +138,7 @@ def seed(metrics: dict | None) -> dict:
 
 
 def chain_frozen(metrics: dict | None, stored: str) -> bool:
-    rows = [row for row in ((metrics or {}).get("health") or {}).get("sampling_checkpoints") or []
-            if isinstance(row, dict)]
+    rows = checks_of(metrics, stored)
     if len(rows) < FROZEN_CHECKS:
         return False
     for row in rows[-FROZEN_CHECKS:]:
@@ -132,6 +149,8 @@ def chain_frozen(metrics: dict | None, stored: str) -> bool:
 
 
 def chain(metrics: dict | None, stored: str) -> bool:
+    if own_run(metrics, stored) is not None:
+        return seed(metrics, stored)["certified"]
     if at_its_room(metrics, stored) is not None:
         return False
     if seed(metrics)["certified"]:
@@ -160,5 +179,5 @@ def refused(block) -> bool:
 
 
 __all__ = ["AT_CEILING", "BUDGET", "COMPLETED", "CONTRACT", "DEGREE_CAP", "FROZEN", "NOT_AT_REST", "NOT_RECORDED",
-           "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "at_its_room", "chain", "chain_alone", "chain_frozen",
+           "PASSES_REQUIRED", "REFUSALS", "RULE", "WORDS", "at_its_room", "chain", "chain_alone", "chain_frozen", "checks_of", "own_run",
            "cut_alone", "failures_of", "read_alone", "refusal_of", "refused", "refused_block", "seed", "terminal_of"]

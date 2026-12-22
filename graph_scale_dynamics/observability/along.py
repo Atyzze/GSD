@@ -75,12 +75,12 @@ def along_of(metrics: dict | None) -> dict | None:
     chains = points_of(health.get("sampling_checkpoints"))
     if not chains:
         return None
-    last = (health.get("sampling_checkpoints") or [{}])[-1] or {}
     out = {}
     for name, points in chains.items():
+        last = points[-1]
         final = _final(metrics, name)
         if final is not None:
-            points = points + [{"sweeps": last.get("cumulative_sweeps"), "multiplier": last.get("multiplier"),
+            points = points + [{"sweeps": last.get("sweeps"), "multiplier": last.get("multiplier"),
                                 "final": True, **final}]
         out[name] = {"points": points, "plateaus": plateaus(points)}
     return {"contract": CONTRACT, "sigmas": SIGMAS, "chains": out}

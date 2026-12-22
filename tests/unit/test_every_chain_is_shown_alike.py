@@ -54,7 +54,7 @@ class _Repo:
     def __init__(self, law):
         self.law = law
 
-    def measurements(self, candidate_id, analysis_version, campaign_id):
+    def runs(self, candidate_id, analysis_version, campaign_id):
         return self.law.rows
 
     def candidate(self, candidate_id, campaign_id):

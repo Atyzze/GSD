@@ -75,7 +75,7 @@ def test_extension_sizes_raises_rather_than_guessing_on_a_bad_spec():
 def _rung_rows(ns):
     return [{"n": n, "summary": {"n": n, "connected_fraction": {"mean": 0.99},
                                  "d_s": {"mean": 1.24 + 0.001 * i, "se": 0.01}},
-             "terminal_classification": "EQUILIBRATED_ACTIVE", "chains_verdict": None}
+             "terminal_classification": "EQUILIBRATED_ACTIVE"}
             for i, n in enumerate(ns)]
 
 

@@ -91,7 +91,7 @@ def test_a_ledger_older_than_the_schema_is_refused_not_migrated(postgres_schema_
             "INSERT INTO schema_migrations VALUES('039_report_cycles.sql','deadbeef','2026-01-01T00:00:00Z')")
     finally:
         admin.close()
-    with pytest.raises(SchemaLedgerMismatch, match="migration script.*the shipped schema does not"):
+    with pytest.raises(SchemaLedgerMismatch, match="001_init.sql, 039_report_cycles.sql.*new empty folder"):
         init_db(fresh.dsn)
 
 
@@ -103,8 +103,22 @@ def test_an_edited_schema_file_is_refused(postgres_schema_factory):
         admin.execute("UPDATE schema_migrations SET checksum=repeat('0',64)")
     finally:
         admin.close()
-    with pytest.raises(SchemaLedgerMismatch, match="shipped file"):
+    with pytest.raises(SchemaLedgerMismatch, match="Nothing in it was changed"):
         init_db(fresh.dsn)
+
+
+def test_a_run_s_rows_are_refused_without_the_start_it_ran_from(postgres_schema_factory):
+    fresh = postgres_schema_factory()
+    init_db(fresh.dsn)
+    admin = connect_database(fresh.dsn)
+    try:
+        said = {row["table_name"]: (row["is_nullable"], row["column_default"]) for row in admin.execute(
+            "SELECT table_name,is_nullable,column_default FROM information_schema.columns "
+            "WHERE table_schema=current_schema() AND column_name='start'").fetchall()}
+        rows = ("seed_chains", "analysis_queue", "measurements")
+        assert {table: said[table] for table in rows} == dict.fromkeys(rows, ("NO", None))
+    finally:
+        admin.close()
 
 
 def test_performance_window_is_clamped_to_the_work_actually_done(postgres_schema_factory):

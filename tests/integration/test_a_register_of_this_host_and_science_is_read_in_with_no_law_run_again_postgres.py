@@ -119,7 +119,7 @@ def test_no_law_is_proposed_every_zone_is_read_here_before_the_zoning_and_a_zone
         assert checked["checked"] == 0 and checked["owed"] == 2 and _jobs(repo, home) == 0, (
             "the check judges nothing and runs nothing in the dex's campaign: one reading a zone is bought instead")
         edges = str(state["campaigns"]["E"])
-        assert sorted(register.verifying(state)) == sorted([k1, c1]) and _jobs(repo, edges, k1) == 4 * 3
+        assert sorted(register.verifying(state)) == sorted([k1, c1]) and _jobs(repo, edges, k1) == 4 * 3 * 8
         assert state["dex_check"]["counts"]["carried"] == 3 and state["dex_check"]["counts"]["confirmed"] == 0
         groups = state["dex_groups"]
         assert groups["laws"] == 3 and groups["as_recorded"] == 3 and groups["compared"] == 0 and not groups["differs"]
@@ -268,7 +268,7 @@ def test_a_register_of_another_host_has_one_reading_a_zone_run_here_before_any_z
         assert sorted(register.verifying(state)) == sorted([k1, c1]), (
             "the two changers are one zone: one of them is run, the other stays as recorded")
         edges = str(state["campaigns"]["E"])
-        assert _jobs(repo, edges, c1) == 4 * 3 and _jobs(repo, edges, k1) == 4 * 3 and _jobs(repo, edges, c2) == 0
+        assert _jobs(repo, edges, c1) == 4 * 3 * 8 and _jobs(repo, edges, k1) == 4 * 3 * 8 and _jobs(repo, edges, c2) == 0
         assert _jobs(repo, home) == 0 and all(register.is_held(repo, state, home, law) for law in (k1, c1, c2))
         assert (state["dex_groups"].get("second") or {}).get("bought") in (None, {}), (
             "nothing is bought one size up before the zones' readings are back")
@@ -382,7 +382,7 @@ def test_a_register_taken_as_recorded_is_verified_one_reading_a_zone_before_its_
             "the first zone waits for every zone's reading")
         assert sorted(register.verifying(state)) == sorted([k1, c1]) and not register.sample_owed(state)
         edges = str(state["campaigns"]["E"])
-        assert _jobs(repo, edges, k1) == 4 * 3 and _jobs(repo, edges, c1) == 4 * 3 and _jobs(repo, edges, c2) == 0
+        assert _jobs(repo, edges, k1) == 4 * 3 * 8 and _jobs(repo, edges, c1) == 4 * 3 * 8 and _jobs(repo, edges, c2) == 0
         assert _jobs(repo, home) == 0, "the dex's campaign runs nothing: the reading is bought where the zones' steps run"
         assert (state["dex_groups"].get("second") or {}).get("bought") in (None, {}), "nothing is read one size up yet"
         assert "one reading a zone is run here and compared with the dex before a zone is chosen: 2 still to read" in (

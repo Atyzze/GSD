@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import statistics
 
 RUNG_ETA_CONTRACT = "gsd-rung-eta-1"
 
@@ -162,26 +163,12 @@ def estimate_for_job(duration_samples: dict, spec: dict, job: dict, elapsed: flo
                 progress=remaining(estimate, elapsed))
 
 
-def own_rung_seconds(rungs, *, seeds: int = 3) -> dict[int, float]:
-    return {int(r["n"]): float(r["elapsed_s"]) / max(1, int(r.get("seeds") or seeds)) for r in (rungs or [])
-            if (r.get("elapsed_s") or 0) > 0}
-
-
-def population_median_by_rung(rung_spend: dict) -> dict[int, float]:
+def population_median_by_rung(seconds_a_seed: dict) -> dict[int, float]:
     by_n: dict[int, list[float]] = {}
-    for key, seconds in (rung_spend or {}).items():
-        try:
-            n = int(key[1])
-        except (TypeError, IndexError, ValueError):
-            continue
-        if seconds and float(seconds) > 0:
-            by_n.setdefault(n, []).append(float(seconds))
-    out: dict[int, float] = {}
-    for n, values in by_n.items():
-        values.sort()
-        mid = len(values) // 2
-        out[n] = values[mid] if len(values) % 2 else 0.5 * (values[mid - 1] + values[mid])
-    return out
+    for own in seconds_a_seed.values():
+        for n, seconds in own.items():
+            by_n.setdefault(int(n), []).append(float(seconds))
+    return {n: statistics.median(values) for n, values in by_n.items()}
 
 
 def candidate_scale(own_by_rung: dict, population_median_by_rung: dict, *,

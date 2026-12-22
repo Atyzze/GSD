@@ -5,7 +5,6 @@ from graph_scale_dynamics.domain.numeric import finite_number as _number
 import json
 import math
 
-from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.domain.names import PROBES as PROBE_KEYS
 
 CHAINS_CONTRACT = "landscape-every-chain-1"
@@ -21,20 +20,12 @@ def _each(path: str, part: str) -> str:
 
 
 CHAIN_PROBES, CENSUS = "j->'chain_probes'", "j->'census'"
-ROWS_SQL = ("SELECT candidate_id,n,seed,(j#>>'{health,sweeps_multiplier}') AS multiplier,"
+ROWS_SQL = ("SELECT candidate_id,n,start,seed,(j#>>'{health,sweeps_multiplier}') AS multiplier,"
             "(j#>>'{health,sampler,sampler_audit}') AS audit,"
             + _each(CHAIN_PROBES, _PROBE_PART) + " AS chain_probes,"
             + _each(CENSUS, _CENSUS_PART) + " AS census "
             "FROM measurements CROSS JOIN LATERAL (SELECT metrics_json::jsonb AS j) AS d "
             "WHERE campaign_id=? AND analysis_version=?")
-
-
-def chain_names(spec: dict | None) -> list[tuple[str, str]]:
-    starts = [s for s in (((spec or {}).get("sampling_contract") or {}).get("given_starts") or [])
-              if isinstance(s, dict) and s.get("name")]
-    if not starts:
-        return [(CL.GIVEN, CL.GIVEN)]
-    return [(CL.GIVEN, str(starts[0]["name"]))] + [(str(s["name"]), str(s["name"])) for s in starts[1:]]
 
 
 def _loaded(text):
@@ -54,11 +45,11 @@ def chain_seeds(rows) -> dict:
             multiplier = int(float(row["multiplier"] or 1))
         except (TypeError, ValueError):
             multiplier = 1
-        key = (str(row["candidate_id"]), int(row["n"]), str(row["seed"]))
+        key = (str(row["candidate_id"]), int(row["n"]), str(row["start"]), str(row["seed"]))
         if key not in best or multiplier >= best[key][0]:
             best[key] = (multiplier, row)
     out: dict = {}
-    for (law, n, _seed), (_multiplier, row) in best.items():
+    for (law, n, _start, _seed), (_multiplier, row) in best.items():
         probes = _loaded(row["chain_probes"]) or {}
         census = _loaded(row["census"]) or {}
         for name, found in probes.items():

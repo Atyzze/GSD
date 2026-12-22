@@ -13,7 +13,7 @@ import pytest
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.engine import engine
-from graph_scale_dynamics.observability.meeting_reading import seed_meeting_reading
+from graph_scale_dynamics.observability.meeting_reading import between, side_of_run
 from graph_scale_dynamics.research.hamiltonian_preflight import equilibrium_identity
 from graph_scale_dynamics.services.proposer import blind
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
@@ -157,18 +157,21 @@ def test_zero_temperature_never_raises_the_energy_and_draws_nothing_to_decide():
     assert env["proposal_model"]["dynamics_regime"] == "zero_temperature"
 
 
+def _apart(run, law: dict, seed: int) -> tuple[dict, dict]:
+    ends = {start: run(law, 64, seed, only=start) for start in (CL.FROM_EMPTY, CL.GIVEN)}
+    return ends, between(*(side_of_run(envelope) for envelope in ends.values()))
+
+
 def test_a_zero_temperature_law_comes_to_rest_where_its_start_led_it():
     _, run_rs, _ = resolve_engine({"engine": "rust"})
     terms = [_term("edge_count", 0.5), _term("triangle_count", -2.0)]
     for seed in (1, 2):
-        env = run_rs(_law(terms, mix=(0.5, 0.5, 0.0), sweeps=40, locality=0.5, zero_temperature=True), 64, seed)
-        reading = seed_meeting_reading(env)
+        ends, reading = _apart(run_rs, _law(terms, mix=(0.5, 0.5, 0.0), sweeps=40, locality=0.5, zero_temperature=True), seed)
         assert reading["reading"] == "frozen", reading
         assert reading["frozen"] == ["empty"]
-        assert CL.record(env, CL.FROM_EMPTY)["final"]["edge_count"] == 0
-        assert CL.block(env, CL.GIVEN)["trajectory"][-1]["mean_degree"] > 20
-        hot = run_rs(_law(terms, mix=(0.5, 0.5, 0.0), sweeps=40, locality=0.5), 64, seed)
-        assert seed_meeting_reading(hot)["reading"] != "frozen"
+        assert CL.record(ends[CL.FROM_EMPTY], CL.FROM_EMPTY)["final"]["edge_count"] == 0
+        assert CL.block(ends[CL.GIVEN], CL.GIVEN)["trajectory"][-1]["mean_degree"] > 20
+        assert _apart(run_rs, _law(terms, mix=(0.5, 0.5, 0.0), sweeps=40, locality=0.5), seed)[1]["reading"] != "frozen"
 
 
 DYNAMIC_GRID = {"localities": {"min": 0.0, "max": 0.99}, "local_moves": ["toggle"],
@@ -245,10 +248,9 @@ def test_the_swap_share_is_part_of_what_the_proposer_keeps_apart():
 def test_with_only_edge_and_degree_terms_zero_temperature_rests_without_swaps_and_not_with_them():
     _, run_rs, _ = resolve_engine({"engine": "rust"})
     terms = [_term("edge_count", -1.0), _term("degree_square_sum", 0.13)]
-    still = run_rs(_law(terms, mix=(0.5, 0.5, 0.0), sweeps=400, locality=0.9, zero_temperature=True), 64, 1)
-    moving = run_rs(_law(terms, mix=(0.45, 0.45, 0.10), sweeps=400, locality=0.9, zero_temperature=True), 64, 1)
-    rest = seed_meeting_reading(still)["activity_per_node"]
-    busy = seed_meeting_reading(moving)["activity_per_node"]
+    _, still = _apart(run_rs, _law(terms, mix=(0.5, 0.5, 0.0), sweeps=400, locality=0.9, zero_temperature=True), 1)
+    _, moving = _apart(run_rs, _law(terms, mix=(0.45, 0.45, 0.10), sweeps=400, locality=0.9, zero_temperature=True), 1)
+    rest, busy = still["activity_per_node"], moving["activity_per_node"]
     assert rest["empty"] < 0.05, rest
     assert busy["empty"] > 0.5, busy
 

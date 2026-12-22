@@ -16,9 +16,6 @@ def test_every_failure_of_a_chain_names_the_chain_it_belongs_to():
         "tesseract": {"at_rest": False, "late_descent_share": 0.2}}))
     assert not passed and [r["chains"] for r in reasons] == [["tesseract"]]
     assert eq.own_count_failures({}, {"chains": {"fcc": {"effective_samples": 2}}}, "fcc")[0]["chains"] == ["fcc"]
-    held = []
-    eq._pairs_pass({}, {"empty|given": {"chains": ["empty", "given"], "split": {"energy": 9.0}}}, held)
-    assert held[0]["chains"] == ["empty", "given"]
 
 
 def test_a_start_is_certified_on_its_own_when_its_last_two_checks_name_it_in_no_failure():

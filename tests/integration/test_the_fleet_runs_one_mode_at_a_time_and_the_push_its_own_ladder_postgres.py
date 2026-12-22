@@ -5,9 +5,12 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
+WHOLE = 3 * len(EVERY)
 SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
 H12 = {"dsl_version": 1, "init": "empty",
        "dynamics": {"beta": 0.188203, "kind": "equilibrium", "locality": 0.357622,
@@ -127,20 +130,20 @@ def test_the_fleet_is_in_one_mode_at_a_time_and_the_push_runs_with_the_zone_besi
     push_ladder.tick(repo, force=True)
     queued = repo.conn.execute("SELECT n, COUNT(*) AS c FROM jobs WHERE campaign_id=? AND status='queued' GROUP BY n",
                                (pushed,)).fetchall()
-    assert [(int(r["n"]), int(r["c"])) for r in queued] == [(64, 3)], "the ladder from 64, 3 seeds a rung (900)"
+    assert [(int(r["n"]), int(r["c"])) for r in queued] == [(64, WHOLE)], "the ladder from 64, 3 seeds of every start a rung (900)"
     blind_1024 = _job(repo, camps["blind"], laws["blind"], 1024)
     beside = _job(repo, zone, neighbour, 256, seed=1)
-    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(6)]
-    assert all(job and job["campaign_id"] == pushed for job in taken[:3]), "the pushed law's three seeds first"
-    assert taken[3]["job_id"] == beside and taken[4]["job_id"] == blind_1024 and taken[5] is None, (
+    taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-2") for i in range(WHOLE + 3)]
+    assert all(job and job["campaign_id"] == pushed for job in taken[:WHOLE]), "the pushed law's runs first"
+    assert taken[WHOLE]["job_id"] == beside and taken[WHOLE + 1]["job_id"] == blind_1024 and taken[-1] is None, (
         "then the zone's run on a free worker, then the blind ladder's: no queued run waits on an idle worker")
     probe = _job(repo, zone, neighbour, 4096, seed=9)
     repo.conn.execute("UPDATE jobs SET status='done', result_artifact='art-zone' WHERE job_id=?", (probe,))
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", ("art-zone", 1, "application/octet-stream", probe, "{}",
                                               "2026-11-27T10:00:00Z"))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
                       (zone, "art-zone", A.ANALYSIS_VERSION, neighbour, 4096, 9, probe, 100, "queued",
                        "2026-11-27T10:00:00Z", "2026-11-27T10:00:00Z"))
     assert A.claim_analysis_for_owner(repo, "analyzer-1")["result_artifact"] == "art-zone", (
@@ -170,8 +173,8 @@ def test_a_pushed_law_climbs_its_own_ladder_on_every_worker_until_not_one_seed_f
         if top == 16384:
             seen = push_ladder.forecast(repo, pushed, laws["pushed"], now=0.0)
         _finish(repo, pushed, laws["pushed"], top)
-    assert seeds == {64: 3, 256: 3, 1024: 3, 4096: 3, 16384: 3, 65536: 3, 262144: 3}, (
-        "3 seeds a rung, as every law's ladder runs (900); as many at once as memory holds")
+    assert seeds == dict.fromkeys((64, 256, 1024, 4096, 16384, 65536, 262144), WHOLE), (
+        "3 seeds of every start a rung, as every law's ladder runs (900); as many at once as memory holds")
     done = focus.load(repo)["pushed_done"][-1]
     assert done["law"] == laws["pushed"] and done["at_n"] == 262144 and done["rule"] == "memory"
     assert push.laws(focus.load(repo)) == [] and modes.here(repo)["mode"] != modes.PUSH, (
@@ -179,16 +182,15 @@ def test_a_pushed_law_climbs_its_own_ladder_on_every_worker_until_not_one_seed_f
     assert any(e.get("push_ended") and "not one seed of N=1,048,576 fits" in e["why"]
                for e in focus.load(repo)["events"])
 
-    marks, rows = seen["marks"], {r["n"]: r for r in seen["rungs"]}
+    rows = {r["n"]: r for r in seen["rungs"]}
     assert rows[64]["state"] == "done" and rows[16384]["state"] == "running" and rows[65536]["state"] == "ahead"
-    assert marks["fewer"]["n"] == 262144 and marks["fewer"]["at_once"] == 1, (
-        "the first break: fewer at once than its 3 seeds, where memory binds")
-    assert marks["two_passes"]["n"] == 262144 and marks["one_worker"]["n"] == 262144
-    assert rows[262144]["seeds"] == 3 and rows[262144]["passes"] == 3 and rows[262144]["at_once"] == 1
+    assert rows[262144]["seeds"] == WHOLE and rows[262144]["passes"] == WHOLE and rows[262144]["at_once"] == 1, (
+        "where memory binds its runs go one after another")
     assert seen["limit"]["n"] == 1048576 and seen["end"]["n"] == 262144 and seen["end"]["hours"] > 0
-    assert rows[65536]["hours"] == pytest.approx(rows[65536]["seconds"] / 3600, abs=1e-3), "three at once: one pass"
-    assert rows[64]["at_once"] == 3 and rows[64]["passes"] == 1 and rows[64]["starts_utc"] and rows[64]["hours"] >= 0, (
+    assert rows[65536]["at_once"] > 1 and rows[65536]["passes"] == -(-WHOLE // rows[65536]["at_once"])
+    for n in (65536, 262144):
+        assert rows[n]["hours"] == pytest.approx(rows[n]["passes"] * rows[n]["seconds"] / 3600, abs=1e-3), "pass by pass"
+    assert rows[64]["at_once"] == WHOLE and rows[64]["passes"] == 1 and rows[64]["starts_utc"] and rows[64]["hours"] >= 0, (
         "a rung done says how many of its seeds ran at once, its passes and when it ran")
-    assert rows[262144]["hours"] == pytest.approx(3 * rows[262144]["seconds"] / 3600, abs=1e-3), "three passes"
     spec = repo.campaign(pushed)["spec"]
     assert push_ladder.is_push(spec) and spec["ladder"][0] == 64

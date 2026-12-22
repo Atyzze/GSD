@@ -92,6 +92,8 @@ function etaProgressHtml(job){
       +`~${durationText(p.remaining_seconds)} remaining</span>`;
   return `${ran} · <span class="eta-unknown" title="${esc(eta.reason||'insufficient history')}">no reliable estimate</span>`;
 }
+function startSaid(start){ return start==='given'?'random':start==='tesseract'?'4D':String(start||''); }
+function runSaid(run){ return `${startSaid(run.start)} seed ${run.seed}`.trim(); }
 function deepestRunHtml(job, row){
   if(!job) return '';
   const stage=String(job.stage||'');
@@ -111,7 +113,7 @@ function deepestRunHtml(job, row){
     +`<span class="run-bar-fill" style="width:${Math.round((frac==null?0:frac)*100)}%"></span></span>`;
   const facts=[
     `N=${esc(+job.n)}`,
-    job.seed!=null?`seed ${esc(job.seed)}`:'sealed',
+    job.seed!=null?esc(runSaid(job)):'sealed',
     (kind==='rung'
       ? `<span title="the job's stage (${esc(stage||'unset')}) does not say whether this is a base or an extension rung">rung</span>`
       : kind)+(mult?` \u00b7 ${esc(mult)}x sweeps`:''),
@@ -140,8 +142,7 @@ function rungLadderRow(){
   const live=rows.reduce((t,r)=>t+(+r.running||0),0);
   const queued=rows.reduce((t,r)=>t+(+r.queued||0),0);
   const sum=k=>rows.reduce((a,r)=>a+(+r[k]||0),0);
-  const boughtChains=r=>+r.chains||(+r.graphs||0)*(+r.chains_per_seed||1);
-  const grownChains=r=>r.completed==null?boughtChains(r):(+r.completed||0)*(+r.chains_per_seed||1);
+  const grown=r=>+(r.completed??r.graphs)||0;
   const maxEvolve=Math.max(1,...rows.map(r=>(+r.running||0)+(+r.analysing||0)));
   const bar=(v,max,cls)=>`<span class="run-bar ${v?cls:'unknown'}" style="width:${Math.round(100*(+v||0)/max)}%">`
     +`<span class="run-bar-fill" style="width:100%"></span></span>`;
@@ -287,10 +288,9 @@ function rungLadderRow(){
      cell:r=>`<code>N=${esc(+r.n)}</code>`, foot:()=>'<b>all</b>'},
     {g:'cand', head:'laws', title:'Laws of the selection (Which laws, above) with a reading at this N.',
      cell:r=>sel?count(selOf(r,'laws')):em, foot:()=>sel?`<b>${esc(Math.max(0,...sel.map(x=>+x.laws||0)))}</b>`:em},
-    {g:'cand', head:'graphs', title:'Graphs grown at this N: a start of every finished seed; a seed under way counts once it finishes.',
-     cell:r=>{const c=grownChains(r),all=boughtChains(r),now=+r.running_graphs||0;
-       return c||all||now?esc(c):em;},
-     foot:()=>`<b>${esc(rows.reduce((a,r)=>a+grownChains(r),0))}</b>`},
+    {g:'cand', head:'graphs', title:'Graphs grown at this N, one a finished seed of a start; a seed under way counts once it finishes.',
+     cell:r=>{const c=grown(r);return c||+r.graphs||+r.running_graphs?esc(c):em;},
+     foot:()=>`<b>${esc(rows.reduce((a,r)=>a+grown(r),0))}</b>`},
     ...(sel?STOP_KINDS.map(kind=>({g:'stop', head:kind.head, title:kind.title,
      cell:r=>plain(kindAt(r,kind)), foot:()=>`<b>${esc(kindAll(kind))}</b>`})):[]),
     ...(sel?[{g:'stop', head:'total', title:'Laws of the selection stopped at this N by any rule: broke, no d, known and cost; cut is not in it.',
@@ -471,7 +471,7 @@ function unitsText(units){
 function budgetText(seconds){return SYS.duration(seconds,'budget')}
 function ladderSpan(rows,key){const lo=[],hi=[];for(const r of rows||[]){const a=+r[key],b=+(r[key+'_most']??r[key]);if(a>0)lo.push(Math.round(a));if(b>0)hi.push(Math.round(b))}return lo.length?[Math.min(...lo),Math.max(...hi,...lo)]:null}
 function ladderPerLaw(rows){
-  const seeds=ladderSpan(rows,'seeds_per_law'),starts=ladderSpan(rows,'chains_per_seed');
+  const seeds=ladderSpan(rows,'seeds_per_law'),starts=ladderSpan(rows,'starts_per_law');
   if(!seeds||!starts)return '';
   const span=([a,b],one,many)=>a===b?`${a} ${a===1?one:many}`:`${a} to ${b} ${many}`;
   return ` \u00b7 a law at a size = ${span(seeds,'seed','seeds')} \u00d7 ${span(starts,'start','starts')} = ${span([seeds[0]*starts[0],seeds[1]*starts[1]],'graph','graphs')}`}
@@ -538,11 +538,11 @@ function liveLeaseRows(d){
   const out=[];
   for(const row of (d.active||[])){
     for(const job of (row.running||[])) out.push({row, job, kind:'graph', n:+job.n,
-      key:`${row.candidate_id}:graph:${job.n}:${job.seed==null?'s':job.seed}`});
+      key:`${row.candidate_id}:graph:${job.n}:${job.start}:${job.seed==null?'s':job.seed}`});
     for(const probe of (row.probing||[])){
       if(probe.state==='waiting') continue;
       out.push({row, job:probe, kind:'probe', n:+probe.n,
-                key:`${row.candidate_id}:probe:${probe.n}:${probe.seed==null?'s':probe.seed}`});
+                key:`${row.candidate_id}:probe:${probe.n}:${probe.start}:${probe.seed==null?'s':probe.seed}`});
     }
   }
   return out;
@@ -631,7 +631,7 @@ function liveSeedHtml(lease){
       ? '<span class=muted title="a sealed run, which carries no seed">sealed</span>'
       : '<span class=muted title="this payload predates 483 and carries no seed for a probe">\u2014</span>';
   }
-  return `<span title="which of the rung's three seeds this is">${esc(lease.job.seed)}</span>`;
+  return `<span title="${esc(startSaid(lease.job.start))} start, seed ${esc(lease.job.seed)}: a run of its own"><b class=lease-start>${esc(startSaid(lease.job.start))}</b> ${esc(lease.job.seed)}</span>`;
 }
 function liveResumed(lease){
   const before=Number(lease.job.resumed_seconds);
@@ -681,13 +681,12 @@ function liveEnsureDom(root){
   const grid=make('live-grid'), head=make('live-head'), body=make('live-body'), empty=make('empty live-empty'), films=make('live-films');
   head.innerHTML='<div>candidate</div><div>law</div><div class=num>score</div>'
     +'<div class=num>compute</div><div class=num>rung</div><div>phase</div>'
-    +'<div class=num>seed</div><div class=num>elapsed</div><div>progress</div>'
+    +'<div>start, seed</div><div class=num>elapsed</div><div>progress</div>'
     +'<div class=num>typical</div><div class=num>budget</div>';
   grid.appendChild(head); grid.appendChild(body); root.appendChild(films); root.appendChild(grid); root.appendChild(empty);
   liveDom={root, grid, head, body, empty, films, laws:new Map(), painted:false};
   return liveDom;
 }
-function liveFilmStart(s){ return s==='given'?'random':s==='tesseract'?'4D':String(s||''); }
 function liveFilmLeft(m){ const l=m.left||{};
   if(m.status!=='running') return m.waits&&m.waits.left_seconds!=null?`ready in ${SYS.duration(m.waits.left_seconds,'live')}`:'waits for a slot';
   return l.left_seconds!=null?`${SYS.duration(l.left_seconds,'live')} left`:'its time left is not known yet'; }
@@ -700,10 +699,10 @@ function liveFilmsHtml(f){ const making=(f&&f.making)||[], newest=(f&&f.newest)|
   const one=m=>{ const l=m.left||{}, live=m.status==='running', pct=live?Math.round(1000*Math.max(0,Math.min(1,+l.share||0)))/10:0, said=live?String(l.said||m.status):`queued: ${(m.waits||{}).said||'waits for a slot'}`, plan=m.expected;
     return `<div class="live-film" data-film="${esc(m.attempt)}"><span class="live-group live-group-film" title="a film of a run: the seed run again from its first move to its last, drawn as it goes">film</span> `
       +`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="its law's page, where the film plays once made">${esc(m.name||String(m.law).slice(0,12))}</a>`
-      +` from ${esc(liveFilmStart(m.start))} · N=${esc(Number(m.n).toLocaleString('en-US'))} · seed ${esc(m.seed)}`
+      +` from ${esc(startSaid(m.start))} · N=${esc(Number(m.n).toLocaleString('en-US'))} · seed ${esc(m.seed)}`
       +`<span class="live-film-bar" title="${esc(said)}"><span class="live-film-fill" style="width:${pct}%"></span></span>`
       +`<span class="live-film-left"${plan?` title="${esc(`expected: ${plan.total} s, ${liveFilmBytes(plan.bytes)}, timed by ${plan.timed_by.films} film${plan.timed_by.films===1?'':'s'} of build ${plan.timed_by.build}`)}"`:''}>${esc(liveFilmLeft(m))}</span> <span class="live-film-phase muted">${esc(said)}</span></div>`; };
-  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: played on its law's page, kept in this folder's video/">${esc(m.name||'')} from ${esc(liveFilmStart(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
+  const made=newest.map(m=>`<a class=candidate-link href="${candidateHref(m.law,m.campaign)}" title="made ${esc(m.finished_utc||'')}: played on its law's page, kept in this folder's video/">${esc(m.name||'')} from ${esc(startSaid(m.start))} N=${esc(Number(m.n).toLocaleString('en-US'))}</a>`).join(' · ');
   const whole=making.length>1&&f.left_seconds!=null?`<div class="live-films-made">${making.length} films, all ready in about ${esc(SYS.duration(f.left_seconds,'live'))}</div>`:'';
   return making.map(one).join('')+whole+liveFilmsMade(f.history)+(made?`<div class="live-films-made muted">the newest films: ${made}</div>`:''); }
 function livePatch(node, field, value, write){
@@ -726,7 +725,7 @@ function liveMakeLaw(id){
 function liveMakeLease(lease, animate){
   const make=(cls)=>{ const el=document.createElement('div'); el.className=cls; return el; };
   const el=make('lease');
-  const cells={rungEl:make('lease-rung num'), phaseEl:make('lease-phase'), seedEl:make('lease-seed num'),
+  const cells={rungEl:make('lease-rung num'), phaseEl:make('lease-phase'), seedEl:make('lease-seed'),
                elapsedEl:make('lease-elapsed num'), barEl:make('lease-bar-cell'),
                typicalEl:make('lease-typical num'), budgetEl:make('lease-budget num')};
   el.dataset.lease=lease.key;
@@ -1253,8 +1252,8 @@ const STANDING_CONTROLS='campaign-standing-controls';
 function isStandingControls(r){return String(r.name||'')===STANDING_CONTROLS||!!(r.control_verdict&&r.control_verdict.overall)}
 function isBlind(r){return r.design_kind==='blind'||(!r.design_kind&&!!r.study_batch)}
 function sideOf(rows){const s={laws:0,budget:0,waiting:0,graphs:0,done:0,running:0,analysing:0,queued:0,scoring:0,deep:0,campaigns:rows.length,left:0,expected:0,pace:0,unpriced:[]};
-  for(const r of rows){const b=r.law_budget||{},k=+r.chains_per_seed||1,w=r.work_left||{};s.laws+=+(b.laws_held??r.laws_total)||0;s.budget+=+b.law_budget||0;s.waiting+=lawsWaitingOf(r);
-    s.done+=(+(r.graphs_finished??r.graphs_total)||0)*k;s.graphs+=(+(r.graphs_bought??r.graphs_created??r.graphs_total)||0)*k;s.running+=+r.slots_held||0;s.analysing+=+r.analyses_running||0;s.queued+=+r.work_queued||0;
+  for(const r of rows){const b=r.law_budget||{},w=r.work_left||{};s.laws+=+(b.laws_held??r.laws_total)||0;s.budget+=+b.law_budget||0;s.waiting+=lawsWaitingOf(r);
+    s.done+=+(r.graphs_finished??r.graphs_total)||0;s.graphs+=+(r.graphs_bought??r.graphs_created??r.graphs_total)||0;s.running+=+r.slots_held||0;s.analysing+=+r.analyses_running||0;s.queued+=+r.work_queued||0;
     s.scoring+=+((r.high_score||{}).scoring)||0;s.deep=Math.max(s.deep,+r.deepest_n||0);s.unpriced.push(...(w.unpriced_rungs||[]));
     if(+w.core_hours_left>0){s.left+=+w.core_hours_left;s.expected+=Math.max(+w.core_hours_left,+w.core_hours_expected||0);if(+w.hours_at_last_hours_pace>0)s.pace+=+w.core_hours_left/+w.hours_at_last_hours_pace}}
   s.rest=s.left>0?workLeftText(Math.round(s.left*10)/10,s.pace>0?s.left/s.pace:0,s.expected,s.pace>0?s.expected/s.pace:0):(s.queued>0||s.unpriced.length?notPriced(s.unpriced):(s.campaigns?' · nothing left to run':''));return s}

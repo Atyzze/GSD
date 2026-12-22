@@ -65,7 +65,7 @@ def test_a_seed_s_rough_time_is_its_law_s_time_below_over_the_seeds_that_ran_the
     with Repo(dsn) as repo:
         overview = build_fast_overview(repo, campaign)
     law = next(e for e in overview["active"] if e["candidate_id"] == LAW)
-    assert next(r for r in law["rungs"] if r["n"] == BELOW)["seeds"] == 16
+    assert next(r for r in law["rungs"] if r["n"] == BELOW)["runs"] == 16
     running = [r for r in law["running"] if r["n"] == HERE]
     assert len(running) == 3
     eta = running[0]["eta"]
@@ -81,8 +81,6 @@ def test_the_ladder_counts_a_size_s_graphs_bought_apart_from_those_grown(pushed)
     dsn, campaign = pushed
     with Repo(dsn) as repo:
         rows = {int(r["n"]): r for r in build_fast_overview(repo, campaign)["rung_distribution"]}
-    starts = rows[HERE]["chains_per_seed"]
-    assert rows[HERE]["graphs"] == 8 and rows[HERE]["completed"] == 0 and rows[HERE]["running_graphs"] == 3 * starts, (
-        "the eight seeds bought are counted as graphs and none is grown: in 178, eight starts a seed, the page "
-        "showed 64 where it now shows 0 of 64, 24 now")
+    assert rows[HERE]["graphs"] == 8 and rows[HERE]["completed"] == 0 and rows[HERE]["running_graphs"] == 3, (
+        "the eight seeds bought are counted as graphs and none is grown")
     assert rows[BELOW]["graphs"] == rows[BELOW]["completed"] == 16

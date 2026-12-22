@@ -45,9 +45,10 @@ def _folder(dsn):
                "parts": {"moves": SWEEPS * N}},
               {"start": "given", "init": "family_random_mean_degree_4.5", "termination": "certified", "seconds": 0.5,
                "final": {"edge_count": 1, "peak_edge_count": 1, "max_degree": 1}, "parts": {"moves": SWEEPS * N}}]
-    repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,execution_key,"
-                      "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,0,1,'k','r',?,'2026-12-20T20:00:00Z')",
-                      (job, campaign, law, N, SEED, json.dumps(chains)))
+    for chain, name in zip(chains, (job, f"{job}-given"), strict=True):
+        repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,execution_key,"
+                          "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,?,0,1,'k',?,?,'2026-12-20T20:00:00Z')",
+                          (name, campaign, law, N, SEED, chain["start"], f"r-{chain['start']}", json.dumps([chain])))
     return repo, campaign, law, job
 
 
@@ -68,7 +69,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert films.ask(repo, law=law, n=N, start="square")["refused"].startswith("no run of this law from the square start")
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
-        assert asked["price"]["replay_seconds"] == 0.75, "the record's own chains that a replay runs: from empty and the random start"
+        assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's run that is replayed"
         waits = films.now(repo)["making"][0]
         assert waits["expected"] is None and waits["waits"]["said"] == films.NOT_TIMED, "no film made here yet: no time is said"
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"
@@ -221,7 +222,7 @@ def test_the_newest_film_gives_its_slot_to_a_seed_pressed_for_only_when_no_slot_
         monkeypatch.setattr(films, "slots", lambda _repo: 2)
         assert not any(films.gives_way(repo, attempt) for attempt in asked), "no seed pressed for: both go on"
         repo.insert_job(job_id="pressed-30", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=N,
-                        seed=40, spec={}, priority=0, requested_by=pressed.BY + "; chosen starts: random")
+                        seed=40, spec={}, priority=0, requested_by=pressed.BY, start="given")
         repo.conn.execute("UPDATE jobs SET created_utc='2026-12-21T10:24:12Z' WHERE job_id='pressed-30'")
         assert [films.gives_way(repo, attempt) for attempt in asked] == [False, True], "the newest film alone gives way"
         monkeypatch.setattr(films, "slots", lambda _repo: 3)
@@ -339,7 +340,7 @@ def test_a_pressed_seed_and_a_film_get_slots_when_the_fleet_s_mode_offers_only_a
         assert snapshot["simulation_slots"] == 0
 
         repo.insert_job(job_id="pressed-64", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=N,
-                        seed=18, spec={}, priority=0, requested_by=pressed.BY + "; chosen starts: random")
+                        seed=18, spec={}, priority=0, requested_by=pressed.BY, start="given")
         repo.conn.execute("UPDATE jobs SET created_utc='2026-12-21T10:24:12Z' WHERE job_id='pressed-64'")
         snapshot, roles = slots()
         assert all(X._takes_what_is_asked(snapshot, slot) for slot in range(16)), (
@@ -354,8 +355,8 @@ def test_a_pressed_seed_and_a_film_get_slots_when_the_fleet_s_mode_offers_only_a
 def _another_seed(repo, campaign, law, seed, sweeps):
     chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.2, "accepted_moves": 90,
                "final": {"edge_count": 50, "peak_edge_count": 52, "max_degree": 5}, "parts": {"moves": sweeps * N}}]
-    repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,replicate,sweeps_multiplier,execution_key,"
-                      "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,0,1,'k','r2',?,'2026-12-20T20:00:00Z')",
+    repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,execution_key,"
+                      "result_artifact,chains_json,created_utc) VALUES(?,?,?,?,?,'empty',0,1,'k','r2',?,'2026-12-20T20:00:00Z')",
                       (f"film-test-{law[:8]}-{seed}", campaign, law, N, seed, json.dumps(chains)))
 
 

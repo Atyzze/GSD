@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1122
+# Handoff: the state of GSD at build 1123
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this, build by build:
@@ -18,18 +18,21 @@ page**: where the two disagree the data wins, and the page is mended in the same
   reader calls one law going (679b013f2996, parked at 64); on their word of 16:27 it counts as ended, so T1 to T8 hold. Applied and committed at 1124.
 - **What 195's rows showed when read against the code** (2026-12-21, before the roadmap to 1131): 5,386 of 5,387 decisions replay, the one that differs being that
   law's; 87,318 chains equal an older study's row, none differs; every identity of 99,403 chains holds. 61 starts never ran, 42 of them in 3 laws because empty
-  and random both ended at the cap at 64 (1123 takes that rule out). 31 longer runs were asked for at the cap of their length, made no move and refused seeds that had been
+  and random both ended at the cap at 64 (1123 took that rule out). 31 longer runs were asked for at the cap of their length, made no move and refused seeds that had been
   certified (1124). "Frozen, not one edge changed" is said of 926 of 3,729 cells that accepted moves: it compares edge counts (1124). 104 of 182
   classes hold a start that was not read (1126). 9,001 chains at zero temperature could be proved unable to move, and none did: 52 of 422 core hours (1128). The length a size needs, told
   from the size below, was wrong at 65,536 for 4 of 12,479 chains (1129).
 - **The ten builds to 1131** are approved (their word of 16:27; `docs/ROADMAP.md`, "Planned builds, in order"): a job a start, 195's reading, study 196, the classes'
   pages, proofs and forecasts of run lengths. Half of each build's effort goes to folding what is there (`docs/roadmap/cleaning/the_running_list.md`).
+- **1123** (its notes): **a job is one start.** One law, one size, one start, one seed, with its own certificate, budget, length and ending
+  (`docs/ARCHITECTURE.md`, "The starts"); a seed is its starts joined where it is read (`observability/seed_of_starts.py`); a press under a start queues that start
+  alone; whether two starts agree is a reading. A new schema: a folder of before is refused, so 195's stays on 1122 and 1123 waits for a fresh one.
 - **1122** (its notes): films on every free slot before the blind draw, timed and played on the page; the law page follows its law's stamp each second and is read again only when
   it moved; the seeds column adds up its row's starts; the explorer opens on every campaign; black backgrounds.
 - **The films** (1115 to 1122): `research/film.py` makes one from a seed run again, refused where its end is not its record's; `operations/films.py` queues them in
   `auxiliary_attempts`, no schema of their own; `docs/ARCHITECTURE.md`, "Films as queued work".
 - **The dex's open size leads and never bars** (1116, `operations/bottom_up.py`): seeds at or below it first, then every other campaign, then the smallest size above it.
-- **What waits on the operator**: to put 1122 over 195's folder; to merge the pull requests (#122 and after hold 1116 on; `main` stood at 1106).
+- **What waits on the operator**: to put 1122 (never 1123) over 195's folder; to merge the pull requests (#122 and after hold 1116 on; `main` stood at 1106).
 - **Study 194** ended on 2026-12-18 at about 23:20Z and was read whole at 1099 (`graph_scale_dynamics/resources/readings/study_194_reading.json`).
 - **What a chain records from 1107** (`observability/course.py`, `gsd-course-2`; 1107's notes): after each chunk and at the end, to N=65,536, every
   start's graph is read in the worker: how many of the start's own edges it still holds (`kept`), the nodes its lost and its new edges touch, the
@@ -215,7 +218,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
   between two sizes from 4,096 is a point, all four agreeing by the Einstein relation a fifth (the landscape's 5th band,
   `landscape_worker.BAND_EINSTEIN`), times who (the twins 1, a changed lattice start 0.6, a kept one 0.3) and depth; its
   margins are `resources/calibration/score_margins.json`.
-* **The decisions** (`decisions/engine.py`, rules revision 998): the base block (64 to 4,096, three seeds), then the
+* **The decisions** (`decisions/engine.py`, rules revision 1123): the base block (64 to 4,096, three seeds), then the
   starts decide depth; every gate lets a share run one size past it, learned from the study's own decisions at fixed
   points in the laws' own order (`decisions/let_through.py`, `repeats_a_known_result`), its ledger in the bundle
   (`gates_ledger.json`). The first gate on the base block (`decisions/nothing_read.py`, on unless a design turns it off
@@ -223,14 +226,11 @@ again after the paper's three studies, on the final probes, with a criterion wri
   its law's own peak at that size (`memory.own_earlier_seed_bytes`). No seed is lost (786): a fleet's stop gives its
   workers longer than they give their simulations, a start queues again every seed the last fleet held, a seed whose
   worker vanished runs again and is never charged to its law (`docs/OPERATIONS.md`).
-* **The operator's one rule** (781): every graph must stop changing, every chain that ran deciding the chunk loop by its
-  own certificate (its count, drift and structural trend, its rest at zero temperature; its late overlap read from the
-  edges it changed since 85% of its moves, no copy), only **the twin starts**, the chain from empty and the random
-  start's, meeting at a finite temperature, a rung frozen only when every chain is, every chain at the cap ending alone
-  and the rung refused when both twins have crossed it (`docs/ARCHITECTURE.md`, "The certificate"). A seed ends
-  certified, frozen two chunks running (804), at a pass at the cap (807), at the degree cap or at its budget in work,
-  never by a clock; a seed's budget is shared among its chains, each start its own room in it (1017,
-  `scaleflow/one_shot.rooms_of_the_chunk`), a chain that spends it ending alone.
+* **The operator's one rule**: every graph must stop changing. Since 1123 a job runs one start, decided by its own certificate (its
+  count, drift and structural trend, its rest at zero temperature; its late overlap read from the edges it changed since 85% of its
+  moves, no copy) against its own budget in work; whether empty and random land together is read afterwards and refuses nothing
+  (`docs/ARCHITECTURE.md`, "The certificate"). A run ends certified, frozen two chunks running (804), at a pass at the cap
+  (807), at the degree cap or at its budget, never by a clock.
 * **The engines** (engine-3.3.0, the Rust crate 0.875.0; Python and Rust in parity through the engine contract,
   `services/worker/engine_registry.ENGINES`, the plain-data boundary `engine/boundary.py`, `docs/ARCHITECTURE.md`, "The
   engines"): one list of chains in one code path (`engine/chains.py`), the toggle the one local move

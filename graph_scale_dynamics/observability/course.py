@@ -39,7 +39,7 @@ def starts_of(one_shot: dict | None, n: int, seed: int) -> dict:
         return {}
     from graph_scale_dynamics.measurements.calibration import control_family_edges
     from graph_scale_dynamics.scaleflow.one_shot import edges_of_a_family
-    out = {CL.FROM_EMPTY: np.zeros(0, dtype=np.int64)}
+    out = {CL.FROM_EMPTY: np.zeros(0, dtype=np.int64)} if one_shot.get("only") in (None, CL.FROM_EMPTY) else {}
     given = one_shot.get("given_start") if isinstance(one_shot.get("given_start"), dict) else None
     if given is not None:
         edges = given.get("edges")

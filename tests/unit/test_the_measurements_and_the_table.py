@@ -26,7 +26,7 @@ def _rungs(at_cap: bool):
     base = [Rung(n=n, mean_degree=2.5, connected_fraction=0.9, probes={}, seeds_measured=3, seeds=seeds)
             for n in (64, 256, 1024)]
     return base + [Rung(n=4096, mean_degree=2.6, connected_fraction=0.9, probes={}, seeds_measured=3, seeds=seeds,
-                        d_s_refusal="REFUSED_CHAINS_DISAGREED")]
+                        d_s_refusal="REFUSED_NEVER_EQUILIBRATED")]
 
 
 def test_a_given_chain_at_the_cap_parks_without_a_longer_chain():
@@ -37,7 +37,7 @@ def test_a_given_chain_at_the_cap_parks_without_a_longer_chain():
     if sampling.rule != "longer_chain":
         pytest.skip(f"the plain rules decide this fixture by {sampling.rule}, not by the d_s refusal")
     assert capped.rule == "no_reading"
-    assert capped.facts["d_s_refusal"] == {"kind": "limits", "bucket": "REFUSED_CHAINS_DISAGREED",
+    assert capped.facts["d_s_refusal"] == {"kind": "limits", "bucket": "REFUSED_NEVER_EQUILIBRATED",
                                            "longer_chain": False, "given_at_cap": True}
     assert "mean-degree cap" in capped.reason
 

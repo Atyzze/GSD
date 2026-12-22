@@ -65,21 +65,22 @@ def _same_chains(repo, candidate_id: str, campaign_id: str):
     return lambda other, n: key(str(other), int(n)) is not None and key(str(other), int(n)) == key(str(campaign_id), int(n))
 
 
-def measurements(repo, candidate_id: str, campaign_id: str, rows: list[dict]) -> tuple[list[dict], list[dict]]:
+def measurements(repo, candidate_id: str, campaign_id: str, runs: list[dict]) -> tuple[list[dict], list[dict]]:
+    from graph_scale_dynamics.observability.seed_of_starts import joined as seeds_of
     here: dict[int, list[dict]] = {}
-    for row in rows:
+    for row in runs:
         here.setdefault(int(row["n"]), []).append(row)
     same = _same_chains(repo, candidate_id, campaign_id)
     joined: dict[int, list[str]] = {}
     best: dict[int, tuple[str, list[dict]]] = {}
     for other in others(repo, candidate_id, campaign_id):
         by: dict[int, list[dict]] = {}
-        for row in repo.measurements(str(candidate_id), _version(repo, other), other):
+        for row in repo.runs(str(candidate_id), _version(repo, other), other):
             by.setdefault(int(row["n"]), []).append(row)
         for n, found in by.items():
             if _version(repo, other) == _version(repo, campaign_id) and same(other, n):
-                seeds = {row.get("seed") for row in here.get(n, [])}
-                more = [row for row in found if row.get("seed") not in seeds]
+                held = {(row.get("start"), row.get("seed")) for row in here.get(n, [])}
+                more = [row for row in found if (row.get("start"), row.get("seed")) not in held]
                 if more:
                     here.setdefault(n, []).extend(more)
                     joined.setdefault(n, []).append(str(other))
@@ -87,17 +88,12 @@ def measurements(repo, candidate_id: str, campaign_id: str, rows: list[dict]) ->
             if len(found) > len(here.get(n, [])) and (n not in best or len(found) > len(best[n][1])):
                 best[n] = (other, found)
     best = {n: pair for n, pair in best.items() if len(pair[1]) > len(here.get(n, []))}
-    if joined:
-        rows = [row for n in sorted(here) for row in here[n]]
-    said = [{"n": n, "campaigns": joined[n], "rows": len(here[n]), "joined": True} for n in sorted(joined)
+    said = [{"n": n, "campaigns": joined[n], "runs": len(here[n]), "joined": True} for n in sorted(joined)
             if n not in best]
-    if not best:
-        return list(rows), said
-    kept = [row for row in rows if int(row["n"]) not in best]
-    added = [row for n in sorted(best) for row in best[n][1]]
-    said += [{"n": n, "campaign": best[n][0], "rows": len(best[n][1]), "here": len(here.get(n, []))}
+    said += [{"n": n, "campaign": best[n][0], "runs": len(best[n][1]), "here": len(here.get(n, []))}
              for n in sorted(best)]
-    return kept + added, said
+    drawn = {**here, **{n: found for n, (_other, found) in best.items()}}
+    return seeds_of([row for n in sorted(drawn) for row in drawn[n]]), said
 
 
 def being_read(repo, law: str) -> list[dict]:

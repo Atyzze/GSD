@@ -87,7 +87,7 @@ def test_a_dex_read_in_after_another_keeps_its_own_mode_and_neither_is_judged_by
         home = study_seed.campaign_of(state)
         R._controller_pass(repo, home)
         ran = {(str(row["candidate_id"]), int(row["n"])): sorted(int(r["seed"]) for r in repo.conn.execute(
-            "SELECT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=?",
+            "SELECT DISTINCT seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=?",
             (str(home), str(row["candidate_id"]), int(row["n"]))).fetchall())
             for row in repo.conn.execute("SELECT DISTINCT candidate_id, n FROM jobs WHERE campaign_id=?",
                                          (str(home),)).fetchall()}

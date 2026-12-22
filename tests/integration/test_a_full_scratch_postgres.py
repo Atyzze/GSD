@@ -49,8 +49,8 @@ def _body(repo, store, campaign, law, index, storage_class, *, analysis=None):
                       "updated_utc) VALUES(?,?,?,?,?,?)", (digest, storage_class, "transient",
                                                           json.dumps({"storage_tier": "tmpfs"}), OLD, OLD))
     if analysis:
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                          "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
                           (campaign, digest, ANALYSIS_VERSION, law, 16384, index, job, analysis, OLD, OLD))
     return digest
 
@@ -198,9 +198,9 @@ def test_the_repair_gives_back_what_the_crash_loop_took_and_nothing_else(world):
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", ("e" * 64, 1, "application/json", None, "{}", OLD))
     _job(repo, campaign, laws["analysis"], "d0", status="done", result="e" * 64)
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
                       "producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
-                      "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                       (campaign, "e" * 64, ANALYSIS_VERSION, laws["analysis"], 16384, 0, "d0", "failed",
                        "child Python exception at staging_io: OSError: [Errno 28] No space left on device",
                        "staging_io:OSError", 3, OLD, OLD))
@@ -252,9 +252,9 @@ def test_a_claim_given_back_for_want_of_space_is_not_spent(world):
                       "VALUES(?,?,?,?,?,?)", ("f" * 64, 1, "application/json", None, "{}", OLD))
     assert repo.finish_job("f0", "w", 4, "queued", error="no space", spent=False)
     assert repo.conn.execute("SELECT attempts FROM jobs WHERE job_id='f0'").fetchone()["attempts"] == 0
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
                       "producer_job,status,lease_owner,claim_token,attempts,created_utc,updated_utc) "
-                      "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                      "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                       (campaign, "f" * 64, ANALYSIS_VERSION, law, 16384, 0, "f0", "leased", "w", "t", 3, OLD, OLD))
     outcome = repo.fail_analysis_claim(campaign, "f" * 64, ANALYSIS_VERSION, "w", "t",
                                        error="child could not write", error_class="child_process:no_space_left",

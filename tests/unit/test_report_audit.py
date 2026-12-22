@@ -89,6 +89,6 @@ def test_what_the_reports_read_of_a_measurement_s_metrics_is_what_the_snapshot_k
     documents = json.loads((ROOT / "tests/fixtures/metrics_documents.json").read_text())["documents"]
     assert all(set(UNREAD_METRICS_SECTIONS) <= set(document) for document in documents)
     turn = count()
-    read = set().union(*report_audit.paths_read(
-        "measurements", "metrics", lambda row: copy.deepcopy(documents[next(turn) % len(documents)])).values())
+    read = set().union(*(paths for rows in ("runs", "measurements") for paths in report_audit.paths_read(
+        rows, "metrics", lambda row: copy.deepcopy(documents[next(turn) % len(documents)])).values()))
     assert {("health",), ("census",)} <= read and not {path[0] for path in read} & set(UNREAD_METRICS_SECTIONS)

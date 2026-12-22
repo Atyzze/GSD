@@ -27,7 +27,7 @@ from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 RUN_ENGINE: dict = {}
 from graph_scale_dynamics.engine.engine import COMPATIBLE_ENGINE_VERSIONS, ENGINE_VERSION
 from graph_scale_dynamics.scaleflow.one_shot import (
-    ONE_SHOT_CONTRACT, ONE_SHOT_CONTRACTS, PastBudgetBeforeAWholeChunk, StopRequested, run_one_shot)
+    ONE_SHOT_CONTRACT, PastBudgetBeforeAWholeChunk, StopRequested, run_one_shot)
 
 STOPPED_EXIT_CODE = 75
 from graph_scale_dynamics.artifact_store.resume_state import (
@@ -90,9 +90,8 @@ def _run(argv: list[str]) -> int:
     one_shot = execution.get("one_shot")
     if not isinstance(one_shot, dict):
         raise ValueError("the job carries no execution.one_shot policy; every simulation job is one-shot")
-    if str(one_shot.get("contract")) not in ONE_SHOT_CONTRACTS:
+    if one_shot.get("contract") != ONE_SHOT_CONTRACT:
         raise ValueError(f"unsupported one-shot contract {one_shot.get('contract')!r}")
-    one_shot = {**one_shot, "contract": ONE_SHOT_CONTRACT}
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
     execution_spec_hash = execution_spec_hash_of(job)
     engine_name, run, engine_fingerprint = resolve_engine(execution)
@@ -185,7 +184,7 @@ def _run(argv: list[str]) -> int:
     if publish_root:
         manifest = publish_envelope_artifacts(
             BlobStore(Path(str(publish_root))), envelope,
-            expected_n=n, expected_seed=seed, expected_job_id=str(job.get("job_id")),
+            expected_n=n, expected_seed=seed, expected_start=str(job["start"]), expected_job_id=str(job.get("job_id")),
             expected_candidate_id=str(job.get("candidate_id")), keep_checkpoint=True,
             compresslevel=int(job.get("publish_compresslevel", 1) or 1),
         )

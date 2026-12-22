@@ -134,12 +134,7 @@
       "enabled": true,
       "exact_tolerance": 1e-12
     },
-    "equilibration_component_count_delta_max": 0.1,
-    "equilibration_connected_delta_max": 0.25,
-    "equilibration_cycle_density_delta_max": 0.15,
     "equilibration_rejection_min_rungs": 5,
-    "equilibration_split_z": 3.0,
-    "equilibration_two_core_delta_max": 0.25,
     "half_volume_radius_relative_se_threshold": 0.08,
     "initial_sweeps_multiplier": {
       "1024": 16,
@@ -235,7 +230,7 @@
     "one_shot": true,
     "required_consecutive_passes": 2,
     "chains_disagreement_min_growth": 2.0,
-    "version": "one-shot-sampling-1"
+    "version": "one-shot-sampling-3"
   },
   "search_policy": {
     "contract": "gsd-blind-grid-1",

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import gzip
+import itertools
 import json
 import shutil
 from pathlib import Path
 
 import pytest
+
+from tests.support.starts import asked
 
 pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
               pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
@@ -69,10 +72,11 @@ def _laws():
 
 def _job(repo, campaign: str, law: str, n: int, seed: int, *, status: str = "queued") -> str:
     from graph_scale_dynamics.db.decision_store import queue_priority
-    job_id = f"dex-{campaign}-{law[:10]}-{n}-{seed}"
-    repo.insert_job(job_id=job_id, campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=n,
-                    seed=seed, spec={}, priority=queue_priority(10, n))
-    repo.conn.execute("UPDATE jobs SET status=? WHERE job_id=?", (status, job_id))
+    for start in asked(repo, campaign):
+        job_id = f"dex-{campaign}-{law[:10]}-{n}-{start}-{seed}"
+        repo.insert_job(job_id=job_id, campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=n,
+                        seed=seed, start=start, spec={}, priority=queue_priority(10, n))
+        repo.conn.execute("UPDATE jobs SET status=? WHERE job_id=?", (status, job_id))
     return job_id
 
 
@@ -115,9 +119,10 @@ def test_a_dex_in_the_import_folder_before_the_start_is_read_in_at_the_start_to_
             _job(repo, dex, law, n, seed)
         claimed = []
         while (job := repo.claim_job("w", ("simulate",), campaigns=(dex,), order=work_groups.BY_LAW)) is not None:
-            claimed.append((job["candidate_id"], int(job["n"]), int(job["seed"])))
-        assert claimed == [(first, 64, 1), (first, 256, 0), (second, 64, 0), (second, 64, 1)], (
-            "every run of the first law before the next law's")
+            claimed.append((job["candidate_id"], int(job["n"]), int(job["seed"]), job["start"]))
+        assert [(key, len(list(runs))) for key, runs in itertools.groupby(claimed, key=lambda run: run[:2])] == [
+            ((first, 64), 8), ((first, 256), 8), ((second, 64), 16)], "every run of the first law before the next law's"
+        assert len(claimed) == 4 * 8 and {run[3] for run in claimed[:8]} == set(asked(repo, dex)), "each start a run of its own"
 
         repo.conn.execute("UPDATE jobs SET status='done' WHERE campaign_id=?", (dex,))
         _job(repo, dex, first, 16384, 0)
@@ -283,6 +288,9 @@ def test_working_now_groups_the_runs_of_one_law_with_its_progress(isolated_postg
         assert len(found["running"]) == 2 and len(found["laws"]) == 1
         row = found["laws"][0]
         assert row["law"] == first and row["role"] == zone_live.DEX and row["label"] == "S178-C13-G1"
-        assert (row["done"], row["planned"], row["running"], row["queued"]) == (3, 12, 2, 1)
-        assert row["now"] == [{"n": 256, "seeds": [0, 1]}] and row["sizes"] == [64, 256, 1024, 4096]
+        assert (row["done"], row["planned"], row["running"], row["queued"]) == (24, 96, 2, 22), (
+            "a law at a size is three seeds of eight starts, each a run of its own")
+        under_way = sorted([job["start"], job["seed"]] for job in repo.jobs(dex, candidate_id=first, n=256) if job["status"] == "leased")
+        assert len(under_way) == 2 and row["now"] == [{"n": 256, "runs": under_way}], "each run by its start and its seed"
+        assert row["sizes"] == [64, 256, 1024, 4096]
         assert 0.25 <= row["progress"] < 0.5, "three of twelve runs done, two under way"

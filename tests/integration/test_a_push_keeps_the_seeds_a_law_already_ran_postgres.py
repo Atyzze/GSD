@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import asked
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,24 +21,36 @@ G = 10 ** 9
 
 
 def _ran(repo, campaign: str, law: str, n: int, seed: int, spec: dict, status: str = "done") -> str:
-    job_id = f"kept-{campaign}-{n}-{seed}-{spec['execution']['sweeps_multiplier']}"
-    repo.insert_job(job_id=job_id, campaign_id=campaign, candidate_id=law, kind="simulate", stage=f"rung_n{n}", n=n,
-                    seed=seed, spec=spec, priority=n)
-    if status == "done":
-        repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (job_id,))
-        repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,worker,started_utc,finished_utc,exit_code,"
-                          "peak_rss_bytes,wall_seconds,peak_edge_count) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                          (f"a-{job_id}", job_id, 1, "w", "2026-12-03T10:00:00Z", "2026-12-03T10:01:00Z", 0,
-                           20_000 * n, n / 1000.0, 4 * n))
-    return job_id
+    from graph_scale_dynamics.operations import kept_runs
+    ids = []
+    for start in asked(repo, campaign):
+        alone = kept_runs.wanted_spec(repo.campaign(campaign)["spec"], law, spec["candidate_spec"], n, start)["execution"]["one_shot"]
+        job_id = f"kept-{campaign}-{n}-{seed}-{spec['execution']['sweeps_multiplier']}-{start}"
+        repo.insert_job(job_id=job_id, campaign_id=campaign, candidate_id=law, kind="simulate", stage=f"rung_n{n}", n=n,
+                        seed=seed, start=start, spec=dict(spec, execution=dict(spec["execution"], one_shot=alone)), priority=n)
+        if status == "done":
+            repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (job_id,))
+            repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,worker,started_utc,finished_utc,exit_code,"
+                              "peak_rss_bytes,wall_seconds,peak_edge_count) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                              (f"a-{job_id}", job_id, 1, "w", "2026-12-03T10:00:00Z", "2026-12-03T10:01:00Z", 0,
+                               20_000 * n, n / 1000.0, 4 * n))
+        ids.append(job_id)
+    return ids[0]
 
 
 def _queued(repo, campaign: str, law: str) -> dict[int, list[int]]:
-    out: dict[int, list[int]] = {}
-    for row in repo.conn.execute("SELECT n, seed FROM jobs WHERE campaign_id=? AND candidate_id=? AND status='queued' "
-                                 "ORDER BY n, seed", (campaign, law)).fetchall():
-        out.setdefault(int(row["n"]), []).append(int(row["seed"]))
-    return out
+    out: dict[int, dict[int, set]] = {}
+    for row in repo.conn.execute("SELECT n, seed, start FROM jobs WHERE campaign_id=? AND candidate_id=? AND status='queued'",
+                                 (campaign, law)).fetchall():
+        out.setdefault(int(row["n"]), {}).setdefault(int(row["seed"]), set()).add(row["start"])
+    assert all(starts == set(asked(repo, campaign)) for seeds in out.values() for starts in seeds.values()), "each start's own run"
+    return {n: sorted(out[n]) for n in sorted(out)}
+
+
+def _seeds_of(kept: list[dict]) -> list[tuple]:
+    found = sorted({(run["seed"], run["status"]) for run in kept})
+    assert len(kept) == 8 * len(found), "every start of a seed is counted, each a run of its own"
+    return found
 
 
 @pytest.fixture
@@ -83,7 +97,7 @@ def test_a_push_counts_the_seeds_its_law_already_ran_and_runs_only_what_is_missi
     again = _ran(repo, camp, law, 1024, 0, kept_runs.wanted_spec(spec, law, candidate, 1024), status="queued")
 
     kept = kept_runs.elsewhere(repo, camp, law)
-    assert {n: [s["seed"] for s in seeds] for n, seeds in kept.items()} == {64: [0, 1, 2], 256: [0, 1, 2],
+    assert {n: [seed for seed, _status in _seeds_of(runs)] for n, runs in kept.items()} == {64: [0, 1, 2], 256: [0, 1, 2],
                                                                            1024: [0, 1, 2], 4096: [0]}, (
         "the same chains count; a seed run longer from the start is another run and does not")
 
@@ -97,7 +111,7 @@ def test_a_push_counts_the_seeds_its_law_already_ran_and_runs_only_what_is_missi
     push_ladder.tick(repo, force=True)
     assert _queued(repo, camp, law) == {16384: [0, 1, 2]}, "then the next size, three seeds of its own"
     found = push_ladder.rungs(repo, camp, law, kept=kept_runs.elsewhere(repo, camp, law))
-    assert found[64]["done"] == 3 and found[64]["kept"] == 3 and found[4096]["done"] == 3
+    assert found[64]["done"] == found[64]["kept"] == found[4096]["done"] == 24
 
 
 def test_a_seed_pressed_by_the_operator_is_never_trimmed_from_a_push(pushed):
@@ -108,8 +122,8 @@ def test_a_seed_pressed_by_the_operator_is_never_trimmed_from_a_push(pushed):
     for seed in (0, 1, 2):
         _ran(repo, camp, law, 64, seed, kept_runs.wanted_spec(spec, law, candidate, 64))
     pressed = _ran(repo, camp, law, 64, 3, dict(kept_runs.wanted_spec(spec, law, candidate, 64)), status="queued")
-    repo.conn.execute("UPDATE jobs SET requested_by=? WHERE job_id=?",
-                      (f"more seeds, {push_ladder.PRESSED}", pressed))
+    repo.conn.execute("UPDATE jobs SET requested_by=? WHERE campaign_id=? AND n=64 AND seed=3",
+                      (f"more seeds, {push_ladder.PRESSED}", camp))
     assert push_ladder.trim(repo, camp, law) == 0
     assert repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (pressed,)).fetchone()["status"] == "queued"
 
@@ -129,7 +143,7 @@ def test_a_seed_queued_or_running_in_another_campaign_is_waited_for_and_never_ru
     mine = _ran(repo, camp, law, 16384, 0, wanted, status="queued")
 
     taken = kept_runs.elsewhere(repo, camp, law, in_flight=True)
-    assert [(s["seed"], s["status"]) for s in taken[16384]] == [(0, "queued"), (1, "leased")]
+    assert _seeds_of(taken[16384]) == [(0, "queued"), (1, "leased")]
     assert 16384 not in kept_runs.elsewhere(repo, camp, law), "a reading counts only what has run"
 
     push_ladder.tick(repo, force=True)
@@ -137,7 +151,7 @@ def test_a_seed_queued_or_running_in_another_campaign_is_waited_for_and_never_ru
         "the push lets its own queued copy go when the same seed is queued elsewhere")
     assert _queued(repo, camp, law) == {16384: [2]}, "only the seed no campaign holds"
     found = push_ladder.rungs(repo, camp, law, kept=taken)
-    assert (found[16384]["queued"], found[16384]["leased"], found[16384]["kept"]) == (2, 1, 2)
+    assert (found[16384]["queued"], found[16384]["leased"], found[16384]["kept"]) == (16, 8, 16)
 
 
 def test_the_push_buys_no_size_above_one_its_seeds_did_not_certify_and_ends_its_law_s_state(pushed, monkeypatch):
@@ -203,7 +217,7 @@ def test_a_seed_only_queued_where_the_fleet_s_mode_serves_no_run_is_not_waited_f
 
     repo.conn.execute("UPDATE jobs SET status='leased' WHERE job_id=?", (stranded[1],))
     taken = kept_runs.elsewhere(repo, camp, law, in_flight=True)
-    assert [(s["seed"], s["status"]) for s in taken[64]] == [(1, "leased")], (
+    assert [(run["seed"], run["start"], run["status"]) for run in taken[64]] == [(1, "empty", "leased")], (
         "a seed a worker holds is in flight wherever it runs: the push counts it and lets its own copy go")
 
 
@@ -217,7 +231,7 @@ def test_the_push_says_whether_its_seeds_are_queued_or_running_and_where(pushed)
         _ran(repo, home, law, 64, seed, wanted, status="queued")
     push_ladder.tick(repo, force=True)
     state = focus.load(repo)
-    assert push_ladder.waits_of(state, law) == f"its 3 seeds at N=64 are queued in campaign {home}, none running yet", (
+    assert push_ladder.waits_of(state, law) == f"its 24 seeds at N=64 are queued in campaign {home}, none running yet", (
         "seeds no worker has taken are queued, never under way")
     listed = next(entry for entry in push.listing(state)["pushed"] if entry["law"] == law)
     assert listed["waits"] == push_ladder.waits_of(state, law) and listed["waits_since"] == push_ladder.waits_since(state, law)
@@ -225,7 +239,7 @@ def test_the_push_says_whether_its_seeds_are_queued_or_running_and_where(pushed)
 
     repo.conn.execute("UPDATE jobs SET status='leased' WHERE campaign_id=? AND n=64 AND seed IN (0, 1)", (home,))
     push_ladder.tick(repo, force=True)
-    assert push_ladder.waits_of(focus.load(repo), law) == "its seeds at N=64 are under way: 2 running, 1 queued"
+    assert push_ladder.waits_of(focus.load(repo), law) == "its seeds at N=64 are under way: 16 running, 8 queued"
     assert push_ladder.seeds_said({64: {"queued": 0, "leased": 3}}, [64], None, "at N=64") == (
         "its seeds at N=64 are under way: 3 running")
     assert push_ladder.seeds_said({64: {"queued": 1, "leased": 0}}, [64], None, "below N=256") == (
@@ -239,14 +253,15 @@ def test_a_pushed_law_s_seeds_are_claimed_first_wherever_they_are_queued(pushed)
     spec = repo.campaign(camp)["spec"]
     candidate = repo.candidate(law, camp)["spec"]
     wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
-    at_home = [_ran(repo, home, law, 64, seed, wanted, status="queued") for seed in (0, 1, 2)]
+    for seed in (0, 1, 2):
+        _ran(repo, home, law, 64, seed, wanted, status="queued")
     push_ladder.tick(repo, force=True)
     mode = modes.keep(repo, focus.load(repo))
     assert mode["mode"] == modes.PUSH and home in mode["campaigns"] and _queued(repo, camp, law) == {}, (
         "the push waits on its law's seeds queued in its home campaign and asks for none of its own")
 
     found = worker.pushed_seed_queued(repo, camp, law)
-    assert found is not None and found["job_id"] in at_home and found["campaign_id"] == home and found["n"] == 64, (
+    assert found is not None and str(found["job_id"]).startswith(f"kept-{home}-64-") and found["campaign_id"] == home and found["n"] == 64, (
         "a seed the push waits on is the push's next seed, in whichever campaign it is queued")
     job = worker.claim_depth_for_owner(repo, "worker-of-the-test")
     assert job is not None and job["job_id"] == found["job_id"] and str(job["campaign_id"]) == home, (
@@ -266,7 +281,7 @@ def test_a_longer_chain_the_decision_engine_bought_is_never_trimmed_as_a_seed(pu
     wanted = kept_runs.wanted_spec(spec, law, candidate, 64)
     longer = _ran(repo, camp, law, 64, 0, dict(wanted, execution=dict(wanted["execution"], sweeps_multiplier=8)),
                   status="queued")
-    repo.conn.execute("UPDATE jobs SET stage='longer_n64_x8' WHERE job_id=?", (longer,))
+    repo.conn.execute("UPDATE jobs SET stage='longer_n64_x8' WHERE campaign_id=? AND n=64 AND status='queued'", (camp,))
     assert push_ladder.trim(repo, camp, law) == 0, (
         "1071's rehearsal: three longer chains the engine bought at 16,384 were let go as seeds beyond the rung's")
     assert repo.conn.execute("SELECT status FROM jobs WHERE job_id=?", (longer,)).fetchone()["status"] == "queued"

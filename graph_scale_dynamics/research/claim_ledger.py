@@ -103,13 +103,6 @@ def _check_audit_fraction() -> dict:
                     f"the engine policy audits a {share} sample.")
 
 
-def _check_chains_split_z() -> dict:
-    measured = _number((_survey().get("policy") or {}).get("equilibration_split_z"))
-    holds = measured is not None and measured <= 3.0
-    return _finding(_verdict(holds), 3.0, measured,
-                    f"a rung is certified between its chains at a split z of {measured}.")
-
-
 def _check_stationarity_drift_bound() -> dict:
     measured = _number((_survey().get("policy") or {}).get("stationarity_drift_max"))
     holds = measured == 3.0
@@ -230,8 +223,6 @@ def tree_claims() -> list[Claim]:
               _HANDOFF, LANE_TREE, _check_deep_lane_widths),
         Claim("audit_fraction", "the engine audits a 10% sample",
               _HANDOFF, LANE_TREE, _check_audit_fraction),
-        Claim("chains_split_z", "a rung is certified between its chains at z at most 3",
-              _HANDOFF, LANE_TREE, _check_chains_split_z),
         Claim("stationarity_drift_bound", "the stationarity drift bound is 3 of a chain's own errors",
               _HANDOFF, LANE_TREE, _check_stationarity_drift_bound),
         Claim("depth_is_bought_on_ds_alone",

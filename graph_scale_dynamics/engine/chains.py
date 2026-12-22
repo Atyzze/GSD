@@ -31,7 +31,7 @@ def declared_more(more_given) -> list[dict]:
     return out
 
 
-def chain_list(given_start, more_given) -> list[dict]:
+def chain_list(given_start, more_given, only: str | None = None) -> list[dict]:
     chains = [{"name": FROM_EMPTY, "start": None, "kernel": None, "label": FROM_EMPTY,
                "stream": (FROM_EMPTY_STREAM,)}]
     chains.append({"name": GIVEN, "start": given_start, "kernel": E.given_start_kernel(given_start),
@@ -39,14 +39,18 @@ def chain_list(given_start, more_given) -> list[dict]:
     for start in declared_more(more_given):
         chains.append({"name": start["name"], "start": start, "kernel": E.given_start_kernel(start),
                        "label": E.given_start_name(start), "stream": (GIVEN_STREAM, start["name"])})
+    if only is not None:
+        chains = [chain for chain in chains if chain["name"] == only]
+        if not chains:
+            raise ValueError(f"this run declares no start named {only!r}")
     for chain in chains:
-        chain["is_twin"] = is_a_twin(chain["name"], chain["label"])
+        chain["leads"] = only is not None or is_a_twin(chain["name"], chain["label"])
     return chains
 
 
-def every_twin_ended(chains: list[dict], blocks: dict, incoming: dict) -> bool:
-    twins = [chain["name"] for chain in chains if chain["is_twin"]]
-    return bool(twins) and all(ended_at(blocks.get(name) or incoming.get(name)) == AT_THE_CAP for name in twins)
+def every_lead_ended(chains: list[dict], blocks: dict, incoming: dict) -> bool:
+    leads = [chain["name"] for chain in chains if chain["leads"]]
+    return bool(leads) and all(ended_at(blocks.get(name) or incoming.get(name)) == AT_THE_CAP for name in leads)
 
 
 def units_spent_by(block: dict | None, work_weights) -> int:
@@ -232,13 +236,13 @@ def run_chains(*, ctx, runner, chains: list[dict], stream_context: tuple, checkp
             return {"stopped": stopped}
         if reason == "mean_degree_cap":
             block["ended"] = dict(termination)
-        elif name == FROM_EMPTY:
+        elif name == names[0]:
             run_termination = termination
             if reason is not None and not islands:
                 ended_by = reason
         blocks[name] = block
-        if (reason == "mean_degree_cap" and chain["is_twin"] and not islands
-                and every_twin_ended(chains, blocks, incoming)):
+        if (reason == "mean_degree_cap" and chain["leads"] and not islands
+                and every_lead_ended(chains, blocks, incoming)):
             run_termination = dict(termination, chain=name)
             ended_by = reason
         records.append(chain_record(chain, block, n=n, sweeps=sweeps, termination=termination, seconds=seconds,

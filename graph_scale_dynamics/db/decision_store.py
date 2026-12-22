@@ -61,7 +61,7 @@ _UNSUPERSEDED_FAILED_ANALYSIS = (
     "FROM analysis_queue a WHERE a.campaign_id=? AND a.candidate_id=? AND a.analysis_version=? "
     "AND a.status='failed' AND NOT EXISTS (SELECT 1 FROM analysis_queue b WHERE b.campaign_id=a.campaign_id "
     "AND b.candidate_id=a.candidate_id AND b.analysis_version=a.analysis_version AND b.n=a.n "
-    "AND b.seed=a.seed AND b.status='done')")
+    "AND b.start=a.start AND b.seed=a.seed AND b.status='done')")
 CANCELLED_ANALYSIS_REQUEUED = "analysis cancelled, queued again"
 _CANCELLED_UNSUPERSEDED_ANALYSIS = (
     "analysis_queue.campaign_id=? AND analysis_queue.candidate_id=? AND analysis_queue.analysis_version=? "
@@ -70,7 +70,7 @@ _CANCELLED_UNSUPERSEDED_ANALYSIS = (
     "AND j.status='done') "
     "AND NOT EXISTS (SELECT 1 FROM analysis_queue b WHERE b.campaign_id=analysis_queue.campaign_id "
     "AND b.candidate_id=analysis_queue.candidate_id AND b.analysis_version=analysis_queue.analysis_version "
-    "AND b.n=analysis_queue.n AND b.seed=analysis_queue.seed AND b.status IN ('done','queued','leased')) "
+    "AND b.n=analysis_queue.n AND b.start=analysis_queue.start AND b.seed=analysis_queue.seed AND b.status IN ('done','queued','leased')) "
     "AND EXISTS (SELECT 1 FROM campaign_candidates c WHERE c.campaign_id=analysis_queue.campaign_id "
     "AND c.candidate_id=analysis_queue.candidate_id AND c.state IN ({live}))")
 PENDING_CHECKS = (
@@ -730,40 +730,59 @@ class DecisionStore:
         return {n: [seeds[s] for s in sorted(seeds)] for n, seeds in found.items()}
 
     def starts_ran(self, campaign_id: str, law: str, n: int) -> list[str] | None:
-        from graph_scale_dynamics.scheduling.job_creation import OF_STARTS
-        found = {tuple(((json.loads(row["spec_json"] or "{}").get("execution") or {}).get(OF_STARTS)) or ())
-                 for row in self.repo.conn.execute(
-                     "SELECT spec_json FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
-                     "AND status='done'", (str(campaign_id), str(law), int(n))).fetchall()}
-        return list(next(iter(found))) if len(found) == 1 and next(iter(found)) else None
+        found = {str(row["start"]) for row in self.repo.conn.execute(
+            "SELECT DISTINCT start FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' "
+            "AND status='done'", (str(campaign_id), str(law), int(n))).fetchall()}
+        return sorted(found) or None
 
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
                       starts: list[str] | None = None, to_length: int | None = None) -> int:
-        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung
+        from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, starts_asked
         scale = float(budget_scale or 1.0)
         stretched = {"budget_scale": scale} if scale != 1.0 else {}
-        if named:
-            wanted = [int(seed) for seed in named]
-        elif longer:
-            wanted = self.seeds_for(law, int(n), int(seeds))
-        else:
-            done = {str(j.get("seed")) for j in self.repo.jobs(campaign_id, candidate_id=law, n=int(n))
-                    if int(j.get("n") or 0) == int(n) and j.get("status") == "done"}
-            wanted = [s for s in self.seeds_for(law, int(n), int(seeds)) if str(s) not in done]
-        if to_length is not None:
-            wanted = self._short_of(campaign_id, law, int(n), int(to_length), wanted)
-        how = ({} if not longer else self._longer_chain(campaign_id, law, int(n), to=longer_to) if to_length is None
-               else self._to_one_length(campaign_id, law, int(n), int(to_length)))
-        if longer and starts is None:
-            starts = self.starts_ran(campaign_id, law, int(n))
+        wanted = [int(seed) for seed in named] if named else self.seeds_for(law, int(n), int(seeds))
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value
-        return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), wanted, by,
-                                           queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
-                                           starts=starts, **how, **stretched) or 0)
+
+        def ask(which: list[int], **how) -> int:
+            return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), which, by,
+                                               queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
+                                               **how, **stretched) or 0)
+
+        if not longer:
+            done = {(int(row["seed"]), str(row["start"])) for row in self.repo.conn.execute(
+                "SELECT seed, start FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' AND status='done'",
+                (str(campaign_id), str(law), int(n))).fetchall()}
+            return ask(wanted, starts=starts, done=done)
+        made = 0
+        for start in starts_asked(self.spec, starts or self.starts_ran(campaign_id, law, int(n))):
+            runs = {int(run["seed"]): run for run in self._runs_of_a_start(campaign_id, law, int(n), start)}
+            which = [seed for seed in wanted if seed in runs or longer_to is not None]
+            if to_length is not None:
+                which = self._short_of(campaign_id, law, int(n), int(to_length), which, runs)
+            elif longer_to is None and not named:
+                which = [seed for seed in which if not runs[seed]["certified"]]
+            if which:
+                made += ask(which, starts=[start], **self._longer_chain(
+                    law, int(n), {seed: runs[seed] for seed in which if seed in runs}, to=longer_to if to_length is None else int(to_length),
+                    only_to=to_length is not None))
+        return made
+
+    def _runs_of_a_start(self, campaign_id: str, law: str, n: int, start: str) -> list[dict]:
+        from graph_scale_dynamics.scaleflow import certified
+        out = []
+        for run in best_runs(self._law_measurements(campaign_id, law)):
+            if int(run.get("n") or 0) != int(n) or run.get("seed") is None:
+                continue
+            held = ((run.get("starts") or {}).get(start) or {}) if run.get("starts") else run
+            terminal = certified.terminal_of(run.get("metrics"), start)
+            if held.get("input_artifact") and terminal:
+                out.append({"seed": int(run["seed"]), "input_artifact": held["input_artifact"], "terminal": terminal,
+                            "certified": certified.refusal_of(terminal) is None})
+        return out
 
     def seeds_for(self, law: str, n: int, count: int) -> list[int]:
         from graph_scale_dynamics.operations import recorded_seeds
@@ -775,55 +794,35 @@ class DecisionStore:
             self._recorded = recorded_seeds.held(self.repo)
         return recorded_seeds.for_rung(self._recorded, str(law), int(n), int(count), fallback) or fallback
 
-    def _longer_chain(self, campaign_id: str, law: str, n: int, *, to: int | None = None) -> dict:
+    def _longer_chain(self, law: str, n: int, runs: dict[int, dict], *, to: int | None = None, only_to: bool = False) -> dict:
         from graph_scale_dynamics.scheduling.job_creation import initial_sweeps_multiplier, one_shot_policy
-        from graph_scale_dynamics.services.worker.branch import RESUME_FROM
-        one_shot = one_shot_policy(self.spec, int(n), law, (self.repo.candidate(law, campaign_id) or {}).get("spec"))
-        runs = [m for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
+        one_shot = one_shot_policy(self.spec, int(n), law, (self.repo.candidate(law) or {}).get("spec"))
         cap = LONGER_CHAIN_CAP_FACTOR * int(one_shot["max_sweeps_multiplier"])
-        if to is not None:
-            initial = int(to)
-        else:
-            ran = max([int((((m.get("metrics") or {}).get("health") or {}).get("rung_terminal") or {})
-                           .get("final_multiplier") or 1) for m in runs]
-                      + [initial_sweeps_multiplier(self.spec, int(n))])
-            initial = min(2 * max(1, ran), cap)
+        ran = max([int(run["terminal"].get("final_multiplier") or 1) for run in runs.values()]
+                  + [initial_sweeps_multiplier(self.spec, int(n))])
+        initial = int(to) if to is not None else min(2 * max(1, ran), cap)
         one_shot["max_sweeps_multiplier"] = max(initial, cap)
-        saved = self.saved_states(runs) if to is None else {}
-        return {"sweeps_multiplier": initial, "stage_prefix": LONGER_CHAIN_STAGE,
-                "execution_overrides": {"one_shot": one_shot, **({RESUME_FROM: saved} if saved else {})}}
+        if only_to:
+            one_shot.update(min_sweeps_multiplier=initial, required_consecutive_passes=1)
+        return {"sweeps_multiplier": initial, "stage_prefix": LONGER_CHAIN_STAGE, "execution_overrides": {"one_shot": one_shot},
+                "resume_from": self.saved_states(runs) if to is None or only_to else {}}
 
-    def _short_of(self, campaign_id: str, law: str, n: int, length: int, wanted: list[int]) -> list[int]:
+    def _short_of(self, campaign_id: str, law: str, n: int, length: int, wanted: list[int], runs: dict[int, dict]) -> list[int]:
         from graph_scale_dynamics.decisions.one_length import short_of
         own = {int(m["n"]) for m in self.repo.measurements(law, ANALYSIS_VERSION, campaign_id)}
         if int(n) in self._borrowed_sizes(campaign_id, law, own):
             return wanted
-        short = {int(m["seed"]) for m in best_runs(self._law_measurements(campaign_id, law))
-                 if int(m.get("n") or 0) == int(n) and m.get("seed") is not None
-                 and short_of(((m.get("metrics") or {}).get("health") or {}).get("rung_terminal"), length)}
-        return [seed for seed in wanted if int(seed) in short]
+        return [seed for seed in wanted if seed in runs and short_of(runs[seed]["terminal"], length)]
 
-    def _to_one_length(self, campaign_id: str, law: str, n: int, length: int) -> dict:
-        from graph_scale_dynamics.services.worker.branch import RESUME_FROM
-        how = self._longer_chain(campaign_id, law, int(n), to=int(length))
-        runs = [m for m in best_runs(self._law_measurements(campaign_id, law)) if int(m.get("n") or 0) == int(n)]
-        saved = self.saved_states(runs)
-        one_shot = dict(how["execution_overrides"]["one_shot"], min_sweeps_multiplier=int(length), required_consecutive_passes=1)
-        return dict(how, execution_overrides={
-            "one_shot": one_shot, **({RESUME_FROM: saved} if saved else {})})
-
-    def saved_states(self, runs: list) -> dict:
+    def saved_states(self, runs: dict[int, dict]) -> dict[int, dict]:
         out = {}
-        for run in runs:
-            source = run.get("input_artifact")
-            if not source or run.get("seed") is None:
-                continue
+        for seed, run in runs.items():
             row = self.repo.conn.execute(
                 "SELECT cp.artifact_hash AS digest FROM artifact_retention raw JOIN artifact_retention cp "
                 "ON cp.artifact_hash=raw.checkpoint_artifact WHERE raw.artifact_hash=? "
-                "AND cp.body_state IN ('present','transient')", (str(source),)).fetchone()
+                "AND cp.body_state IN ('present','transient')", (str(run["input_artifact"]),)).fetchone()
             if row is not None:
-                out[str(int(run["seed"]))] = {"artifact": str(row["digest"]), "input": str(source)}
+                out[int(seed)] = {"artifact": str(row["digest"]), "input": str(run["input_artifact"])}
         return out
 
     def _law_state(self, campaign_id: str, law: str, *, lock: bool = False) -> str | None:

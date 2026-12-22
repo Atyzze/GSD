@@ -948,7 +948,8 @@ the words by the folder's own route (`docs/ROADMAP.md`). From 1111 the same tags
 
 ## tools/floor_audit.py
 
-Did every seed of a law run as long as the floor asks (1100)? The floor (`scheduling/run_length_floor.py`) holds a seed's longest chain to the most any
+Did every seed of a start run as long as the floor asks (1100; from 1123 a floor is a start's own, and a bundle made by an earlier build is
+read by the rule its runs were under: a seed's longest chain, whichever start, against its whole law's)? The floor (`scheduling/run_length_floor.py`) holds a seed's longest chain to the most any
 seed of its law ran at a smaller size, from the size the design names (`limits.run_length_floor_from`); the audit reads a bundle's chains table the same
 way and splits every seed short of it four ways: ended as the floor allows (its budget, frozen, at the cap), never certified, ran before its floor was
 recorded, and missed, each miss named. Exit 3 where one is missed. From 1110 a seed is read on its longest run (its moves, its certificate, its
@@ -993,9 +994,9 @@ with the size and those starts (1095). A start is at rest where no seed of its l
 The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,
 criterion `certificate_audit_criterion_1.json`, committed before its runs). `sample` draws 187's laws of parts B and
 C from a bundle (`certificate_audit_1_laws.json`); `run` makes the runs not yet in its file, two at a time, under a
-counting window (`late_run`, the rule since 992, or `last_chunk`, 991's), the twin starts' cycle-rank split (`spread`,
-the rule since 993, or `absolute`, 992's) and the drift's widening (`lag_one`, the rule, or `tau`); `judge` reads them
-against the criterion,
+counting window (`late_run`, the rule since 992, or `last_chunk`, 991's) and the drift's widening (`lag_one`, the rule,
+or `tau`); the split between the twin starts that 992 and 993 set two ways left with 1123, so the recorded runs that
+differ in it are read and not made again; `judge` reads them against the criterion,
 writes the judged reading and, with `--compact`, the runs with each one's last two checks
 (`certificate_audit_1_runs.json`). Since 1021 each run also says every start's own verdict (`alone`: certified on
 its own, or the codes its last two checks name it by, and how many checks it had). About 25 minutes of two cores for
@@ -1003,7 +1004,7 @@ both windows.
 
     python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
     python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
-        [--structure absolute|spread] [--drift lag_one|tau]
+        [--drift lag_one|tau]
     python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
 
 ## tools/study_188_reading.py
@@ -1614,8 +1615,9 @@ contract 3 with its 7 MB table inside; to contract 3 and back it reads the same 
 ## tools/outputs_of_a_law.py
 
 What this tree puts out for one law: the sparse anchor law grown from five of the eight starts on both engines (64
-nodes on the Python engine, 64 to 1,024 on the Rust one, two seeds), with each seed's envelope, metrics, curves and
-chain record, and the law's readings and decision made from them. Its design is
+nodes on the Python engine, 64 to 1,024 on the Rust one, two seeds), each start a run of its own as the fleet runs it
+(1123): each run's envelope, metrics, curves and chain record, each seed's joined metrics, and the law's readings and
+decision made from them. Its design is
 `tests/fixtures/a_design_of_four_starts.json` (empty, random, square, cubic, 4D; since 823, when it replaced the
 starts of build 755 and the record was written again on the untouched tree with the new design first). Clock readings are left out and long arrays folded to a
 digest, so two runs on one tree write the same bytes. It is how a change that should move no output, or only named ones,
@@ -2142,19 +2144,6 @@ Whether the Campaigns page does what it says, against a real database.
     python3 tools/trial_campaign_manager.py           # twenty-two steps, about a minute
     python3 tools/trial_campaign_manager.py --json
     python3 tools/trial_campaign_manager.py --keep    # leave the trial campaigns behind
-
-## tools/twin_split_reading.py
-
-How often the twin split is what refuses a seed (1017): every seed of a bundle's `tables/chains.ndjson.gz` read by
-the failures its chains are held back by at its last check (`held_by`, 1010): certified; refused by the twin split
-alone (the chain from empty and the random start's apart in energy or structure, `STARTS_DISAGREED` or
-`STARTS_STRUCTURAL_DISAGREED`, and no other failure); the twin split among other failures; refused without it;
-refused with no chain named (the mean-degree cap, or a record from before 1010); unread. Each size on a line, each
-ending (ceiling, budget) beside, and every seed the split alone refused by its law. It reads the last check only, as
-the table keeps it; whether a seed would have certified without the split asks its last two checks, which the
-seed's record holds and the table does not.
-
-    python3 tools/twin_split_reading.py <bundle | bundle folder | bundle .tar.zst> [--json <reading.json>]
 
 ## tools/two_runs.py
 

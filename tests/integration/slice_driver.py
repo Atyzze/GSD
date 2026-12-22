@@ -145,9 +145,9 @@ def run_engine(var_dir: Path, database: str) -> None:
             "ORDER BY decision_id", (campaign, candidate)).fetchall()
         trail = [(r["at_n"], r["action"], r["rule"], r["next_n"], r["jobs_created"]) for r in rows]
         print("ENGINE TRAIL", trail, flush=True)
-        assert trail and trail[0] == (None, "run_next", "start", 64, 3), trail
-        assert len(trail) >= 4 and trail[1] == (64, "run_next", "base_block", 256, 3), trail
-        assert trail[2] == (256, "run_next", "base_block", 1024, 3), trail
+        assert trail and trail[0] == (None, "run_next", "start", 64, 6), trail
+        assert len(trail) >= 4 and trail[1] == (64, "run_next", "base_block", 256, 6), trail
+        assert trail[2] == (256, "run_next", "base_block", 1024, 6), trail
         assert trail[-1][1] == "done" and trail[-1][0] == 1024, trail
         row = repo.candidate(candidate, campaign)
         assert row["state"] == "DONE", (row["state"], row.get("state_reason"))
@@ -187,13 +187,14 @@ def check_the_rows(repo, var_dir: Path, campaign: str) -> None:
             assert row[field] == recorded[key][field], (key, field, row[field], recorded[key][field])
     seeds = rows.seeds(repo)
     assert seeds and all(seed["runs"] >= 1 for seed in seeds)
-    for measured in repo.conn.execute("SELECT candidate_id,n,seed,metrics_json FROM measurements WHERE campaign_id=?",
+    for measured in repo.conn.execute("SELECT candidate_id,n,start,seed,metrics_json FROM measurements WHERE campaign_id=?",
                                       (campaign,)).fetchall():
         metrics = json.loads(measured["metrics_json"])
-        read = {r["start"]: r for r in rows.readings(repo, campaign=campaign, law=measured["candidate_id"],
-                                                     n=int(measured["n"])) if r["seed"] == measured["seed"]}
-        assert set(read) == {"empty", *(metrics.get("chain_probes") or {})}, sorted(read)
-        assert read["empty"]["d_s"] == ((metrics.get("d_s") or {}).get("value")), (read["empty"], metrics.get("d_s"))
+        read = [r for r in rows.readings(repo, campaign=campaign, law=measured["candidate_id"], n=int(measured["n"]))
+                if (r["start"], r["seed"]) == (measured["start"], measured["seed"])]
+        assert len(read) == 1, "one reading a run"
+        own = metrics if measured["start"] == "empty" else metrics["chain_probes"][measured["start"]]
+        assert read[0]["d_s"] == ((own.get("d_s") or {}).get("value")), (read[0], own.get("d_s"))
     started = 0
     for summary in repo.conn.execute("SELECT candidate_id,n,summary_json FROM rung_summaries WHERE campaign_id=?",
                                      (campaign,)).fetchall():
@@ -225,33 +226,33 @@ def check_the_record(repo, var_dir: Path, campaign: str, candidate: str) -> None
         record = read_record(store, row["record_artifact"])
         sizes.setdefault(n, []).append(store.stat(row["record_artifact"]).st_size)
         assert record["n"] == n and record["candidate_id"] == candidate
-        chains = {block["start"]: block for block in record["chains"]}
-        for chain in ("empty", "given"):
-            block = chains[chain]
-            assert block["graph"]["edges"] >= 0 and len(block["graph"]["sha256"]) == 64
-            columns = block["trajectory"]["columns"]
-            assert block["trajectory"]["points"] > 0 and "energy" in columns and "term0.coefficient" in columns
-            assert any(v is not None for v in columns.get("triangles") or []), (chain, sorted(columns))
-            assert sum((block["accounting"] or {}).get("counts", {}).values()) > 0, chain
-        for chain in chains.values():
-            late = chain["late_change"]
-            assert "snapshots" not in chain and late is not None and 0.0 <= late["overlap"] <= 1.0, (chain["start"], late)
+        assert [block["start"] for block in record["chains"]] == [job["start"]], "a job runs its one start"
+        block = record["chains"][0]
+        assert block["graph"]["edges"] >= 0 and len(block["graph"]["sha256"]) == 64
+        columns = block["trajectory"]["columns"]
+        assert block["trajectory"]["points"] > 0 and "energy" in columns and "term0.coefficient" in columns
+        assert any(v is not None for v in columns.get("triangles") or []), (job["start"], sorted(columns))
+        assert sum((block["accounting"] or {}).get("counts", {}).values()) > 0, job["start"]
+        late = block["late_change"]
+        assert "snapshots" not in block and late is not None and 0.0 <= late["overlap"] <= 1.0, (job["start"], late)
         assert all("certificate" in chunk for chunk in record["sampling_checkpoints"])
         cost = json.loads(repo.conn.execute("SELECT resource_json FROM attempts WHERE job_id=? AND exit_code=0",
                                             (job["job_id"],)).fetchone()["resource_json"])["cost"]
         assert cost["child"]["io"] and "cpu_seconds" in cost["bookkeeping"], cost
     print("CHAIN RECORD BYTES", {n: (len(v), sum(v) // max(1, len(v))) for n, v in sorted(sizes.items())}, flush=True)
-    for row in repo.conn.execute("SELECT n,metrics_json FROM measurements WHERE campaign_id=? AND candidate_id=?",
-                                 (campaign, candidate)).fetchall():
-        metrics = json.loads(row["metrics_json"])
-        for key in ("census", "log_diameter", "move_accounting", "descent", "couplings"):
-            assert metrics.get(key) is not None, (row["n"], key)
-        assert metrics["census"]["empty"]["largest_component"]["diameter"]["lower_bound"] is not None
-        assert metrics["census"]["given"] is not None
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    for row in repo.runs(candidate, ANALYSIS_VERSION, campaign):
+        for key in ("census", "move_accounting", "descent", "couplings"):
+            assert row["metrics"].get(key) is not None, (row["n"], row["start"], key)
+        assert list(row["metrics"]["census"]) == [row["start"]]
+    for row in repo.measurements(candidate, ANALYSIS_VERSION, campaign):
+        assert row["metrics"].get("log_diameter") is not None, row["n"]
+        assert row["metrics"]["census"]["empty"]["largest_component"]["diameter"]["lower_bound"] is not None
+        assert row["metrics"]["census"]["given"] is not None
     for row in repo.conn.execute("SELECT n,summary_json FROM rung_summaries WHERE campaign_id=? AND candidate_id=?",
                                  (campaign, candidate)).fetchall():
         summary = json.loads(row["summary_json"])
-        for key in ("census", "withheld", "equilibration_structural_split", "couplings", "log_diameter_unknown"):
+        for key in ("census", "withheld", "couplings", "log_diameter_unknown"):
             assert key in summary, (row["n"], key)
     decisions = [dict(r) for r in repo.conn.execute(
         "SELECT action,rule,reason,next_n,at_n,priority,facts_json,inputs_json,context_json FROM engine_decisions "
@@ -344,9 +345,9 @@ def run_every_chain(var_dir: Path, database: str, let_through: bool = False) -> 
             assert sorted(facts["chains"]) == sorted(["empty", *given_chains]), facts.get("chains")
             verdict = replay_matches(dict(decision, inputs=decision["inputs_json"]))
             assert verdict["matches"], (decision["rule"], verdict)
-        for row in repo.conn.execute("SELECT n,metrics_json FROM measurements WHERE campaign_id=? AND candidate_id=?",
-                                     (campaign, candidate)).fetchall():
-            metrics = json.loads(row["metrics_json"])
+        from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+        for row in repo.measurements(candidate, ANALYSIS_VERSION, campaign):
+            metrics = row["metrics"]
             more = given_chains[1:]
             every = sorted(["empty", "given", *more])
             assert "more_given" not in metrics["census"] and sorted(metrics["census"]) == every, row["n"]
@@ -367,7 +368,7 @@ def run_every_chain(var_dir: Path, database: str, let_through: bool = False) -> 
             row = repo.conn.execute("SELECT record_artifact FROM artifact_retention WHERE artifact_hash=?",
                                     (job["result_artifact"],)).fetchone()
             record = read_record(store, row["record_artifact"])
-            assert sorted(chain["start"] for chain in record["chains"][2:]) == sorted(given_chains[1:]), job["job_id"]
+            assert [chain["start"] for chain in record["chains"]] == [job["start"]], job["job_id"]
         page = readings_route.structure(repo, campaign, candidate)
         assert [c["name"] for c in page["chains"]["every_chain"]] == ["empty", *given_chains]
         assert page["given_start"].startswith("the random start, random_mean_degree_")

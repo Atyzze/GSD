@@ -38,15 +38,15 @@ def _campaign(repo, tmp_path, name: str, multiplier: int = 1) -> dict:
     return repo.campaign(campaign_id)
 
 
-def _asked(repo, campaign: dict, seeds: list[int], log: _Log) -> int:
+def _asked(repo, campaign: dict, seeds: list[int], log: _Log, start: str = "empty") -> int:
     from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung
     return enqueue_simulation_rung(repo, log, campaign, repo.candidate(LAW, campaign["campaign_id"]), 64, seeds,
-                                   "decider")
+                                   "decider", starts=[start])
 
 
-def _job(repo, campaign_id: str, seed: int) -> dict:
-    return dict(repo.conn.execute("SELECT * FROM jobs WHERE campaign_id=? AND candidate_id=? AND seed=?",
-                                  (campaign_id, LAW, seed)).fetchone())
+def _job(repo, campaign_id: str, seed: int, start: str = "empty") -> dict:
+    return dict(repo.conn.execute("SELECT * FROM jobs WHERE campaign_id=? AND candidate_id=? AND seed=? AND start=?",
+                                  (campaign_id, LAW, seed, start)).fetchone())
 
 
 def _ran(repo, campaign_id: str, seed: int, *, measured: bool = True) -> str:
@@ -112,6 +112,9 @@ def test_a_seed_done_and_measured_in_one_campaign_is_kept_in_the_next_that_asks_
         assert waiting["status"] == "queued" and waiting["next_attempt_utc"] > kept["created_utc"], (
             "a twin not yet measured: asked, and waiting for it, so no worker takes it meanwhile")
         assert kept_runs.in_flight(repo, edges["campaign_id"], LAW, 64, 1, 0, waiting["spec_json"])["status"] == kept_runs.UNMEASURED
+        assert _asked(repo, edges, [0], log, "given") == 1 and _job(repo, edges["campaign_id"], 0, "given")["status"] == "queued", (
+            "the same seed from another start is another run")
+        repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE start='given'")
         fresh = _job(repo, edges["campaign_id"], 2)
         assert fresh["status"] == "queued" and fresh["next_attempt_utc"] is None, "a seed no campaign ran: run now"
         twin = _job(repo, blind["campaign_id"], 1)

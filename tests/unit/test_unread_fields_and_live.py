@@ -79,12 +79,12 @@ def test_every_field_on_an_extension_cell_comes_back_populated():
     _, cell, base_cell = _extension_fixture()
     walked = {"mean_degree", "connected_fraction", "clustering", "half_volume_radius",
               "two_core_fraction", "degree_heterogeneity", "rung_terminal_classification",
-              "chains_verdict", "probes"}
+              "probes"}
     missing = sorted(walked - set(cell))
     assert not missing, (
         f"a base-block cell carries these and the extension does not: {missing}. "
         "Every reader that walks a rung walks both.")
-    assert walked <= set(base_cell) | {"chains_verdict"}, (
+    assert walked <= set(base_cell), (
         "this list has drifted from the base-block cell it mirrors")
     unsourced = sorted(k for k, v in cell.items()
                        if k != "probes" and v is None and base_cell.get(k) is not None)

@@ -33,8 +33,8 @@ def test_the_collector_streams_its_json_rows_and_keeps_only_what_they_parse_to(i
             repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                               "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", now))
             repo.conn.execute(
-                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-                "metrics_json,curves_artifact,created_utc,probe_seconds_d_s) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+                "metrics_json,curves_artifact,created_utc,probe_seconds_d_s) VALUES(?,?,?,?,?,'empty',?,?,?,?,?,?)",
                 (campaign_id, f"an-{i:06d}", laws[i % 5], 64 << (2 * (i % 3)), i, version, artifact,
                  json.dumps(_metrics(i)), None, now, 0.25))
         for k, law in enumerate(laws):
@@ -47,12 +47,12 @@ def test_the_collector_streams_its_json_rows_and_keeps_only_what_they_parse_to(i
         snapshot = collect_replication_snapshot(repo, campaign_id)
         assert not repo.conn.in_transaction, "the snapshot's transaction ends when it is collected"
     primary = snapshot["campaign_snapshots"][0]
-    rows = primary["measurements"]
-    assert len(rows) == count and all("metrics_json" not in row for row in rows)
+    rows = primary["runs"]
+    assert len(rows) == count == len(primary["measurements"]) and all("metrics_json" not in row for row in rows)
     assert all(row["metrics"] == stored[row["analysis_id"]] for row in rows)
-    assert list(rows[0]) == ["analysis_id", "input_artifact", "candidate_id", "n", "seed", "created_utc",
+    assert list(rows[0]) == ["analysis_id", "input_artifact", "candidate_id", "n", "start", "seed", "created_utc",
                              "probe_seconds_d_s", "probe_seconds_d_v", "probe_seconds_d_b", "probe_seconds_d_w",
-                             "producer_job", "metrics"], "the columns in their order, the parsed metrics last"
+                             "metrics"], "the columns in their order, the parsed metrics last"
     assert next(iter(rows[0]["metrics"])) is next(iter(rows[1]["metrics"])), "a batch's rows share their keys"
     rungs = primary["rungs"]
     assert len(rungs) == 15 and all(set(row) == {"candidate_id", "n", "created_utc", "summary"} for row in rungs)

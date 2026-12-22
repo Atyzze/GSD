@@ -8,6 +8,7 @@ from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
 from graph_scale_dynamics.domain.names import TWINS
+from graph_scale_dynamics.services.worker.branch import RESUME_FROM
 
 
 def initial_sweeps_multiplier(spec: dict, n: int) -> int:
@@ -123,12 +124,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         "max_sweeps_multiplier": int(sampling.get("max_sweeps_multiplier",
                                                   policy.get("max_sweeps_multiplier", 64))),
         "min_effective_samples": float(policy.get("min_effective_samples", 8)),
-        "equilibration_split_z": float(policy.get("equilibration_split_z", 3.0)),
         "stationarity_drift_max": float(policy.get("stationarity_drift_max", 3.0)),
-        "equilibration_connected_delta_max": float(policy.get("equilibration_connected_delta_max", 0.25)),
-        "equilibration_two_core_delta_max": float(policy.get("equilibration_two_core_delta_max", 0.25)),
-        "equilibration_cycle_density_delta_max": float(policy.get("equilibration_cycle_density_delta_max", 0.15)),
-        "equilibration_component_count_delta_max": float(policy.get("equilibration_component_count_delta_max", 0.10)),
         **{key: float(policy[key]) for key in CERTIFICATE_OVERRIDES if key in policy},
         "given_start": resolve_given_start(campaign_spec, n, candidate_id, candidate_spec),
         "mean_degree_cap": (float(lim["mean_degree_window"]["max"])
@@ -136,7 +132,6 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         "work_budget": int(work_budget(campaign_spec, n)),
         "work_unit": work_unit(campaign_spec),
         **more,
-        **({"lattice_chains_meet": False} if starts and sampling.get("lattice_chains_meet") is False else {}),
         **({"seed_policy": seed_policy_of(sampling)} if seed_policy_of(sampling) else {}),
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
@@ -167,28 +162,28 @@ def seeds_of(campaign_spec: dict | None, count: int) -> list[int]:
     return list(range(first, first + int(count)))
 
 
-OF_STARTS = "of_starts"
-
-
-def start_list(campaign_spec: dict, starts) -> list[str] | None:
-    from graph_scale_dynamics.domain.campaign import given_start_names
+def starts_asked(campaign_spec: dict, starts) -> tuple[str, ...]:
+    from graph_scale_dynamics.domain.campaign import start_key, start_names
+    names = start_names(campaign_spec)
+    every = tuple(names)
     if starts is None:
-        return None
-    names = list(given_start_names(campaign_spec))
-    if not isinstance(starts, (list, tuple)) or not all(isinstance(name, str) for name in starts):
-        raise ValueError("a job's starts are a list of its campaign's starts by name")
-    unknown = sorted(set(starts) - set(names) - {"empty"})
+        return every
+    if not isinstance(starts, (list, tuple)) or not starts or not all(isinstance(name, str) for name in starts):
+        raise ValueError("a run's starts are a list of its campaign's starts by name")
+    wanted = {start_key(campaign_spec, name) for name in starts}
+    unknown = sorted(wanted - set(every))
     if unknown:
-        raise ValueError(f"no start of this campaign is named {', '.join(unknown)}: its starts are {', '.join(names)}")
-    chosen = [name for index, name in enumerate(names) if index == 0 or name in starts]
-    return None if chosen == names else chosen
+        raise ValueError(f"no start of this campaign is named {', '.join(unknown)}: its starts are "
+                         f"{', '.join(names.values())}")
+    return tuple(start for start in every if start in wanted)
 
 
-def with_starts(one_shot: dict, chosen: list[str] | None) -> dict:
-    if chosen is None:
-        return one_shot
-    return dict(one_shot, more_given=[dict(start) for start in one_shot.get("more_given") or []
-                                      if start.get("name") in chosen])
+def of_one_start(one_shot: dict, start: str) -> dict:
+    kept = {key: value for key, value in one_shot.items() if key not in ("given_start", "more_given")}
+    if start == "given" and one_shot.get("given_start"):
+        kept["given_start"] = one_shot["given_start"]
+    more = [dict(given) for given in one_shot.get("more_given") or [] if given.get("name") == start]
+    return dict(kept, only=start, **({"more_given": more} if more else {}))
 
 
 def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
@@ -198,9 +193,10 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                             execution_overrides: dict | None = None,
                             resource_limits: dict | None = None,
                             replicate: int = 0, budget_scale: float = 1.0,
-                            revive_cancelled: bool = False, starts: list[str] | None = None) -> int:
+                            revive_cancelled: bool = False, starts: list[str] | None = None,
+                            done: frozenset | set = frozenset(), resume_from: dict | None = None) -> int:
     spec = campaign["spec"]
-    chosen = start_list(spec, starts)
+    asked = starts_asked(spec, starts)
     candidate_spec = candidate["spec"]
     if isinstance(sweeps_multiplier, bool) or not isinstance(sweeps_multiplier, int) \
             or sweeps_multiplier < 1:
@@ -214,33 +210,33 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     seed_values = list(seeds)
     if not bool((spec.get("sampling_contract") or {}).get("one_shot", True)):
         raise ValueError("every simulation job is one-shot; this spec's sampling contract is not")
-    one_shot = with_starts(one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec), chosen)
+    one_shot = one_shot_policy(spec, n, candidate["candidate_id"], candidate_spec)
     if isinstance(budget_scale, bool) or not isinstance(budget_scale, (int, float)) or budget_scale <= 0:
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))
     created = kept = 0
     from graph_scale_dynamics.operations import kept_runs
-    for seed in seed_values:
-        stage = f"{stage_prefix}_n{n}" + ("" if sweeps_multiplier == 1 else f"_x{sweeps_multiplier}")
+    stage = f"{stage_prefix}_n{n}" + ("" if sweeps_multiplier == 1 else f"_x{sweeps_multiplier}")
+    overrides = dict(execution_overrides or {})
+    policy = overrides.pop("one_shot", one_shot)
+    if float(budget_scale) != 1.0:
+        policy = dict(policy, work_budget=budget)
+    priority = int(queue_priority) if queue_priority is not None else n
+    for seed, start in ((seed, start) for seed in seed_values for start in asked if (seed, start) not in done):
+        saved = (resume_from or {}).get(seed)
         jid = make_job_id(campaign["campaign_id"], candidate["candidate_id"], JobKind.SIMULATE.value,
-                          stage, n, seed, replicate, ENGINE_VERSION)
-        execution = {"sweeps_multiplier": sweeps_multiplier, **({OF_STARTS: list(chosen)} if chosen else {})}
-        if one_shot is not None:
-            execution["one_shot"] = one_shot
-        execution.update(dict(execution_overrides or {}))
-        if float(budget_scale) != 1.0 and isinstance(execution.get("one_shot"), dict):
-            execution["one_shot"] = dict(execution["one_shot"], work_budget=budget)
+                          stage, n, seed, replicate, ENGINE_VERSION, start)
         job_spec = {"candidate_spec": candidate_spec,
                     "engine_version": ENGINE_VERSION,
-                    "execution": execution,
+                    "execution": {"sweeps_multiplier": sweeps_multiplier, "one_shot": of_one_start(policy, start), **overrides,
+                                  **({RESUME_FROM: dict(saved)} if saved else {})},
                     "resource_limits": dict(resource_limits
                                             if resource_limits is not None
                                             else (spec.get("resource_limits") or {})),
                     "rung_extension": dict(spec.get("rung_extension") or {}),
-                    "max_attempts": 0 if one_shot is not None else 3, "record_points": 240}
-        priority = int(queue_priority) if queue_priority is not None else n
+                    "max_attempts": 0, "record_points": 240}
         if not sealed and kept_runs.keep(repo, job_id=jid, campaign_id=campaign["campaign_id"],
-                                         law=candidate["candidate_id"], stage=stage, n=n, seed=seed,
+                                         law=candidate["candidate_id"], stage=stage, n=n, seed=seed, start=start,
                                          replicate=replicate, spec=job_spec, priority=priority,
                                          requested_by=requested_by):
             created += 1
@@ -248,7 +244,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
             continue
         if repo.insert_job(
             job_id=jid, campaign_id=campaign["campaign_id"], candidate_id=candidate["candidate_id"],
-            kind=JobKind.SIMULATE.value, stage=stage, n=n, seed=seed, replicate=replicate,
+            kind=JobKind.SIMULATE.value, stage=stage, n=n, seed=seed, start=start, replicate=replicate,
             spec=job_spec, priority=priority, requested_by=requested_by, sealed=sealed,
         ):
             created += 1

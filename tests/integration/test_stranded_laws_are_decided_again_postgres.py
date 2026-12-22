@@ -45,8 +45,8 @@ def _job(repo, campaign, law, job_id, *, n, status):
         repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,"
                           "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", None, "{}", "t"))
         repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,"
-                          "seed,producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
-                          "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                          "seed,start,producer_job,status,error,error_class,attempts,created_utc,updated_utc) "
+                          "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?)",
                           (campaign, artifact, ANALYSIS_VERSION, law, n, 0, job_id, "done", None, None, 1, "t", "t"))
 
 

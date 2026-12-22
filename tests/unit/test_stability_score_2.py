@@ -75,7 +75,7 @@ def _snapshot(table):
                 "sampling_checkpoints": [{"multiplier": 8, "passed": not capped, "failures": [], "mean_degree": 3.0,
                                           "effective_samples": 12, "wall_seconds_so_far": 5}]}}})
             spend.append({"candidate_id": cid, "n": n, "core_seconds": 10.0 * (k + 1) * (2 if i == 0 else 1)})
-    return {"campaign": {"spec": spec}, "rungs": rungs, "measurements": measurements, "rung_spend": spend,
+    return {"campaign": {"spec": spec}, "rungs": rungs, "runs": measurements, "rung_spend": spend,
             "candidates": cands, "operational_terminals": [], "calibration": table, "phenotypes": []}
 
 

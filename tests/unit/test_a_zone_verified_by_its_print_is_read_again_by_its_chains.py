@@ -64,7 +64,8 @@ def test_the_runs_that_read_a_class_again_at_16384_are_named_so_and_planned_as_o
     assert not zone_live.classing(state, "10", "cd" * 32), "a zone's own step in the same campaign stays a zone's"
     assert zone_live.part_of(state, zone_live.CLASSING, "10", law) == "its class read again at N=16,384, 1 seed"
     spec = {"ladder": [64, 256, 1024, 4096, 16384, 65536], "default_seeds": 3}
-    assert zone_live.planned_of(spec, zone_live.CLASSING, zone_live.second_of(state)) == ([64, 256, 1024, 4096, 16384], 1)
+    assert zone_live.planned_of(spec, zone_live.CLASSING, zone_live.second_of(state)) == ([64, 256, 1024, 4096, 16384], 2), (
+        "one seed is one run from empty and one from the random start")
     finished = {"campaigns": {"E": "10"}, "dex_groups": {"second": dict(state["dex_groups"]["second"], done_utc="x")}}
     assert not zone_live.classing(finished, "10", law), "once the second size is read, a run there is the zone's"
     assert zone_live.ROLES.index(zone_live.CLASSING) < zone_live.ROLES.index(zone_live.ZONE)

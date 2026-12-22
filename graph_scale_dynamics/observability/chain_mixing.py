@@ -7,9 +7,8 @@ import numpy as np
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.measurements.certificate import integrated_autocorrelation_time
 from graph_scale_dynamics.observability.meeting_reading import rung_meeting_reading
-from graph_scale_dynamics.scaleflow.equilibration import CHAINS_DISAGREED_CODES, failure_codes
 
-CONTRACT = "rung-chain-mixing-2"
+CONTRACT = "rung-chain-mixing-3"
 OBSERVABLES = ("energy_per_node", "mean_degree", "isolated_fraction")
 MIN_POINTS = 8
 
@@ -106,16 +105,12 @@ def rung_mixing(seed_metrics: list[dict]) -> dict:
             "equilibrium_rhat": None if expected is None else round(expected, 6),
             "excess": None if rhat is None or expected is None else round(rhat - expected, 6),
         }
-    chains_disagreed = sum(
-        1 for m in seed_metrics
-        if failure_codes(((m.get("health") or {}).get("rung_terminal") or {}).get("failures")) & CHAINS_DISAGREED_CODES)
     seconds = [seed_seconds(m.get("chain_mixing") or {}) for m in seed_metrics]
     out = {
         "contract": CONTRACT,
         "seeds": len(seed_metrics),
         "seeds_with_moments": len(moments),
         "observables": observables,
-        "seeds_with_chains_disagreement": chains_disagreed,
         "meeting_reading": rung_meeting_reading(seed_metrics),
         "chain_seconds": {
             "empty": round(sum(float(s.get(CL.FROM_EMPTY) or 0.0) for s in seconds), 3),

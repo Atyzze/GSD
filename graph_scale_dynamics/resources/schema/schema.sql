@@ -224,6 +224,7 @@ CREATE TABLE analysis_queue (
     candidate_id text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text NOT NULL,
     producer_job text NOT NULL,
     priority bigint DEFAULT 100 NOT NULL,
     status text DEFAULT 'queued'::text NOT NULL,
@@ -398,6 +399,7 @@ CREATE TABLE campaign_archive_measurements (
     candidate_id text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text NOT NULL,
     analysis_version text NOT NULL,
     source_artifact text NOT NULL,
     curves_source_artifact text,
@@ -417,6 +419,7 @@ CREATE TABLE campaign_archive_runs (
     candidate_id text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text NOT NULL,
     replicate integer DEFAULT 0 NOT NULL,
     source_artifact text NOT NULL,
     source_size_bytes bigint NOT NULL,
@@ -649,6 +652,7 @@ CREATE TABLE jobs (
     stage text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text DEFAULT 'empty'::text NOT NULL,
     replicate integer DEFAULT 0 NOT NULL,
     spec_json text NOT NULL,
     priority bigint DEFAULT 100 NOT NULL,
@@ -906,6 +910,7 @@ CREATE TABLE measurements (
     candidate_id text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text NOT NULL,
     analysis_version text NOT NULL,
     input_artifact text NOT NULL,
     metrics_json text NOT NULL,
@@ -1211,6 +1216,7 @@ CREATE TABLE seed_chains (
     candidate_id text NOT NULL,
     n bigint NOT NULL,
     seed integer NOT NULL,
+    start text NOT NULL,
     replicate integer DEFAULT 0 NOT NULL,
     sweeps_multiplier integer DEFAULT 1 NOT NULL,
     execution_key text NOT NULL,
@@ -1360,7 +1366,7 @@ CREATE VIEW readings AS
     m.seed,
     m.analysis_version,
     m.input_artifact,
-    side.start,
+    m.start,
     (COALESCE((side.probes #>> '{d_s,value}'::text[]), (side.probes #>> '{d_s,d_s}'::text[])))::double precision AS d_s,
     ((side.probes #>> '{d_s,se}'::text[]))::double precision AS d_s_se,
     (COALESCE((side.probes #>> '{d_V,value}'::text[]), (side.probes #>> '{d_V,d_V_window}'::text[])))::double precision AS d_v,
@@ -1372,12 +1378,11 @@ CREATE VIEW readings AS
     ((side.probes ->> 'half_volume_radius'::text))::double precision AS half_volume_radius,
     side.probes
    FROM measurements m,
-    LATERAL ( SELECT 'empty'::text AS start,
-            ((m.metrics_json)::jsonb - 'chain_probes'::text) AS probes
-        UNION ALL
-         SELECT each.key AS start,
-            each.value AS probes
-           FROM jsonb_each(COALESCE(((m.metrics_json)::jsonb -> 'chain_probes'::text), '{}'::jsonb)) each(key, value)) side;
+    LATERAL ( SELECT
+                CASE
+                    WHEN (m.start = 'empty'::text) THEN ((m.metrics_json)::jsonb - 'chain_probes'::text)
+                    ELSE COALESCE(((m.metrics_json)::jsonb #> ARRAY['chain_probes'::text, m.start]), '{}'::jsonb)
+                END AS probes) side;
 
 -- view rung_readings
 
@@ -1414,6 +1419,7 @@ CREATE VIEW rung_readings AS
 CREATE VIEW seeds AS
  SELECT sc.candidate_id AS law,
     sc.n,
+    sc.start,
     sc.seed,
     sc.replicate,
     sc.execution_key,
@@ -1422,7 +1428,7 @@ CREATE VIEW seeds AS
     array_agg(DISTINCT sc.campaign_id) AS batches,
     array_agg(sc.job_id ORDER BY sc.created_utc) AS jobs
    FROM seed_chains sc
-  GROUP BY sc.candidate_id, sc.n, sc.seed, sc.replicate, sc.execution_key;
+  GROUP BY sc.candidate_id, sc.n, sc.start, sc.seed, sc.replicate, sc.execution_key;
 
 -- view zone_edges
 
@@ -2035,7 +2041,7 @@ CREATE INDEX rung_operational_terminals_candidate ON rung_operational_terminals 
 
 -- index seed_chains_identity
 
-CREATE INDEX seed_chains_identity ON seed_chains USING btree (candidate_id, n, seed, replicate, execution_key);
+CREATE INDEX seed_chains_identity ON seed_chains USING btree (candidate_id, n, start, seed, replicate, execution_key);
 
 -- index seed_chains_campaign
 

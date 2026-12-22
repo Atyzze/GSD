@@ -12,7 +12,7 @@ HANG_AUTOPSY_CONTRACT = "gsd-hang-autopsy-1"
 
 def _health_by_candidate_rung(snapshot: dict) -> dict[tuple[str, int], list[dict]]:
     out: dict[tuple[str, int], list[dict]] = defaultdict(list)
-    for row in snapshot.get("measurements") or []:
+    for row in snapshot.get("runs") or []:
         health = ((row.get("metrics") or {}).get("health") or {})
         if health:
             out[(str(row.get("candidate_id")), int(row.get("n")))].append(health)

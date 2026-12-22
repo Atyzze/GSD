@@ -26,7 +26,7 @@ def rung_from_entry(n: int, entry: dict, seeds=(), structure: dict | None = None
              if isinstance(entry.get(f"{probe}_valid_fraction"), (int, float))}
     small_world = entry.get("small_world_fraction")
     return Rung(n=int(n), mean_degree=entry["mean_degree"], connected_fraction=entry.get("connected_fraction"),
-                probes=probes, chains_disagreed=entry.get("chains_verdict") == "CHAINS_DISAGREED",
+                probes=probes,
                 seeds_measured=int(entry.get("measurement_seed_count") or 0), seeds=tuple(seeds),
                 structure=dict(structure or {}),
                 d_s_refusal=(bucket if bucket.startswith("REFUSED") and "d_s" not in probes else None),

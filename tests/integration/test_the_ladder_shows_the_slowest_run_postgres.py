@@ -32,8 +32,8 @@ def _measured(repo, campaign_id: str, job_id: str, seed: int, n: int, terminal: 
                       "created_utc) VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job_id, "{}", now))
     repo.conn.execute("UPDATE jobs SET status='done',result_artifact=? WHERE job_id=?", (artifact, job_id))
     repo.conn.execute(
-        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-        "metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+        "metrics_json,curves_artifact,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?)",
         (campaign_id, f"an-{job_id}", LAW, n, seed, "analysis-5.3.0", artifact,
          json.dumps({"health": {"rung_terminal": terminal}}), None, now))
 
@@ -249,7 +249,7 @@ def test_a_seed_still_running_shows_its_graphs_and_the_memory_its_worker_holds_n
         repo.heartbeat("executor-4-1", {"job": "another", "pss_now": 5000 * MIB}, paced=True)
     rung = _ladder(dsn, campaign_id)[16384]
     assert rung["running_peak_bytes"] == 900 * MIB and rung["running_memory_bytes"] == 700 * MIB
-    assert rung["running_graphs"] == rung["chains_per_seed"], "its graphs, one a start, being grown now"
+    assert rung["running_graphs"] == 1, "a run grows the graph of its one start"
     assert rung["peak_bytes_median"] is None, "no average yet, the live values beside it"
     from graph_scale_dynamics.services.api.study_scope import merge_ladder
     both = {int(r["n"]): r for r in merge_ladder([[rung], [dict(rung, running_peak_bytes=100 * MIB)]])}[16384]

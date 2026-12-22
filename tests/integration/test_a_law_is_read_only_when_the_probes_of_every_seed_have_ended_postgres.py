@@ -21,8 +21,8 @@ def _probe(repo, campaign: str, law: str, job_id: str, status: str) -> None:
     now, artifact = utc_now(), f"artifact-{job_id}"
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job_id, "{}", now))
-    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                      "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                      "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
                       (str(campaign), artifact, ANALYSIS_VERSION, law, 4096, 2, job_id, status, now, now))
 
 

@@ -48,7 +48,7 @@ def test_the_scorer_survives_a_refusal_code_on_a_rung():
             summary["d_B"] = {"valid": True, "mean": 1.5, "se": 0.01}
         summary["connected_fraction"] = 1.0
         return {"n": n, "summary": summary,
-                "terminal_classification": "EQUILIBRATED_ACTIVE", "chains_verdict": None}
+                "terminal_classification": "EQUILIBRATED_ACTIVE"}
 
     for code in RefusalCode:
         rows = [row(64, code.value), row(256, code.value),

@@ -10,6 +10,7 @@ import pytest
 from graph_scale_dynamics.artifact_store import graph_archive as A
 from graph_scale_dynamics.artifact_store.chain_record import graph_digest, read_record, sorted_pairs
 from graph_scale_dynamics.operations import graph_keep as G
+from tests.support.starts import EVERY as STARTS
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIGS = ROOT / "graph_scale_dynamics" / "resources" / "configs"
@@ -48,17 +49,19 @@ def _the_fleet_s_engine() -> str:
     return DEFAULT_ENGINE if _available(DEFAULT_ENGINE) else "python"
 
 
-def _job(blobs: Path, *, asked: bool = True, n: int = N) -> dict:
+def _job(blobs: Path, *, start: str = "empty", asked: bool = True, n: int = N) -> dict:
     from graph_scale_dynamics.domain.version import ROOT as PKG_ROOT, environment_fingerprint, source_fingerprint
     from graph_scale_dynamics.dsl.dsl import fingerprint
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start
     law = _law()
-    job = {"job_id": "c" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": n, "seed": SEED,
+    job = {"job_id": f"{STARTS.index(start):x}" * 64, "candidate_spec": law, "candidate_id": fingerprint(law), "n": n, "seed": SEED,
+           "start": start,
            "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),
                                     "environment_fingerprint": environment_fingerprint(), "build_number": 1051,
                                     "lease_generation": 1, "worker_owner": "test"},
-           "execution": {"sweeps_multiplier": 1, "one_shot": _eight_starts(law, n) if n == N else _policy(),
+           "execution": {"sweeps_multiplier": 1, "one_shot": of_one_start(_eight_starts(law, n) if n == N else _policy(), start),
                          "engine": _the_fleet_s_engine()}}
     if asked:
         job["graph_archive"] = {"root": str(G.root_of(blobs)), "why": G.PUSHED, "campaign_id": "7"}
@@ -77,10 +80,9 @@ def _run_child(tmp: Path, job: dict) -> dict:
 def ran(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("kept")
     blobs = tmp / "var" / "blobs"
-    job = _job(blobs)
-    manifest = _run_child(tmp, job)
-    return {"tmp": tmp, "blobs": blobs, "job": job, "manifest": manifest,
-            "archive": A.GraphArchive(G.root_of(blobs))}
+    jobs = {start: _job(blobs, start=start) for start in STARTS}
+    manifests = {start: _run_child(tmp, job) for start, job in jobs.items()}
+    return {"tmp": tmp, "blobs": blobs, "jobs": jobs, "manifests": manifests, "archive": A.GraphArchive(G.root_of(blobs))}
 
 
 def _torus(side: int) -> list[tuple[int, int]]:
@@ -132,29 +134,29 @@ def test_the_archive_writes_each_graph_and_entry_once_and_its_check_finds_a_chan
                for problem in archive.check())
 
 
-def test_the_child_keeps_every_start_s_final_graph_of_a_law_it_is_asked_to_under_its_record_s_digest(ran):
+def test_the_child_keeps_the_final_graph_of_each_start_s_run_of_a_law_it_is_asked_to_under_its_record_s_digest(ran):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    note = ran["manifest"]["graph_archive"]
-    assert note["contract"] == G.CONTRACT and note["entry"] is True and note["graphs"] == 8, note
-    entries = ran["archive"].entries()
-    assert [e["name"] for e in entries] == [ran["job"]["job_id"]]
-    entry = entries[0]
-    assert sorted(chain["start"] for chain in entry["chains"]) == [
-        "bcc", "cubic", "empty", "fcc", "given", "square", "tesseract", "triangular"], "every start, its end state"
-    assert (entry["law"], entry["n"], entry["seed"], entry["campaign_id"], entry["why"], entry["source"]) == (
-        ran["job"]["candidate_id"], N, SEED, "7", G.PUSHED, G.RUN)
-    assert entry["engine"] == _the_fleet_s_engine() and entry["directed"] is False and entry["build"] == 1051
     from graph_scale_dynamics.reporting import science_contract
-    assert entry["science"] == science_contract.science()[0]["sha256"], "made under the science it names"
-    assert entry["certified"] in (True, False) and entry["seed_ended"]
-    record = read_record(BlobStore.reader(ran["blobs"]), ran["manifest"]["record_digest"])
-    recorded = {chain["start"]: chain["graph"]["sha256"] for chain in record["chains"]}
-    assert {chain["start"]: chain["sha256"] for chain in entry["chains"]} == recorded, (
-        "each chain run's graph is archived under the digest its run's record carries")
-    for chain in entry["chains"]:
-        edges = ran["archive"].graph(N, chain["sha256"])
-        assert len(edges) == chain["edges"] and {"held_back", "held_by", "refused_alone"} <= set(chain)
-    assert ran["archive"].spec(A.LAWS, entry["law_spec"]) == ran["job"]["candidate_spec"]
+    entries = {entry["name"]: entry for entry in ran["archive"].entries()}
+    assert sorted(entries) == sorted(job["job_id"] for job in ran["jobs"].values()), "an entry a run, a run a start"
+    for start, job in ran["jobs"].items():
+        manifest, entry = ran["manifests"][start], entries[job["job_id"]]
+        note = manifest["graph_archive"]
+        assert note["contract"] == G.CONTRACT and note["entry"] is True and note["graphs"] == 1, note
+        assert [chain["start"] for chain in entry["chains"]] == [start]
+        assert (entry["law"], entry["n"], entry["seed"], entry["campaign_id"], entry["why"], entry["source"]) == (
+            job["candidate_id"], N, SEED, "7", G.PUSHED, G.RUN)
+        assert entry["engine"] == _the_fleet_s_engine() and entry["directed"] is False and entry["build"] == 1051
+        assert entry["science"] == science_contract.science()[0]["sha256"], "made under the science it names"
+        assert entry["certified"] in (True, False) and entry["seed_ended"]
+        record = read_record(BlobStore.reader(ran["blobs"]), manifest["record_digest"])
+        recorded = {chain["start"]: chain["graph"]["sha256"] for chain in record["chains"]}
+        assert {chain["start"]: chain["sha256"] for chain in entry["chains"]} == recorded, (
+            "a run's graph is archived under the digest its record carries")
+        for chain in entry["chains"]:
+            edges = ran["archive"].graph(N, chain["sha256"])
+            assert len(edges) == chain["edges"] and {"held_back", "held_by", "refused_alone"} <= set(chain)
+        assert ran["archive"].spec(A.LAWS, entry["law_spec"]) == job["candidate_spec"]
     assert ran["archive"].check() == []
 
 
@@ -163,17 +165,16 @@ def test_a_child_not_asked_keeps_nothing(tmp_path):
     assert "graph_archive" not in manifest and not (tmp_path / "var" / G.FOLDER).exists()
 
 
-def test_a_replay_of_an_archived_entry_gives_the_same_bytes_on_both_engines(ran):
-    entry = ran["archive"].entries()[0]
+def test_a_replay_of_each_archived_entry_gives_the_same_bytes_on_both_engines(ran):
     engines = ["python", "rust"] + [name for name in ("c", "asm") if _available(name)]
     if not _available("rust"):
         pytest.skip("the rust engine is not built on this host")
-    for engine in engines:
+    for engine, entry in ((engine, entry) for engine in engines for entry in ran["archive"].entries()):
         found = G.replay(ran["archive"], entry, engine)
         if found.get("outside"):
             assert engine in ("c", "asm"), found
             continue
-        assert found["same"] and found["apart"] == [] and found["chains"] == len(entry["chains"]), found
+        assert found["same"] and found["apart"] == [] and found["chains"] == 1, found
 
 
 def test_a_replay_names_the_starts_whose_bytes_differ(ran, tmp_path):
@@ -232,11 +233,12 @@ def test_a_run_the_dex_records_fills_the_archive_only_where_it_runs_again_to_the
 def test_an_export_holds_its_entries_whole_and_reads_as_an_archive_where_it_is_unpacked(ran, tmp_path):
     out = tmp_path / "export" / "graphs_test.tar"
     said = G.export(ran["archive"], G.chosen(ran["archive"]), out)
-    assert said["entries"] == 1 and said["graphs"] >= 1 and said["bytes"] > 0
+    assert said["entries"] == len(STARTS) and said["graphs"] >= 1 and said["bytes"] > 0
     with tarfile.open(out) as tar:
         tar.extractall(tmp_path / "unpacked", filter="data")
     unpacked = A.GraphArchive(tmp_path / "unpacked")
-    assert unpacked.check() == [] and [e["name"] for e in unpacked.entries()] == [ran["job"]["job_id"]]
+    assert unpacked.check() == [] and sorted(e["name"] for e in unpacked.entries()) == sorted(
+        job["job_id"] for job in ran["jobs"].values())
     assert json.loads((tmp_path / "unpacked" / "archive.json").read_text())["contract"] == A.CONTRACT
 
 

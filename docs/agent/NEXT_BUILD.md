@@ -1,4 +1,4 @@
-# The next build is 1123
+# The next build is 1124
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -7,36 +7,32 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 
 **Starting cold**: bring the tree up by `docs/agent/ENVIRONMENT.md`, section 10. Then read, in this order: `docs/agent/HANDOFF.md` (where things stand, what
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
-operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made; nothing under `docs/agent/past/` need be read first.
+operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on were made, 1123's what a job is now; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, later 196's bundles.
+**What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1123: a job a start
+## 1124: labels that say what was measured, and 195's reading
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 2): "each law, each start, each rung, is its own equal sim that is of
-course heavily collated/grouped together in terms of analysis but no in terms of run-time jobs". The frozen run rules may change for it ("Yes."). It may
-break the schema and the names, and gets a fresh folder with 1125; 195's folder stays on 1122.
+Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, "Planned builds, in order", item 3).
 
-**Where a seed's starts are tied together today**, each place to change:
-
-| where | what it does |
-|---|---|
-| `scheduling/job_creation.py`, `start_list`; `scheduling/chosen_starts.py`, `chosen_of` | empty and random are always run (`index == 0 or name in ...`); a press under one start runs them too |
-| the job's id (`domain/model.py`, `job_id`) | names law, size, seed, not the start |
-| `artifact_store/envelope.py` | the first chain must be the one from empty |
-| `engine/chains.py`: `chain_list`, `every_twin_ended`, `ended_by`; `scaleflow/one_shot.py` | one run holds every chain; where empty and random both end at the cap the lattices are skipped (42 starts of 195) |
-| `scaleflow/equilibration.py`: `deciding_chains`, `meet` | a finite temperature passes only where empty and random agree: becomes a reading of its own |
-| the run-length floor and the budget | shared by a seed's chains; each start's own |
-| `jobs`, `seed_chains.chains_json` | one row a seed with eight chains in it; one row a start |
-| `start_costs`, `push.runs`, the law page's bars | take a seed apart into starts again |
-
-A chain draws from its own stream, so it is the same to the bit whatever runs beside it (checked on two laws at N=256, all eight starts). At N=64 about half a job's time is spent around its
-chains, so a worker may take several starts of one law one after another in one process, each still a job of its own.
-
-**Acceptance**: a chain's edges, moves and certificates equal 1122's for the same law, size, start and seed (`tools/outputs_of_a_law.py`); a press under a start makes one job of that
-start; no start is skipped because of another; what moves (certificates at a finite temperature) is named in the notes.
-
-**The builds after it** are items 3 to 10 there; **the running list** (`docs/roadmap/cleaning/the_running_list.md`), "With 1123", holds what this build can take away.
+* **"Frozen, not one edge changed" compares edge counts** (`observability/doubling.py`, `cell_reading`: `all(m == 0)` over the change of the count between the last two
+  points of a course). It was said of 926 of 3,729 cells of 195 that accepted moves. Three words in its place, each from what a run records: no move
+  accepted (the moves counted since the point before), the edge count unchanged, the structure changed (edges of the start lost and new, the accepted moves
+  by kind). `structure_reading`, `own_space_healing` and the page say "frozen" of other things: each says which.
+* **A longer run already at its cap** is neither asked nor refused (31 in 195: they made no move and refused seeds that had been certified). Since 1123 a longer
+  run is asked start by start (`DecisionStore.enqueue_seeds(longer=True)`, `_longer_chain`; `dex_check.buy_longer`): compare the length the start ran with the
+  length it would be given before asking.
+* **A parked law counts as ended** (their word: law 679b013f2996, parked at 64 for making no work): `tools/study_195_reading.py` and
+  `tools/study_194_reading.py`, both held by the freeze (re-anchor).
+* **195's reading committed**: T1 to T8 on the criterion committed at 1107, `resources/readings/study_195_reading.json` and its page; the landscape against dex
+  194 where that dex is at hand.
+* **What a run costs around its chain, cut before 196 draws blind.** On the host (`docs/roadmap/cleaning/the_cleaning_road.md`) a job took about 1.4 s beside its chains and a
+  chain at N=64 0.05 to 0.07 s: a blind draw of 10,000 laws asked 30,000 jobs there and asks 240,000 now, some 80 core hours more, and as many again at 256.
+  Where it goes: a Python started twice a run (the chain's child and the probes'), each importing the tree again, and each waited for in steps of 0.25 s
+  (`services/worker/main.py`, `services/analyzer/main.py`). Proposed: each worker keeps one process that has the child's modules loaded and forks a child from it a run
+  (the same `main`, the same files, killed the same way), and is told at once when it ends. What must hold: `startup_reaper` and `memory_ledger` still know a
+  child (they read its command line and environment), nothing outlives its owner, a source changed under a running fleet is still caught.
+* The running list, as far as it goes: the engine's list of chains (`run_one_shot` runs several only for its tests), `seed_policy`, `certified.chain_alone`.
 
 ## Study 195, committed at 1106 and again at 1107
 
@@ -87,7 +83,6 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bun
     python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle>  # 193's, R1 to R7 (its split of the floor serves S5)
     python3 tools/doubling_reading.py <bundle, or a dex from 1063>          # the last doubling of every cell
     python3 tools/repeat_reading.py <dex>                                  # which repeat readings are repeats (1065)
-    python3 tools/twin_split_reading.py <bundle>                            # how often the twin split alone refuses a seed (1017)
     python3 tools/start_table.py <bundle> --measure all                     # each start of the blind draw, size by size
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
     python3 tools/dashboard_soak_reading.py <bundle>                        # the dashboard's soak, from its own record (1039)

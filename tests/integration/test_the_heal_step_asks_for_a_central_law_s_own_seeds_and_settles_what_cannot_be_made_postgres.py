@@ -26,7 +26,7 @@ def test_a_central_law_short_of_its_own_seeds_is_pushed_once_and_counted_as_wait
     found = W.tick(repo, blobs, force=True)
     assert found["owed"] == 3, "the three seeds it ran at 64 are read while it waits for its fourth"
     assert [(one["n"], one["have"], one["why"]) for one in found["waiting"]] == [
-        (64, 3, W.SHORT.format(have=3, seeds=4)), (256, 0, W.WAITS)]
+        (64, 3, W.SHORT.format(have=3, seeds=4, start="empty")), (256, 0, W.WAITS)]
     assert found["held_laws"] == {NEED["name"]: 0}, (
         "1082: a law with fewer seeds than the register asks is not held: on 1081 the strip said 49 of 79 where 13 held")
     state = focus.load(repo)
@@ -51,7 +51,7 @@ def test_a_replay_that_failed_and_a_push_that_ended_short_settle_the_law_so_the_
     assert [j["seed"] for j in jobs] == [12, 13, 14]
     store = CS.CentralStore(CS.root_of(blobs))
     for seed in (12, 13):
-        store.put(NEED["name"], NEED["version"], law, 64, seed, [])
+        store.put(NEED["name"], NEED["version"], law, 64, seed, "empty", [])
     repo.conn.execute("UPDATE jobs SET status='done' WHERE campaign_id=? AND seed IN (12, 13)", (camp,))
     repo.conn.execute("UPDATE jobs SET status='failed', error='exception:ValueError' WHERE campaign_id=? AND seed=14",
                       (camp,))

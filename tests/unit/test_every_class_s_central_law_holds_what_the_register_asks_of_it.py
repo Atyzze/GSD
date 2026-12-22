@@ -40,25 +40,26 @@ def _record(law: str, n: int, seed: int, start: str, hurt: float) -> dict:
 
 def test_a_store_keeps_each_reading_once_by_its_requirement_version_law_size_and_seed(tmp_path):
     store = CS.CentralStore(tmp_path / "central")
-    assert store.put("healing", "v2", LAW, 64, 1, [{"start": "empty"}], source="here")
-    assert not store.put("healing", "v2", LAW, 64, 1, [{"start": "other"}]), "written once"
-    store.put("healing", "v1", LAW, 256, 3, [])
-    assert store.held("healing", LAW) == {"v1": {256: [3]}, "v2": {64: [1]}}
-    assert store.get("healing", "v2", LAW, 64, 1)["records"] == [{"start": "empty"}]
+    assert store.put("healing", "v2", LAW, 64, 1, "empty", [{"start": "empty"}], source="here")
+    assert not store.put("healing", "v2", LAW, 64, 1, "empty", [{"start": "other"}]), "written once"
+    assert store.put("healing", "v2", LAW, 64, 1, "bcc", []), "a start's reading is its own"
+    store.put("healing", "v1", LAW, 256, 3, "empty", [])
+    assert store.held("healing", LAW) == {"v1": {256: {"empty": [3]}}, "v2": {64: {"bcc": [1], "empty": [1]}}}
+    assert store.get("healing", "v2", LAW, 64, 1, "empty")["records"] == [{"start": "empty"}]
     assert store.readings("healing", "v2", LAW, 256) == [] and store.held("healing", OTHER) == {}
-    assert store.count()["readings"] == 2
+    assert store.count()["readings"] == 3
     with pytest.raises(CS.StoreError):
-        store.path("healing", "v2", "../etc", 64, 1)
+        store.path("healing", "v2", "../etc", 64, 1, "empty")
     assert CS.slug("gsd-own-space-healing-1+own_space_healing_criterion_3") == (
         "gsd_own_space_healing_1_own_space_healing_criterion_3")
     assert CS.root_of(tmp_path / "blobs") == tmp_path / CS.FOLDER
 
 
 @pytest.mark.parametrize("held, word, sizes", [
-    ({"v2": {64: [1, 2], 256: [1, 2]}}, CH.HELD, [CH.HELD, CH.HELD]),
-    ({"v2": {64: [1, 2], 256: [1]}}, CH.PARTIAL, [CH.HELD, CH.PARTIAL]),
-    ({"v2": {64: [1, 2]}, "v1": {256: [1, 2, 3]}}, CH.PARTIAL, [CH.HELD, CH.OUTDATED]),
-    ({"v1": {64: [1, 2], 256: [1, 2]}}, CH.OUTDATED, [CH.OUTDATED, CH.OUTDATED]),
+    ({"v2": {64: {"empty": [1, 2]}, 256: {"empty": [1, 2], "bcc": [4, 5]}}}, CH.HELD, [CH.HELD, CH.HELD]),
+    ({"v2": {64: {"empty": [1, 2]}, 256: {"empty": [1, 2], "bcc": [1]}}}, CH.PARTIAL, [CH.HELD, CH.PARTIAL]),
+    ({"v2": {64: {"empty": [1, 2]}}, "v1": {256: {"empty": [1, 2, 3]}}}, CH.PARTIAL, [CH.HELD, CH.OUTDATED]),
+    ({"v1": {64: {"empty": [1, 2]}, 256: {"empty": [1, 2]}}}, CH.OUTDATED, [CH.OUTDATED, CH.OUTDATED]),
     ({}, CH.MISSING, [CH.MISSING, CH.MISSING])])
 def test_a_requirement_is_held_partial_outdated_or_missing_size_by_size(held, word, sizes):
     found = CH.status_of(NEED, held)
@@ -67,7 +68,7 @@ def test_a_requirement_is_held_partial_outdated_or_missing_size_by_size(held, wo
 
 
 def test_a_version_changed_turns_every_held_reading_outdated_and_owes_it_again():
-    held = {"v2": {64: [1, 2], 256: [1, 2]}}
+    held = {"v2": {64: {"empty": [1, 2]}, 256: {"empty": [1, 2]}}}
     assert CH.status_of(NEED, held)["status"] == CH.HELD
     again = CH.status_of(dict(NEED, version="v3"), held)
     assert again["status"] == CH.OUTDATED and [one["outdated"] for one in again["owed"]] == [[1, 2], [1, 2]]
@@ -76,9 +77,9 @@ def test_a_version_changed_turns_every_held_reading_outdated_and_owes_it_again()
 def test_the_dex_says_each_central_law_s_readings_and_the_words_of_what_it_holds(tmp_path):
     store = CS.CentralStore(tmp_path / "central")
     for seed in (1, 2):
-        store.put("healing", "v2", LAW, 64, seed, [_record(LAW, 64, seed, "empty", 9.0),
-                                                   {"law": LAW, "n": 64, "seed": seed, "start": "cubic",
-                                                    "left": "no accepted move"}])
+        store.put("healing", "v2", LAW, 64, seed, "empty", [_record(LAW, 64, seed, "empty", 9.0)])
+        store.put("healing", "v2", LAW, 64, seed, "cubic", [{"law": LAW, "n": 64, "seed": seed, "start": "cubic",
+                                                             "left": "no accepted move"}])
     found = CH.of_dex(_document(LAW, OTHER), store=store, register=_register())
     assert [row["held"]["healing"]["status"] for row in found["laws"]] == [CH.PARTIAL, CH.MISSING]
     assert found["counts"]["healing"] == {CH.HELD: 0, CH.PARTIAL: 1, CH.OUTDATED: 0, CH.MISSING: 1}
@@ -95,7 +96,7 @@ def test_the_dex_says_each_central_law_s_readings_and_the_words_of_what_it_holds
 def test_a_dex_read_in_carries_its_central_readings_and_they_count_where_their_version_is_in_force(tmp_path):
     store = CS.CentralStore(tmp_path / "central")
     for seed in (1, 2):
-        store.put("healing", "v2", LAW, 64, seed, [_record(LAW, 64, seed, "empty", 2.0)])
+        store.put("healing", "v2", LAW, 64, seed, "empty", [_record(LAW, 64, seed, "empty", 2.0)])
     written = CH.of_dex(_document(LAW), store=store, register=_register())
     read_in = {"central": written}
     found = CH.of_dex(_document(LAW), carried=CH.carried_by(read_in), carried_rows=written["readings"],

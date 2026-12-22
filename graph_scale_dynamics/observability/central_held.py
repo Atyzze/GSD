@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from graph_scale_dynamics.artifact_store import central_store as C
 
-CONTRACT = "gsd-central-held-1"
+CONTRACT = "gsd-central-held-2"
 HELD, PARTIAL, OUTDATED, MISSING = "held", "partial", "outdated", "missing"
 STATUSES = (HELD, PARTIAL, OUTDATED, MISSING)
-WORDS = {HELD: "every size the register asks, on as many seeds as it asks, at the version in force",
+WORDS = {HELD: "every size the register asks, on as many seeds of each start as it asks, at the version in force",
          PARTIAL: "some of it at the version in force, not all its sizes or seeds yet",
          OUTDATED: "read only at another version: read again",
          MISSING: "not read"}
 SAID = ("what every class's central law must hold: each entry of the measurement register with a requirement of the "
-        "central laws, read on each class's central law at the sizes it names, on as many seeds, at its version; a "
+        "central laws, read on each class's central law at the sizes it names, on as many seeds of each start, at its version; a "
         "reading at another version is outdated and read again, one not held is missing")
 
 
@@ -27,32 +27,23 @@ def required(register: dict | None = None) -> list[dict]:
     return out
 
 
-def _sized(held: dict[int, list[int]] | None) -> dict[int, set[int]]:
-    return {int(n): {int(s) for s in seeds} for n, seeds in (held or {}).items()}
+Runs = dict[str, dict[int, dict[str, list[int]]]]
 
 
-def status_of(requirement: dict, held: dict[str, dict[int, list[int]]]) -> dict:
-    now = C.slug(requirement["version"])
-    current = _sized(held.get(now))
-    other: dict[int, set[int]] = {}
-    for version, sizes in held.items():
-        if version != now:
-            for n, seeds in _sized(sizes).items():
-                other.setdefault(n, set()).update(seeds)
+def status_of(requirement: dict, held: Runs) -> dict:
+    now, need = C.slug(requirement["version"]), int(requirement["seeds"])
     sizes, owed = {}, []
     for n in requirement["sizes"]:
-        at, before = current.get(int(n), set()), other.get(int(n), set()) - current.get(int(n), set())
-        if len(at) >= requirement["seeds"]:
-            word = HELD
-        elif at:
-            word = PARTIAL
-        elif before:
-            word = OUTDATED
-        else:
-            word = MISSING
-        sizes[str(int(n))] = {"status": word, "seeds": sorted(at), "outdated": sorted(before)}
+        at = {start: set(seeds) for start, seeds in ((held.get(now) or {}).get(int(n)) or {}).items()}
+        every = set().union(*at.values()) if at else set()
+        before = {seed for version, held_there in held.items() if version != now
+                  for seeds in (held_there.get(int(n)) or {}).values() for seed in seeds} - every
+        fewest = min((len(seeds) for seeds in at.values()), default=0)
+        word = HELD if at and fewest >= need else PARTIAL if at else OUTDATED if before else MISSING
+        sizes[str(int(n))] = {"status": word, "seeds": sorted(set.intersection(*at.values()) if at else ()),
+                              "outdated": sorted(before)}
         if word != HELD:
-            owed.append({"n": int(n), "seeds": requirement["seeds"] - len(at), "outdated": sorted(before)})
+            owed.append({"n": int(n), "seeds": need - fewest, "outdated": sorted(before)})
     words = [cell["status"] for cell in sizes.values()]
     if all(word == HELD for word in words):
         word = HELD
@@ -65,24 +56,28 @@ def status_of(requirement: dict, held: dict[str, dict[int, list[int]]]) -> dict:
     return {"status": word, "version": requirement["version"], "sizes": sizes, "owed": owed}
 
 
-def held_of(store: C.CentralStore | None, carried: dict | None, requirement: str, law: str) -> dict:
-    found: dict[str, dict[int, list[int]]] = {}
-    for version, sizes in ((carried or {}).get((requirement, law)) or {}).items():
-        for n, seeds in sizes.items():
-            found.setdefault(version, {})[int(n)] = sorted(set(found.get(version, {}).get(int(n), [])) | set(seeds))
-    if store is not None:
-        for version, sizes in store.held(requirement, law).items():
-            for n, seeds in sizes.items():
-                found.setdefault(version, {})[int(n)] = sorted(set(found.get(version, {}).get(int(n), [])) | set(seeds))
-    return found
+def merged(into: Runs, more: Runs) -> Runs:
+    for version, sizes in more.items():
+        for n, starts in sizes.items():
+            for start, seeds in starts.items():
+                there = into.setdefault(version, {}).setdefault(int(n), {})
+                there[start] = sorted(set(there.get(start) or ()) | set(seeds))
+    return into
 
 
-def carried_by(document: dict | None) -> dict[tuple[str, str], dict[str, dict[int, list[int]]]]:
-    out: dict[tuple[str, str], dict[str, dict[int, list[int]]]] = {}
+def held_of(store: C.CentralStore | None, carried: dict | None, requirement: str, law: str) -> Runs:
+    found = merged({}, (carried or {}).get((requirement, law)) or {})
+    return found if store is None else merged(found, store.held(requirement, law))
+
+
+READ_IN = "read in"
+
+
+def carried_by(document: dict | None) -> dict[tuple[str, str], Runs]:
+    out: dict[tuple[str, str], Runs] = {}
     for row in ((document or {}).get("central") or {}).get("readings") or []:
-        key = (str(row["requirement"]), str(row["law"]))
-        sizes = out.setdefault(key, {}).setdefault(C.slug(row["version"]), {})
-        sizes[int(row["n"])] = sorted(set(sizes.get(int(row["n"]), [])) | {int(s) for s in row.get("seeds") or []})
+        merged(out.setdefault((str(row["requirement"]), str(row["law"])), {}),
+               {C.slug(row["version"]): {int(row["n"]): {READ_IN: [int(s) for s in row.get("seeds") or []]}}})
     return out
 
 
@@ -117,7 +112,7 @@ def of_dex(document: dict, *, store: C.CentralStore | None = None, carried: dict
         said = function_of(need["said"]) if need.get("said") else None
         for row in found["laws"]:
             for size, cell in row["held"][need["name"]]["sizes"].items():
-                if store is None or not cell["seeds"]:
+                if store is None or cell["status"] not in (HELD, PARTIAL):
                     continue
                 kept = store.readings(need["name"], need["version"], row["law"], int(size))
                 records = [record for reading in kept for record in reading.get("records") or []]
@@ -157,4 +152,4 @@ def owed(found: dict) -> list[dict]:
 
 
 __all__ = ["CONTRACT", "HELD", "MISSING", "OUTDATED", "PARTIAL", "SAID", "STATUSES", "WORDS", "by_law", "carried_by",
-           "function_of", "held_of", "of_dex", "overview", "owed", "required", "status_of"]
+           "function_of", "held_of", "merged", "of_dex", "overview", "owed", "required", "status_of"]

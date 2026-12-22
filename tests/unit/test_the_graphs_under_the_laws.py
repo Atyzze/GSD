@@ -24,13 +24,13 @@ def row(at_n, action, rule):
 DECISIONS = {"A": [row(256, "run_next", "base_block"), row(1024, "run_next", "base_block")],
              "B": [row(256, "stop", "empty")],
              "C": [row(256, "run_next", "base_block")]}
-COLUMNS = ["law", "n", "seed", "attempts", "simulation_seconds", "cpu_seconds", "peak_memory_bytes", "final_edges",
+COLUMNS = ["law", "n", "start", "seed", "attempts", "simulation_seconds", "cpu_seconds", "peak_memory_bytes", "final_edges",
            "final_mean_degree", "ended", "window_fraction", "d_s_seconds", "d_V_seconds", "d_B_seconds",
            "d_w_seconds", "interrupted"]
 
 
-def seed(law, n, s, wall=1.0, degree=3.0):
-    return [law, n, s, 1, wall, wall, 1, 10, degree, None, 0.1, 0.1, 0.1, 0.1, 0.1, 0]
+def seed(law, n, s, wall=1.0, degree=3.0, start="empty"):
+    return [law, n, start, s, 1, wall, wall, 1, 10, degree, None, 0.1, 0.1, 0.1, 0.1, 0.1, 0]
 
 
 SEEDS = {"columns": COLUMNS, "laws": ["A", "B", "C"],
@@ -51,30 +51,22 @@ def test_each_rung_counts_the_graphs_its_laws_grew_beside_the_laws():
     assert "graphs" not in plain and "graphs" not in plain["rungs"][0], "no seed table, no count"
 
 
-def census(n, degrees, giant):
-    histogram = {}
-    for d in degrees:
-        histogram[str(d)] = histogram.get(str(d), 0) + 1
-    return {"degree_histogram": histogram, "largest_component": {"size": giant}}
+def _run(seed_, start, giant, valid):
+    return {"candidate_id": "A", "n": 256, "start": start, "seed": seed_, "created_utc": "1",
+            "metrics": {"chain_probes": {start: {"d_s": {"valid": valid}}}, "census": {start: {"largest_component": {"size": giant}}}}}
 
 
 def test_the_graphs_by_rung_say_what_the_graphs_were():
-    measurements = [
-        {"candidate_id": "A", "n": 256, "seed": 0, "created_utc": "1",
-         "metrics": {"d_s": {"valid": True}, "census": {"empty": census(256, [2] * 256, 256),
-                                                        "given": census(256, [2] * 256, 256)}}},
-        {"candidate_id": "A", "n": 256, "seed": 1, "created_utc": "1",
-         "metrics": {"d_s": {"valid": False}, "census": {"empty": census(256, [2] * 256, 256),
-                                                         "given": census(256, [0] * 128 + [1] * 128, 2)}}}]
-    reading = GT.build_graphs_by_rung(SEEDS, measurements, DECISIONS)
-    assert reading["graphs"] == 13
+    seeds = dict(SEEDS, rows=[*SEEDS["rows"], seed(0, 256, 0, start="bcc")])
+    reading = GT.build_graphs_by_rung(seeds, [_run(0, "empty", 256, True), _run(1, "empty", 256, False), _run(0, "bcc", 2, False)],
+                                      DECISIONS)
+    assert reading["graphs"] == 14, "every start's run is a graph"
     rungs = {r["n"]: r for r in reading["rungs"]}
-    assert rungs[256]["graphs"] == 9 and rungs[256]["laws"] == 3
-    assert rungs[256]["by_branch"] == {"on": 6, "stopped": 3}
+    assert rungs[256]["graphs"] == 10 and rungs[256]["laws"] == 3
+    assert rungs[256]["by_branch"] == {"on": 7, "stopped": 3}
     assert rungs[1024]["by_branch"] == {"on": 3, "in_progress": 1}
     assert rungs[1024]["median_mean_degree"] == 4.0
-    assert rungs[256]["measured"] == 2 and rungs[256]["d_s_readable_share"] == 0.5
-    assert rungs[256]["given_chains"] == 2 and rungs[256]["given_agrees_share"] == 0.5, "the second given chain fell apart"
+    assert rungs[256]["measured"] == 3 and rungs[256]["d_s_readable_share"] == 0.3333
     assert rungs[256]["median_giant_share"] == 1.0
 
 

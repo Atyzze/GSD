@@ -21,8 +21,8 @@ def _probe(repo, campaign_id, artifact, producer, n, seed, status, version):
         "INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
         "VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING", (artifact, 1, "application/json", producer, "{}", now))
     repo.conn.execute(
-        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-        "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+        "producer_job,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?)",
         (campaign_id, artifact, version, LAW, n, seed, producer, status, now, now))
 
 

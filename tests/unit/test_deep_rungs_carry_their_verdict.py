@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.decisions import evidence
-from graph_scale_dynamics.scaleflow.equilibration import CERT_SPLIT_DISAGREED
+from graph_scale_dynamics.scaleflow.equilibration import CERT_DRIFT
 
 BASE = [64, 256, 1024, 4096]
 DEEP = 16384
@@ -34,20 +34,18 @@ def _phenotype(deep_seeds):
     return evidence._build_four_rung_phenotype(SPEC, summaries, states)
 
 
-def test_a_deep_rung_whose_given_chains_disagreed_says_so():
-    disagreed = [{"code": CERT_SPLIT_DISAGREED, "detail": "the chain from empty and the given chain disagree"}]
-    phenotype = _phenotype([_seed(DEEP, failures=disagreed, classification="METASTABLE_OR_NONMIXING")
+def test_a_deep_rung_whose_runs_still_drift_is_no_reading():
+    drifting = [{"code": CERT_DRIFT, "chains": ["empty"], "detail": "persistent late energy drift in the chain from empty"}]
+    phenotype = _phenotype([_seed(DEEP, failures=drifting, classification="RELAXING_AT_CEILING")
                             for _ in range(3)])
     cell = phenotype["extension_per_n"][str(DEEP)]
-    assert cell["rung_terminal_classification"] == "METASTABLE_OR_NONMIXING"
-    assert cell["chains_verdict"] == "CHAINS_DISAGREED"
+    assert cell["rung_terminal_classification"] == "RELAXING_AT_CEILING"
     assert str(phenotype["extension_probe_bucket_vectors"]["d_s"][0]).startswith("REFUSED"), (
-        "a deep d_s the given chains disagreed about must not read as a measurement the engine can settle on")
+        "a deep d_s of runs that still drift must not read as a measurement the engine can settle on")
 
 
 def test_a_clean_deep_rung_reads_as_its_seeds_did():
     phenotype = _phenotype([_seed(DEEP) for _ in range(3)])
     cell = phenotype["extension_per_n"][str(DEEP)]
     assert cell["rung_terminal_classification"] == "EQUILIBRATED_ACTIVE"
-    assert cell["chains_verdict"] is None
     assert not str(phenotype["extension_probe_bucket_vectors"]["d_s"][0]).startswith("REFUSED")

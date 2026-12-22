@@ -194,9 +194,9 @@ def test_postgres_reclaim_expired_accepts_null_analysis_lease_identity(
             (digest, 1, "application/json", "job-null-lease", "{}", now),
         )
         repo.conn.execute(
-            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
+            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
             "producer_job,priority,status,lease_owner,claim_token,lease_expires_utc,created_utc,updated_utc) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?,?,?)",
             (
                 "camp-null-lease",
                 digest,
@@ -281,8 +281,8 @@ def test_postgres_campaign_delete_removes_dependencies_and_keeps_artifact_row(
             (digest, "job-delete", "simulation", now),
         )
         repo.conn.execute(
-            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-            "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+            "producer_job,priority,status,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?)",
             (
                 "camp-delete",
                 digest,

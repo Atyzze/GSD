@@ -7,8 +7,7 @@ from graph_scale_dynamics.scaleflow.engine_door import RestoreInterrupted, run_s
 from graph_scale_dynamics.scaleflow import equilibration as eq
 from graph_scale_dynamics.observability.child_diagnostics import PAST_BUDGET_TEXT
 
-ONE_SHOT_CONTRACT = eq.SAMPLING_CURRENT
-ONE_SHOT_CONTRACTS = (eq.SAMPLING_1, ONE_SHOT_CONTRACT)
+ONE_SHOT_CONTRACT = eq.SAMPLING
 
 RESUME_CONTRACT = "one-shot-resume-1"
 COUNTED_TO = 1_048_576
@@ -79,9 +78,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                  stop_file: str | None = None, save_every_units: int | None = SAVE_EVERY_UNITS,
                  floor_now=None) -> dict:
     simulate = simulate or run_simulation
-    if str(one_shot.get("contract")) not in ONE_SHOT_CONTRACTS:
+    if one_shot.get("contract") != ONE_SHOT_CONTRACT:
         raise ValueError(f"unsupported one-shot contract {one_shot.get('contract')!r}")
-    one_shot = {**one_shot, "contract": ONE_SHOT_CONTRACT}
     declared_sweeps = int(candidate_spec["dynamics"]["sweeps"])
     cap = max(1, int(one_shot["max_sweeps_multiplier"]))
     required = max(1, int(one_shot["required_consecutive_passes"]))
@@ -97,8 +95,9 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     weights = work_weights(one_shot)
     weights_in_order = [weights[name] for name in WORK_PARTS]
     mean_degree_cap = one_shot.get("mean_degree_cap")
-    given_start = one_shot.get("given_start") or None
-    more_given = list(one_shot.get("more_given") or [])
+    only = one_shot.get("only")
+    given_start = (one_shot.get("given_start") or None) if only in (None, CL.GIVEN) else None
+    more_given = [start for start in one_shot.get("more_given") or [] if only is None or start["name"] == only]
 
     def more_starts(checkpoint):
         return starts_of_the_chunk(more_given, checkpoint, n, seed)
@@ -145,6 +144,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                 **({"work_budget": stop_at, "work_weights": weights_in_order} if stop_at is not None else {}),
                 **({"work_rooms": dict(rooms)} if rooms else {}),
                 **({"seed_policy": one_shot["seed_policy"]} if one_shot.get("seed_policy") else {}),
+                **({"only": only} if only is not None else {}),
             )
         except RestoreInterrupted as interrupted:
             if interrupted.reason == "stop_requested":
@@ -201,20 +201,14 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             "failures": failures,
             "effective_samples": (health.get("equilibration") or {}).get("effective_samples"),
             "certificate": {"asked": eq.certificate_asks(one_shot),
-                            "split": chunk_cert.get("split"),
-                            "structural_split": chunk_cert.get("structural_split"),
-                            "structural_limits": eq.structural_limits(one_shot),
-                            "structural_noise": chunk_cert.get("structural_noise"),
-                            "structural_thresholds": eq.structural_thresholds(one_shot, chunk_cert),
                             "at_rest": health.get("at_rest"),
                             "tau_int_sweeps": chunk_cert.get("tau_int_sweeps"),
                             "effective_samples": chunk_cert.get("effective_samples"),
                             "stationarity_drift": (health.get("stationarity") or {}).get("normalized_drift"),
                             "activity": health.get("activity"),
-                            **_every_chain_certificate(one_shot, chunk_cert),
-                            "structural_noise_detrended": chunk_cert.get("structural_noise_detrended"),
+                            **_every_chain_certificate(chunk_cert),
                             "structural_trend": health.get("structural_trend")},
-            "mean_degree": float((CL.record(envelope, CL.FROM_EMPTY).get("final") or {}).get("mean_degree", 0.0)),
+            "mean_degree": float((CL.record(envelope, CL.lead(envelope)).get("final") or {}).get("mean_degree", 0.0)),
             "work_units": units_of(seed_work_parts(accounting), weights),
             "moves": seed_moves(accounting),
             **({"predicted_units": predicted} if predicted is not None else {}),
@@ -227,7 +221,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         })
         if termination.get("reason") == "mean_degree_cap":
             terminal_reason = "mean_degree_cap"
-            cap_chain = str(termination.get("chain") or CL.FROM_EMPTY)
+            cap_chain = str(termination.get("chain") or CL.lead(envelope))
             break
         if cut_alone and not running_chains(envelope):
             terminal_reason = "budget"
@@ -279,7 +273,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                       **({"rooms": dict(rooms)} if rooms else {})})
 
     last = history[-1]
-    if CL.FROM_EMPTY in cut_alone:
+    if CL.lead(envelope) in cut_alone:
         terminal_reason = "budget"
     if terminal_reason == "completed":
         classification = eq.activity_label(health)
@@ -288,13 +282,13 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     else:
         classification = eq.terminal_at_ceiling(health, last["failures"], terminal_reason)
     envelope["sampling_checkpoints"] = history
-    envelope["certificate_chains"] = eq.deciding_chains(envelope, one_shot)
     from graph_scale_dynamics.scaleflow.descent import descent_record
     envelope["descent"] = descent_record(candidate_spec, n, envelope)
     from graph_scale_dynamics.scaleflow.couplings import couplings_at
     envelope["couplings"] = couplings_at(candidate_spec, n)
     envelope["rung_terminal"] = {
         "contract": ONE_SHOT_CONTRACT,
+        **({"start": only} if only is not None else {}),
         "reason": terminal_reason,
         "classification": classification,
         "final_multiplier": last["multiplier"],
@@ -315,7 +309,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                       for row in history)
             for name in [str(row.get("start")) for row in CL.records(envelope)]}},
     }
-    if more_given or (given_start or {}).get("name"):
+    if only is None and (more_given or (given_start or {}).get("name")):
         envelope["rung_terminal"]["given_chains"] = _given_record(one_shot, envelope)
     if terminal_reason == "mean_degree_cap":
         envelope["rung_terminal"]["mean_degree_cap_chain"] = cap_chain
@@ -494,23 +488,15 @@ def seed_work_parts(accounting: dict) -> dict | None:
     return out
 
 
-def _every_chain_certificate(policy: dict, cert: dict) -> dict:
+def _every_chain_certificate(cert: dict) -> dict:
     if not cert:
         return {}
-    return {"decide": list(cert.get("decide") or []), "meet": list(cert.get("meet") or []),
-            "twin_chains": list(cert.get("twin_chains") or []),
-            "left_out": dict(cert.get("left_out") or {}), "fewest_samples": cert.get("fewest_samples"),
+    return {"decide": list(cert.get("decide") or []), "left_out": dict(cert.get("left_out") or {}), "fewest_samples": cert.get("fewest_samples"),
             "chains": {name: {"effective_samples": row.get("effective_samples"),
                               "tau_int_sweeps": row.get("tau_int_sweeps"),
                               "stationarity_drift": (row.get("stationarity") or {}).get("normalized_drift"),
                               "activity": row.get("activity")}
-                       for name, row in (cert.get("chains") or {}).items()},
-            "pairs": {pair: {"chains": row.get("chains"), "split": row.get("split"),
-                             "structural_split": row.get("structural_split"),
-                             "structural_noise": row.get("structural_noise"),
-                             "structural_noise_detrended": row.get("structural_noise_detrended"),
-                             "structural_thresholds": eq.structural_thresholds(policy, row)}
-                      for pair, row in (cert.get("pairs") or {}).items()}}
+                       for name, row in (cert.get("chains") or {}).items()}}
 
 
 def _how_it_ended(envelope: dict, name: str) -> dict:
@@ -533,37 +519,43 @@ def _given_record(policy: dict, envelope: dict) -> list[dict]:
     return rows
 
 
+def refused_at_the_cap(envelope: dict, code: str) -> dict:
+    from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
+    lead = CL.lead(envelope)
+    at_sweep = ((CL.block(envelope, lead).get("ended") or envelope.get("termination") or {}).get("at_sweep"))
+    refusal = {"valid": False, "refusal": code, "reason": f"mean degree crossed the window cap at sweep {at_sweep}"}
+    return {"analysis_version": ANALYSIS_VERSION, "health": health_of_the_lead(envelope),
+            "d_V": dict(refusal), "d_s": dict(refusal), "d_B": dict(refusal), "d_w": dict(refusal),
+            "log_diameter_flag": None, "geometry_snapshot_mode": "not_measured"}
+
+
+def health_of_the_lead(envelope: dict) -> dict:
+    final = CL.record(envelope, CL.lead(envelope)).get("final") or {}
+    return dict(eq.inline_health(envelope), edge_count=final.get("edge_count"), mean_degree=final.get("mean_degree"),
+                max_degree=final.get("max_degree"), peak_edge_count=final.get("peak_edge_count"))
+
+
 def analyze_one_shot_envelope(envelope: dict, *, seed: int = 0, analyzer=None):
     from graph_scale_dynamics.measurements.analysis import analyze_envelope
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     analyzer = analyzer or analyze_envelope
 
-    terminal = envelope.get("rung_terminal") or {}
+    terminal, lead = envelope.get("rung_terminal") or {}, CL.lead(envelope)
     rung_at_cap = terminal.get("reason") == "mean_degree_cap"
     ended = sorted(name for name, why in eq.left_out_chains(envelope).items() if why == eq.ENDED_AT_CAP)
-    if rung_at_cap or CL.FROM_EMPTY in ended:
+    if rung_at_cap or (lead == CL.FROM_EMPTY and lead in ended):
         code = str(terminal.get("classification") if rung_at_cap else eq.MEAN_DEGREE_CAP_TERMINAL)
-        at_sweep = ((CL.block(envelope, CL.FROM_EMPTY).get("ended") or envelope.get("termination") or {})
-                    .get("at_sweep"))
-        refusal = {"valid": False, "refusal": code,
-                   "reason": f"mean degree crossed the window cap at sweep {at_sweep}"}
-        health = eq.inline_health(envelope)
-        final = CL.record(envelope, CL.FROM_EMPTY).get("final") or {}
-        health.update({"edge_count": final.get("edge_count"), "mean_degree": final.get("mean_degree"),
-                       "max_degree": final.get("max_degree"), "peak_edge_count": final.get("peak_edge_count")})
-        metrics = {"analysis_version": ANALYSIS_VERSION, "health": health,
-                   "d_V": dict(refusal), "d_s": dict(refusal), "d_B": dict(refusal), "d_w": dict(refusal),
-                   "log_diameter_flag": None, "geometry_snapshot_mode": "not_measured",
-                   **({"limit_refusal": code} if rung_at_cap else {})}
-        curves = {}
-    else:
+        metrics, curves = dict(refused_at_the_cap(envelope, code), **({"limit_refusal": code} if rung_at_cap else {})), {}
+    elif lead == CL.FROM_EMPTY:
         metrics, curves = analyzer(envelope, seed=seed)
+    else:
+        metrics, curves = {"analysis_version": ANALYSIS_VERSION, "health": health_of_the_lead(envelope)}, {}
     metrics.update(return_readings((curves or {}).get("return_probability")))
     health = metrics.setdefault("health", {})
     health["termination"] = envelope.get("termination")
     health["rung_terminal"] = envelope.get("rung_terminal")
     health["sampling_checkpoints"] = envelope.get("sampling_checkpoints")
-    health["peak_edge_count"] = (CL.record(envelope, CL.FROM_EMPTY).get("final") or {}).get("peak_edge_count")
+    health["peak_edge_count"] = (CL.record(envelope, lead).get("final") or {}).get("peak_edge_count")
     from graph_scale_dynamics.measurements.structure_census import census, log_diameter_state
     n = int(envelope["n"])
     ran = {name: CL.block(envelope, name) for name in CL.ran_names(envelope)}
@@ -576,10 +568,11 @@ def analyze_one_shot_envelope(envelope: dict, *, seed: int = 0, analyzer=None):
     cut = sorted(name for name, why in eq.left_out_chains(envelope).items() if why == eq.ENDED_AT_ITS_ROOM)
     if cut:
         metrics["ended_at_its_room"] = cut
-    state = log_diameter_state(metrics, metrics["census"].get(CL.FROM_EMPTY))
-    metrics["log_diameter_flag_estimator"] = metrics.get("log_diameter_flag")
-    metrics["log_diameter_flag"] = state["flag"]
-    metrics["log_diameter"] = state
+    if lead == CL.FROM_EMPTY:
+        state = log_diameter_state(metrics, metrics["census"].get(CL.FROM_EMPTY))
+        metrics["log_diameter_flag_estimator"] = metrics.get("log_diameter_flag")
+        metrics["log_diameter_flag"] = state["flag"]
+        metrics["log_diameter"] = state
     metrics["move_accounting"] = CL.move_accounting(envelope)
     metrics["work"] = seed_work(metrics["move_accounting"])
     metrics["work_parts"] = seed_work_parts(metrics["move_accounting"])
@@ -625,9 +618,10 @@ def curvature_reading(n: int, envelope: dict, metrics: dict, read: dict, ended: 
     from graph_scale_dynamics.measurements.curvature_probe import CONTRACT, read as read_curvature
     at_cap = {"contract": CONTRACT, "measured": False, "reason": "the chain ended at the mean-degree cap"}
     if metrics.get("limit_refusal"):
-        return {CL.FROM_EMPTY: dict(at_cap, reason="the rung ended at the mean-degree cap")}
-    out = {CL.FROM_EMPTY: (dict(at_cap) if CL.FROM_EMPTY in (ended or [])
-                           else read_curvature(n, CL.sorted_edges(envelope, CL.FROM_EMPTY)))}
+        return {CL.lead(envelope): dict(at_cap, reason="the rung ended at the mean-degree cap")}
+    out = {} if CL.lead(envelope) != CL.FROM_EMPTY else {
+        CL.FROM_EMPTY: (dict(at_cap) if CL.FROM_EMPTY in (ended or [])
+                        else read_curvature(n, CL.sorted_edges(envelope, CL.FROM_EMPTY)))}
     for name, block in read.items():
         out[name] = read_curvature(n, block.get("edge_list") or [])
     seconds = sum(float(reading.get("seconds") or 0.0) for reading in out.values())

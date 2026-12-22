@@ -56,23 +56,19 @@ def kept(args) -> int:
         raise ValueError(f"the register asks nothing of the central laws named {args.requirement!r}")
     records = [json.loads(line) for path in args.records for line in Path(path).read_text(encoding="utf-8").splitlines()
                if line.strip()]
-    chains = {(e["law"], int(e["n"]), int(e["seed"])): len(e.get("chains") or [])
-              for e in A.GraphArchive(Path(args.root)).entries()}
+    kept_there = {(e["law"], int(e["n"]), int(e["seed"]), str(chain.get("start")))
+                  for e in A.GraphArchive(Path(args.root)).entries() for chain in e.get("chains") or []}
     groups: dict[tuple, list[dict]] = {}
     for record in records:
         if not record.get("left") and (record.get("contract") != H.CONTRACT or record.get("probes_at") != H.LONG):
             raise ValueError(f"{record['law'][:12]} seed {record['seed']} {record['start']} was not read by the "
                              f"version in force, {need['version']}")
-        groups.setdefault((record["law"], int(record["n"]), int(record["seed"])), []).append(record)
+        groups.setdefault((record["law"], int(record["n"]), int(record["seed"]), str(record["start"])), []).append(record)
     store = CS.CentralStore(Path(args.store))
-    new = whole = 0
-    for (law, n, seed), held in sorted(groups.items()):
-        if len({r["start"] for r in held}) != chains.get((law, n, seed)):
-            continue
-        whole += 1
-        new += int(store.put(need["name"], need["version"], law, n, seed, sorted(held, key=lambda r: r["start"]),
-                             source=args.source, engine=next((r.get("engine") for r in held if r.get("engine")), None)))
-    print(f"{whole} seeds whole of {len(groups)}, {new} new in {args.store}")
+    found = sorted(set(groups) & kept_there)
+    new = sum(int(store.put(need["name"], need["version"], *run, groups[run], source=args.source,
+                            engine=next((r.get("engine") for r in groups[run] if r.get("engine")), None))) for run in found)
+    print(f"{len(found)} runs of {len(groups)} are of a graph kept here, {new} new in {args.store}")
     return 0
 
 

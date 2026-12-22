@@ -75,27 +75,3 @@ def test_the_card_and_the_ladder_count_graphs_and_the_header_simulations(isolate
             "the header's tile reads every campaign's simulations: the cards' added up"
     finally:
         repo.close()
-
-
-def test_the_header_counts_the_graphs_each_simulation_grows(isolated_postgres_schema):
-    import json
-
-    from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.observability.rung_distribution import chains_per_seed
-    from graph_scale_dynamics.services.api.main import build_fast_overview
-    init_db(isolated_postgres_schema.dsn)
-    repo = Repo(isolated_postgres_schema.dsn)
-    try:
-        plain = _campaign(repo, "plain", SECOND)
-        starts = {"sampling_contract": {"given_starts": ["random", "honeycomb", "cubic", "tesseract"]}}
-        given_chains = _campaign(repo, "given_chains", THIRD, LONGER, starts)
-        spec = json.loads(repo.conn.execute("SELECT spec_json FROM campaigns WHERE campaign_id=?",
-                                            (given_chains,)).fetchone()["spec_json"])
-        assert chains_per_seed(spec) == 5
-        header = {str(c["campaign_id"]): c["runtime_counts"] for c in build_fast_overview(repo, plain)["campaigns"]}
-        assert header[plain]["graphs_grown"] == header[plain]["graph_jobs_created"] == 2
-        assert header[given_chains]["graphs_grown"] == 5 * header[given_chains]["graph_jobs_created"] == 25, \
-            "each simulation grows its seed's five chains, the empty start and its four given chains"
-        assert header[given_chains]["graphs_grown_last_hour"] == 5 * header[given_chains]["graphs_finished_last_hour"]
-    finally:
-        repo.close()

@@ -73,7 +73,7 @@ class _WorkerRepo:
 
 JOB = {"job_id": "job-full-scratch", "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
-       "n": 8, "seed": 11}
+       "n": 8, "seed": 11, "start": "empty"}
 
 
 def test_a_job_file_that_cannot_be_written_hands_the_job_back(monkeypatch, tmp_path):

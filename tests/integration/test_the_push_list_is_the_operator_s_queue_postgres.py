@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.starts import EVERY
+
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,6 +18,7 @@ H12 = {"dsl_version": 1, "init": "empty",
                  {"coeff": {"c0": -0.0113247, "scale": "one"}, "op": "degree_neighbor_gradient", "params": {}},
                  {"coeff": {"c0": -1.76001, "scale": "one"}, "op": "square_edge_overlap", "params": {}}]}
 G = 10 ** 9
+WHOLE = 3 * len(EVERY)
 
 
 def _law(beta: float) -> dict:
@@ -69,7 +72,7 @@ def test_the_list_s_first_law_is_pushed_and_moving_or_taking_it_off_stops_its_ru
     state = focus.load(repo)
     pushed = str(state["campaigns"][push_ladder.PUSH])
     assert push.laws(state) == [laws["held"], laws["steered"], laws["later"]]
-    assert state["depth_now"]["law"] == laws["held"] and _first_rung(repo, pushed, laws["held"]) == [(64, 3)]
+    assert state["depth_now"]["law"] == laws["held"] and _first_rung(repo, pushed, laws["held"]) == [(64, WHOLE)]
     run = {"kind": "simulate", "campaign_id": pushed, "candidate_id": laws["held"], "n": 262144}
     assert mode_yield_reason(repo, run) is None
 
@@ -78,11 +81,10 @@ def test_the_list_s_first_law_is_pushed_and_moving_or_taking_it_off_stops_its_ru
     assert mode_yield_reason(repo, run) == MODE_YIELD_REASON, "moved down, its run under way stops, its seed saved"
     push_ladder.tick(repo, force=True)
     state = focus.load(repo)
-    assert state["depth_now"]["law"] == laws["steered"] and _first_rung(repo, pushed, laws["steered"]) == [(64, 3)]
-    assert _first_rung(repo, pushed, laws["held"]) == [(64, 3)], "the law moved down keeps its rung, to go on later"
+    assert state["depth_now"]["law"] == laws["steered"] and _first_rung(repo, pushed, laws["steered"]) == [(64, WHOLE)]
+    assert _first_rung(repo, pushed, laws["held"]) == [(64, WHOLE)], "the law moved down keeps its rung, to go on later"
     taken = [W.claim_simulation_for_owner(repo, f"executor-{i}-1") for i in range(4)]
-    assert [j["candidate_id"] for j in taken[:3]] == [laws["steered"]] * 3 and taken[3] is None, (
-        "the first law's 3 seeds only; the law moved down waits")
+    assert [j["candidate_id"] for j in taken] == [laws["steered"]] * 4, "the first law's runs; the law moved down waits"
 
     focus_route.act(repo, {"do": "unpush", "law": laws["steered"], "campaign": camps["steered"]})
     assert mode_yield_reason(repo, dict(run, candidate_id=laws["steered"], n=64)) == MODE_YIELD_REASON, (
@@ -195,12 +197,12 @@ def _probe(repo, campaign: str, law: str, n: int, seed: int, status: str = "queu
     jobs = [r["job_id"] for r in repo.conn.execute(
         "SELECT job_id FROM jobs WHERE campaign_id=? AND candidate_id=? ORDER BY job_id", (campaign, law)).fetchall()]
     job = jobs[seed % len(jobs)]
-    artifact = f"art-{campaign}-{law[:6]}-{n}-{seed}".ljust(64, "0")
+    artifact = f"art-{campaign}-{law[:6]}-{n}-{seed:03d}".ljust(64, "0")
     repo.conn.execute("INSERT INTO artifacts(artifact_hash,size_bytes,media_type,producer_job,meta_json,created_utc) "
                       "VALUES(?,?,?,?,?,?)", (artifact, 1, "application/json", job, "{}", now))
     repo.conn.execute(
-        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,producer_job,"
-        "status,lease_owner,lease_expires_utc,created_utc,updated_utc) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,producer_job,"
+        "status,lease_owner,lease_expires_utc,created_utc,updated_utc) VALUES(?,?,?,?,?,?,'empty',?,?,?,?,?,?)",
         (campaign, artifact, ANALYSIS_VERSION, law, n, seed, job, status,
          "executor-9-1" if status == "leased" else None, "2099-01-01T00:00:00Z" if status == "leased" else None,
          now, now))
@@ -220,14 +222,14 @@ def test_in_the_n_push_the_slots_are_split_by_the_push_s_own_runs_and_probes_not
     for seed in range(40):
         repo.insert_job(job_id=f"zone-{seed}", campaign_id=zone, candidate_id=neighbour, kind="simulate", stage="base",
                         n=64, seed=seed, spec={}, priority=64)
-    for seed in range(6):
-        _probe(repo, pushed, laws["held"], 64, seed)
+    for run in range(2 * WHOLE):
+        _probe(repo, pushed, laws["held"], 64, run)
     found = repo.refresh_scheduler_state(analysis_version=ANALYSIS_VERSION, total_slots=4, max_analyzers=4)
     assert found["analysis_slots"] >= 2, (
-        "896: the push's six probes against its three runs (900), not the waiting zone's forty runs and no probe")
+        "896: the push's probes, twice its runs (900), not the waiting zone's forty runs and no probe")
     assert repo.mode_campaigns()[0] == pushed and len(repo.mode_campaigns()) > 1, (
         "the push first and the rest beside it (903): the split still follows the push's tier, run and probe")
-    _probe(repo, pushed, laws["held"], 64, 6, status="leased")
+    _probe(repo, pushed, laws["held"], 64, 2 * WHOLE, status="leased")
     reading = law_elsewhere.being_read(repo, laws["held"])
     row = next(r for r in reading if r["campaign"] == pushed and r["n"] == 64)
-    assert (row["runs"], row["read"], row["probing"], row["waiting"]) == (3, 0, 1, 6)
+    assert (row["runs"], row["read"], row["probing"], row["waiting"]) == (WHOLE, 0, 1, 2 * WHOLE)

@@ -74,7 +74,6 @@ function placeWindowWords(w){ if(!w) return '';
 function placeMemoryWords(m){ if(!m) return 'no peak recorded for its seeds here';
   if(!m.priced) return `from the smallest to the largest peak of its ${m.seeds} seed${m.seeds===1?'':'s'} here, the same seeds as its time; a typical seed ${placeBytes(m.typical)}`;
   return `priced from every size it ran, N=${placeNumber(m.from[0])} to ${placeNumber(m.from[1])}: its smallest seed at N=${placeNumber(m.from[1])} grown as N^${(+m.growth[0]).toFixed(2)}, the least its memory grew between two of those sizes, its largest as N^${(+m.growth[1]).toFixed(2)}, the most (each held between N and N squared); a typical seed ${placeBytes(m.typical)}`; }
-const PUSH_SEED_WORDS={ahead:'ahead: bought when the size below is whole',queued:'queued on your press: not begun'};
 const PLACE_FOLD_KEY='gsd-law-place', PRESS_REFUSED=new Map(), FILM_ASKING={key:null};
 const STARTS_OFF_KEY='gsd-law-starts-off', STARTS_OFF=new Set((()=>{ try{ return JSON.parse(localStorage.getItem(STARTS_OFF_KEY)||'[]'); }catch(_e){ return []; } })());
 let STARTS_SHOWN_OFF=[];
@@ -87,54 +86,45 @@ function startTicked(key,on){ if(on) STARTS_OFF.delete(key); else STARTS_OFF.add
   startsShown(); try{ dispatchEvent(new CustomEvent('gsd-starts')); }catch(_e){} }
 function startTick(key){ const box=el('input',{type:'checkbox','data-start-tick':key,title:'ticked, this start is drawn below; unticked, it is hidden'}); box.checked=!STARTS_OFF.has(key);
   box.onchange=()=>startTicked(key,box.checked); return box; }
-function startsLine(p){ const all=(p.starts||{}).choosable||[], hidden=all.filter(s=>STARTS_OFF.has(s.key));
-  if(!all.length||!hidden.length) return null;
-  return el('div',{class:'candidate-place-line law-starts',id:'lawStarts',title:(p.starts||{}).said||''},el('b',{},'starts '),
-    el('span',{class:'muted law-starts-said'},`hidden in the plots: ${hidden.map(s=>s.name).join(', ')} (tick them again in the chains' key below)`)); }
+function startsLine(p){ const hidden=Object.entries((p||{}).starts||{}).filter(([key])=>STARTS_OFF.has(key));
+  if(!hidden.length) return null;
+  return el('div',{class:'candidate-place-line law-starts',id:'lawStarts'},el('b',{},'starts '),
+    el('span',{class:'muted law-starts-said'},`hidden in the plots: ${hidden.map(([,name])=>name).join(', ')} (tick them again in the chains' key below)`)); }
 function sizeName(s){ return s==='given'?'random':s==='tesseract'?'4D':s; }
 function cellTime(s){ const v=+s; if(s==null||!isFinite(v)) return '?'; if(v<0.05) return '<0.1 s'; if(v<10) return `${v.toFixed(1)} s`; return placeTime(v); }
-function startKeys(p){ const named=new Map((((p||{}).starts||{}).choosable||[]).map(s=>[String(s.name),String(s.key)])); return name=>named.get(String(name))||String(name); }
-function startNames(p){ const keyed=new Map((((p||{}).starts||{}).choosable||[]).map(s=>[String(s.key),String(s.name)])); return key=>keyed.get(String(key))||String(key); }
-function startSeeds(p,start,n){ const key=startKeys(p); return partialAt(p,n).filter(g=>(g.starts||[]).map(key).includes(start))
-  .flatMap(g=>[...(g.seeds||[]),...(g.again||[])].map(seed=>Object.assign({starts:g.starts,campaign:g.campaign},seed))); }
-function wholeSeedsGoing(p,n){ const size=(((p||{}).runs||{}).sizes||[]).find(x=>+x.n===+n); if(!size) return [];
-  return [...(size.seeds||[]).filter(seed=>seed.state!=='whole'),...(size.again||[])].map(seed=>Object.assign({typical:size.typical_seconds,probe:size.probe_seconds},seed)); }
-function aloneSeconds(p,starts,n){ const by=startRows((p||{}).start_costs), key=startKeys(p);
-  const each=(starts||[]).map(s=>{ const x=(by.get(key(s))||new Map()).get(+n)||{}; return +(x.seconds?x.seconds[1]:x.trend_seconds!=null?x.trend_seconds:x.priced_seconds)||0; });
-  return each.length&&each.every(v=>v>0)?each.reduce((a,b)=>a+b,0):null; }
+function seedsGoing(p,start,n){ const size=(((p||{}).runs||{}).sizes||[]).find(x=>+x.n===+n); if(!size) return [];
+  return [...(size.seeds||[]).filter(seed=>seed.state!=='whole'),...(size.again||[])].filter(seed=>seed.start===start)
+    .map(seed=>Object.assign({typical:size.typical_seconds,probe:size.probe_seconds},seed)); }
+function startColumns(p){ const ran=((p.start_costs||{}).starts||[]), held=new Set(ran.map(r=>r.start));
+  return [...ran,...Object.keys(p.starts||{}).filter(key=>!held.has(key)).map(key=>({start:key,sizes:[]}))].sort((a,b)=>startRank(a.start)-startRank(b.start)); }
 function startRows(sc){ return new Map(((sc||{}).starts||[]).map(r=>[r.start,new Map((r.sizes||[]).map(x=>[+x.n,x]))])); }
-function seedMemory(p,n){ const m=((((p.cost||{}).sizes||[]).find(r=>+r.n===+n)||{}).seed||{}).memory; return m&&+m.typical>0?m:null; }
-function cellMemory(p,x,n){
-  if(x.alone_bytes!=null) return {bytes:+x.alone_bytes,about:!x.ran,said:`a seed of it and the chain from empty alone would hold ${placeBytes(x.alone_bytes)}: the law’s fit at ${x.ran?'the edges its chain held':'its edges grown as N'}, a tenth more kept in hand${x.fits===false?'; it does not fit the push’s room':''}`};
-  if(+x.held_bytes>0) return {bytes:+x.held_bytes,about:false,said:`the seeds that ran it here held ${placeBytes(x.held_bytes)} at most, every start of them together: its own share has no price yet`};
-  const whole=x.ran?seedMemory(p,n):null;
-  return whole&&!whole.priced?{bytes:+whole.typical,about:false,said:`a seed of every start held ${placeBytes(whole.typical)} here: this start alone has no price yet`}:null; }
+function cellMemory(x){
+  if(+x.held_bytes>0) return {bytes:+x.held_bytes,about:false,said:`a seed of it held ${placeBytes(x.held_bytes)} here, the most ${placeBytes(x.needs_bytes)}`};
+  return x.needs_bytes!=null?{bytes:+x.needs_bytes,about:true,said:`a seed of it would hold about ${placeBytes(x.needs_bytes)}: the law\u2019s price of its edges grown as N, a tenth more kept in hand${x.fits===false?'; it does not fit the push\u2019s room':''}`}:null; }
 function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class:'size-start-cell','data-start':r.start,'data-n':String(n)});
-  const going=startSeeds(p,r.start,n).filter(seed=>String(seed.state||'')!=='whole'&&String(seed.state||'')!=='failed'), checked=(r.checked||[]).filter(c=>+c.n===+n);
   const line=el('div',{class:'size-start-line'}), read=el('div',{});
   line.append(read); if(act) line.append(act); td.append(line);
-  const words=(p.runs||{}).words, bars=seedBars([...wholeSeedsGoing(p,n).map(seed=>seedBar(seed,words,seed.typical,seed.probe,null)),...going.map(seed=>seedBar(seed,words,aloneSeconds(p,seed.starts,n),null,seed.starts))]);
+  const words=(p.runs||{}).words, bars=seedBars(seedsGoing(p,r.start,n).map(seed=>seedBar(seed,words,name)));
   if(!x){ td.setAttribute('title',`${name} at N=${placeNumber(n)}: no seed of it read here yet`); read.append(el('span',{class:'muted'},'—')); if(bars) td.append(bars); return td; }
   const timed=x.ran&&x.seconds, ahead=x.trend_seconds!=null?x.trend_seconds:x.priced_seconds;
   const count=x.ran?el('span',{class:'size-seeds','data-seeds':String(+x.seeds||0),title:`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'} of ${name} kept at N=${placeNumber(n)}`},`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'}`):null;
   const time=timed?el('span',{class:'size-time'},cellTime(x.seconds[1]))
     :x.ran?el('span',{class:'size-time muted'},'no time')
     :ahead!=null?el('span',{class:'size-time muted trend-priced'},`~${cellTime(ahead)}`):el('span',{class:'size-time muted'},'—');
-  const held=cellMemory(p,x,n);
+  const held=cellMemory(x);
   const memory=!held?el('span',{class:'size-memory muted'},'—')
     :el('span',{class:`size-memory${held.about?' muted trend-priced':''}${x.fits===false?' size-no-fit':''}`},`${held.about?'~':''}${placeBytes(held.bytes)}`);
-  const said=[timed?`${name} at N=${placeNumber(n)}: its chain’s time a seed ${cellTime(x.seconds[1])}, ${cellTime(x.seconds[0])} to ${cellTime(x.seconds[2])} over ${x.seeds} seed${x.seeds===1?'':'s'}`
-      :x.ran?`${name} at N=${placeNumber(n)}: its chain ran on ${x.seeds} seed${x.seeds===1?'':'s'} with no time recorded`
+  const said=[timed?`${name} at N=${placeNumber(n)}: its time a seed ${cellTime(x.seconds[1])}, ${cellTime(x.seconds[0])} to ${cellTime(x.seconds[2])} over ${x.seeds} seed${x.seeds===1?'':'s'}`
+      :x.ran?`${name} at N=${placeNumber(n)}: ${x.seeds} seed${x.seeds===1?'':'s'} ran with no time recorded`
       :`${name} at N=${placeNumber(n)}: not run; its time a seed priced from its trend over N${ahead!=null?`, about ${cellTime(ahead)}`:''}`,
     timed&&+x.untimed?`${x.untimed} seed${+x.untimed===1?'':'s'} with no time recorded left out`:'',
-    held?held.said:'its memory is priced once two sizes from N=1,024 have run',
-    ...checked.map(c=>`seed ${c.seed} of chosen starts: priced ${placeBytes(c.priced)}, held ${placeBytes(c.peak)}`)].filter(Boolean).join('; ');
+    held?held.said:'its memory is priced once two sizes from N=1,024 have run'].filter(Boolean).join('; ');
   td.setAttribute('title',said);
   read.append(time,...(count?[' \u00b7 ',count]:[]),el('br',{}),memory);
   if(bars) td.append(bars);
   return td; }
 function seedBars(bars){ return bars.length?el('div',{class:'start-bars'},...bars):null; }
-const SIZES_W=440, SIZES_H=210, SIZES_PAD={l:58,r:12,t:24,b:28}, SIZES_WHOLE='#F0883E';
+const SIZES_W=440, SIZES_H=210, SIZES_PAD={l:58,r:12,t:24,b:28};
 function sizesAxis(sizes){ const lx=Math.log2(sizes[0]), hx=Math.log2(sizes[sizes.length-1]);
   return n=>SIZES_PAD.l+(hx>lx?(Math.log2(n)-lx)/(hx-lx):0.5)*(SIZES_W-SIZES_PAD.l-SIZES_PAD.r); }
 function sizesN(n){ return n>=1048576?`${n/1048576}M`:n>=1024?`${n/1024}k`:String(n); }
@@ -146,47 +136,38 @@ function sizesChart(id,label,about,sizes,lines,ticks,format,guide){
   const X=sizesAxis(sizes), Y=v=>SIZES_H-SIZES_PAD.b-(hy>ly?(Math.log(v)-ly)/(hy-ly):0.5)*(SIZES_H-SIZES_PAD.t-SIZES_PAD.b);
   const grid=sizes.map(n=>`<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${SIZES_PAD.t}" y2="${SIZES_H-SIZES_PAD.b}" class="trend-grid"/><text x="${X(n).toFixed(1)}" y="${SIZES_H-10}" class="trend-tick" text-anchor="middle">${sizesN(n)}</text>`).join('')
     +ys.map(v=>`<line x1="${SIZES_PAD.l}" x2="${SIZES_W-SIZES_PAD.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="trend-grid"/><text x="${SIZES_PAD.l-4}" y="${(Y(v)+3).toFixed(1)}" class="trend-tick" text-anchor="end">${format(v)}</text>`).join('');
-  const drawn=lines.map(l=>{ const ran=l.pts.filter(q=>q.ran), ahead=l.pts.filter(q=>!q.ran), at=q=>`${X(q.n).toFixed(1)},${Y(q.v).toFixed(1)}`, w=l.whole?2.2:1.4;
+  const drawn=lines.map(l=>{ const ran=l.pts.filter(q=>q.ran), ahead=l.pts.filter(q=>!q.ran), at=q=>`${X(q.n).toFixed(1)},${Y(q.v).toFixed(1)}`, w=1.4;
     const solid=ran.length>1?`<polyline points="${ran.map(at).join(' ')}" stroke="${l.color}" stroke-width="${w}" class="trend-ran"/>`:'';
-    const dashed=ahead.length&&(ran.length||ahead.length>1)?`<polyline points="${[...ran.slice(-1),...ahead].map(at).join(' ')}" stroke="${l.color}" stroke-width="${l.whole?1.6:1.1}" class="trend-ahead"/>`:'';
-    const dots=l.pts.map(q=>`<circle cx="${X(q.n).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="${q.ran?(l.whole?3:2.4):1.7}" fill="${q.ran?l.color:'none'}" stroke="${l.color}"><title>${l.name} at N=${placeNumber(q.n)}: ${q.said}</title></circle>`).join('');
-    const marks=(l.marks||[]).map(q=>`<rect x="${(X(q.n)-3).toFixed(1)}" y="${(Y(q.v)-3).toFixed(1)}" width="6" height="6" fill="none" stroke="${l.color}" transform="rotate(45 ${X(q.n).toFixed(1)} ${Y(q.v).toFixed(1)})"><title>${l.name} at N=${placeNumber(q.n)}: ${q.said}</title></rect>`).join('');
-    return `<g data-size-line="${l.key}">${solid}${dashed}${dots}${marks}</g>`; }).join('');
+    const dashed=ahead.length&&(ran.length||ahead.length>1)?`<polyline points="${[...ran.slice(-1),...ahead].map(at).join(' ')}" stroke="${l.color}" stroke-width="1.1" class="trend-ahead"/>`:'';
+    const dots=l.pts.map(q=>`<circle cx="${X(q.n).toFixed(1)}" cy="${Y(q.v).toFixed(1)}" r="${q.ran?2.4:1.7}" fill="${q.ran?l.color:'none'}" stroke="${l.color}"><title>${l.name} at N=${placeNumber(q.n)}: ${q.said}</title></circle>`).join('');
+    return `<g data-size-line="${l.key}">${solid}${dashed}${dots}</g>`; }).join('');
   const line=guide&&guide.v>=ys[0]&&guide.v<=ys[ys.length-1]?`<line x1="${SIZES_PAD.l}" x2="${SIZES_W-SIZES_PAD.r}" y1="${Y(guide.v).toFixed(1)}" y2="${Y(guide.v).toFixed(1)}" class="size-guide"/><text x="${SIZES_PAD.l+4}" y="${(Y(guide.v)-3).toFixed(1)}" class="trend-tick" text-anchor="start">${guide.said}</text>`:'';
   return `<svg class="start-trend-chart size-chart" id="${id}" viewBox="0 0 ${SIZES_W} ${SIZES_H}" width="${SIZES_W}" height="${SIZES_H}" role="img" aria-label="${about}"><text x="8" y="14" class="size-chart-title">${label}</text>${grid}${line}${drawn}</svg>`; }
 function decadeTicks(lo,hi){ const out=[]; for(let d=Math.floor(Math.log10(lo));d<=Math.max(Math.ceil(Math.log10(hi)),Math.floor(Math.log10(lo))+1);d+=1) out.push(10**d); return out; }
 function quadTicks(lo,hi){ const out=[]; let k=Math.floor(Math.log2(lo)/2), top=Math.max(Math.ceil(Math.log2(hi)/2),k+1); for(;k<=top;k+=1) out.push(4**k); return out; }
-function sizesLines(p){ const sc=p.start_costs||{}, cost=p.cost||{}, time=[], memory=[];
-  const whole=(cost.sizes||[]).filter(r=>r.seed);
-  const wt=whole.filter(r=>+r.seed.typical>0).map(r=>({n:+r.n,v:+r.seed.typical,ran:!r.seed.priced,said:r.seed.priced?`about ${cellTime(r.seed.typical)}, priced from the sizes it ran: ${placeSpan(r.seed.low,r.seed.high)}`:`${cellTime(r.seed.typical)} a typical seed, its chains’ run and its probes’ read together: ${placeSpan(r.seed.low,r.seed.high)} over ${r.seed.seeds} seed${r.seed.seeds===1?'':'s'}`}));
-  const wm=whole.filter(r=>r.seed.memory&&+r.seed.memory.typical>0).map(r=>({n:+r.n,v:+r.seed.memory.typical,ran:!r.seed.memory.priced,said:r.seed.memory.priced?`about ${placeBytes(r.seed.memory.typical)}, priced from the sizes it ran: ${placeBytesSpan(r.seed.memory.low,r.seed.memory.high)}`:`${placeBytes(r.seed.memory.typical)} the most a typical seed held: ${placeBytesSpan(r.seed.memory.low,r.seed.memory.high)} over ${r.seed.memory.seeds} seed${r.seed.memory.seeds===1?'':'s'}`}));
-  if(wt.length) time.push({key:'whole',name:'a whole seed, every start',color:SIZES_WHOLE,whole:true,pts:wt});
-  if(wm.length) memory.push({key:'whole',name:'a whole seed, every start',color:SIZES_WHOLE,whole:true,pts:wm});
-  (sc.starts||[]).forEach(r=>{ const color=PLACE_START_COLOR[r.start]||'#8b949e', name=sizeName(r.start);
+function sizesLines(p){ const time=[], memory=[];
+  ((p.start_costs||{}).starts||[]).forEach(r=>{ const color=PLACE_START_COLOR[r.start]||'#8b949e', name=sizeName(r.start);
     const tp=(r.sizes||[]).map(x=>x.ran&&x.seconds?{n:+x.n,v:+x.seconds[1],ran:true,said:`${cellTime(x.seconds[1])}, the median of ${x.seeds-(+x.untimed||0)} seed${x.seeds-(+x.untimed||0)===1?'':'s'}`}
       :(!x.ran&&x.trend_seconds!=null?{n:+x.n,v:+x.trend_seconds,ran:false,said:`about ${cellTime(x.trend_seconds)}, priced from its trend`}:null)).filter(q=>q&&q.v>0);
-    const mp=(r.sizes||[]).filter(x=>+x.alone_bytes>0).map(x=>({n:+x.n,v:+x.alone_bytes,ran:!!x.ran,said:`${x.ran?'':'about '}${placeBytes(x.alone_bytes)} for a seed of it and the chain from empty alone, the fit at ${x.ran?'the edges its chain held':'its edges grown as N'}`}));
-    const marks=(r.checked||[]).filter(c=>+c.peak>0).map(c=>({n:+c.n,v:+c.peak,said:`seed ${c.seed} of chosen starts held ${placeBytes(c.peak)}, priced ${placeBytes(c.priced)}`}));
+    const mp=(r.sizes||[]).map(x=>({x,held:cellMemory(x)})).filter(q=>q.held).map(q=>({n:+q.x.n,v:q.held.bytes,ran:!q.held.about,said:q.held.said}));
     if(tp.length) time.push({key:r.start,name,color,pts:tp});
-    if(mp.length||marks.length) memory.push({key:r.start,name,color,pts:mp,marks}); });
+    if(mp.length) memory.push({key:r.start,name,color,pts:mp}); });
   return {time,memory}; }
 function sizesCharts(p){ const sc=p.start_costs||{}, cost=p.cost||{};
   const sizes=[...new Set([...(cost.sizes||[]).map(r=>+r.n),...(sc.starts||[]).flatMap(r=>(r.sizes||[]).map(x=>+x.n))])].filter(n=>n>0).sort((a,b)=>a-b);
   const {time,memory}=sizesLines(p), room=((p.reach||{}).rooms||{}).both;
-  const a=sizesChart('sizeTimeChart','time a seed over N','time a seed over N: a whole seed and each start’s own chain, the sizes run solid, the sizes priced dashed',sizes,time,decadeTicks,v=>v<1?`${+(v*1000).toPrecision(1)} ms`:v<10?`${+v.toPrecision(1)} s`:placeTime(v));
-  const b=sizesChart('sizeMemoryChart','memory a seed over N','memory a seed over N: a whole seed’s peak and each start with the chain from empty alone, the sizes run solid, the sizes priced dashed',sizes,memory,quadTicks,sizesBytes,room?{v:+room,said:`the push’s room, ${placeBytes(room)}`}:null);
+  const a=sizesChart('sizeTimeChart','time a seed over N','time a seed over N: each start’s own seeds, the sizes run solid, the sizes priced dashed',sizes,time,decadeTicks,v=>v<1?`${+(v*1000).toPrecision(1)} ms`:v<10?`${+v.toPrecision(1)} s`:placeTime(v));
+  const b=sizesChart('sizeMemoryChart','memory a seed over N','memory a seed over N: each start’s own seeds, the sizes run solid, the sizes priced dashed',sizes,memory,quadTicks,sizesBytes,room?{v:+room,said:`the push’s room, ${placeBytes(room)}`}:null);
   if(!a&&!b) return null;
   const box=el('div',{class:'size-charts',id:'sizeCharts'});
   [[a,'time'],[b,'memory']].forEach(([svg,kind])=>{ if(!svg) return; const one=el('div',{class:'start-trend-plot size-chart-box','data-size-chart':kind}); one.innerHTML=svg; box.append(one); });
-  const key=el('div',{class:'tc-key size-chart-key'},el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:`border-top:3px solid ${SIZES_WHOLE}`}),'a whole seed'),
+  const key=el('div',{class:'tc-key size-chart-key'},
     ...(sc.starts||[]).map(r=>el('span',{class:'tc-key-item','data-start':r.start},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),sizeName(r.start))),
     el('span',{class:'tc-key-item muted'},el('span',{class:'tc-swatch',style:'border-top:2px dashed #8b949e'}),'priced, not run'));
   return el('div',{class:'size-charts-block'},key,box); }
-function sizesSaid(sc){ if(!sc) return null; const fit=sc.fit, checked=(sc.starts||[]).flatMap(r=>r.checked||[]);
-  const said=fit?`a seed's memory, fitted on ${fit.seeds} whole seeds from N=${placeNumber(fit.from_n)}: ${placeBytes(fit.base_bytes)} and ${(+fit.bytes_an_edge).toFixed(0)} bytes an edge its chains held, the worst seed ${(+fit.worst_ratio).toFixed(2)} times that, kept in the price`:'a seed’s memory is not priced yet: it needs two whole seeds from N=1,024 of different sizes';
-  const seen=[...new Map(checked.map(c=>[`${c.n}:${c.seed}`,c])).values()].map(c=>`N=${placeNumber(c.n)} seed ${c.seed} priced ${placeBytes(c.priced)}, held ${placeBytes(c.peak)}`);
-  return el('div',{class:'muted push-reach start-costs-said',id:'startCostsSaid',title:sc.said||''},said+(seen.length?`; seeds of chosen starts: ${seen.join('; ')}`:'')+'. A press in a start’s cell runs first, whatever the fleet is doing: the chain from empty, its twin and that start alone.'); }
-function partialAt(p,n){ return ((p.starts||{}).partial||[]).flatMap(g=>(g.sizes||[]).filter(s=>+s.n===+n).map(s=>Object.assign({starts:g.starts,campaign:g.campaign},s))); }
+function sizesSaid(sc){ if(!sc) return null; const fit=sc.fit;
+  const said=fit?`a seed's memory, fitted on ${fit.seeds} seeds of every start from N=${placeNumber(fit.from_n)}: ${placeBytes(fit.base_bytes)} and ${(+fit.bytes_an_edge).toFixed(0)} bytes an edge its graph held, the worst seed ${(+fit.worst_ratio).toFixed(2)} times that, kept in the price`:'a size a start has not run has no price of its memory yet: it needs two seeds from N=1,024 with different edges';
+  return el('div',{class:'muted push-reach start-costs-said',id:'startCostsSaid',title:sc.said||''},said+'. A press in a start\u2019s cell queues one seed of that start alone, first in line.'); }
 function pressSaid(e){ return String((e&&(e.said||e.message))||e); }
 function filmOffer(p,start,n){ return (((p||{}).films||{}).offers||[]).find(o=>o.start===start&&+o.n===+n)||null; }
 function filmWords(f){ const l=f.left||{}, w=f.waits||{};
@@ -232,31 +213,24 @@ function filmsBlock(p){ const fs=((p.films||{}).films)||[]; if(!fs.length) retur
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
   return why?el('span',{class:'push-why','data-refused':String(key),title:'what the server answered this press; it stays until this is pressed again'},'refused: '+why):null; }
 function placeFolded(){ try{ return localStorage.getItem(PLACE_FOLD_KEY)==='folded'; }catch(_e){ return false; } }
-function pushCounted(size,ran){ const counts=(size&&size.counts)||{};
-  return {whole:size?counts.whole||0:+ran||0, queued:(counts.waiting||0)+(counts.stored||0),
-    evolving:(counts.running||0)+(counts.unfreezing||0), probing:(counts.probing||0)+(counts['to probe']||0), failed:counts.failed||0}; }
 const CARRIED_SAID={empty:'no edge is left',settled:'its edge count settled','the limit':'still changing at the film’s limit'};
 const PUSH_LIVE=['running','unfreezing','probing'], PUSH_FULL=['whole','to probe','failed'];
 function placeClock(sec){ const t=Math.max(0,Math.floor(+sec||0)), h=Math.floor(t/3600), m=Math.floor(t%3600/60), x=String(t%60).padStart(2,'0');
   return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`; }
 function seedShare(spent,of){ return of?Math.max(0.03,Math.min(0.99,(+spent||0)/of)):0.5; }
-function seedBar(seed,words,typical,probe,starts){
-  const st=String(seed.state||''), live=PUSH_LIVE.includes(st), probing=st==='probing', spent=probing?(+seed.probe_seconds||0):(+seed.seconds||0), of=+(probing?probe:typical)||0;
+function seedBar(seed,words,name){
+  const st=String(seed.state||''), live=PUSH_LIVE.includes(st), probing=st==='probing', spent=probing?(+seed.probe_seconds||0):(+seed.seconds||0), of=+(probing?seed.probe:seed.typical_seconds!=null?seed.typical_seconds:seed.typical)||0;
   const share=PUSH_FULL.includes(st)?1:live?seedShare(spent,of):0, span=seed.window_left?placeLeft(seed.window_left):null, from=String(Date.now()-1000*spent);
-  const said=`seed ${seed.seed}${starts?` of ${starts.map(sizeName).join(', ')}`:', every start'}${seed.again?', its run here taken further':''}: ${(words||{})[st]||st}${seed.before?`; ${placeTime(seed.before)} of it before it was stopped`:''}${span?`; ${span} until its probes have read it`:''}${seed.error?`: ${seed.error}`:''}`;
+  const said=`seed ${seed.seed} of ${name}${seed.again?', its run here taken further':''}: ${(words||{})[st]||st}${seed.before?`; ${placeTime(seed.before)} of it before it was stopped`:''}${span?`; ${span} until its probes have read it`:''}${seed.error?`: ${seed.error}`:''}`;
   const one=el('span',{class:'rung-seed','data-seed':String(seed.seed),title:said});
   one.append(el('span',{class:`push-seed push-seed-${st.replace(/\s+/g,'-')}`},el('span',Object.assign({class:'push-seed-fill',style:`width:${Math.round(100*share)}%`},live&&of?{'data-from':from,'data-of':String(of)}:{}))));
   if(live) one.append(el('span',{class:'push-clock','data-from':from,title:probing?'its probes so far':'evolving so far'},placeClock(spent)));
   return one; }
-function rungSeeds(p,n){ const all=((p||{}).start_costs||{}).rungs; if(!Array.isArray(all)||!all.length) return null;
-  return all.find(r=>+r.n===+n)||{n:+n,seeds:0,by_start:{}}; }
-function seedsCell(size,n,ran,rung){ const c=pushCounted(size,ran);
-  const left=size&&size.left_window?placeLeft(size.left_window):null, ends=size&&size.ends_window_utc;
-  const cell=(title,count)=>el('td',{class:'seeds-read','data-n':String(n),title},el('span',{class:'seeds-count'},String(count)),
-    ...(left?[el('div',{class:'push-seeds-said muted',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}: `:''}the time a seed takes here less what each has run`},left)]:[]));
-  if(!rung) return cell(`${c.whole} seed${c.whole===1?'':'s'} of every start evolved and read at N=${placeNumber(n)}: the count goes up as a seed’s probes finish, and the plots below gain it then`,c.whole);
+function rungSeeds(p,n){ return (((p||{}).start_costs||{}).rungs||[]).find(r=>+r.n===+n)||{n:+n,seeds:0,by_start:{}}; }
+function seedsCell(size,n,rung){ const left=size&&size.left_window?placeLeft(size.left_window):null, ends=size&&size.ends_window_utc;
   const all=+rung.seeds||0, each=Object.entries(rung.by_start||{});
-  return cell(`${placeNumber(all)} seed${all===1?'':'s'} kept at N=${placeNumber(n)}, those of every start added up${each.length?': '+each.map(([start,count])=>`${placeNumber(count)} ${sizeName(start)}`).join(', '):''}`,all); }
+  return el('td',{class:'seeds-read','data-n':String(n),title:`${placeNumber(all)} seed${all===1?'':'s'} kept at N=${placeNumber(n)}, those of every start added up${each.length?': '+each.map(([start,count])=>`${placeNumber(count)} ${sizeName(start)}`).join(', '):''}`},el('span',{class:'seeds-count'},String(all)),
+    ...(left?[el('div',{class:'push-seeds-said muted',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}: `:''}the time a seed takes here less what each has run`},left)]:[])); }
 function pushTick(nodes,at){ const now=at==null?Date.now():+at, all=sel=>document.querySelectorAll?Array.from(document.querySelectorAll(sel)):[];
   Array.from(nodes||all('.push-clock')).forEach(node=>{ const from=+node.getAttribute('data-from'); if(from) node.textContent=placeClock((now-from)/1000); });
   if(!nodes) all('.push-seed-fill[data-of]').forEach(node=>{ node.style.width=`${Math.round(100*seedShare((now-node.getAttribute('data-from'))/1000,+node.getAttribute('data-of')))}%`; }); }
@@ -314,7 +288,7 @@ function pushSummary(sizes){
 const LAW_TABS=[['chains','the chains over N','every chain of the law over N: sixteen plots, this folder\u2019s readings solid and the dex\u2019s, not verified here, dotted and hollow; the table of every value they draw, the starts read against each other, and what the dex records of the law'],
   ['flow','trends, flow and score','sixteen trends of the law over N with their table, then how every start\u2019s reading moves with N and what the law scores'],
   ['curves','the probes\u2019 curves','what the four probes fitted at one size, one line a seed and a start: the largest size first, any other on a press, or every size stacked'],
-  ['run','over the run','one size inside its run: sixteen plots of how each seed\u2019s chains moved and came to rest, check by check, then every check'],
+  ['run','over the run','one size inside its runs: twelve plots of how each start\u2019s seeds moved and came to rest, check by check, then every check'],
   ['sizes','sizes and graphs','each size\u2019s jobs, compute and certificate, and every chain\u2019s final graph, size by size'],
   ['record','the run\u2019s record','how the chains mixed and came to rest, what the engine decided and why, and the law\u2019s context']];
 const DEX_ASKED=Number(qs.get('dex'))||null, DEX_OPEN=!!DEX_ASKED||qs.get('tab')==='dex';
@@ -345,25 +319,21 @@ function zoneNamed(name,scope=document,law=null){
   }catch(_e){ return; }
 }
 let PLACE_LIVE=null;
-function startCurves(curves,control,partial=[]){
+function startCurves(curves,control){
   const order=['empty','given','square','triangular','cubic','bcc','fcc','tesseract'], called={given:control&&control.answer?control.answer:'random',tesseract:'4D'};
   const probes=['d_s','d_V','d_B','d_w'];
   const cell=(v,c)=>{ const x=(v||[])[0], se=(v||[])[1]; if(x==null) return el('td',{class:'muted'},'\u2014');
     return el('td',{title:c==null?'no control lattice for this start at this size':`its control lattice, untouched, reads ${(+c).toFixed(3)}`},
       (+x).toFixed(2)+(se!=null?` \u00b1 ${(+se).toFixed(2)}`:''),c==null?'':el('span',{class:'muted'},` (${(+c).toFixed(2)})`)); };
   const box=el('details',{class:'law-start-curves'},el('summary',{},control&&control.answer?`its two chains over N: from empty and from its answer, ${control.answer}`:'each start over N, beside its control lattice in brackets'));
-  order.filter(s=>(curves[s]||[]).length||partial.some(g=>((g.curves||{})[s]||[]).length)).forEach(start=>{
+  order.filter(s=>(curves[s]||[]).length).forEach(start=>{
     const t=el('table',{class:'candidate-place-ranges start-curves','data-start':start},
       el('thead',{},el('tr',{},el('th',{},called[start]||start),el('th',{},'N'),...probes.map(q=>el('th',{},q)),el('th',{},'mean degree'),el('th',{title:'the largest component\u2019s share of the nodes'},'largest'))));
     const body=el('tbody',{});
     (curves[start]||[]).slice().sort((a,b)=>a.n-b.n).forEach(row=>{ const c=row.control||{};
       body.append(el('tr',{},el('td',{},''),el('td',{},placeNumber(row.n)),...probes.map(q=>cell(row[q],c[q])),
         el('td',{},row.mean_degree==null?'\u2014':(+row.mean_degree).toFixed(3)),el('td',{},row.giant_fraction==null?'\u2014':(+row.giant_fraction).toFixed(3)))); });
-    partial.forEach(g=>((g.curves||{})[start]||[]).slice().sort((a,b)=>a.n-b.n).forEach(row=>{ const c=row.control||{};
-      body.append(el('tr',{class:'start-curve-partial',title:`seeds of ${g.starts.join(' and ')} alone, in campaign ${g.campaign}: read apart, never with the whole seeds above`},el('td',{class:'muted'},'partial'),el('td',{},placeNumber(row.n)),...probes.map(q=>cell(row[q],c[q])),
-        el('td',{},row.mean_degree==null?'\u2014':(+row.mean_degree).toFixed(3)),el('td',{},row.giant_fraction==null?'\u2014':(+row.giant_fraction).toFixed(3)))); }));
     t.append(body); box.append(t); });
-  if(partial.some(g=>Object.keys(g.curves||{}).length)) box.setAttribute('open','');
   return box; }
 function placeBlock(law,campaign,again=false){
   if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
@@ -399,7 +369,7 @@ function placeBlock(law,campaign,again=false){
         line.append(' ',b); const why=pressWhy('retired'); if(why) line.append(why); } }
     if(settled&&settled.anchors&&Object.keys(settled.anchors).length) box.append(el('div',{class:'candidate-place-line place-outcomes'},el('b',{},'outcomes '),
       Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${s==='given'?'random':s==='tesseract'?'4D':s} ${settled.words[s]}${a?' '+a:''}`))));
-    if((p.curves&&Object.keys(p.curves).length)||((p.starts||{}).curves||[]).length) box.append(startCurves(p.curves||{},p.control,(p.starts||{}).curves||[]));
+    if(p.curves&&Object.keys(p.curves).length) box.append(startCurves(p.curves,p.control));
     const going=pushSummary((p.runs||{}).sizes);
     const sc=p.scores;
     if(sc){ const made=sc.makes||{}, frozen=sc.frozen||{}, parts=Object.entries(made.parts||{}).map(([name,v])=>`${name==='given'?'random':name} ${v}`).join(', ');
@@ -430,21 +400,20 @@ function placeBlock(law,campaign,again=false){
     const ticks=startsLine(p); if(ticks) controls.append(ticks);
     controls.append(ladder);
     const reach=p.reach||null;
-    const startCols=((p.start_costs||{}).starts||[]), startBy=startRows(p.start_costs), nameOf=startNames(p);
+    const startCols=startColumns(p), startBy=startRows(p.start_costs);
     if(sizes.length){
-      const startThs=startCols.map(r=>el('th',{class:'size-start-head','data-start':r.start,title:`${sizeName(r.start)}: its chain\u2019s time a seed and how many seeds ran it, under it the memory a seed of it and the chain from empty alone would hold; + runs one more seed of it; \u25b8 makes a film of a seed of it, \u2913 downloads one made`},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),' '+sizeName(r.start)));
+      const startThs=startCols.map(r=>el('th',{class:'size-start-head','data-start':r.start,title:`${sizeName(r.start)}: the time a seed of it takes and how many ran, under it the memory a seed of it holds; + runs one more seed of it, alone; \u25b8 makes a film of a seed of it, \u2913 downloads one made`},el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),' '+sizeName(r.start)));
       const t=el('table',{class:'candidate-place-ranges push-rungs size-table',id:'sizeTable'},el('thead',{},el('tr',{},
         el('th',{title:'every size of the ladder, once'},'N'),
-        el('th',{class:'seeds-read-head',title:rungSeeds(p,0)?`the seeds kept at this size, those of every start added up: the sum of the row\u2019s cells. ${cost.counted_words||''}`:`the seeds of every start read so far at this size. ${cost.counted_words||''}`},'seeds'),
-        ...(startCols.length?startThs:[el('th',{title:'one seed of every start: its time from its fastest to its slowest, under it the most it held; under them a bar a seed under way: blue while its chains evolve, green while the probes read it, outlined while it waits'},'a seed')]))));
+        el('th',{class:'seeds-read-head',title:`the seeds kept at this size, those of every start added up: the sum of the row\u2019s cells. ${cost.counted_words||''}`},'seeds'),
+        ...startThs)));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
-      const wentTo=c=>Math.max(0,...sizes.filter(x=>x.run).map(x=>+x.n),...sizes.map(x=>+x.n).filter(n=>startSeeds(p,c.start,n).some(seed=>seed.state==='whole')));
+      const wentTo=c=>Math.max(0,...(c.sizes||[]).filter(x=>x.ran).map(x=>+x.n));
       const offered=(c,n)=>{ const at=wentTo(c); return +n<=at||+n===sizes.map(x=>+x.n).find(m=>m>at); };
       const startMore=(c,x,n)=>{ if(!offered(c,n)) return null; x=x||{};
-        const key=`${c.start}:${n}`, first=c.start==='empty', name=nameOf(first?'given':c.start), why=pressWhy(key);
-        const b=el('button',{class:'seed-more','data-start-more':key,'data-admin-write':'',title:x.fits===false?`a seed of ${sizeName(c.start)} and the chain from empty alone does not fit the push\u2019s room at N=${placeNumber(n)}`:first?`one more seed of empty at N=${placeNumber(n)}, with ${name} beside it, the run it is checked against, first in the queue: read apart as partial, never counted as a seed of every start`
-          :`one more seed of ${sizeName(c.start)} alone at N=${placeNumber(n)}, with the chain from empty and its twin, first in the queue: read apart as partial, never counted as a seed of every start`},'+');
+        const key=`${c.start}:${n}`, name=(p.starts||{})[c.start]||c.start, why=pressWhy(key);
+        const b=el('button',{class:'seed-more','data-start-more':key,'data-admin-write':'',title:x.fits===false?`a seed of ${name} does not fit the push\u2019s room at N=${placeNumber(n)}`:`one more seed of ${name} at N=${placeNumber(n)}, that start alone, first in the queue`},'+');
         b.disabled=!p.focus||x.fits===false;
         b.onclick=async()=>{ b.disabled=true; try{ const out=await post({do:'more_seeds',law,campaign:campaign||undefined,n,count:1,starts:[name]}); PRESS_REFUSED.delete(key); if(out&&out.said) b.title=out.said; b.disabled=false; load(); }
           catch(e){ PRESS_REFUSED.set(key,pressSaid(e)); b.disabled=false; if(last) draw(last); } };
@@ -484,12 +453,11 @@ function placeBlock(law,campaign,again=false){
         f.onclick=()=>filmAsk(f,key,c,n,null);
         return why?el('span',{},f,why):f; };
       sizes.forEach(r=>{ const size=runsBy.get(+r.n), ran=!!(r.run||(size&&(size.seeds||[]).length)), w=r.seed, m=w&&w.memory;
-        const said=w?`one seed of every start at N=${placeNumber(r.n)}: ${placeSpan(w.low,w.high)}, ${placeWindowWords(w)}; ${m?`${placeBytesSpan(m.low,m.high)}, ${placeMemoryWords(m)}`:'its memory not recorded'}`:`N=${placeNumber(r.n)}: not run here`;
-        body.append(el('tr',{class:ran?'push-row-run':'push-row-ahead','data-size-row':String(r.n)},el('td',{title:said},placeNumber(r.n)),seedsCell(size,r.n,r.run?r.runs:0,rungSeeds(p,r.n)),
-          ...(startCols.length?startCols.map(c=>{ const x=(startBy.get(c.start)||new Map()).get(+r.n); return startCell(p,c,x,r.n,startMore(c,x,r.n)); })
-            :[el('td',{class:'size-start-cell size-whole-cell',title:said},el('span',{class:`size-time${w&&!w.priced?'':' muted'}`},w?placeSpan(w.low,w.high):'not run here'),el('br',{}),el('span',{class:`size-memory${m&&!m.priced?'':' muted'}`},m?placeBytesSpan(m.low,m.high):''),...[seedBars(wholeSeedsGoing(p,r.n).map(seed=>seedBar(seed,(p.runs||{}).words,seed.typical,seed.probe,null)))].filter(Boolean))]))); });
+        const said=w?`one seed at N=${placeNumber(r.n)}, whichever its start: ${placeSpan(w.low,w.high)}, ${placeWindowWords(w)}; ${m?`${placeBytesSpan(m.low,m.high)}, ${placeMemoryWords(m)}`:'its memory not recorded'}`:`N=${placeNumber(r.n)}: not run here`;
+        body.append(el('tr',{class:ran?'push-row-run':'push-row-ahead','data-size-row':String(r.n)},el('td',{title:said},placeNumber(r.n)),seedsCell(size,r.n,rungSeeds(p,r.n)),
+          ...startCols.map(c=>{ const x=(startBy.get(c.start)||new Map()).get(+r.n); return startCell(p,c,x,r.n,startMore(c,x,r.n)); }))); });
       if(startCols.length) body.append(el('tr',{class:'size-trend-row',id:'sizeTrendRow'},el('td',{class:'muted',title:(p.start_costs||{}).trend_said||''},'trend'),el('td',{},''),
-        ...startCols.map(c=>el('td',{class:'size-start-trend','data-start':c.start,title:[c.trend?`its time a seed grows as N to the power ${(+c.trend.power).toFixed(2)}, fitted on the sizes it ran from 1,024${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?`: fitted ${(+c.trend.fitted).toFixed(2)}, held between 1 and 3`:''}`:'its time a seed has no trend yet: it needs two sizes',c.start==='empty'?'the chain from empty runs with every seed':c.reach_alone==null?'its reach alone is not priced':`a seed of it and the chain from empty alone fits the push\u2019s room to N=${placeNumber(c.reach_alone)}`].join('; ')},
+        ...startCols.map(c=>el('td',{class:'size-start-trend','data-start':c.start,title:[c.trend?`its time a seed grows as N to the power ${(+c.trend.power).toFixed(2)}, fitted on the sizes it ran from 1,024${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?`: fitted ${(+c.trend.fitted).toFixed(2)}, held between 1 and 3`:''}`:'its time a seed has no trend yet: it needs two sizes',c.reach==null?'its reach is not priced':`a seed of it fits the push\u2019s room to N=${placeNumber(c.reach)}`].join('; ')},
           c.trend?`N^${(+c.trend.power).toFixed(2)}${Math.abs(+c.trend.power-+c.trend.fitted)>1e-6?' held':''}`:'\u2014'))));
       t.append(body); ladder.append(t);
       const films=filmsBlock(p); if(films) ladder.append(films);
@@ -697,11 +665,7 @@ function tcEveryChain(chains){
   (chains.rungs||[]).forEach(r=>{
     Object.entries(r.more_given||{}).forEach(([k,v])=>{ if(!(k in r)) r[k]=v; });
     (r.per_seed||[]).forEach(sd=>{ const c=sd.course;
-      if(c&&c.more_given) Object.entries(c.more_given).forEach(([k,v])=>{ if(v&&!(k in c)) c[k]=v; });
-      (sd.checks||[]).forEach(ch=>{
-        if(ch.rest&&ch.more_rest) Object.entries(ch.more_rest).forEach(([k,v])=>{ if(!(k in ch.rest)) ch.rest[k]=v; });
-        if(ch.more_z){ ch.z_every={...(ch.z||{})};
-          Object.entries(ch.more_z).forEach(([k,z])=>{ ch.z_every[k+', energy']=(z||{}).energy_per_node; ch.z_every[k+', degree']=(z||{}).mean_degree; }); } }); }); });
+      if(c&&c.more_given) Object.entries(c.more_given).forEach(([k,v])=>{ if(v&&!(k in c)) c[k]=v; }); }); });
   return every; }
 function tcStartWords(family){ const s=String(family||'').replace(/^family_/,''); const m=/^random_mean_degree_([\d.]+)$/.exec(s);
   if(m) return `a random graph at mean degree ${(+m[1]).toFixed(2)}`;
@@ -812,12 +776,11 @@ const TC_MEET={agreeing:['met','tc-met','within their noise of each other at the
   not_enough_points:['too short to tell','tc-unread','too few recorded points in a chain’s late half to compare']};
 const TC_ENDS={completed:'complete',ceiling:'at the ceiling',budget:'at its budget',frozen:'frozen',mean_degree_cap:'at the cap'};
 const TC_FAIL={EFFECTIVE_SAMPLES_BELOW_TARGET:'too few effective samples',EFFECTIVE_SAMPLES_MISSING:'no effective-sample estimate',
-  STARTS_DISAGREED:'the chains apart beyond their noise',STARTS_SPLIT_MISSING:'no comparison between the chains',
-  STARTS_STRUCTURAL_DISAGREED:'the chains’ graphs apart in structure',STATIONARITY_DRIFT:'the energy still drifting',
+  STATIONARITY_DRIFT:'the energy still drifting',
   STATIONARITY_DRIFT_MISSING:'no drift estimate',NOT_AT_REST:'a chain still improving',AT_REST_EVIDENCE_MISSING:'no rest evidence',
   CERTIFICATE_MISSING:'no certificate',NUMERICS_NON_FINITE:'non-finite numbers'};
 const TC_CLASS={EQUILIBRATED_ACTIVE:'equilibrated and moving',EQUILIBRATED_LOW_ACTIVITY:'equilibrated, barely moving',
-  AT_REST:'at rest',FROZEN_OR_ABSORBING:'frozen',METASTABLE_OR_NONMIXING:'the chains never met: metastable or not mixing',
+  AT_REST:'at rest',FROZEN_OR_ABSORBING:'frozen',
   RELAXING_AT_CEILING:'still relaxing',INSUFFICIENT_EFFECTIVE_SAMPLES:'too few effective samples',
   NUMERICAL_FAILURE:'numerical failure',OPERATIONAL_UNRESOLVED:'unresolved',
   REFUSED_MEAN_DEGREE_ABOVE_WINDOW:'above the mean degree window',REFUSED_COMPUTE_BUDGET:'at its budget'};
@@ -890,9 +853,9 @@ const TC_ELI5={
   kappa:'Ollivier curvature: how much the neighbourhoods of an edge’s two ends overlap. 0 is a flat grid; above 0 sphere-like or cliquey; below 0 tree-like, branching away. A flat space sits near 0.',
   energy_per_node:'The law’s own energy of the final graph, per node: what its chains try to lower. Starts that end at the same energy found the same state; a start lower than the others found a deeper one.',
   einstein:'Three probes checked against each other: d_s times d_w over twice d_V. On a true geometry the walk, the volume and the spectrum agree and this reads 1. Far from 1, the probes disagree: no single dimension.',
-  met_from:'How long each chain ran before it settled: at zero temperature until it stopped falling, otherwise until it sat within its noise of the chain from empty. Filled: settled on every seed; hollow: some seed never did.',
+  met_from:'How long each start\u2019s run went before every later check of it passed: at zero temperature it had stopped falling, otherwise its energy no longer drifted and it held enough effective samples. Filled: so on every seed; hollow: some seed never did.',
   energy_gap:'How far apart in energy the chains from different starts are over the run, a line a size (darker: smaller N). Falling to near 0: every start reaches the same state. Staying up: the start decides where the law ends.',
-  checks:'What the stopping rule reads inside each chain at each check: at zero temperature the share of its fall still happening late in its run, otherwise the split z. Under the dashed line it is at rest. Dots: each seed; line: their median. A chain can rest here and still sit apart from the others (the plot before).',
+  checks:'What the stopping rule reads inside each run at each check: at zero temperature the share of its fall still happening late, otherwise the late drift of its energy in units of its noise. Under the dashed line it is still. Dots: each seed; line: their median. A chain can rest here and still sit apart from the others (the plot before).',
   kept:'For lattice starts: the chain’s reach on a log scale between a random wiring of its degree (0) and its own start (1). 1: it kept its start’s dimension. Above 1: it reaches further, a lower dimension; at large N about d of the start over d now, so a ring from the tesseract tends to 4. Between 0 and 1: melting towards random, a higher dimension. Below 0: denser than a random wiring.',
   return_probability:'P(t), the chance a walker is back where it started after t steps. On a d-dimensional space it falls as t to the power minus d/2: a straight line here, steeper for a higher d. A drop to a floor: the walk has spread over the whole graph.',
   volume_growth:'V(r), the nodes within r steps. On a d-dimensional space it grows as r to the power d: a straight line whose slope is d. Bending up: faster than any power, tree-like; flattening: the graph is used up.',
@@ -1057,24 +1020,25 @@ function tcRefusedOf(r){ const sides=TC_CHAINS.map(ch=>(r||{})[ch.key]).filter(B
 function tcRefusedWhy(block){ return (block.why||[]).map(w=>w&&(w.detail||w.code)||'').filter(Boolean).join('; '); }
 function tcMeetMarks(rungs,chains,dex=null){
   const theirs=tcDexRuns(dex,tcRunHeld(rungs,sd=>(sd.checks||[]).length)).filter(x=>(x.run.seeds||[]).length);
-  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), marks=[];
-  rungs.forEach(r=>TC_CHAINS.forEach(ch=>{ const seeds=(r.per_seed||[]).map(sd=>({seed:sd.seed,ended:TC_ENDS[(sd.stop||{}).reason]||(sd.stop||{}).reason||'ended',
-      ...tcChainSettled(sd,ch.key,zeroT,limit)})).filter(x=>x.at!==null&&x.at!==undefined);
+  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), marks=[];
+  rungs.forEach(r=>TC_CHAINS.forEach(ch=>{ const seeds=(r.per_seed||[]).map(sd=>({seed:sd.seed,ended:tcEnded(((sd.stops||{})[ch.key]||{}).reason),
+      ...tcSettled(sd,ch.key)})).filter(x=>x.at!==null&&x.at!==undefined);
     if(!seeds.length) return;
     const reached=seeds.filter(x=>x.settled), all=reached.length===seeds.length;
     marks.push({n:+r.n,ch,y:tcMedian((reached.length?reached:seeds).map(x=>x.at)),settled:all,seeds}); }));
   theirs.forEach(x=>TC_CHAINS.forEach(ch=>{ const start=tcDexStart(ch);
-    const seeds=!x.starts.includes(start)?[]:x.run.seeds.map(sd=>({seed:sd.seed,ended:TC_ENDS[sd.ended]||sd.ended||'ended',at:(sd.at||{})[start]??sd.last,settled:((sd.at||{})[start]??null)!==null,last:sd.last}));
+    const seeds=!x.starts.includes(start)?[]:x.run.seeds.map(sd=>({seed:sd.seed,ended:tcEnded((sd.ended||{})[start]),at:(sd.at||{})[start]??sd.last,settled:((sd.at||{})[start]??null)!==null,last:sd.last}));
     if(!seeds.length) return;
     const reached=seeds.filter(sd=>sd.settled);
     marks.push({n:x.n,ch,y:tcMedian((reached.length?reached:seeds).map(sd=>sd.at)),settled:reached.length===seeds.length,seeds,from:x.from}); }));
-  return {marks,zeroT,limit}; }
+  return {marks,zeroT}; }
+function tcEnded(reason){ return TC_ENDS[reason]||reason||'ended'; }
 function tcMeetText(m){ return (m.settled?'':'◌ ')+tcNFull(Math.round(m.y)); }
 function tcMeetAcross(rungs,chains,names,dex=null){
   const W=TC_W,H=TC_H,L=46,R=8,T=40,B=30,FS=11;
-  const {marks,zeroT,limit}=tcMeetMarks(rungs,chains,dex), lacks=tcRunLacks(dex,marks.map(m=>m.n),rungs);
-  const label=zeroT?'sweeps until each chain was at rest':'sweeps until each chain met the one from empty';
-  const sub=zeroT?'filled: at rest on every seed; hollow: not':`filled: within split z ≤ ${limit} on every seed; hollow: not`;
+  const {marks,zeroT}=tcMeetMarks(rungs,chains,dex), lacks=tcRunLacks(dex,marks.map(m=>m.n),rungs);
+  const label=zeroT?'sweeps until each start was at rest':'sweeps until each start had settled';
+  const sub='filled: so on every seed; hollow: not';
   const ns=[...new Set(rungs.map(r=>+r.n).concat(marks.map(m=>m.n)))].sort((a,b)=>a-b);
   const box=el('div',{class:'tc-chart tc-run-across','data-quantity':'met_from'});
   if(!marks.length){ box.append(el('div',{class:'tc-chart-title'},label),el('p',{class:'muted tc-none'},'no check recorded')); if(lacks) box.append(lacks); return tcInfo(box,'met_from'); }
@@ -1089,7 +1053,7 @@ function tcMeetAcross(rungs,chains,names,dex=null){
     s+=`<g data-start="${tcEsc(ch.key)}">`;
     [pp.filter(p=>!p.from),pp.filter(p=>p.from)].forEach((part,k)=>{ if(part.length>1) s+=`<polyline ${k?'class="dex-line" ':''}points="${part.map(p=>`${(X(p.n)+dx).toFixed(1)},${Y(Math.max(1,p.y)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ch.color};stroke-width:1.2;opacity:${k?.8:.6}${k?';stroke-dasharray:1 4;stroke-linecap:round':ch.dash?';stroke-dasharray:'+ch.dash:''}"/>`; });
     lines.push({color:ch.color,head:names[ch.key]||ch.key,pts:pp.map(p=>({x:X(p.n)+dx,y:Y(Math.max(1,p.y)),n:p.n,text:tcMeetText(p)}))});
-    pp.forEach(p=>{ const each=p.seeds.map(x=>`seed ${x.seed}: ${x.settled?(zeroT?'at rest':'met')+' from '+tcNFull(x.at)+' sweeps':'not by the end of its run, '+x.ended+' at '+tcNFull(x.last)+' sweeps'}`);
+    pp.forEach(p=>{ const each=p.seeds.map(x=>`seed ${x.seed}: ${x.settled?(zeroT?'at rest':'settled')+' from '+tcNFull(x.at)+' sweeps':'not by the end of its run, '+x.ended+' at '+tcNFull(x.last)+' sweeps'}`);
       s+=`<g class="${p.settled?'tc-met-dot':'tc-unmet-dot'}">${tcMarker(ch.mark,X(p.n)+dx,Y(Math.max(1,p.y)),ch.color,!p.settled)}`
         +`<title>${tcEsc(names[ch.key]||ch.key)}, N=${tcNFull(p.n)}: ${tcEsc(each.concat(p.from||[]).join('; '))}</title></g>`;
       tips.push({x:X(p.n)+dx,y:Y(Math.max(1,p.y)),color:ch.color,chain:ch.key,n:p.n,value:tcMeetText(p),head:names[ch.key]||ch.key,lines:[`N=${tcNFull(p.n)}: ${tcMeetText(p)} sweeps, the seeds’ median`,...each].concat(p.from||[])}); });
@@ -1139,7 +1103,7 @@ function tcGapFamily(rungs,chains,dex=null){
   return tcInfo(tcHover(box,W,H,tips),'energy_gap'); }
 function tcCheckSeries(rungs,chains,dex=null){
   const theirs=tcDexRuns(dex,tcRunHeld(rungs,sd=>(sd.checks||[]).length)).filter(x=>(x.run.seeds||[]).some(sd=>(sd.checks||[]).length));
-  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.split_z??3), lines=[], medians=[];
+  const zeroT=!!chains.zero_temperature||(!rungs.length&&theirs.some(x=>x.run.at_rest)), rule=chains.rule||{}, limit=zeroT?(rule.rest_share??0.01):(rule.drift??3), lines=[], medians=[];
   const middle=(n,own,from)=>{
     const lo=Math.min(...own.map(p=>p[0].x)), hi=Math.max(...own.map(p=>p[p.length-1].x)), pts=[];
     const steps=hi>lo?36:0;
@@ -1151,18 +1115,18 @@ function tcCheckSeries(rungs,chains,dex=null){
     own.forEach(l=>lines.push({n:x.n,seed:l.seed,pts:l.pts,from:x.from})); middle(x.n,own.map(l=>l.pts),x.from); });
   rungs.forEach(r=>{ const own=[];
     (r.per_seed||[]).forEach(sd=>{ const pts=(sd.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined).map(c=>{
-        const v=zeroT?(c.rest?Math.max(...Object.values(c.rest).filter(x=>x!==null&&x!==undefined).map(Number)):null)
-          :Math.max(...Object.values(c.z_every||c.z||{}).filter(x=>x!==null&&x!==undefined&&isFinite(+x)).map(Number));
-        return v===null||!isFinite(v)?null:{x:+c.sweeps,raw:v}; }).filter(Boolean).sort((a,b)=>a.x-b.x);
-      if(pts.length){ lines.push({n:+r.n,seed:sd.seed,pts}); own.push(pts); } });
+        const v=zeroT?(c.rest?Math.max(...Object.values(c.rest).filter(x=>x!==null&&x!==undefined).map(Number)):null):c.drift;
+        return v===null||v===undefined||!isFinite(v)?null:{x:+c.sweeps,raw:+v,start:c.start}; }).filter(Boolean);
+      const starts=[...new Set(pts.map(p=>p.start))].map(start=>pts.filter(p=>p.start===start));
+      starts.forEach(each=>{ lines.push({n:+r.n,seed:sd.seed,start:each[0].start,pts:each}); own.push(each); }); });
     if(own.length) middle(+r.n,own); });
   return {lines,medians:medians.sort((a,b)=>a.n-b.n),zeroT,limit}; }
-function tcCheckText(v,zeroT){ return zeroT?(100*v).toFixed(2)+'%':'z = '+tcFmt(v,3); }
+function tcCheckText(v,zeroT){ return zeroT?(100*v).toFixed(2)+'%':tcFmt(v,3); }
 function tcCheckFamily(rungs,chains,dex=null){
   const W=TC_RUN_W,H=TC_RUN_H,L=58,R=14,T=44,B=34,FS=TC_RUN_FS;
   const {lines,medians,zeroT,limit}=tcCheckSeries(rungs,chains,dex), lacks=tcRunLacks(dex,medians.map(m=>m.n),rungs);
-  const label=zeroT?'how far each chain still fell, at each check':'the gap in noise units, at each check';
-  const sub=(zeroT?'late descent share':'split z')+': the seeds’ median a line, each check a dot';
+  const label=zeroT?'how far each run still fell, at each check':'how far each run’s energy still drifted, at each check';
+  const sub=(zeroT?'late descent share':'late drift, in units of its noise')+': the median a line, each check a dot';
   const floor=zeroT?1e-5:1e-2, cap=1e4, clip=v=>Math.min(cap,Math.max(floor,v));
   const ns=[...new Set(rungs.map(r=>+r.n).concat(medians.map(m=>m.n)))].sort((a,b)=>a-b);
   const box=el('div',{class:'tc-chart tc-run-across','data-quantity':'checks'});
@@ -1172,18 +1136,18 @@ function tcCheckFamily(rungs,chains,dex=null){
   const ax=tcLogXAxis(xmin/1.6,xmax*1.25,L+6,W-R-6,H-B,FS), X=ax.X, axis=tcAxis(Math.max(floor,Math.min(...ys)/2),Math.min(cap*2,Math.max(...ys)*2),true,T,H-B,L,W-R,FS), Y=axis.Y, tips=[];
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tcEsc(label)}, every N">`+axis.svg+ax.svg+tcRunTitle(label,sub);
   s+=`<line x1="${L}" y1="${Y(limit).toFixed(1)}" x2="${W-R}" y2="${Y(limit).toFixed(1)}" style="stroke:var(--green);stroke-dasharray:5 3"/>`
-    +`<text x="${L+4}" y="${(Y(limit)+12).toFixed(1)}" font-size="${FS-1}" style="fill:var(--green)">${zeroT?`${(100*limit).toFixed(0)}%: at rest below`:`${limit}: met below`}</text>`;
+    +`<text x="${L+4}" y="${(Y(limit)+12).toFixed(1)}" font-size="${FS-1}" style="fill:var(--green)">${zeroT?`${(100*limit).toFixed(0)}%: at rest below`:`${limit}: still below`}</text>`;
   lines.forEach(l=>{ const ink=tcSizeInk(ns.indexOf(l.n),ns.length);
     l.pts.forEach(p=>{ s+=`<g class="tc-check-dot"><circle cx="${X(p.x).toFixed(1)}" cy="${Y(clip(p.raw)).toFixed(1)}" r="2.2" style="fill:${ink.color};opacity:.45"/>`
-      +`<title>N=${tcNFull(l.n)}, seed ${tcEsc(l.seed)}, at ${tcNFull(p.x)} sweeps: ${zeroT?(100*p.raw).toFixed(2)+'% of its whole descent in its late window':'z = '+tcFmt(p.raw,3)}`
+      +`<title>N=${tcNFull(l.n)}, seed ${tcEsc(l.seed)}${l.start?' of '+tcEsc(sizeName(l.start)):''}, at ${tcNFull(p.x)} sweeps: ${zeroT?(100*p.raw).toFixed(2)+'% of its whole descent in its late window':'a late drift of '+tcFmt(p.raw,3)}`
       +`${p.raw>cap?' (drawn at the top: past '+cap+')':''}${l.from?'; '+tcEsc(l.from):''}</title></g>`;
-      tips.push({x:X(p.x),y:Y(clip(p.raw)),color:ink.color,ink:true,head:`N=${tcNFull(l.n)}, seed ${l.seed}`,
-        lines:[`check at ${tcNFull(p.x)} sweeps: ${tcCheckText(p.raw,zeroT)}`,zeroT?'of its whole descent, in its late window, the chain that fell more'
-          :TC_CHAINS.length>2?'the largest of any chain against the chain from empty':'the larger of energy and degree',p.raw>cap?`drawn at the top: past ${cap}`:'',l.from||''].filter(Boolean)}); }); });
+      tips.push({x:X(p.x),y:Y(clip(p.raw)),color:ink.color,ink:true,head:`N=${tcNFull(l.n)}, seed ${l.seed}${l.start?' of '+sizeName(l.start):''}`,
+        lines:[`check at ${tcNFull(p.x)} sweeps: ${tcCheckText(p.raw,zeroT)}`,zeroT?'of its whole descent, in its late window'
+          :'its energy\u2019s late drift, in units of its noise',p.raw>cap?`drawn at the top: past ${cap}`:'',l.from||''].filter(Boolean)}); }); });
   medians.forEach(m=>{ const ink=tcSizeInk(ns.indexOf(m.n),ns.length);
     if(m.pts.length>1) s+=`<polyline class="tc-check-median" points="${m.pts.map(p=>`${X(p.x).toFixed(1)},${Y(clip(p.raw)).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${ink.color};stroke-width:${ink.width}${m.from?';stroke-dasharray:1 4;stroke-linecap:round':''}"/>`;
     m.pts.forEach((p,i)=>tips.push({x:X(p.x),y:Y(clip(p.raw)),color:ink.color,ink:true,n:m.n,value:i===m.pts.length-1?tcCheckText(p.raw,zeroT):undefined,head:'N='+tcNFull(m.n),
-      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcCheckText(p.raw,zeroT)}`,`the median of ${p.seeds} seed${p.seeds>1?'s':''}`].concat(m.from||[])})); });
+      lines:[`${tcNFull(Math.round(p.x))} sweeps: ${tcCheckText(p.raw,zeroT)}`,`the median of ${p.seeds} run${p.seeds>1?'s':''}`].concat(m.from||[])})); });
   s+=tcEndLabels(medians.map(m=>{ const end=m.pts[m.pts.length-1];
     return {x:X(end.x),y:Y(clip(end.raw)),text:tcN(m.n),color:tcSizeInk(ns.indexOf(m.n),ns.length).color}; }),T,H-B,W-R-18,FS);
   s+=tcSizeKey(ns.filter(n=>lines.some(l=>l.n===n)),L+4,T-6);
@@ -1210,17 +1174,9 @@ function tcRunTitle(text,sub){
     +(sub?`<text x="8" y="28" font-size="${TC_RUN_FS-1}" style="fill:var(--muted)">${tcEsc(sub)}</text>`:''); }
 function tcMedian(values){ const v=values.slice().sort((a,b)=>a-b), m=Math.floor(v.length/2);
   return v.length%2?v[m]:(v[m-1]+v[m])/2; }
-function tcChainSettled(sd,key,zeroT,limit){
-  const checks=(sd.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined).slice().sort((a,b)=>+a.sweeps-+b.sweeps);
-  const value=c=>{ if(zeroT){ const v=(c.rest||{})[key]; return v===null||v===undefined||!isFinite(+v)?null:+v; }
-    if(key==='empty') return null;
-    const z=key==='given'?[(c.z||{}).energy_per_node,(c.z||{}).mean_degree]:[(c.z_every||{})[key+', energy'],(c.z_every||{})[key+', degree']];
-    const read=z.filter(v=>v!==null&&v!==undefined&&isFinite(+v)).map(Number); return read.length?Math.max(...read):null; };
-  const last=checks.length?+checks[checks.length-1].sweeps:null;
-  if(!zeroT&&key==='empty'){ const at=(sd.met_from||{}).gap; return at!==null&&at!==undefined?{at:+at,settled:true,last}:{at:last,settled:false,last}; }
-  let from=null;
-  checks.forEach(c=>{ const v=value(c); if(v===null) return; if(v<=limit){ if(from===null) from=+c.sweeps; } else from=null; });
-  return from!==null?{at:from,settled:true,last}:{at:last,settled:false,last}; }
+function tcSettled(sd,key){ const own=(sd.checks||[]).filter(c=>c.start===key&&c.sweeps!==null&&c.sweeps!==undefined);
+  const last=own.length?+own[own.length-1].sweeps:null, at=(sd.settled_from||{})[key];
+  return at!==null&&at!==undefined?{at:+at,settled:true,last}:{at:last,settled:false,last}; }
 function tcCourseAt(rows,s){
   if(!rows.length||s<rows[0][0]||s>rows[rows.length-1][0]) return null;
   let j=1; while(j<rows.length&&rows[j][0]<s) j++;
@@ -1241,14 +1197,13 @@ function tcSweepAxis(xmax,left,right,bottom){
   s+=`<text x="${right}" y="${bottom+25}" font-size="9" text-anchor="end" style="fill:var(--muted)">sweeps</text>`;
   return {X,svg:s}; }
 function tcCheckMarks(perSeed,X,top,bottom){
-  let s=''; const seen=new Set();
-  perSeed.forEach((seed,si)=>(seed.checks||[]).forEach((c,ci)=>{ if(c.sweeps===null||c.sweeps===undefined) return;
-    const x=X(c.sweeps), key=x.toFixed(0);
-    if(!seen.has(key)){ seen.add(key); s+=`<line x1="${x.toFixed(1)}" y1="${top}" x2="${x.toFixed(1)}" y2="${bottom}" style="stroke:var(--muted);stroke-dasharray:1 3;opacity:.7"/>`; }
-    const why=c.passed?'passed':'failed: '+(c.failures||[]).map(f=>f.detail||TC_FAIL[f.code]||f.code).join('; ');
-    s+=`<text x="${(x+si*7-3).toFixed(1)}" y="${top-3}" font-size="10" style="fill:${c.passed?'var(--green)':'var(--bad)'}">${c.passed?'✓':'✗'}`
-      +`<title>seed ${tcEsc(seed.seed)}, check ${ci+1} at ${tcNFull(c.sweeps)} sweeps (×${tcEsc(c.multiplier)}): ${tcEsc(why)}</title></text>`; }));
-  return s; }
+  const at=new Map();
+  perSeed.forEach(seed=>(seed.checks||[]).forEach(c=>{ if(c.sweeps===null||c.sweeps===undefined) return;
+    const key=X(c.sweeps).toFixed(0); if(!at.has(key)) at.set(key,{x:X(c.sweeps),passed:true,said:[]});
+    const held=at.get(key); held.passed=held.passed&&!!c.passed;
+    held.said.push(`seed ${seed.seed}${c.start?' of '+sizeName(c.start):''} at ${tcNFull(c.sweeps)} sweeps (\u00d7${c.multiplier}): ${c.passed?'passed':'failed: '+(c.failures||[]).map(f=>f.detail||TC_FAIL[f.code]||f.code).join('; ')}`); }));
+  return [...at.values()].map(m=>`<line x1="${m.x.toFixed(1)}" y1="${top}" x2="${m.x.toFixed(1)}" y2="${bottom}" style="stroke:var(--muted);stroke-dasharray:1 3;opacity:.7"/>`
+    +`<text x="${(m.x-3).toFixed(1)}" y="${top-3}" font-size="10" style="fill:${m.passed?'var(--green)':'var(--bad)'}">${m.passed?'\u2713':'\u2717'}<title>${tcEsc(m.said.join('\n'))}</title></text>`).join(''); }
 let tcClipSeq=0;
 function tcRunChart(perSeed,part,index,label,names){
   const W=460,H=220,L=54,R=12,T=36,B=34;
@@ -1273,64 +1228,47 @@ function tcRunChart(perSeed,part,index,label,names){
       +tcMarker(l.ch.mark,X(last.x),Y(last.y),l.ch.color,false,2.8); });
   s+='</g></svg>';
   return el('div',{class:'tc-chart tc-run-chart',html:s}); }
-function tcChecksChart(perSeed,rule,mode,names){
+function tcChecksChart(perSeed,rule,names){
   const W=460,H=214,L=54,R=12,T=30,B=34;
-  const floor=mode==='rest'?1e-5:1e-2, lines=[];
-  perSeed.forEach(seed=>{ const checks=(seed.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined);
-    if(mode==='rest') TC_CHAINS.forEach(ch=>{ const pts=checks.filter(c=>c.rest&&c.rest[ch.key]!==null&&c.rest[ch.key]!==undefined)
-        .map(c=>({x:+c.sweeps,y:Math.max(floor,+c.rest[ch.key]),raw:+c.rest[ch.key],ok:+c.rest[ch.key]<=(c.rest_limit??rule.rest_share)}));
-      if(pts.length) lines.push({color:ch.color,mark:ch.mark,dash:ch.dash,seed:seed.seed,who:names[ch.key],pts}); });
-    else { const pts=checks.map(c=>{ const zs=Object.values(c.z_every||c.z||{}).filter(v=>v!==null&&v!==undefined&&isFinite(+v)).map(Number);
-        return zs.length?{x:+c.sweeps,y:Math.max(floor,Math.max(...zs)),raw:Math.max(...zs),ok:Math.max(...zs)<=rule.split_z}:null; }).filter(Boolean);
-      if(pts.length) lines.push({color:'var(--text)',mark:'circle',dash:'',seed:seed.seed,pts,
-        who:TC_CHAINS.length>2?'the widest gap between the chain from empty and another (energy per node or mean degree)':'the gap between the chains (the larger of energy per node and mean degree)'}); } });
+  const floor=1e-5, lines=[];
+  perSeed.forEach(seed=>TC_CHAINS.forEach(ch=>{ const pts=(seed.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined&&c.rest&&c.rest[ch.key]!==null&&c.rest[ch.key]!==undefined)
+      .map(c=>({x:+c.sweeps,y:Math.max(floor,+c.rest[ch.key]),raw:+c.rest[ch.key],ok:+c.rest[ch.key]<=(c.rest_limit??rule.rest_share)}));
+    if(pts.length) lines.push({color:ch.color,mark:ch.mark,dash:ch.dash,seed:seed.seed,who:names[ch.key],pts}); }));
   if(!lines.length) return null;
-  const limit=mode==='rest'?rule.rest_share:rule.split_z;
+  const limit=rule.rest_share;
   const xmax=Math.max(1,...lines.flatMap(l=>l.pts.map(p=>p.x)));
   const ax=tcSweepAxis(xmax,L,W-R,H-B), X=ax.X;
   const ys=lines.flatMap(l=>l.pts.map(p=>p.y)).concat([limit]);
   const lo=Math.max(floor,Math.min(...ys)/2), hi=Math.max(...ys)*2;
   const axis=tcAxis(lo,hi,true,T,H-B,L,W-R), Y=axis.Y;
-  const label=mode==='rest'?'late descent share of each chain, per check':'the chains’ gap in noise units (split z), per check';
+  const label='late descent share of each run, per check';
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tcEsc(label)}">`+axis.svg+ax.svg;
   s+=`<text x="${L}" y="12" font-size="11" font-weight="600" style="fill:var(--text)">${tcEsc(label)}</text>`;
   s+=`<line x1="${L}" y1="${Y(limit).toFixed(1)}" x2="${W-R}" y2="${Y(limit).toFixed(1)}" style="stroke:var(--green);stroke-dasharray:5 3"/>`
-    +`<text x="${L+4}" y="${(Y(limit)-4).toFixed(1)}" font-size="9" style="fill:var(--green)">${mode==='rest'?`${(100*limit).toFixed(0)}%: at rest below`:`${limit}: within noise below`}</text>`;
+    +`<text x="${L+4}" y="${(Y(limit)-4).toFixed(1)}" font-size="9" style="fill:var(--green)">${(100*limit).toFixed(0)}%: at rest below</text>`;
   lines.forEach(l=>{ if(l.pts.length>1) s+=`<polyline points="${l.pts.map(p=>`${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(' ')}" style="fill:none;stroke:${l.color};stroke-width:1.2;opacity:.75${l.dash?';stroke-dasharray:'+l.dash:''}"/>`;
     l.pts.forEach(p=>{ s+=`<g>${tcMarker(l.mark,X(p.x),Y(p.y),l.color,!p.ok,3.2)}<title>${tcEsc(l.who)}, seed ${tcEsc(l.seed)}, at ${tcNFull(p.x)} sweeps: `
-      +`${mode==='rest'?(100*p.raw).toFixed(2)+'% of its whole descent in its late window':'z = '+tcFmt(p.raw,2)}${p.ok?' (met)':' (not met)'}</title></g>`; }); });
+      +`${(100*p.raw).toFixed(2)}% of its whole descent in its late window${p.ok?' (met)':' (not met)'}</title></g>`; }); });
   s+='</svg>';
   return el('div',{class:'tc-chart tc-run-chart',html:s}); }
-function tcStopText(seed,rule){
-  const st=seed.stop||{}, reason=st.reason, last=(seed.checks||[]).slice(-1)[0]||null;
-  const how={completed:`complete: the check passed ${rule.required_consecutive_passes} times in a row`,
-    ceiling:`at the ceiling: ×${st.final_multiplier||rule.max_sweeps_multiplier} the declared sweeps without ${rule.required_consecutive_passes} passing checks in a row`,
-    budget:'at its budget: the next chunk would not have fit the seed’s budget in work'+(st.work_units!=null&&st.work_budget?` (${Number(st.work_units).toExponential(2)} of ${Number(st.work_budget).toExponential(2)} units)`:''),
-    mean_degree_cap:`at the mean degree cap${st.mean_degree_cap!==null&&st.mean_degree_cap!==undefined?' of '+st.mean_degree_cap:''}`
-      +(st.cap_chain==='given'?', crossed by the chain from '+(TC_SHORT.given==='given'?'the given start':'the '+TC_SHORT.given+' start'):st.cap_chain==='empty'?', crossed by the chain from the empty start':'')}[reason]
-    ||('ended '+(reason||'with no record of how'));
-  let text=`seed ${seed.seed}: ${how}`+(st.chunks?` after ${st.chunks} chunk${st.chunks>1?'s':''}`:'')
-    +(last&&last.sweeps!==null&&last.sweeps!==undefined?` (${tcNFull(last.sweeps)} sweeps)`:'')
-    +(st.wall_seconds!==null&&st.wall_seconds!==undefined?`, in ${fmtDur(st.wall_seconds)}`+(st.budget_seconds?` of a ${fmtDur(st.budget_seconds)} window`:''):'');
-  if(reason!=='completed'&&(st.failures||[]).length) text+='; the last check failed: '+st.failures.map(f=>f.detail||TC_FAIL[f.code]||f.code).join('; ');
-  if(st.given_rest) text+=st.given_rest==='same_minimum'?'; the chains the check reads at rest in the same minimum':'; the chains the check reads at rest, in different minima';
-  if(st.classification) text+=`; the fleet’s label: ${TC_CLASS[st.classification]||st.classification}`;
-  return text; }
+function tcStopText(seed,start,rule){
+  const st=(seed.stops||{})[start]||{}, last=(seed.checks||[]).filter(c=>c.start===start).slice(-1)[0]||null;
+  const how={completed:`complete: its check passed ${rule.required_consecutive_passes} times in a row`,
+    ceiling:`at the ceiling: \u00d7${st.final_multiplier||rule.max_sweeps_multiplier} the declared sweeps without ${rule.required_consecutive_passes} passing checks in a row`,
+    budget:'at its budget: the next chunk would not have fit its budget in work'+(st.work_units!=null&&st.work_budget?` (${Number(st.work_units).toExponential(2)} of ${Number(st.work_budget).toExponential(2)} units)`:''),
+    mean_degree_cap:`at the mean degree cap${st.mean_degree_cap!==null&&st.mean_degree_cap!==undefined?' of '+st.mean_degree_cap:''}`}[st.reason]||('ended '+(st.reason||'with no record of how'));
+  let text=`seed ${seed.seed} ${how}`+(st.chunks?` after ${st.chunks} chunk${st.chunks>1?'s':''}`:'')
+    +(last&&last.sweeps!==null&&last.sweeps!==undefined?` (${tcNFull(last.sweeps)} sweeps)`:'')+(st.wall_seconds!==null&&st.wall_seconds!==undefined?`, in ${fmtDur(st.wall_seconds)}`:'');
+  if(st.reason!=='completed'&&(st.failures||[]).length) text+=', the last check failed: '+st.failures.map(f=>f.detail||TC_FAIL[f.code]||f.code).join(', ');
+  return text+(st.classification?`, the fleet’s label: ${TC_CLASS[st.classification]||st.classification}`:''); }
 function tcRuleText(chains){
   const r=chains.rule||{}, passes=r.required_consecutive_passes||2;
-  const ends=`If it never passes ${passes} in a row the run stops at the ceiling (×${r.max_sweeps_multiplier||64} the declared sweeps), `
-    +'or when the rung’s time window runs out, or when both twin starts’ chains have crossed the campaign’s cap of mean degree (a chain that crosses it ends there alone). '
-    +'The window is the last resort; a run that ends on it says so in its row below.';
-  if(chains.zero_temperature) return 'How a run stops. One rule: every graph must stop changing. This law is at zero temperature: a chain only goes downhill, so it cannot mix, and no two chains '
-    +'need meet, not even the twin starts (the chain from empty and the random start’s, the two given no structure). The chains run in chunks, each at least twice as long as the last. After each chunk the fleet checks that every chain that ran '
-    +`has stopped improving: over its late window each chain's energy fell by no more than ${(100*(r.rest_share??0.01)).toFixed(0)}% of its `
-    +`whole descent. ${passes} such checks in a row and the run is complete; where each chain came to rest, the twins together or apart, is the finding. `+ends;
-  return 'How a run stops. The chains run in chunks, each at least twice as long as the last (longer where the effective samples ask for it). '
-    +`One rule: every graph must stop changing, and at a finite temperature the twin starts (the chain from empty and the random start’s, the two given no structure) must also land together. `
-    +`After each chunk the fleet checks every chain that ran, each on its own: that it holds at least ${r.min_effective_samples??8} effective samples of its own, `
-    +`that its energy no longer drifts (≤ ${r.drift??0.5}) and its structure no longer trends; and that the twins sit within ${r.split_z??3} of their combined noise of each other on energy per `
-    +`node and on mean degree (split z ≤ ${r.split_z??3}) and that their final graphs agree in structure. A lattice start’s chain need meet no other. `
-    +`${passes} passing checks in a row and the run is complete. `+ends; }
+  const ends=`${passes} passing checks in a row and the run is complete. If it never passes ${passes} in a row it stops at the ceiling (\u00d7${r.max_sweeps_multiplier||64} the declared sweeps), at its own budget in work, or where its mean degree crosses the campaign’s cap.`;
+  const alone='How a run stops. One start, one seed and one size are one run, stopped by its own checks and by nothing any other start does. It runs in chunks, each at least twice as long as the last, with a check after each. ';
+  if(chains.zero_temperature) return alone+'This law is at zero temperature: a graph only goes downhill, so it cannot mix, and the check asks that it has stopped improving: over its late window its energy fell by no more than '
+    +`${(100*(r.rest_share??0.01)).toFixed(0)}% of its whole descent. Where each start came to rest, together or apart, is the finding. `+ends;
+  return alone+`The check asks that it holds at least ${r.min_effective_samples??8} effective samples of its own, that its energy no longer drifts (\u2264 ${r.drift??3} of its noise) and that its structure no longer trends. `
+    +'Whether two starts agree is read afterwards, from the late half of each run, and is asked of none. '+ends; }
 function tcMeetTitle(r,names){
   const lines=(r.per_seed||[]).map(s=>{ const m=s.meeting||{}, w=TC_MEET[m.reading];
     const gaps=Object.entries(m.gaps||{}).map(([k,g])=>`${k.replace(/_/g,' ')} gap ${tcFmt(g.late_gap,4)} (noise ${tcFmt(g.late_noise,4)})`).join(', ');
@@ -1343,11 +1281,9 @@ function tcMeetTitle(r,names){
       +(more.length?'; '+more.join('; '):''); });
   const w=TC_MEET[TC_CHAINS.length>2?tcEveryReading(r):(r.reading||{}).reading];
   return (w?w[2]+'.\n\n':'')+lines.join('\n'); }
-function tcMetBy(r,zeroT){
-  const seeds=r.per_seed||[], key=zeroT?'rest':'gap';
-  const at=seeds.map(s=>(s.met_from||{})[key]);
-  if(!seeds.length||at.some(v=>v===null||v===undefined)) return null;
-  return Math.max(...at); }
+function tcMetBy(r){
+  const at=(r.per_seed||[]).flatMap(s=>Object.values(s.settled_from||{}));
+  return !at.length||at.some(v=>v===null||v===undefined)?null:Math.max(...at); }
 function tcCell(s,q,names,chainKey){
   if(!s) return el('td',{class:'muted'},'-');
   if(s.mean!==null&&s.mean!==undefined){
@@ -1633,21 +1569,21 @@ function tcTable(rungs,chains,names,every,payload){
   if(every) each('reading','against the chain from empty',keys.slice(1),(c,n,r)=>{ const v=c==='given'?(r.reading||{}).reading:((r.more_readings||{})[c]||{}).reading;
     const w=TC_MEET[v]; return w?el('td',{class:'tc-v '+w[1]},w[0]):none(); });
   const meet=tcMeetMarks(rungs,chains);
-  each('met_from',zeroT?'sweeps until at rest, the seeds’ median':'sweeps until it met the chain from empty, the seeds’ median',
+  each('met_from',zeroT?'sweeps until at rest, the seeds’ median':'sweeps until it had settled, the seeds’ median',
     keys.filter(k=>meet.marks.some(m=>m.ch.key===k)),(c,n)=>{ const m=meet.marks.find(x=>x.ch.key===c&&x.n===n);
       return m?el('td',{class:'tc-v'+(m.settled?'':' tc-hollow')},tcMeetText(m)):none(); });
   const gaps=tcGapSeries(rungs);
   if(gaps.length) one('energy_gap',(TC_CHAINS.length>2?'widest energy gap a node':'energy gap a node')+', at the run’s end',
     n=>{ const g=gaps.find(x=>x.n===n); return g?el('td',{class:'tc-v'},tcGapText(g.pts[g.pts.length-1])):none(); });
   const checks=tcCheckSeries(rungs,chains);
-  if(checks.medians.length) one('checks',zeroT?'how far it still fell, at the last check':'split z, at the last check',
+  if(checks.medians.length) one('checks',zeroT?'how far it still fell, at the last check':'its late drift, at the last check',
     n=>{ const m=checks.medians.find(x=>x.n===n); return m?el('td',{class:'tc-v'},tcCheckText(m.pts[m.pts.length-1].raw,zeroT)):none(); });
   const keptQ=TC_QUANTITIES.find(x=>x.key==='kept'), kept=tcSeriesOf(rungs,keptQ);
   const keptKeys=keys.filter(k=>(kept.series[k]||[]).length);
   if(keptKeys.length) each('kept',keptQ.label,keptKeys,(c,n)=>{ const p=(kept.series[c]||[]).find(x=>x.n===n); return p?el('td',{class:'tc-v'},tcText(p.s,keptQ)):none(); });
-  one('ends','how the seeds ended',(n,r)=>{ const ends=Object.entries(r.ends||{}).map(([k,v])=>`${v}/${r.seeds} ${TC_ENDS[k]||k}`);
+  one('ends','how the runs ended',(n,r)=>{ const all=Object.values(r.ends||{}).reduce((a,v)=>a+ +v,0), ends=Object.entries(r.ends||{}).map(([k,v])=>`${v}/${all} ${TC_ENDS[k]||k}`);
     return ends.length?el('td',{class:'tc-v'},ends.join(', ')):none(); });
-  one('met_by',zeroT?'every check at rest from':`every check within z ≤ ${(chains.rule||{}).split_z??3} from`,(n,r)=>{ const met=tcMetBy(r,zeroT);
+  one('met_by','every run\u2019s checks passed from',(n,r)=>{ const met=tcMetBy(r);
     return met!==null?el('td',{class:'tc-v'},tcNFull(met)+' sweeps'):none(); });
   const lowerKeys=keys.filter(k=>k!=='empty'&&rungs.some(r=>(r.lower_energy||{})[k]!==undefined));
   if(lowerKeys.length) each('lower_energy','seeds lower in energy than from empty',lowerKeys,(c,n,r)=>{ const v=(r.lower_energy||{})[c];
@@ -1735,17 +1671,15 @@ function renderTwoChains(app,payload,dex=null){
     el('span',{class:'tc-how-item',title:'read in this folder: its seeds run and certified here'},el('span',{class:'tc-swatch',style:'border-top:2px solid var(--text)'}),'verified here'),
     el('span',{class:'tc-how-item',title:'a reading the dex records from another folder or bundle, at every size it holds: not run and verified in this folder'},el('span',{class:'tc-swatch',style:'border-top:2px dotted var(--muted)'}),'in the dex, not verified here: dotted and hollow')));
   const elsewhere=(payload&&payload.read_elsewhere)||[];
-  if(elsewhere.length) app.append(el('p',{class:'muted tc-elsewhere'},'sizes drawn with seeds from other campaigns: '+elsewhere.map(e=>e.joined?`N=${Number(e.n).toLocaleString('en-US')} with campaign ${(e.campaigns||[]).join(', ')}, the same chains (${e.rows} seeds)`:`N=${Number(e.n).toLocaleString('en-US')} from campaign ${e.campaign} (${e.rows} seeds${e.here?`, against ${e.here} here`:''})`).join(', ')+'. The score on this page reads this campaign\u2019s own seeds, as every list of the study ranks it.'));
+  if(elsewhere.length) app.append(el('p',{class:'muted tc-elsewhere'},'sizes drawn with runs from other campaigns: '+elsewhere.map(e=>e.joined?`N=${Number(e.n).toLocaleString('en-US')} with campaign ${(e.campaigns||[]).join(', ')}, the same chains (${e.runs} runs)`:`N=${Number(e.n).toLocaleString('en-US')} from campaign ${e.campaign} (${e.runs} runs${e.here?`, against ${e.here} here`:''})`).join(', ')+'. The score on this page reads this campaign\u2019s own seeds, as every list of the study ranks it.'));
   const explain=el('details',{class:'tc-explain'},el('summary',{},'explanation: how the chains are run, read against each other and stopped'));
-  explain.append(el('p',{class:'muted tc-intro'},every?`Every seed runs this law ${every.length===2?'twice':every.length+' times'}, from ${count} starts: the same law, `
-    +'the same temperature, every chain alike, and each can earn the law its next size. Where the chains end in the same place the start did not matter; '
-    +'where they do not, it did, and that is a finding about the law.'
-    :'Every seed runs this law twice, from two starts: the same law, the same temperature. Where the two chains end in the same place the start did not '
-    +'matter; where they do not, it did, and that is a finding about the law.'));
-  if(start.kernel) explain.append(start.kernel==='local_walk'?el('p',{class:'muted tc-kernel'},'The chain from the given start moves by its own local kernel (local_walk): every move stays '
+  explain.append(el('p',{class:'muted tc-intro'},`This law runs from ${count} starts, and each run is one start on one seed: the same law and the same temperature, a job, a `
+    +'length and an ending of its own. Any start can earn the law its next size. Where the runs end in the same place the start did not matter; '
+    +'where they do not, it did, and that is a finding about the law.'));
+  if(start.kernel) explain.append(el('p',{class:'muted tc-kernel'},start.kernel==='local_walk'?'The run from the given start moves by its own local kernel (local_walk): every move stays '
       +'within three steps and it takes none it could not undo, so it cannot cut its graph in two or join two pieces. Where the '
-      +'law\u2019s own equilibrium is in pieces, the two chains differ for that reason too.')
-    :el('p',{class:'muted tc-kernel'},`The chain from the given start moves by its own kernel (${start.kernel}).`));
+      +'law\u2019s own equilibrium is in pieces, the starts differ for that reason too.'
+    :`The run from the given start moves by its own kernel (${start.kernel}).`));
   if(!rungs.length&&!tcDexSizes(dex).length){ app.append(el('p',{class:'muted tc-empty'},'no measured seed to read yet'),explain); return; }
   const rows=el('div',{class:'tc-rows'});
   app.append(rows);
@@ -1775,16 +1709,11 @@ const RUN_ROWS=[
     {key:'run_drift',own:'drift',label:'late energy drift',limit:r=>r.drift,limitWords:v=>`${v}: still at or below`,about:'each chain\u2019s late drift in energy at each check, in units of its noise: a chain still sliding reads high; at rest it reads near 0'},
     {key:'run_changes',own:'late_changes',label:'late changes a node',logY:true,about:'accepted changes of the topology per node in each chain\u2019s late window: a chain that still rewires reads high, a frozen one near 0'},
     {key:'run_overlap',own:'overlap',label:'late edge overlap',about:'the share of edges a chain keeps across its late window (Jaccard): 1 is a graph that no longer changes, lower is one still moving'}]},
-  {title:'the chains against each other, at every check',cells:[
-    {key:'run_z_energy',check:c=>(c.z||{}).energy_per_node,label:'the twins\u2019 gap in energy / node (z)',logY:true,limit:r=>r.split_z,limitWords:v=>`${v}: within noise below`,about:'the chain from empty against the random start\u2019s, in energy per node, in units of their combined noise, one line a seed'},
-    {key:'run_z_degree',check:c=>(c.z||{}).mean_degree,label:'the twins\u2019 gap in mean degree (z)',logY:true,limit:r=>r.split_z,limitWords:v=>`${v}: within noise below`,about:'the same gap in mean degree, one line a seed'},
-    {key:'run_gap',special:'gap',label:'the widest gap of any two chains (z)',about:'the widest gap between the chain from empty and any other, in energy per node or mean degree, one line a seed'},
-    {key:'run_structure',check:c=>{ const v=Object.values(c.structural||{}).filter(x=>x&&x.gap!==null&&x.gap!==undefined&&+x.limit>0).map(x=>Math.abs(+x.gap)/+x.limit); return v.length?Math.max(...v):null; },label:'the widest structural gap, over its limit',logY:true,limit:()=>1,limitWords:()=>'1: at its limit',about:'the twins\u2019 final graphs compared in connected share, two-core, cycles and pieces, the widest gap over its own limit: under 1 they agree'}]},
   {title:'rest and pace, at every check',cells:[
-    {key:'run_rest',special:'rest',label:'late descent share of each chain',about:'at zero temperature: the share of its whole fall each chain still made in its late window; under the line it is at rest'},
-    {key:'run_wall',check:c=>c.wall_seconds,label:'wall clock so far (seconds)',logY:true,about:'the seed\u2019s wall clock at each check: its pace in sweeps a second, and where a chunk took long'},
+    {key:'run_rest',rest:true,label:'late descent share of each run',about:'at zero temperature: the share of its whole fall each chain still made in its late window; under the line it is at rest'},
+    {key:'run_wall',check:c=>c.wall_seconds,label:'wall clock so far (seconds)',logY:true,about:'each run\u2019s wall clock at each check: its pace in sweeps a second, and where a chunk took long'},
     {key:'run_multiplier',check:c=>c.multiplier,label:'the multiplier on the declared sweeps',logY:true,about:'each chunk is at least twice the last: the multiplier on the declared sweeps at each check, up to the ceiling'},
-    {key:'run_passes',passes:true,label:'checks passed in a row',limit:r=>r.required_consecutive_passes,limitWords:v=>`${v}: complete`,about:'the checks passed in a row at each check, one line a seed: the run is complete when it reaches the line'}]}];
+    {key:'run_passes',passes:true,label:'checks passed in a row',limit:r=>r.required_consecutive_passes,limitWords:v=>`${v}: complete`,about:'the checks passed in a row at each check, one line a run: it is complete when it reaches the line'}]}];
 function tcRunInk(key){ const c=TC_CHAINS.find(x=>x.key===key)||START_STYLE[key]; return c?{color:c.color,mark:c.mark,dash:c.dash}:{color:'var(--muted)',mark:'circle',dash:''}; }
 function tcRunEmpty(cell,why){
   return el('div',{class:'tc-chart tc-run-chart tc-run-none','data-quantity':cell.key,'data-about':cell.about},el('div',{class:'tc-chart-title'},cell.label),el('p',{class:'muted'},why)); }
@@ -1807,20 +1736,15 @@ function tcRunLines(cell,lines,rule){
   return el('div',{class:'tc-chart tc-run-chart','data-quantity':cell.key,'data-about':cell.about,html:svg}); }
 function tcRunCell(cell,seeds,chains,names){
   const rule=chains.rule||{};
-  const checks=sd=>(sd.checks||[]).filter(c=>c.sweeps!==null&&c.sweeps!==undefined);
+  const checks=(sd,start)=>(sd.checks||[]).filter(c=>c.start===start&&c.sweeps!==null&&c.sweeps!==undefined);
   let found=null, why='not recorded at this size';
   if(cell.part){ found=tcRunChart(seeds,cell.part,cell.index,cell.label,names); why='these seeds carry no course of each chain over the run'; }
-  else if(cell.special==='gap') found=tcChecksChart(seeds,rule,'gap',names);
-  else if(cell.special==='rest'){ found=chains.zero_temperature?tcChecksChart(seeds,rule,'rest',names):null;
-    why=chains.zero_temperature?'no rest recorded at this size':'a finite temperature: a chain is read by its samples, its drift and its meeting, not by rest'; }
-  else if(cell.own){ const lines=[];
-    seeds.forEach(sd=>{ const keys=[...new Set(checks(sd).flatMap(c=>Object.keys(c.chains||{})))];
-      inShownOrder(keys,k=>k).forEach(k=>{ const ink=tcRunInk(k==='random'?'given':k);
-        lines.push({...ink,seed:sd.seed,who:names[k==='random'?'given':k]||`the ${k} chain`,pts:checks(sd).map(c=>({x:+c.sweeps,y:((c.chains||{})[k]||{})[cell.own]})).filter(p=>p.y!==null&&p.y!==undefined).map(p=>({x:p.x,y:+p.y}))}); }); });
-    found=tcRunLines(cell,lines,rule); why='no chain\u2019s own count is recorded at this size'; }
-  else { const lines=seeds.map((sd,i)=>{ const ink=tcSizeInk(i,seeds.length); let row=0;
-      return {color:ink.color,mark:'circle',dash:'',seed:sd.seed,who:'the seed',
-        pts:checks(sd).map(c=>{ const v=cell.passes?(row=c.passed?row+1:0):cell.check(c); return {x:+c.sweeps,y:v===null||v===undefined?null:+v}; })}; });
+  else if(cell.rest){ found=chains.zero_temperature?tcChecksChart(seeds,rule,names):null;
+    why=chains.zero_temperature?'no rest recorded at this size':'a finite temperature: a run is read by its samples and its drift, not by rest'; }
+  else { const lines=seeds.flatMap(sd=>TC_CHAINS.map(ch=>{ let row=0;
+      const read=cell.own?c=>((c.chains||{})[ch.key]||{})[cell.own]:cell.passes?c=>(row=c.passed?row+1:0):cell.check;
+      return {...tcRunInk(ch.key),seed:sd.seed,who:names[ch.key]||`the ${ch.key} start`,
+        pts:checks(sd,ch.key).map(c=>({x:+c.sweeps,y:read(c)})).filter(p=>p.y!==null&&p.y!==undefined).map(p=>({x:p.x,y:+p.y}))}; }));
     found=tcRunLines(cell,lines,rule); }
   if(!found) return tcRunEmpty(cell,why);
   found.setAttribute('data-quantity',cell.key); found.setAttribute('data-about',cell.about);
@@ -1865,7 +1789,7 @@ function renderRunTab(app,payload,key){
   const chains=(payload&&payload.chains)||{}, rungs=chains.rungs||[];
   const every=tcEveryChain(chains), names=tcNamesOf(chains,every);
   app.append(el('h2',{'data-tone':'violet',id:'overTheRun'},'over the run'));
-  app.append(el('p',{class:'muted tc-run-about'},'one size inside its run: how each seed\u2019s chains moved and came to rest, chunk by chunk, sixteen plots in four rows. '
+  app.append(el('p',{class:'muted tc-run-about'},'one size inside its runs: how each start\u2019s seeds moved and came to rest, chunk by chunk, twelve plots in three rows. '
     +'A tick at the top of a plot over the course marks each check (\u2713 passed, \u2717 failed, the reason on hover); the plots of the checks have a point a check. '
     +'The probes read only each chain\u2019s final graph, so the dimensions are over N, not here.'));
   if(!rungs.length){ app.append(el('p',{class:'muted tc-empty'},'no measured seed to read yet')); return null; }
@@ -1891,26 +1815,22 @@ function renderRunTab(app,payload,key){
       run.append(el('h3',{class:'tc-row-title'},row.title),grid); });
     const sides=tcSidesTable(seeds,names); if(sides) run.append(el('h3',{class:'tc-row-title'},'the two sides of the energy'),sides);
     const along=tcAlongTable(seeds,names); if(along) run.append(along);
-    seeds.forEach(sd=>run.append(el('p',{class:'tc-stop'},tcStopText(sd,chains.rule||{}))));
+    TC_CHAINS.forEach(ch=>{ const own=seeds.filter(sd=>(sd.stops||{})[ch.key]); if(!own.length) return;
+      run.append(el('p',{class:'tc-stop','data-start':ch.key},el('b',{},sizeName(TC_SHORT[ch.key]||ch.key)+' '),own.map(sd=>tcStopText(sd,ch.key,chains.rule||{})).join('; '))); });
     const short=Object.fromEntries(TC_CHAINS.map(c=>[c.key,c.key==='empty'?'the chain from empty':`the ${TC_SHORT[c.key]||c.key} chain`]));
     tcMeetTitle(r,short).split('\n').filter(Boolean).forEach(line=>run.append(el('p',{class:'muted tc-meet-seed'},line)));
     const ct=el('table',{class:'tc-checks'});
-    ct.append(el('tr',{},...[['seed',''],['check','each chunk ends in a check'],['sweeps','cumulative sweeps at the check, and the multiplier on the declared sweeps'],
-      ['z energy','the gap in energy per node between the twin starts\u2019 chains, the chain from empty and the '+(every?TC_SHORT.given:'given')+' chain, in units of their combined noise; no other chain need meet'],['z degree','the same for mean degree'],
-      ...(chains.zero_temperature?(every?TC_CHAINS.map(ch=>ch.key==='empty'?['rest, empty','share of its whole descent the chain from the empty graph made in its late window']
-        :['rest, '+(TC_SHORT[ch.key]||ch.key),'the same for the '+(TC_SHORT[ch.key]||ch.key)+' chain']):[['rest, empty','share of its whole descent the chain from the empty graph made in its late window'],['rest, given','the same for the chain from the given start']]):[]),
-      ['eff. samples','the fewest effective samples of any chain that ran, each counted on its own; every chain\u2019s own count in the mouse-over'],['drift','the largest late energy drift of any chain that ran; every chain\u2019s own in the mouse-over'],['result',''],['wall','wall clock spent so far']]
+    ct.append(el('tr',{},...[['start',''],['seed',''],['check','each chunk ends in a check'],['sweeps','cumulative sweeps at the check, and the multiplier on the declared sweeps'],
+      ...(chains.zero_temperature?[['rest','the share of its whole descent the run made in its late window']]:[]),
+      ['eff. samples','the run\u2019s own effective samples'],['drift','the late drift of its energy, in units of its noise'],['result',''],['wall','wall clock spent so far']]
       .map(([h,about])=>el('th',about?{title:about}:{},h))));
-    seeds.forEach(sd=>(sd.checks||[]).forEach((c,i)=>{ const zs=c.z||{};
-      ct.append(el('tr',{class:c.passed?'tc-pass':'tc-fail'},el('td',{},String(sd.seed)),el('td',{},String(i+1)),
-        el('td',{},c.sweeps===null||c.sweeps===undefined?'-':`${tcNFull(c.sweeps)} (\u00d7${c.multiplier})`),
-        el('td',{class:zs.energy_per_node>(chains.rule||{}).split_z?'reason':''},tcFmt(zs.energy_per_node,2)),
-        el('td',{class:zs.mean_degree>(chains.rule||{}).split_z?'reason':''},tcFmt(zs.mean_degree,2)),
-        ...(chains.zero_temperature?TC_CHAINS.map(ch=>el('td',{},c.rest&&c.rest[ch.key]!==null&&c.rest[ch.key]!==undefined?(100*c.rest[ch.key]).toFixed(2)+'%':'-')):[]),
-        el('td',{title:Object.entries(c.chains||{}).map(([k,o])=>`${TC_SHORT[k]||k}: ${tcFmt((o||{}).effective_samples,1)}`).join('\n')},tcFmt(c.effective_samples,1)),
-        el('td',{title:Object.entries(c.chains||{}).map(([k,o])=>`${TC_SHORT[k]||k}: ${tcFmt((o||{}).drift,2)}`).join('\n')},tcFmt(c.drift,2)),
-        el('td',{class:c.passed?'tc-result-pass':'tc-result-fail',title:(c.failures||[]).map(f=>f.detail||f.code).join('\n')},c.passed?'\u2713 passed':'\u2717 '+((c.failures||[]).map(f=>TC_FAIL[f.code]||f.code).filter((v,j,a)=>a.indexOf(v)===j).join(', ')||'failed')),
-        el('td',{},c.wall_seconds===null||c.wall_seconds===undefined?'-':fmtDur(c.wall_seconds)))); }));
+    const drift=(chains.rule||{}).drift, fell=(c,k)=>c.rest&&c.rest[k]!==null&&c.rest[k]!==undefined?(100*c.rest[k]).toFixed(2)+'%':'-';
+    TC_CHAINS.forEach(ch=>seeds.forEach(sd=>(sd.checks||[]).filter(c=>c.start===ch.key).forEach((c,i)=>ct.append(el('tr',{class:c.passed?'tc-pass':'tc-fail','data-start':ch.key},
+      el('td',{},sizeName(TC_SHORT[ch.key]||ch.key)),el('td',{},String(sd.seed)),el('td',{},String(i+1)),
+      el('td',{},c.sweeps===null||c.sweeps===undefined?'-':`${tcNFull(c.sweeps)} (\u00d7${c.multiplier})`),
+      ...(chains.zero_temperature?[el('td',{},fell(c,ch.key))]:[]),el('td',{},tcFmt(c.effective_samples,1)),el('td',{class:drift!=null&&c.drift>drift?'reason':''},tcFmt(c.drift,2)),
+      el('td',{class:c.passed?'tc-result-pass':'tc-result-fail',title:(c.failures||[]).map(f=>f.detail||f.code).join('\n')},c.passed?'\u2713 passed':'\u2717 '+((c.failures||[]).map(f=>TC_FAIL[f.code]||f.code).filter((v,j,a)=>a.indexOf(v)===j).join(', ')||'failed')),
+      el('td',{},c.wall_seconds===null||c.wall_seconds===undefined?'-':fmtDur(c.wall_seconds)))))));
     run.append(el('h3',{class:'tc-row-title'},'every check'),el('div',{class:'tc-table-wrap'},ct)); }
   drawSizes(); drawRun();
   return {select:n=>{ selected=n; LAW_NOW.selected={law:key,n}; drawSizes(); drawRun(); }}; }
@@ -2005,7 +1925,7 @@ function meetingReadingText(t){
   if(!t||!t.reading) return 'not read';
   return MEETING_READING_WORDS[t.reading]||String(t.reading);}
 function meetingReadingTitle(t){
-  if(!t||!t.counts) return 'this rung was analysed before the meeting of the chains was read';
+  if(!t||!t.counts) return 'no seed here has both a run from empty and one from random';
   return Object.entries(t.counts).filter(([,v])=>v).map(([k,v])=>`${v} seed(s) ${MEETING_READING_WORDS[k]||k}`).join(', ')
     +': agreeing = within noise; converging = the gap halved while both move (out of budget, not stuck); '
     +'frozen = a chain does not move and they differ (the result depends on the start); '
@@ -2064,7 +1984,7 @@ function renderChainMixing(app,rows){
     'in equilibrium it sits near \u221a(1 + 2 / effective samples per chain), so the excess over that value is what to read'));
   const obs=[['energy_per_node','energy / node'],['mean_degree','mean degree'],['isolated_fraction','isolated fraction']];
   const mt=el('table',{},el('tr',{},...['N','half-chains',...obs.map(([,label])=>label+' R\u0302 (excess)'),
-    'effective samples / chain','seeds the chains disagreed','how they met','seconds, empty / given'].map(h=>el('th',{},h))));
+    'effective samples / chain','random and empty','seconds, empty / given'].map(h=>el('th',{},h))));
   rows.forEach(row=>{ const g=row.diagnostics||{}, o=g.observables||{};
     const first=obs.map(([key])=>o[key]).find(x=>x&&x.half_chains)||{};
     mt.append(el('tr',{},
@@ -2074,7 +1994,6 @@ function renderChainMixing(app,rows){
         return el('td',{class:(x.excess!=null&&x.excess>0.05)?'reason':''},
           x.split_rhat==null?'not measured':`${fmt(x.split_rhat,3)} (${x.excess>=0?'+':''}${fmt(x.excess,3)})`); }),
       el('td',{},first.effective_samples_per_chain==null?'-':fmt(first.effective_samples_per_chain,1)),
-      el('td',{},String(g.seeds_with_chains_disagreement??'-')+' of '+String(g.seeds??'-')),
       el('td',{title:meetingReadingTitle(g.meeting_reading)},meetingReadingText(g.meeting_reading)),
       el('td',{},`${fmt((g.chain_seconds||{}).empty,1)} / ${fmt((g.chain_seconds||{}).given,1)}`)));
   });
@@ -2352,9 +2271,9 @@ async function candidateView(id,into=null){
     const wb=el('div',{class:'assess'},el('b',{},'active work now: '),
       el('span',{class:'state stabilizing'},`${d.active_work.count} queued/running operations`));
     (d.active_work.simulation||[]).forEach(j=>wb.append(el('div',{class:'muted'},
-      `simulation · N=${j.n} · seed ${j.seed} · ${j.status}${j.stage?' · '+j.stage:''}${j.requested_by?' · '+j.requested_by:''}`)));
+      `simulation · N=${j.n} · ${sizeName(j.start)} seed ${j.seed} · ${j.status}${j.stage?' · '+j.stage:''}${j.requested_by?' · '+j.requested_by:''}`)));
     (d.active_work.analysis||[]).forEach(a=>wb.append(el('div',{class:'muted'},
-      `analysis · N=${a.n} · seed ${a.seed} · ${a.status}${a.lease_owner?' · '+a.lease_owner:''}`)));
+      `analysis · N=${a.n} · ${sizeName(a.start)} seed ${a.seed} · ${a.status}${a.lease_owner?' · '+a.lease_owner:''}`)));
     app.append(wb);
   } else {
     app.append(el('div',{class:'assess'},el('b',{},'active work now: '),
@@ -2414,20 +2333,16 @@ async function candidateView(id,into=null){
   if((d.equilibration||[]).length){
     const zeroT=!!((c.spec||{}).dynamics||{}).zero_temperature||c.regime==='zero_temperature';
     app.append(el('h2',{'data-tone':'orange'},'thermalization screening'));
-    if(zeroT) app.append(el('p',{class:'muted'},'at zero temperature the certificate reads whether every chain that ran came to rest, each on its own; '
-      +'the twin starts need not meet, and where each rests is the finding; the effective samples and the split z are shown, and judge nothing'));
-    app.append(el('p',{class:'muted'},'a rung counts only when every chain that ran is many '+
-      'autocorrelation times long by its own count (effective samples \u2265 floor, the smallest shown), no chain’s energy drifts or structure trends, '+
-      'and the twin starts (the chain from empty and the random start’s) land together (split z, shown); LONGER_RUN reruns are sized from the smallest count. '+
-      'A rung is frozen only when every chain is. Each chain’s own count is in its row of each check; '+
-      'every chain’s meeting is in the chains table above'));
+    if(zeroT) app.append(el('p',{class:'muted'},'at zero temperature the certificate reads whether a run came to rest, each start on its own; '
+      +'where each rests is the finding, and the effective samples are shown and judge nothing'));
+    app.append(el('p',{class:'muted'},'a run counts only when it is many '+
+      'autocorrelation times long by its own count (effective samples \u2265 floor, the smallest shown) and neither its energy drifts nor its structure trends. '+
+      'Each start is held to its own run alone; its count is in its row of each check, and whether the starts agree is in the chains table above'));
     const et=el('table',{},el('tr',{},...[
       ['N','the rung size this chain was run at'],
       ['sweeps run','declared sweeps, with the LONGER_RUN multiplier applied to them'],
       ['\u03c4_int (sweeps)','integrated autocorrelation time: how many sweeps one independent sample costs'],
       ['effective samples','sweeps divided by \u03c4_int, against the floor the policy requires'],
-      ['split z','how far the chain from the given start landed from the chain from empty, in standard errors, against z_max'],
-      ["structural \u0394 max",'the largest difference between the final graphs of the chain from empty and the chain from the given start, in connected fraction, two-core fraction, cycle density or components per node, each judged against its own limit'],
       ['screen','whether this rung counts as certified evidence'],
     ].map(([h,about])=>el('th',{title:about},h))));
     d.equilibration.forEach(r=>{
@@ -2437,23 +2352,17 @@ async function candidateView(id,into=null){
         +(why.length?'\n\nWhy it failed:\n\u00b7 '+why.join('\n\u00b7 '):'');
       const overFloor=!zeroT&&r.effective_samples!==null&&r.effective_samples!==undefined
         &&r.floor!==undefined&&r.effective_samples<r.floor;
-      const overZ=!zeroT&&r.split_z!==null&&r.split_z!==undefined&&r.z_max!==undefined&&r.split_z>r.z_max;
       et.append(el('tr',{},
       el('td',{},'N='+String(r.n)),
       el('td',{},r.sweeps?`${r.sweeps}`+(r.multiplier>1?` (\u00d7${r.multiplier})`:''):'-'),
       el('td',{title:r.tau_int_sweeps?`one independent sample costs about ${fmt(r.tau_int_sweeps,2)} sweeps`:''},fmt(r.tau_int_sweeps,2)),
       el('td',{class:overFloor?'reason':'',title:overFloor?'below the floor: the chain is too short to have decorrelated':''},
         r.effective_samples===null||r.effective_samples===undefined?'-':`${r.effective_samples} / ${r.floor}`),
-      el('td',{class:overZ?'reason':'',title:overZ
-        ?'above z_max: the two starting conditions have not reached the same ensemble'
-        :(r.split_methods||[]).join(', ')},
-        r.split_z===null||r.split_z===undefined?'-':`${r.split_z} / ${r.z_max}`),
-      el('td',{},fmt(r.structural_delta_max,3)),
       el('td',{},r.screen_passed===null
         ?el('span',{class:'muted',title:'no thermalization certificate was recorded for this rung, so the screen has not been evaluated'},'n/a')
         :el('span',{class:'badge '+(r.screen_passed?'bg-ok':'bg-bad'),
             title:r.screen_passed
-              ?'Certified evidence: the chain ran many autocorrelation times, the chain from the given start landed with it, and the substrate held still.'
+              ?'Certified evidence: each start ran many autocorrelation times and its energy and its graph held still.'
               :explain},
           r.screen_passed?'passed':'failed'))));});
     app.append(et); }
@@ -2480,9 +2389,9 @@ async function candidateView(id,into=null){
   const workByN=new Map();
   const noteWork=(n,text)=>{ const key=+n; if(!workByN.has(key))workByN.set(key,[]); workByN.get(key).push(text); };
   ((d.active_work||{}).simulation||[]).forEach(j=>noteWork(j.n,
-    `simulation seed ${j.seed} ${j.status==='leased'?'running':j.status}${j.stage?' · '+j.stage:''}`));
+    `simulation, ${sizeName(j.start)} seed ${j.seed} ${j.status==='leased'?'running':j.status}${j.stage?' · '+j.stage:''}`));
   ((d.active_work||{}).analysis||[]).forEach(a=>noteWork(a.n,
-    `analysis seed ${a.seed} ${a.status==='leased'?'running':a.status}`));
+    `analysis, ${sizeName(a.start)} seed ${a.seed} ${a.status==='leased'?'running':a.status}`));
   const statusCell=(n,measured)=>{ const items=workByN.get(+n);
     if(items){ const running=items.some(t=>t.includes('running'));
       return el('span',{class:'badge '+(running?'bg-run':'bg-queued'),

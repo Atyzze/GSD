@@ -3,9 +3,8 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from statistics import median
 
-GRAPHS_CONTRACT = "gsd-graphs-by-rung-1"
+GRAPHS_CONTRACT = "gsd-graphs-by-rung-2"
 BRANCHES = ("on", "done", "held", "stopped", "other", "in_progress")
-GIVEN_DEGREE_TOLERANCE, GIVEN_GIANT_TOLERANCE = 0.10, 0.05
 
 
 def _branch(row: dict | None) -> str:
@@ -25,29 +24,17 @@ def _final_by_rung(decisions: dict) -> dict:
     return out
 
 
-def _census_shape(n: int, census: dict | None) -> tuple[float, float] | None:
-    if not isinstance(census, dict):
-        return None
-    histogram = census.get("degree_histogram")
-    pairs = []
-    if isinstance(histogram, dict):
-        pairs = [(int(k), float(v)) for k, v in histogram.items()]
-    elif isinstance(histogram, list):
-        pairs = [(k, float(v)) for k, v in enumerate(histogram)]
-    total = sum(v for _, v in pairs)
-    if not total or not n:
-        return None
-    mean_degree = sum(k * v for k, v in pairs) / total
-    giant = (census.get("largest_component") or {}).get("size") or 0
-    return mean_degree, float(giant) / float(n)
+def _giant_share(n: int, census: dict | None) -> float | None:
+    size = ((census or {}).get("largest_component") or {}).get("size")
+    return float(size) / n if size and n else None
 
 
-def _latest_measurements(measurements: list[dict] | None) -> dict:
+def _latest_runs(runs: list[dict] | None) -> dict:
     latest: dict = {}
-    for row in measurements or []:
+    for row in runs or []:
         if row.get("n") is None:
             continue
-        key = (str(row.get("candidate_id")), int(row["n"]), row.get("seed"))
+        key = (str(row.get("candidate_id")), int(row["n"]), row.get("start"), row.get("seed"))
         if key not in latest or str(row.get("created_utc") or "") >= str(latest[key].get("created_utc") or ""):
             latest[key] = row
     return latest
@@ -90,21 +77,19 @@ def grown(row: list, columns: list) -> bool:
     return any(row[at[name]] is not None for name in ("final_edges", "final_mean_degree") if name in at)
 
 
-def build_graphs_by_rung(seeds: dict | None, measurements: list[dict] | None, decisions: dict | None) -> dict:
+def build_graphs_by_rung(seeds: dict | None, runs: list[dict] | None, decisions: dict | None) -> dict:
     columns = (seeds or {}).get("columns") or []
     laws = (seeds or {}).get("laws") or []
     final = _final_by_rung(decisions or {})
-    measured = _latest_measurements(measurements)
+    measured = _latest_runs(runs)
     rungs: dict = defaultdict(lambda: {"graphs": 0, "by_branch": Counter(), "laws": set(), "degrees": [],
-                                       "giant": [], "measured": 0, "d_s_valid": 0, "given_chains": 0, "given_agree": 0,
-                                       "kappa": []})
+                                       "giant": [], "measured": 0, "d_s_valid": 0, "kappa": []})
     if columns:
-        index = {name: columns.index(name) for name in ("law", "n", "seed", "simulation_seconds",
-                                                          "final_mean_degree")}
+        index = {name: columns.index(name) for name in ("law", "n", "start", "seed", "final_mean_degree")}
         for row in (seeds or {}).get("rows") or []:
             if not grown(row, columns):
                 continue
-            law, n, seed = str(laws[row[index["law"]]]), int(row[index["n"]]), row[index["seed"]]
+            law, n, start = str(laws[row[index["law"]]]), int(row[index["n"]]), row[index["start"]]
             entry = rungs[n]
             entry["graphs"] += 1
             entry["laws"].add(law)
@@ -112,39 +97,28 @@ def build_graphs_by_rung(seeds: dict | None, measurements: list[dict] | None, de
             degree = row[index["final_mean_degree"]]
             if isinstance(degree, (int, float)):
                 entry["degrees"].append(float(degree))
-            metrics = (measured.get((law, n, seed)) or {}).get("metrics") or {}
+            metrics = (measured.get((law, n, start, row[index["seed"]])) or {}).get("metrics") or {}
             if not metrics:
                 continue
             entry["measured"] += 1
-            if (metrics.get("d_s") or {}).get("valid"):
+            if (((metrics.get("chain_probes") or {}).get(start) or {}).get("d_s") or {}).get("valid"):
                 entry["d_s_valid"] += 1
-            kappa = ((metrics.get("curvature") or {}).get("empty") or {})
+            kappa = (metrics.get("curvature") or {}).get(start) or {}
             if kappa.get("measured") and isinstance(kappa.get("mean"), (int, float)):
                 entry["kappa"].append(float(kappa["mean"]))
-            census = metrics.get("census") or {}
-            from_empty = _census_shape(n, census.get("empty"))
-            if from_empty is not None:
-                entry["giant"].append(from_empty[1])
-            given = _census_shape(n, census.get("given"))
-            if from_empty is not None and given is not None:
-                entry["given_chains"] += 1
-                degree_close = abs(given[0] - from_empty[0]) <= GIVEN_DEGREE_TOLERANCE * max(from_empty[0], 1e-9)
-                if degree_close and abs(given[1] - from_empty[1]) <= GIVEN_GIANT_TOLERANCE:
-                    entry["given_agree"] += 1
+            giant = _giant_share(n, (metrics.get("census") or {}).get(start))
+            if giant is not None:
+                entry["giant"].append(giant)
     by_rung = [{"n": n, "graphs": e["graphs"], "laws": len(e["laws"]),
                 "by_branch": {key: e["by_branch"][key] for key in BRANCHES if e["by_branch"].get(key)},
-                "given_chains": e["given_chains"], "median_mean_degree": _median(e["degrees"]),
+                "median_mean_degree": _median(e["degrees"]),
                 "median_giant_share": _median(e["giant"], 4), "measured": e["measured"],
                 "d_s_readable_share": _share(e["d_s_valid"], e["measured"]),
-                "given_agrees_share": _share(e["given_agree"], e["given_chains"]),
                 "median_curvature": _median(e["kappa"], 4), "curvature_read": len(e["kappa"])}
                for n, e in sorted(rungs.items())]
     return {"contract": GRAPHS_CONTRACT, "graphs": sum(r["graphs"] for r in by_rung),
-            "given_chains": sum(r["given_chains"] for r in by_rung), "rungs": by_rung,
-            "reading": ("A graph is a seed whose simulation finished: the final graph of the chain from empty, which the "
-                        "probes measure; a second graph is the given chain's, where a law ran one. by_branch says where "
-                        "the graph's law went from the rung (in_progress: it has not finished the rung yet). The "
-                        "medians are over the graphs; d_s_readable_share and given_agrees_share over the measured "
-                        "ones (a second graph agrees at mean degree within 10% and giant share within 0.05). median_curvature is the "
-                        "median of the graphs' mean Ollivier curvature per edge, over the curvature_read "
-                        "graphs that carry it.")}
+            "rungs": by_rung,
+            "reading": ("A graph is one finished run: one law from one start on one seed, whose final graph the probes measure. "
+                        "by_branch says where the graph's law went from the size (in_progress: it has not finished the size yet). The "
+                        "medians are over the graphs, d_s_readable_share over the measured ones. median_curvature is the median of the graphs' mean Ollivier "
+                        "curvature per edge, over the curvature_read graphs that carry it.")}

@@ -67,7 +67,7 @@ def test_a_seed_resumed_inside_a_chunk_and_let_go_of_its_saved_state_is_the_seed
     simulate = _engine(engine)
 
     def _run(law, policy, **kw):
-        return run_one_shot(law, 96, 3, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
+        return run_one_shot(law, 96, 14, one_shot=policy, initial_multiplier=1, record_points=60, simulate=simulate,
                             **kw)
     whole = _run(law, policy)
     units = [int(row["work_units"]) for row in whole["sampling_checkpoints"]]
@@ -142,7 +142,7 @@ def test_the_child_counts_a_resumed_seed_s_moves_from_its_state_and_lets_it_go_a
     monkeypatch.setattr(child, "RUN_ENGINE", {})
     monkeypatch.setattr(child, "publish_envelope_artifacts", publish)
     monkeypatch.setattr(child, "discard_resume_state", lambda path: None)
-    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1,
+    job = {"job_id": job_id, "candidate_spec": law, "candidate_id": law_fingerprint(law), "n": 64, "seed": 1, "start": "empty",
            "record_points": 30, "engine_version": child.ENGINE_VERSION, "publish_blob_root": str(tmp_path),
            "resume_root": str(tmp_path / "ram"),
            "execution_provenance": {"source_fingerprint": source_fingerprint(PKG_ROOT),

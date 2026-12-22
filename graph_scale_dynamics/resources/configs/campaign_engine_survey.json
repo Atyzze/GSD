@@ -76,11 +76,6 @@
       "promotion_min_component_theta": 0.95,
       "promotion_min_latest_connected_fraction": 0.65
     },
-    "equilibration_component_count_delta_max": 0.1,
-    "equilibration_connected_delta_max": 0.25,
-    "equilibration_cycle_density_delta_max": 0.15,
-    "equilibration_split_z": 3.0,
-    "equilibration_two_core_delta_max": 0.25,
     "half_volume_radius_relative_se_threshold": 0.08,
     "initial_sweeps_multiplier": {
       "1024": 16,
@@ -140,7 +135,7 @@
     "max_sweeps_multiplier": 64,
     "one_shot": true,
     "required_consecutive_passes": 2,
-    "version": "one-shot-sampling-1"
+    "version": "one-shot-sampling-3"
   },
   "search_policy": {
     "contract": "gsd-blind-grid-1",

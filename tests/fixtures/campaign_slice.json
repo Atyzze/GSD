@@ -30,7 +30,6 @@
    "note": "consulted only after free fits exist (>= 4 rungs)"
   },
   "min_effective_samples": 2,
-  "equilibration_split_z": 3.0,
   "max_sweeps_multiplier": 4,
   "certification_note": "slice-scale floor: the pipeline demo certifies loosely to stay cheap; research campaigns (autosearch) use min_effective_samples 8",
   "min_largest_component_cycle_rank": 1.0,
@@ -44,10 +43,6 @@
    "min_divergence_slope_t": 2.0,
    "convergence_note": "Build 56: qualification additionally requires (a) a convergent correction family to beat an explicit no-asymptote null on AICc, and (b) drift magnitude to decay across the whole ladder rather than merely at the last two rungs. Drift below the measurement noise floor counts as settled."
   },
-  "equilibration_connected_delta_max": 0.25,
-  "equilibration_two_core_delta_max": 0.25,
-  "equilibration_cycle_density_delta_max": 0.15,
-  "equilibration_component_count_delta_max": 0.1,
   "cost_awareness": {
    "enabled": true,
    "max_next_action_core_seconds": 10800,

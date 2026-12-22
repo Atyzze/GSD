@@ -95,7 +95,7 @@ def test_a_reading_held_owes_nothing_and_a_new_version_owes_it_again(folder, mon
     _ran(repo, blind, law, 64)
     store = CS.CentralStore(CS.root_of(blobs))
     for seed in (12, 13):
-        store.put(NEED["name"], NEED["version"], law, 64, seed, [])
+        store.put(NEED["name"], NEED["version"], law, 64, seed, "empty", [])
     found = W.tick(repo, blobs, force=True)
     assert found["owed"] == 0 and not found["queued_now"] and found["campaign"] is None, (
         "nothing owed at 64, 256 waits on its runs: no campaign is made")

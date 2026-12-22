@@ -306,7 +306,7 @@ process of this user whose folder is gone or was made again, and names another f
 
 Every job is one-shot: the child refuses a job without `execution.one_shot` or with an engine version no build made,
 runs the rung for one seed from its start or saved state to its verdict, and publishes the envelope. One engine
-(`engine-3.3.0`) and one certificate (`one-shot-sampling-2`); an earlier compatible stamp runs on these
+(`engine-3.3.0`) and one certificate (`one-shot-sampling-3`); an earlier compatible stamp runs on these
 (`engine.COMPATIBLE_ENGINE_VERSIONS`, `one_shot.ONE_SHOT_CONTRACTS`). Exit 75 is a stop on request with the state
 saved, 74 a full filesystem (`child_diagnostics.exit_code_of`), for the analysis child too. The worker writes the
 job's file inside `run_one`'s `try`, so a full scratch hands the job back as an interruption.
@@ -329,41 +329,34 @@ start. The module imports the lattices' builders and nothing of the calibration 
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
 `GROWN`, and the readers `tools/law_rows.py` and `tools/history_reading.py` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
-**A seed's budget in work is shared among its chains, each start its own room** (1017):
-`scaleflow/one_shot.run_one_shot` counts every chain's work against the seed's budget, the chains running one after
-another within each chunk (`engine/engine.py` and the module beside it for the further chains,
-`services/worker/engine_rs.py`). Whether a chunk runs at all is decided for the seed as before (its work and the
-chunk's prediction within the budget); from the second chunk on, each running chain is then given its own room for
-the chunk (`one_shot.rooms_of_the_chunk`, `gsd-room-of-each-start-1`): what the budget has left, shared among the
-running chains in proportion to each one's own work in the last whole chunk, the remainder to the last, so the rooms
-add up to the budget to the unit. `engine/chains.run_chains` stops a chain whose own work reaches its room
-(`work_rooms`, beside the seed's `work_budget`, which now stops a seed only at a save point or in its first chunk):
-that chain ends alone (`block["ended"]` with reason `work_budget`, its move, its units and its room, as a chain at the
-mean-degree cap ends alone) and the chains after it run their chunk in their own rooms. A chain ended at its room is
-left out of the certificate (`equilibration.ENDED_AT_ITS_ROOM`), carried and never run again; the twins meet only
-where both decide. When a chunk cuts every chain that ran it, the seed ends `budget` on its last whole chunk, as a
-chunk cut inside did before. Each cut is kept in `rung_terminal.work.cut_alone` and the chunk's row (`cut_alone`),
-the analysis names the chains (`ended_at_its_room`), and `certified.chain`, `chain_alone` and `at_its_room` refuse
-such a chain on its own (`BUDGET`) whatever the seed's verdict. Where the chain from empty is cut, the seed's own
-reading, the chain from empty's, is refused (`budget`) and the other chains run on to their own verdicts. The rooms
-of a chunk ride its saved state (`rooms` in the resume record), so a seed taken up again runs the room it was given.
-A budget that never binds runs every chain as one room did, to the bit; a seed is read only where a chunk ended
-whole for the chains it reads. A size's chains are grouped (`starts_reading.groups`) by the fewest
-groups in which every two meet, searched without walking every partition: 4,140 for eight chains.
+**A job is one start** (1123, the operator, 2026-12-21 16:27: "each law, each start, each rung, is its own equal sim"). A law's run at a
+size is one job for each start and each seed: `scheduling/job_creation.enqueue_simulation_rung` asks a job a seed and a start
+(`starts_asked`), its execution's one-shot policy cut to that start (`of_one_start`: `only`, and the one given start it needs), its row's
+`start` column naming it by its key (`domain/campaign.start_names`: `empty`, `given` for the first start listed, the rest by their names).
+The job runs one chain, to its own certificate, against its own budget in work, and is claimed, timed, counted, probed, shown, stopped,
+resumed and filmed by itself. What the starts of a seed number share is their number alone, and the grouping is an analysis: the
+readings are joined where they are read (`observability/seed_of_starts.joined`, `gsd-seed-of-starts-1`: a law's rows at a size and a seed
+put side by side, each start's longest run, over every campaign of the study that ran the pair), so a law's class, score and decision are
+read from all its starts as before. The chain is the one a run of all eight made, to the bit: edges, energy and random state were
+compared at 1123 for six laws from four starts. To 1122 a seed ran its starts one after another in one job, shared one budget among
+them (each its own room in it, 1017), was held to agree between empty and random at a finite temperature, and skipped the chains
+left when those two had crossed the mean-degree cap; a study's records from before are read as they were written. A size's chains
+are grouped (`starts_reading.groups`) by the fewest groups in which every two meet, searched without walking every partition: 4,140 for
+eight chains.
 
 **The starts, as the code names them** (`sampling_contract.given_starts`, resolved by
-`job_creation.given_starts`; the random start's degree from the law's id, `measurements/random_starts.py`): the chain
-from empty always runs; the first listed start rides the job as `given_start`, the rest as `more_given`, and the engine
-runs them as one list of chains, the chain from empty first (below, "The engines"). **The twin starts** (781, the
+`job_creation.given_starts`; the random start's degree from the law's id, `measurements/random_starts.py`): the first listed start is
+the policy's `given_start`, the rest its `more_given`, and a job's own policy keeps the one it runs. **The twin starts** (781, the
 operator, 2026-11-14 18:45 and 18:55) are the chain from empty and the random start's, the only two given no
 structure, of equal weight (`measurements/starts.the_twin_starts`; in the engines' list the chain from empty and a first
 given chain whose start is random, `domain/chain_list.twin_names`); the six lattice starts are given structure and ask
 whether it melts, changes or stays (the twins, the six lattices and the four probes are named once, in
-`domain/names.py`, since 1047; the frozen sources keep their own copy). The word names only this pair. Every chain at the cap ends alone, the chain from empty too; a
+`domain/names.py`, since 1047; the frozen sources keep their own copy). The word names only this pair. A
 chain stopped on request names itself by its start (`in_segment.chain`) and resumes where it stood. The certificate
-(below, "The certificate") counts every chain on its own and compares only the twins, the analysis reads every chain
-alike (below, "Every chain its own readings"), and every given chain's records are kept alike
-(`observability/meeting_reading.py`). Every reader finds a chain in the list by its start through
+(below, "The certificate") counts every chain on its own, the analysis reads every chain
+alike (below, "Every chain its own readings"), and whether two starts agree is a reading made afterwards from the late half of each
+run (`observability/meeting_reading.py`: `side_of_run` keeps a run's own side, `between` reads two of them, `of_starts` every start
+against empty). Every reader finds a chain in the list by its start through
 `domain/chain_list.py`; `scaleflow/engine_door.py` is the one place the tree reaches an engine (`run_simulation`, the
 reference's, and `simulate_of`, any registered engine's, below; the kernels and chain names a job is checked against),
 and since 775 it translates nothing.
@@ -385,7 +378,7 @@ first, since 770. The law's page shows its chains alike and none first, each sta
 its own and in the page's own order, empty, random, triangular, square, cubic, bcc, fcc, 4D (`START_STYLE` and
 `START_ORDER` in `resources/ui/candidate.html`, held to the starts a law runs by
 `tests/unit/test_the_law_page_draws_every_start_in_its_own_colour.py`); the chains run in the order of
-`measurements/starts.py`, which the page does not change, a seed's chains sharing one budget (`observability/two_chains.py`, `observability/space_score.py`;
+`measurements/starts.py`, which the page does not change (`observability/two_chains.py`, `observability/space_score.py`;
 `observability/every_chain_graph.py` for every chain's graph and census, read by the one reader
 `research/structure_reading.law_structure`, and for every chain's kept curves a size at a time,
 `/api/curves/<campaign>/<law>/<N>`, thinned to 120 points a curve); report 28 (`reporting/every_chain_report.py`,
@@ -485,7 +478,7 @@ says `floor` and `under_its_floor`. A design that names no size runs as before. 
 campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
 read it from a `policy` no design writes, so it armed nothing until 193. The other way, a larger size's length given back to the
 smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
-**Since 1069 the floor is read where a run ends** (`gsd-run-length-floor-2`). 1066's start of 193 in the sandbox found
+**Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-3`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found
 the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
 draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
 armed from (`one_shot.run_length_floor_from`, `run_length_floor.of_policy`, no floor fixed at its making); its worker
@@ -499,26 +492,20 @@ floor; a frozen chain and a budget still end it. The terminal record says `floor
 it waited, and its last answer. A floor the worker cannot read is written as one waited on, so the run doubles rather
 than ending unread.
 
-**The certificate** (`measurements/certificate.py`, `scaleflow/equilibration.py`, `every-chain-certificate-2` since
-781). One rule (the operator, 2026-11-14 18:37 to 18:55): every graph must stop changing; at a finite temperature the
-twin starts must also land together; at zero temperature where each rests is the finding. Each chain that ran counts
-on its own record: its effective samples (`own_count`: the windowed autocorrelation sum and the 8-batch means on its
-late 60% of the chunk's points, the smaller), its late energy drift (`own_drift`, its last 30%, in its own errors
-widened for lag-one correlation, `widened_line`, 803), its late activity and
-late edge overlap (`own_activity`; frozen at most 0.05 accepted changes a node over its last 30% and at least 99.9% of
-its edges kept), its structural trend (`structural_trend`: each chain's slope, the twins' residuals pooled as they meet
-and every other chain's its own, `trend_groups`; at zero temperature over the rest reading's late window), and at
-zero temperature its rest, which needs the trend too (803). Every chain that ran and did not
-end at the cap decides (`equilibration.deciding_chains`: `decide`); only the twins meet (`meet`, compared by
-`pair_certificate`: the split of their late means in their correlated errors, the structural split held to the pair's
-own spread); a chain at the cap or not run is left out (`left_out`), a twin alone at the cap being the twins apart at a
-finite temperature (`twins_apart_at_the_cap`) and nothing at zero. A chunk passes when every chain that decides passes
-its own and the twins meet; the rung's count is the smallest, its split, late activity and drift the largest, its
-overlap the smallest, so `terminal_at_ceiling` classes a rung frozen only when every chain is. Each chunk records what
-the certificate asked (`asked`: the samples, the split and the drift). The chunk loop records the chains it decided by
-on the envelope (`certificate_chains`), and the analysis's health reads the same certificate with them. A spec's
-`lattice_chains_meet` is carried and read by nothing that decides. Its count is judged on known answers, read again at 816
-(`docs/readings/certificate_known_answers_3_judged.md`).
+**The certificate** (`measurements/certificate.py`, `scaleflow/equilibration.py`, `every-chain-certificate-4` since 1123). One rule: every
+graph must stop changing. Each chain counts on its own record and on no other's: its effective samples (`own_count`: the windowed
+autocorrelation sum and the 8-batch means on its late 60% of the chunk's points, the smaller), its late energy drift (`own_drift`, its
+last 30%, in its own errors widened for lag-one correlation, `widened_line`, 803), its late activity and late edge overlap (`own_activity`;
+frozen at most 0.05 accepted changes a node over its last 30% and at least 99.9% of its edges kept), its structural trend
+(`structural_trend`, `structural-trend-3`: the slope of its connected fraction and of its components a node over its late points, in the
+errors about its own line; at zero temperature over the rest reading's late window), and at zero temperature its rest, which needs the
+trend too (803). A chain that ended at the cap is left out (`left_out_chains`). A chunk passes when the chain passes its own. Each chunk
+records what the certificate asked (`asked`: the samples and the drift) and what it read. To 1122 the twin starts had also to land
+together at a finite temperature (a split z of their late means of at most 3, their structure within the pair's own spread); that
+condition left with the job that ran them together, and the agreement is read afterwards, held against no run
+(`observability/meeting_reading.py`). The change moved no stop: 448 runs of 28 laws of study 195 from four starts, two seeds at 64 and
+256 nodes, ended at the same check with the same certificate values before and after it. The count is judged on known answers, read
+again at 816 (`docs/readings/certificate_known_answers_3_judged.md`).
 
 **The random streams** are named by their labels with the engine contract, the law's id, N and the seed
 (`domain/randomness.stream_id`): `simulation-declared-chain` for the chain from empty, `simulation-control-chain` for
@@ -1121,7 +1108,7 @@ so the rehearsal's `--longer` runs the record's longest chain as it ran.
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
 (`scheduling/job_creation.seed_policy_of`). **Tied**, the default and every campaign before 948, is the path as it
 was, the policy not even named in the job's execution so no execution key moves: the chains run one after another
-in one job, and when both twins reach the mean-degree cap, or the chain from empty ends for any other reason, the
+in one job (to 1122; a job runs one start since 1123, so neither policy bears on a run any more), and when both twins reach the mean-degree cap, or the chain from empty ends for any other reason, the
 chains after them are skipped (`engine/chains.run_chains`). **Islands** (`one_shot["seed_policy"] = "islands"`,
 passed by `scaleflow/one_shot.run_one_shot` to the engine's `run_simulation(seed_policy=...)` and on to
 `run_chains(islands=True)`): every chain runs to its own end under the same rules, the cap ending only the chain
@@ -1171,8 +1158,8 @@ nodes or more and half the graph (`piece_holds`, `CONNECTED_AT_LEAST`, the decis
 is the fleet's, more than half of all its seeds read, and since 989 it exists only where every seed of it is
 certified (`scaleflow/certified.py`: the run ended `completed` or `frozen`, or that chain was frozen at the seed's
 last two checks); otherwise the start is refused at that size and nothing of it is read or counted. Since 1010
-every failure of the certificate names its chain (`chains`), a start's own verdict is read from the seed's last two
-checks (`certified.chain_alone`), and a bundle's chain row says which start held its seed back (`held_back`,
+every failure of the certificate names its chain (`chains`); a start's own verdict is its own run's (1123), and in a record of before the
+seed's last two checks as they name it (`certified.chain_alone`), and a bundle's chain row says which start held its seed back (`held_back`,
 `held_by`, from 1017's records on, whose compact terminal keeps each failure's chains)
 (`two_chains.side_of`, `refused_rung`; `docs/agent/CERTIFIED_READINGS.md`). **Since 1018, in the blind draw, each
 start is read on its own verdict** (`Policy.blind_draw`): a seed is read as each start alone (`certified.read_alone`:
@@ -1182,7 +1169,7 @@ it (`rung_starts.of_measurements(..., alone=True)`), the decision store reads th
 each other start's cell is built from its own seeds read alone with its own state (`every_chain.chain_cells`,
 `own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
 climbs on its chain from empty, or, where its design sets `any_start_climbs` (1095) and empty is refused after its longer run,
-on the first start at rest. The twin split names both twins, so it still refuses both. Class work, the push and
+on the first start at rest. Class work, the push and
 the dex check read as before: a rung only where every seed is certified. A bundle's report 28
 carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
@@ -2157,14 +2144,11 @@ measurement's `chain_mixing.chain_seconds`, kept a run in memory), where a run s
 stretch or nothing, and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
 its columns N, the seeds (`seedsCell`), one a start, then progress (1092; progress stood second, with
-the count and a **+** of its own, at 1091), the trend its last row. From 1121 the seeds column counts every seed kept at
-the size, each once whatever starts it ran (`start_costs.rungs`: those of every start and those of chosen starts, from
-the same seeds as the starts' cells, so no cell counts more than its row; its mouse-over gives the two and how many of
-every start the probes have read), where to 1120 it counted the seeds of every start read. A start's cell (`startCell`)
+the count and a **+** of its own, at 1091), the trend its last row. The seeds column counts the runs of every start kept at the
+size, their sum (1122, and since 1123 each a job of its own; `start_costs.rungs`). A start's cell (`startCell`)
 holds its time a seed and its own counter, "3 seeds" (`size-seeds`; in brackets to 1120), with any of its own under way,
-the memory it would hold alone, and a **+**: one more seed of
-that start, to one size past the deepest the law ran whole or that start ran on its own seeds
-(`chosen_starts.not_run_below`). Progress (`rungProgress`) holds one bar a seed of every start not yet read, a seed of some starts having its bar in each of their columns (1094), its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
+the memory it would hold, and a **+**: one more run of
+that start and of no other, to one size past the deepest that start ran (`push.one_past`). Progress (`rungProgress`) holds one bar a seed of every start not yet read, a seed of some starts having its bar in each of their columns (1094), its clock and bar moving every second (`pushTick`); the whole seed's time and memory are in its
 mouse-over. No press on the page asks for a seed of every start; `do: more_seeds` with no starts still does. Under the table the time and the memory over N as two charts
 (`sizesCharts`). The machine's other load is no longer read (`load_of` removed). A start unticked in the chains' key leaves the
 plots and keeps its column in the table (1121: the style rule that hides it, `.starts-off-<start>`, skips `.size-table`; to 1120 it
@@ -2462,25 +2446,15 @@ note, the first machine) and the dex its `hosts`, carried through every merge. N
 key (`dex.like`) or science hash reads it; it is a benchmark of the machine, the ground for pricing a seed from the
 timings of the same CPU model.
 
-**Seeds of chosen starts** (986, `operations/chosen_starts.py`; since 1019 a start list on the job). A law's page has
-a box for each start; the boxes hide a start's lines in the plots and its table (a class `starts-off-<key>` on the
-page, the charts' groups carrying `data-start`), and a press for seeds or a push sent with some start unticked names
-the starts ticked. Such a press runs the chain from empty, the random start (the twin it is compared with, which runs
-in every seed) and the starts ticked, at a size one past the deepest the law ran whole or at a size it ran, **in the
-push's own campaign, where the law's whole seeds run**: the job carries its start list (`execution.of_starts`,
-`job_creation.start_list` and `with_starts`, which keep the campaign's order and its first start), so no campaign of
-chosen starts is made and a law's runs of every start set stay in one campaign. Each start is read from the seeds
-that ran it (`every_chain.chain_cells`, `two_chains.ran_it`); its chains are keyed apart (`kept_runs.chains_key`
-holds the execution); the push's rows, sizes and probe prices read whole seeds only (`chosen_starts.whole_job` and
-`whole_produced`, which also leave out the campaigns of chosen starts a folder made before 1019, still read as
-before). The law page shows such seeds as partial, in the seeds column and as rows of each start over N
-(`law_place`'s `starts`, `chosen_starts.partial` by `lists_of`). **The decider uses the same list** (1019): in the
-blind draw a law's next size is bought for the starts still climbing (`every_chain.climbing`,
-`with_the_starts_climbing`, `facts.starts`: those read at its chain from empty's top size), the whole seed being the
-case of one unit holding every start; a longer chain runs the starts its seeds ran (`DecisionStore.starts_ran`).
-Measured at 986 on the sparse anchor law, a seed of empty and random beside a seed of all eight: 9 s and 102 MiB
-against 40 s and 181 MiB at 4,096; 26 s and 214 MiB against 201 s and 477 MiB at 16,384; 143 s and 594 MiB against
-626 s and 1.41 GiB at 65,536 (run and probes together).
+**One start's seeds** (1123; a start list on a seed's job from 986 to 1122, `operations/chosen_starts.py`, gone). A law's page has a box for
+each start; the boxes hide a start's lines in the plots (a class `starts-off-<key>` on the page, the charts' groups carrying
+`data-start`). The **+** under a start asks `push.more_seeds(starts=[that start])`: one job of that start, on that start's own next seed
+number (`push.next_seeds`, counted over every campaign of the study), in the push's own campaign, first in the queue. A press that names no
+start asks every start for its own next seed. A start goes one size past the deepest it ran itself, whatever the others did
+(`push.one_past`). **The decider asks the same way**: in the blind draw a law's next size is bought for the starts still climbing alone
+(`every_chain.climbing`, empty among them only while it climbs), each a job of its own; a longer run is asked of the starts not yet certified,
+or of the starts a dex's record ran longer (`dex_check.longer_owed`), each on its own seeds. `scheduling/run_length_floor.py` keeps a floor a
+start; `start_costs` a start's time and memory.
 
 **A law pushed to the N limit** (889, `operations/push.py`; its own ladder, 893, `operations/push_ladder.py`). The
 focus state's `pushed` is the operator's queue: a law pushed from its page or the Top page joins the end, as does a

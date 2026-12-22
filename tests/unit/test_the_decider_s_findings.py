@@ -33,7 +33,7 @@ CREATE TABLE campaign_candidates (campaign_id text, candidate_id text, state tex
     created_utc text, updated_utc text, PRIMARY KEY (campaign_id, candidate_id));
 CREATE TABLE campaign_graph_counter (campaign_id text PRIMARY KEY, next_ordinal integer DEFAULT 1);
 CREATE TABLE jobs (job_id text PRIMARY KEY, campaign_id text, candidate_id text, kind text, stage text, n integer,
-    seed integer, replicate integer DEFAULT 0, graph_ordinal integer, spec_json text, priority integer DEFAULT 100,
+    seed integer, start text DEFAULT 'empty', replicate integer DEFAULT 0, graph_ordinal integer, spec_json text, priority integer DEFAULT 100,
     status text DEFAULT 'queued', sealed integer DEFAULT 0, lease_owner text, lease_expires_utc text,
     attempts integer DEFAULT 0, lease_generation integer DEFAULT 0, result_artifact text, error text,
     requested_by text, created_utc text, updated_utc text, memory_reservation_bytes integer DEFAULT 0,
@@ -41,7 +41,7 @@ CREATE TABLE jobs (job_id text PRIMARY KEY, campaign_id text, candidate_id text,
 CREATE TABLE attempts (attempt_id text PRIMARY KEY, job_id text, number integer, started_utc text,
     finished_utc text, error_class text, exit_code integer, error text);
 CREATE TABLE analysis_queue (campaign_id text, input_artifact text, analysis_version text, candidate_id text,
-    n integer, seed integer, producer_job text, priority integer DEFAULT 100, status text DEFAULT 'queued',
+    n integer, seed integer, start text NOT NULL, producer_job text, priority integer DEFAULT 100, status text DEFAULT 'queued',
     lease_owner text, claim_token text, lease_expires_utc text, error text, created_utc text, updated_utc text,
     attempts integer DEFAULT 0, max_attempts integer DEFAULT 3, next_attempt_utc text, error_class text,
     memory_reservation_bytes integer DEFAULT 0, PRIMARY KEY (campaign_id, input_artifact, analysis_version));
@@ -50,7 +50,7 @@ CREATE TABLE candidate_evidence_rebuilds (campaign_id text, candidate_id text, a
     lease_expires_utc text, next_attempt_utc text, error text, updated_utc text);
 CREATE TABLE events (event_id integer PRIMARY KEY, topic text, payload_json text, created_utc text);
 CREATE TABLE seed_chains (job_id text PRIMARY KEY, campaign_id text, candidate_id text, n integer, seed integer,
-    replicate integer DEFAULT 0, created_utc text);
+    start text NOT NULL, replicate integer DEFAULT 0, created_utc text);
 CREATE TABLE measurements (campaign_id text, input_artifact text, analysis_version text);
 CREATE TABLE rung_summaries (campaign_id text, candidate_id text, analysis_version text, n integer);
 CREATE TABLE engine_decisions (campaign_id text, decision_id text, candidate_id text, at_n integer, next_n integer,
@@ -142,8 +142,8 @@ class _Repo(CandidateStore, JobStore):
     def state(self, law=LAW):
         return self.conn.execute("SELECT state FROM campaign_candidates WHERE candidate_id=?", (law,)).fetchone()[0]
 
-    def job_status(self, seed):
-        return self.conn.execute("SELECT status FROM jobs WHERE seed=? AND n=?", (seed, N)).fetchone()[0]
+    def job_status(self, seed, start="empty"):
+        return self.conn.execute("SELECT status FROM jobs WHERE seed=? AND n=? AND start=?", (seed, N, start)).fetchone()[0]
 
 
 class _Log:
@@ -161,9 +161,9 @@ def _store(state="EXTENDING", law=LAW):
 def _rung_with_one_seed_cancelled(store, repo):
     policy = store.policy
     assert store.enqueue_seeds(CAMPAIGN, LAW, N, seeds=policy.seeds,
-                               queue_order=D.QUEUE_ORDER["base"]) == policy.seeds
-    repo.conn.execute("UPDATE jobs SET status='done' WHERE seed IN (0,1)")
-    repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE seed=2")
+                               queue_order=D.QUEUE_ORDER["base"]) == 2 * policy.seeds, "a job a start a seed"
+    repo.conn.execute("UPDATE jobs SET status='done'")
+    repo.conn.execute("UPDATE jobs SET status='cancelled' WHERE seed=2 AND start='empty'")
 
 
 def _complete_rung():
@@ -175,9 +175,9 @@ def test_a_rung_bought_for_a_seed_whose_job_was_cancelled_queues_that_job_again(
     store, repo = _store()
     _rung_with_one_seed_cancelled(store, repo)
     effect = D.apply(store, CAMPAIGN, _complete_rung(), store.policy)
-    assert effect["jobs_created"] == 1, "the cancelled seed is queued again and counted"
-    assert [repo.job_status(seed) for seed in (0, 1, 2)] == ["done", "done", "queued"]
-    priority = repo.conn.execute("SELECT priority FROM jobs WHERE seed=2").fetchone()[0]
+    assert effect["jobs_created"] == 1, "the cancelled run is queued again and counted, and no other"
+    assert [repo.job_status(seed) for seed in (0, 1, 2)] == ["done", "done", "queued"] and repo.job_status(2, "given") == "done"
+    priority = repo.conn.execute("SELECT priority FROM jobs WHERE seed=2 AND start='empty'").fetchone()[0]
     assert priority == S.queue_priority(D.QUEUE_ORDER["base"], N), "at the decision's own place in the queue"
 
 
@@ -186,8 +186,8 @@ def test_a_live_law_whose_seed_ran_and_whose_analysis_was_cancelled_waits_for_th
     for seed, status in ((0, "done"), (1, "done"), (2, "cancelled")):
         repo.conn.execute("INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,status) "
                           "VALUES(?,?,?,'simulate','rung',?,?,'done')", (f"j{seed}", CAMPAIGN, LAW, N, seed))
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                          "producer_job,status,attempts,error_class) VALUES(?,?,?,?,?,?,?,?,3,'candidate_terminal')",
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                          "producer_job,status,attempts,error_class) VALUES(?,?,?,?,?,?,'empty',?,?,3,'candidate_terminal')",
                           (CAMPAIGN, f"a{seed}", CONTRACT, LAW, N, seed, f"j{seed}", status))
     evidence = store.law_evidence(CAMPAIGN, LAW)
     assert evidence == {"pending": True, "pending_reasons": [S.CANCELLED_ANALYSIS_REQUEUED]}, "not decided without it"
@@ -201,10 +201,13 @@ def test_a_cancelled_analysis_another_run_of_the_seed_supersedes_or_a_parked_law
     for job, status in (("j0", "cancelled"), ("j0b", "done")):
         repo.conn.execute("INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,status) "
                           "VALUES(?,?,?,'simulate','rung',?,0,'done')", (job, CAMPAIGN, LAW, N))
-        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,"
-                          "producer_job,status) VALUES(?,?,?,?,?,0,?,?)",
+        repo.conn.execute("INSERT INTO analysis_queue(campaign_id,input_artifact,analysis_version,candidate_id,n,seed,start,"
+                          "producer_job,status) VALUES(?,?,?,?,?,0,'empty',?,?)",
                           (CAMPAIGN, job, CONTRACT, LAW, N, job, status))
     assert store.requeue_cancelled_analyses(CAMPAIGN, LAW) == 0, "superseded"
+    repo.conn.execute("UPDATE analysis_queue SET start='square' WHERE status='done'")
+    assert store.requeue_cancelled_analyses(CAMPAIGN, LAW) == 1, "another start's run of the same seed supersedes nothing"
+    repo.conn.execute("UPDATE analysis_queue SET status='cancelled' WHERE start='empty'")
     repo.conn.execute("DELETE FROM analysis_queue WHERE status='done'")
     repo.conn.execute("UPDATE campaign_candidates SET state='PARKED'")
     assert store.requeue_cancelled_analyses(CAMPAIGN, LAW) == 0, "a parked law's"
@@ -290,7 +293,7 @@ def test_a_rung_bought_whose_seeds_all_ran_is_decided_again_at_once_not_left_wit
 def test_a_rung_bought_with_work_in_flight_is_recorded_as_it_was():
     store, repo = _store()
     _rung_with_one_seed_cancelled(store, repo)
-    repo.conn.execute("UPDATE jobs SET status='queued' WHERE seed=2")
+    repo.conn.execute("UPDATE jobs SET status='queued' WHERE seed=2 AND start='empty'")
     effect = D._apply_and_record(store, CAMPAIGN, _complete_rung(), store.policy, {"released_hold": False})
     assert effect["jobs_created"] == 0 and "made_no_work" not in effect
 

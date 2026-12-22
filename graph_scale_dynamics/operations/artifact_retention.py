@@ -160,7 +160,7 @@ def _checkpoint_eviction_candidates(repo: Repo, limit: int = 32) -> list[dict]:
         "WHERE cp.storage_class='resume_checkpoint' AND cp.body_state IN ('present','transient') AND ("
         f"cc.state IN ({marks}) OR EXISTS ("
         "SELECT 1 FROM jobs newer WHERE newer.campaign_id=j.campaign_id "
-        "AND newer.candidate_id=j.candidate_id AND newer.n=j.n AND newer.seed=j.seed "
+        "AND newer.candidate_id=j.candidate_id AND newer.n=j.n AND newer.start=j.start AND newer.seed=j.seed "
         "AND newer.status='done' AND newer.result_artifact IS NOT NULL "
         "AND newer.exec_proposal_locality=j.exec_proposal_locality "
         "AND newer.exec_sampler_audit=j.exec_sampler_audit "

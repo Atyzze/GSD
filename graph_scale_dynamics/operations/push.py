@@ -302,8 +302,9 @@ def _rows_of_windows(windows: dict[int, dict], seeds: int) -> list[dict]:
     return rows
 
 
-def cost(repo, law: str, *, seeds: int = 3, found: list[dict] | None = None, climbed=(),
+def cost(repo, law: str, *, starts: int = 1, found: list[dict] | None = None, climbed=(),
          windows: dict[int, dict] | None = None) -> dict:
+    seeds = MORE_SEEDS * int(starts)
     if windows is not None:
         return _priced_climb(law, _rows_of_windows(windows, seeds), seeds, climbed, windows)
     known = [dict(r) for r in (sizes(repo, law) if found is None else found)]
@@ -363,10 +364,10 @@ def _priced_climb(law: str, rows: list[dict], seeds: int, climbed, windows: dict
             "window_contract": WINDOW_CONTRACT, "window_words": WINDOW_WORDS, "memory_words": MEMORY_WORDS,
             "counted_words": COUNTED_WORDS, "ladder": list(LADDER), "climbed": sorted(whole),
             "words": f"{said}: time grows between linearly and with the cube of N, memory between linearly and with "
-                     "its square; three seeds side by side, so the hours are wall time and the core-hours three "
-                     "times that",
-            "climb": "a push runs the law's ladder again from N=64 in a campaign of its own, three seeds a rung, "
-                     "each rung whole before the next is bought: a push to any size climbs every rung below it "
+                     f"its square; {seeds} seeds a rung, three of each start, so the hours are one seed's and the "
+                     "core-hours those of all",
+            "climb": "a push runs the law's ladder again from N=64 in a campaign of its own, three seeds of every start "
+                     "a rung, each rung whole before the next is bought: a push to any size climbs every rung below it "
                      "first, and never skips one"}
 
 
@@ -388,11 +389,10 @@ def deepest(repo, campaigns: list[str]) -> list[dict]:
 
 
 def sizes(repo, law: str) -> list[dict]:
-    from graph_scale_dynamics.operations.chosen_starts import whole_job
     rows = repo.conn.execute(
         "SELECT j.n AS n, COUNT(*) AS runs, MAX(a.peak_rss_bytes) AS peak, AVG(a.wall_seconds) AS seconds, "
         "MAX(a.peak_edge_count) AS edges FROM jobs j JOIN attempts a ON a.job_id=j.job_id WHERE j.candidate_id=? "
-        f"AND j.kind='simulate' AND a.exit_code=0 AND {whole_job('j')} GROUP BY j.n ORDER BY j.n",
+        "AND j.kind='simulate' AND a.exit_code=0 GROUP BY j.n ORDER BY j.n",
         (str(law),)).fetchall()
     return [{"n": int(r["n"]), "runs": int(r["runs"]), "peak_bytes": int(r["peak"]) if r["peak"] else None,
              "seconds": round(float(r["seconds"]), 1) if r["seconds"] is not None else None,
@@ -423,14 +423,9 @@ def state_of(status: str, tried: int, since_start: float | None) -> str:
     return STORED if tried else WAITING
 
 
-def run_rows(repo, law: str, *, campaigns: list[str] | None = None) -> list[dict]:
-    from graph_scale_dynamics.operations.chosen_starts import whole_job
-    if campaigns is not None and not campaigns:
-        return []
-    where = (f"AND j.campaign_id IN ({','.join('?' for _ in campaigns)}) " if campaigns is not None
-             else f"AND {whole_job('j')} ")
+def run_rows(repo, law: str) -> list[dict]:
     return [dict(row) for row in repo.conn.execute(
-        "SELECT j.job_id AS job_id, j.campaign_id AS campaign_id, j.n AS n, j.seed AS seed, j.status AS status, "
+        "SELECT j.job_id AS job_id, j.campaign_id AS campaign_id, j.n AS n, j.start AS start, j.seed AS seed, j.status AS status, "
         "j.error AS error, "
         "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NOT NULL) AS tried, "
         "(SELECT COALESCE(SUM(a.wall_seconds),0) FROM attempts a WHERE a.job_id=j.job_id "
@@ -444,24 +439,22 @@ def run_rows(repo, law: str, *, campaigns: list[str] | None = None) -> list[dict
         "ORDER BY q.updated_utc DESC LIMIT 1) AS probe_wall, "
         "(SELECT MAX(q.updated_utc) FROM analysis_queue q WHERE q.producer_job=j.job_id AND q.status='leased') "
         "AS probe_since "
-        "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' " + where +
-        "ORDER BY j.n, j.seed, j.campaign_id", (str(law), *[str(c) for c in campaigns or []])).fetchall()]
+        "FROM jobs j WHERE j.candidate_id=? AND j.kind='simulate' AND j.status<>'cancelled' "
+        "ORDER BY j.n, j.start, j.seed, j.campaign_id", (str(law),)).fetchall()]
 
 
 def probe_prices(repo, law: str) -> dict[int, float]:
-    from graph_scale_dynamics.operations.chosen_starts import whole_produced
     own: dict[int, list[float]] = {}
     for row in repo.conn.execute(
             "SELECT n, wall_seconds FROM analysis_queue WHERE candidate_id=? AND status='done' "
-            f"AND wall_seconds IS NOT NULL AND {whole_produced('campaign_id', 'producer_job')}",
+            "AND wall_seconds IS NOT NULL",
             (str(law),)).fetchall():
         own.setdefault(int(row["n"]), []).append(float(row["wall_seconds"]))
     found = {n: sorted(v)[len(v) // 2] for n, v in own.items() if v}
     missing = [n for n in RUNGS if n not in found]
     for row in repo.conn.execute(
             "SELECT n, AVG(wall_seconds) AS s FROM analysis_queue WHERE status='done' AND wall_seconds IS NOT NULL "
-            f"AND n IN ({','.join('?' for _ in missing) or 'NULL'}) "
-            f"AND {whole_produced('campaign_id', 'producer_job')} GROUP BY n", tuple(missing)).fetchall():
+            f"AND n IN ({','.join('?' for _ in missing) or 'NULL'}) GROUP BY n", tuple(missing)).fetchall():
         if row["s"] is not None:
             found[int(row["n"])] = float(row["s"])
     known = [{"n": n, "seconds": seconds} for n, seconds in sorted(found.items())]
@@ -550,40 +543,59 @@ def opened_at(repo, state: dict, law: str, home: str) -> str:
     return camp
 
 
-def next_seeds(repo, law: str, n: int, ran: list[int], count: int) -> list[int]:
-    from graph_scale_dynamics.operations.chosen_starts import whole_job
-    below = max((size for size in RUNGS if size < int(n)), default=None)
-    carried = [] if ran or below is None else sorted(int(row["seed"]) for row in repo.conn.execute(
-        "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
-        f"AND status='done' AND {whole_job()}", (str(law), int(below))).fetchall())
+def rung_below(n: int) -> int | None:
+    return max((size for size in RUNGS if size < int(n)), default=None)
+
+
+def seeds_ran(repo, law: str) -> dict[tuple[str, int], dict[str, set[int]]]:
+    found: dict[tuple[str, int], dict[str, set[int]]] = {}
+    for row in repo.conn.execute(
+            "SELECT DISTINCT start, n, seed, status FROM jobs WHERE candidate_id=? AND kind='simulate' "
+            "AND seed IS NOT NULL AND status<>'cancelled'", (str(law),)).fetchall():
+        held = found.setdefault((str(row["start"]), int(row["n"])), {"asked": set(), "done": set()})
+        held["asked"].add(int(row["seed"]))
+        if str(row["status"]) == "done":
+            held["done"].add(int(row["seed"]))
+    return found
+
+
+def next_seeds(ran: dict, start: str, n: int, count: int) -> list[int]:
+    asked = (ran.get((start, int(n))) or {}).get("asked") or set()
+    below = rung_below(n)
+    carried = [] if asked or below is None else sorted((ran.get((start, below)) or {}).get("done") or ())
     chosen = carried[:int(count)]
-    first = max([*ran, *chosen], default=-1) + 1
+    first = max([*asked, *chosen], default=-1) + 1
     return chosen + list(range(first, first + int(count) - len(chosen)))
+
+
+def one_past(ran: dict, starts: dict[str, str], n: int) -> None:
+    if int(n) not in RUNGS:
+        raise ValueError(f"N={int(n):,} is no rung of the ladder")
+    below = rung_below(n)
+    short = [name for start, name in starts.items() if below is not None and not (ran.get((start, int(n))) or {}).get("asked")
+             and not (ran.get((start, below)) or {}).get("done")]
+    if short:
+        raise ValueError(f"N={below:,} has no run of {', '.join(short)} of this law yet: a start goes one size past the "
+                         f"deepest it ran, never further")
 
 
 @study_mutation
 def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: int | None = None,
-               may_pause: bool = False) -> dict:
+               may_pause: bool = False, starts: list[str] | None = None) -> dict:
     from graph_scale_dynamics.operations import focus, push_ladder, push_reach
     from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.domain.campaign import start_names
+    from graph_scale_dynamics.scheduling.job_creation import starts_asked
     state = focus._loaded(repo)
     if not str(law or "").strip():
         raise ValueError("name the law to give more seeds")
-    from graph_scale_dynamics.operations.chosen_starts import whole_below, whole_job
     law, home = _found(repo, state, str(law).strip(), campaign)
-    ran = sorted(int(row["seed"]) for row in repo.conn.execute(
-        "SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND seed IS NOT NULL "
-        "AND status<>'cancelled'", (str(law), int(n))).fetchall())
-    began = any(True for _ in repo.conn.execute(
-        "SELECT 1 FROM jobs WHERE candidate_id=? AND kind='simulate' AND n=? AND status<>'cancelled' "
-        f"AND {whole_job()} LIMIT 1", (str(law), int(n))).fetchall())
-    if not began:
-        if int(n) not in RUNGS:
-            raise ValueError(f"N={int(n):,} is no rung of the ladder")
-        missing = whole_below(repo, str(law), int(n))
-        if missing is not None:
-            raise ValueError(f"N={missing:,} has no whole seed of this law yet: a seed goes one size past the deepest "
-                             f"the law ran whole, never further")
+    ran = seeds_ran(repo, law)
+    began = any(at == int(n) for _start, at in ran)
+    spec = (repo.campaign(str(home)) or {}).get("spec") or {}
+    names = start_names(spec)
+    asked = {start: names[start] for start in starts_asked(spec, starts)}
+    one_past(ran, asked, int(n))
     campaign = press_campaign(repo, state, str(law), str(home), int(n)) if began else opened_at(repo, state, law, home)
     reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
@@ -594,14 +606,15 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
         raise ValueError(f"not one seed of N={int(n):,} fits beside the host's two reserves: its seeds ran past them")
     if count is None:
         count = MORE_SEEDS if fits is None else min(MORE_SEEDS, fits)
-    if not 1 <= int(count) <= MORE_SEEDS:
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= MORE_SEEDS:
         raise ValueError(f"more seeds are asked one to {MORE_SEEDS} at a time, not {count}")
     store = push_ladder._store(repo, str(campaign))
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
-    seeds = next_seeds(repo, str(law), int(n), ran, int(count))
-    made = int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(seeds), queue_order=0, named=seeds,
-                                   by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")) or 0)
+    seeds = {start: next_seeds(ran, start, int(n), count) for start in asked}
+    made = sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which,
+                                       starts=[start], by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else ""))
+                   or 0) for start, which in seeds.items())
     blocked = None if may_pause else pressed.blocked_by_the_push(repo)
     if blocked is not None:
         blocked["label"] = focus.label(repo, blocked["campaign"], blocked["law"])
@@ -610,7 +623,8 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     focus.save(repo, state)
     return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made,
             "runs_now": blocked is None, "side_by_side": fits, "blocked": blocked,
-            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} (seeds {seeds[0]} to {seeds[-1]}), "
+            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} ("
+                     + "; ".join(f"{asked[start]} {', '.join(str(seed) for seed in which)}" for start, which in seeds.items()) + "), "
                      + (f"to start once a worker is free: every worker runs {blocked['label']}, first on the push list"
                         if blocked else "first in the queue: the next free worker takes them, within seconds"))}
 
@@ -645,9 +659,13 @@ def window_left(window: dict | None, seed: dict) -> list[float] | None:
     return [round(max(0.0, float(window["low"]) - spent), 1), round(max(0.0, float(window["high"]) - spent), 1)]
 
 
-COUNTED_WORDS = ("every column of a size reads the same seeds: where the push climbs, the seeds its own campaign ran "
-                 "and those another campaign ran under the same execution, which it keeps and does not run again; "
-                 "elsewhere every seed of the law, one run a seed, the furthest on")
+COUNTED_WORDS = ("a seed is one run of one start; every column of a size reads the same seeds: where the push climbs, "
+                 "the seeds its own campaign ran and those another campaign ran under the same execution, which it "
+                 "keeps and does not run again; elsewhere every seed of the law, one run a seed, the furthest on")
+
+
+def run_key(row: dict) -> tuple[int, str, int]:
+    return int(row["n"]), str(row.get("start") or "empty"), int(row["seed"])
 
 
 def _state_now(row: dict, clock) -> tuple[str, float | None]:
@@ -663,14 +681,14 @@ def counted(rows: list[dict], *, prefer: str | None = None, kept: dict | None = 
     taken = {str(run.get("job_id")) for runs_at in (kept or {}).values() for run in runs_at or []}
     climbing = {int(row["n"]) for row in rows if prefer is not None and str(row["campaign_id"]) == str(prefer)}
     climbing |= {int(n) for n, runs_at in (kept or {}).items() if runs_at}
-    best: dict[tuple[int, int], tuple[int, dict]] = {}
+    best: dict[tuple[int, str, int], tuple[int, dict]] = {}
     for row in rows:
         n = int(row["n"])
         held = str(row.get("job_id")) in taken
         if n in climbing and str(row["campaign_id"]) != str(prefer) and not held:
             continue
         place = RUN_STATES.index(_state_now(row, clock)[0])
-        key = (n, int(row["seed"]))
+        key = run_key(row)
         if key not in best or place < best[key][0]:
             best[key] = (place, dict(row, kept=held))
     return [best[key][1] for key in sorted(best)]
@@ -680,10 +698,10 @@ GOING = (RUNNING, UNFREEZING, STORED, WAITING, PROBING, TO_PROBE)
 
 
 def running_on(rows: list[dict], chosen: list[dict], clock) -> dict[int, list[dict]]:
-    ended = {(int(row["n"]), int(row["seed"])): row for row in chosen if _state_now(row, clock)[0] == WHOLE}
+    ended = {run_key(row): row for row in chosen if _state_now(row, clock)[0] == WHOLE}
     found: dict[int, list[dict]] = {}
-    for row in sorted(rows, key=lambda row: (int(row["n"]), int(row["seed"]))):
-        key = (int(row["n"]), int(row["seed"]))
+    for row in sorted(rows, key=run_key):
+        key = run_key(row)
         state, since = _state_now(row, clock)
         whole = ended.get(key)
         if whole is None or state not in GOING or str(row["campaign_id"]) != str(whole["campaign_id"]) \
@@ -691,7 +709,7 @@ def running_on(rows: list[dict], chosen: list[dict], clock) -> dict[int, list[di
             continue
         spent = float(row.get("spent") or 0.0)
         found.setdefault(key[0], []).append({
-            "seed": key[1], "state": state, "campaign": str(row["campaign_id"]), "again": True,
+            "start": key[1], "seed": key[2], "state": state, "campaign": str(row["campaign_id"]), "again": True,
             "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
             "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None})
     return found
@@ -707,14 +725,14 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
     chosen = counted(rows, prefer=prefer, kept=kept, now=clock)
     climbing = {int(row["n"]) for row in chosen
                 if prefer is not None and (str(row["campaign_id"]) == str(prefer) or row.get("kept"))}
-    best: dict[tuple[int, int], dict] = {}
+    best: dict[tuple[int, str, int], dict] = {}
     for row in chosen:
         state, since = _state_now(row, clock)
         spent = float(row.get("spent") or 0.0)
         probed = zone_live.when(row.get("probe_since"))
         probing = None if probed is None else max(0.0, (clock - probed).total_seconds())
-        best[(int(row["n"]), int(row["seed"]))] = {
-            "seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]), "kept": bool(row.get("kept")),
+        best[run_key(row)] = {
+            "start": run_key(row)[1], "seed": int(row["seed"]), "state": state, "campaign": str(row["campaign_id"]), "kept": bool(row.get("kept")),
             "seconds": round(spent + (since if state in (RUNNING, UNFREEZING) and since is not None else 0.0), 1),
             "before": round(spent, 1) if state in (RUNNING, UNFREEZING, STORED) and spent else None,
             "probe_seconds": (round(float(row["probe_wall"]), 1) if row.get("probe_wall") is not None else
@@ -728,14 +746,18 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
         window = (windows or {}).get(n)
         whole = sorted(seed["seconds"] for seed in seeds if seed["state"] in ended and seed["seconds"] > 0)
         typical = whole[len(whole) // 2] if whole else (window["evolve"] if window else (priced or {}).get(n))
+        by_start = {start: _upper_median(took) for start in {seed["start"] for seed in seeds} if (took := [
+            seed["seconds"] for seed in seeds if seed["start"] == start and seed["state"] in ended and seed["seconds"] > 0])}
         read = sorted(seed["probe_seconds"] for seed in seeds if seed["state"] == WHOLE and seed.get("probe_seconds"))
         probe = read[len(read) // 2] if read else (window["probe"] if window else (probes or {}).get(n))
         left, spread = None, None
         for seed in seeds:
             if seed["state"] in (WHOLE, FAILED):
                 continue
-            evolving = (None if typical is None else 0.0 if seed["state"] in (PROBING, TO_PROBE)
-                        else max(0.0, float(typical) - seed["seconds"]))
+            own = by_start.get(seed["start"], typical)
+            seed["typical_seconds"] = None if own is None else round(float(own), 1)
+            evolving = (None if own is None else 0.0 if seed["state"] in (PROBING, TO_PROBE)
+                        else max(0.0, float(own) - seed["seconds"]))
             reading = (None if probe is None else max(0.0, float(probe) - float(seed.get("probe_seconds") or 0.0)))
             seed["left_seconds"] = None if evolving is None else round(evolving, 1)
             seed["probe_left_seconds"] = None if reading is None else round(reading, 1)

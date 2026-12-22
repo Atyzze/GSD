@@ -14,7 +14,7 @@ from tests.support.doubles import NullLog
 
 JOB = {"job_id": "job-oom", "attempt_number": 1, "lease_generation": 7, "candidate_id": "candidate",
        "campaign_id": "campaign", "spec": {"candidate_spec": {}, "engine_version": "engine", "execution": {}},
-       "n": 8, "seed": 11, "memory_reservation_bytes": 1 << 30}
+       "n": 8, "seed": 11, "start": "empty", "memory_reservation_bytes": 1 << 30}
 
 
 class _Repo:

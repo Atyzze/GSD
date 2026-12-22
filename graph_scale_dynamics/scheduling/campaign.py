@@ -312,11 +312,6 @@ def _validate(spec: dict, *, stored: bool) -> list[str]:
                     "min_utility_per_core_hour"):
             if key in cost_awareness and not _positive_number(cost_awareness[key]):
                 problems.append(f"policy.cost_awareness.{key} must be a positive finite number")
-    for key in ("equilibration_connected_delta_max", "equilibration_two_core_delta_max",
-                "equilibration_cycle_density_delta_max",
-                "equilibration_component_count_delta_max"):
-        if key in policy and not _fraction(policy[key]):
-            problems.append(f"policy.{key} must lie in [0,1]")
 
     proposer = spec.get("proposer")
     search_policy = spec.get("search_policy")

@@ -111,7 +111,7 @@ def keep(repo, *, now: datetime | None = None) -> dict | None:
         return None
     campaign = study_seed.campaign_of(state)
     laws = dex_check.to_judge(repo, state)
-    sizes, _level, seeds = dex_check.level_of((repo.campaign(str(campaign)) or {}).get("spec")) if campaign else ([], 0, 3)
+    sizes, _level, seeds = dex_check.counted_of((repo.campaign(str(campaign)) or {}).get("spec")) if campaign else ([], 0, 3)
     if not laws or not sizes:
         _let_go(repo)
         return None

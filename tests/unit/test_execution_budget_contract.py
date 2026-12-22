@@ -45,12 +45,13 @@ def test_worker_supervisor_forwards_database_engine_stamp_to_child():
             },
             "n": 8,
             "seed": 13,
+            "start": "square",
         },
         "executor-test",
         4,
     )
 
-    assert payload["engine_version"] == ENGINE_VERSION
+    assert payload["engine_version"] == ENGINE_VERSION and payload["start"] == "square"
     assert payload["candidate_id"] == candidate_id
     assert payload["candidate_spec"] == spec
     assert payload["execution"] == {"sweeps_multiplier": 2}

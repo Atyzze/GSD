@@ -1,9 +1,13 @@
-from graph_scale_dynamics.scheduling.rung_eta import extrapolated_estimate, own_rung_seconds
+from graph_scale_dynamics.scheduling.rung_eta import candidate_scale, extrapolated_estimate, population_median_by_rung
 
 
-def test_a_law_s_time_at_a_size_is_shared_by_the_seeds_that_ran_there():
-    own = own_rung_seconds([{"n": 262144, "elapsed_s": 93776.0, "seeds": 16}, {"n": 65536, "elapsed_s": 2475.0}])
-    assert own == {262144: 5861.0, 65536: 825.0}, "the N-push's sixteen seeds, a base block's three"
-    rough = extrapolated_estimate(own, 1048576)
-    assert rough["seconds"] == 23444.0 and rough["basis"] == 262144, (
-        "about 6 h 31 min a seed of 1,048,576, where 897 read 34 h 44 min")
+def test_a_start_s_rough_time_is_its_own_time_a_seed_below():
+    rough = extrapolated_estimate({262144: 5861.0, 65536: 825.0}, 1048576)
+    assert rough["seconds"] == 23444.0 and rough["basis"] == 262144
+
+
+def test_a_law_as_fast_as_the_rest_is_read_at_their_time_whatever_its_seeds():
+    own = {64: 2.0, 256: 8.0}
+    medians = population_median_by_rung({("a", "empty"): own, ("b", "empty"): dict(own), ("c", "given"): {64: 2.0, 256: 9.0}})
+    assert medians == {64: 2.0, 256: 8.0}
+    assert candidate_scale(own, medians)["factor"] == 1.0, "a seed's time against a seed's time, not against a law's whole"

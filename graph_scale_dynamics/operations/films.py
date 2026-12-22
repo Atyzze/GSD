@@ -109,15 +109,6 @@ def record_of(repo, law: str, n: int, start: str, seed: int | None = None) -> di
     return max(found, key=lambda row: (int(row.get("moves") or 0), -int(row["seed"])))
 
 
-def replay_seconds(repo, record: dict) -> float:
-    from graph_scale_dynamics.engine.chains import FROM_EMPTY, GIVEN
-    from graph_scale_dynamics.operations import rows
-    wanted = {FROM_EMPTY, GIVEN, str(record["start"])}
-    return round(sum(float(row.get("seconds") or 0.0) for row in rows.chain_runs(repo, law=str(record["candidate_id"]),
-                                                                                    n=int(record["n"]))
-                     if str(row["job_id"]) == str(record["job_id"]) and str(row.get("start")) in wanted), 3)
-
-
 def seed_peak_bytes(repo, job_id: str) -> int | None:
     row = repo.conn.execute(
         "SELECT MAX(COALESCE(peak_pss_bytes, peak_uss_bytes, peak_rss_bytes)) AS b FROM attempts WHERE job_id=?",
@@ -210,7 +201,7 @@ def price(repo, record: dict, *, stages: int | None = None) -> dict:
     seed_bytes = seed_peak_bytes(repo, str(record["job_id"]))
     need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), made, seed_bytes)
     room = room_bytes(repo)
-    replay = replay_seconds(repo, record)
+    replay = round(float(record.get("seconds") or 0.0), 3)
     peak = int(record.get("peak_edges") or record.get("final_edges") or 0)
     return {"n": n, "stages": made, "bytes": need, "seed_bytes": seed_bytes, "room_bytes": room, "fits": need <= room,
             "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), made),
@@ -702,5 +693,5 @@ __all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PA
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "history", "largest_fitting", "leases", "left_of", "made_here", "make", "needed_bytes", "NEWEST",
            "next_that_fits", "NOT_TIMED", "now", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
-           "record_of", "recover", "refused_by_room", "replay_seconds", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
+           "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
            "served", "shown", "slots", "tell", "timed"]

@@ -33,8 +33,8 @@ def _law(repo, law: str, sizes: list[int]) -> None:
             media_type="application/json", meta={"schema": "raw-simulation-envelope-v1"},
             analysis_version=ANALYSIS_VERSION)
         repo.conn.execute(
-            "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,analysis_version,input_artifact,"
-            "metrics_json,created_utc) VALUES(?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO measurements(campaign_id,analysis_id,candidate_id,n,seed,start,analysis_version,input_artifact,"
+            "metrics_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?)",
             (CAMPAIGN, f"an-{law}-{n}", law, n, 1, ANALYSIS_VERSION, digest, "{}", "2026-10-09T09:00:00Z"))
 
 
