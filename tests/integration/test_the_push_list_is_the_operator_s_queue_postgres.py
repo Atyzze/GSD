@@ -107,10 +107,11 @@ def test_the_list_s_first_law_is_pushed_and_moving_or_taking_it_off_stops_its_ru
         "894: the law is named and linked as it was pushed, not by its code in the push campaign")
     assert found["now"]["pushed_in"] == pushed and found["law"]["label"] == found["now"]["label"]
     assert all(r["of"] == home[r["law"]] for r in found["slot"]["running"])
-    from graph_scale_dynamics.services.api.overview import _pushed_as
-    rows = [{"candidate_id": laws["held"]}, {"candidate_id": "f" * 64}]
-    _pushed_as(repo, repo.campaign(pushed)["spec"], rows)
-    assert rows[0]["pushed_as"] == {"campaign": camps["held"], "label": found["law"]["label"]} and "pushed_as" not in rows[1]
+    from graph_scale_dynamics.observability import workers_now
+    at_work = {row["candidate_id"]: row for row in workers_now.laws(repo) if row["campaign_id"] == pushed}
+    assert list(at_work) == [laws["steered"]] and len(at_work[laws["steered"]]["running"]) == 4
+    assert at_work[laws["steered"]]["pushed_as"]["campaign"] == camps["steered"], "a pushed law at work is named and linked as it was pushed"
+    assert not any("pushed_as" in row for row in workers_now.laws(repo) if row["campaign_id"] != pushed)
 
 
 def test_the_law_held_when_893_came_in_is_put_first_once_and_891_s_central_laws_join_the_end(folder):

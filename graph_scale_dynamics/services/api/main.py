@@ -37,7 +37,7 @@ from graph_scale_dynamics.observability import (
 from graph_scale_dynamics.domain import clock
 from graph_scale_dynamics.observability.console import error as console_error
 from graph_scale_dynamics.observability.heartbeat import start_heartbeat_thread
-from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, quiet_report
+from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, campaign_control, dex_level, quiet_report
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
 from graph_scale_dynamics.research.law_identity import identity_for
 from graph_scale_dynamics.research.proposal_intelligence import SEARCH_SPACE_VERSION
@@ -1145,7 +1145,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         "provenance": {"counts": audit_counts,
                                        "audits": [public_row(row, "detail_json") for row in audit_rows]},
                         "transitions": _transitions_from_rungs(rung_payload),
-                        "engine_decisions": repo.engine_decisions(campaign_id, candidate_id),
+                        "engine_decisions": (decided := repo.engine_decisions(campaign_id, candidate_id)),
+                        "next_waits": dex_level.waits_said(repo, campaign_id, decided),
                         "rung_diagnostics": repo.rung_diagnostics(campaign_id, candidate_id),
                         "proposal_assessments": [public_row(row, "assessment_json")
                                                  for row in repo.proposal_assessments(campaign_id, candidate_id)],

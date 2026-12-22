@@ -5,7 +5,7 @@ import re
 from graph_scale_dynamics.domain.campaign import CampaignDescriptor
 
 CONTRACT = "gsd-law-code-2"
-UNCLASSED = "C?"
+UNCLASSED = "C0"
 _SHORT = re.compile(r"^(?:c(?P<number>\d+|\?)\s*)?(?P<head>[0-9a-f]{4})~(?P<middle>[0-9a-f]{8})~(?P<tail>[0-9a-f]{4})$")
 _PARSE = re.compile(r"^(?:s(?P<study>[a-z0-9._]+?)-?)?c(?P<campaign>\d+)-?"
                     r"(?:g-?(?P<graph>\d+)|(?P<law>[0-9a-f]{6,64}))$")
@@ -38,7 +38,7 @@ def named(text) -> dict | None:
     if found is None:
         return None
     number = found["number"]
-    return {"class": None if number in (None, "?") else int(number), "head": found["head"],
+    return {"class": None if number in (None, "?", "0") else int(number), "head": found["head"],
             "middle": found["middle"], "tail": found["tail"]}
 
 

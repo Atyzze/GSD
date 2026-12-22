@@ -121,7 +121,7 @@
         <div class="gsd-stat"><span>CPU</span><strong id="gsdCpu">—</strong><small id="gsdCpuDetail">—</small></div>
         <div class="gsd-stat"><span>RAM</span><strong id="gsdRam">—</strong><small id="gsdRamDetail">—</small></div>
         <div id="gsdMembwTile" class="gsd-stat gsd-stat-wide"><span>MEM BW</span><strong id="gsdMembw">—</strong><small id="gsdMembwHistory">—</small></div>
-        <div class="gsd-stat"><span>COMPUTE</span><strong id="gsdCompute">—</strong><small id="gsdComputeDetail">—</small></div>
+        <div class="gsd-stat"><span>WORKERS</span><strong id="gsdCompute">—</strong><small id="gsdComputeDetail">—</small></div>
         <div class="gsd-stat"><span>DISK I/O</span><strong id="gsdDisk">—</strong><small id="gsdDiskDetail">—</small></div>
         <div class="gsd-stat"><span>GRAPHS · ALL CAMPAIGNS</span><strong id="gsdGraphs">—</strong><small id="gsdGraphsDetail">—</small></div>
         <div class="gsd-stat"><span>FRESHNESS</span><strong id="gsdFresh">—</strong><small id="gsdApiDetail">API warming</small></div>
@@ -608,11 +608,11 @@
     const shown = counts.campaigns.filter(row => row.id);
     const perCampaign = shown.length > 1 ? '\n\n' + shown.slice()
       .sort((a, b) => a.id.localeCompare(b.id, undefined, {numeric: true}))
-      .map(({id, counts: c}) => `C${id}: ${fmt(c.graph_jobs_created || 0)} simulations created, `
+      .map(({id, counts: c}) => `${campaignName(id)}: ${fmt(c.graph_jobs_created || 0)} simulations created, `
         + `${fmt(c.completed_graph_realizations || 0)} finished, ${fmt(c.graphs_finished_last_hour || 0)} in the last hour`)
       .join('\n') : '';
     const scope = counts.campaigns.length === 1
-      ? (shown.length ? `campaign ${shown[0].id}, the folder's only one` : "the folder's one campaign")
+      ? (shown.length ? `${campaignName(shown[0].id)}, the folder's only campaign` : "the folder's one campaign")
       : `the ${fmt(counts.campaigns.length)} campaigns of this folder`;
     if (graphsTile) graphsTile.title =
       `${fmt(created)} simulations created in ${scope}, ${fmt(done)} of them finished, ${fmt(perHour || 0)} in the last hour. `
@@ -655,6 +655,12 @@
     const study = row && row.study;
     return study == null || study === '' ? null : String(study);
   }
+  const WORK_OF_PART = {N: 'zone neighbours', S: 'more seeds', E: 'zone edges', V: 'the dex check', C: 'central laws', D: 'depth', P: 'the push'};
+  function campaignName(id) {
+    const row = (campaignRows || []).find(x => String(x.campaign_id) === String(id)) || {};
+    return WORK_OF_PART[row.focus_part] || (row.design_kind === 'seed' ? 'the dex' : row.name === 'campaign-standing-controls' ? 'standing controls'
+      : row.design_kind === 'blind' ? 'the blind draw' : row.hand_fed ? 'laws put in by hand' : `campaign ${id}`);
+  }
   const NAMES = {laws: {}, codes: {}, at: 0, asked: null};
   const NAMES_EVERY_MS = 60000;
   function shortName(law) {
@@ -669,10 +675,11 @@
   }
   function lawName(law, number) {
     const n = number !== undefined ? number : classOf(law);
-    return `${n == null ? 'C?' : 'C' + n} ${shortName(law)}`;
+    return `C${n ?? 0} ${shortName(law)}`;
   }
   const HIT_CAP = 'hit d32 cap';
   function endWord(word) { return word === 'full' ? HIT_CAP : String(word || 'unread'); }
+  function endsNamed(name) { return String(name || '').replace(/\bfull(?=:)/g, HIT_CAP); }
   function lawNameTitle(law, history) {
     const n = classOf(law);
     return `${n == null ? 'not classed by the dex yet' : `class C${n}: how the dex classes this law now`}; law ${String(law || '')}`
@@ -1067,5 +1074,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

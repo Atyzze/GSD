@@ -14,11 +14,11 @@ def _read(words: dict[str, str]) -> dict:
 
 def test_a_name_is_the_class_number_then_the_first_4_the_middle_8_and_the_last_4_of_the_id():
     assert law_code.short(LAW) == "5e86~3e2f1a0b~7c6d" and len(LAW) == 64
-    assert law_code.name(LAW) == "C? 5e86~3e2f1a0b~7c6d", "C? where the dex has not classed it"
+    assert law_code.name(LAW) == "C0 5e86~3e2f1a0b~7c6d", "C0 where the dex has not classed it"
     assert law_code.name(LAW, 4) == "C4 5e86~3e2f1a0b~7c6d"
     assert law_code.named(" c4  5E86~3e2f1a0b~7c6d ") == {"class": 4, "head": "5e86", "middle": "3e2f1a0b",
                                                           "tail": "7c6d"}
-    assert law_code.named("C? 5e86~3e2f1a0b~7c6d")["class"] is None
+    assert law_code.named("C0 5e86~3e2f1a0b~7c6d")["class"] is None
     assert law_code.names_law("C9 5e86~3e2f1a0b~7c6d", LAW), "the class is a label: any number names the same law"
     assert not law_code.names_law("C4 5e86~3e2f1a0b~7c6e", LAW) and law_code.named("S188-C4-G1090") is None
 
@@ -31,7 +31,7 @@ def test_a_class_keeps_the_number_the_dex_first_gave_it_whatever_else_is_read():
     later = N.numbered_laws(registry, {"a" * 64: _read({"empty": "empty"}), LAW: _read(alike)})
     assert later == {"a" * 64: 2, LAW: 1}, "a class new to the dex takes the next number; the first keeps its own"
     assert N.numbered_laws(registry, {"b" * 64: {"starts": {"empty": {"state": "kept"}}}}) == {}, (
-        "a law not read from all eight starts has no class: C?")
+        "a law not read from all eight starts has no class: C0")
     for word in ("refused", "unread"):
         assert N.numbered_laws(registry, {"b" * 64: _read({"tesseract": word})}) == {}, "a start that was not read makes no class of its own"
     other = N.empty()

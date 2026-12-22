@@ -17,7 +17,7 @@ Met so far, not yet reviewed:
 
 - the parts of a focus campaign, known in five places (`modes.ZONE_PARTS`, `work_groups`, `zone_search.OWNED`,
   `zone_live.roles_of`, `app.js`);
-- three views of the work under way (Home's "Now researching", the Dex page's "Working now", the Top page);
+- three views of the work under way (Home's "Workers", the Dex page's "Working now", the Top page);
 - the token read by three pages before 985 (`system.js`, the law page, the report pages): one door since 985;
 - a seed's cost read three ways: the push's windows by seed (`push.seed_windows`), each start's by chain
   (`start_costs`, 987), and the work cell of the fleet ladder.

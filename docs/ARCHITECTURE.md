@@ -130,7 +130,7 @@ are, given only a law of theirs they lack, and the pages call their laws hand fe
 letter C). A law is hand fed through the import folder (`operations/hand_fed.py`): a `.json` list of laws, or a dex, is
 read by the dex's own door (`dex.files`, `dex.is_dex_path`, `imports.is_bundle`) as a dex of laws alone
 (`gsd-dex-1`, `made_by.hand_fed`), seeded into the study's campaign of what is read in with every law run
-(`register.mode_for(hand_fed=True)`), its record and Now researching saying so (`study_seed.hand_fed`); the lattice law
+(`register.mode_for(hand_fed=True)`), its record and Home's Workers saying so (`study_seed.hand_fed`); the lattice law
 leads the zones only once it is read in (`dex_check.known_first`).
 
 **Reporting** follows the campaign last reported on (`campaign_control.reporting_focus`: the stored `home_campaign`
@@ -638,10 +638,10 @@ grown), and the laws stopped by rule are four kinds and their total (`app.js` `S
 dense, disconnected, no giant component), no dimension (no finite dimension, nothing read, no steady chain, the
 starts with no shape held, d_s never settling, not promising), known (kept its shape, repeats a known result), out of
 reach (over budget, memory ceiling, cut, failed, the deep lane full); a rule of none of them counts in the total. **A seed's
-rough time** on Now researching, at a size none of its law has finished, is the law's own time at the size below over
+rough time** in Home's Workers, at a size none of its law has finished, is the law's own time at the size below over
 the seeds that ran there (`rung_eta.own_rung_seconds`, `Repo.dashboard_live_candidate_timing`'s `rung_seeds`), times
 the ratio of the sizes (898: it divided by 3 where the N-push ran 16, so 1,048,576 read 34 h 44 min for about 6.5 h).
-**Since 954 Now researching lists the longest-running first** (`app.js`, `liveLongestFirst`): its laws by their
+**Since 954 Workers (Now researching until 1134) lists the longest-running first** (`app.js`, `liveLongestFirst`): its laws by their
 longest lease, each law's leases by how long they have run, whatever order the fleet lists them in; a lease's bar is
 the evolving blue or the probing green (`--evolve`, `--probe` in `system.css`, the same on the fleet ladder, the law
 page, the Top page and the Dex page's working list), and one past its typical says so by its multiple alone.
@@ -657,7 +657,7 @@ or, once the relief moved it, the blob root (`live_panel.resume_note_of`). Every
 of the batches', the slowest the greatest and its mark that batch's (`study_scope.merge_ladder`). A seed whose chains
 have finished and whose worker is writing the result reads **committing**, not evolving, on Home's live list: the
 worker's heartbeat names the job and `phase: committing` before its commit (`services/worker/main.py`,
-`overview.committing_jobs`, 837).
+`workers_now.committing_jobs`, 837).
 
 **A probe's time on the ladder** (`observability/rung_distribution.py`) is its median over the seeds it ran on, from
 `measurements.probe_seconds_*`. The box probe's median jumps (862, the operator 2026-11-25 09:12): it answers in
@@ -919,19 +919,18 @@ posts `{do: 'film', law, n, start}` to `/api/focus` (`focus.act`, `films.ask`; a
 the button, as the "+"'s does), disabled while one is queued or being made; once a film is made there it is ⤓, open to a viewer, and it
 first opens a box (`data-film-choice`, kept open across the page's redraws until it is closed) that offers, for each film made there, to play it in a
 window on the page (`filmPlay`, `#filmPlayer`: fetched whole, dragged, resized) and to download it, or a new film of another seed, chosen among the seeds with none yet, longest run first (`{do: 'film', ..., seed}`, an
-admin's), or cancel. Under the table, every film of the law: its name, start, size and seed, its state, a bar with its phase while it is
-made, and once made its size, what it took by phase, the window, the download, its stages' JSON and where `video/` keeps it. The film is served
+admin's), or cancel. Under the table stands one line for each film that waits or is being made, with a bar and its time left, or why one failed; a
+made film leaves nothing there (1134). The film is served
 by `GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`) as an attachment named as `video/` keeps it
 (`Content-Disposition`, which the web passes on with the ETag: `streaming.PASSED_HEADERS`): only a film this folder made, by its digest in
 the blob store (`BlobStore.path_of`), never a path a request names.
 
-**The home page shows the films being made** (1119). The overview carries `films` (`films.now`, read in `overview._films_now`, kept apart
-where it fails): each film waiting or being made, the one running first, and the three newest made. "Now researching" draws each film being
-made as its own group above the laws (`app.liveFilmsHtml`, patched in place like the rest of the panel): the law's name linking to its page,
-its start, size and seed, a bar and its time left (`films.timed`): for one being made, the current phase's seconds a stage so far for the stages left in it
-(each phase's start kept in the row, `phases`), then its later phases as priced; for one waiting, when a slot comes free after the films before it,
-and how long it takes then; under them when all are ready, and what a film took here. **What films took is kept to compare** (`films.history`): by
-build and size, how many, their seconds in all and by phase, their bytes, their frames and the most memory a slot held.
+**Home's first box is Workers** (1134, `observability/workers_now.py`): one row a law and campaign with work under way, whatever asked for it. `workers_now.laws(repo, making)` reads
+every campaign: the leased runs (`running`), the leased probes and the joins of a law's readings (`probing`, a join marked `joins`), and the films being made (`filming`, from
+`films.making`). The parts of its rows add up to the header's busy workers, which count the same rows of the same tables (`Repo.slots_at_work`, `Repo.active_analysis_claims`), and a
+test holds them equal. The overview of any campaign carries the same `active`, so the box stands while a dex is checked and nothing is drawn. The landscape, the Top 100 and the
+fleet ladder under it read the campaign shown, named by its work (`GSD_SYSTEM.campaignName`: the blind draw, the dex, the push, zone neighbours, laws put in by hand). A film's time
+left is `films.timed`: for one being made, the current phase's seconds a stage for the stages left in it, then its later phases as priced; for one waiting, when a slot comes free.
 
 ## Slots standing free while seeds wait (`observability/fleet_stalls.py`, 1109, `gsd-fleet-stalls-3` from 1116)
 
@@ -1043,7 +1042,10 @@ line, then the strip of the eight starts, then scheme 916's class as its project
 law's `rung_readings` rows (947) in its campaign, each start's d_s, d_V, d_B and d_w with their standard errors at
 each N, beside its own lattice untouched at the nearest size of the calibration table
 (`observability/starts_reading.table_references`), the control; the page draws them folded under the class
-(`startCurves`). **The Top page reads the classes** (`focus_route.classes_of`, the `classes` and `outcomes` rows of
+(`startCurves`). **A law with no class says what it lacks** (1134, `law_place.unclassed_of`, `lacks_of`): C0, then each
+start with no reading at N=4,096 or above, with the size it was lost at ("random, square, cubic and 4D not at rest at N=64"), the
+size it was read to, or "not run"; where all eight are read, that the size above has yet to read the same. One line says the
+law's one score and why (`scoreLine`). **The Top page reads the classes** (`focus_route.classes_of`, the `classes` and `outcomes` rows of
 the newest dex the folder wrote): each class by its words, its laws and zones, 916's classes it projects to, its
 outcomes. Since 1012 its board is one row a class (`map.js`, `boardRows`): the class's central law, else its law that
 reached the largest size, ranked by that size here, then in the dex; the zones no class holds are one row, not
@@ -1844,7 +1846,7 @@ confirm size); `waits_on` counts their seeds running and queued and says so in w
 and its probes are being read. The Map page draws the line under the law in focus with the searches aside.
 
 **The law a row shows, the place of the law in focus, and a law's place** (914, `dex_groups.shown`,
-`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, 2 from 951, 3 from 954, `/api/focus/law`). A zone's and a class's law to show
+`focus.placed`, `operations/law_place.py`, `gsd-law-place-1`, 2 from 951, 3 from 954, 7 from 1134, `/api/focus/law`). A zone's and a class's law to show
 is the centre a search stood or stands on (`centres_of`), then the law read to the largest size (`depths_known`: the
 check's sizes and the depths), then the best score, with the reason; the reading computes it, the kept state is not
 written on. The law in focus carries `place`: its candidate zone's number, its class and the region of the study it
@@ -2621,7 +2623,7 @@ its readings in the dex beside this folder's own seeds where it ran them. The To
 them (`register.reached_of`, a zone's `reached`: the central law where it reached that size, then the centre, else
 the first by id), opened with `&dex=<N>` on its row. `tools/dex.py law <dex> <law>` prints the same. The focus's depth campaign (part
 D) takes no law since 893; its readings are kept. **A pushed law keeps the code it was pushed with** (894,
-`push.home_of`): the Top page, Home's live rows (`overview._pushed_as`, `pushed_as`) and the push campaign's law page
+`push.home_of`): the Top page, Home's live rows (`workers_now.laws`, `pushed_as`) and the push campaign's law page
 (`law_elsewhere.pushed_as`) name it and link it by the label and campaign it was pushed from, not by its code in the
 push campaign.
 
@@ -2857,8 +2859,8 @@ wanted, get rid of that entire table"): `GET /api/starts` and the folder's group
 `tools/start_table.py` prints. `GET /api/fleet-order` (`fleet_order_now`) is 1005's `fleet_order.reading` over the hour
 to now, from `rows.runs(since=...)`: the jobs still queued, created in the hour, or with an attempt ended in it or
 running, each with all its attempts, so its queue and run intervals are whole. Home draws it across the page under
-Now researching (1008), the parts of the order side by side. Since 1011 the study's fleet ladder adds up the blind
-batches alone (`study_scope.blind_or_every`, each overview's `blind_draw`), Now researching every batch, and the
+Workers (1008), the parts of the order side by side. Since 1011 the study's fleet ladder adds up the blind
+batches alone (`study_scope.blind_or_every`, each overview's `blind_draw`), Workers every campaign, and the
 Top 100 leaves the classed laws out until its one checkbox is unticked (`chooseTopClassed`).
 
 **A region the page redraws is patched in place** (930, made the rule at 1008): `app.js`'s `LIVE_HOSTS` names every

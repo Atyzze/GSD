@@ -7,8 +7,7 @@ import time
 from datetime import datetime, timezone
 
 from graph_scale_dynamics.db.decision_store import decision_backlog
-from graph_scale_dynamics.db.repo import Repo, heartbeat_interval_seconds
-from graph_scale_dynamics.domain.cadence import ticks
+from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.domain.model import (
     POLICY_RULE_VERSION as RULE_VERSION, TERMINAL_CANDIDATE_STATES, ensemble_code,
 )
@@ -18,15 +17,11 @@ from graph_scale_dynamics.decisions.engine import blind_draw
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
 from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
-from graph_scale_dynamics.observability import law_status, live_panel as _live
-from graph_scale_dynamics.observability.rung_distribution import (
-    live_work_candidate_ids,
-    rung_distribution_for,
-)
+from graph_scale_dynamics.observability import law_status, workers_now
+from graph_scale_dynamics.observability.rung_distribution import rung_distribution_for
 from graph_scale_dynamics.operations import campaign_control
 from graph_scale_dynamics.operations.compute_ecology import memory_room
 from graph_scale_dynamics.operations.lifecycle_recovery import decision_backlog_alerts, stranded_work_alerts
-from graph_scale_dynamics.readmodel.rung_standing import rung_standings, waiting_reason
 from graph_scale_dynamics.research.coupling import COUPLING_STRATA, coupling_stratum
 from graph_scale_dynamics.research.law_identity import identity_context, node_identity
 from graph_scale_dynamics.research.proposal_intelligence import (
@@ -36,7 +31,6 @@ from graph_scale_dynamics.research.proposal_memory import FAMILY_MEMORY_VERSION
 from graph_scale_dynamics.research.search_measure import SEARCH_MEASURE_VERSION
 from graph_scale_dynamics.scaleflow.equilibration import rung_certified
 from graph_scale_dynamics.scaleflow.flow import summary_dimensions as _summary_dims
-from graph_scale_dynamics.scheduling import rung_eta as _eta
 from graph_scale_dynamics.scheduling.cpu import configured_monitor_ceiling, cpu_topology
 from graph_scale_dynamics.scheduling.memory import (
     admission_headroom, aggregate_launch_budget_bytes, effective_hard_fraction, memory_deferred_simulations,
@@ -63,34 +57,18 @@ OP_SHORT = {"edge_count": "E", "degree_anchor": "(d-{k})²", "degree_anchor_abs"
 SCALE_SHORT = {"one": "", "log_N": "·lnN", "inv_log_N": "/lnN", "inv_N": "/N",
                "inv_sqrt_N": "/√N"}
 _CAMPAIGN_STATS_CACHE: dict[str, tuple[str, float, dict]] = {}
-ALIVE_WITHIN_SECONDS = 2 * heartbeat_interval_seconds() + ticks(1)
 
 
-def _pushed_as(repo, spec: dict, rows: list[dict]) -> None:
-    from graph_scale_dynamics.operations import focus, push, push_ladder
-    if not push_ladder.is_push(spec) or not rows:
-        return
-    try:
-        state = focus.load(repo)
-    except Exception as exc:
-        _note_swallowed("_pushed_as", exc)
-        return
-    for row in rows:
-        home = push.home_of(state, str(row["candidate_id"]))
-        if home:
-            row["pushed_as"] = home
-
-
-def _films_now(repo) -> dict:
+def _films_making(repo) -> list[dict]:
     from graph_scale_dynamics.operations import films
     try:
-        return films.now(repo)
+        return films.making(repo)
     except Exception as exc:
-        _note_swallowed("_films_now", exc)
+        _note_swallowed("_films_making", exc)
         undo = getattr(getattr(repo, "conn", None), "rollback_if_open", None)
         if callable(undo):
             undo()
-        return {"unread": f"{type(exc).__name__}: {exc}"[:200], "making": [], "newest": []}
+        return []
 
 
 def _fleet_mode(repo) -> dict | None:
@@ -380,43 +358,6 @@ def _summary_classification(summary, limits) -> str | None:
     return stored or classification_from_summary(summary or {}, limits)
 
 
-def committing_jobs(repo: Repo) -> dict:
-    found = {}
-    for row in repo.conn.execute("SELECT service,sampled_utc,detail_json FROM service_heartbeats WHERE detail_json LIKE ?",
-                                 ('%"phase": "committing"%',)):
-        if _age_seconds(row["sampled_utc"]) > ALIVE_WITHIN_SECONDS:
-            continue
-        try:
-            detail = json.loads(row["detail_json"] or "{}")
-        except (TypeError, ValueError):
-            continue
-        if detail.get("phase") == "committing" and detail.get("job"):
-            found[str(row["service"])] = str(detail["job"])
-    return found
-
-
-def _phase(j: dict, committing: dict | None) -> dict:
-    return {"phase": "committing"} if committing and committing.get(str(j.get("lease_owner"))) == str(
-        j.get("job_id")) else {}
-
-
-def _run_of(j: dict) -> dict:
-    return {"n": int(j["n"]), "start": j["start"], "seed": None if j["sealed"] else j["seed"], "sealed": bool(j["sealed"])}
-
-
-def _running_row(j: dict, lane: dict, duration_samples, campaign_row_spec, own, rung_medians,
-                 committing: dict | None = None) -> dict:
-    started = j.get("started_utc") or j.get("updated_utc")
-    age = _age_seconds(started)
-    before = float(lane.get("resumed_seconds") or 0.0)
-    return {**_run_of(j), "owner": j["lease_owner"], "stage": str(j.get("stage") or ""), **lane, **_phase(j, committing),
-            "started_utc": started, "since_s": round(age, 1),
-            "elapsed_s": round(age + before, 1),
-            "eta": _eta.estimate_for_job(duration_samples, campaign_row_spec, j, age + before,
-                                         own_by_rung=own,
-                                         population_median_by_rung=rung_medians)}
-
-
 def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
     started = time.monotonic()
     campaign = repo.campaign(campaign_id)
@@ -443,7 +384,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
             "io_counters_available_pids": 0, "io_rate_ready_pids": 0,
         })
         bucket["total"] += 1
-        if age < ALIVE_WITHIN_SECONDS:
+        if age < workers_now.ALIVE_WITHIN_SECONDS:
             bucket["alive"] += 1
         pid = int(row["pid"] or 0)
         if pid > 0:
@@ -620,167 +561,12 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
             "cap_blocked": False, "spec_generation": None,
         })
 
-    working_ids = live_work_candidate_ids(repo, campaign_id)
-    rows_by_id: dict = {}
-    columns = ("SELECT c.candidate_id,c.spec_json,c.dynamics,c.complexity,"
-               "c.lineage_parent,c.state,c.state_reason,c.created_utc,c.updated_utc "
-               "FROM candidates c WHERE c.campaign_id=? ")
-    if working_ids:
-        placeholders = ",".join("?" for _ in working_ids)
-        for row in repo.conn.execute(
-                columns + f"AND c.candidate_id IN ({placeholders})",
-                (str(campaign_id), *working_ids)).fetchall():
-            rows_by_id[row["candidate_id"]] = row
-    for row in repo.conn.execute(
-            columns + f"AND c.state NOT IN ({','.join('?' for _ in TERMINAL_CANDIDATE_STATES)}) "
-            "ORDER BY c.updated_utc DESC LIMIT 96",
-            (str(campaign_id), *sorted(TERMINAL_CANDIDATE_STATES))).fetchall():
-        rows_by_id.setdefault(row["candidate_id"], row)
-    active_rows = list(rows_by_id.values())[:192]
+    active = workers_now.laws(repo, _films_making(repo))
     try:
         duration_samples: dict = repo.rung_attempt_durations(str(campaign_id))
     except Exception as exc:
         _note_swallowed("build_fast_overview", exc)
         duration_samples = {}
-    proposed, active = [], []
-    for row in active_rows:
-        entry = {
-            "candidate_id": row["candidate_id"], "state": row["state"], "state_reason": row["state_reason"],
-            "law": law_label(json.loads(row["spec_json"])), "terms": (json.loads(row["spec_json"]) or {}).get("terms") or [],
-            "complexity": int(row["complexity"] or 0), "lineage_parent": row["lineage_parent"], "created_utc": row["created_utc"], "updated_utc": row["updated_utc"],
-            "rungs": [], "running": [], "probing": [], "queued": [], "upcoming_rungs": ladder[:1],
-            "largest_n": None, "measured_rungs": 0,
-        }
-        if row["state"] == "PROPOSED":
-            proposed.append(entry)
-        else:
-            active.append(entry)
-
-    _pushed_as(repo, spec, active)
-    live_ids = [e["candidate_id"] for e in active]
-    if live_ids:
-        placeholders = ",".join("?" for _ in live_ids)
-        rows = repo.conn.execute(
-            f"SELECT candidate_id,n FROM rung_summaries WHERE campaign_id=? AND analysis_version=? "
-            f"AND candidate_id IN ({placeholders}) ORDER BY candidate_id,n",
-            (str(campaign_id), version, *live_ids),
-        ).fetchall()
-        by_id = {e["candidate_id"]: e for e in active}
-        codes = _ensemble_codes(repo, campaign_id)
-        for entry in active:
-            entry["ensemble_code"] = codes.get(str(entry["candidate_id"]))
-        timing = repo.dashboard_live_candidate_timing(str(campaign_id), live_ids)
-        own_seconds, compute_by_id = timing["seconds_a_seed"], timing["compute_by_candidate"]
-        rung_medians = _eta.population_median_by_rung(own_seconds)
-        campaign_row_spec = (repo.campaign(str(campaign_id)) or {}).get("spec") or {}
-        for rr in rows:
-            spent = timing["rungs"].get((str(rr["candidate_id"]), int(rr["n"]))) or {"seconds": 0.0, "runs": 0}
-            by_id[rr["candidate_id"]]["rungs"].append(
-                {"n": int(rr["n"]), "elapsed_s": round(spent["seconds"], 1), "runs": spent["runs"]})
-        current_by_id = timing["current_by_candidate"]
-        committing = committing_jobs(repo)
-        try:
-            terminal_by_id = repo.dashboard_rung_job_states(str(campaign_id), live_ids)
-        except Exception as exc:
-            _note_swallowed("build_fast_overview", exc)
-            terminal_by_id = {}
-        analysis_by_id: dict[str, list[dict]] = {}
-        try:
-            for ar in repo.conn.execute(
-                f"SELECT candidate_id,n,start,seed,status,next_attempt_utc,error,error_class,attempts,"
-                f"memory_reservation_bytes,updated_utc FROM analysis_queue WHERE campaign_id=? "
-                f"AND analysis_version=? AND candidate_id IN ({placeholders}) "
-                f"AND status IN ('queued','leased')",
-                (str(campaign_id), version, *live_ids),
-            ).fetchall():
-                analysis_by_id.setdefault(str(ar["candidate_id"]), []).append(dict(ar))
-        except Exception as exc:
-            _note_swallowed("build_fast_overview", exc)
-            analysis_by_id = {}
-        for entry in active:
-            measured = [int(r["n"]) for r in entry["rungs"]]
-            jobs = current_by_id.get(entry["candidate_id"], [])
-            entry["running"] = [_running_row(j, _live.lane_and_budget(j, _live.base_sizes_set(spec, ladder)),
-                                             duration_samples, campaign_row_spec,
-                                             own_seconds.get((str(entry["candidate_id"]), str(j["start"]))) or {}, rung_medians,
-                                             committing)
-                                for j in jobs if j["status"] == "leased"]
-            entry["queued"] = [_run_of(j) for j in jobs if j["status"] == "queued"]
-            entry["probing"] = _live.probe_rows(analysis_by_id.get(entry["candidate_id"]),
-                                                _live.base_sizes_set(spec, ladder))
-            entry["compute_seconds"] = round(compute_by_id.get(entry["candidate_id"], 0.0), 1)
-            known = set(measured + [int(j["n"]) for j in jobs])
-            entry["largest_n"] = max(known) if known else None
-            entry["measured_rungs"] = len(measured)
-            entry["upcoming_rungs"] = [n for n in ladder if n not in known][:1]
-            measured_ns = set(measured)
-            standings = rung_standings(
-                ladder=sorted(set(int(n) for n in ladder) | known),
-                measured_ns=measured_ns,
-                jobs=terminal_by_id.get(entry["candidate_id"], []) or [
-                    {"n": int(j["n"]), "status": j["status"], "error": j.get("error")}
-                    for j in jobs],
-                largest_n=entry["largest_n"])
-            for _row in standings:
-                if _row.get("since_utc"):
-                    _row["since_s"] = round(_age_seconds(_row.pop("since_utc")), 1)
-            entry["ladder"] = standings
-            entry["waiting_reason"] = waiting_reason(standings)
-            pending = [row["n"] for row in standings if row["standing"] == "next"]
-            if entry["waiting_reason"] is not None:
-                pass
-            elif pending:
-                dead = [j for j in jobs if int(j["n"]) == int(pending[0])
-                        and j["status"] in ("failed", "cancelled")
-                        and not j.get("result_artifact")]
-                if dead:
-                    worst = max(dead, key=lambda j: int(j.get("attempts") or 0))
-                    entry["waiting_reason"] = (
-                        f"N={pending[0]} jobs exist but are {worst['status']} "
-                        f"(attempts {worst.get('attempts')}) with no result: "
-                        f"{str(worst.get('error') or 'no error recorded')[:160]}; "
-                        "the candidate is suspended and the lifecycle reconciler "
-                        "must park or requeue it"
-                    )
-                else:
-                    entry["waiting_reason"] = (
-                        f"N={pending[0]} is the next rung and has not been admitted yet; "
-                        "waiting on scheduler admission, not on compute"
-                    )
-            else:
-                pending_analyses = analysis_by_id.get(str(entry["candidate_id"])) or []
-                entry["analysing"] = sum(1 for a in pending_analyses if a.get("status") == "leased")
-                if pending_analyses:
-                    top = max(pending_analyses, key=lambda a: int(a.get("n") or 0))
-                    if top.get("status") == "leased":
-                        entry["waiting_reason"] = (
-                            f"N={top.get('n')} analysis is running; the decision engine decides "
-                            "when its result lands")
-                    elif top.get("next_attempt_utc"):
-                        entry["waiting_reason"] = (
-                            f"N={top.get('n')} analysis deferred until {top.get('next_attempt_utc')} "
-                            f"({top.get('error_class') or 'backoff'}: "
-                            f"{str(top.get('error') or 'no reason recorded')[:140]}); "
-                            "memory admission, not the decision engine, is the constraint")
-                    else:
-                        entry["waiting_reason"] = (
-                            f"N={top.get('n')} analysis queued and claimable; waiting on an "
-                            "analysis slot, not on the decision engine")
-                    entry["pending_analysis"] = {
-                        "n": top.get("n"), "status": top.get("status"),
-                        "next_attempt_utc": top.get("next_attempt_utc"),
-                        "error_class": top.get("error_class"), "attempts": top.get("attempts"),
-                    }
-                else:
-                    entry["waiting_reason"] = (
-                        "every ladder rung has a result; waiting on the decision engine's next decision"
-                    )
-
-    dimension_nodes = []
-    for entry in active:
-        node = _authoritative_dimension_point(entry["candidate_id"], entry)
-        if node is not None:
-            dimension_nodes.append(node)
 
     aq = analysis_counts.get(str(campaign_id), {})
     analysis_queue = {"counts": aq, "retrying": 0}
@@ -807,7 +593,9 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
     deferred_analyses = int(analysis_runnable.get("deferred", 0) or 0)
     blocked_simulations = int(compute_utilization.get("blocked_simulations", 0) or 0)
     idle_slots = int(compute_utilization.get("idle_slots", 0) or 0)
-    nonterminal_observed = len(active_rows)
+    nonterminal_observed = int(repo.conn.execute(
+        f"SELECT COUNT(*) AS n FROM campaign_candidates WHERE campaign_id=? AND state NOT IN ({','.join('?' for _ in TERMINAL_CANDIDATE_STATES)})",
+        (str(campaign_id), *sorted(TERMINAL_CANDIDATE_STATES))).fetchone()["n"])
     stranded_count = int((stranded or {}).get("stranded", 0) or 0)
     iowait = _cpu_iowait_percent()
 
@@ -901,7 +689,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "campaign_provenance": provenance, "benchmark_state": "not_recorded", "benchmark_passed": True,
         "paused": paused, "analysis_backlog": int(aq.get("queued", 0) or 0), "analysis_queue": analysis_queue,
         "services": services, "compute_utilization": compute_utilization,
-        "fleet_workers": _fleet_workers(repo), "workload": _workload(repo), "fleet_mode": _fleet_mode(repo), "films": _films_now(repo),
+        "fleet_workers": _fleet_workers(repo), "workload": _workload(repo), "fleet_mode": _fleet_mode(repo),
         "runtime_counts": runtime_counts.get(str(campaign_id), {"graph_jobs_created": 0, "graphs_finished_last_hour": 0,
                               "highest_graph_ordinal": 0, "burned_graph_ordinals": 0,
                               "simulation_leases": 0, "analysis_leases": 0,
@@ -911,8 +699,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "operational_alerts": operational_alerts,
         "campaigns": campaigns, "child_campaigns": [], "archive": None, "ladder": ladder,
         "ladder_runtime": [], "dimension_model": "uncapped_radius_scaling", "proposal_intelligence": None,
-        "proposed": proposed, "active": active, "past": [],
-        "dimension_points": dimension_nodes,
+        "active": active,
         "exploration_map": {"included": False, "available_count": candidate_counts.get(str(campaign_id), 0), "nodes": []},
         "past_research": {"included": False, "available_count": sum(
             int(row["n"] or 0) for row in repo.conn.execute(
@@ -922,7 +709,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
             ).fetchall())},
         "dashboard_sections": {"exploration_map": {"mode": "lazy", "included": False},
                                "past_research": {"mode": "lazy", "included": False}},
-        "dashboard_response": {"build_ms": elapsed_ms, "stale": False,
+        "dashboard_response": {"build_ms": elapsed_ms, "built_at": round(time.time(), 3), "stale": False,
                                "contract": "gsd-dashboard-fast-summary-1"},
     }
 
@@ -950,7 +737,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
     job_snapshot = repo.dashboard_job_snapshot(campaign_id)
     job_counts = job_snapshot["counts"]
     jobs_by_candidate = job_snapshot["current_by_candidate"]
-    committing = committing_jobs(repo)
+    committing = workers_now.committing_jobs(repo)
     roles: dict[str, dict] = {}
     for row in repo.conn.execute("SELECT * FROM service_heartbeats ORDER BY service"):
         age = _age_seconds(row["sampled_utc"])
@@ -1090,11 +877,11 @@ def build_overview(repo: Repo, campaign_id: str, *,
         if decision:
             entry["engine_decision"] = decision
         candidate_jobs = jobs_by_candidate.get(cid, [])
-        running = [{**_run_of(j), "owner": j["lease_owner"], **_phase(j, committing),
+        running = [{**workers_now.run_of(j), "owner": j["lease_owner"], **workers_now.phase_of(j, committing),
                     "started_utc": j.get("started_utc") or j.get("updated_utc"),
                     "since_s": round(_age_seconds(j.get("started_utc") or j.get("updated_utc")), 1)}
                    for j in candidate_jobs if j["status"] == "leased"]
-        queued = [_run_of(j) for j in candidate_jobs if j["status"] == "queued"]
+        queued = [workers_now.run_of(j) for j in candidate_jobs if j["status"] == "queued"]
         known_rungs = set(measured + [j["n"] for j in candidate_jobs])
         horizon = max(known_rungs, default=0)
         entry["running"] = running
@@ -1147,7 +934,6 @@ def build_overview(repo: Repo, campaign_id: str, *,
                 past.append(entry)
         else:
             active.append(entry)
-    _pushed_as(repo, campaign.get("spec") or {}, active)
     child_campaigns = _child_campaigns_with_generation(repo, campaign)
     child_generation = {
         row["child_campaign_id"]: row.get("spec_generation") for row in child_campaigns
@@ -1243,7 +1029,7 @@ def build_overview(repo: Repo, campaign_id: str, *,
             "system_resources": host_snapshot(),
             "paused": paused, "compute_allocation": allocation,
             "compute_utilization": compute_utilization,
-            "fleet_workers": _fleet_workers(repo), "workload": _workload(repo), "fleet_mode": _fleet_mode(repo), "films": _films_now(repo),
+            "fleet_workers": _fleet_workers(repo), "workload": _workload(repo), "fleet_mode": _fleet_mode(repo),
             "analysis_backlog": allocation["analysis_backlog"],
             "analysis_queue": analysis_queue,
             "operational_alerts": [public_row(row, "detail_json") for row in

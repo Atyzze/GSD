@@ -4,7 +4,7 @@ import math
 from functools import lru_cache
 from graph_scale_dynamics.domain.names import PROBES
 
-CONTRACT = "gsd-law-place-6"
+CONTRACT = "gsd-law-place-7"
 
 
 def conditions_of(repo, state: dict | None, law: str, campaign: str | None) -> tuple[dict | None, str | None]:
@@ -83,13 +83,40 @@ def curves_of(repo, law: str, campaign: str | None, references: dict | None = No
     return out
 
 
-def scores_of(repo, state: dict | None, law: str, found: dict | None) -> dict:
-    from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import dex_check
-    recorded = ((((state or {}).get(dex_check.STATE) or {}).get("laws") or {}).get(str(law)) or {}).get("score")
-    both = S.both_scores({"recorded": recorded, "conditions": found})
-    return {"frozen": dict(both["frozen"], said=S.said("scorer", "frozen")),
-            "makes": dict(both["makes"], said=S.said("scorer", "makes"))}
+def _listed(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def lacks_of(chains: dict | None) -> dict | None:
+    from graph_scale_dynamics.classes.reader import SHORT
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.observability.reading_comparison import sides_of
+    rungs = {int(rung["n"]): sides_of(rung) for rung in (chains or {}).get("rungs") or [] if rung.get("n")}
+    found: dict[tuple, list[str]] = {}
+    for start in C.ORDER:
+        ran = [n for n in sorted(rungs) if start in rungs[n]]
+        refused = {n for n in ran if C.refused_start(rungs[n][start]) is not None}
+        if any(n >= C.AT_N and n not in refused for n in ran):
+            continue
+        last = ran[-1] if ran else None
+        found.setdefault(("not run",) if last is None else ("not at rest", last) if last in refused else ("read only to", last),
+                         []).append(start)
+    if not found:
+        return None
+    return {"starts": [{"start": start, "why": why[0], "n": why[1] if len(why) > 1 else None}
+                       for why, starts in found.items() for start in starts],
+            "said": "; ".join(f"{_listed([SHORT[start] for start in starts])} {why[0]}"
+                              + ("" if len(why) == 1 else f" at N={why[1]:,}" if why[0] == "not at rest" else f" N={why[1]:,}")
+                              for why, starts in found.items())}
+
+
+def unclassed_of(repo, law: str, campaign: str | None, settled: dict | None) -> dict | None:
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import dex_groups
+    if campaign is None or not hasattr(repo, "conn") or (settled and not settled["unsettled"]):
+        return None
+    lacks = lacks_of(dex_groups.chains_of(repo, str(campaign), str(law)))
+    return lacks or {"starts": [], "said": f"every start is read at N={C.AT_N:,}; its word is settled once the size above reads the same"}
 
 
 def ranges_of(zone: dict) -> list[dict]:
@@ -198,8 +225,8 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
                                 least=least_of(repo, camp or campaign, spec)) if hasattr(repo, "conn") else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec),
-            "settled": settled_of(found), "class": class_of(found), "conditions_from": source,
-            "scores": scores_of(repo, state, law, found), "curves": curves_of(repo, law, campaign),
+            "settled": (settled := settled_of(found)), "class": class_of(found), "conditions_from": source,
+            "unclassed": unclassed_of(repo, law, campaign, settled), "curves": curves_of(repo, law, campaign),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
             "push": pushed_of(state, law),
@@ -219,4 +246,4 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
 
 
 __all__ = ["CONTRACT", "census_limits", "class_of", "climbed_of", "curves_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of",
-           "reading", "scores_of", "settled_of", "zones_of"]
+           "lacks_of", "reading", "settled_of", "unclassed_of", "zones_of"]

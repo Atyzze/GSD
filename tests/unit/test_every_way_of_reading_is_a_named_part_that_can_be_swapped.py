@@ -162,8 +162,7 @@ def test_the_second_score_counts_what_a_law_makes_or_changes_and_a_keeper_scores
     unread = dict(_found(square="another"), below=None)
     assert makes({"conditions": unread})["parts"] == {"square": 1.0}, "no size below read: not lasting, and not late"
     assert makes({})["score"] is None
-    both = S.both_scores({"recorded": 27, "conditions": keeper})
-    assert both["frozen"]["score"] == 27.0 and both["makes"]["score"] == 0, "a keeper recorded at 27 makes nothing"
+    assert S.of("scorer", "frozen")({"recorded": 27, "conditions": keeper})["score"] == 27.0
     assert S.MAKES_OF == 26.0
 
 

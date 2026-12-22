@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GUARDED_MODULES = [
     "graph_scale_dynamics.services.api.main",
     "graph_scale_dynamics.services.api.landscape_worker",
-    "graph_scale_dynamics.readmodel.rung_standing",
+    "graph_scale_dynamics.observability.workers_now",
     "graph_scale_dynamics.scheduling.rung_eta",
     "graph_scale_dynamics.research.stability_score",
 ]
@@ -93,9 +93,3 @@ def test_the_overview_endpoint_can_be_called_end_to_end():
         return
     else:
         assert isinstance(overview, dict)
-
-
-def test_the_readmodel_is_importable_from_the_service_layer():
-    from graph_scale_dynamics.services.api import overview
-    assert hasattr(overview, "rung_standings")
-    assert hasattr(overview, "waiting_reason")

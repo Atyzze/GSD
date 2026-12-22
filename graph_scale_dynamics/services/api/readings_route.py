@@ -173,7 +173,7 @@ def names(repo) -> dict:
     return {"contract": law_code.CONTRACT, "unclassed": law_code.UNCLASSED, "laws": N.law_numbers(repo),
             "codes": dict(law_code.codes_of(repo), **law_code.codes_in(focus.load(repo) or {})),
             "said": ("a law's name is the number of the class the dex reads it in now and its id's first 4, middle 8 "
-                     "and last 4 characters; C? where the dex has not classed it; a study code in a sentence the "
+                     "and last 4 characters; C0 where the dex has not classed it, as the blind draw it comes from; a study code in a sentence the "
                      "folder wrote is drawn as the name of the law it stands for")}
 
 

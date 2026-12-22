@@ -1,4 +1,4 @@
-# Where we are, at build 1133
+# Where we are, at build 1134
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -64,21 +64,21 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 is made:
+**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 and 1134 are made:
 
-- **The Dex page opens on how far the check is**: a bar, the size that runs, the time left of this size, of the next and of all, each with its range, and every dex in the watched folder on a line of its own.
-- **The dex is checked to 4,096.** A button for each larger size says first what it costs; it starts once every law is through the size below.
-- **Several dexes are one pool**: a law two of them hold runs once and is compared with both, and one may be put in while another is being checked.
-- **Tables sort by their column headers.**
+- **The Dex page opens on how far the check is**, with its time left and every dex in the watched folder. The dex is checked to 4,096; a button for each larger size says first what it costs.
+- **Several dexes are one pool**, and tables sort by their column headers.
+- **Home opens on Workers**: every run, probe and film under way, whatever asked for it.
+- **A law not classed yet is C0**, and its page says which starts it lacks and, once, why it scores.
 
-**Next, 1134**: Home opens on Workers, whatever they do, films among them; a law not classed yet is C0; the law page says once why a law scores and what its class still lacks. Then 1135: every start gets its first
+**Next, 1135**: every start gets its first
 four sizes, with study 197 in a new folder. The handover of your study of dex 195 is in the plan, each of its four questions as it advised. That mends what you saw on law 60c6: some of its seeds were stopped while still moving, at a hundredth of their budget.
 
 Before these, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1133 and unpack it over 196's folder**, as you do. What runs goes on; the dex's larger sizes then wait for you to press them. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1133, then 1134, and unpack them over 196's folder**, as you do; 1134 holds 1133. What runs goes on; the dex's larger sizes then wait for you to press them. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

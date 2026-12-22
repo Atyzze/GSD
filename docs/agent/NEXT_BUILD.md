@@ -1,4 +1,4 @@
-# The next build is 1134
+# The next build is 1135
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,19 +11,29 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1134: Home opens on Workers, and the law page says less
+## 1135: every start gets its sizes to 4,096, and study 197
 
-Approved on 2026-12-22 at 13:39 with nine others (`docs/ROADMAP.md`, "Now, 1133 to 1142"). No rule of a run moves, no schema change; it goes over the running folder.
+Approved on 2026-12-22 at 13:39 (`docs/ROADMAP.md`). **It changes frozen run rules**: say in the notes which and why, re-anchor (`tools/science_freeze.py --write`), commit 197's criterion before it starts. A
+fresh folder; a folder of 196 keeps 196's rules, since its campaign's spec says them.
 
-1. **Workers is Home's first box**, tied to no campaign: every run, probe and film under way. It stood empty while a dex was checked, since `services/api/overview.py` asks the runs of one campaign.
-   The landscape, the Top 100 and the fleet ladder keep their C0 and come under it.
-2. **A film is a row like any other**: "what a film takes here" and "the newest films" go, and so do the marks before "evolving" and "probing" (`LIVE_KIND` in `app.js`). The header's COMPUTE is WORKERS.
-3. **C0 for a law not classed yet**, everywhere it reads C? (`law_code.UNCLASSED`, `lawName` in `system.js`); the numbers of classes begin at 1, so none moves.
-4. **The law page**: the text about a film goes; while one is queued or made, a bar and its time left, and nothing once it is done. The two lines of "scores recorded" and "makes" become one score with its
-   reason. The class line says what is missing, start by start, and that a law scores on what it read while its class waits for all eight. "next N=16,384" says it waits for a press (1133).
-5. **Campaigns are named by what they do**, not C1, C2, C3.
+1. **A start refused at a small size still gets the next**, to 4,096. One that hit the cap is not run on.
+2. **A run still moving goes on past 64 times its sweeps** until it rests or its budget ends; then its word is "still moving": no dimension and no score from it, and its law gets a class.
+   At a finite temperature it goes on only where its own samples say the budget is enough.
+3. **A lattice that 1128's proof says can move is not at rest for having taken no move yet**: it goes on at least as long as its start needed at the smaller sizes. In 195, 23 runs ended so.
+4. **One press fills a law to 4,096**, smallest size first, with the time told; a second takes a C0 law to 16,384, where a word is settled.
+5. **Study 197**: 196's laws again from the same search seed (4729077977656253406) on these rules, its design, criterion and reader. With it, by the handover of 2026-12-22 16:08, **the 48 laws never at rest,
+   run long at N=1,024** (eight starts, three seeds, 30,000 sweeps, about 10 worker hours) and not short at larger sizes: law 170d let go after about 275 sweeps at N=128 and 10,500 at 2,048.
+   Its criterion says first what would count as a late ending.
 
-**Done when** the box's rows are the header's busy workers while a dex is checked, a draw runs and a film is made.
+**Done when** law 60c6 is read from all eight starts at every size to 4,096 with its cubic start melted on every seed, and the notes say how many of 196's first 100 laws are read from all eight before and
+after, and the hours it took.
+
+**Where it stands in the code**, read already. The limit of 64 is a campaign's own number (`sampling_contract.max_sweeps_multiplier`, `job_creation.one_shot_policy`, `run_one_shot`'s `cap`), so a study can
+raise it with no change to a frozen source; past it the budget ends a run (`terminal_reason = "budget"`), and at a finite temperature `equilibration.next_multiplier` already goes straight to the length its
+samples ask for, which ends it at once where the budget is too small. A start drops out in two places: `every_chain.chain_cells` stops at its first size with a seed not at rest, and
+`with_the_starts_climbing` buys the next size only for the starts read at the top size (`gone_on_without_empty` where the empty start is the one lost). A policy field, off for every campaign made before,
+should let all starts not at the cap go on while the next size is 4,096 or less. The floor of a run's length (`run_length_floor`, from N=256) already keeps a larger size from ending sooner than a smaller
+one did, so rule 3 is left with the start that never moved at any size.
 
 ## 1135, measured already: why a law's base sizes stay unfinished
 

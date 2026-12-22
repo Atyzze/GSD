@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1133
+# Handoff: the state of GSD at build 1134
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -13,10 +13,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
-  work and before a gate.
-- **What waits on the operator**: to merge 1133 and unpack it over 196's folder; later to start 197 in a new one (1135) and to put in the new `apply_build.py` once (1136).
+  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand.
+- **What waits on the operator**: to merge 1133, then 1134, and unpack them over 196's folder; later to start 197 in a new one (1135) and to put in the new `apply_build.py` once (1136).
 
 ## What a new context must know of the last ten builds
 
@@ -62,7 +62,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | How many wrong calls a gate may make | none: a gate of the blind draw is added only where a test committed first finds no wrong call (2026-12-19 00:57: "no we want 0%") |
 | Gates and skip rules on the dex | none; saving compute is the blind draw's (2026-12-19 00:57) |
 | How far the dex is checked | to N=4,096, every start and seed, one size at a time; to a larger one when it is pressed (2026-12-22 12:09), which replaces "run whole" |
-| A law not classed yet | C0, as the blind draw it comes from (2026-12-22 12:09), from 1134 |
+| A law not classed yet | C0 (2026-12-22 12:09), from 1134; a campaign is named by its work and no longer C and a number |
 | Archives | zip, from 1137; one converter for the old ones (2026-12-22 12:09, 13:39) |
 | A start still moving at the end of its budget | a word of its own, so its law gets a class; no dimension and no score from it (2026-12-22 13:39), from 1135 |
 | "Full" | "hit d32 cap" where it is shown (2026-12-22 15:38), from 1133; the stored word goes at 1142 |

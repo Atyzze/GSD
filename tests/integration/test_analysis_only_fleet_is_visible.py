@@ -4,8 +4,8 @@ import pytest
 
 from graph_scale_dynamics.db.repo import Repo, init_db
 from graph_scale_dynamics.domain.model import content_hash
-from graph_scale_dynamics.observability.rung_distribution import (
-    live_work_candidate_ids, rung_distribution_for)
+from graph_scale_dynamics.observability import workers_now
+from graph_scale_dynamics.observability.rung_distribution import rung_distribution_for
 
 pytestmark = [pytest.mark.integration, pytest.mark.postgres]
 
@@ -47,16 +47,14 @@ def test_a_leased_analysis_puts_its_law_in_front_of_the_operator(isolated_postgr
             "SELECT COUNT(*) c FROM jobs WHERE campaign_id='camp-ladder' "
             "AND status='leased'").fetchone()["c"] == 0, (
             "the fixture must have no live simulation, or it cannot fail")
-        working = live_work_candidate_ids(repo, "camp-ladder")
-        assert working, (
-            "32 slots were busy and this returned nothing, so NOW RESEARCHING "
-            "had no law to draw")
-        assert len(working) == 1
+        working = workers_now.laws(repo)
+        assert working, "32 slots were busy and this returned nothing, so Home's box of workers had no law to draw"
+        assert len(working) == 1 and len(working[0]["probing"]) == 1 and working[0]["running"] == []
     finally:
         repo.close()
 
 
-def test_running_work_still_comes_before_queued(isolated_postgres_schema):
+def test_a_queued_run_is_no_worker_s_work(isolated_postgres_schema):
     repo = _campaign_5_shape(isolated_postgres_schema.dsn)
     try:
         repo.insert_job(job_id="job-ladder-queued", campaign_id="camp-ladder",
@@ -64,12 +62,11 @@ def test_running_work_still_comes_before_queued(isolated_postgres_schema):
                         stage="base_block", n=64, seed=1, replicate=0,
                         spec={"candidate_spec": SPEC}, priority=1, sealed=False,
                         requested_by="ladder-contract")
-        working = live_work_candidate_ids(repo, "camp-ladder")
+        working = [row["candidate_id"] for row in workers_now.laws(repo)]
         leased = repo.conn.execute(
             "SELECT candidate_id FROM analysis_queue WHERE campaign_id='camp-ladder' "
             "AND status='leased'").fetchone()["candidate_id"]
-        assert working[0] == leased, (
-            f"the running law must lead the list, got {working}")
+        assert working == [leased], f"what waits is no worker's work, got {working}"
     finally:
         repo.close()
 
@@ -97,7 +94,7 @@ def test_a_wholly_idle_campaign_still_reads_as_idle(isolated_postgres_schema):
         rows = {int(row["n"]): row for row in rung_distribution_for(repo, "camp-ladder")}
         assert rows[65536]["analysing"] == 0
         assert rows[65536]["queued_analyses"] == 2
-        assert live_work_candidate_ids(repo, "camp-ladder") == [], (
+        assert workers_now.laws(repo) == [], (
             "queued analyses are not running work; 586 of them would crowd out "
             "the 32 that are, which is the defect build 404 fixed")
     finally:

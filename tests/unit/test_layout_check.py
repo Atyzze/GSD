@@ -109,5 +109,5 @@ def test_the_check_sees_a_name_run_under_the_next_column_as_998_drew_it(tmp_path
     result = subprocess.run([node, str(LAYOUT), str(scratch), str(live)], capture_output=True, text=True, timeout=600)
     if result.stdout.startswith("SKIP"):
         pytest.skip(result.stdout.strip())
-    assert result.returncode != 0 and "a cell's text running under the next" in result.stdout and "C? " in result.stdout, (
+    assert result.returncode != 0 and "a cell's text running under the next" in result.stdout and "C0 " in result.stdout, (
         result.stdout[-3000:])
