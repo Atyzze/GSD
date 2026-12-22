@@ -22,13 +22,11 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 ## Names
 
 * A law's codes by study and campaign (`S193-C1-G...`, `law_code.code`, `codes_of`, `graphs`) beside its class number and short id: the second stays.
-* Three names of a class where one stands since 1126 (the number): "scheme 916" words, K codes and zones, still made by the grouping (`universality.found`,
-  `dex_groups`) and drawn on the page of the work and the law page.
+* The grouping still makes K codes, O codes and class numbers of its own (`universality.found`, `dex_groups`), which no page names a class by since 1127; its zones and outcomes are drawn.
 * Campaigns N, S, D and P of the focus, and the ring method (`docs/ROADMAP.md`, "What still carries the past").
 
 ## Pages
 
-* The merge action of the focus route (`do: merge`), which no page calls since 1070, with `dex_press`'s page half.
 * `app.js` and `candidate.html` are lines of thousands of characters; the law page is a file of its own with its own copies of helpers.
 * Constants of 4,000 ms left in `app.js` and `system.js` (`STALE_AFTER_MS`, the reports' poll, the landscape's).
 * The explorer's score column is empty for a law of a campaign the header does not show: it reads one landscape at a time.
@@ -47,6 +45,7 @@ roadmap"; and never "at the cost of accuracy/robustness". Backward compatibility
 
 ## Found and taken off
 
+* **1127**: the page's merge of dexes with its claim, process, route and tests; the scheme's name and the grouping's class numbers on two pages.
 * **1126**: 104 classes that were a start short of a reading; the Dex page's two class tables; Home's leader panel, its bar of the study's hours with route and reader, and ten checks
   of panels no page had; 17 functions and constants of the pages nothing called; six readings of one query.
 * **1124**: a Python started twice a run; the quarter seconds a worker slept past its child's end; the program's files read whole five times a run to see that they

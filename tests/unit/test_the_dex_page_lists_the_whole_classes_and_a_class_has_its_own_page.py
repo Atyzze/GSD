@@ -38,7 +38,7 @@ def test_a_law_far_from_the_rest_at_its_largest_size_stands_apart_and_no_other_d
     listed, paged = pages.made(dex())
     apart = paged[1]["apart"]
     assert {row["law"] for row in apart} == {law(11)}
-    assert {row["n"] for row in apart} == {4096} and {row["what"] for row in apart} == {"mean_degree"}
+    assert [(row["n"], row["what"], len(row["also"])) for row in apart] == [(4096, "mean_degree", 7)], "one row, the other seven starts beside it"
     assert [row["apart"] for row in listed["classes"]] == [1, 0]
     assert paged[2]["apart"] == [], "three laws are too few to judge one apart"
 

@@ -4,10 +4,11 @@ import collections
 import json
 import statistics
 
+from graph_scale_dynamics.classes import nearest
 from graph_scale_dynamics.classes.reader import NOT_READ
 from graph_scale_dynamics.observability.central_held import by_law
 
-CONTRACT = "gsd-class-pages-1"
+CONTRACT = "gsd-class-pages-2"
 LIST, PAGE = "class_list", "class_page"
 QUANTITIES = ("mean_degree", "giant_fraction", "d_s", "d_V", "d_B", "d_w")
 FAR, FROM_LAWS, ERRORS, NARROW, FROM_N = 3.0, 8, 3.0, 0.02, 1024
@@ -16,7 +17,8 @@ SAID = {"whole": "a class is what each of a law's eight starts ends as, each wor
                  "has no class yet and stands beside the ones it fits",
         "far": f"a law stands apart where, at its largest size from {FROM_N:,}, a start's value lies more than {FAR:g} times the middle half's "
                f"width outside that half (a width of {NARROW:.0%} of the middle at the least), {FROM_LAWS} laws or more of the class read there, "
-               f"and more than {ERRORS:g} of its own errors"}
+               f"and more than {ERRORS:g} of its own errors; its row says where it lies the most of those widths outside, the rest in its last column",
+        "near": nearest.SAID}
 
 
 def fits(words: dict, other: dict) -> bool:
@@ -87,9 +89,18 @@ def starts_of(laws: list[str], read: dict[tuple[str, int], dict], sizes: list[in
             low, middle, high = statistics.quantiles(values, n=4)
             room = FAR * max(high - low, NARROW * max(1.0, abs(middle)))
             for law, value, error in held:
-                if top[law] == n and max(low - value, value - high) > max(room, ERRORS * error):
-                    apart.append({"law": law, "start": start, "n": n, "what": quantity, "value": value, "middle": middle})
-    return out, apart
+                out_by = max(low - value, value - high)
+                if top[law] == n and out_by > max(room, ERRORS * error):
+                    apart.append({"law": law, "start": start, "n": n, "what": quantity, "value": value, "middle": middle, "widths": round(out_by * FAR / room, 2)})
+    return out, a_row_a_law(apart)
+
+
+def a_row_a_law(apart: list[dict]) -> list[dict]:
+    by_law: dict[str, list[dict]] = collections.defaultdict(list)
+    for one in sorted(apart, key=lambda one: (-one["widths"], one["start"], one["what"])):
+        by_law[one["law"]].append(one)
+    rows = [dict(found[0], also=[{key: one[key] for key in ("start", "what", "value", "middle")} for one in found[1:]]) for found in by_law.values()]
+    return sorted(rows, key=lambda row: (-len(row["also"]), -row["widths"], row["law"]))
 
 
 def of_the_table(row: dict, held: dict[str, dict]) -> dict:
@@ -112,27 +123,29 @@ def made(dex: dict) -> tuple[dict, dict[int, dict]]:
     central = dex.get("central") or {}
     held = by_law(central)
     asked = [{key: need.get(key) for key in ("name", "sizes", "seeds", "version")} for need in central.get("requirements") or []]
+    specs_of = {number: [entries[law].get("spec") or {} for law in sorted(members.get(number) or []) if law in entries] for number in rows}
     pages, listed = {}, []
     for number, row in sorted(rows.items()):
         laws = sorted(members.get(number) or [])
         specs = {law: entries[law].get("spec") or {} for law in laws if law in entries}
         starts, apart = starts_of(laws, read, sizes)
+        far = {one["law"]: one for one in apart}
         named = [{"law": law, "score": int(entries[law].get("score") or 0), "code": (entries[law].get("codes") or [None])[-1],
                   "terms": [term_said(term) for term in specs[law].get("terms") or []],
                   "zero_temperature": bool((specs[law].get("dynamics") or {}).get("zero_temperature")),
                   "to_n": max((n for one, n in read if one == law), default=None),
-                  "apart": sum(1 for one in apart if one["law"] == law)} for law in specs]
+                  "apart": 1 + len(far[law]["also"]) if law in far else 0} for law in specs]
         named.sort(key=lambda one: (-one["score"], one["law"]))
         terms = terms_of(specs)
         page = {"contract": CONTRACT, "number": number, "words": row["words"], "laws": len(laws), "terms": terms,
                 "shared": [one["term"] for one in terms if one["weights"]["laws"] >= len(specs) > 0], "dynamics": dynamics_of(specs),
-                "sizes": sizes, "starts": starts, "apart": apart, "members": named, "said": SAID,
+                "sizes": sizes, "starts": starts, "apart": apart, "members": named, "near": nearest.nearest(number, rows, specs_of), "said": SAID,
                 "asked": asked, **of_the_table(row, held)}
         pages[number] = page
         listed.append({"number": number, "words": row["words"], "laws": len(laws), "best": named[0]["score"] if named else 0,
                        "zero_temperature": page["dynamics"]["zero_temperature"], "shared": page["shared"],
                        "terms": [{"term": one["term"], "laws": one["weights"]["laws"]} for one in terms],
-                       "tags": list(page["tags"]), "apart": len({one["law"] for one in apart}), "ends": ends_of(starts, sizes)})
+                       "tags": list(page["tags"]), "apart": len(apart), "ends": ends_of(starts, sizes)})
     waiting = []
     for row in (found.get("table") or {}).get("waiting") or []:
         near = [one["number"] for one in listed if fits(row["words"], one["words"])]

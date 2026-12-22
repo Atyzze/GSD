@@ -99,7 +99,7 @@ def _asked_for_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: 
 def _films_kept(repo: Repo, blobs: BlobStore, log: Log, video) -> list[str]:
     from graph_scale_dynamics.operations import films
     try:
-        written = films.keep_every_film(repo, blobs, video)
+        written = films.keep_every_film_once(repo, blobs, video)
     except Exception as exc:  # noqa: BLE001
         log.write("films_not_kept", error=f"{type(exc).__name__}: {exc}"[:300])
         return []

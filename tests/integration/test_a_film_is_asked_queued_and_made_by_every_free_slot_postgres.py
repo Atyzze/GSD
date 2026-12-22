@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import fcntl
 import json
 from pathlib import Path
 
@@ -422,5 +423,28 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
                           "WHERE auxiliary_attempt_id=?", (f"video/{long_name}", asked["attempt"]))
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{name}"]
         assert [p.name for p in kept.parent.iterdir()] == [name], "a film kept under 1121's long name takes the short one, never both"
+
+        renamed = kept.with_name(f"knot_d2.013_{name}")
+        kept.rename(renamed)
+        assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{renamed.name}"]
+        assert [p.name for p in renamed.parent.iterdir()] == [renamed.name], "a film the operator renamed is there: no second copy is put beside it"
+        assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == []
+
+        cover = films.row_of(repo, asked["attempt"])["cover"]
+        assert blobs.get_bytes(cover["artifact"])[:3] == b"\xff\xd8\xff" and F.has_cover(renamed)
+        assert films.served(repo, asked["attempt"], "cover") == (cover["artifact"], "image/jpeg", name[:-4] + ".jpg")
+        assert films.of_laws(repo, [law, "0" * 64]) == [{"attempt": asked["attempt"], "law": law, "start": "empty", "n": N, "seed": SEED, "cover": True,
+                                                        "stands": made["end"]}]
+        assert films.of_laws(repo, ["0" * 64]) == []
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb - 'cover')::text WHERE auxiliary_attempt_id=?", (asked["attempt"],))
+        F._ffmpeg("-i", renamed, "-map", "0:v:0", "-c", "copy", tmp_path / "bare.mp4")
+        (tmp_path / "bare.mp4").replace(renamed)
+        assert not F.has_cover(renamed)
+        with open(blobs.staging_root / "films_kept.lock", "w") as other:
+            fcntl.flock(other, fcntl.LOCK_EX)
+            assert films.keep_every_film_once(repo, blobs, films.video_of(tmp_path / "var")) == [], "one slot at a time does it"
+        assert films.keep_every_film_once(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{renamed.name}"]
+        again = films.row_of(repo, asked["attempt"])
+        assert F.has_cover(renamed) and again["cover"]["bytes"] > 0, "a film made before 1126 gets its cover when a slot starts"
     finally:
         repo.close()

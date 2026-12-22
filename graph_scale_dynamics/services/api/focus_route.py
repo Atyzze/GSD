@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 import time
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from graph_scale_dynamics.classes import pages
@@ -34,13 +33,12 @@ def blobs_of(root):
 
 
 def dex_reading(repo) -> dict:
-    from graph_scale_dynamics.operations import central_work, dex, dex_press
+    from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
     return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
                 writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,
-                pressing=dex_press.pressing(repo), pressed=dex_press.pressed(repo), press_rule=dex_press.RULE,
                 central_work=central_work.said(repo))
 
 
@@ -151,24 +149,6 @@ def write_dex(repo, root, *, open_repo=None, again: bool = False) -> dict:
     return {"ok": True, "did": "dex", "writing": dex.writing(repo), "by": by}
 
 
-def merge_dexes(repo, root, body: dict, *, open_repo=None) -> dict:
-    from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import dex_press
-    under_way = dex_press.pressing(repo)
-    if under_way is not None:
-        return {"ok": True, "did": "merge", "pressing": under_way, "already": True}
-    paths = dex_press.chosen(repo, root, body.get("dexes") or [], own=bool(body.get("own")))
-    if open_repo is None:
-        dex_press.claim(repo, paths)
-        return {"ok": True, "did": "merge", "pressed": dex_press.press_folder(repo, root, paths, build=BUILD_NUMBER)}
-    from graph_scale_dynamics.db.connection import service_database_reference
-    from graph_scale_dynamics.operations import dex_writer
-    by = dex_writer.start(service_database_reference(repo.db_target), Path(root), blobs=None,
-                          why="merged on the Dex page", merge=paths)
-    claimed = dex_press.claim(repo, paths, by)
-    return {"ok": True, "did": "merge", "pressing": claimed, "by": by}
-
-
 def act(repo, body: dict, *, open_repo=None) -> dict:
     from graph_scale_dynamics.operations import imports
     do = str(body.get("do") or "")
@@ -191,11 +171,6 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo, again=bool(body.get("again")))
-    if do == "merge":
-        root = folder_root()
-        if root is None:
-            raise ValueError("this runtime has no folder of its own to write a merged dex into")
-        return merge_dexes(repo, root, body, open_repo=open_repo)
     return focus.act(repo, body)
 
 
@@ -278,10 +253,10 @@ def film(handler, repo, query: dict) -> bool:
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
-                     ["api", "focus", "classes"], ["api", "focus", "class"]):
+                     ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes "
-                                       "or /api/focus/class"}, 404)
+                                       "/api/focus/class or /api/focus/class-films"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -291,6 +266,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 since = (asked.get("since") or [None])[0]
                 return handler._json(pages.listing(repo, since) if parts[-1] == "classes" else
                                      pages.page(repo, (asked.get("number") or [""])[0], since))
+            if parts[-1] == "class-films":
+                from graph_scale_dynamics.operations import films
+                return handler._json({"films": films.of_laws(repo, [row["law"] for row in pages.page(repo, (asked.get("number") or [""])[0])["members"]])})
             if parts[-1] == "film":
                 return film(handler, repo, asked)
             if parts[-1] == "dex-law":

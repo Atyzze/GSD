@@ -1528,7 +1528,7 @@ async function pageChecks() {
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
-  ['changes square, keeps bcc', 'class K3f9a1c, zone 4 of the Dex and Top pages',
+  [' \u00b7 zone 4',
     'its centre of the zone around S182-C8-G94, zone Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held',
     'recorded 27 of 27', 'makes 2.5 of 26 (square 2, random 0.5)', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
@@ -1537,7 +1537,14 @@ async function pageChecks() {
   const settledName = nodesWhere(place[0], (n) => hasClass(n, 'place-settled-name'))[0];
   if (!settledName || String(settledName.textContent) !== placePayload.settled.name) throw new Error(`951: a law's class by its eight settled words is not on its class line: ${placeText}`);
   if (!String(settledName.attributes.title).includes('unsettled, the size above reads another word: fcc')) throw new Error('951: the unsettled start is not named for a pointer resting on the class');
-  if (placeText.indexOf(placePayload.settled.name) > placeText.indexOf('scheme 916: changes square, keeps bcc')) throw new Error(`951: the class does not come first, scheme 916's after it as its projection: ${placeText}`);
+  const unnumbered = sandbox.GSD_SYSTEM.classOf;
+  sandbox.GSD_SYSTEM.classOf = () => 9;
+  await draw();
+  const numbered = nodesWhere(root, (n) => hasClass(n, 'place-class-number'));
+  sandbox.GSD_SYSTEM.classOf = unnumbered;
+  await draw();
+  if (numbered.length !== 1 || String(numbered[0].textContent) !== 'C9' || !String(numbered[0].attributes.href).endsWith('/class/9')) throw new Error('1127: the law page links its class by its number');
+  if (/scheme 916|K3f9a1c|changes square, keeps bcc/.test(placeText)) throw new Error(`1127: a class has one name, its number and its words: ${placeText}`);
   ['square another', 'bcc kept d3'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`951: each start's outcome is not beside the class: "${wanted}" in ${placeText}`);
   });

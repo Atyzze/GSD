@@ -358,8 +358,10 @@ function placeBlock(law,campaign,again=false){
     fold.onclick=()=>{ const on=!String(controls.getAttribute('class')||'').includes('place-folded'); controls.setAttribute('class',on?'law-controls place-folded':'law-controls'); folding(on); fold.textContent=on?'\u25b8':'\u25be'; fold.setAttribute('aria-expanded',on?'false':'true'); };
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
     const settled=p.settled;
+    const numbered=window.GSD_SYSTEM.classOf(law);
+    if(numbered!=null) classLine.append(el('a',{class:'place-class-number',href:window.GSD_SYSTEM.route(`/class/${numbered}`),title:'the page of this class: every law of it, each start by size, its nearest classes'},`C${numbered}`),' ');
     if(settled) classLine.append(el('b',{class:'place-settled-name',title:[settled.rule||'',(settled.unsettled||[]).length?`unsettled, the size above reads another word: ${settled.unsettled.map(s=>s==='given'?'random':s==='tesseract'?'4D':s).join(', ')}`:''].filter(Boolean).join('; ')},settled.name),' ');
-    if(k){ classLine.append(placeStrip(k.starts,k.shapes),' ',el(settled?'span':'b',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},settled?`scheme 916: ${k.name}`:k.name),el('span',{class:'muted'},dex.zone!=null?` \u00b7 ${dex.found?`class ${dex.found}, `:''}zone ${dex.zone} of the Dex and Top pages`:''));
+    if(k){ classLine.append(el('span',{class:'place-class-name',title:[k.role_words,k.at_n?`its eight starts at N=${placeNumber(k.at_n)}`:'',p.conditions_from||'',k.said||'',k.steadied&&k.steadied.length?`on a threshold, classed as recorded: ${k.steadied.join(', ')}`:'',k.scheme?`read by scheme ${k.scheme}`:''].filter(Boolean).join('; ')},placeStrip(k.starts,k.shapes),settled?'':` ${k.name}`),el('span',{class:'muted'},dex.zone!=null?` \u00b7 zone ${dex.zone}`:''));
       if(k.parked) classLine.append(el('span',{class:'dex-chip warn',title:k.parked},'parked')); }
     else classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine);

@@ -582,15 +582,21 @@ def pictures_hash(path: Path) -> str:
     return next(line for line in _ffmpeg("-i", path, "-map", "0:v:0", "-c", "copy", "-f", "streamhash", "-").splitlines() if "SHA256=" in line)
 
 
-def cover(path: Path) -> None:
+def last_frame(path: Path, picture: Path) -> None:
+    _ffmpeg("-sseof", -1, "-i", path, "-map", "0:v:0", "-update", 1, "-q:v", 2, "-f", "image2", picture)
+
+
+def cover(path: Path, *, keep: Path | None = None) -> None:
     path = Path(path)
-    last, part = path.with_name(f".{path.stem}.cover.jpg"), path.with_name(f".{path.stem}.cover.mp4")
+    last, part = (path.with_name(f".{path.stem}.{os.getpid()}.cover{kind}") for kind in (".jpg", ".mp4"))
     try:
-        _ffmpeg("-sseof", -1, "-i", path, "-map", "0:v:0", "-update", 1, "-q:v", 2, last)
+        last_frame(path, last)
         _ffmpeg("-i", path, "-i", last, "-map", "0:v:0", "-map", "1:v:0", "-c", "copy", "-disposition:v:1", "attached_pic", part)
         if pictures_hash(part) != pictures_hash(path):
             raise ValueError(f"{path.name}: its pictures did not come through whole, so the film is left as it was")
         os.replace(part, path)
+        if keep is not None:
+            os.replace(last, keep)
     finally:
         last.unlink(missing_ok=True)
         part.unlink(missing_ok=True)
@@ -628,7 +634,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     count = encode(frames(head, run, laid), out, progress=progress, of=frames_of(len(run)))
-    cover(out)
+    cover(out, keep=out.with_suffix(".jpg"))
     clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
             "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made, "carried_on": tail,
@@ -642,5 +648,5 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
 
 __all__ = ["CARRIED_TIMES", "CONTRACT", "Chain", "ENCODER_THREADS", "FADE", "HOLD", "MORPH_KEPT", "SAID", "SHOWN", "STAGES", "STEPS", "Screen",
            "carried_on", "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "kept_share", "layouts", "marks", "refusal", "replay", "settled", "share_said", "starts_for",
+           "frames_of", "has_cover", "header", "last_frame", "kept_share", "layouts", "marks", "refusal", "replay", "settled", "share_said", "starts_for",
            "still_changing", "wide", "wrapped"]

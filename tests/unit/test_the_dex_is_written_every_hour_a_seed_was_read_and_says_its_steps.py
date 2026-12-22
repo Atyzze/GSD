@@ -273,3 +273,14 @@ def test_the_page_s_record_of_a_write_names_each_law_held_back_without_its_spec(
     assert len(said["held"]) == dex.HELD_SHOWN and "spec" not in said["held"][0] and said["held"][0]["code"] == "S1"
     assert held["held"][0]["spec"] == {"terms": []}, "the dex itself keeps the spec"
     assert dex.held_said(None) == {}
+
+
+def test_a_process_that_has_only_just_started_is_asked_its_name_again(monkeypatch):
+    from pathlib import Path
+
+    from graph_scale_dynamics.operations import dex_writer
+    lines = iter((b"", b"", f"python\0-m\0{dex_writer.MODULE}\0".encode()))
+    monkeypatch.setattr(Path, "read_bytes", lambda _path: next(lines))
+    assert dex_writer.MODULE in dex_writer._command(1), "its command line reads empty for a moment while it starts"
+    monkeypatch.setattr(Path, "read_bytes", lambda _path: b"")
+    assert dex_writer._command(1, looks=2) == ""
