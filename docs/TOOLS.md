@@ -2151,11 +2151,12 @@ the test stops it with.
 
 ## tools/told_ahead.py
 
-What was told of every run of a bundle before it ran, set beside what it did (1129, `operations/told_ahead.py`, `gsd-told-ahead-1`), in the order the runs
+What was told of every run of a bundle before it ran, set beside what it did (1129, `operations/told_ahead.py`, `gsd-told-ahead-2`), in the order the runs
 ended. The paper (1128): runs, those that moved and core hours by reason, the runs at a finite temperature whose odds of any move are under one in a
 million, and every wrong call by name; it ends in 1 where one was wrong. On 195's bundle of 2026-12-21 it says 10,551 of 99,403 runs cannot move, and none did.
 The forecast: by size, the runs told, those that needed longer, those whose graph changed later than told, the hours told and taken, and how far off the
-time typically was. 30 s on that bundle. `--prices` writes how the price of a move grows from size to size, the table a new folder begins from.
+time typically was. Then the runs at zero temperature that could have ended sooner (1130), the hours that would have spared, and any whose graph changed
+after. 40 s on that bundle. `--prices` writes how the price of a move grows from size to size, the table a new folder begins from.
 
     python3 tools/told_ahead.py <bundle or its .tar.zst> [--json <out>] [--prices <out>]
 

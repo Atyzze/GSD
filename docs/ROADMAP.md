@@ -52,9 +52,10 @@ folding what is there (`docs/roadmap/cleaning/the_running_list.md`); schemas and
    frame; one name for a class, its number; a film renamed by hand is not put back.
 7. **1128**, made: proof by start and size that no move can be taken, with the reason where it cannot be said. On 195 it calls 10,551 runs and none moved (52.0 of 422.3 core
    hours); beside every run in shadow from now on, and a design may have such starts run at the shortest length.
-8. **1129** (this build): how long a run needs and takes, told from its start's smaller sizes before it begins, in shadow, with the reason where it cannot be told. On 195 at 65,536
+8. **1129**, made: how long a run needs and takes, told from its start's smaller sizes before it begins, in shadow, with the reason where it cannot be told. On 195 at 65,536
    0.8% needed longer than told, and the time was typically off by 1.13 times, where the page's old rule was off by 1.56.
-9. **1130**: forecasts that made no wrong call set the budget and go on learning; a share still runs long as a check.
+9. **1130** (this build): a run may end as told, where a design asks and the folder's own count holds no wrong call; one in ten still goes on. In shadow until then: on 195 none of 1,773
+   would have ended wrongly, but only about 9 of 422 core hours are left to spare since 1123.
 10. **1131**: the first reading of 196, a clean-up, and the handover: "the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent
    context" (2026-12-22 00:44).
 

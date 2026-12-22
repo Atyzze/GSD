@@ -1,4 +1,4 @@
-# The next build is 1130
+# The next build is 1131
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,16 +11,14 @@ operator. The notes of 1093 to 1097 say how the parts study 194 and 195 stand on
 
 **What the operator will send**: pictures of pages with what is wrong in them, 195's folder on 1122, which stays there (1123's schema refuses it), later 196's bundles.
 
-## 1130: a run no longer than its forecast, once forecasts are never wrong
+## 1131: 196 read for the first time, a clean-up, and the handover
 
-Approved on 2026-12-21 at 16:27 (`docs/ROADMAP.md`, item 9): "thus we can amplify our search by having a specific thermalization budget [...] that can then self update/grow as it learns more" (15:45).
+The operator, 2026-12-22 00:44: "make sure that the very last build aims to be a handover/condense/compress/clean build to hand over to the new agent context".
 
-* **What could be saved**: at 65,536 a run goes on until it is as long as its longest smaller size (`limits.run_length_floor_from`), though its graph often stopped changing long before. In 195
-  229 of 280 certified core hours at 65,536 were runs that still moved at their end while their edges, cycles and largest piece stood still.
-* **What the forecast rests on**: `course.settled`, told for a size from smaller ones. On 195, twice the told length would have cut short 1,958 runs at zero temperature at 65,536 and been wrong
-  on 1, and 1,984 at 16,384 and been wrong on 7; at a finite temperature it is wrong more often.
-* **The bar**: the operator wants no wrong call (2026-12-19 00:57). So the rule counts in shadow, by size, and a design may use it only where the folder's own runs have shown none.
-* **A share still runs long**, as the check, and one wrong call ends its use.
+* **196's first reading**, if a bundle has come: `tools/study_196_reading.py` for its bars, `tools/told_ahead.py` for what was told of its runs. The first thing to look at is what one start
+  needs by itself: 195's eight starts shared one length.
+* **The clean-up**: what `docs/roadmap/cleaning/the_running_list.md` still holds that costs little and changes no result.
+* **The handover**: `docs/agent/HANDOFF.md` and this page short enough to be read cold, and true.
 
 ## Study 196, committed at 1125
 

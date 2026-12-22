@@ -1,4 +1,4 @@
-# Where we are, at build 1129
+# Where we are, at build 1130
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -69,7 +69,7 @@ study 196, ready to start: campaign 0 draws blind whenever nothing else waits, w
 holds none back any more (on 195's laws it would have stopped 16 that score, five at the dex's top score). **1126** is made: the Dex page is a list of classes, 78 on dex 195, and a
 click on one opens its page; a film gives every degree its colour, goes on while its energy falls and has its last frame as its thumbnail. **1127** is made: a class's page says which one
 number tells it from the classes nearest to it, and shows its laws' films. **1128** is made: a start that cannot move is proved so before it runs. On 195 that is 10,551 of 99,403 runs, and none of them moved.
-**1129** is made: every run's length and time are told before it begins. **1130** lets such forecasts set how long a run is, once they have made no wrong call. **1131** reads 196 for the
+**1129** is made: every run's length and time are told before it begins. **1130** is made: a run may end as told, once a design asks and a folder's own count shows no wrong call. **1131** reads 196 for the
 first time, and hands the tree over clean. After it, your order: every run's time and length told ahead, one last update of the blind draw's gates, the loop until a week shows nothing
 new, the curvature term and one more, the targeted sweeps, the engines compared, directed graphs last (`docs/ROADMAP.md`, "After 1131"). Half of each build goes to folding.
 

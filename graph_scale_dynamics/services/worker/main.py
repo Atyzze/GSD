@@ -39,7 +39,7 @@ from graph_scale_dynamics.observability.child_diagnostics import (
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.artifact_store.resume_state import (
     STOP_GRACE_SECONDS, discard_resume_state, resume_path, resume_saved_at, stop_file_for)
-from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, run_length_floor, work_groups
+from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, run_length_floor, told_ends, work_groups
 from graph_scale_dynamics.scheduling.memory import (
     RUNAWAY,
     hard_process_limit_bytes,
@@ -704,7 +704,11 @@ class KeptFloor:
 
 def keep_the_floor(repo, job: dict, job_file: Path) -> bool:
     try:
-        return run_length_floor.keep(repo, job, job_file) is not None
+        kept = run_length_floor.keep(repo, job, job_file)
+        told = told_ends.told_for(repo, job)
+        if told is not None:
+            run_length_floor.write(run_length_floor.file_for(job_file), dict(kept or {"floor": None, "waiting": 0}, told=told))
+        return kept is not None or told is not None
     except (DatabaseOperationalError, OSError, ValueError, KeyError, TypeError) as exc:
         if isinstance(exc, DatabaseOperationalError) and not retryable_db_error(exc):
             raise

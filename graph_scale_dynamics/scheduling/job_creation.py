@@ -4,7 +4,7 @@ import re
 
 from graph_scale_dynamics.domain.model import JobKind, job_id as make_job_id
 from graph_scale_dynamics.dsl import dsl
-from graph_scale_dynamics.scheduling import proved_starts
+from graph_scale_dynamics.scheduling import proved_starts, told_ends
 from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed, work_budget, work_unit
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
@@ -136,7 +136,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         **({"seed_policy": seed_policy_of(sampling)} if seed_policy_of(sampling) else {}),
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
-        **run_length_floor.of_policy(campaign_spec, n),
+        **run_length_floor.of_policy(campaign_spec, n), **told_ends.of_policy(campaign_spec),
     }
 
 

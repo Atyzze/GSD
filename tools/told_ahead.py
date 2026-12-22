@@ -29,7 +29,7 @@ def runs_of(bundle: Path) -> list[dict]:
         out.append({"candidate_id": str(row["candidate_id"]), "n": n, "seed": int(row["seed"]), "start": str(row["chain"]), "at": str(row["recorded_utc"]),
                     "began": began.get(str(row["job_id"])), "moves": int(row.get("moves") or 0), "moves_a_node": int(row.get("moves") or 0) / n,
                     "accepted_moves": row.get("accepted_moves"), "multiplier": int(row.get("sweeps_multiplier") or 1), "certified": row.get("certified"), "seconds": row.get("seconds"),
-                    "edges": int(row.get("final_edges") or 0), "settled": course.settled(row.get("course") or [], n)})
+                    "edges": int(row.get("final_edges") or 0), "looks": row.get("course") or [], "settled": course.settled(row.get("course") or [], n)})
     return sorted(out, key=lambda run: (run["at"], run["candidate_id"], run["start"], run["seed"]))
 
 
@@ -75,6 +75,9 @@ def lines(found: dict) -> list[str]:
     for n, held in sorted(found["sizes"].items(), key=lambda kv: int(kv[0])):
         out.append(f"{int(n):<16,}{held['runs']:>8,}{held['short']:>11,}{held['settled']:>14,}{held['settled_late']:>8,}{held['told_seconds'] / 3600:>12.1f}{held['ran_seconds'] / 3600:>11.1f}"
                    f"{told_ahead.typical_off(held['off']) or 0:>15}{told_ahead.typical_off(held['off'], 0.9) or 0:>16}")
+    for n, held in sorted(found["ends"].items(), key=lambda kv: int(kv[0])):
+        out.append(f"could end sooner at N={int(n):,}: {held['short']:,} of {held['runs']:,}, {held['wrong']} wrong, {held['spared_seconds'] / 3600:.1f} of {held['seconds'] / 3600:.1f} core hours")
+    out += [found["ends_said"]] + [json.dumps({key: row[key] for key in ("law", "start", "n", "seed")}) for row in found["late"]]
     return out + [f"not told: {', '.join(f'{count:,} {reason}' for reason, count in sorted(found['untold'].items())) or 'none'}"]
 
 
