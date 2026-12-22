@@ -19,7 +19,9 @@ MADE = (NOTHING, A_GRAPH, AT_WANTED, UNTOUCHED, IN_PIECES, FULL, UNREAD)
 OWN, LINE, ANOTHER, DARK = "its own", "a line", "another", "nothing"
 IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK = "full", "empty", "kept", "a line", "another", "dark"
 IS_REFUSED = "refused"
-STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK, IS_REFUSED)
+IS_MOVING = "still moving"
+OUT_OF_BUDGET = "BUDGET"
+STATES = (IS_FULL, IS_EMPTY, IS_KEPT, IS_LINE, IS_ANOTHER, IS_DARK, IS_MOVING, IS_REFUSED)
 APART, RISING, EARLY = "apart", "rising", "early"
 QUARTER = 0.25
 APART_BEYOND = 0.5
@@ -205,11 +207,15 @@ def refused_start(side: dict | None, given: dict | None = None) -> dict | None:
     return block if isinstance(block, dict) and block.get("refused") and not full(side, given) else None
 
 
+def still_moving(refused: dict | None) -> bool:
+    return set((refused or {}).get("ends") or ()) == {OUT_OF_BUDGET}
+
+
 def of_start(name: str, side: dict | None, n: int, *, below: dict | None = None, early: dict | None = None,
              wanted: float | None = None, refs: dict | None = None, given: dict | None = None) -> dict:
     refused = refused_start(side, given)
     if refused is not None:
-        return {"state": IS_REFUSED, "did": UNREAD, "reads": DARK, "flags": [], "d": None, "degree": None,
+        return {"state": IS_MOVING if still_moving(refused) else IS_REFUSED, "did": UNREAD, "reads": DARK, "flags": [], "d": None, "degree": None,
                 "moved": None, "giant": None, "refused": refused["refused"], "seeds": refused["seeds"]}
     held = rule(given)
     is_lattice = lattice(name, given)
@@ -465,11 +471,11 @@ def consolidated(found: dict[str, dict], families: dict[str, str], best: dict[st
 
 __all__ = ["A_GRAPH", "ANOTHER", "APART", "AT_N", "AT_WANTED", "BREAKING", "CHANGES", "CONTRACT", "DARK", "EARLY",
            "EARLY_N", "EMPTIED", "EVERY_START", "FULL", "GROWS", "IN_PIECES", "IS_ANOTHER", "IS_DARK",
-           "IS_EMPTY", "IS_FULL", "IS_KEPT", "IS_LINE", "IS_REFUSED", "KEEPS", "LINE", "MADE", "STATES", "state_of",
+           "IS_EMPTY", "IS_FULL", "IS_KEPT", "IS_LINE", "IS_MOVING", "IS_REFUSED", "KEEPS", "LINE", "MADE", "STATES", "state_of",
            "MAKES_LINE", "NOTHING", "NO_START_READS", "ONE_ZONE_A_CLASS", "ORDER", "OWN", "PARKED_WHOLE", "QUARTER",
            "REWIRED", "RISING", "ROLES", "ROLE_WORDS", "SOUND", "SPACE_PROBES", "THICKENED", "THINNED",
            "TO_LINE", "TWINS", "UNREAD", "UNREAD_CLASS", "UNTOUCHED", "WORN_APART", "WORN_BREAKING", "alike", "class_name",
            "class_of", "compared", "consolidated", "differing", "full", "kept", "lattice", "made_of", "middle",
            "moves", "moves_a_kept_lattice", "names", "of_chains", "of_start", "own", "read_of", "reads_of",
-           "references", "references_of", "refused_names", "refused_start", "role", "rule", "said", "sides_of", "strip", "table_references", "untouched", "wanted_degree", "wear_of",
+           "references", "references_of", "refused_names", "refused_start", "role", "rule", "said", "still_moving", "sides_of", "strip", "table_references", "untouched", "wanted_degree", "wear_of",
            "whole_dimension", "words", "worn"]
