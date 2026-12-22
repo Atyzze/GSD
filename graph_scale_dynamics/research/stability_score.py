@@ -48,7 +48,6 @@ CONTROL_FAMILY_MEAN_DEGREE = {
 }
 BLOCK_POINTS = 50.0
 SCORED_BLOCKS = ("d_s", "mean_degree")
-UNSCORED_BLOCKS = ("d_V", "d_B", "d_w")
 MIN_VALID_RUNGS = 3
 UNSTABLE_BUCKETS = frozenset({Bucket.DEGRADED_WITH_N.value,
                               Bucket.DRIFTING_MONOTONICALLY.value})

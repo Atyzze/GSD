@@ -9,7 +9,6 @@ MIN_CONTINUATION_BASE_RUNGS = 1
 
 def _min_rungs_for(spec: dict) -> int:
     return MIN_CONTINUATION_BASE_RUNGS if str((spec or {}).get("mode")) == "continuation" else MIN_BASE_RUNGS
-SEARCH_POLICY_CONTRACT = "base-block-breadth-2"
 
 
 MIN_MEASUREMENT_SEEDS = 3
@@ -106,11 +105,6 @@ def extension_sizes(spec: dict) -> tuple[int, ...]:
 def anchor_n(spec: dict) -> int | None:
     base = base_sizes(spec)
     return int(base[-1]) if base else None
-
-
-def is_extension_rung(spec: dict, n) -> bool:
-    anchor = anchor_n(spec)
-    return anchor is not None and int(n) > anchor
 
 
 def validate_base_block(spec: dict) -> list[str]:

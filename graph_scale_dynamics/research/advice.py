@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from graph_scale_dynamics.domain.numeric import parse_finite_number as _num
 
 import json
 import math
@@ -29,11 +28,6 @@ def regime(record: dict, law: dict | None = None) -> str:
 
 def explorer_view(view: dict) -> str:
     return "#" + quote(json.dumps(view, separators=(",", ":")), safe="")
-
-
-def _fmt(value, digits: int = 2) -> str:
-    number = _num(value)
-    return "-" if number is None else f"{number:.{digits}f}"
 
 
 class _Ledger:

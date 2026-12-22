@@ -125,26 +125,6 @@ def test_geometry_channels_cannot_perturb_the_existing_estimators():
     assert with_rng.random() == without_rng.random(), "the caller's generator is left where it was"
 
 
-def test_dev_mode_is_off_by_default_and_always_stamped():
-    from graph_scale_dynamics.operations import dev_mode
-    import os
-
-    assert dev_mode.enabled() is False
-    assert dev_mode.provenance()["certified_run"] is True
-    previous = os.environ.get("GSD_DEV_MODE")
-    os.environ["GSD_DEV_MODE"] = "1"
-    try:
-        stamp = dev_mode.provenance()
-        assert stamp["certified_run"] is False
-        assert stamp["warning"] and "not a certified run" in stamp["warning"].lower()
-        assert dev_mode.stamp({"body": 1})["run_mode"]["development_mode"] is True
-    finally:
-        if previous is None:
-            del os.environ["GSD_DEV_MODE"]
-        else:
-            os.environ["GSD_DEV_MODE"] = previous
-
-
 def test_stored_implausible_exponent_is_filtered_on_read():
     from graph_scale_dynamics.scaleflow.flow import summary_dimensions
 

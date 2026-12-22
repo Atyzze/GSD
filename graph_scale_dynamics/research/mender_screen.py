@@ -9,17 +9,9 @@ from pathlib import Path
 from graph_scale_dynamics.domain.names import PROBED
 
 CONTRACT = "gsd-mender-screen-1"
-CRITERION = "mender_screen_criterion.json"
 WHOLE, DAMAGED, EMPTY, GIVEN = "whole", "damaged", "empty", "given"
 MENDS, CLEARS, EASES, FROZEN, SPREADS, COLLAPSES, LOSES = (
     "mends", "clears", "eases", "frozen", "spreads", "collapses", "loses")
-WORDS = {MENDS: "the edges put in are gone, the edges taken out are back, and it made no others",
-         CLEARS: "the edges put in are gone and it made no others; the edges taken out are not back",
-         EASES: "it ends nearer the lattice than the damage put it, and not clear of it",
-         FROZEN: "nothing moved: the whole lattice untouched, the damage as it was put",
-         SPREADS: "it ends farther from the lattice than the damage put it",
-         COLLAPSES: "the damage took more than half of the lattice with it",
-         LOSES: "the whole lattice is not kept edge for edge at this length, damaged or not"}
 ORDER = (MENDS, CLEARS, EASES, FROZEN, SPREADS, COLLAPSES, LOSES)
 
 
@@ -61,22 +53,6 @@ def rewired(edges: list[tuple[int, int]], n: int, one_in: int, seed: int, start:
         held.add(edge)
         added.append(edge)
     return {"edges": sorted(held), "removed": removed, "added": sorted(added)}
-
-
-def keepers(dex: dict) -> list[dict]:
-    from graph_scale_dynamics.observability import conditions as C
-    out = []
-    for law in dex.get("laws") or []:
-        found = law.get("conditions") or {}
-        if not found.get("starts") or not law.get("spec"):
-            continue
-        key = C.class_of(found)
-        if key[0] != C.KEEPS:
-            continue
-        out.append({"law": str(law["law"]), "label": (law.get("codes") or [str(law["law"])[:12]])[-1],
-                    "class": C.class_name(key), "kept": list(key[1]), "spec": law["spec"],
-                    "read_at": found.get("n")})
-    return out
 
 
 def law_at(spec: dict, sweeps: int) -> dict:
@@ -286,10 +262,6 @@ def judged(records: list[dict], criterion: dict) -> dict:
             "summary": rows}
 
 
-def load_dex(path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-__all__ = ["CLEARS", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGED", "EASES", "FROZEN", "LOSES", "MENDS", "ORDER",
-           "SPREADS", "WHOLE", "WORDS", "apart_of_put", "classed", "counted", "family_of", "job_limits", "judged", "keepers", "lattice", "law_at",
-           "load_dex", "probed", "reading", "reads_as_whole", "rewired", "run_pair", "shares", "summary"]
+__all__ = ["CLEARS", "COLLAPSES", "CONTRACT", "DAMAGED", "EASES", "FROZEN", "LOSES", "MENDS", "ORDER", "SPREADS",
+           "WHOLE", "apart_of_put", "classed", "counted", "family_of", "job_limits", "judged", "lattice", "law_at",
+           "probed", "reading", "reads_as_whole", "rewired", "run_pair", "shares", "summary"]

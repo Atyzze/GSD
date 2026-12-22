@@ -7,11 +7,6 @@ import time
 from graph_scale_dynamics.research import mender_screen as S
 
 CONTRACT = "gsd-own-space-healing-1"
-CRITERION = "own_space_healing_criterion_3.json"
-FIRST_CRITERION = "own_space_healing_criterion.json"
-SECOND_CRITERION = "own_space_healing_criterion_2.json"
-THIRD_CRITERION = "own_space_healing_criterion_3.json"
-VERSION = f"{CONTRACT}+{CRITERION.removesuffix('.json')}"
 SCATTERED, LOCAL, NONE = "scattered", "local", "none"
 DAMAGES = ((SCATTERED, 256), (SCATTERED, 16), (LOCAL, 256), (LOCAL, 16))
 SWEEPS, LONG, LONGEST = 250, 2500, 25000
@@ -21,11 +16,6 @@ BAND = 2.0
 AT_START = "at_start"
 OWN = "own"
 RESTORES, EASES, FROZEN, SPREADS, COLLAPSES = "restores", "eases", "frozen", "spreads", "collapses"
-WORDS = {RESTORES: "every readout is back within two seed spreads of the undamaged run",
-         EASES: "it ends nearer the undamaged run than the damage put it, not all the way back",
-         FROZEN: "nothing moved: the damage stays as it was put",
-         SPREADS: "it ends farther from the undamaged run than the damage put it",
-         COLLAPSES: "the largest component loses more than half of its nodes"}
 READOUTS = ("mean_degree", "giant", "triangles", "squares", "curvature", "half_volume_radius", "d_s", "d_V", "d_B",
             "d_w")
 PROBE_KEYS = {"d_s": "d_s", "d_V": "d_V", "d_B": "d_B", "d_w": "d_w"}
@@ -241,109 +231,6 @@ def words(records: list[dict], damages=DAMAGES, lengths=LENGTHS) -> list[dict]:
     return out
 
 
-def gas(c0: float = 6.0) -> dict:
-    from graph_scale_dynamics.dsl import dsl
-    return dsl.normalize({"dsl_version": 1, "init": "empty",
-                          "terms": [{"op": "edge_count", "params": {}, "coeff": {"c0": float(c0), "scale": "one"}}],
-                          "dynamics": {"kind": "equilibrium", "beta": 1.0, "sweeps": SWEEPS,
-                                       "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}}})
-
-
-def law_of(case: dict) -> dict:
-    if case["law"] == "gas":
-        return gas(float(case.get("c0", 6.0)))
-    if case["law"] == "P1":
-        from graph_scale_dynamics.research import damaged_torus
-        return damaged_torus.law(case.get("beta"), SWEEPS)
-    raise ValueError(f"no known answer's law named {case['law']!r}")
-
-
-def graph_of(case: dict, spec: dict, n: int, seed: int, *, simulate) -> tuple[str, list]:
-    if case["graph"] == "own":
-        return "empty", continued(spec, n, seed, [], simulate=simulate, label="empty")[SWEEPS]["edges"]
-    from graph_scale_dynamics.measurements import starts as the_starts
-    return case["graph"], _pairs(the_starts.named(case["graph"]).edges(int(n)))
-
-
-def known_answers(criterion: dict, engine: str, *, sizes=None, cases=None) -> dict:
-    from graph_scale_dynamics.services.worker.engine_registry import simulate_of
-    simulate = simulate_of(engine)
-    out = {"contract": CONTRACT, "engine": engine, "criterion": criterion.get("contract"), "runs": []}
-    for case in criterion["cases"]:
-        if cases and case["name"] not in cases:
-            continue
-        spec = law_of(case)
-        damages = [tuple(d) for d in case["damages"]]
-        for n in case["sizes"]:
-            if sizes and int(n) not in {int(v) for v in sizes}:
-                continue
-            for seed in case["seeds"]:
-                start, graph = graph_of(case, spec, int(n), int(seed), simulate=simulate)
-                record = run_start(spec, int(n), int(seed), start, graph, simulate=simulate, engine=engine,
-                                   damages=damages, probes_at=criterion.get("probes_at"))
-                out["runs"].append(dict(record, case=case["name"]))
-    return out
-
-
-def judged(runs: dict, criterion: dict) -> dict:
-    found = {"contract": CONTRACT, "criterion": criterion.get("contract"), "cases": {}, "holds": True}
-    for case in criterion["cases"]:
-        damages = [tuple(d) for d in case["damages"]]
-        cells = {}
-        for n in case["sizes"]:
-            records = [r for r in runs["runs"] if r.get("case") == case["name"] and int(r["n"]) == int(n)]
-            if records:
-                cells[str(n)] = words(records, damages)
-        checks = []
-        for check in case["checks"]:
-            hit = [c for size in cells.values() for c in size
-                   if c["damage"] in check["damages"] and int(c["length"]) == int(check["length"])]
-            if check["kind"] == "exact":
-                ok = bool(hit) and all(c["word"] == RESTORES and c["end"] == 0 for c in hit)
-            elif check["kind"] == "restores":
-                ok = bool(hit) and sum(1 for c in hit if c["word"] != RESTORES) <= int(check.get("misses", 0))
-            elif check["kind"] == "not_restores":
-                ok = bool(hit) and all(c["word"] not in (RESTORES, None) for c in hit)
-            else:
-                raise ValueError(f"no check of kind {check['kind']!r}")
-            checks.append({"says": check["says"], "holds": ok, "cells": len(hit),
-                           "words": [(c["damage"], c["length"], c["word"], c["end"]) for c in hit]})
-            found["holds"] = found["holds"] and ok
-        found["cases"][case["name"]] = {"cells": cells, "checks": checks}
-    return found
-
-
-
-
-def laws_to_price(path, *, sizes=(4096, 16384)) -> list[dict]:
-    import statistics
-
-    from graph_scale_dynamics.operations import dex as D
-    part = D.read_part(path)
-    merged = D.merge([part], science=dict(part.get("science") or {}),
-                     made_by={"study": part.get("study"), "folder": "own_space_healing.laws_to_price"})
-    classed = set(((D.with_classes(D.with_trails(merged)).get("classes") or {}).get("numbers") or {}))
-    held: dict[str, dict] = {}
-    for row in part.get("chains") or []:
-        law = str(row.get("law"))
-        if law not in classed or row.get("n") is None:
-            continue
-        found = held.setdefault(law, {"rates": {}, "starts": set()})
-        if row.get("moves") and row.get("seconds"):
-            found["rates"].setdefault(int(row["n"]), []).append(float(row["seconds"]) / float(row["moves"]))
-        if row.get("ran") and row.get("certified") and int(row.get("accepted_moves") or 0) > 0:
-            found["starts"].add(str(row.get("chain")))
-    rows = []
-    for law, found in sorted(held.items()):
-        if not found["rates"] or not found["starts"]:
-            continue
-        rates = {n: statistics.median(v) for n, v in found["rates"].items()}
-        top = max(rates)
-        rows.append({"law": law, "starts": len(found["starts"]), "from_n": top,
-                     "seconds_per_move": {int(n): rates.get(int(n), rates[top]) for n in sizes}})
-    return rows
-
-
 def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds: dict | None = None,
           probes_at: int | None = None) -> dict:
     per_size: dict = {}
@@ -366,9 +253,6 @@ def price(rows: list[dict], *, sizes=(4096, 16384), seeds: int = 3, read_seconds
             "lengths": list(LENGTHS), "probes_at": probes_at}
 
 
-__all__ = ["LONGEST", "THREE", "AT_START", "BAND", "COLLAPSES", "CONTRACT", "CRITERION", "DAMAGES", "FIRST_CRITERION", "SECOND_CRITERION",
-           "THIRD_CRITERION", "VERSION", "EASES", "FROZEN", "LENGTHS", "LOCAL",
-           "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "WORDS", "continued",
-           "damage_name", "damaged", "gas", "graph_of", "holed", "judged", "known_answers", "law_of", "laws_to_price",
-           "pooled", "price",
-           "readouts", "run_start", "word_of", "words"]
+__all__ = ["LONGEST", "THREE", "AT_START", "BAND", "COLLAPSES", "CONTRACT", "DAMAGES", "EASES", "FROZEN", "LENGTHS",
+           "LOCAL", "LONG", "NONE", "OWN", "READOUTS", "RESTORES", "SCATTERED", "SPREADS", "SWEEPS", "continued",
+           "damage_name", "damaged", "holed", "pooled", "price", "readouts", "run_start", "word_of", "words"]

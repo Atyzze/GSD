@@ -336,7 +336,7 @@ lattice), family, dimension, neighbours, and whether study A runs it. Eight run:
 `triangular`, `cubic`, `bcc`, `fcc`, `tesseract`; the honeycomb is known, a family of the calibration table, and no
 start. The module imports the lattices' builders and nothing of the calibration table's key imports it, so a change to
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
-`GROWN`, and the readers `tools/law_rows.py` and `tools/history_reading.py` are made from it; a design lists the
+`GROWN`, and the reader `tools/law_rows.py` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
 **A job is one start** (1123, the operator, 2026-12-21 16:27: "each law, each start, each rung, is its own equal sim"). A law's run at a
 size is one job for each start and each seed: `scheduling/job_creation.enqueue_simulation_rung` asks a job a seed and a start
@@ -1122,28 +1122,6 @@ read in) and this folder's chain runs at that size: where the record ran a seed 
 once more at it (`dex_check.buy_longer`, by "the second size"), the law's wait restarted, and its reading is the
 longest run of each seed, as at the read-in (955). Each law is asked once (`held["longer"]`).
 
-## Study 186 read against 185 (952)
-
-**The proof run.** Study 186's design (`study_186_design.json`) is 185's, field for field, on 185's own search seeds,
-chain seeds and seed policy (tied), with one plan key more: `focus_plan.search.check` is `every law`, so the register
-(`register.mode_for`) runs every law of dex 185 again here, none taken as recorded. **The comparison**
-(`research/study_compare.py`): both dexes read as parts with every chain's execution rebuilt from its study's design
-(`zone_bench.rebuilt`), so a chain is compared only with the one run the same way (law, N, seed, start, execution);
-a rung only with the reading of the same seeds under the same executions, analysis version and campaign; the words
-and 916 classes against 185's record; each decision sequence (campaign, law, size) against what 185's own facts give
-on this build's rules (`decisions/replay.replay`); each zone of the same class and term set by its centre and its
-edges (`seed_edges.compare`). 186's own runs are compared with every run dex 185 holds under the same execution, and
-floats to 12 significant digits, the floor between the operator's host and another (`study_186_criterion_3.json`).
-**The rehearsals** (`research/proof_rehearsal.py`) run laws of dex 185 again from the dex alone through the worker's
-own one-shot run and the analyser's own analysis and rung summary. **A seed run twice** under two executions (a law
-pushed again at a size with a larger multiplier, say) is two runs: `zone_bench.spec_of` keys a job by its execution
-since 952, where it kept one execution and the last run's chains, so each run is read against its own record.
-**Judged whole at 959** (`study_186_judged.json`): a number that differs is named by the reading behind it
-(`study_compare.provenance`), a sequence still deciding is not apart, a zone is read against the old study's zone of
-its centre, else of its very class and term set, and a longer chain is rebuilt with the ceiling (four times the
-design's) and budget (`longer_chain_budget_scale` times the size's) its folder gave it (`zone_bench.longer_chain_of`),
-so the rehearsal's `--longer` runs the record's longest chain as it ran.
-
 ## The seed policy and the registry of starts (948)
 
 **Tied or islands.** A campaign's `sampling_contract.seed_policy` names how a seed's chains run
@@ -1260,14 +1238,16 @@ their verdict. A click reads every blind batch in the panels below; one batch al
 Campaigns page (1008 took Home's filter panel out).
 
 **How old Home's numbers may be** (`services/api/freshness.py`, 860). The overview is rebuilt in the API every refresh
-period (one tick) when a poll finds it due, as a snapshot on its shelf (`services/api/snapshots.py`, 1036); a
+period (`PAGE_SECONDS`, a quarter of a second) while a page follows it, as a snapshot on its shelf
+(`services/api/snapshots.py`, 1036), and rests four times what its builds took: with 100 laws a snapshot comes every second or two, with
+10,126 laws every three (15 s before the kept parts, "Four times a second", below); a
 campaign whose overview shows nothing leased, running or queued, or that is paused, is due again only after 10
 minutes, its landscape too, and is queued only while a rebuild's turn is free (`study_scope.busy`, 1037: study 192
 had 366 campaigns); the study's view is merged once a change and answers with the campaigns it has, naming the
 rest (`waiting_for`); the study's view answers with the oldest of its batches' snapshots, each
 rebuilt alone, through the API's database slots. The answer carries the age (`source_age_ms`), shown in the FRESHNESS
 tile, and the age past which the page shows the orange banner (`stale_after_ms`): twice one round of the refreshes by
-their own measured build time (`build_ms`), the refresh period, the page's poll and the slowest rebuild times the
+their own measured build time (`build_ms` less `read_once_ms`), the refresh period, the page's poll (a second each at the least, `LOOK_SECONDS`) and the slowest rebuild times the
 waves the batches need through the slots; never under three refresh periods nor over a minute. A rebuild waits 16 s
 for a slot; a batch whose rebuild failed is named in the study's answer (`last_refresh_error`, `refresh_errors`;
 while the view is still pending too, `study_scope.failures`, 1035), and a failure shows the banner whatever the age.
@@ -1289,8 +1269,7 @@ over its seeds) and whether most seeds ended at the degree cap; the law's kind t
 `grown` (any probe on the empty or random start steps within the score's margin at three sizes in a row from 4,096,
 by its value alone; the operator, 2026-11-24 10:43), `small_world` (856: starts agree, and every agreeing chain read at
 the size and a quarter of it reads at both a reach at most twice ln(N/2)/ln(k) + 0.63, a random graph's of its own mean
-degree k, and a d that rises by a tenth: `rule.small_world`, its random reach read on the random start by
-`tools/small_world_reach.py`), `made` (two starts or more agree on d and mean degree within a
+degree k, and a d that rises by a tenth: `rule.small_world`, its random reach read on the random start), `made` (two starts or more agree on d and mean degree within a
 tenth, d at least 1.5), `ring` (the same below 1.5: told from made by the d they agree on, not the mean degree),
 `empty`, `full`, `frozen` (a lattice chain at its own degree, within 5%, that accepted no move), `still` (the same
 with at most 0.05 accepted moves an edge, some), `rewired` (at its own degree, moving more), `moved` (lattice chains
@@ -1515,15 +1494,7 @@ dex's campaign verifies the record on the record's own seeds), as `study_design.
 seeds and never numbers them, so nothing frozen moves. When the edges' campaign runs on other seeds, the dex's sample
 of one reading a zone is bought in a campaign of its own on the record's seeds (`zone_search.verify_campaign`, the
 focus's campaign `V`, made from the edges' spec without the first seed; `register.bought_again`), and a zone's centre
-read at 4,096 is not compared with the record's print (`zone_search.on_the_record_s_seeds`). An edge found on one
-set of seeds is read against the same zone's edge found on another by `operations/seed_edges.py`: the law's within a
-step, the seeds' further or gone.
-
-**A dex read without a run** (936). `operations/compressed_classes.py` names a zone by its role and the lattices it
-keeps, from its central law's `conditions` (the start words that hold at its two largest sizes), and each unread
-start by its piece and reach. `operations/paper_keepers.py` prices every move a law proposes from one node of each
-lattice with the engine's own energy model (`engine._energy_model`, read, not edited), so the energy says which
-lattices are a strict minimum at zero temperature. Neither is read by the score, a gate or a decision.
+read at 4,096 is not compared with the record's print (`zone_search.on_the_record_s_seeds`).
 
 **A dex verified first, then the first zone** (887, `operations/dex_check.py`, `operations/zone_choice.py`). A study
 whose design carries a `dex` entry with `verified_first` (178) makes no seeded campaign in advance: the first dex or
@@ -1746,8 +1717,7 @@ for each start `lit`, how many of the four probes read at each of them, and `rea
 at the top (`SPACE_PROBES`; d_w is the walk's own exponent, 2 on any ordinary space, and is left out), its `step`
 (`quarter`: a whole number within 0.25 of it, else the two it lies between) or, where the three are more than a
 quarter apart, `apart` and no step. `dex_groups.bar` carries them to the page beside `strip`; a zone searched says
-its `central` law and how many of its laws read `alike` to its centre (`standing`). What the dex's laws are, read
-this way and by how far each start was moved, is `tools/dex_patterns.py` (911's notes).
+its `central` law and how many of its laws read `alike` to its centre (`standing`). 
 
 **The condition of every start, a law's class, and parking** (913, `observability/conditions.py`,
 `gsd-conditions-1`; `operations/dex_groups.py`, `gsd-dex-groups-3`). The fingerprint above says what each probe read
@@ -1811,7 +1781,7 @@ stepped nor switched off); the path stays for a plan that turns it on.
 a move is taken when the energy does not rise. A lattice start is the same at every node, so all its moves come down to a short list: what one
 delete, add or swap does to each of the nine counts the terms are made of (at most about 150 different moves a lattice; the empty graph has one).
 `resources/readings/moves_of_the_starts.json` holds that list for the empty start and the six lattices, worked out with the engine's own counts to
-N=65,536 and kept to the size from which it no longer changes (`tools/moves_of_the_starts.py`). A law's energy change for a move is its
+N=65,536 and kept to the size from which it no longer changes; the tool that made it left the tree (`docs/agent/TOOLS_ARCHIVED.md`). A law's energy change for a move is its
 coefficients times the move's counts, plus what the degree terms give, so `reading(spec, start, n)` is a sum over the list and no lattice is built.
 It says one of seven things: `cannot move` (every move raises the energy: the run ends as it began), `a move is taken`, `on the edge of zero` (the
 least change is zero to rounding), `a finite temperature`, `its nodes differ` (the random start), `a term with no count here`, `a size with no
@@ -2452,7 +2422,7 @@ drawn with the page's own styles in an SVG image and painted on a canvas). **Sin
 identity card (its long words on its name, for a pointer resting there), and the table is the **controls**, a panel of
 its own that folds (`#lawControls`): N, time a seed, its growth, memory a seed, its growth, seeds (read, queued, paused
 with their state saved), progress (a bar only for a seed evolving or probed now, at most three sharing the width, each
-with a clock of its time so far that ticks every second, `pushTick`) and one button. (since 1091 one table with
+with a clock of its time so far drawn on the page's tick, `pushTick`) and one button. (since 1091 one table with
 the starts': "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
@@ -2623,14 +2593,15 @@ of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervi
 bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.zip`); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
-the header's clock shows the server's time on its last answer (its `Date`), every second, amber after twelve
+the header's clock shows the server's time on its last answer (its `Date`) or pulse, every second, amber after twelve
 without one. *Working now* gives the second size's runs a role of their own (`zone_live.CLASSING`) and holds its
-columns at fixed widths. **The pages update in place** (930). One tick of a second in `system.js`
-(`GSD_SYSTEM.every(key, fn)`; four seconds to 1121): each box joins it with a key whose hash spreads it over the second, is skipped
+columns at fixed widths. **The pages update in place** (930). One tick of a quarter second in `system.js`
+(`GSD_SYSTEM.every(key, fn)`; four seconds to 1121, one to 1132): each box joins it with a key whose hash spreads it over the tick, asks when it was told that
+something moved and a second after it last asked where nothing was said, and is skipped
 while the tab is hidden, while its last call runs and for four times what that call took (`REST_SHARE`); the header, the Dex and Top pages and the law page are boxes.
 Every JSON answer of the API carries an `ETag`, the hash of its body (`services/api/revisions.py`), and a read that
-sends it back as `If-None-Match` is answered 304 with no body; the web process passes both headers through
-(`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path. In place of
+sends it back as `If-None-Match` is answered 304 with no body, or 226 with what changed ("Four times a second", below); the web process passes the headers through
+(`web/main.py`, `web/streaming.relay`), and `GSD_SYSTEM.getFresh` keeps the last answer of each path, which no page may edit. In place of
 `innerHTML` the panels that update are patched (`GSD_SYSTEM.patchChildren`, `patchHtml`; `liveHost` makes a
 panel's own `innerHTML` patch): a node is kept and its attributes and text brought up to date, children matched by
 `data-key` or `id` and else by place; a node marked `data-keep` is never touched, one marked `data-drawn` is kept
@@ -2718,8 +2689,8 @@ reading until its probes end.
 **The pages are told of every change of the work** (894, `services/api/events.py`). Postgres notifies `gsd_work` on
 every change of a run, a probe and a rung summary rebuilt (the triggers of `schema.sql`, which also wake the workers).
 `/api/events` is a Server-Sent Events stream: for each page that follows, the API listens on a connection of its own,
-gathers what came within `GATHER_SECONDS` (`gathered`: the tables and statuses, `readings` when a probe or a rebuild
-is done, `runs` when a run is done, failed or queued), sends it as an event `work`, and a ping every `PING_SECONDS`;
+gathers what came within a page's tick (`gathered`: the tables and statuses, `readings` when a probe or a rebuild
+is done, `runs` when a run is done, failed or queued), sends it as an event `work`, and beside it a `pulse` ("Four times a second", below);
 a reading drops the cached structure and curves answers (`ANSWERS.forget`). At most `MOST` (8) pages follow at once;
 a ninth is answered 503 and polls. **The web service follows one stream for every page** (1037,
 `services/web/fanout.py`): the first page that asks opens the API's stream, every page after it is a follower given
@@ -2730,9 +2701,35 @@ API's own clients'. In the browser one tab a browser holds the stream (1035): `G
 localStorage lease renewed every 2 s where there is none), the tab that holds it opens the `EventSource` and passes
 each event to the browser's other tabs over a `BroadcastChannel`, and when it closes another takes the lock. A
 hidden tab polls nothing (`every`), a 503's `Retry-After` is kept with jitter, and a fetch ends at 35 s (a POST at
-330 s). `onWork` calls each page's handler after `WORK_GATHER_MS`: the header's overview at once (its poll every 15 seconds while the stream is open,
-every 4 without it), the Top and Map pages, Home's selection and landscape on a reading, and the law page
-(`followLaw`, at most every 15 seconds, keeping the scroll, not while a tooltip is pinned or the tab is hidden).
+330 s). `onWork` calls each page's handler at once and then at most once in `WORK_GATHER_MS` (a second): the Top and Map pages, Home's selection and landscape on a reading, and the law page
+(`followLaw`, at most every 15 seconds, keeping the scroll, not while a tooltip is pinned or the tab is hidden). The header asks when its overview was
+built anew, and every four seconds where the stream says nothing (every second without a stream).
+
+**Four times a second** (the operator, 2026-12-22 20:35: "a steady tick rate of 0.25, 4 refreshes/updates per second by default for all visuals elements",
+the Explorer's list apart: "we obviously don't want to reload that entire list"). `domain/cadence.PAGE_SECONDS` is 0.25 s; `TICK_SECONDS`, the engines' and
+the fleet's, stays 4. What a page draws comes by the way that costs least:
+
+* *What the browser can work out itself it draws itself.* `GSD_SYSTEM.every.frame(key, draw)` is called four times a second while the tab is shown and asks
+  the server nothing: the clocks of the runs, their bars, the time left, the header's clock (`drawLiveFrame`, the law page's `pushTick`, the Dex page's `tick`).
+* *What a sensor reads is said on the stream.* The `pulse` (`services/api/pulse.py`, `gsd-pulse-1`) carries four times a second what changed of the processor, memory, disk,
+  temperature and power, to the digit a page draws, each second the server's time, and the names of what was built anew since the last (`moved`: `overview:<campaign>`, `landscape:<campaign or study>`).
+  The sensors are read once a tick however many pages follow; the processor's share and the disk's rates are over the last second (`observability/host_resources.WINDOW_SECONDS`), so
+  a quarter second's noise is not drawn. A beat with nothing to say is not sent. The API keeps new the overviews a page asked for in the last three ticks (`overview_route.Overviews`).
+* *What the database knows is asked for when it moved, and only what changed is sent.* A page sends `A-IM: gsd-delta-1` with its `If-None-Match` (the form of RFC 3229), and an answer that shares
+  most of what the page holds comes back as status 226, `IM: gsd-delta-1`, the difference in a grammar of four forms (`services/api/deltas.py`: a value, an object's fields, a list's places, a list's runs of rows told apart by
+  their name), laid on by `applied` in `system.js`; Home's 146 KB is 1 to 6 KB on the wire. The API holds the answers it last gave (32 MB, the oldest let go), so
+  a page whose answer it no longer holds, or a reader that does not ask, is given the whole. The landscape is a file, so its worker leaves the difference from the revision before beside it (`<landscape>.delta.json`) and `?since=<revision>` answers it.
+* *The Explorer reads its list once and then follows the journal.* Each change of a law's state is a row of `candidate_state_history`; the list says the newest it holds (`since`), and
+  `/api/explorer/changes?since=<event>&campaign=<id or study>` (`services/api/explorer_rows.py`, `gsd-explorer-changes-1`) gives the rows of the laws that moved after it, built by the function that
+  builds the list's own (`node`), 500 laws an answer, the last two seconds said twice since two transactions may end in the other order than they took their numbers. The page redraws those rows and leaves the others as they stand. The
+  list itself is kept an hour (`EXPLORER_LIST_SECONDS`), as a reader catches up from any point.
+* *What counts the whole database is kept and read again behind* (`services/api/kept_parts.py`): the overview's counts, stranded laws, supply and ladder, where one took 0.05 s or more, are served as last read and
+  read anew on a thread of their own once they have rested four times what they took, the longest overdue first, 32 s old at most. `/api/capacity` lists them (`kept_parts`) beside what the differences saved (`deltas`).
+
+So the clocks, bars and sensors move four times a second whatever the study's size; a row, a count or a point moves when a snapshot finds it changed, which with four rests to a build is a second or two in a small study and about
+three seconds with 10,000 laws. `REST_SHARE` is what stands between the two: a snapshot four times a second would hold a core and the database for the pages alone. No framework is used: measured
+2026-12-22, a virtual DOM or a patching library is 2 to 26 KB more on the page and replaces only `patchHtml`, none of them carries the difference, the journal or the pulse, and a Python UI framework (NiceGUI, Streamlit, Dash, Reflex, Panel: 8 to 26 MB, 12 to 26
+packages) would replace the pages whole.
 
 **A zone's search** (890, `operations/zone_search.py`, `observability/likeness.py`). A law taken into focus by the zone
 rule (887) is searched instead of ringed: `focus.start_next` calls `zone_search.begin`, and `focus.advance` hands each
@@ -3134,8 +3131,7 @@ catalog is `research/report_catalog.py`.
   (`reporting/study_tables.py`, a row per
   law and per law and rung, `*.ndjson.gz`, `draws.ndjson.gz` among them, and since 798 `decisions.ndjson.gz`, every decision with its inputs; each law's row carries its regime,
   and since 860 the law whole (`spec`, its fingerprint its id) and the folder's own score of it (`law_score`, the
-  score board's entry), so a study can start from a bundle's laws (`tools/laws_of_a_bundle.py` draws an older
-  bundle's again from its design's seeds);
+  score board's entry), so a study can start from a bundle's laws;
   since 836 `chains.ndjson.gz`, a row per seed and chain from each run's compact evidence in the folder's blob store
   (`var/blobs`), its final and peak edges and mean degree, whether it ended at the cap and the seed's peak memory, read
   by `tools/cap_reading.py`; since 841 also its moves, the moves it accepted (none means no edge changed), its work in
@@ -3144,7 +3140,7 @@ catalog is `research/report_catalog.py`.
 * every campaign's bundle, `campaign_<id>_reports_<utc>_<rev>/`: its reports as numbered JSON files with a `body`, and
   `evidence/` (`memory_ledger.json`, `system.json`, `calibration.json`, `probe_calibration.json`, API samples).
 
-`tools/study_explorer.py` writes the pages and `advice.json` for a bundle that lacks them. `reporting/study_reading.py`
+`reporting/study_reading.py`
 reads a bundle the same way every time (`tools/read_bundle.py --against` sets two side by side) and writes nothing
 into it. A bundle holds only the cycles
 finished in its own request, checks each part before it writes (`report_bundle.check_coherence`), names every campaign
@@ -3200,20 +3196,7 @@ probes), `tools/replication_conrady.py` (paper 2), `tools/replication_konopka.py
 energy and the instrument's readings, never its decisions; the papers are cited by arXiv id and version in
 `docs/RESEARCH_METHOD.md`, "The papers read".
 
-**The planted control** (`research/planted_control.py`, `tools/planted_control.py`, gsd-planted-control-1, 923)
-asks whether the moves and the budget can reach a known graph from empty when the energy names each of its edges.
-It runs the Python engine's own `run_simulation` and changes no source of it: for the length of a run the engine's
-`GraphState` is a subclass whose `op_deltas` signs the edge count by the target (-1 for a target edge, +1 for any
-other), so the law of one term, `edge_count` at +1, at zero temperature, is the planted energy less the target's
-size; the class is put back in a `finally`. A chain of 30 sweeps is continued from its checkpoint in steps a
-quarter longer until the target is whole or the engine stops at the survey's budget, which a seed's two chains
-share (`chains.run_chains`: the work of the other chains is taken from a chain's room). What a run records is read
-from the checkpoint's own blocks, stopped or not: a chain's moves (`accounting.parts.moves`), the move its last
-target edge went in (`last_decrease_move`), the moves that lowered its energy by kind and scope
-(`accounting.counts`), each chain's work, and the chain the budget ran out in. The Rust engine has no planted
-energy and is not run.
-
-**The damaged tori** (`research/damaged_torus.py`, `tools/damaged_torus.py`, gsd-damaged-torus-1, 924) ask what
+**The damaged tori** (`research/damaged_torus.py`, gsd-damaged-torus-1, 924) ask what
 the lattice law P1 does with a torus it is given damaged. Nothing of an engine is replaced: the engine a worker
 resolves (`engine_registry.resolve_engine`) is called as a job calls it, with `given_start` and `more_given`
 carrying edge lists, so one run of a seed holds the chain from empty and a chain from each start, and a start
@@ -3224,7 +3207,7 @@ checkpoint's block: the edges that differ from the torus by label, its energy be
 (`research/chained_family.read_graph`). `checks` holds the criterion's nine predictions over the medians and
 names each place one fails.
 
-**The mender screen** (`research/mender_screen.py`, `tools/mender_screen.py`, gsd-mender-screen-1, 926) asks of
+**The mender screen** (`research/mender_screen.py`, gsd-mender-screen-1, 926) asks of
 every law a dex parks as a keeper whether it mends a lattice or only keeps one that is whole. `keepers` takes
 them from a dex by the dex's own classing (`observability/conditions.class_of`, role `keeps`), each with the
 lattices it keeps; `lattice` is the start's own graph (`measurements/starts`), `rewired` the same with a share of
@@ -3304,7 +3287,7 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   every asker meanwhile, the first too, is told at once that the study's counts are being gathered (503, retryable).
   **A viewer reads snapshots** (1036, `services/api/snapshots.py`): a `Shelf` keeps each product built by one
   producer at a time (the batch overviews, the Reports page's status), serves what it holds with its age however many
-  ask, starts one rebuild when an asker finds it older than its age (a second for an overview, or four times what the snapshots of the
+  ask, starts one rebuild when an asker finds it older than its age (a page's tick for an overview, or four times what the snapshots of the
   campaigns at work took together where that is longer, 16 s at most: `freshness.rest_seconds`, 1122; 2 s for the reports'
   status, 15 s for the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
   (`turns`; a rebuild waits 60 s for its turn and one that waits longer is let go, not failed), so a page and the
@@ -3368,7 +3351,7 @@ record of a write keeps them without their specs (`dex.held_said`). In the chain
   (`dashboard_limit.cached`, 1035), and the gate's own writes drop its answers at once; the rows they read are written all the time, so the answer
   is withdrawn on its own age rather than keyed by them.
 * **A landscape is built again only when what it reads was written** (829). Every page asks for the landscape's meta
-  every second, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
+  every four seconds and when the stream says it was built, and from 16 s old (`DASHBOARD_LANDSCAPE_TTL_SECONDS`) a batch's landscape is due; before it starts
   `services/api/landscape_worker.py`, the API reads the landscape's inputs (`services/api/landscape_inputs.py`): the
   write counters PostgreSQL keeps for every table the landscape reads (`pg_stat_user_tables`, inserts, updates and
   deletes; `TABLES`) and a digest of the score boards in `control` (`law_scores:`), in one short query. The worker

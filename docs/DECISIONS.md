@@ -306,7 +306,7 @@ it was learned from (a budget raised on a finished batch, a batch paused, archiv
 or not active is not read, but by itself. So the share a law meets, and the signatures it is held to, depend on the
 study's laws and not on which finished first. The group, its laws, the decisions read and, where the study reads more
 than one batch, the batches read with their places (`campaigns`) are in the decision's inputs (`learned`), so a
-decision replays; one made on one campaign replays as recorded. On study 170's bundle (`tools/counters_reading.py`, criterion
+decision replays; one made on one campaign replays as recorded. On study 170's bundle (its reader left the tree, `docs/agent/TOOLS_ARCHIVED.md`; criterion
 `study_counters_criterion.json`): read as one study, the shares 527 of its 4,808 learned decisions met change, all
 from 4,096, and none of their decisions does. Below `let_through_from` (4,096) every verdict is recorded and every law goes on: the base block records
 only, and each verdict is checked one size up. From it a gate lets 10% through, drawn a size at a time by a hash of

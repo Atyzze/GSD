@@ -92,24 +92,6 @@ def test_a_stratified_batch_holds_each_law_in_the_stratum_its_stream_drew():
     assert held["zeroT/sees more/3-4 terms"] > 0.3 * 120, "the allocation, not the measure, decides what is held"
 
 
-def test_the_ledger_s_shares_are_the_measure_s():
-    grid = dict(GRID, **PAPER["grid"])
-    ledger: list = []
-    blind.blind_batch(random.Random(0), 150, WHITELIST, grid, set(), set(), fingerprint=dsl.fingerprint,
-                      physical_identity=dsl.fingerprint, complexity_budget=BUDGET,
-                      streams=lambda i: blind.law_stream(32, i), ledger=ledger)
-    shares = S.stratum_shares(ledger)
-    rng = random.Random(5)
-    plain = Counter(S.stratum_of(blind.blind_law(rng, WHITELIST, GRID, complexity_budget=BUDGET))
-                    for _ in range(4000))
-    assert shares["streams"] == 150 and shares["valid_draws"] > 150
-    for h in S.STRATA:
-        row = shares["strata"][h]
-        truth = plain[h] / 4000
-        spread = math.hypot(row["se"], math.sqrt(truth * (1 - truth) / 4000))
-        assert abs(row["share"] - truth) < 4 * spread + 1e-9, (h, row, truth)
-
-
 def _ledger(streams: list[list[str]], outcome_of=None) -> list[dict]:
     rows = []
     for index, strata in enumerate(streams):
@@ -118,49 +100,3 @@ def _ledger(streams: list[list[str]], outcome_of=None) -> list[dict]:
                          "outcome": (outcome_of or (lambda p, n: "admitted" if p == n - 1 else "set_aside"))(
                              position, len(strata))})
     return rows
-
-
-def test_shares_count_every_valid_draw_and_nothing_refused():
-    a, b = "zeroT/sees more/3-4 terms", "finiteT/degree-only/1-2 terms"
-    rows = _ledger([[b, b, a], [a], [b, a], [b, b, b, a]])
-    rows.append({"stream_index": 0, "draw_index": 9, "law": _law_in(b), "outcome": "invalid:over_budget"})
-    rows.append({"stream_index": 1, "draw_index": 9, "law": _law_in(b), "outcome": "duplicate_identity"})
-    shares = S.stratum_shares(rows)
-    assert shares["valid_draws"] == 11 and shares["streams"] == 4
-    assert shares["strata"][a]["share"] == pytest.approx(4 / 11)
-    assert shares["strata"][b]["share"] == pytest.approx(7 / 11)
-    assert shares["strata"]["zeroT/degree-only/1-2 terms"]["share"] == 0.0
-    assert shares["strata"][a]["se"] > 0
-
-
-def test_the_ratio_estimate_is_consistent_when_every_stream_stops_at_one_stratum():
-    a, b = "zeroT/sees more/3-4 terms", "finiteT/sees more/1-2 terms"
-    rng = random.Random(7)
-    streams = []
-    for _ in range(3000):
-        run = []
-        while True:
-            run.append(a if rng.random() < 0.2 else b)
-            if run[-1] == a:
-                break
-        streams.append(run)
-    shares = S.stratum_shares(_ledger(streams))
-    assert abs(shares["strata"][a]["share"] - 0.2) < 3 * shares["strata"][a]["se"]
-    assert 0.002 < shares["strata"][a]["se"] < 0.01
-
-
-def test_a_rate_reweights_to_the_measure_with_its_error():
-    a, b = "zeroT/sees more/3-4 terms", "finiteT/degree-only/1-2 terms"
-    rows = _ledger([[b, b, b, a]] * 50 + [[b, a]] * 50)
-    result = S.reweighted_rate(rows, {a: (30, 100), b: (2, 200)})
-    assert result["rate"] == pytest.approx(1 / 3 * 0.3 + 2 / 3 * 0.01)
-    rates = math.sqrt((1 / 3) ** 2 * 0.3 * 0.7 / 100 + (2 / 3) ** 2 * 0.01 * 0.99 / 200)
-    assert result["se_rates"] == pytest.approx(rates)
-    assert result["se"] > result["se_rates"] and result["se_shares"] > 0
-    assert result["by_stratum"][a]["share"] == pytest.approx(1 / 3)
-
-
-def test_a_stratum_on_the_measure_with_no_law_measured_leaves_the_rate_unknown():
-    a, b = "zeroT/sees more/3-4 terms", "finiteT/degree-only/1-2 terms"
-    result = S.reweighted_rate(_ledger([[b, a], [a]]), {a: (1, 10)})
-    assert result["rate"] is None and result["uncovered"] == [b]

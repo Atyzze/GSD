@@ -621,7 +621,7 @@
     count('mapFocusListCount',((f.lists||{}).focus||[]).length);count('mapQueueCount',foldCount(view,'queue',f.queue));count('mapDoneCount',foldCount(view,'done',f.done));
     count('mapPushEndedCount',foldCount(view,'pushes_ended',view&&view.push&&view.push.done));count('mapZonesDoneCount',foldCount(view,'zones_done',check.zones));count('mapRegionsCount',foldCount(view,'regions',f.regions));count('mapDexLawsCount',foldCount(view,'dex_laws',check.laws));
     wire();foldsOpen();
-    if(!ticking&&typeof setInterval==='function'){ticking=true;setInterval(tick,1000)}}
+    if(!ticking&&SYS.every&&SYS.every.frame){ticking=true;SYS.every.frame('dex clocks',tick)}}
   function value(id){const el=document.getElementById(id);return el?el.value:''}
   function bodyFor(button){
     const what=button.getAttribute('data-map-do'), law=button.getAttribute('data-map-law');

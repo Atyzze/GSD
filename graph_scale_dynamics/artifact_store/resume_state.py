@@ -99,17 +99,6 @@ def unpacking(shared: dict):
     return unpack
 
 
-def unpacked(value, shared: dict | None = None):
-    shared = {} if shared is None else shared
-    if isinstance(value, dict):
-        if PACKED in value and "data" in value:
-            return unpacked_list(value, shared)
-        return {key: unpacked(item, shared) for key, item in value.items()}
-    if isinstance(value, list):
-        return [unpacked(item, shared) for item in value]
-    return value
-
-
 def let_go_of_its_states(state: dict | None) -> None:
     if state is not None:
         for key in HELD_STATES:

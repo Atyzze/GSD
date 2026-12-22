@@ -47,20 +47,6 @@ Carry a calibration table across an edit: re-measure a sample, re-stamp only if 
     python3 tools/adopt_calibration.py [--sample 2]            # dry run
     python3 tools/adopt_calibration.py --apply --why "<the edit>"
 
-## tools/base_block_reading.py
-
-The laws whose chains read nothing on the base block (781; the operator's first gate of 2026-11-14 18:37): from an
-unpacked study bundle's report 28 (`every_chain.laws`, each chain's probe means by size, and `seeds`, each seed's
-seconds), the control campaigns left out by `study.json`. For every law that ran 4,096 nodes: whether any chain read
-any probe at 64 to 4,096, and at 1,024 and 4,096, where a reading is relied on; for each that read nothing there and
-was measured at 16,384, what each chain read from 16,384 up, its class in the starts' reading, the decision that took
-it there, and the seconds its seeds spent from 16,384 up. Since 782 it also counts what the gate itself did (the laws
-`nothing_read` parked, by id, and its row of report 28's gate tree: withheld, let through, spent) and the laws a seed
-of which ended at its budget in work somewhere (report 28's `budget_ended_at`, since 806). A reading means a probe mean any seed gave, which a refusing bucket may
-still carry: the gate reads the engine's readings, so the two counts can differ, and the reader says both.
-
-    python3 tools/base_block_reading.py <unpacked bundle> [--json <out>]
-
 ## tools/baseline.py
 
 Whether the science still holds: the freeze, the calibration, the estimators, the cost.
@@ -114,13 +100,6 @@ when the crate version moved.
 
     ./tools/build_engine.sh
 
-## tools/calibrate_census_memory.py
-
-Each calibration family's census memory price.
-
-    python3 tools/calibrate_census_memory.py            # measure and write the committed table
-    python3 tools/calibrate_census_memory.py --check    # compare, write nothing
-
 ## tools/calibrate_margins.py
 
 d_s's two AICc margin bands for each calibration family, rung by rung, from the seed table.
@@ -168,32 +147,6 @@ would have ended there, so its readings at that size are not what this reads. Ab
 
     python3 tools/cap_reading.py <bundle or its .zip> [--caps 16 24] [--json <out>]
 
-## tools/class_compression.py
-
-A dex's zones named by their role and the lattices they keep (936, `operations/compressed_classes.py`, contract
-`gsd-compressed-classes-1`), from each central law's start words that hold at the two largest sizes it was read at
-(`settled`). The role, first that applies: **makes a line** (empty or random reads a line), **changes a lattice**
-(one reads another dimension), **turns a lattice into a line**, **keeps a lattice**, **keeps nothing**; beside it the
-lattices kept. Each group lists the classes the register finds for its zones. Every unread start is named too: **a
-random graph at its degree** where one piece holds 99% of the nodes and its reach is within 1.5 times a random
-graph's of the same degree, **in pieces** where the largest holds under half, else unread otherwise.
-
-    python3 tools/class_compression.py <dex> [--json <out>]
-
-184's dex of 14:11Z: 116 zones in 30 groups where the register finds 44 classes (keeps a lattice 69, changes a
-lattice 26, makes a line 11, turns a lattice into a line 6, keeps nothing 4); of 1,433 unread starts 1,032 are a
-random graph at its degree (72%), 254 in pieces.
-
-## tools/cluster_reading.py
-
-Every law read at 1,024 on every chain it runs (the eight starts, from `measurements/starts.py` since 824; contract 2)
-clustered by what its chains read there and on to 4,096 (k-means, k by the silhouette), the starts' classes, the dimension test's kinds and
-the fates read against the clusters after. Recorded, never judged. A k at the edge of the range searched is said as
-the search's bound, not a finding (at 736 it was the lowest, 4), and so is the share of laws whose unread probes were
-given their feature's mean (748).
-
-    python3 tools/cluster_reading.py <study bundle> --json <out> --md <out>
-
 ## tools/collect_calibration.py
 
 The folder's calibration table packed for the archive's seed, and installed as the seed.
@@ -213,26 +166,6 @@ suite and refuses the rest, each with its reason: another contract's, another su
 current under this tree, one without its cells past the ladders, and a reduced one (fewer seeds or shorter ladders
 than the whole table); `--partial` takes an incomplete one, deliberately.
 
-## tools/counters_reading.py
-
-The gates' counters read two ways on a study bundle (831): what each batch of the study learned from its own laws,
-recomputed from the bundle's decisions at the fixed points and held to what every learned decision recorded, and what
-it would have learned from every batch of the study at the same points, with each decision whose shares change
-replayed on them (`decisions/replay.replay`). Since 835 it holds the shares and signatures a law met at its size, not
-the rows its decision listed, so a decision 834 made the determined way, which lists none, is compared on what it met
-(on 171's progress bundle: 2,687 learned decisions, 0 differ). Criterion `study_counters_criterion.json` (C1 to C4);
-exits 1 unless C1 to C3 hold. It reads every decision of the bundle, about 15 s on 170's 9,843; since 842 from a
-disk index (`tools/decision_index.py`), one decision at a time, so 139 MB on 172's last bundle where it held 1 GB.
-
-    python3 tools/counters_reading.py <bundle or its .zip> [--json <out>]
-
-## tools/coverage_reading.py
-
-How evenly a stratified blind study drew and ran its declared space, axis by axis within each stratum (contract
-`gsd-coverage-reading-1`); about five minutes on two cores.
-
-    python3 tools/coverage_reading.py <bundle> [--sample 100000] [--seed 160] [--workers 2] --json <out> --md <out>
-
 ## tools/curvature_known_answers.py
 
 The curvature probe against Ollivier's curvature, edge by edge (contract `gsd-curvature-known-answers-1`,
@@ -248,16 +181,9 @@ The decisions of a bundle on disk, for the readers that read every decision (842
 `tables/decisions.ndjson.gz` copied once into a SQLite file in a scratch folder, each row's own line kept, and read
 from there law by law (`by_law`), each law's latest decision at a size (`latest`), each law's last decision
 (`last_of_each_law`), every row in decision order (`every`) or one row by its id (`row`). The readers hold one law's
-decisions at a time, so their memory stays flat with the study's size: on 172's last bundle `tools/counters_reading.py`
-went from 1,032 MB to 139 and `tools/design_on_a_bundle.py` from 1,278 to 273, each reading as before byte for byte. The disk is the decisions' own size (about 40 GB at 100,000 laws).
+decisions at a time, so their memory stays flat with the study's size: on 172's last bundle `tools/design_on_a_bundle.py`
+went from 1,278 MB to 273, reading as before byte for byte. The disk is the decisions' own size (about 40 GB at 100,000 laws).
 A library, not a command.
-
-## tools/deep_reading.py
-
-The laws of a study that reached 65,536 nodes or more, and every start of those that hold, select or grow nothing
-(contract `gsd-deep-reading-1`; analysis round 4).
-
-    python3 tools/deep_reading.py <study bundle> --json <out> --md <out>
 
 ## tools/diagrams/export_mermaid.js, tools/diagrams/flatten_in_browser.js
 
@@ -265,15 +191,6 @@ A Mermaid chart exported as a flat standalone SVG through Playwright's Chromium 
 9); check it with `tools/check_svg.py`.
 
     node export_mermaid.js <chart.mmd> <out.svg> "<title>"
-
-## tools/d_s_error_check.py
-
-d_s's reported error judged against the spread of its readings over eight seeds (800), on the held-out graphs of
-`graph_scale_dynamics/resources/readings/d_s_error_criterion.json`, committed before they were measured; it writes
-`d_s_error_judged.json`. The error is the bootstrap over the walk's own probes; the analytic bound beside it ran about
-ten times the seeds' spread.
-
-    python3 tools/d_s_error_check.py --json <where to write the judged reading>
 
 ## tools/design_on_a_bundle.py
 
@@ -293,18 +210,6 @@ reads one law at a time from a disk index (`tools/decision_index.py`): 273 MB on
 
     python3 tools/design_on_a_bundle.py <bundle or its folder> --design <study or file> [--laws <n>]
                                         [--every-campaign] [--json <out>]
-
-## tools/dimension_reading.py
-
-A study's bundle read with the dimension test (contract `gsd-dimension-reading-1`): every chain of every law from
-1,024 nodes judged by `research/dimension_test.judge_chain` as frozen at 729; the laws grown into a dimension from empty
-or the random start, the lattice starts that changed theirs, each marked a line or beyond what the test was checked on,
-and what the old rules did with them.
-The test reads a chain only at the sizes it can use (one piece, a degree inside its window), so a chain whose larger
-sizes fell apart or left the window is judged at its last usable one: each is named with its top size and why every
-larger size was dropped, and counted (748; the dimensional ones on the page, all in the JSON).
-
-    python3 tools/dimension_reading.py <study bundle> --json <out> --md <out>
 
 ## tools/dimension_test.py
 
@@ -330,31 +235,13 @@ The settling rule's finite-size slack, fitted from the seed calibration table.
     python3 tools/finite_size_tolerance.py            # whether the committed fits are current
     python3 tools/finite_size_tolerance.py --write    # fit again from calibration/seed_table.json
 
-## tools/damaged_torus.py
-
-The lattice law from damaged tori (924, contract `gsd-damaged-torus-1`; criterion
-`graph_scale_dynamics/resources/readings/damaged_torus_criterion.json`, D1 to D9, committed before its seeds ran):
-how much of a square torus P1's law must be given before it keeps it, and before it mends what is missing. `run`
-runs the criterion's 90 runs on the engine a worker resolves on the host (`research/damaged_torus.py`): one run a
-seed holds the chain from empty and a chain from the torus whole and with 1 in 256, 1 in 64, 1 in 16, 1 in 4 and
-all of its edges rewired, by the law's own moves or by the engines' local walk, at beta 1, 2, 4, 8 or zero
-temperature, 250 sweeps or 2,500; a run already in the file is not run again. `judge` reads the file against the
-criterion and writes, for each way of moving, temperature and length, the largest damage that is mended (none),
-where each failing prediction fails, and every start's end: the edges that differ from the torus beside the
-start's, the energy beside the torus's, squares, nodes of degree 4, and the probes on the ladder's first seed. The
-90 runs are `graph_scale_dynamics/resources/readings/damaged_torus_1_runs.json` (a quarter of an hour of two
-cores on the Rust engine); judged: `docs/readings/damaged_torus_1_judged.md` (D1 and D8 fail).
-
-    python3 tools/damaged_torus.py run --out <runs.json> [--jobs 2]
-    python3 tools/damaged_torus.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
-
 ## tools/load_dashboard.py
 
 The dashboard under load (1036, `gsd-load-dashboard-1`; the operator, 2026-12-10, a room of a few dozen viewers). It
 runs the dashboard's own web and API servers in one process over a timed stand-in database (an overview snapshot
 1.2 s, a query 25 ms, a connection 5 ms, a landscape 20 s, a work event every 2 s, the study's scan 2 s; each a flag
 or `TIMINGS`), and drives `--viewers` browsers of six connections each, `--tabs` tabs a browser sharing one event
-stream and polling as the pages do while shown (`--hidden` of them hidden), with the operator pressing make the study
+stream, asking as the pages do while shown (the header when the stream says it was built anew and at least every four seconds, each answer sent as what changed; `gsd-load-dashboard-3`) (`--hidden` of them hidden), with the operator pressing make the study
 bundle every `--press-every` seconds (0 for never). It says for each route how often it was asked and answered, its
 median, 99th percentile and slowest time and its refusals, after the first quarter of the run; the stand-in's queries a
 minute and the part of them made on a request's own thread (`in_requests_per_minute`, 0 when every viewer reads a
@@ -380,90 +267,6 @@ fleet's runs finished and CPU-hours an hour beside it (`tables/runs.ndjson.gz`).
 far" (shorter than four hours) or "misses the target" with each miss. A bundle made before 1039 has no record.
 
     python3 tools/dashboard_soak_reading.py <bundle or its folder> [--json <file>]
-
-## tools/mender_screen.py
-
-The parked keepers tested for mending (926, contract `gsd-mender-screen-1`; criterion
-`graph_scale_dynamics/resources/readings/mender_screen_criterion.json`, M1 to M4, committed before its seeds ran).
-`keepers` reads a dex's `dex.json` and writes the laws its classing parks as keeping a lattice, each with the
-lattices it keeps (`resources/readings/mender_screen_1_keepers.json`: 150 laws, 175 pairs, of the dex of study 183;
-the operator's dex stays outside the tree, so unpack it in a directory of its own and run this with `-I`). `run`
-starts every law at every lattice it keeps, whole and with 1 edge in 256 rewired, at 4,096 nodes for 250 sweeps
-on three seeds, with P1 as the control, on the engine a worker resolves and under the survey's cap of mean degree
-and work budget (`research/mender_screen.py`); a run already in the file is not run again. `judge` gives each pair
-one of seven words on the medians (mends, clears, eases, frozen, spreads, collapses, loses), counts them by
-lattice, names the ten that end nearest, reports the probes on the first seed and judges the four predictions.
-The 528 runs are `graph_scale_dynamics/resources/readings/mender_screen_1_runs.json` (25 minutes of two cores on
-the Rust engine); judged: `docs/readings/mender_screen_1_judged.md` (passes; none mends).
-
-    python3 -I tools/mender_screen.py keepers <dex folder>/dex.json --out <keepers.json>
-    python3 tools/mender_screen.py run --out <runs.json> [--jobs 2]
-    python3 tools/mender_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
-
-## tools/healing_screen.py
-
-Every zone's central law ranked by what it heals (940, contract `gsd-healing-screen-1`; criterion
-`graph_scale_dynamics/resources/readings/healing_screen_criterion.json`, H1 to H6, committed before its seeds ran).
-`laws` reads a dex's `dex.json` and writes each zone's central law with its spec, its found class and what its
-starts end as in the dex (`resources/readings/healing_screen_1_laws.json`: 45 laws of 108 zones, of study 185's dex
-of 2026-12-02 17:40Z; unpack the operator's dex in a directory of its own and run this with `-I`). `run` starts
-every law at all six lattices, whole and with 1 edge in 256 and 1 in 16 rewired in the same run, at 4,096 nodes for
-250 sweeps on three seeds, with P1 on the square lattice as the control, on the engine a worker resolves and under
-the survey's cap of mean degree and work budget (`research/healing_screen.py`); a run already in the file is not run
-again. `judge` gives each pair and damage one of eight words on the medians (926's seven and *fills*), ranks the
-laws by points, reads the pairs that heal closer (how far each damaged end lies from the whole start's end, of the
-damage put, and what the probes read on the first seed), counts the words by lattice and damage and judges the six
-predictions. The 813 runs are `graph_scale_dynamics/resources/readings/healing_screen_1_runs.json` (35 minutes of
-two cores on the Rust engine); judged: `docs/readings/healing_screen_1_judged.md` (H3 and H6 fail; none mends).
-
-    python3 -I tools/healing_screen.py laws <dex folder>/dex.json --out <laws.json>
-    python3 tools/healing_screen.py run --out <runs.json> [--jobs 2]
-    python3 tools/healing_screen.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
-
-## tools/healing_longer.py
-
-The laws that clear a damage, run longer and larger (941, contract `gsd-healing-longer-1`; criterion
-`graph_scale_dynamics/resources/readings/healing_longer_criterion.json`, K1 to K6, committed before its seeds ran).
-`laws` takes every pair of a law and a lattice that 940's healing screen read as healed nearer the lattice than the
-damage put it, and every pair 926's mender screen read as cleared, with their specs from the two screens' law files
-(`resources/readings/healing_longer_1_laws.json`: 9 pairs of 8 laws). `run` runs them and P1 on the square lattice in
-the criterion's three arms (4,096 nodes for 2,500 sweeps, 16,384 for 250 and for 2,500), whole and at 1 in 256 and 1 in
-16 in one run, three seeds each, the heaviest arm first; a run already in the file is not run again. `judge` sets each
-arm's word beside what 940 or 926 read of the same pair and judges the six predictions. The 90 runs are
-`graph_scale_dynamics/resources/readings/healing_longer_1_runs.json`; judged: `docs/readings/healing_longer_1_judged.md`.
-
-    python3 tools/healing_longer.py laws --out <laws.json>
-    python3 tools/healing_longer.py run --out <runs.json> [--jobs 2]
-    python3 tools/healing_longer.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
-
-## tools/moves_of_the_starts.py
-
-Writes the list of every distinct move of the empty start and the six lattices, by size (1128, `gsd-moves-of-the-starts-1`): what one add, delete or
-swap does to each count of the graph. The proof that a start cannot move reads it (`docs/ARCHITECTURE.md`, "A start that cannot move, on
-paper"). It is run again only when a term with a new count or a new start is added; about ten minutes to N=65,536.
-
-    python3 tools/moves_of_the_starts.py [--sizes 64 256 ...] [--starts square ...] [--out <file>]
-
-## tools/planted_control.py
-
-The planted control (923, contract `gsd-planted-control-1`; criterion
-`graph_scale_dynamics/resources/readings/planted_control_criterion.json`, C1 to C6, committed before its seeds
-ran): whether the sampler can build a known graph from an empty one inside the survey's budget when the energy
-tells it each edge. `run` runs the criterion's seeds on the Python engine's own run
-(`research/planted_control.py`: the state's edge count is signed by the target, so the law "one unit an edge"
-charges an unwanted edge +1 and a target edge -1; no source of the engine is changed), a chain of 30 sweeps run
-longer in steps of a quarter until the target is recovered edge for edge or the budget is spent; a run already in
-the file is not run again, so it can be stopped and started. `judge` reads the file against the criterion: the
-share of the target present as drawn against what counting gives, unwanted edges kept, seeds recovered, the moves
-of a recovery against the count, the recovered torus read by the probes beside the plain one, and names the
-first failure: the move set, the probes, or neither. Its page also gives, for each graph and size, the runs the
-engine stopped at the budget, the move the last target edge went in, which moves put the edges in, the seed's
-second chain, and the count carried to the survey's larger sizes as a projection. The 53 runs are
-`graph_scale_dynamics/resources/readings/planted_control_1_runs.json` (two hours of two cores); judged:
-`docs/readings/planted_control_1_judged.md` (neither).
-
-    python3 tools/planted_control.py run --out <runs.json> [--jobs 2] [--sizes 64,256]
-    python3 tools/planted_control.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
 ## tools/class_rules.py
 
@@ -504,38 +307,6 @@ the dex of 2026-12-11T09:20:37Z and the bundle of 09:22:44Z: 36 entries, 6 rules
     python3 tools/measurement_register.py check [--dex <dex>] [--bundle <bundle>]
     python3 tools/measurement_register.py page [--write]
 
-## tools/central_laws.py
-
-What every class's central law must hold (1058; `graph_scale_dynamics/observability/central_held.py`,
-`gsd-central-held-1`, the operator's word of 2026-12-11 17:49): an entry of the register with `of_central_laws` (its
-sizes, its seeds, its version, where it reads from, `reads` and `said`) is asked of each class's central law in a dex's
-class table. A folder keeps what it read in its store beside its blobs (`central/`,
-`graph_scale_dynamics/artifact_store/central_store.py`, `gsd-central-store-1`: one file a requirement, version, law,
-size and seed, written once); the dex it writes carries the overview (`central`: each central law, each requirement
-held, partial, outdated or missing, size by size) and each size's summary (`central.readings`), and a dex read in
-counts as held where its version is in force. A version changed in the register turns every reading at the old one
-outdated. `show` prints the overview, `owed` what is missing or outdated, smallest size first, `keep` puts the
-own-space screen's records into a store, a seed once every start of it is read.
-
-    python3 tools/central_laws.py show <dex> [--store <folder>/central] [--json out.json]
-    python3 tools/central_laws.py owed <dex> [--store <folder>/central]
-    python3 tools/central_laws.py keep records.ndjson [...] --store <folder> --root <graph archive>
-
-## tools/seed_spread.py
-
-The seed spread read on a study's bundle (1052, `graph_scale_dynamics/observability/seed_spread.py`,
-`gsd-seed-spread-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "Seed spread"): for each
-law, size, start and readout read on two seeds or more, s (the standard deviation over seeds), r = s / |mean| and, for
-a probe, s over the root mean square of the seeds' own errors, from the bundle's `readings` (d_s, d_V, d_B, d_w, the
-half-volume radius) and `chains` (final and peak edges, final mean degree, largest degree, accepted moves, work); and
-each series' slope of log s on log N over its last four sizes (log r for a count that grows with N): "falls" below
--0.1, "flat or rises" at zero or above, a red flag to research, not a verdict. Recorded only, no vote. On the bundle
-of 2026-12-11T09:22:44Z: the metrics fall as self-averaging quantities (final mean degree -0.59, final edges -0.66,
-work -0.70), the probes slower (d_B -0.49, d_V -0.32, d_s -0.26, d_w -0.17), and a probe's spread is its own error
-from 1,024 on (d_s 1.01 of it at 1,024, 0.91 at 16,384). 50 s.
-
-    python3 tools/seed_spread.py <unpacked bundle> [--certified] [--json <file>] [--rows <spreads.ndjson.gz>]
-
 ## tools/doubling_reading.py
 
 A run's last doubling read from its course (1061, `gsd-doubling-reading-1`; `docs/roadmap/measurements/rest_read_on_the_last_doubling.md`):
@@ -566,41 +337,6 @@ chain, none the same moves read otherwise; 4,456 of 95,670 chains that ran had n
 
     python3 tools/repeat_reading.py <dex> [--json <file>]
 
-## tools/own_space_healing.py
-
-The healing of a law's own space (1054, `graph_scale_dynamics/research/own_space_healing.py`,
-`gsd-own-space-healing-1`; the operator's file `docs/roadmap/measurements/measurement_register.md`, "The healing
-experiment"): a law's own end state and a damaged copy (scattered: 1 in 256 or 1 in 16 of its edges rewired; local:
-the edges inside a ball of whole shells holding 1 in 256 or 1 in 16 of the nodes taken out) each run on by the law on
-the same seed's streams, 250 sweeps and on to 2,500; ten readouts each time; the operator's five words per law, start,
-size and damage, each difference counted in the pooled seed spread of the two runs' ends. `known` runs the committed
-criterion's known answers (`own_space_healing_criterion_2.json`), `judge` reads them, `price` says what healing would
-cost on a dex's classed laws from what their moves cost and a reading's measured seconds. Recorded, no vote.
-
-    python3 tools/own_space_healing.py known --out runs.json [--engine rust] [--n 1024] [--case K1] [--criterion <file>]
-    python3 tools/own_space_healing.py judge runs.json [--json judged.json] [--criterion <file>]
-    python3 tools/own_space_healing.py price <dex> [--size 4096 --size 16384] [--seeds 3] [--read-seconds '{"4096": 8.0}']
-
-`--criterion` names a criterion in `graph_scale_dynamics/resources/readings/` (default: the one in force). Criterion 3
-(`own_space_healing_criterion_3.json`, 1057) reads the probes and the half-volume radius only at the long arm's end;
-a readout read at the arms' ends alone counts in the distance at the end and not in the one the damage put, and one not
-read at all is named `not_read`, apart from one read and found invalid (`unread`).
-
-## tools/own_space_screen.py
-
-The healing of a law's own space read on a study's classes (1057, `graph_scale_dynamics/research/own_space_screen.py`,
-`gsd-own-space-screen-1`; not the healing screen of lattice starts, `tools/healing_screen.py`): `plan` takes each
-class's central law from a dex's class table and its first seeds at one size, as a zone benchmark's spec that
-`tools/graph_archive.py fill` runs again and keeps where it reproduces the dex to the bit; `run` heals every start of
-the archived runs whose end state the law made (an accepted move, from the dex's chain rows) and certified, with the
-probes at the long arm's end, one JSON line a start, appending, so a stopped run resumes; `read` gives the words per
-law, start and damage and, per class, the central law's words at the long arm as shares of its cells. Recorded, no vote.
-
-    python3 tools/own_space_screen.py plan <dex> --out plan.json [--n 1024] [--seeds 3] [--law <fingerprint>]
-    python3 tools/graph_archive.py --root graphs fill plan.json [--engine rust]
-    python3 tools/own_space_screen.py run <dex> --plan plan.json --root graphs --out records.ndjson [--engine rust]
-    python3 tools/own_space_screen.py read <dex> records.ndjson [--json read.json]
-
 ## tools/graph_archive.py
 
 The graph archive (1051; `graph_scale_dynamics/artifact_store/graph_archive.py`, `gsd-graph-archive-1`, and
@@ -626,20 +362,6 @@ starts (276 s, 4.0 s, 3.8 s).
     python3 tools/graph_archive.py fill <zone benchmark spec> [--engine rust] [--n 1024]
     python3 tools/graph_archive.py export --out graphs.tar [--law <fp>] [--n 4096]
 
-## tools/compression_prediction.py
-
-The behaviours' rules committed before study 192 is read (1045, `research/compression.py`'s `frozen`, `told_by`,
-`agreeing`, `judged`; criterion `graph_scale_dynamics/resources/readings/study_192_behaviour_rules_criterion.json`,
-contract `gsd-behaviour-rules-criterion-1`). `freeze` grows the behaviours' tree on a dex and writes it, its 18 rules
-named by the law numbers they read, beside its predictions: C1, of 192's classed laws dex 191 does not hold, in zones
-whose words agree with a behaviour of dex 191 (an unread or unknown start agreeing with any word), each zone once,
-the rules tell at least 35%; C2, at least 15 points more than dex 191's most common behaviour alone (on dex 191 held
-out by zone, each zone once: 38.5% to 49.7% over the five folds, the most common 0% to 15.6%). `read` judges them on a
-dex, from ten zones; `--with-trained` judges the rules' own laws too (83% of dex 191's laws, 60% of its zones).
-
-    python3 tools/compression_prediction.py read <the dex of 192's folder> [--json <file>]
-    python3 tools/compression_prediction.py freeze <dex> --rules 18 --write   # done once, at 1045: never again for 192
-
 ## tools/density_reading.py
 
 Study 192's density prediction (1049; criterion `graph_scale_dynamics/resources/readings/study_192_density_criterion.json`,
@@ -653,67 +375,6 @@ zero-temperature (10%).
 
     python3 tools/density_reading.py <bundle> [--json <file>]
 
-## tools/early_gate.py
-
-The early gate replayed (1033, `graph_scale_dynamics/research/early_gate.py`, `gsd-early-gate-1`; the operator,
-2026-12-09 20:03: "after enough hits, we should try and make a dynamic gate for those kind of chains to see if there
-is to gain from pre filtering them without filtering out the potential others"). For a study bundle's folder it reads
-every law at N=256, 1,024 and 4,096 from report 28 (`class_prediction.words_of_bundle`) and the hours of its runs at
-4,096 and above (`tables/runs.ndjson.gz`); for a dex, the dex's own readings. Laws taken in the order their 4,096
-reading came, it says for each pattern (the words at 1,024; at 256 and 1,024; those in the law's term set) and each
-setting (laws to settle a pattern, the share alike) the laws the gate would have held at 1,024, the hours spared, the
-held laws that read otherwise at 4,096 (misses) and the words no law let on showed (hidden), with the misses of the
-chosen setting. Its let-through is the one rule's die (`gates.die`). The folder's dex carries the reading at every
-write (`dex_written`'s `early_gate`), drawn on the Dex page; measured only, it holds nothing.
-
-Since 1046 it also replays **deferring** (`early_gate.deferred`, `DEFERRED` the words at 1,024, 50 laws, 98% alike):
-a law the gate would hold queued last instead of never, the hours at 4,096 and above one queue in the study's own
-order; it says how much sooner the laws let on are read and that every law is read. On 191's final bundle: 104 of
-2,595 laws queued last (2% of 201 core-hours), the rest read a median 0.9% of the hours sooner, 36% of them read by
-half the hours either way: in 191, deferring buys almost nothing.
-
-Since 1074 it also reads **the dex's keys** (`early_gate.dex_reading`, `gsd-dex-gates-1`), apart from the early gate
-the dex writes: the twins at 1024 (the twin starts' words at 1,024 as the pattern, judged on those two words at 4,096,
-acting only on a pattern that foretells empty or dark twins), each held law whose twin grew counted (`held_grew`),
-and for a dex the rule on paper that a law penalising induced squares keeps the triangular lattice (`paper_rule`). With
-`--criterion` (by default `study_193_dex_gates_criterion.json`) it says G1 to G3, and `--leave-out <dex>` judges them
-only on laws that dex does not hold. On the final dex of 192: of 341 laws, the twin key at 50 laws and 98% would hold
-116 and spare 55% of the hours at 4,096 and above, none of them grown; 120 of 122 laws that penalise induced squares
-keep triangular. Since 1076 the default criterion is the second commitment (`gsd-dex-gates-criterion-2`, the first
-kept as `study_193_dex_gates_criterion_1.json`): G1 a count, G2 every law the key stops, held or let through
-(`gate_rows`, `held_grew`'s `stopped_grew`), G3 and G4 (a lattice start kept at 1,024 still kept at each size read
-above, `kept_stays_kept`) failing at their first exception; and it prints each pair of twin words at 1,024 with its
-laws, those quiet at 4,096, its growers and the first grower's place (`twin_patterns`). On 193's first bundle (965
-laws, dex 192's left out) the key at 50 laws all alike held none; dark|dark grew in 24 of 458, empty|empty in 0 of 134.
-
-    python3 tools/early_gate.py <bundle folder or dex>... [--json <file>]   # minutes on 190's bundle (2,936 laws), 12 s on dex 191
-    python3 tools/early_gate.py <193's bundle> <its dex> --leave-out <dex 192>   # 193's dex gates, G1 to G4 (41 s)
-
-## tools/class_reading.py
-
-Reading B of 945, what a class is (contract `gsd-class-reading-1`; criterion
-`graph_scale_dynamics/resources/readings/class_reading_criterion_1.json`, B1 to B5). From a study bundle it reads
-every law's eight words at 4,096 by today's rules and measures how many of them the paper and the law's terms predict
-on held-out laws (`research/class_prediction.py`: nearest neighbours and a table, no dependency beyond numpy), and how
-many each start's word adds beyond the other seven. From a dex it measures which probes decide a word or an anchor,
-four ways to group settled readings into outcomes (anchored on the calibration table's lattices, complete linkage, a
-fixed grid, today's first example) and four classes of a law (role, scheme 916, the eight settled words, the settled
-words and outcomes), each under noise of one standard error, random orders and the projection onto scheme 916
-(`research/class_audit.py`). `--write` writes `graph_scale_dynamics/resources/readings/class_reading_1_judged.json`;
-`--page` writes the page (`docs/readings/class_reading_1_judged.md`). About 40 seconds on 185's bundle and dex.
-
-    python3 tools/class_reading.py --bundle <bundle> --dex <dex.json> [--draws 20] [--write] [--page <judged.md>]
-
-## tools/class_anchors.py
-
-The class reader's anchors on the instrument's own known graphs (949, `classes/known_answers.py`, contract
-`gsd-class-anchors-1`; criterion `graph_scale_dynamics/resources/readings/class_anchors_criterion_1.json`, A1 to A3,
-committed before it was read): every cell of the seed table from 4,096 read as a reading and anchored against the
-table's own ring, square, cubic and 4D lattices; family by family, which dimension each anchors at. `--write` writes
-`graph_scale_dynamics/resources/readings/class_anchors_1_judged.json`.
-
-    python3 tools/class_anchors.py [--table <table.json>] [--write]
-
 ## tools/class_reader.py
 
 949's acceptance of the class reader on a dex (`classes/checked.py`, contract `gsd-class-reader-checked-1`): each
@@ -723,39 +384,6 @@ noise (`--draws` draws). `--write <name>` writes the reading into `graph_scale_d
 185 it is `class_reader_185.json`.
 
     python3 tools/class_reader.py <dex.json> [--table <table.json>] [--orders 30] [--draws 20] [--write <name>]
-
-## tools/class_audit.py
-
-The soundness of the classes on any dex (`research/class_audit.py`, the overhaul's sections 4 and 5): the words read
-back from the stored numbers, how many flip under one standard error of noise, how many change between 4,096 and
-16,384, the four groupings of reading B, the zones whose laws differ in class and the faults of the dex's class block
-(a name given twice, a block older than the dex). Prints JSON.
-
-    python3 tools/class_audit.py <dex.json> [--table <table.json>] [--trials 200] [--draws 20] [--orders 30]
-
-## tools/data_audit.py
-
-The data of a study bundle and a dex as they stand (`research/data_audit.py`, the overhaul's section 6): bytes held
-in copies (one calibration table a campaign), the seeds whose lattice chains never ran because the chain from empty
-reached the cap, seeds at two multipliers, each start's share of a seed's edges by size, how seeds ended, the focus
-flag's keys by size, and a dex's reading and chain rows against the distinct ones. Prints JSON.
-
-    python3 tools/data_audit.py [--bundle <bundle>] [--dex <dex folder>]
-
-## tools/reach_geometry.py
-
-Reading C of 945, can the moves reach a geometry (contract `gsd-reach-geometry-1`; criterion
-`graph_scale_dynamics/resources/readings/reach_geometry_criterion_1.json`, R1 to R5, committed before its seeds ran).
-`run` runs P1 from empty, with the whole square torus given beside it, as the fleet runs it, ten and a hundred times
-longer at beta 2, and cooled by the language's own `dynamics.cooling` from beta 0.5 to 2 and to 8 over 25,000 sweeps,
-at 1,024 and 4,096 on three seeds and the coldest at 16,384 on one (`research/reach_geometry.py`, damaged_torus.py's
-run); a run already in the file is not run again. `judge` reads the file against the criterion: each end's share of
-the torus's energy, squares a node, nodes of degree 4 and, on the first seed, the probes. The 31 runs are
-`graph_scale_dynamics/resources/readings/reach_geometry_1_runs.json` (about 40 minutes of two cores);
-judged: `docs/readings/reach_geometry_1_judged.md`.
-
-    python3 tools/reach_geometry.py run --out <runs.json> [--jobs 2]
-    python3 tools/reach_geometry.py judge <runs.json> [--out <judged.md>] [--json <judged.json>]
 
 ## tools/study_record.py
 
@@ -908,25 +536,6 @@ cycle rank. A bundle of before 1107 is refused (exit 2): no bracket is guessed f
 
     python3 tools/start_brackets.py <bundle folder | .zip> [--json <file>]
 
-## tools/richer_words.py
-
-What each start's word holds beside it, in shadow and deciding nothing (1110, `research/richer_words.py`, `gsd-richer-words-1`; the build map of
-2026-12-19, decisions 3 and 8). At every law's largest size, from the conditions scheme 916 reads (`observability/schemes.enriched`, as the dex keeps
-them): a **dark** start by why, in pieces (largest piece under half the graph), a random graph at its degree (whole, reach within the catalogue's
-bound, `operations/compressed_classes.dark_of`) or unread otherwise; **a line** on pieces or on a giant (the rule's own bound); and every start's
-**shape** from its curvature (a web, branching, flat, triangled, clumps: `observability/schemes.shape_by_curvature`). Each by temperature. Then
-**from size to size**, a start's word against the next size's, a line and dark split on pieces or on a giant; **the empty and random starts**, whether
-their ranges of end edges over the seeds meet at each size; and **the Einstein ratio** d_s d_w / 2 d_V seed by seed from each chain's own probe
-values (1109), against the span the frozen lattice chains of the same size give in the same bundle, every start with all its seeds outside it named.
-On `study_195_2026-12-20T00-12-11+0100`: 718 laws; dark a random graph at its degree 1,435, in pieces 446, unread otherwise 407; a line on a giant
-492 and on pieces 461; from 1,024 to 4,096 a line on pieces reads another word at 4,096 in 30 of 225 starts and on a giant in 11 of 513, dark on
-pieces in 218 of 604 and on a giant in 76 of 1,613; 1,549 of 3,127 laws and sizes end their empty and random starts in ranges that do not meet; the
-frozen lattices span 0.892 to 1.052 at 4,096 and 129 starts have every seed outside their size's span. Not yet read here: each seed's own word, and
-the words by the folder's own route (`docs/ROADMAP.md`). From 1111 the same tags stand beside each law's class in the dex the folder writes
-(each law's `tags`, each class's counted in the class table), never in the class's key, and the Dex page finds a class by a word or a tag.
-
-    python3 tools/richer_words.py <bundle folder | .zip> [--json <file>]
-
 ## tools/floor_audit.py
 
 Did every seed of a start run as long as the floor asks (1100; from 1123 a floor is a start's own, and a bundle made by an earlier build is
@@ -941,15 +550,6 @@ held it, so 4 seeds of 1152aac1244c and bebb8a381419 at N=4,096 read as missed o
 
     python3 tools/floor_audit.py <bundle folder | .zip> [--from N] [--json <file>]
 
-## tools/shadow_classes.py
-
-Which classes would change if the words were read the shadow's way (1105)? For every law of a bundle a space probe reads at N=4,096 or above:
-its class by scheme 916 at N=4,096 beside the shadow's at the largest size where all eight starts read (`research/behaviours.shadow_words`:
-a line read on a piece under half the graph is dark, a lattice kept off its own degree is another, a start whose every seed ended at the cap
-is full, from the starts' ends 1102 records). Each law that would change is named, with how many change by the words alone and by the size alone.
-
-    python3 tools/shadow_classes.py <bundle folder | .zip> [--json <file>]
-
 ## tools/landscape.py
 
 Did anything change in the landscape between two dexes, one from before and one from after a change of the rules (1096)? The first
@@ -961,102 +561,6 @@ From 1111 a combination no law showed before is weighed against the chance pairs
 moved where chance was measured on too few laws read "too early to say", never "nothing beyond chance" (the outside review of 2026-12-18).
 
     python3 tools/landscape.py <dex before> <dex after> [--json <file>]
-
-## tools/stopped_by_empty.py
-
-The laws of a bundle's study that stopped at a size their start from empty was not at rest at while another start was, each
-with the size and those starts (1095). A start is at rest where no seed of its longest run there was refused on its own
-(`refused_alone`) and none filled up to the degree cap. Study 195 begins with 194's.
-
-    python3 tools/stopped_by_empty.py <bundle folder | .zip> [--json <file>]
-
-## tools/certificate_audit.py
-
-The certificate audited on known answers (`research/certificate_audit.py`, `research/certificate_judged.py`,
-criterion `certificate_audit_criterion_1.json`, committed before its runs). `sample` draws 187's laws of parts B and
-C from a bundle (`certificate_audit_1_laws.json`); `run` makes the runs not yet in its file, two at a time, under a
-counting window (`late_run`, the rule since 992, or `last_chunk`, 991's) and the drift's widening (`lag_one`, the rule,
-or `tau`); the split between the twin starts that 992 and 993 set two ways left with 1123, so the recorded runs that
-differ in it are read and not made again; `judge` reads them against the criterion,
-writes the judged reading and, with `--compact`, the runs with each one's last two checks
-(`certificate_audit_1_runs.json`). Since 1021 each run also says every start's own verdict (`alone`: certified on
-its own, or the codes its last two checks name it by, and how many checks it had). About 25 minutes of two cores for
-both windows.
-
-    python3 tools/certificate_audit.py sample <bundle> [--n 256] [--count 12] [--write]
-    python3 tools/certificate_audit.py run --out <runs.json> [--jobs 2] [--parts KBC] [--window late_run|last_chunk]
-        [--drift lag_one|tau]
-    python3 tools/certificate_audit.py judge <runs.json> [--md <judged.md>] [--json <judged.json>] [--compact <out>]
-
-## tools/study_188_reading.py
-
-Study 188 read against its criterion (`graph_scale_dynamics/resources/readings/study_188_criterion.json`, P1 to P6)
-and set beside 187's census: the blind draw's share at zero temperature (P1); the certified share of sizes by regime and
-N, by `research/certified_census.py`, against 187's (P2 at zero temperature, P3 in equilibrium); every chain row's
-verdict and time (P4, 994); the runs read along their course at 1,024, 4,096 and 16,384 (P5, 995); the most common
-class under 916 and the classed laws that read another dimension from empty or random (P6). Beside them, reported and
-not judged: the census whole, the classes and zones, the runs read along their course at every size. A bundle that is
-not 188's is read and set beside 187's with nothing judged: run dry on 187's last bundle at 996 (35 s).
-
-    python3 tools/study_188_reading.py <bundle | bundle folder | bundle .zip> [--json <reading.json>]
-
-## tools/study_189_reading.py
-
-Study 189 read against its criterion (`graph_scale_dynamics/resources/readings/study_189_criterion.json`, P1 to P7): P1 to P4 and P6 by `tools/study_188_reading.py`'s own code (its `fetch` and `read`, the bundle read once), against 187's census as 188's criterion has them; P5, no law left live whose latest decision is a buy that made no work 10 minutes or more before the bundle (the laws table's state, the decisions' latest by id); P7, no queued run waiting while none runs, by the first campaign's report 25 (its live compute by campaign, host-wide) at the bundle's time, not judged where every campaign is paused. Beside them, 188's reported numbers, the laws left live and the fleet's queue. A bundle that is not 189's is read with nothing judged: run dry on 188's last bundle at 998 (8 s), it names 188's six laws and its 337 queued runs with none running.
-
-    python3 tools/study_189_reading.py <bundle | bundle folder | bundle .zip> [--json <reading.json>]
-
-From 1005, where a bundle holds `tables/runs.ndjson.gz`, it also reports the fleet over the hour before the bundle
-(`fleet_last_hour`, `observability/fleet_order.py`), beside P7, which is read as 189's criterion has it. From 1007 it
-reports the seeds' end times (`seeds_ending`, `fleet_order.quiet_stretches`): the longest stretch with no seed ending
-and how many reach five minutes. On 189's bundle of 2026-12-08T06:00:18Z: 65,726 seeds, the longest stretch 2.0
-minutes, the bundle's own pause, where P7 read 422 queued and none running (`docs/agent/past/STUDY_189_READING.md`).
-
-## tools/study_190_reading.py
-
-Study 190 read against its criterion (`graph_scale_dynamics/resources/readings/study_190_criterion.json`, P1 to P10):
-P1 to P4 and P6 by `tools/study_188_reading.py`'s own code and P5 by `tools/study_189_reading.py`'s, as 189's; P7, no
-whole minute of the hour before the bundle with a run queued and none running (since 1006; the seconds of every
-shorter gap said beside it), and P10, the runs that gave their slot up at
-most 5% of all runs' wall seconds, both from `tables/runs.ndjson.gz` (1005) by `observability/fleet_order.py`; P8, no
-frozen law the focus ended mapped ring by ring, and P9, every law it ended mapped carrying its knockouts, from
-`focus.json`'s laws ended. Beside them, the fleet's last hour by the order's parts and the fleet by hour. A bundle that
-is not 190's is read with nothing judged: run dry on 189's last bundle at 1005 (6 s), P8 and P9 name Z1 and Z2,
-frozen, mapped ring by ring with no knockout first, and P7 and P10 wait on a bundle with its runs.
-
-    python3 tools/study_190_reading.py <bundle | bundle folder | bundle .zip> [--json <reading.json>]
-
-## tools/study_191_reading.py
-
-Study 191, the merge, read against its criterion (`graph_scale_dynamics/resources/readings/study_191_criterion.json`,
-M1 to M6, committed at 1026 before any start). From the bundle alone: M1, each dex uploaded read in at most 120
-seconds after the event its upload writes (`focus.json`'s events beside its seeded records); M2, each dex's own
-read-in mode in the register and every judged law of a dex beside its record's prior flag (`register.modes`,
-`dex_check`); M6, 190's P7 and P10 by `tools/study_190_reading.py`'s code. With the folder's dex and the two dexes as
-uploaded: M3 and M4, dex 187's H1 and H2, by `heal.reading` as `tools/dex.py heal` reads them; M5, the merge (every
-law of both dexes in the folder's dex or held back with a reason, no run without a verdict, no two classes with the
-same eight words, dex 190's classes numbered as dex 190 numbered them). A bundle of another study is read with
-nothing judged. Run on the rehearsal's bundle at 1026 (45 s): M1 holds (0 and 20 seconds), M2 fails on its words
-"dex 190 as recorded" (a dex of 1006 is read as every law), M3 and M4 not yet, M5 and M6 hold so far.
-
-    python3 tools/study_191_reading.py <bundle> [--dex <the folder's dex>] [--recorded <dex 190>] [--record <dex 187>] [--json <reading.json>]
-
-## tools/study_192_reading.py
-
-Study 192, the default explore from empty, read against its criterion
-(`graph_scale_dynamics/resources/readings/study_192_criterion.json`, E1 to E7, committed at 1034 before any start).
-From the bundle: E1, nothing read in before the first upload and every record read in one uploaded (`focus.json`'s
-uploads and seeded records, `study.json`'s campaigns); E2, the upload read in at once (191's M1); E3, the dex read in
-as recorded or one reading a zone (`register.modes`); E4, what the folder found of dex 191 by itself before the dex
-entered: each law of the folder's own campaigns (every one but the dex's) by its eight words at N=4,096
-(`class_prediction.words_of_bundle`) and its first run there, matched to dex 191's classes (`dex.with_classes`), the
-classes and laws found and since when, judged where the dex entered 12 hours or more into the blind draw; E6, 191's
-M6; E7, the early gate's chosen setting over the same laws (`early_gate.replay`), measured. With the folder's dex: E5,
-the merge. Before any upload it says what has been found so far. A bundle of another study is read with nothing
-judged. Run dry at 1034 on 191's bundle: E5, E6 and E7 hold; on 190's own campaigns E4 reads 54% of dex 191's classed
-laws by 12 hours, 59% by 24.
-
-    python3 tools/study_192_reading.py <bundle> [--dex <the folder's dex>] [--uploaded <dex 191>] [--json <reading.json>]   # 71 s on 191's
 
 ## tools/range_edges_reading.py
 
@@ -1073,23 +577,12 @@ probe moved past three combined errors from the centre's. On 193's first bundle:
 
 ## tools/study_193_reading.py
 
-Study 193, 192's draw again at a run length that does not fall with size, read against its criterion
-(`graph_scale_dynamics/resources/readings/study_193_criterion.json`, R1 to R7, committed at 1066 before any start).
-From the bundle: R1, no size of a law and start from 1,024 ran a chain fewer moves a node than a smaller size of it
-did (a seed ended by its budget or frozen left out, as the floor allows); R2, the rings of law 23b6e2e4 at 65,536,
-mean extra edges a chain and mean degree; R5, the lead 2d87fd91's d_B step to 1,048,576 on its triangular start, if
-pressed; R6, the share of core-hours given up (190's P10) and the runs that waited while a later tier began; R7, D1
-and D2 (`tools/density_reading.py`'s counts on all of the folder's blind laws) and E7 (192's). With dex 192
-(`--before`): R3, its cells' last doubling (`observability/doubling.py`) against the cells run again here at twice
-their moves a node or more. With 192's bundle (`--before-bundle`): R4, the d_B steps it read across a budget drop
-(`steps_of`), read again here. A bundle of another study is read with nothing judged. Run dry at 1066 on 192's bundle
-and dex: R1 7,665 of 25,521 sizes under a smaller one, R2 56.1 extra edges (the size), R4 19.3% of 924 steps, R6 17.9%,
-R7 D1 97%, D2 10%, E7 none missed; R3 and R5 not read. 30 s. Since 1077 (`gsd-study-193-reading-4`, its verdicts as
-committed) R1 also says why each chain ran under its floor (`split`): it never passed its certificate and ended at its
-ceiling; it passed before the longer run of the smaller size was recorded, in another campaign or in its own; or it
-passed after, the floor's own miss. On 193's first bundle: 868, 287, 112 and 66.
-
-    python3 tools/study_193_reading.py <bundle> --before <dex 192> --before-bundle <192's bundle> [--json <file>]
+No command: the two checks of study 193 that later readers borrow. `r1`: no size of a law and start from 1,024 ran a
+chain fewer moves a node than a smaller size of it did, with why each chain that did was under its floor (`split`: it
+never passed its certificate and ended at its ceiling; it passed before the longer run of the smaller size was
+recorded, in another campaign or in its own; or it passed after, the floor's own miss), read by study 194's S5. `r6`:
+the share of core-hours given up and the runs that waited while a later tier began, read by study 196's Q5. The other
+bars of 193 are judged and their readers left the tree (`docs/agent/TOOLS_ARCHIVED.md`).
 
 ## tools/start_table.py
 
@@ -1113,18 +606,6 @@ the order they became known. A run from before 994 carries no time of its own an
 in (`dated_by_source`).
 
     python3 tools/dex_history.py <dex.json | dex folder | dex .zip> [--json <tree.json>] [--classes 20]
-
-## tools/certified_census.py
-
-How much of a study the rule of 989 would have let through (`research/certified_census.py`, contract
-`gsd-certified-census-1`): each law's latest decision record of each size, read from the bundle's decisions table,
-counted by regime and N twice: certified (every seed ended completed or frozen) and completed only (how the P0
-handover counted). Beside them, the classed laws whose two class sizes are in those records and how many are
-certified at both. The campaigns the decision engine does not decide (the zone search, the dex's verify, the push)
-write no decision, so their seeds are not in it. `--write` writes the census into
-`graph_scale_dynamics/resources/readings/` (991: `study_187_certified_census.json`).
-
-    python3 tools/certified_census.py <bundle | bundle folder | bundle .zip> [--write <file name>]
 
 ## tools/starts_bundle.py
 
@@ -1213,18 +694,6 @@ laws stopped would have gone on and 28 that went on would have stopped).
 
     python3 tools/gate_variants.py <bundle or its folder> [--variant <key=value> ...] [--every-campaign] [--json <out>]
 
-## tools/first_chunk_prices.py
-
-The ways to price a first chunk judged on what a study's laws cost (943, contract `gsd-first-chunk-prices-1`). It
-reads a bundle's `tables/decisions.ndjson.gz`, where each decision that bought a size records its law's cost a move in
-its first chunks at the size it came from (`facts.first_chunk`), takes each law's next size as what it cost in fact,
-and counts for each way, over every size a law climbed to: those over their budget in fact, those it would have
-started that ran past, and those it would have parked that would have fit. On study 185's bundle of 2026-12-03 10:22Z:
-4,600 sizes priced, 13 over their budget; one size below started all 13; two sizes 3, parking 14 that fit; three
-sizes fitted 3, parking 9 (943's way); the steepest of the last two 3, parking 15.
-
-    python3 -I tools/first_chunk_prices.py <study bundle folder, or its decisions.ndjson.gz> [--json <out>]
-
 ## tools/gates_map.py
 
 The map of gates and streams, drawn from the code.
@@ -1238,35 +707,6 @@ Copy-on-write placement of PGDATA, and moving it to a nodatacow directory.
 
     python3 tools/gsd_pgdata_cow.py inspect
     python3 tools/gsd_pgdata_cow.py migrate [--yes]
-
-## tools/held_lattice_exactness.py
-
-How near its exact lattice each lattice a study's laws held ends.
-
-    python3 tools/held_lattice_exactness.py <unpacked study bundle> --json <out> [--md <out>]
-
-## tools/history_reading.py
-
-The laws whose starts end apart, by what keeps them apart, and every law whose lattice keeps its reach while
-changing up close (contract `gsd-history-reading-1`; analysis rounds 2 and 3).
-
-    python3 tools/history_reading.py <study bundle> --json <out> --md <out>
-
-## tools/holders_lowest_energy.py
-
-Where each law that holds a lattice (`holds`, `selects`, `grows` or `converts`) ends lowest in energy: a held
-lattice, alone or not, or another start (contract `gsd-holders-lowest-energy-2`), from report 28's starts' reading
-`lowest`, which a bundle made on 742 or later fills. Another start is apart only by the margin a held lattice needs
-(2% or two standard errors); within it, `another start, not apart` (748: before, any margin counted, and `converts`
-was left out).
-
-    python3 tools/holders_lowest_energy.py <study bundle> --laws <its starts' law file> --json <out> --md <out>
-
-## tools/holds_reading.py
-
-Which holds survive: the laws holding a lattice from one bundle's law file to the next.
-
-    python3 tools/holds_reading.py <law file> <law file> [...] [--md <out>] [--json <out>] [--judge <criterion>]
 
 ## tools/import_anchors.py
 
@@ -1284,23 +724,11 @@ exits 1 when the reading does not pass. It changes no start a campaign runs.
 
     python3 tools/lattice_starts_known_answers.py run --criterion <criterion> --workers 2 --json <out> --md <out>
 
-## tools/laws_of_a_bundle.py
-
-Every law of a study's bundle, whole (860): taken from the bundle's laws table where it carries `spec` (since 860),
-else a blind batch's laws drawn again from its design's search seed on this tree and the standing controls' from
-their criterion, each checked by its fingerprint against the law's id. A bundle whose design differs from this tree's
-(its `design_sha256`) is refused. Exit 0 when every law is had whole.
-
-    python3 tools/laws_of_a_bundle.py <bundle folder>                       # per campaign: carried, drawn again, neither
-    python3 tools/laws_of_a_bundle.py <bundle folder> --out laws.ndjson.gz  # one row per law: campaign, id, spec
-
-On 174's bundle of 2026-11-24 23:19Z: all 10,005, the 10,000 blind laws drawn again bit for bit in 3.4 s.
-
 ## tools/law_rows.py
 
 No command: every law of a study's campaigns as one compact row, from each campaign's report 28, for the readers. Its
 `LATTICES` are the one definition's (`measurements/starts.py`); a reader that lays out a column or a key a lattice
-(`tools/starts_bundle.py`, `tools/sample_reading.py`) takes the lattices its bundle's laws were given
+(`tools/starts_bundle.py`) takes the lattices its bundle's laws were given
 (`lattices_given`), so a bundle of three lattices reads as it did and one of six shows six. Since 771 it also loads a
 bundle whole for a reader, as the judges' loader did: `study` gives each campaign with its report 28, its ledger, its
 chains and the sections that failed or are absent, and `drawn_laws` every blind law with its fate, regime and score.
@@ -1380,24 +808,6 @@ so on a bundle the score reads its floor, its scale and its next step, and count
 
     python3 tools/score_list.py <study bundle, or a record> --md <page> --json <file>
 
-## tools/perturb_reading.py
-
-Study 175's verdicts, read on its bundle (847; `gsd-perturb-reading-2` since 849): for each holder of
-`study_175_holders.json` found in the bundle, what its scoring chain read at its top size in 174 (the median of its
-probes there, and its mean degree), whether its run again reads the same values at every size it has decided, and
-each variant's state at each radius. A variant is read when its law was decided at the holder's size, other than by
-buying longer chains there: alike (the same chain at that size, its d and mean degree within the criterion's tenth) or
-unlike. One stopped, parked or done below that size ended there and is not alike, as the criterion has it; one still
-running is unread. A radius holds at three alike, fails when its alike and unread together cannot reach three, and is
-open otherwise. The verdict is the criterion's (`study_175_criterion.json`): a stream when the 1e-9 variants do not
-hold, a point when 0.001 does not, or a region to the largest radius up to which every radius holds; a holder whose
-deciding radii are open is open, with the region it has so far. With every variant read it is 847's verdict. Beside
-it, recorded only and added after the study started: kept or made, which of the holder's other starts read alike its
-chain at its size (made when one does), and its chain's accepted moves per edge there (`tables/chains.ndjson.gz`).
-The laws are made again from the design, so a law is told by its id.
-
-    python3 tools/perturb_reading.py <bundle of study 175> --md <page> --json <file>
-
 ## tools/catalogue_reading.py
 
 Every law of a bundle placed in the catalogue of behaviours (850; `docs/ARCHITECTURE.md`, "The catalogue of
@@ -1412,72 +822,11 @@ has no `moved` column, is scored as the fleet scores it now. Seconds on 175's bu
 
     python3 tools/catalogue_reading.py <bundle> --md <page> --json <file> [--no-scores]
 
-## tools/small_world_reach.py
-
-The random reach the small-world rule assumes, read on known answers (856): the random start
-(`measurements/random_starts.build`) at mean degrees 2 to 32 and 1,024 to 16,384 nodes, three seeds each, by the
-estimator's own reach (`estimators.volume_growth`), against ln(N/2)/ln(k) plus the catalogue's offset; and the six
-lattice starts as built, with each one's reach over the random reach of its degree. Exit 1 when a random start reads
-more than 1.05 steps off or past the rule's band. About 35 seconds.
-
-    python3 tools/small_world_reach.py --json <file> --md <page>
-
-## tools/held_by_a_gate.py
-
-The laws a gate holds at one size, and which of them read something there (864): every law whose latest decision
-in a study's bundle stops it at the gate and size named (`starts_alike` at 16,384 by default), each classed by the
-best reading of any of its starts at that size in report 28's `every_chain` values. A chain reads where any of its
-four probes has a mean there, its d the median of those it reads; the best chain reads the most probes, the chain
-from empty first among equals, then the random start's, then the lattices in their order. Under 1.3 is a line or a
-ring, 1.3 to 2.5 the middle, above 2.5 the rest, no chain reading is nothing read. The run-on list is every held law
-that reads something; the Map page's "run them on" names those of them the folder holds (`operations/run_on.py`).
-On 174's bundle of 2026-11-25 09:59Z, in 2 s: 193 held, 40 lines or rings, none in the middle or above, 153 nothing
-read (`study_174_run_on.json`).
-
-    python3 tools/held_by_a_gate.py <bundle> [--gate starts_alike] [--at 16384] --write <file.json>
-
-## tools/top_laws_alike.py
-
-What the laws the score settles share, read on a study's bundle (847): the drawn laws the score settles, their
-scoring start not frozen, beside the laws that reached 4,096. Each term's share among them
-over its share among those (with its signs), their term sets with the chains and dimensions they read, the same by the
-dimension read, and their dynamics (zero temperature, beta at finite temperature, locality, swap share). The laws'
-specs are the law ledger's of report 28; `--as-carried` reads the scores the bundle carries instead of scoring again.
-
-    python3 tools/top_laws_alike.py <bundle> --md <page> --json <file>
-
-## tools/lexicon_reading.py
-
-Every law of a bundle against every known type (878, `observability/lexicon.py`): each law at its deepest size, its
-distance to each of the lexicon's types in the type's own spreads, its nearest type or "a new zone", the count of laws
-by type and the best-scoring laws with their nearest two. The types are read from the bundle's own calibration table,
-else this tree's (`--table` names another).
-
-    python3 tools/lexicon_reading.py <bundle> [--md <page>] [--json <file>] [--top 100]
-
-## tools/phenotype_reading.py
-
-Every law's phenotype in a bundle (879, `observability/phenotype.py`): its mean degree, giant piece, four d's and
-reach over N from `tables/rungs`, each described by the fewest of a constant, a power of N and a line in log N; the
-categories those make, counted over the laws; and the calibration geometry whose phenotype each law shares most.
-
-    python3 tools/phenotype_reading.py <bundle> [--table <calibration table>] [--json <file>]
-
 ## tools/conditions_reading.py
 
-A study bundle read by the condition of every start (913, contract `gsd-conditions-reading-1`, on
-`observability/conditions.py`; the operator, 2026-11-29 08:19: "more 'probes' that check for specific conditions").
-It is the handover's scratch script made a tool on the build's own module, and it runs nothing: each law's chains are
-rebuilt from report 28's values and the chains table (the accepted moves of every seed, so "untouched" is every
-seed's). Six parts: the dex by class (what its laws keep, change or turn into a line, the classes, the zones offered
-and parked, the recorded scores by what a law does, any twin start reading above a line); every step of every search
-judged again by all eight starts against the curves' verdict, and where each line's first change falls by each
-judge; the edges (across which a condition changes, on which it still does at 16,384, which are edges by the new
-judge and hold by it); a kept lattice told early, per start and per law; each start from 4,096 to 16,384; where the
-search's time and the push list went by the centre's class. On study 181's bundle: 913's notes.
-`--json` keeps every row, the lines and edges one by one.
-
-    python3 tools/conditions_reading.py <bundle or its .zip> [--json <out>]
+No command: what `tools/schemes_compared.py` reads of a bundle (913): its focus (`focus_of`), a campaign's laws with
+their chains rebuilt from report 28's values and the chains table (`campaign_laws`), and every step of every search
+(`searches_of`).
 
 ## tools/dex_changes.py
 
@@ -1493,22 +842,6 @@ the dexes and bundles it read in (`changes`, shown on the Dex page). Between 181
 fingerprints 0.14 MB of the growth. A few seconds.
 
     python3 tools/dex_changes.py <dex before> <dex after> [--json <out>]
-
-## tools/dex_patterns.py
-
-What the laws of a dex are, read on a study bundle from the campaign that ran them again (911, contract
-`gsd-dex-patterns-1`; the operator, 2026-11-28 23:16: "a deep study on all the dex data, are there any other patterns
-were missing or questions we should be asking?"). Seven tables from the bundle's laws, chains and report 28: what each
-recorded score is (which starts read which dimension, how their lattices ended, the degree the law's terms want on
-paper); the laws that read anything from empty or random, and how high; the lattice starts by how far the law moved
-them, with the one threshold on accepted moves a node that best says which still read their own dimension; what the
-probes read on a lattice no law moved, by lattice and size (the instrument alone); the plainest pattern (which
-lattices stand, a ring-maker or not, what the chain from empty does) and how many of them there are; where the
-evolving time goes, by size and start; and how the starts that read nothing end. It reads the dex campaign named in
-the bundle's `focus.json` unless `--campaign` names another. Under a second on study 180's bundle (230 laws to 4,096);
-its reading is in 911's notes.
-
-    python3 tools/dex_patterns.py <bundle or its .zip> [--campaign <id>] [--json <out>] [--md <out>]
 
 ## tools/dex.py
 
@@ -1655,35 +988,9 @@ Only a host with the `zstd` program can run it, and nothing else needs it: a dex
 
     python3 tools/to_zip.py <archive.tar.zst>... [--into <folder>]
 
-## tools/paper_keepers.py
-
-Which lattices a law keeps, read from its energy with no run (936, `operations/paper_keepers.py`, contract
-`gsd-paper-keepers-1`). Each lattice is built at `--n` (64 by default) and every move the law proposes from one node
-is priced (each lattice is the same from every node): the deletion of each of its edges, the addition of each edge
-it lacks, each swap of one of its edges with any other; a move the law's mix never proposes is not priced. At zero
-temperature a move that does not raise the energy is taken, so a lattice whose every move raises it is **a strict
-minimum**, kept for ever; one with a move that holds it has **level moves**, one with a move that lowers it **a move
-downhill**. Three rules call a lattice kept: `strict`; `shape`, no add or swap downhill; `shape_level`, no add or swap
-downhill or level. Each is scored against the state each start's reading records in the dex, and judged by
-`graph_scale_dynamics/resources/readings/paper_keepers_criterion.json` (Q1 to Q3, committed before it was read on
-any law outside 184's dex).
-
-    python3 tools/paper_keepers.py <dex> [--n 64] [--zero-only] [--new-since <older dex>] --json <out>
-
-184's dex of 14:11Z, 277 laws at zero temperature (1,662 pairs, 323 recorded kept, 460 s): `strict` called 123 kept,
-122 of them kept on the fleet (99.2%), finding 38%; `shape_level` 183, 178 kept (97.3%), finding 55%; `shape` 256,
-189 kept (73.8%). The one the strict rule missed, 55b19e8f84b8 on bcc, emptied on the fleet.
-
 ## tools/partial_rows.py
 
 No command: the rows a long run has so far, written when it fails, for the tools that run for hours.
-
-## tools/pattern_scan.py
-
-What the readers do not look for: every drawn axis against every outcome, found on half the campaigns and kept only
-where the other half repeats it.
-
-    python3 tools/pattern_scan.py <study bundle> [--md <out>] [--json <out>] [--judge <criterion>]
 
 ## tools/pilot_difference.py
 
@@ -1811,20 +1118,6 @@ behind, idle and held by nothing, since a worker of Python's process pool never 
 (measured: two workers still there ten minutes after their run was killed). SIGKILL still leaves them; they are the
 `python3` processes whose parent is 1 and whose command line holds `multiprocessing.spawn`.
 
-## tools/probes_baseline.py
-
-Every probe's reading, to the last digit, on a wide set of small graphs, and what moved between two such files (contract
-`gsd-probes-baseline-1`, `research/probes_baseline.py`): the seven lattices `measurements/known_answers.py` builds, at
-64 to 65,536 nodes, and 320 graphs of 9 to 3,025 nodes drawn by seed, each named for whether it has a dimension (random
-and random regular graphs, random recursive trees, preferential attachment and rings with rewired edges, which have
-none; random geometric graphs in the plane, diluted squares and lattices of 1, 3 and 4 dimensions, which have one).
-Write it before a probe is touched and compare after: a mended probe moves its own numbers and no other's, and the
-comparison names every reading lost or gained by kind of graph. It caught three mistakes in 760 to 762 before any test
-did. About five minutes on two cores.
-
-    python3 tools/probes_baseline.py write <file> --workers 2
-    python3 tools/probes_baseline.py against <before> <after>
-
 ## tools/read_bundle.py
 
 The first read of a study bundle (or one campaign's), on one screen.
@@ -1903,12 +1196,6 @@ Which reports are read, by what, and what they cost.
     python3 tools/report_audit.py                                    # from the code and the snapshot fixture
     python3 tools/report_audit.py --bundle <study bundle> [--json <out>]
 
-## tools/sample_reading.py
-
-What more laws buy: a study's sample read against itself, from its bundle.
-
-    python3 tools/sample_reading.py <study bundle> [--md <out>] [--json <out>]
-
 ## tools/schemes_compared.py
 
 A study bundle replayed under every scheme, with no run (915, contract `gsd-schemes-compared-1`, on
@@ -1965,80 +1252,6 @@ by an amount a node that does not shrink with N. About a minute. It changes no s
 
     python3 tools/start_admission.py run --json <out> --md <out>
 
-## tools/seed_edges.py
-
-Each edge of a zone, found on one set of seeds, read against the same zone's edge found on another (935,
-`operations/seed_edges.py`, contract `gsd-seed-edges-1`). Both sides are a dex (its zones' `edges` at the size) or a
-study's bundle (its `focus.json` zones' search edges); zones are matched by their centre law, edges by term and side.
-An edge found again in the same bracket, or with a gap of at most one step (the wider bracket's width) between the
-two, is **the law's**; one found further, or not found again on a zone searched again, is **the seeds'**; one found
-only on the new seeds, or on a zone not yet searched again, is said and not judged.
-
-    python3 tools/seed_edges.py <recorded dex or bundle> <dex or bundle searched again> [--n 4096] [--json <out>]
-
-184's dex of 08:09Z against 184's bundle of 08:21Z (the same seeds 0 to 2): 4 of 20 edges the law's, 11 moved further,
-5 not found again. Those 20 were recorded by the scheme before 916 and searched again under 916: the scheme moves an
-edge as a seed would, so a comparison of seeds is made within one scheme and one build (study 186 against 185).
-
-## tools/study_compare.py
-
-Study 186 read against study 185 (952, `research/study_compare.py`, contract `gsd-study-compare-6` since 959;
-criterion `graph_scale_dynamics/resources/readings/study_186_criterion_3.json`, P1 to P5, which supersedes the first
-two). By default 186's own runs against every run dex 185 holds under the same execution (`--study 186`;
-`--was-study 185` for 185's own alone). A run the new dex folded into an earlier row as the same (its `again` list) is
-the study's own (955). P1: every chain both hold under the same execution (law, N, seed, start and the run, recorded or
-rebuilt from the study's design, a longer chain with the ceiling and budget its folder gave it since 959) to the bit,
-and apart from it the runs the same under an execution recorded otherwise, apart under one, or run here alone. P2:
-each start's numbers at 4,096 to `--digits` (12) significant digits, and each rung reading against one read from the
-very same chains (law, N, seed, start, length and digest; the folder a reading was taken in is not a reading); each
-start apart is given the first cause it has (958's rule: read here on shorter chains than the record, the old dex's
-number one seed's, the old dex holding the law from another study's run, otherwise), and since 959 the reading
-behind it (`provenance`, from the new bundle's rows): the old number read here too on the chains it was read from
-(a campaign's `tables/rung_readings` gives it to every stored digit), read on fewer of the very same seeds (the mean
-and error of some of a campaign's seeds in `tables/readings` and `tables/chains` give it), or read on chains not run
-here, each law named (`laws_by_reading`), the verdict staying the criterion's. P3: every word at 4,096, the words at
-16,384 and the class of scheme 916 where both read those sizes, against `study_185_record.json`, each law apart with
-the chain lengths read here and in the record and, since 959, the reading behind its numbers. P4: each decision
-sequence of 186 against 185's own facts replayed on this build's rules; one 185 kept no inputs for is read as
-recorded, one whose 185 seed ran past its budget is said as decided under 942's price, which the criterion lets
-differ (957), and since 959 one that is the first of 185's and ends on `run_next` is still deciding, its next
-decision not made when the bundle was taken. P5: each zone the new bundle's focus mapped against the old study's
-zone of its centre, 185's own focus first and dex 185's after, else of its very class and term set; a second zone
-of a class and term set the old study mapped once is said apart with the old study's try at its centre
-(`focus_tries`); its edges within a step (`operations/seed_edges.py`) against the zone of the same centre alone.
-With no bundle's focus, every zone both dexes hold. Without `--was-dex` the new dex's runs of every other study are
-the record and P2's numbers are said not read; without `--was`, P4. On 186's last bundle (2026-12-05 00:47Z) and dex
-(00:16Z) against 185's bundle and the dex 185 186 read in (959's notes): P1 37,332 of 37,332; P2 2,371 of 2,520,
-the 149 apart 63 read here too, 71 on fewer seeds, 15 on chains not run here; P3 307 of 315; P4 6,006 of 6,018, 10
-still deciding, 2 under 942's price, 0 apart; P5 18 of 19, the 19th a second zone, 73 of 73 edges within a step;
-68 s. On 185 against itself (952's notes): P1, P2, P3 and P5 whole; 62 of 185's 17,127 decision sequences are given
-otherwise by its own facts on these rules (61 `stop` where 185 ran on, 942's price; one with no inputs).
-
-    python3 tools/study_compare.py <186's bundle> --dex <186's dex> [--was <185's bundle>] [--was-dex <dex 185>]
-        [--study 186] [--was-study <study>] [--digits 12] [--json <out>]
-
-## tools/proof_rehearsal.py
-
-952's rehearsals of the proof run (`research/proof_rehearsal.py`, contract `gsd-proof-rehearsal-1`): laws of dex 185
-taken by rule, one class of scheme 916 at a time (the laws with no class after them), run again from the dex alone
-(the executions rebuilt from each study's design, `operations/zone_bench.py`) on seeds 0 to 2 at 64, 256 and 1,024
-and seed 0 at 4,096; each chain against its record to the bit, each rung read by the analyser's own analysis and
-rung summary against the dex's reading, to the last digit or to `--digits`; a seed run twice under two executions is
-two runs, each against its own chains (`zone_bench.spec_of` since 952), and `--again <its --json>` runs again only
-those of an earlier rehearsal; `--law <id>` (repeatable, an id or its first characters) runs those laws in place
-of the rule's choice and says which it cannot run from the dex (958; for 186's laws read on shorter chains).
-`--longer` (959) runs at 4,096 the law's longest recorded run on every seed it ran (`longest_runs`), reads its rung
-with the conditions reader and holds its starts' numbers against the dex's and its words against the record's
-(`top_read`, the JSON's `top`). On 959's two laws whose dex 185 number is the record's 128-sweep chain: S183-C5-G67
-12 of 12 runs to the bit, at 4,096 its numbers the dex's and its words the record's; S186-Z17-G0 cut at its budget
-at 4,096, its record's first chunk 1.06 to 1.13 times its budget, which 943 made a ceiling (959's notes).
-Rehearsal 1 (criterion `proof_rehearsal_criterion_1.json`, 20 laws of any study) and
-rehearsal 2 (`proof_rehearsal_criterion_2.json`, `--study 185 --digits 12`, every law whose runs 185 made itself);
-`--write` writes the judged reading `--name` into the tree's readings.
-
-    python3 tools/proof_rehearsal.py <dex 185> [--laws 20 | --law <id> ...] [--longer] [--study 185] [--digits 12] [--engine rust]
-        [--again <an earlier --json>] [--criterion <name>] [--name <judged name>] [--json <out>] [--write]
-
 ## tools/study_baseline.py
 
 A study's bundle read law by law into one baseline (784): each law's campaign, kind, terms, last decision, largest
@@ -2046,12 +1259,6 @@ size, core-hours by size, lattice fates and score on this tree's rule, with the 
 Nothing is committed from it since 799; a law's end is the folder's last word on it (the bundle's `tables/laws.ndjson.gz`), and its title names the bundle's own study.
 
     python3 tools/study_baseline.py <study bundle folder> --out <path without .json>
-
-## tools/study_explorer.py
-
-A study bundle's front page, explorer, gate trees and advice, written for a bundle made without them.
-
-    python3 tools/study_explorer.py <study bundle> [--out-dir <dir>] [--out explorer.html] [--calibration <table or bundle>]
 
 ## tools/study_twice.py
 
@@ -2134,14 +1341,6 @@ time typically was. Then the runs at zero temperature that could have ended soon
 after. 40 s on that bundle. `--prices` writes how the price of a move grows from size to size, the table a new folder begins from.
 
     python3 tools/told_ahead.py <bundle or its .zip> [--json <out>] [--prices <out>]
-
-## tools/trial_campaign_manager.py
-
-Whether the Campaigns page does what it says, against a real database.
-
-    python3 tools/trial_campaign_manager.py           # twenty-two steps, about a minute
-    python3 tools/trial_campaign_manager.py --json
-    python3 tools/trial_campaign_manager.py --keep    # leave the trial campaigns behind
 
 ## tools/two_runs.py
 

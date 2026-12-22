@@ -68,10 +68,6 @@ def provenance() -> dict:
     }
 
 
-def stamp(payload: dict) -> dict:
-    return dict(payload, run_mode=provenance())
-
-
 def banner() -> str | None:
     if not enabled():
         return None

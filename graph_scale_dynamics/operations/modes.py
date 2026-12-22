@@ -4,7 +4,6 @@ import json
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-fleet-mode-4"
 FLAG = "fleet_mode"
 PUSH, ZONE, BLIND = "push", "zone", "blind"
 NAMES = {PUSH: "the N-push", ZONE: "the zone search", BLIND: "the blind ladder"}
@@ -179,6 +178,6 @@ def pushing(repo) -> dict | None:
             "side_to": found.get("side_to"), "room": found.get("room"), "pressed": found.get("pressed")}
 
 
-__all__ = ["BLIND", "CONTRACT", "FLAG", "NAMES", "PRESSED_WORDS", "PUSH", "ZONE", "compute", "drawn_blind", "first_campaigns", "here",
-           "keep", "kind_of", "pressed_push", "push_campaign", "pushed_may_run", "pushing", "side_to", "waiting_in",
-           "zone_beside", "zone_work"]
+__all__ = ["BLIND", "FLAG", "NAMES", "PRESSED_WORDS", "PUSH", "ZONE", "compute", "drawn_blind", "first_campaigns",
+           "here", "keep", "kind_of", "pressed_push", "push_campaign", "pushed_may_run", "pushing", "side_to",
+           "waiting_in", "zone_beside", "zone_work"]

@@ -38,35 +38,3 @@ def test_its_criterion_was_committed_on_its_design_and_keeps_the_heal_s_predicti
     assert "differs is 0" in criterion["predictions"]["M3"] and "zero-temperature" in criterion["predictions"]["M4"]
     assert "tools/study_191_reading.py" in criterion["read_on"]
     assert heal.VERDICTS == ("verified", "healed", "differs", "refused", "unread")
-
-
-def test_the_reader_reads_a_bundle_of_another_study_without_judging_it(tmp_path):
-    import gzip
-
-    from tools import study_191_reading as R
-    bundle = tmp_path / "study_190_2026-12-09T07-21-32Z"
-    (bundle / "tables").mkdir(parents=True)
-    (bundle / "study.json").write_text(json.dumps({"study_id": "190", "build_number": 1006,
-                                                    "built_utc": "2026-12-09T07:21:32Z", "campaigns": []}))
-    (bundle / "focus.json").write_text(json.dumps({"events": [{"at": "2026-12-09T07:00:00Z",
-                                                               "uploaded": "dex_190_x.zip"}],
-                                                   "seeded": [{"bundle": "dex_190_x", "at": "2026-12-09T07:01:10Z",
-                                                               "selected": True, "laws": {}}]}))
-    with gzip.open(bundle / "tables" / "runs.ndjson.gz", "wt", encoding="utf-8") as handle:
-        handle.write("")
-    found = R.read(bundle)
-    assert found["judged"] is False and found["said"].startswith("this bundle is study 190's")
-    assert found["predictions"]["M1"]["holds"] is True and "70 s after its upload" in found["predictions"]["M1"]["read"]
-    assert found["predictions"]["M2"]["holds"] is None and found["predictions"]["M5"]["holds"] is None
-
-
-def test_an_upload_is_read_where_the_focus_keeps_it_after_its_last_200_events_have_moved_on():
-    from tools import study_191_reading as R
-    kept = {"uploads": [{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.zip"}],
-            "events": [{"at": "2026-12-09T18:49:57Z", "law": "S191-C8-G2887"}] * 200,
-            "seeded": [{"bundle": "dex_190_x", "at": "2026-12-09T12:14:04Z", "selected": True, "laws": {}}]}
-    assert R.uploads_of(kept) == [{"name": "dex_190_x", "at": "2026-12-09T12:14:03Z"}]
-    found = R.m1(kept)
-    assert found["holds"] is True and "1 s after its upload" in found["read"]
-    both = dict(kept, events=[{"at": "2026-12-09T12:14:03Z", "uploaded": "dex_190_x.zip"}])
-    assert len(R.uploads_of(both)) == 1, "an upload kept in both places is one upload"

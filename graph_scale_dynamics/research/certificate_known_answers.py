@@ -9,10 +9,6 @@ WINDOW = "window"
 LATE_FROM = 0.4
 
 
-def tau_of(phi: float) -> float:
-    return (1.0 + phi) / (1.0 - phi)
-
-
 def phi_for(tau: float) -> float:
     return (tau - 1.0) / (tau + 1.0)
 
@@ -78,10 +74,6 @@ RUNG_CONTRACT = "gsd-certificate-known-answers-2"
 def own_count_of(series) -> float | None:
     found = certificate.own_count(envelope_of(series), CL.FROM_EMPTY)
     return None if found is None else found["effective_samples"]
-
-
-def rung_count(counts) -> float | None:
-    return None if any(value is None for value in counts) else min(counts)
 
 
 def _drawn_counts(true_samples: float, chains: int, replicates: int, points: int, seed: int) -> np.ndarray:

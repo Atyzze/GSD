@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlparse
 from graph_scale_dynamics.db import pool as db_pool
 from graph_scale_dynamics.observability.console import iso_utc_now
 from graph_scale_dynamics.services import dashboard_record, door
-from graph_scale_dynamics.services.api import dashboard_limit, events
+from graph_scale_dynamics.services.api import dashboard_limit, deltas, events
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
 
 CONTRACT = "gsd-capacity-1"
@@ -55,10 +55,10 @@ def in_order(campaign_id) -> tuple:
 
 
 class View:
-    def __init__(self, dashboard, pool, overviews, landscapes, heavy):
+    def __init__(self, dashboard, pool, overviews, landscapes, heavy, parts=None):
         control = max(1, int(os.environ.get("GSD_DASHBOARD_CONTROL_CONCURRENCY", CONTROL_CONCURRENCY)))
         self.dashboard, self.control, self.pool = dashboard, dashboard_limit.Slots(control, "control"), pool
-        self.landscapes, self.heavy = landscapes, heavy
+        self.landscapes, self.heavy, self.parts = landscapes, heavy, parts
         self.shelves = {overviews.name: overviews}
 
     def lend(self, make):
@@ -86,7 +86,8 @@ class View:
                 "pool": None if self.pool is None else self.pool.snapshot(),
                 "request_threads": request_threads(getattr(handler, "server", None)),
                 "event_streams": {"limit": events.MOST, "open": events.open_count()},
-                "answers": ANSWERS.snapshot(), "refreshing": self.refreshing(),
+                "answers": ANSWERS.snapshot(), "refreshing": self.refreshing(), "deltas": deltas.HELD.snapshot(),
+                "kept_parts": None if self.parts is None else self.parts.snapshot(),
                 "snapshots": {name: shelf.snapshot() for name, shelf in sorted(self.shelves.items())},
                 **recorded(record_of(handler), rows_asked(handler))}
 

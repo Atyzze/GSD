@@ -5,11 +5,9 @@ from copy import deepcopy
 
 from graph_scale_dynamics.research import perturb as P
 
-CONTRACT = "gsd-neighbourhood-1"
 STEP = 0.1
 HALVINGS = 4
 MIN_DISTANCE = 1e-3
-TOP = 10
 FIGURES = 12
 
 
@@ -84,19 +82,3 @@ def narrowed(line: dict, at: float, kind: str | None) -> dict:
     if int(out["halvings"]) >= int(out.get("most", HALVINGS)):
         out["done"] = True
     return out
-
-
-def nearest_of_another_kind(holder: dict, kind: str | None, others: list[dict]) -> dict | None:
-    if kind is None:
-        return None
-    found = []
-    for other in others:
-        if other.get("kind_at_4096") in (None, kind):
-            continue
-        gap = distance(holder, other["spec"])
-        if gap is not None and gap >= MIN_DISTANCE:
-            found.append((gap, str(other["candidate_id"]), other))
-    if not found:
-        return None
-    gap, _law, other = min(found, key=lambda item: (item[0], item[1]))
-    return dict(other, distance=round(gap, 6))

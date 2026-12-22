@@ -12,9 +12,6 @@ GIB = 1024 ** 3
 BYTES_PER_NODE = 4 * 1024
 PROCESS_INTERCEPT_BYTES = int(DEFAULT_PROCESS_INTERCEPT_FLOOR_BYTES)
 
-DECLARED_BOUNDARY_IMPORTS = ("graph_scale_dynamics.scheduling.memory",)
-
-
 def predicted_cell_bytes(n: int) -> int:
     return PROCESS_INTERCEPT_BYTES + BYTES_PER_NODE * max(1, int(n))
 

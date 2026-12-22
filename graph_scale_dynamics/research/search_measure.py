@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 
 from graph_scale_dynamics.research.proposal_intelligence import proposal_coordinates
 
@@ -46,7 +45,3 @@ def exposure_record(spec: dict, *, source: str, lineage_parent: str | None,
         "dependence_unit_label": unit_label,
         "coordinates": coordinates,
     }
-
-
-def _bin_center(value: float, width: float) -> float:
-    return (math.floor(value / width) + 0.5) * width

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import psutil
 
+from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, SAMPLE_SECONDS
 from graph_scale_dynamics.observability.membw_dashboard import MONITOR as MEMBW_MONITOR
 
 _RAPL_STATE: dict[str, tuple[float, float]] = {}
@@ -345,9 +346,14 @@ def _temperature_snapshot() -> tuple[float | None, str | None]:
     return None, None
 
 
-_CPU_SAMPLE: dict = {"at": 0.0, "value": None, "armed": False, "times": None, "iowait": None}
-_CPU_MIN_INTERVAL_SECONDS = 1.0
+_CPU_SAMPLE: dict = {"at": 0.0, "value": None, "armed": False, "times": None, "iowait": None, "past": ()}
+_CPU_MIN_INTERVAL_SECONDS = SAMPLE_SECONDS
 _CPU_LOCK = threading.Lock()
+WINDOW_SECONDS = 1.0
+
+
+def within_the_window(past, now: float) -> tuple:
+    return tuple(sample for sample in past if 0.0 <= now - sample[0] <= WINDOW_SECONDS + PAGE_SECONDS / 2)
 
 
 def _cpu_totals(times) -> tuple[float, float, float]:
@@ -367,7 +373,9 @@ def cpu_percent_sampled(now: float | None = None) -> float | None:
         except Exception:
             return _CPU_SAMPLE["value"]
         previous = _CPU_SAMPLE["times"]
-        _CPU_SAMPLE.update(at=now, armed=True, times=(busy, total, iowait))
+        past = within_the_window(_CPU_SAMPLE["past"], now) if previous is not None else ()
+        _CPU_SAMPLE.update(at=now, armed=True, times=(busy, total, iowait), past=(*past, (now, (busy, total, iowait))))
+        previous = past[0][1] if past else previous
         if previous is None or total <= previous[1]:
             return _CPU_SAMPLE["value"]
         span = total - previous[1]

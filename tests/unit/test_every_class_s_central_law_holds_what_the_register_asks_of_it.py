@@ -6,7 +6,6 @@ import pytest
 
 from graph_scale_dynamics.artifact_store import central_store as CS
 from graph_scale_dynamics.observability import central_held as CH
-from graph_scale_dynamics.observability import measurement_register as R
 from graph_scale_dynamics.research import own_space_healing as H
 
 LAW, OTHER = "ab" * 32, "cd" * 32
@@ -105,18 +104,6 @@ def test_a_dex_read_in_carries_its_central_readings_and_they_count_where_their_v
         "readings"], "no store here: the dex read in holds it"
     later = CH.of_dex(_document(LAW), carried=CH.carried_by(read_in), register=_register(version="v3"))
     assert later["laws"][0]["held"]["healing"]["sizes"]["64"]["status"] == CH.OUTDATED
-
-
-def test_the_register_asks_healing_of_every_central_law_at_the_version_in_force():
-    register = R.load()
-    need, longer = CH.required(register)
-    assert need["name"] == "healing of the law's own space" and need["version"] == H.VERSION
-    assert longer["name"] == "healing of the law's own space, ten times longer" and longer["version"] == H.VERSION + "+25000"
-    assert need["sizes"] == sorted(need["sizes"]) and need["seeds"] == 6
-    assert H.CRITERION == H.THIRD_CRITERION, "criterion 3 is in force"
-    assert CH.function_of(need["reads"]) and CH.function_of(need["said"])
-    assert "## What every class's central law must hold" in R.page(register)
-    assert all("of_central_laws" in entry for entry in register["entries"])
 
 
 def test_the_class_table_of_the_dex_page_says_what_each_centre_holds():

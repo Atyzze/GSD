@@ -48,14 +48,3 @@ def test_the_ladder_buys_a_size_at_the_same_price(monkeypatch):
     assert push_ladder.price(None, "10", "L", partly, 262_144, 100 * GIB,
                              peaks={**PEAKS, 262_144: [9 * GIB]})["grown_bytes"] == window["asks"], (
         "a size under way is still judged by what the sizes below it priced")
-
-
-def test_the_seeds_priced_are_the_seeds_a_push_row_counts():
-    rows = [{"n": 64, "seed": 0, "campaign_id": "10", "job_id": "a", "status": "done", "spent": 3.0, "peak": 100},
-            {"n": 64, "seed": 0, "campaign_id": "8", "job_id": "b", "status": "done", "spent": 3.0, "peak": 900},
-            {"n": 64, "seed": 1, "campaign_id": "10", "job_id": "c", "status": "leased", "spent": 1.0, "peak": 70},
-            {"n": 256, "seed": 0, "campaign_id": "8", "job_id": "d", "status": "done", "spent": 9.0, "peak": 400}]
-    assert push.seed_peaks(None, "L", "10", kept={}, rows=rows) == {64: [100], 256: [400]}, (
-        "at a size the push runs, its own seeds; a run under way has no peak to count yet")
-    assert push.seed_peaks(None, "L", None, kept={}, rows=rows)[64] in ([100], [900]), "a law not pushed: one a seed"
-    assert "one window" in push.ONE_PRICE
