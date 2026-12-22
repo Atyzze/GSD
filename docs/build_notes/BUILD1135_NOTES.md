@@ -77,7 +77,7 @@ The ten builds are widened as the operator asked at 20:03 (`docs/ROADMAP.md`, 11
 
 ## What the operator decides
 
-Nothing new. Merge 1133, 1134 and this, in that order. Start 197 from this build in a new, empty folder (`docs/OPERATIONS.md`, "Study 197").
+Nothing new. 1133 and 1134 are merged; merge this. Start 197 from this build in a new, empty folder (`docs/OPERATIONS.md`, "Study 197").
 
 ## Verification
 

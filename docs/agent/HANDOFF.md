@@ -17,8 +17,10 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
   the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
-  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand.
-- **What waits on the operator**: to merge 1133, 1134 and 1135 in that order, and to start 197 from 1135 in a new, empty folder; 196's folder may be stopped and kept. Later, to put in the new
+  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. Two more are
+  open, which the operator asked it for and which change files that are here (2026-12-22 20:35 and 21:51): 143 takes out what nothing uses, 144 moves the pages four times a second. No build of the ten
+  waits for them; whichever is merged second is put on the other.
+- **What waits on the operator**: to merge 1135 (1133 and 1134 are merged), and to start 197 from it in a new, empty folder; 196's folder may be stopped and kept. Later, to put in the new
   `apply_build.py` once (1136).
 
 ## What a new context must know of the last ten builds
