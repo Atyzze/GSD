@@ -3673,7 +3673,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
       swap: { value: 0.29, down: { same_to: 0, other_at: null, to: {} }, up: { same_to: 0.97, other_at: null, to: {} } } };
     const both = SYS.limitsHtml(Object.assign({}, page.limits, { run, run_rule: 'run once' }), { of: 'its centre', startName: (s) => (s === 'given' ? 'random' : s) });
     for (const want of ['every start run at N=1,024 (577 runs)', 'title="the same to 0.01117, otherwise at 0.01116">0.01116</td><td title="the same on another seed">fcc ends in pieces <span class=muted title="">as worked out: fcc is taken apart by an add</span>',
-                        '>0.034 and on</td>', 'title="1 of 2 the same on another seed">fcc ends in pieces; random hits the cap</td>', '<td>temperature</td><td>0</td>', '<td>share of swaps</td><td>0.29</td>', '<td title="one seed">random empties</td>']) {
+                        '>no edge to 0.034</td>', 'title="1 of 2 the same on another seed">fcc ends in pieces; random hits the cap</td>', '<td>temperature</td><td>0</td><td></td><td></td><td title=', '<td>share of swaps</td><td>0.29</td>', '<td title="one seed">random empties</td>']) {
       if (!both.includes(want)) throw new Error(`1138: a class's limits as run lack ${want}: ${both}`);
     }
     const warm = SYS.limitsHtml({ n: 4096, weights: [], why: 'a finite temperature', run }, { of: 'this law' });

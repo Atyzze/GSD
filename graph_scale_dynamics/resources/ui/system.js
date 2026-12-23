@@ -721,7 +721,7 @@
     const told=(value,side,all)=>{const lo=Math.min(side.same_to,side.other_at),hi=Math.max(side.same_to,side.other_at),room=0.04*Math.abs(side.other_at-value);return all.find(e=>e.at>=lo-room&&e.at<=hi+room)};
     const cells=(value,side,all)=>{
       if(!side)return all.length?`<td>${rounded(all[0].at)}</td><td title="${all.slice(1).map(e=>`${rounded(e.at)}: ${paper(e)}`).join('; ')}">${paper(all[0])}${all.length>1?` <span class=muted>and ${all.length-1} beyond</span>`:''}</td>`:'<td class=muted>no edge</td><td></td>';
-      if(side.other_at==null)return `<td class=muted title="nothing changed as far as it was run">${rounded(side.same_to)} and on</td><td></td>`;
+      if(side.other_at==null)return side.same_to===value?'<td></td><td></td>':`<td class=muted title="nothing changed as far as it was run">no edge to ${rounded(side.same_to)}</td><td></td>`;
       const e=told(value,side,all),held=side.again?Object.keys(side.to||{}).filter(s=>(side.again||{})[s]===side.to[s]).length:null,of=Object.keys(side.to||{}).length;
       return `<td title="the same to ${rounded(side.same_to)}, otherwise at ${rounded(side.other_at)}">${rounded(e?e.at:side.other_at)}</td><td title="${esc(held==null?'one seed':held===of?'the same on another seed':`${held} of ${of} the same on another seed`)}">${ends(side.to)}${e?` <span class=muted title="${esc(e.held_while||'')}">as worked out: ${paper(e)}</span>`:''}</td>`};
     const row=(key,name,value,down,up,dp=[],upp=[])=>`<tr data-key="l${esc(key)}"><td>${esc(name)}</td><td>${rounded(value)}</td>${cells(value,down,dp)}${cells(value,up,upp)}</tr>`;
@@ -730,7 +730,7 @@
     const ran=i=>((run||{}).weights||[])[i]||{},nowhere=v=>({same_to:v,other_at:null});
     const rows=weights.map((w,i)=>row(i,w.term,w.value,run?ran(i).down:null,run?ran(i).up:null,w.down,w.up));
     if(run){const t=run.temperature||{},shares=[['locality','locality'],['swap','share of swaps']];
-      rows.push(row('t','temperature',t.value,t.down||nowhere(0),t.up||nowhere(t.value)));
+      rows.push(row('t','temperature',t.value,t.down||nowhere(t.value),t.up||nowhere(t.value)));
       for(const [key,name] of shares)if(run[key])rows.push(row(key,name,run[key].value,run[key].down,run[key].up))}
     const formulas=Object.entries(lim.formulas||{}).map(([s,all])=>`<div><b>${where(s)}</b> stays while ${all.map(f=>`<code>${esc(f)}</code>`).join(' and ')}</div>`).join('');
     const how=run?`one parameter at a time, every start run at N=1,024 (${Number(run.runs||0).toLocaleString('en-US')} runs), beside what is worked out from single moves`:`one weight at a time, worked out from what each single move costs at N=${Number(lim.n).toLocaleString('en-US')}; nothing was run for it`;
