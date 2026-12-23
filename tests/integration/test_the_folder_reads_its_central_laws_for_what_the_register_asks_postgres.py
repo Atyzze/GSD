@@ -121,4 +121,4 @@ def test_the_study_bundle_leaves_the_central_readings_out_and_says_why(folder, m
     said = json.loads((read_bundle.unpacked(study_bundle.bundles_dir(var / "reports") / entry["filename"], tmp_path / "x") / "study.json").read_text())
     held = [row["campaign_id"] for row in said["campaigns"]]
     assert blind in held and camp not in held
-    assert [(row["campaign_id"], row["why"][:27]) for row in said["left_out"]] == [(camp, "the central laws' readings")]
+    assert [(row["campaign_id"], row["why"][:26]) for row in said["left_out"]] == [(camp, "the central laws' readings")]

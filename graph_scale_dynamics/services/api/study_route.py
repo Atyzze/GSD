@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
-from graph_scale_dynamics.services.api import dashboard_limit
+from graph_scale_dynamics.services.api import dashboard_limit, snapshots
 
 REPORT_ROOT: Path | None = None
 SHELF, OPERATIONS, EXPORT = "study", "operations", "export"
@@ -31,6 +31,17 @@ def delete(base: Path, filename: str) -> dict:
     index["bundles"] = [b for b in entries if b.get("filename") != filename]
     _atomic_write(folder / INDEX_NAME, json.dumps(index, indent=1, sort_keys=True).encode("utf-8"))
     return {"deleted": filename, "freed_bytes": freed, "left": len(index["bundles"])}
+
+
+def read(db_path: str, key: str) -> dict:
+    from graph_scale_dynamics.observability import study_operations
+    from graph_scale_dynamics.operations import study_export
+    with Repo(db_path) as repo:
+        return study_export.state(repo) if key == EXPORT else study_operations.reading(repo)
+
+
+def shelf(db_path: str, *, slots, pool=None) -> snapshots.Shelf:
+    return snapshots.Shelf(SHELF, lambda key: read(db_path, key), slots=slots, pool=pool)
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:

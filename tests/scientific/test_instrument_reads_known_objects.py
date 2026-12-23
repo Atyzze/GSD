@@ -131,7 +131,7 @@ def test_the_baseline_tool_gates_on_this_check():
     from tests.support.calibration_table import skip_if_recalibration_owed
     skip_if_recalibration_owed()
     done = subprocess.run(
-        [sys.executable, "tools/baseline.py", "--skip", "estimators", "--skip", "cost"],
+        [sys.executable, "tools/baseline.py", "--skip", "estimators"],
         cwd=ROOT, capture_output=True, text=True, timeout=900)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "calibration  pass" in done.stdout, done.stdout

@@ -45,7 +45,7 @@ from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
     admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route,
-    landscape_inputs, law_elsewhere, readings_route, snapshots, study_scope,
+    landscape_inputs, law_elsewhere, readings_route, snapshots, study_route, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
@@ -113,7 +113,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     from graph_scale_dynamics.calibration import durable_artifact_path as _durable_path
     durable_calibration_root = (Path(repository_root).resolve() if repository_root is not None
                                 else _durable_path().parents[1])
-    readings_route.study_route.REPORT_ROOT = Path(blobs_path).resolve().parent / "reports"
+    study_route.REPORT_ROOT = Path(blobs_path).resolve().parent / "reports"
     internal_token = str(internal_token or "")
     calibration_root_path = (Path(calibration_root).resolve() if calibration_root is not None
                              else Path(blobs_path).resolve().parent / "calibration")
@@ -292,7 +292,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     ledger_shelf = snapshots.Shelf("memory ledger", _build_ledger, slots=dashboard_db_slots, pool=dashboard_pool)
     capacity_view = capacity.View(dashboard_db_slots, dashboard_pool, overview_shelf, landscape_refreshing,
                                   heavy_refreshing, parts=parts_kept)
-    capacity_view.shelve(ledger_shelf, readings_route.study_route.shelf(db_path, slots=dashboard_db_slots, pool=dashboard_pool))
+    capacity_view.shelve(ledger_shelf, study_route.shelf(db_path, slots=dashboard_db_slots, pool=dashboard_pool))
 
     class Handler(BaseHTTPRequestHandler):
         dashboard_capacity = capacity_view
