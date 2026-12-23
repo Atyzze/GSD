@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1135
+# Handoff: the state of GSD at build 1136
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -15,13 +15,13 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. Two more are
   open, which the operator asked it for and which change files that are here (2026-12-22 20:35 and 21:51): 143 takes out what nothing uses, 144 moves the pages four times a second. No build of the ten
   waits for them; whichever is merged second is put on the other.
-- **What waits on the operator**: to merge 1135 (1133 and 1134 are merged), and to start 197 from it in a new, empty folder; 196's folder may be stopped and kept. Later, to put in the new
-  `apply_build.py` once (1136).
+- **What waits on the operator**: to merge 1135 and 1136 in that order (1133 and 1134 are merged), and to start 197 from 1136 in a new, empty folder; 196's folder may be stopped and kept. To put the new
+  `apply_build.py` in place of theirs once, before 1137, which comes as a zip.
 
 ## What a new context must know of the last ten builds
 
@@ -75,7 +75,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | A study's number | goes up as often as is useful (2026-12-22 20:03) |
 | Which parameters are swept | all of them: weights, temperature, locality and move mix, on the central law of every class first, then on every classified law (2026-12-22 20:03), 1139 and 1140 |
 | A law not classed yet | C0 (2026-12-22 12:09), from 1134; a campaign is named by its work and no longer C and a number |
-| Archives | zip, from 1137; one converter for the old ones (2026-12-22 12:09, 13:39) |
+| Archives | zip, from 1136 (its own archive the last `.tar.zst`); an older one reads where the host has zstd (2026-12-22 12:09, 13:39) |
 | A start still moving at the end of its budget | a word of its own, so its law gets a class; no dimension and no score from it (2026-12-22 13:39), from 1135 |
 | "Full" | "hit d32 cap" where it is shown (2026-12-22 15:38), from 1133; the stored word goes at 1142 |
 | A law whose starts hit the cap | archived only where a trial at 1,024 with the cap at 96 ends the same, from 1137; the fleet's own cap stays 32 (2026-12-22 16:08) |
@@ -277,7 +277,7 @@ again after the paper's three studies, on the final probes, with a criterion wri
 | what each tool is for and how it runs | `docs/TOOLS.md` |
 | the rules learned by shipping their opposite; what not to do | `docs/LESSONS.md` |
 | the research host and the sandbox | `docs/agent/TARGET_ENVIRONMENT.md` |
-| the notes since the last consolidation and of the ten builds before it; every build's, in its own archive | `docs/build_notes/`; `GSD<N>.tar.zst` |
+| the notes since the last consolidation and of the ten builds before it; every build's, in its own archive | `docs/build_notes/`; `GSD<N>.zip` |
 | the published papers the project builds on, by arXiv id and version | `docs/RESEARCH_METHOD.md`, "The papers read" |
 | the operator's first models and the Relational Reality line, kept byte for byte | `docs/origins/README.md` |
 | the film of a run, and what the old renderer did | `docs/roadmap/pictures/the_film_of_a_run.md` |

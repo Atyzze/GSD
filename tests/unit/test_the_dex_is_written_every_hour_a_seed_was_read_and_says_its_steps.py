@@ -86,11 +86,11 @@ const esc = v => String(v ?? ''), say = esc, num = n => String(n), dexChangesOpe
 const SYS = {clockLocal: v => String(v), duration: s => `${Math.round(s)} s`};
 function draw(d) {
 """ + body.replace("  function", "function", 0) + """
-console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_188.tar.zst', utc: 'now', counts: {laws: 3}, kept: {},
+console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_188.zip', utc: 'now', counts: {laws: 3}, kept: {},
   held_back: {laws: 5, differ_count: 1, why: 'a suggestion until verified here'},
   steps: {own: 61.5, archive: 3.0, kept: 0.4},
   writing: {step: 'archive', index: 2, of: 3, words: 'the archive written and compressed', started: Date.now() / 1000 - 70}}})));
-console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_192.tar.zst', utc: 'now', counts: {laws: 3}, kept: {},
+console.log(JSON.stringify(draw({dex: {path: '/x/export/dex_192.zip', utc: 'now', counts: {laws: 3}, kept: {},
   steps: {own: 413, archive: 8}, parts: {'the rungs of 9 campaigns': 41, 'the laws': 12},
   writing: {step: 'own', index: 1, of: 3, words: 'read', part: 'the runs', parts_done: 4, parts_of: 11, started: Date.now() / 1000 - 300}}})));
 """
@@ -192,7 +192,7 @@ def test_the_bar_knows_how_many_parts_the_first_step_has_and_a_dex_read_twice_in
     def of_folder_and_export(_repo, **_kw):
         dex.part("the rungs of 3 campaigns")
         claims.append(dex.writing(repo))
-        path = tmp_path / "dex_187.tar.zst"
+        path = tmp_path / "dex_187.zip"
         path.write_bytes(b"x")
         dex.read_part(path)
         dex.read_part(path)
@@ -207,7 +207,7 @@ def test_the_bar_knows_how_many_parts_the_first_step_has_and_a_dex_read_twice_in
         dex.write_folder(repo, tmp_path, blobs=None)
     assert claims[0]["parts_of"] == dex.OWN_PARTS and claims[0]["parts_done"] == 0
     assert len(reads) == 1, "a dex read in and read again for its heal is read from disk once in a write"
-    dex.read_part(tmp_path / "dex_187.tar.zst")
+    dex.read_part(tmp_path / "dex_187.zip")
     assert len(reads) == 2, "outside a write nothing is kept"
 
 

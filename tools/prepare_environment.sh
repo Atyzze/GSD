@@ -41,10 +41,9 @@ todo() { echo "  to do: $*"; PENDING=1; }
 stop() { echo "  FAILED: $*"; echo "stopped; fix the above and run again (every step done is skipped)"; exit 1; }
 as_user() { su "$USER_NAME" -s /bin/bash -c ". '$PREFIX' && $*"; }
 
-step "1  Packages: PostgreSQL ${GSD_PG_MAJOR:-16}, zstd, btop, and a Rust toolchain for root"
+step "1  Packages: PostgreSQL ${GSD_PG_MAJOR:-16}, btop, and a Rust toolchain for root"
 missing=""
 [ -x "$PG_BIN/postgres" ] && [ -x "$PG_BIN/initdb" ] || missing="$missing postgresql-${GSD_PG_MAJOR:-16}"
-command -v zstd >/dev/null || missing="$missing zstd"
 command -v btop >/dev/null || missing="$missing btop"
 if [ -z "$missing" ]; then done_ "packages present"
 elif [ "$CHECK" = 1 ]; then todo "apt-get install$missing"
@@ -92,7 +91,7 @@ crate="$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$TREE/engine_rs/pyproject.toml" 
 venv_ok() {
   [ -x "$VENV/bin/python" ] && [ -x "$VENV/bin/maturin" ] && "$VENV/bin/python" - "$crate" <<'EOF' 2>/dev/null
 import sys, importlib.metadata as m
-import graph_scale_dynamics, gsd_engine_rs, pytest, psycopg, zstandard  # noqa: F401
+import graph_scale_dynamics, gsd_engine_rs, pytest, psycopg  # noqa: F401
 sys.exit(m.version("gsd-engine-rs") != sys.argv[1])
 EOF
 }
@@ -101,7 +100,7 @@ elif [ "$CHECK" = 1 ]; then todo "uv sync into $VENV (engine $crate)"
 else
   (cd "$TREE" && UV_PROJECT_ENVIRONMENT="$VENV" nice -n 19 uv sync --frozen --extra dev --python "$PYTHON") \
     || stop "uv sync (PyPI or crates.io unreachable, or no cargo): see the lines above"
-  uv pip install -q --python "$VENV/bin/python" pip setuptools zstandard maturin || stop "uv pip install (PyPI?)"
+  uv pip install -q --python "$VENV/bin/python" pip setuptools maturin || stop "uv pip install (PyPI?)"
   venv_ok && done_ "$VENV (engine $crate)" || stop "the venv is made but does not import the engine $crate"
 fi
 

@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import gzip
 import json
-import shutil
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.operations import dex as D
@@ -69,7 +67,7 @@ def test_a_bundle_s_scoring_laws_and_the_earlier_study_s_seeds_are_carried_with_
     dex = D.merge([part], science=SCIENCE, made_by={"study": "177"})
     assert [e["law"] for e in dex["laws"]] == [a, c] and dex["top"] == [a, c]
     path = D.write(dex, tmp_path / "export", "177")
-    assert path.name.startswith("dex_177_") and path.name.endswith(".tar.zst")
+    assert path.name.startswith("dex_177_") and path.name.endswith(".zip")
     back = D.read_part(path)
     assert back["kind"] == D.DEX and set(back["laws"]) == {a, c} and len(back["chains"]) == 2
     view = study_seed.read(path)
@@ -121,7 +119,6 @@ def test_a_run_of_another_length_or_from_another_start_is_not_judged():
     assert len(merged["chains"]) == 2, "two outcomes of one start are both kept"
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_a_dex_in_the_import_folder_is_listed_as_a_dex(tmp_path):
     from graph_scale_dynamics.operations import imports
     a, a_spec = _law(0.188203)

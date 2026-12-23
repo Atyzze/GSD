@@ -28,9 +28,9 @@ NODE = "tests/unit/test_a_skip_nobody_declared_fails_the_gate.py::test_an_undecl
 
 def test_an_undeclared_skip_fails_a_passing_lane(tmp_path):
     junit = _junit(tmp_path, _case(HERE, "test_ran"),
-                   _case(HERE, "test_an_undeclared_skip_fails_a_passing_lane", "zstd is not installed"))
+                   _case(HERE, "test_an_undeclared_skip_fails_a_passing_lane", "node is not installed"))
     skips = suite.undeclared_skips(junit, allowed={})
-    assert skips == [(NODE, "zstd is not installed")]
+    assert skips == [(NODE, "node is not installed")]
     assert suite._judge_skips(0, skips, allow=False) == suite.SKIPS_REFUSED
     assert suite._judge_skips(1, skips, allow=False) == 1, "a failing lane keeps its own status"
     assert suite._judge_skips(0, skips, allow=True) == 0, "development may look past it; the release does not"

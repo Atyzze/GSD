@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import shutil
 
 import pytest
 
@@ -103,11 +102,10 @@ def _file(folder) -> object:
     from graph_scale_dynamics.operations import dex as D
     from graph_scale_dynamics.operations import dex3
     found = {D.NAME: json.dumps(DOCUMENT).encode("utf-8"), D.READINGS: D._gz([_row()])}
-    return D.archived(folder / "dex_193_2026-12-17T00-00-00Z.tar.zst",
+    return D.archives.write(folder / "dex_193_2026-12-17T00-00-00Z.zip",
                       [(f"dex_193/{name}", payload) for name, payload in dex3.pack(found, None).items()])
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_a_law_read_in_is_drawn_from_the_file_itself_with_every_value_the_sixteen_plots_draw(tmp_path, monkeypatch):
     start = {"reach": {"mean": 16.0}, "mean_degree": {"mean": 4.0}}
     monkeypatch.setattr(starts_reading, "table_references", lambda: {
@@ -116,7 +114,7 @@ def test_a_law_read_in_is_drawn_from_the_file_itself_with_every_value_the_sixtee
     found = dex_law.of_law(dex_law.joined(None, [part], LAW), LAW)
     assert (found["imported"], found["here"], found["zone"], found["to_n"]) == (1, 0, 1, 1024)
     source, = found["sources"]
-    assert source["here"] is False and source["via"] == "dex_193_2026-12-17T00-00-00Z.tar.zst", "ran there, not here"
+    assert source["here"] is False and source["via"] == "dex_193_2026-12-17T00-00-00Z.zip", "ran there, not here"
     drawn = source["rows"][0]
     assert set(drawn["per_start"]["square"]) == {"mean_degree", "giant_fraction", "triangles_per_node", "squares_per_node", "d_s", "d_V",
                                                 "d_B", "d_w", "reach", "kappa", "energy_per_node", "kept"}
@@ -142,13 +140,13 @@ def test_a_file_in_the_import_folder_is_read_before_the_first_page_asks_and_agai
     folder, seen = tmp_path / "import", {}
     folder.mkdir()
     (tmp_path / "export").mkdir()
-    for place, name, at in ((folder, "dex_1_x.tar.zst", 10), (folder, "README.md", 11), (tmp_path / "export", "dex_2_x.tar.zst", 12),
-                            (tmp_path / "export", "dex_3_x.tar.zst", 13)):
+    for place, name, at in ((folder, "dex_1_x.zip", 10), (folder, "README.md", 11), (tmp_path / "export", "dex_2_x.zip", 12),
+                            (tmp_path / "export", "dex_3_x.zip", 13)):
         (place / name).write_bytes(b"0")
         os.utime(place / name, (at, at))
-    assert dex_law.read_ahead(folder, seen) == 2 and read == ["dex_1_x.tar.zst", "dex_3_x.tar.zst"], "the last one written here"
+    assert dex_law.read_ahead(folder, seen) == 2 and read == ["dex_1_x.zip", "dex_3_x.zip"], "the last one written here"
     assert dex_law.read_ahead(folder, seen) == 0 and dex_law.read_ahead(None, {}) == 0
-    os.utime(folder / "dex_1_x.tar.zst", (20, 20))
+    os.utime(folder / "dex_1_x.zip", (20, 20))
     assert dex_law.read_ahead(folder, seen) == 1
 
     def broken(_path):

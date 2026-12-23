@@ -1,16 +1,12 @@
 from __future__ import annotations
 
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.infrastructure.files import atomic_write
 
 import datetime as dt
 import hashlib
-import io
 import json
-import os
 import re
-import shutil
-import subprocess
-import tarfile
 import time
 from pathlib import Path
 
@@ -18,7 +14,7 @@ from graph_scale_dynamics.reporting import science_contract
 
 STUDY_BUNDLE_CONTRACT = "gsd-study-bundle-2"
 STUDY_DIR, BUNDLES_DIR, INDEX_NAME = "study", "bundles", "index.json"
-BUNDLE_ZSTD_LEVEL = 10
+BUNDLE_LEVEL = 9
 _SAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
@@ -174,41 +170,6 @@ def _count(repo, sql: str, campaign_id: str) -> int | None:
     return int((row["c"] if row is not None else 0) or 0)
 
 
-def _write_tar_zstd(target: Path, members) -> None:
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise RuntimeError("zstd executable is required for the study bundle")
-    partial = target.with_name(target.name + ".partial")
-    command = [zstd, f"-{BUNDLE_ZSTD_LEVEL}", "-T1", "-q", "-f", "-o", str(partial)]
-    nice = shutil.which("nice") if os.name == "posix" else None
-    if nice:
-        command = [nice, "-n", "15", *command]
-    target.parent.mkdir(parents=True, exist_ok=True)
-    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-    try:
-        with tarfile.open(fileobj=proc.stdin, mode="w|") as archive:
-            for name, payload in members:
-                info = tarfile.TarInfo(name)
-                info.mtime, info.mode = 0, 0o644
-                info.uid = info.gid = 0
-                info.uname = info.gname = ""
-                info.size = len(payload)
-                archive.addfile(info, io.BytesIO(payload))
-        proc.stdin.close()
-        code = proc.wait()
-        stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
-        if code != 0:
-            raise RuntimeError(f"zstd level {BUNDLE_ZSTD_LEVEL} failed with exit {code}: {stderr.strip()}")
-        os.replace(partial, target)
-    except BaseException:
-        try:
-            proc.kill()
-        except OSError:
-            pass
-        partial.unlink(missing_ok=True)
-        raise
-
-
 def anchors_document(repo) -> dict:
     from collections import Counter
 
@@ -338,8 +299,8 @@ def build(var: Path, repo, *, on_step=None) -> dict:
     repo.conn.execute("SELECT 1")
     clock.step("archive")
     folder = bundles_dir(base)
-    target = folder / f"{stem}.tar.zst"
-    _write_tar_zstd(target, members())
+    target = folder / f"{stem}{archives.ENDING}"
+    archives.write(target, members(), level=BUNDLE_LEVEL)
     clock.step(None)
     digest = hashlib.sha256()
     with open(target, "rb") as handle:

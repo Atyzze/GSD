@@ -17,6 +17,7 @@ from urllib.parse import unquote, urlparse
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
 from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir
 from graph_scale_dynamics.services import door
 from graph_scale_dynamics.services.web import fanout, streaming
@@ -311,8 +312,8 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._send(b'{"error":"not found"}', "application/json", 404)
                 return
             content_type, extra = mimetypes.guess_type(str(target))[0] or "application/octet-stream", None
-            if target.suffix == ".zst":
-                content_type = "application/zstd"
+            if archives.is_named(target):
+                content_type = "application/zip" if target.suffix == archives.ENDING else "application/zstd"
                 extra = {"Content-Disposition": f'attachment; filename="{target.name}"'}
             elif target.suffix == ".svg":
                 content_type = "image/svg+xml"

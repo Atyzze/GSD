@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import json
-import shutil
 
-import pytest
 
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.observability import law_score as L
@@ -51,7 +49,6 @@ def test_the_first_size_each_probe_reads_at_is_found_on_any_start():
                                      "d_w": {"n": 1024, "start": "empty"}}
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_the_dex_carries_each_claim_each_zone_s_size_and_the_hosts_through_every_merge(tmp_path):
     a, a_spec = _law(0.188203)
     b, b_spec = _law(0.3)

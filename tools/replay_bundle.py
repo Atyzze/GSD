@@ -90,7 +90,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="replay every decision of a study bundle from its own inputs")
-    parser.add_argument("bundle", type=Path, help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", type=Path, help="a study bundle (.zip) or its unpacked folder")
     parser.add_argument("--json", type=Path, help="write the whole result, every mismatch included")
     args = parser.parse_args(argv)
     root = study_root(args.bundle)

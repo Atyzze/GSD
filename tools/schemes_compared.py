@@ -334,7 +334,7 @@ def render(found: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/schemes_compared.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", type=Path, nargs="?", help="a study bundle, unpacked or its .tar.zst")
+    parser.add_argument("bundle", type=Path, nargs="?", help="a study bundle, unpacked or its .zip")
     parser.add_argument("--scheme", action="append", help="a scheme to replay; every scheme when left out")
     parser.add_argument("--list", action="store_true", help="the parts and schemes there are")
     parser.add_argument("--json", type=Path)

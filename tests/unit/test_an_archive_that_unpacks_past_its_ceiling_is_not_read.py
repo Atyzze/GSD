@@ -1,30 +1,19 @@
 from __future__ import annotations
 
 import gzip
-import io
-import shutil
-import subprocess
-import tarfile
 
 import pytest
 
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.operations import dex, dex3, imports
-
-pytestmark = pytest.mark.skipif(shutil.which("zstd") is None, reason="reading a .tar.zst needs zstd")
 
 
 def _archive(path, members: dict[str, int]) -> None:
-    raw = io.BytesIO()
-    with tarfile.open(fileobj=raw, mode="w") as archive:
-        for name, size in members.items():
-            info = tarfile.TarInfo(name)
-            info.size = size
-            archive.addfile(info, io.BytesIO(b" " * size))
-    subprocess.run(["zstd", "-q", "-19", "-o", str(path)], input=raw.getvalue(), check=True)
+    archives.write(path, ((name, b" " * size) for name, size in members.items()))
 
 
 def test_an_archive_that_unpacks_to_far_more_than_its_size_is_refused_before_it_is_read(tmp_path):
-    bomb = tmp_path / "dex_195_2026-12-19T00-00-00Z.tar.zst"
+    bomb = tmp_path / "dex_195_2026-12-19T00-00-00Z.zip"
     _archive(bomb, {"x/dex.json": dex.UNPACKED_FLOOR + 1})
     assert bomb.stat().st_size * dex.UNPACKED_TIMES < dex.UNPACKED_FLOOR, "a few kilobytes that unpack to past the floor"
     with pytest.raises(ValueError, match="unpacks to more than"):
@@ -34,7 +23,7 @@ def test_an_archive_that_unpacks_to_far_more_than_its_size_is_refused_before_it_
 
 
 def test_an_archive_of_its_usual_size_is_read_as_before(tmp_path):
-    kept = tmp_path / "study_195_2026-12-19T00-00-00Z.tar.zst"
+    kept = tmp_path / "study_195_2026-12-19T00-00-00Z.zip"
     _archive(kept, {"x/study.json": 1000})
     assert dex.files(kept, ("study.json",))["study.json"] == b" " * 1000
     assert dex.unpacked_at_most(10) == dex.UNPACKED_FLOOR and dex.unpacked_at_most(10**9) == 100 * 10**9

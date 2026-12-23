@@ -3,12 +3,10 @@ from __future__ import annotations
 import gzip
 import io
 import json
-import shutil
-import subprocess
-import tarfile
 
 import pytest
 
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.operations import imports
 
 SCIENCE = {"contract": "gsd-science-1", "sha256": "a" * 64, "probes": "p"}
@@ -57,12 +55,12 @@ def test_the_folder_is_made_and_its_bundles_listed_with_what_they_hold(tmp_path)
     _bundle_folder(inbox, "study_170_b", science=OTHER)
     _bundle_folder(inbox, "study_188_c", build=996)
     (inbox / "notes.txt").write_text("not a bundle")
-    (inbox / "half.tar.zst").write_bytes(b"\x28\xb5\x2f\xfd")
-    (inbox / ".hidden.tar.zst").write_bytes(b"")
+    (inbox / "half.zip").write_bytes(b"\x28\xb5\x2f\xfd")
+    (inbox / ".hidden.zip").write_bytes(b"")
     listed = {b["name"]: b for b in imports.listing(inbox, ours=SCIENCE,
                                                        seeded=[{"bundle": "study_174_a", "at": "2026-11-25T15:20:00Z",
                                                                 "laws_added": 1, "regions": []}])["bundles"]}
-    assert sorted(listed) == ["half.tar.zst", "study_170_b", "study_174_a", "study_188_c"], (
+    assert sorted(listed) == ["half.zip", "study_170_b", "study_174_a", "study_188_c"], (
         "every bundle and nothing else")
     first = listed["study_174_a"]
     assert (first["readable"], first["study"], first["build"], first["laws"], first["scoring"], first["prior"],
@@ -72,7 +70,7 @@ def test_the_folder_is_made_and_its_bundles_listed_with_what_they_hold(tmp_path)
     assert (later["build"], later["scoring"], later["prior"]) == (996, 1, 0), "a bundle of a build with verdicts scores"
     assert first["science_same"] is True and first["seeded"]["at"] == "2026-11-25T15:20:00Z"
     assert listed["study_170_b"]["science_same"] is False and "probes" in listed["study_170_b"]["science_differ"]
-    assert listed["half.tar.zst"]["readable"] is False and listed["half.tar.zst"]["why"]
+    assert listed["half.zip"]["readable"] is False and listed["half.zip"]["why"]
     assert (folder / "var" / imports.INDEX).is_file(), "what was read is kept in var, not in the import folder"
 
 
@@ -94,16 +92,13 @@ def test_a_bundle_is_read_once_until_it_changes(tmp_path):
     assert reads == ["study_174_a", "study_174_a"]
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_an_archive_as_downloaded_is_listed_by_the_name_it_was_saved_under(tmp_path):
     folder, report_root = _layout(tmp_path)
     inbox = imports.folder_of(report_root)
     inbox.mkdir(parents=True)
     source = _bundle_folder(tmp_path, "study_174_2026-11-25T13-04-19Z", build=996)
-    tar = tmp_path / "bundle.tar"
-    with tarfile.open(tar, "w") as archive:
-        archive.add(source, arcname=source.name)
-    subprocess.run(["zstd", "-q", "-o", str(inbox / "study_174_2026-11-25T13-04-19Z_tar.zst"), str(tar)], check=True)
+    archives.write(inbox / f"{source.name}.zip", [(path.relative_to(tmp_path).as_posix(), path.read_bytes())
+                                                  for path in sorted(source.rglob("*")) if path.is_file()])
     found = imports.listing(inbox, ours=SCIENCE)["bundles"][0]
     assert (found["kind"], found["readable"], found["bundle"], found["scoring"]) == (
         "archive", True, "study_174_2026-11-25T13-04-19Z", 1)
@@ -115,7 +110,7 @@ def test_only_a_bundle_in_the_folder_can_be_named(tmp_path):
     _bundle_folder(inbox, "study_174_a")
     (inbox / "notes.txt").write_text("x")
     assert [p.name for p in imports.named(inbox, ["study_174_a"])] == ["study_174_a"]
-    for bad in (["../main"], ["notes.txt"], ["missing.tar.zst"], [""], []):
+    for bad in (["../main"], ["notes.txt"], ["missing.zip"], [""], []):
         with pytest.raises(ValueError):
             imports.named(inbox, bad)
     with pytest.raises(ValueError):

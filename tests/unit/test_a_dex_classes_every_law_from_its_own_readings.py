@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.observability import conditions as C
@@ -140,7 +138,6 @@ def test_a_law_that_moves_or_leaves_its_class_says_so_in_its_trail():
     assert "classes" not in {e["law"]: e for e in fresh["laws"]}[kept], "a law never classed holds no line: it is not classed"
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_the_dex_tool_reads_a_dex_s_classes(tmp_path):
     made, frozen, kept = _dex()
     D.with_classes(D.with_trails(made))

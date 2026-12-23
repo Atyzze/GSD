@@ -4,9 +4,6 @@ import gzip
 import hashlib
 import io
 import json
-import shutil
-import subprocess
-import tarfile
 import threading
 import time
 from pathlib import Path
@@ -15,7 +12,7 @@ from graph_scale_dynamics.domain import clock
 from graph_scale_dynamics.domain.model import utc_now
 
 from graph_scale_dynamics.operations import dex_contracts as DC
-from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
+from graph_scale_dynamics.infrastructure import archives
 
 CONTRACT = DC.ZONED
 UNPACKED_FLOOR, UNPACKED_TIMES = 64 * 2**20, 100
@@ -60,7 +57,6 @@ CHAIN_KEPT = ("n", "seed", "replicate", "chain", "init", "ran", "ended_at_cap", 
               "accepted_by_kind", "start_counts", "largest_piece", "artifact", "probes", "census")
 EACH_START_KEPT = ("held_back", "held_by", "refused_alone")
 RUNG_DROPPED = ("candidate_id", "spread")
-ZSTD_LEVEL = 9
 AGAIN_KEPT = 8
 FILLED = {"counted": ("accepted_by_kind", "start_counts", "largest_piece"), "measured": ("artifact", "probes", "census")}
 _TRIED: dict[str, list] = {}
@@ -77,7 +73,7 @@ def _dict(value) -> dict:
 
 
 def name_of(path) -> str:
-    return Path(str(path)).name.removesuffix(".tar.zst").removesuffix("_tar.zst")
+    return archives.stem(path)
 
 
 def _root_of(path: Path) -> Path:
@@ -97,38 +93,24 @@ def unpacked_at_most(size: int) -> int:
 
 def _read_archive(path: Path, wanted) -> tuple[dict[str, bytes], dict[str, bytes]]:
     from graph_scale_dynamics.operations import dex3
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise ValueError("reading a .tar.zst needs the zstd executable; give the unpacked folder instead")
     wanted, found, third = set(wanted), {}, {}
-    ceiling, unpacked = unpacked_at_most(Path(path).stat().st_size), 0
-    with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as unzip:
-        with tarfile.open(fileobj=unzip.stdout, mode="r|") as archive:
-            for member in archive:
-                if not member.isfile():
-                    continue
-                unpacked += int(member.size)
-                if unpacked > ceiling:
-                    unzip.kill()
-                    raise ValueError(f"{Path(path).name} unpacks to more than {ceiling:,} bytes, {UNPACKED_TIMES} times its own "
-                                     f"{Path(path).stat().st_size:,}: not read (a dex or a bundle unpacks to a few times its size)")
-                parts = member.name.split("/", 1)
-                name = parts[1] if len(parts) == 2 else parts[0]
-                if (name in wanted and name not in found) or (name in dex3.MEMBERS and name not in third):
-                    handle = archive.extractfile(member)
-                    payload = handle.read() if handle is not None else b""
-                    if name in wanted:
-                        found.setdefault(name, payload)
-                    if name in dex3.MEMBERS:
-                        third.setdefault(name, payload)
-                if NAME in found and CHAINS in found and (RUNGS in found or READINGS in found):
-                    break
-                if NAME in found and not any(n in wanted for n in (CHAINS, RUNGS, READINGS)):
-                    break
-                if STUDY in found and all(n in found for n in wanted if n not in DEX_FILES):
-                    break
-        unzip.stdout.close()
-        unzip.kill()
+    size = Path(path).stat().st_size
+    ceiling = unpacked_at_most(size)
+    refusal = f"{UNPACKED_TIMES} times its own {size:,}: not read (a dex or a bundle unpacks to a few times its size)"
+    for member, _size, read in archives.entries(path, at_most=ceiling, refusal=refusal):
+        name = archives.inner(member)
+        if (name in wanted and name not in found) or (name in dex3.MEMBERS and name not in third):
+            payload = read()
+            if name in wanted:
+                found.setdefault(name, payload)
+            if name in dex3.MEMBERS:
+                third.setdefault(name, payload)
+        if NAME in found and CHAINS in found and (RUNGS in found or READINGS in found):
+            break
+        if NAME in found and not any(n in wanted for n in (CHAINS, RUNGS, READINGS)):
+            break
+        if STUDY in found and all(n in found for n in wanted if n not in DEX_FILES):
+            break
     return found, third
 
 
@@ -155,7 +137,7 @@ def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
     from graph_scale_dynamics.operations import dex3, hand_fed
     path = Path(str(path or "").strip()).expanduser()
     if not str(path) or not path.exists():
-        raise ValueError(f"nothing at {path}: give a dex or a study bundle, its .tar.zst or its folder")
+        raise ValueError(f"nothing at {path}: give a dex or a study bundle, its .zip or its folder")
     if hand_fed.is_file(path):
         return hand_fed.files(path, wanted)
     if path.is_dir():
@@ -697,29 +679,7 @@ def write(dex: dict, folder: Path, label: str, *, contract: str | None = None, t
     if contract in dex3.CONTRACTS and table is None:
         table = folder_table()
     top = f"{PREFIX}{label}_{clock.name_stamp()}"
-    return archived(Path(folder) / f"{top}.tar.zst", members_of_contract(dex, top, table, contract))
-
-
-def archived(target: Path, members: list[tuple[str, bytes]]) -> Path:
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise ValueError("writing a dex needs the zstd executable")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_name(target.name + ".partial")
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w") as archive:
-        for name, payload in members:
-            info = tarfile.TarInfo(name)
-            info.mtime, info.mode, info.uid, info.gid, info.uname, info.gname = 0, 0o644, 0, 0, "", ""
-            info.size = len(payload)
-            archive.addfile(info, io.BytesIO(payload))
-    done = subprocess.run([zstd, f"-{ZSTD_LEVEL}", "-q", "-f", "-o", str(partial)], input=buffer.getvalue(),
-                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=False)
-    if done.returncode != 0:
-        partial.unlink(missing_ok=True)
-        raise ValueError(f"zstd failed writing the dex: {done.stderr.decode('utf-8', 'replace').strip()[:200]}")
-    partial.replace(target)
-    return target
+    return archives.write(Path(folder) / f"{top}{archives.ENDING}", members_of_contract(dex, top, table, contract))
 
 
 def _third_of(path) -> dict[str, bytes]:
@@ -747,21 +707,7 @@ def table_in(path) -> bytes | None:
 
 def _third_of_archive(path: Path) -> dict[str, bytes]:
     from graph_scale_dynamics.operations import dex3
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise ValueError("reading a .tar.zst needs the zstd executable; give the unpacked folder instead")
-    third = {}
-    with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as unzip:
-        with tarfile.open(fileobj=unzip.stdout, mode="r|") as archive:
-            for member in archive:
-                parts = member.name.split("/", 1)
-                name = parts[1] if len(parts) == 2 else parts[0]
-                if member.isfile() and name in (dex3.MANIFEST, dex3.TABLE):
-                    handle = archive.extractfile(member)
-                    third[name] = handle.read() if handle is not None else b""
-        unzip.stdout.close()
-        unzip.kill()
-    return third
+    return archives.read(path, (dex3.MANIFEST, dex3.TABLE))
 
 
 def converted(path, folder: Path, *, contract: str, table: bytes | None = None) -> Path:
@@ -771,12 +717,12 @@ def converted(path, folder: Path, *, contract: str, table: bytes | None = None) 
     if NAME not in found:
         raise ValueError(f"{path} is not a dex: it holds no {NAME}")
     top = name_of(path)
-    target = Path(folder) / f"{top}.tar.zst"
+    target = Path(folder) / f"{top}{archives.ENDING}"
     if Path(str(path)).expanduser().resolve() == target.resolve():
         raise ValueError("a dex is converted into another folder, never over itself")
     if contract == CONTRACT:
         order = (EXECUTIONS, NAME, CHAINS, RUNGS, READINGS, README)
-        return archived(target, [(f"{top}/{name}", found[name]) for name in order if name in found])
+        return archives.write(target, [(f"{top}/{name}", found[name]) for name in order if name in found])
     science = json.loads(found[NAME]).get("science") or {}
     table = table if table is not None else table_in(path)
     if table is None:
@@ -787,7 +733,7 @@ def converted(path, folder: Path, *, contract: str, table: bytes | None = None) 
     order = [dex3.MANIFEST] + [name for name in third if name != dex3.MANIFEST]
     members = [(f"{top}/{name}", third[name]) for name in order] + [
         (f"{top}/{README}", json.dumps(dex3.readme(contract), indent=1, sort_keys=True).encode("utf-8"))]
-    return archived(target, members)
+    return archives.write(target, members)
 
 
 def seeding(part: dict) -> dict:
@@ -1668,7 +1614,7 @@ def prune(folder: Path, label: str, *, keep: Path | None = None) -> list[Path]:
         return []
     ours = {}
     for path in folder.iterdir():
-        if path.is_file() and path.name.startswith(f"{PREFIX}{label}_") and path.name.endswith(".tar.zst"):
+        if path.is_file() and path.name.startswith(f"{PREFIX}{label}_") and archives.is_named(path):
             stamp = stamp_of(path)
             if stamp is not None and name_of(path) == f"{PREFIX}{label}_" + STAMP.search(name_of(path)).group(0)[1:]:
                 ours[path] = stamp
@@ -1806,7 +1752,7 @@ def is_dex_path(path: Path) -> bool:
     if path.name.startswith("."):
         return False
     if path.is_file():
-        return (path.name.startswith(PREFIX) and path.name.endswith(ARCHIVE_ENDINGS)) or hand_fed.is_file(path)
+        return (path.name.startswith(PREFIX) and archives.is_named(path)) or hand_fed.is_file(path)
     from graph_scale_dynamics.operations import dex3
     return path.is_dir() and ((path / NAME).is_file() or len(list(path.glob(f"*/{NAME}"))) == 1
                               or dex3.is_folder(path) or len([p for p in path.glob(f"*/{dex3.MANIFEST}")

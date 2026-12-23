@@ -18,7 +18,7 @@ def opened(path: Path) -> tuple[list[dict], list[dict]]:
     from graph_scale_dynamics.operations import dex, dex3
     tables = dex.tables_of(path)
     if tables is None:
-        raise ValueError(f"{path} is not a dex this build reads: give a dex's folder or its .tar.zst")
+        raise ValueError(f"{path} is not a dex this build reads: give a dex's folder or its .zip")
     manifest = json.loads(tables[dex3.MANIFEST])
     return dex3.table_rows(tables, manifest, dex3.LAWS), dex3.table_rows(tables, manifest, dex3.CHAIN_RUNS)
 

@@ -19,7 +19,7 @@ def _state(how: str = register.WITHIN_TOLERANCE) -> dict:
 
 def _wire(monkeypatch, recorded: list[dict], own: list[dict]) -> None:
     monkeypatch.setattr(dex_check, "records", lambda state: [{"bundle": "dex_183"}])
-    monkeypatch.setattr(dex_check, "path_of", lambda folder, name: "dex_183.tar.zst")
+    monkeypatch.setattr(dex_check, "path_of", lambda folder, name: "dex_183.zip")
     monkeypatch.setattr(dex_check, "recorded", lambda path: {LAW: recorded})
     monkeypatch.setattr(dex_check, "chains_here", lambda repo, campaign, blobs, laws, **_k: own if campaign == "10" else [])
 

@@ -1,16 +1,12 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.operations import dex as D
 from graph_scale_dynamics.operations import dex_press, imports, names
 from tests.unit.test_a_healed_record_is_merged_with_another_dex import _classed, _record_and_folder
-
-pytestmark = pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 
 
 def _folder(tmp_path: Path) -> tuple[Path, Path, Path, dict]:

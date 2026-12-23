@@ -210,7 +210,7 @@ def test_verify_archive_refuses_a_tree_that_answers_to_another_number(tree, monk
     (tree / "BUILD_NUMBER").write_text("307\n")
     (tree / "pyproject.toml").write_text('[project]\nversion = "307"\n')
     with pytest.raises(RuntimeError) as caught:
-        package_release.verify_archive(308, tree / "gsd_build_308.tar.zst")
+        package_release.verify_archive(308, tree / "gsd_build_308.zip")
     message = str(caught.value)
     assert "named for build 308" in message and "307" in message
     assert "no archive was written that anyone should keep" in message
@@ -220,7 +220,7 @@ def test_verify_archive_refuses_a_mismatched_project_version(tree):
     (tree / "BUILD_NUMBER").write_text("308\n")
     (tree / "pyproject.toml").write_text('[project]\nversion = "307"\n')
     with pytest.raises(RuntimeError) as caught:
-        package_release.verify_archive(308, tree / "gsd_build_308.tar.zst")
+        package_release.verify_archive(308, tree / "gsd_build_308.zip")
     assert "declares version 307" in str(caught.value)
 
 

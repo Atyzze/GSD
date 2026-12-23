@@ -83,11 +83,11 @@ def test_the_short_study_is_172_s_design_cut_to_its_laws_and_sizes():
 
 
 def test_a_bundle_s_members_are_named_without_its_stem_and_each_part_by_its_campaign(tmp_path):
-    from graph_scale_dynamics.reporting.study_bundle import _write_tar_zstd
-    target = tmp_path / "study_172_x.tar.zst"
-    _write_tar_zstd(target, [("study_172_2026-11-21T14-14-05Z/study.json", b"{}"),
-                             ("study_172_2026-11-21T14-14-05Z/campaign_2_reports_2026-11-21T14-14-05Z_d1bf2214/"
-                              "28-decision-engine.json", b"{}")])
+    from graph_scale_dynamics.infrastructure import archives
+    target = tmp_path / "study_172_x.zip"
+    archives.write(target, [("study_172_2026-11-21T14-14-05Z/study.json", b"{}"),
+                            ("study_172_2026-11-21T14-14-05Z/campaign_2_reports_2026-11-21T14-14-05Z_d1bf2214/"
+                             "28-decision-engine.json", b"{}")])
     assert sorted(T.members(target)) == ["campaign_2/28-decision-engine.json", "study.json"]
 
 

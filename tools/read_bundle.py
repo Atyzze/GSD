@@ -13,10 +13,10 @@ if str(ROOT) not in sys.path:
 
 
 def unpacked(bundle: Path, scratch: Path) -> Path:
-    from graph_scale_dynamics.research.bundle_layout import extract
+    from graph_scale_dynamics.infrastructure import archives
     root, scratch = Path(bundle), Path(scratch)
     if not root.is_dir():
-        extract(root, scratch)
+        archives.unpack(root, scratch)
         tops = [p for p in scratch.iterdir() if p.is_dir()]
         root = tops[0] if len(tops) == 1 else scratch
     found = [root] if (root / "study.json").is_file() else sorted(p.parent for p in root.rglob("study.json"))
@@ -95,7 +95,7 @@ def operations_lines(found: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/read_bundle.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle (.tar.zst) or its unpacked folder")
+    parser.add_argument("bundle", help="a study bundle (.zip, an older .tar.zst) or its unpacked folder")
     root = _unpack(Path(parser.parse_args(argv).bundle))
     study = _load(root / "study.json")
     if not study:

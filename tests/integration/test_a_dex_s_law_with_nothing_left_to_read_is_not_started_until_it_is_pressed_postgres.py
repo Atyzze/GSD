@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -10,8 +9,7 @@ from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.operations import retired
 from graph_scale_dynamics.research import behaviours
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT = Path(__file__).resolve().parents[2]
 SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())

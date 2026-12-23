@@ -15,7 +15,7 @@ from graph_scale_dynamics.research import range_edges as E  # noqa: E402
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/range_edges_reading.py")
-    parser.add_argument("bundle", help="a study bundle's folder, or its .tar.zst")
+    parser.add_argument("bundle", help="a study bundle's folder, or its .zip")
     parser.add_argument("--json", help="write the reading to this file")
     args = parser.parse_args(argv)
     from tools import read_bundle as RB

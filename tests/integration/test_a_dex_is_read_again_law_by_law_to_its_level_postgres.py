@@ -3,15 +3,13 @@ from __future__ import annotations
 import gzip
 import itertools
 import json
-import shutil
 from pathlib import Path
 
 import pytest
 
 from tests.support.starts import asked
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT = Path(__file__).resolve().parents[2]
 SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
@@ -198,7 +196,7 @@ def test_a_new_copy_of_the_dex_is_written_when_something_new_turns_up(isolated_p
         repo.set_flag(D.FLAG, json.dumps({"at": clock[0], "why": why, **D.held_now(state), "seeds": D.seeds_read(repo),
                                           "laws": sorted(law[:D.KEPT_ID] for law in scoring)}))
         written.append(why)
-        return Path(root) / D.FOLDER / "dex.tar.zst"
+        return Path(root) / D.FOLDER / "dex.zip"
 
     clock = [1_000_000.0]
     monkeypatch.setattr(D, "write_folder", write)
@@ -244,11 +242,11 @@ def test_the_copies_kept_are_24_of_the_last_day_7_daily_and_1_monthly(tmp_path):
     from graph_scale_dynamics.operations import dex as D
     folder = tmp_path / "export"
     folder.mkdir()
-    names = ([f"dex_183_2026-12-20T{hour:02d}-{minute:02d}-00Z.tar.zst" for hour in range(24) for minute in (5, 35)]
-             + [f"dex_183_2026-12-{day:02d}T12-00-00Z.tar.zst" for day in range(1, 20)]
-             + [f"dex_183_2026-11-{day:02d}T12-00-00Z.tar.zst" for day in range(1, 31)]
-             + [f"dex_183_2026-{month:02d}-15T09-00-00Z.tar.zst" for month in range(6, 11)])
-    others = ["dex_18_2026-01-01T00-00-00Z.tar.zst", "dex_183_2026-11-30T23-00-00Z.tar.zst.partial", "notes.txt"]
+    names = ([f"dex_183_2026-12-20T{hour:02d}-{minute:02d}-00Z.zip" for hour in range(24) for minute in (5, 35)]
+             + [f"dex_183_2026-12-{day:02d}T12-00-00Z.zip" for day in range(1, 20)]
+             + [f"dex_183_2026-11-{day:02d}T12-00-00Z.zip" for day in range(1, 31)]
+             + [f"dex_183_2026-{month:02d}-15T09-00-00Z.zip" for month in range(6, 11)])
+    others = ["dex_18_2026-01-01T00-00-00Z.zip", "dex_183_2026-11-30T23-00-00Z.zip.partial", "notes.txt"]
     for name in names + others:
         (folder / name).write_bytes(b"x")
     gone = D.prune(folder, "183")
@@ -256,9 +254,9 @@ def test_the_copies_kept_are_24_of_the_last_day_7_daily_and_1_monthly(tmp_path):
     hourly = [name for name in left if name.startswith("dex_183_2026-12-20T")]
     assert len(hourly) == 24 and all("-35-00Z" in name for name in hourly), "the newest of each of the last 24 hours"
     assert [name for name in left if name.startswith("dex_183_2026-12-") and name not in hourly] == [
-        f"dex_183_2026-12-{day:02d}T12-00-00Z.tar.zst" for day in range(14, 20)], (
+        f"dex_183_2026-12-{day:02d}T12-00-00Z.zip" for day in range(14, 20)], (
         "seven daily: the newest day, which the hours hold, and the six days before it")
-    assert [name for name in left if not name.startswith("dex_183_2026-12-")] == ["dex_183_2026-11-30T12-00-00Z.tar.zst"], (
+    assert [name for name in left if not name.startswith("dex_183_2026-12-")] == ["dex_183_2026-11-30T12-00-00Z.zip"], (
         "one monthly: the last copy of the month before; nothing older is kept")
     assert all((folder / name).exists() for name in others), "another study's dex and any other file are never touched"
     assert len(gone) == len(names) - 24 - 6 - 1

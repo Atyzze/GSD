@@ -34,7 +34,7 @@ def reading(path: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/blind_census.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle, its .tar.zst or its folder")
+    parser.add_argument("bundle", help="a study bundle, its .zip or its folder")
     parser.add_argument("--json", help="write the census as JSON here")
     args = parser.parse_args(argv)
     found = reading(Path(args.bundle))

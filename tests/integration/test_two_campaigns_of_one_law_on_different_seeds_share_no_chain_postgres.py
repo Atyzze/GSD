@@ -73,15 +73,12 @@ def test_a_design_s_first_seed_moves_every_campaign_but_the_dex_s_and_two_seed_s
 
 def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_own_and_searches_on_seeds_from_3(
         isolated_postgres_schema, tmp_path, monkeypatch):
-    import shutil
 
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import focus, register, study, study_seed, zone_search
     from graph_scale_dynamics.scheduling.job_creation import first_seed
     from tests.integration import test_a_dex_s_keepers_are_parked_and_what_changes_a_lattice_is_searched_postgres as T
     from tests.integration import test_a_register_of_this_host_and_science_is_read_in_with_no_law_run_again_postgres as RT
-    if shutil.which("zstd") is None:
-        pytest.skip("zstd is not installed")
     init_db(isolated_postgres_schema.dsn)
     var = tmp_path / "187" / "main" / "var"
     k1, _c1, _c2, _classed, _dropped = RT._three(tmp_path, var, [register.host_here()])
@@ -125,14 +122,11 @@ def test_study_187_verifies_the_dex_on_the_record_s_seeds_in_a_campaign_of_its_o
 
 
 def test_a_study_on_the_record_s_seeds_verifies_in_its_edges_campaign_as_before(isolated_postgres_schema, tmp_path):
-    import shutil
 
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import focus, register, study, zone_search
     from tests.integration import test_a_dex_s_keepers_are_parked_and_what_changes_a_lattice_is_searched_postgres as T
     from tests.integration import test_a_register_of_this_host_and_science_is_read_in_with_no_law_run_again_postgres as RT
-    if shutil.which("zstd") is None:
-        pytest.skip("zstd is not installed")
     init_db(isolated_postgres_schema.dsn)
     var = tmp_path / "185" / "main" / "var"
     RT._three(tmp_path, var, [register.host_here()])

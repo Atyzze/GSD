@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -43,21 +43,14 @@ def built_archive(tmp_path_factory):
     import sys
     sys.path.insert(0, str(ROOT / "tools"))
     package_release = pytest.importorskip("package_release")
-    if not __import__("shutil").which("zstd"):
-        pytest.skip("zstd is required to build the native archive")
-    out = tmp_path_factory.mktemp("release") / "GSD999999.tar.zst"
+    out = tmp_path_factory.mktemp("release") / "GSD999999.zip"
     package_release.publish_archive(package_release.archive(999999, out), out)
     return out
 
 
 def _members(archive: Path) -> list[str]:
-    import subprocess
-    import tempfile
-    with tempfile.TemporaryDirectory() as raw:
-        tar = Path(raw) / "release.tar"
-        subprocess.run(["zstd", "-d", "-q", "-f", str(archive), "-o", str(tar)], check=True)
-        with tarfile.open(tar, "r:") as tf:
-            return tf.getnames()
+    with zipfile.ZipFile(archive) as packed:
+        return packed.namelist()
 
 
 def test_the_archive_satisfies_the_deploy_tools_shape_rule(built_archive):
@@ -68,7 +61,7 @@ def test_the_archive_satisfies_the_deploy_tools_shape_rule(built_archive):
 
 
 def test_the_archive_root_carries_the_number_in_the_filename(built_archive):
-    assert built_archive.name == "GSD999999.tar.zst"
+    assert built_archive.name == "GSD999999.zip"
     root, _ = validate_member_names(_members(built_archive))
     assert root.endswith("999999")
 

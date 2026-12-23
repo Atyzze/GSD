@@ -6,9 +6,9 @@ import gzip
 import hashlib
 import io
 import json
-from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.operations import focus_regions as R
 from graph_scale_dynamics.operations import law_code as LC
 
@@ -30,7 +30,7 @@ def _dict(value) -> dict:
 
 
 def name_of(path) -> str:
-    return Path(str(path)).name.removesuffix(".tar.zst").removesuffix("_tar.zst")
+    return archives.stem(path)
 
 
 def read(path, *, at_the_door: bool = True) -> dict:

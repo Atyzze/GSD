@@ -9,8 +9,7 @@ import pytest
 
 from tests.integration import test_a_dex_is_read_again_law_by_law_to_its_level_postgres as J
 
-pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema"),
-              pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")]
+pytestmark = [pytest.mark.usefixtures("isolated_postgres_schema")]
 
 ROOT, SURVEY = J.ROOT, J.SURVEY
 SIZES = (64, 256, 1024, 4096)
@@ -95,19 +94,19 @@ def test_a_dex_not_read_yet_is_said_to_be_read_in_and_the_page_never_reads_it_it
     repo, folder, _root, tmp_path = folder_196
     laws, _by = J._laws()
     path = _dex(tmp_path / "work", folder, laws, "177")
-    (folder / "dex_cut_2026-01-01T00-00-00Z.tar.zst").write_bytes(b"cut short")
+    (folder / "dex_cut_2026-01-01T00-00-00Z.zip").write_bytes(b"cut short")
     monkeypatch.setattr(imports, "read_one", lambda _path: pytest.fail("the page read the archive"))
     told = dex_progress.reading(repo, None, None, imports.listing(folder, reader=None))
     assert {one["name"]: (one["state"], one["bytes"] > 0) for one in told["dexes"]} == {
-        path.name: (dex_progress.READING_IN, True), "dex_cut_2026-01-01T00-00-00Z.tar.zst": (dex_progress.READING_IN, True)}
+        path.name: (dex_progress.READING_IN, True), "dex_cut_2026-01-01T00-00-00Z.zip": (dex_progress.READING_IN, True)}
     assert told["folder"] == str(folder) and told["check"] is None and told["level"] is None and told["larger"] == []
     monkeypatch.undo()
     _read_in(repo, folder)
     told = _progress(repo, folder)
-    assert {one["name"]: one["state"] for one in told["dexes"]} == {path.name: dex_progress.CHECKING, "dex_cut_2026-01-01T00-00-00Z.tar.zst": dex_progress.NOT_READ}
+    assert {one["name"]: one["state"] for one in told["dexes"]} == {path.name: dex_progress.CHECKING, "dex_cut_2026-01-01T00-00-00Z.zip": dex_progress.NOT_READ}
     path.unlink()
     _read_in(repo, folder)
-    assert {one["bundle"]: one["state"] for one in _progress(repo, folder)["dexes"]}[path.name.removesuffix(".tar.zst")] == dex_progress.LET_GO
+    assert {one["bundle"]: one["state"] for one in _progress(repo, folder)["dexes"]}[path.name.removesuffix(".zip")] == dex_progress.LET_GO
 
 
 def _progress(repo, folder):

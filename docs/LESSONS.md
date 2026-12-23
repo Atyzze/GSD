@@ -239,7 +239,7 @@ And:
 
 * **A file sent in the chat is checked before it is read.** The dex of 189 sent on 2026-12-08 through a mention arrived
   as text: every byte that is not text replaced by `ef bf bd`, 2,824,008 times in 12 MB, the archive lost; the bundle
-  attached beside it arrived whole. Its first bytes say it at once (`28 b5 2f fd` for zstd); ask for the file again,
+  attached beside it arrived whole. Its first bytes say it at once (`50 4b` for a zip, `28 b5 2f fd` for zstd); ask for the file again,
   and read what came whole meanwhile. Sent again inside an archive of its own, it came whole.
 * **A number a reading gives must mean the same in the next reading.** Two readings of two bundles of one folder, and
   of its two dexes, gave every one of 189's classes another number (the 68 laws of C1 at 15:53 were C4 at 06:00), the

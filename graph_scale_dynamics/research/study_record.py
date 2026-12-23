@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from graph_scale_dynamics.infrastructure import archives
+
 CONTRACT = "gsd-study-record-1"
 LETTERS = {"full": "F", "empty": "E", "kept": "K", "a line": "L", "another": "A", "dark": "D", "unsettled": "U", "still moving": "M"}
 
@@ -58,7 +60,7 @@ def raw_dex(path) -> tuple[bytes, str]:
     found = D.files(path, (D.NAME,))
     if D.NAME not in found:
         raise ValueError(f"{path} holds no dex")
-    return found[D.NAME], next((path.name[:-len(end)] for end in D.ARCHIVE_ENDINGS if path.name.endswith(end)),
+    return found[D.NAME], next((path.name[:-len(end)] for end in archives.ENDINGS if path.name.endswith(end)),
                                path.name)
 
 

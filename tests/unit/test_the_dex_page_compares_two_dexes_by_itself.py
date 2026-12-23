@@ -23,7 +23,7 @@ def _file(folder: Path, name: str, specs: dict, rows: list[dict], runs: list[dic
         {"zone": 1, "central": None, "laws": {law: {"spec": spec, "codes": [f"S1-C1-G{i}"], "role": "member"} for i, (law, spec) in enumerate(specs.items())}}]}
     found = {dex.NAME: json.dumps(document).encode("utf-8"), dex.READINGS: dex._gz(rows), dex.CHAINS: dex._gz(runs)}
     folder.mkdir(parents=True, exist_ok=True)
-    return dex.archived(folder / f"{name}.tar.zst", [(f"{name}/{part}", payload) for part, payload in dex3.pack(found, None).items()])
+    return dex.archives.write(folder / f"{name}.zip", [(f"{name}/{part}", payload) for part, payload in dex3.pack(found, None).items()])
 
 
 @pytest.fixture

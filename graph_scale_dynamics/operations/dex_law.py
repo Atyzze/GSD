@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import gzip
 import json
-import tarfile
 import threading
 import zlib
 from pathlib import Path
@@ -85,7 +84,7 @@ def imports_of(repo, folder, state: dict | None = None) -> list[dict]:
             continue
         try:
             out.append(held(path))
-        except (OSError, ValueError, KeyError, EOFError, tarfile.TarError):
+        except (OSError, ValueError, KeyError, EOFError):
             continue
     return out
 
@@ -174,7 +173,7 @@ def read_ahead(folder, seen: dict) -> int:
         try:
             sizes_in(held(path))
             read += 1
-        except (OSError, ValueError, KeyError, EOFError, tarfile.TarError):
+        except (OSError, ValueError, KeyError, EOFError):
             continue
     return read
 
