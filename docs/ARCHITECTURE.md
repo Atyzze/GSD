@@ -573,15 +573,19 @@ chain is the reference's to the bit (`tests/scientific/test_the_vector_engine_ru
 **appended** engine (`Engine.appended`): its sources are hashed apart (`engine_sources_digest(name)`), so adding it moved no other engine's resume hash and no
 saved run was lost to it.
 
-**The engines against each other** (`operations/engine_bench.py`, `services/worker/engine_race.py`, the Engines page). A bench takes one law of each class of
-the last dex written here, the class's centre where this folder runs it, and asks one seed of it from every start at each size to the one chosen, at most
-N=4,096: a seed its record does not hold. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
+**The engines against each other** (`operations/engine_bench.py`, `services/worker/engine_race.py`, the Engines page). A bench takes the central laws of the
+hundred best classes of the last dex written here, by the central law's score, and asks one seed of each from every start at the size chosen and at no other:
+N=4,096 unless another is picked, up to 65,536, with a second size beside it where the two are to be compared (the operator, 2026-12-23 08:12). The seed is one
+the law's record does not hold. A class whose central law does not run in this folder is stood in for by its best law that does, and the page says for how
+many; one whose laws are all in the dex's archive is left out and named. Only sizes on the ladder of every one of these laws' campaigns are offered. Python is left out
+above N=4,096 unless it is ticked. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
 is made the same job races the engines: each runs that seed again from its first move, one after another on one core, in an order that turns from run to run,
 each in a process of its own, so its processor time and its memory are its own, and its chains must be the seed's to the bit. The race's seconds are taken out
-of the run's own (`attempts.wall_seconds`), its result stands in the attempt's record under `engine_bench`, and nothing of it is in the seed's artifact or in
-the recipe a dex keeps of a run. An engine that fails, that does not cover a law, or that a stop cuts short is said so; the seed counts all the same. A class
-whose laws are all in the dex's archive is left out and named. `GET /api/focus/engines`; `POST /api/focus {"do": "engine_bench", "n": ..., "engines": [...]}`
-and `{"do": "engine_bench_stop"}`.
+of the run's own (`attempts.wall_seconds`) and its memory out of the run's peaks (the job's child leaves a file where the race begins, `race_begun`, and what
+its processes hold from then on is watched but not recorded), so neither teaches the fleet what a seed costs. Its result stands in the attempt's record under
+`engine_bench`, and nothing of it is in the seed's artifact or in the recipe a dex keeps of a run. An engine that fails, that does not cover a law, or that a
+stop cuts short is said so; the seed counts all the same. `GET /api/focus/engines`; `POST /api/focus {"do": "engine_bench", "sizes": [4096], "engines":
+[...]}` with one size or two, and `{"do": "engine_bench_stop"}`.
 
 **A run's time is told from its own engine's runs** (`scheduling/fleet_engine.py`; the operator, 2026-12-22 23:12: "when we rely on previous data for best
 predictions we know to only compare the same engine etas"). The fleet notes at its start which engine it runs on, and since when (flag `fleet_engine`); every
