@@ -27,18 +27,11 @@ def signed(value: float, sign: float, size: float) -> list[float]:
 
 
 def on_paper(spec: dict) -> dict:
-    held, table = CL.weights(spec), CL._by_degree(spec)
-    energy = [math.fsum(c * row[d] for c, row in zip(held, table, strict=True)) for d in range(CL.CAP + 1)]
-    cheapest: dict[str, dict[str, float]] = {}
-    locked = []
-    for name in CL.starts():
-        rows = CL.rows_of(spec, name)
-        if isinstance(rows, str):
-            continue
-        costs = [(kind, math.fsum(c * count for c, count in zip(held, counts, strict=True))) for kind, counts in rows]
-        cheapest[name] = {kind: min(cost for other, cost in costs if other == kind) for kind in {kind for kind, _cost in costs}}
-        if costs and FP.zero_temperature(spec) and all(cost > 0 for _kind, cost in costs):
-            locked.append(name)
+    held, by_degree = CL.weights(spec), CL._by_degree(spec)
+    energy = [CL.worth(held, [row[d] for row in by_degree]) for d in range(CL.CAP + 1)]
+    table = {name: CL.rows_of(spec, name) for name in CL.starts()}
+    costs = {name: [(kind, CL.worth(held, counts)) for kind, counts in rows] for name, rows in table.items() if not isinstance(rows, str)}
+    cheapest = {name: {kind: min(cost for other, cost in found if other == kind) for kind in {kind for kind, _cost in found}} for name, found in costs.items()}
     scale = max(abs(b - a) for a, b in zip(energy[:12], energy[1:13], strict=True)) or max(
         (abs(cost) for found in cheapest.values() for cost in found.values()), default=0.0) or 1.0
     least = CL.least_degree(spec) if DS.node_terms(spec) else None
@@ -52,7 +45,7 @@ def on_paper(spec: dict) -> dict:
     for term, weight in zip(spec["terms"], held, strict=True):
         signs[term["op"]] += weight
     shared += [OF_SHAPE * ((signs[op] > 0) - (signs[op] < 0)) for op in SHAPES]
-    return {"locked": locked, "of_law": [round(part, 3) for part in shared],
+    return {"locked": CL.locked(held, table) if cold else [], "of_law": [round(part, 3) for part in shared],
             "of_start": {name: [round(part, 3) for kind in FIRST_MOVES for part in signed(costs.get(kind, 0.0) / scale, *MOVES)] for name, costs in sorted(cheapest.items())}}
 
 

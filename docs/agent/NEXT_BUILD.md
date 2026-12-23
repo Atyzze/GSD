@@ -1,4 +1,4 @@
-# The next build is 1141
+# The next build is 1142
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,10 +11,13 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1141: a bundle's reading, or the clean-up that is left
+## 1142: a bundle's reading, or the clean-up that is left
 
-If a bundle of 197 or 198 has come, it is read first (below). If none has: what 1142 was kept for and needs no bundle. The stored word "full" becomes what the pages already say; "kept" is split into locked and the share left; both with the class
+If a bundle of 197 or 198 has come, it is read first (below). If none has: what needs no bundle. The stored word "full" becomes what the pages already say; "kept" is split into locked and the share left; both with the class
 numbers they carry, by one migration a 197 folder comes through whole. And half of it is folding, as every build's.
+
+**What 1141 leaves open.** The regions where a law should empty by its degrees, or lock nothing and end as a web, hold many classes. What tells those apart is not the lock and not the least degree: look at the cheapest move from each start that can
+move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of them of one law), and at how far a start gets before it stops. A region with one class is where a law need not be run at all: `docs/roadmap/science/known_before_it_runs.md`.
 
 **What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
 If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for

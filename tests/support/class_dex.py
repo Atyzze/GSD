@@ -10,9 +10,9 @@ def law(index: int) -> str:
 
 
 def _spec(index: int, cold: bool) -> dict:
-    terms = [{"op": "degree_square_sum", "coeff": {"c0": 0.5 + index / 100}}]
+    terms = [{"op": "degree_square_sum", "coeff": {"c0": 0.5 + index / 100, "scale": "one"}}]
     if index % 2:
-        terms.append({"op": "triangle_count", "params": {"scale": 2}, "coeff": {"c0": -1.0}})
+        terms.append({"op": "triangle_count", "params": {"scale": 2}, "coeff": {"c0": -1.0, "scale": "one"}})
     return {"terms": terms, "dynamics": {"zero_temperature": cold, "beta": None if cold else 1.0 + index / 10, "locality": 0.25}}
 
 

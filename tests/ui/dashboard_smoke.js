@@ -3620,6 +3620,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                                terms: [{ term: 'degree_fourth_sum', laws: 32 }], apart: 3, tags: ['empty: flat'],
                                ends: { empty: { n: 65536, mean_degree: [1.9, 2.0, 2.7], d_s: [0.93, 1.01, 1.14] } } }],
                    waiting: [{ words, laws: ['a'.repeat(64), 'b'.repeat(64)], fits: [9], fits_in_all: 1 }], not_classed: 139,
+                   regions: [{ locked: ['triangular'], ends: 'ends as a web', laws: 74, classes: [[9, 73], [25, 1]], classes_in_all: 3 }, { locked: [], ends: 'ends in strings', laws: 6, classes: [[13, 6]], classes_in_all: 1 }],
                    links: [{ term: 'induced_square_count costs', sets: 68, laws: 111, classes: 25, more: [{ start: 'triangular', word: 'kept', sets: 52, blind: 9.8, of: 57 }], never: [{ start: 'bcc', word: 'kept', sets: 0, blind: 15.9, of: 93 }], seldom: [] },
                            { term: 'edge_count pays', sets: 39, laws: 68, classes: 24, more: [], never: [], seldom: [] }],
                    told: { said: 'told from the law alone', nearest: 9, sure: 0.9, tested: { laws: 10, all: 4, starts: { empty: { told: 10, right: 9, certain: 4, certain_right: 4, sure: 3, sure_right: 3 }, given: { told: 10, right: 7, certain: 0, certain_right: 0, sure: 5, sure_right: 4 } },
@@ -3641,6 +3642,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                  limits: { n: 4096, zero_temperature: true, locked: ['empty', 'fcc'], rule: 'worked out, not run', formulas: { fcc: ['7825 w(degree_fourth_sum) + 12 w(square_count) > 0'] },
                            weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: [{ at: 0.0111636, start: 'fcc', does: 'is taken apart', by: 'add' }, { at: 0, start: 'given', does: 'ends', from: 'empties', to: 'ends in pieces' }],
                                        up: [{ at: 0.0132893, start: 'bcc', does: 'is locked', by: 'add' }] }, { term: 'square_count', value: -7.28, down: [], up: [] }] },
+                 region: { locked: ['triangular'], ends: 'ends as a web', inside: 73, laws: 77, regions: 3, others: [[25, 1]], others_in_all: 1 },
                  links: { sets: 19, of: 397, always: ['induced_square_count costs'], more: [{ term: 'induced_square_count costs', sets: 19, blind: 3.3 }, { term: 'wedge_count pays', sets: 9, blind: 1.5 }],
                           never: [{ term: 'degree_fourth_sum costs', sets: 0, blind: 7.3 }], seldom: [], absent: ['edge_count pays'] },
                  said: { far: 'far from the rest' } };
@@ -3653,6 +3655,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     for (const want of ['1 classes</b> hold 79 laws', '2 wait for a start to be read', 'href="/class/9"', '>C9<', 'k 2.0 d 1.01', 'degree_fourth_sum <span class=muted>32',
                         'cls-w-a-line', 'laws that wait for a start to be read', '>C9</a>']) {
       if (!html.includes(want)) throw new Error(`1126: the class list lacks ${want}: ${html.slice(0, 1500)}`);
+    }
+    for (const want of ['2 regions hold 80 laws; 79 are of the commonest class of theirs', '<td>triangular</td><td>ends as a web</td><td>74</td><td><a href="/class/9" data-gsd-page="classes">C9</a> 73', 'and 1 more</span>', '<span class=muted>none</span></td><td>ends in strings</td>']) {
+      if (!html.includes(want)) throw new Error(`1141: the class list lacks ${want}: ${html.slice(html.indexOf('classesRegionsFold'), html.indexOf('classesRegionsFold') + 3000)}`);
     }
     for (const want of ['what each term makes and what it was never seen to make', 'triangular: kept <span class=muted>52 of 57, 9.8 by chance</span>', 'bcc: kept <span class=muted>15.9 by chance</span>', 'chance would have it: edge_count pays (39 sets).', '2 terms, each by its side',
                         'right for 16 of 20 starts of laws with other terms; decides nothing', '9 of 10 <span class=muted>90%</span>', '3 of 4 <span class=muted>75%</span>', 'from random, told']) {
@@ -3677,6 +3682,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     for (const want of ['How far its centre can go', 'at N=4,096; nothing was run for it', '<td>0.01116</td><td title="0: random ends in pieces, not empties">fcc is taken apart by an add <span class=muted>and 1 beyond</span></td>',
                         '<td>0.01329</td><td title="">bcc is locked</td>', '<td>square_count</td><td>-7.28</td><td class=muted>no edge</td>', '<b>fcc</b> stays while <code>7825 w(degree_fourth_sum) + 12 w(square_count) &gt; 0</code>']) {
       if (!html.includes(want)) throw new Error(`1138: the class's page lacks ${want}: ${html.slice(html.indexOf('How far'), html.indexOf('How far') + 2500)}`);
+    }
+    for (const want of ['By formulas alone', '<b>triangular</b> is locked and no other start is; by its degrees a node <b>ends as a web</b>. <b>73 of its 77</b> cold laws are so, the rest in 2 other regions; so is 1 law of another class: <a href="/class/25"']) {
+      if (!html.includes(want)) throw new Error(`1141: the class's page lacks ${want}: ${html.slice(html.indexOf('By formulas'), html.indexOf('By formulas') + 1500)}`);
     }
     for (const want of ['What makes it <span class=muted>of its 19 sets of terms, among the 397 that have a class', 'In every one: <b>induced_square_count costs</b>.', 'Oftener than chance: <b>wedge_count pays</b> in 9, 1.5 by chance.',
                         'Never seen to make it</b>: <b>degree_fourth_sum costs</b>, 7.3 by chance.', 'which chance alone may explain: edge_count pays.']) {
