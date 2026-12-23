@@ -1,4 +1,4 @@
-# Where we are, at build 1139
+# Where we are, at build 1142
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -35,7 +35,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 196 runs on your host**, a dex read in; no bundle of it has been read here yet.
+**Study 196 is closed**, and study 198 comes in its place. In 196's bundle nothing is wrong and nothing new was found: no law grew more than a line from nothing, laws score as often as before, and the seeds of a start end the same way in all but 0.4% of starts at N=4,096 (`docs/agent/past/STUDY_196_READING.md`).
 
 **Study 195 has ended**: its last runs finished on the 21st at 01:16 your time. At its bundle of 11:26 all 754 members had ended, 654 read at 65,536
 (404 from all eight starts). Its folder stays up for the films and the seeds you press for. **Every bar set before it started holds**: no law of the dex differs
@@ -64,22 +64,22 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 to 1139 are made:
+**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 to 1142 are made:
 - **The Dex page opens on how far the check is**, with its time left and every dex in the watched folder. The dex is checked to 4,096; a button for each larger size says first what it costs. Several dexes are one pool.
 - **Home opens on Workers**: every run, probe and film under way, whatever asked for it.
 - **A law not classed yet is C0**, and its page says which starts it lacks and, once, why it scores.
 - **Every start gets its sizes to 4,096**, whatever a smaller size did: that mends what you saw on law 60c6, whose seeds were stopped while still moving at a hundredth of their budget. Beside each size one press starts a seed of every start, another films every start.
-- **Every archive is a zip**: bundles, dexes and builds. Your older files still read.
-- **The dex is under half its size**, with your 220 outliers kept whole, each with its note on its page. Ten laws are out of the archive: only the degree cap hid how they end.
-- **How far a law can go in each parameter** stands on its page and its class's: at zero temperature each weight's edges are a formula, worked out in milliseconds; the rest the fleet runs in **study 198** (1139), for every law with a class, on the new engine.
+- **Every archive is a zip**, and your older files still read. **The dex is under half its size**, with your 220 outliers kept whole, each with its note on its page. Ten laws are out of the archive: only the degree cap hid how they end.
+- **How far a law can go in each parameter** stands on its page and its class's: at zero temperature each weight's edges are a formula, worked out in milliseconds; the rest the fleet runs in **study 198** (1139), for every law with a class.
+- **How a law ends is told from its terms before it runs**: right for 82% of the starts of dex 195, from laws with other terms. It decides nothing yet. Each class's page says which terms make it and which were never seen to.
+- **The classes begin to fold into formulas**: at zero temperature C3, C9 and C26 are, but for a few laws, three regions of the weights that nothing had to be run for. Where laws should empty by their degrees they do not fold yet.
+- **A sweep runs less and says more**: at zero temperature one run answers for all the weights between which it would be the same run, so an edge is exact, and each law is run on five seeds.
 
-**Next, 1140**: a law's end told before it runs, in shadow; and the first bundle of 198 (or 197) when you send it.
-
-Before these, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
+**Next**: the first bundle of 198 (or 197) when you send it; until then 1143 looks at how far a start gets before it stops, which is what the laws that should empty still need. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1138 to 1139, in that order (1133 to 1137 are merged), and start study 198 from 1139 in a new, empty folder, with your newest dex in its `import/`**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1140 to 1142, one pull request (1133 to 1139 are merged).** Study 198 goes on where you started it; put over its folder, 1142 makes a sweep under way there begin again once. 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

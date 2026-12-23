@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import collections
 import copy
 import math
 
@@ -9,16 +10,20 @@ from graph_scale_dynamics.research.range_edges import STARTS
 
 CONTRACT = "gsd-class-limits-run-1"
 NAME = "class_limits_run.json"
-AT_N, SWEEPS, STAGES, SEEDS = 1024, 1000, 8, (0, 1)
+AT_N, SWEEPS, STAGES, SEEDS, MORE_SEEDS = 1024, 1000, 8, (0, 1), (2, 3, 4)
+NUMBERS = "the law's own"
 KEPT, KEPT_AT, IN_PIECES, NONE_LEFT, STRING_DEGREES = "keeps its lattice", 0.5, 0.5, 0.1, (1.5, 2.1)
 OUT, OFF = (0.1, 0.3, 0.7, 1.5, 3.0), (0.1, 0.3, 0.6, 0.85, 1.0)
 NEAR, REACH, HALVINGS, CLOSE = 0.03, 4.0, 4, 0.0601
+TOUCHING, BESIDE_A_LOCK, ROUNDING = 1e-5, 1e-6, 1e-12
 LOCALITIES, SWAPS = (0.0, 0.25, 0.5, 0.75, 0.9, 0.95, 0.98, 0.995), (0.0, 0.02, 0.1, 0.3, 0.5, 0.7, 0.9, 0.97)
 COLD, HEATS, WARMER, COOLER = -4.0, (-3.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0), (0.1, 0.3, 0.6, 1.0), (0.1, 0.3, 0.6, 1.0, 2.0)
 TEMPERATURE, LOCALITY, SWAP, PROOF = "temperature", "locality", "swap", "proof"
 RULE = (f"every start of a law run once at N={AT_N:,} for {SWEEPS:,} sweeps with one parameter changed: stepped out until a start's word is another, then halved, and both sides of the "
         "edge run once more on another seed. A word is where the start ended: at the cap, empty, its lattice half kept or more, strings, pieces or a web. A start whose word differs "
-        "between two seeds as drawn is left out. A start proved unable to move is not run, but for once beside each edge that would take it apart, where it must not move")
+        "between two seeds as drawn is left out. A start proved unable to move is not run, but for once beside each edge that would take it apart, where it must not move. Every run has the law's own random "
+        "numbers, so at zero temperature a run says between which values of a weight it would be the same to the bit: it is not made again there, and an edge lies between the last value of the one run and the first of the other. "
+        "The law as drawn is run on three more seeds from every start")
 
 
 def ended(mean_degree: float, largest: float, left: float | None, at_cap: bool) -> str:
@@ -55,7 +60,8 @@ class Sweep:
     def __init__(self, spec: dict, word, n: int = AT_N, *, said: list | None = None, tell=None):
         self.spec, self.n, self._word, self.tell, self.at = spec, int(n), word, tell, "as drawn"
         self.said = {(name, value, start, seed): found for name, value, start, seed, found in said or []}
-        self.runs = len(self.said)
+        self.runs, self.told = len(self.said), 0
+        self.known: dict[tuple, list[tuple[float, float, str]]] = {}
         words = {start: [self.word(spec, start, seed, None, None) for seed in SEEDS] for start in STARTS}
         self.base = {start: found[0] for start, found in words.items() if len(set(found)) == 1}
         self.order = list(self.base)
@@ -71,9 +77,25 @@ class Sweep:
             if start != FP.RANDOM and FP.zero_temperature(spec) and FP.untouched(spec, start, self.n):
                 self.said[key] = CL.EMPTIES if start == FP.EMPTY else KEPT
             else:
-                self.said[key] = self._word(spec, start, seed)
-            self.runs = len(self.said)
+                self.said[key] = self.known_word(start, seed, name, value) or self.learnt(spec, start, seed, name)
+            self.runs = len(self.said) - self.told
         return self.said[key]
+
+    def known_word(self, start: str, seed: int, name, value) -> str | None:
+        found = self.around(start, seed, name, value)
+        self.told += found is not None
+        return None if found is None else found[2]
+
+    def around(self, start: str, seed: int, name, value) -> tuple[float, float, str] | None:
+        return next((one for one in self.known.get((start, seed, name), ()) if one[0] <= value <= one[1]), None) if isinstance(name, int) else None
+
+    def learnt(self, spec: dict, start: str, seed: int, name) -> str:
+        found = self._word(spec, start, seed)
+        between = getattr(self._word, "between", None)
+        if between is not None and (name is None or isinstance(name, int)):
+            for i in range(len(between)) if name is None else (name,):
+                self.known.setdefault((start, seed, i), []).append((*between[i], found))
+        return found
 
     def run(self, spec: dict, start: str, seed: int, name, value) -> str:
         key = (name if isinstance(name, str) else f"{name[0]} {name[1]}", value, start, seed)
@@ -81,7 +103,7 @@ class Sweep:
             if self.tell is not None:
                 self.tell(self)
             self.said[key] = self._word(spec, start, seed)
-            self.runs = len(self.said)
+            self.runs = len(self.said) - self.told
         return self.said[key]
 
     def others(self, name, value: float, *, every: bool = False, seed: int = SEEDS[0]) -> dict[str, str]:
@@ -105,17 +127,40 @@ class Sweep:
             low = step
         if high is None:
             return {"same_to": at(low), "other_at": None}
+        low, high = self.closed_in(name, at, low, high)
         for _ in range(HALVINGS):
-            if paper is not None and low < paper < high and high - low <= CLOSE * paper:
+            if high - low <= TOUCHING * high or paper is not None and low < paper < high and high - low <= CLOSE * paper:
                 break
             middle = (low + high) / 2.0
             if self.others(name, at(middle)):
                 high = middle
             else:
                 low = middle
+            low, high = self.closed_in(name, at, low, high)
         to = self.others(name, at(high), every=True)
         return {"same_to": at(low), "other_at": at(high), "to": to, "again": self.others(name, at(high), every=True, seed=SEEDS[1]),
                 "same_again": not self.others(name, at(low), every=True, seed=SEEDS[1]), **self.proof(name, at(low), to)}
+
+    def span(self, start: str, i: int, value: float) -> tuple[float, float] | None:
+        found = self.around(start, SEEDS[0], i, value)
+        if found is not None:
+            return found[:2]
+        rows = CL.rows_of(self.spec, start, self.n) if start != FP.RANDOM and FP.zero_temperature(self.spec) else FP.HEAT
+        lock = None if isinstance(rows, str) else CL.between(rows, CL.weights(self.spec, self.n), i)
+        low, high = (-math.inf, -math.inf) if lock is None else (lock[0][0], lock[1][0])
+        room = BESIDE_A_LOCK * max(abs(value), max((abs(at) for at in (low, high) if math.isfinite(at)), default=0.0))
+        return (low + room, high - room) if low + room <= value <= high - room else None
+
+    def closed_in(self, i, at, low: float, high: float) -> tuple[float, float]:
+        if not isinstance(i, int):
+            return low, high
+        own, near, far = at(0.0), at(low), at(high)
+        up, room = far > near, ROUNDING * max(abs(own), abs(near), abs(far))
+        changed = [span for start in self.order if self.said.get((i, far, start, SEEDS[0]), self.base[start]) != self.base[start] and (span := self.span(start, i, far))]
+        held = [self.span(start, i, near) for start in self.order]
+        first = min((abs(span[0 if up else 1] - own) + room for span in changed), default=high)
+        last = min((abs(span[1 if up else 0] - own) - room if span else low for span in held), default=low)
+        return min(max(low, last), high), max(min(high, first), low)
 
     def proof(self, name, value: float, starts) -> dict:
         spec = with_parameter(self.spec, name, value, self.n)
@@ -165,10 +210,14 @@ class Sweep:
         return {"value": own, "down": {"same_to": low, "other_at": first_below, "to": found.get(first_below) or {}},
                 "up": {"same_to": high, "other_at": first_above, "to": found.get(first_above) or {}}}
 
+    def seeds(self) -> dict[str, dict[str, int]]:
+        self.at = "as drawn, more seeds"
+        return {start: dict(collections.Counter(self.word(self.spec, start, seed, None, None) for seed in SEEDS + MORE_SEEDS)) for start in STARTS}
+
     def reading(self) -> dict:
-        out = {"base": self.base, "unsteady": [start for start in STARTS if start not in self.base], "weights": self.weights(), TEMPERATURE: self.temperature(),
+        out = {"base": self.base, "seeds": self.seeds(), "unsteady": [start for start in STARTS if start not in self.base], "weights": self.weights(), TEMPERATURE: self.temperature(),
                LOCALITY: self.shares(LOCALITY), SWAP: self.shares(SWAP)}
-        return dict(out, runs=self.runs)
+        return dict(out, runs=self.runs, told=self.told)
 
 
 LOCK, UNLOCKED, TURNS, NEITHER = "a locked start goes at the edge worked out", "a free start is locked at the edge worked out", "at the turn of the least degree", "at no edge worked out"
@@ -235,22 +284,35 @@ def largest_piece(n: int, edges) -> int:
     return max(sizes.values())
 
 
-def on_engine(law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
-    from graph_scale_dynamics.measurements import random_starts, starts
-    from graph_scale_dynamics.research import film
-    drawn = random_starts.drawn_family(law, "random", float(CL.CAP))
+class OnEngine:
+    def __init__(self, law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
+        from graph_scale_dynamics.measurements import random_starts
+        self.law, self.simulate, self.n, self.sweeps, self.between = law, run_simulation, int(n), int(sweeps), None
+        self.drawn = random_starts.drawn_family(law, "random", float(CL.CAP))
 
-    def word(spec: dict, start: str, seed: int) -> str:
-        label = None if start == FP.EMPTY else drawn if start == FP.RANDOM else starts.named(start).family
-        given = {**film.starts_for(start, label, n, seed), **film.work_of(n), "only": start, "mean_degree_cap": float(CL.CAP)}
-        checkpoint, moves, to = None, None, sweeps // STAGES
+    def __call__(self, spec: dict, start: str, seed: int) -> str:
+        from graph_scale_dynamics.research import watched_runs
+        if not watched_runs.can_watch(spec):
+            self.between = None
+            return self._word(self.simulate, spec, start, seed)
+        with watched_runs.Watched(spec, self.n) as watched:
+            found = self._word(watched.simulate, spec, start, seed)
+        self.between = watched.between
+        return found
+
+    def _word(self, simulate, spec: dict, start: str, seed: int) -> str:
+        from graph_scale_dynamics.measurements import starts
+        from graph_scale_dynamics.research import film
+        n, label = self.n, None if start == FP.EMPTY else self.drawn if start == FP.RANDOM else starts.named(start).family
+        given = {**film.starts_for(start, label, n, seed), **film.work_of(n), "only": start, "mean_degree_cap": float(CL.CAP), "identity_fingerprint": self.law}
+        checkpoint, moves, to = None, None, self.sweeps // STAGES
         while True:
-            made = run_simulation(spec, n, seed, target_sweeps=min(to, sweeps), resume_checkpoint=checkpoint, **given)
+            made = simulate(spec, n, seed, target_sweeps=min(to, self.sweeps), resume_checkpoint=checkpoint, **given)
             checkpoint = made["sampling_checkpoint"]
             chain = next(chain for chain in checkpoint["chains"] if chain.get("start") == start)
             at_cap = made["termination"].get("reason") == "mean_degree_cap"
             taken = sum(int(count) for count in (chain.get("accepted") or {}).values())
-            if at_cap or to >= sweeps or taken == moves:
+            if at_cap or to >= self.sweeps or taken == moves:
                 break
             moves, to = taken, to * 2
         edges = [(int(u), int(v)) for u, v in chain["edge_list"]]
@@ -258,8 +320,6 @@ def on_engine(law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
         left = None if not begun else sum((min(u, v), max(u, v)) in begun for u, v in edges) / len(begun)
         return ended(2.0 * len(edges) / n, largest_piece(n, edges) / n, left, at_cap)
 
-    return word
-
 
 __all__ = ["AT_N", "LOCK", "NEITHER", "TURNS", "UNLOCKED", "beside_paper", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "committed", "ended",
-           "largest_piece", "on_engine", "with_parameter"]
+           "largest_piece", "OnEngine", "with_parameter"]

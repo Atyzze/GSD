@@ -24,6 +24,7 @@ class Engine:
     covers: tuple[str, ...] | None = None
     needs: tuple[str, ...] = ()
     appended: bool = False
+    included: tuple[str, ...] = ()
 
 
 ENGINES = {
@@ -41,6 +42,13 @@ ENGINES = {
                               "engine_c/accounting.*"),
                      version_file="engine_vector/engine.toml", doors=("c_abi",), library="libgsd_engine_vector",
                      needs=("avx512f", "bmi1", "bmi2", "abm"), appended=True),
+}
+WATCHES = {
+    "c": Engine(name="watch", reference=False, sources=("engine_watch/*.c", "engine_c/*.c", "engine_c/*.h"), version_file="engine_watch/engine.toml",
+                doors=("c_abi",), library="libgsd_engine_watch", appended=True, included=("engine_c/engine.c",)),
+    "vector": Engine(name="watch_vector", reference=False, sources=("engine_watch/*.c", *ENGINES["vector"].sources), version_file="engine_watch/engine.toml",
+                     doors=("c_abi",), library="libgsd_engine_watch_vector", defines=("WATCH_VECTOR",), appended=True, included=("engine_vector/engine.c",),
+                     needs=ENGINES["vector"].needs),
 }
 REFERENCE = next(name for name, engine in ENGINES.items() if engine.reference)
 DEFAULT_ENGINE = "rust"
@@ -90,12 +98,13 @@ def cpu_runs(name: str, cpuinfo: Path = Path("/proc/cpuinfo")) -> bool:
 
 
 def library_path(name: str, *, build: bool = True) -> Path | None:
+    return library_of(ENGINES[name], build=build) if cpu_runs(name) else None
+
+
+def library_of(engine: Engine, *, build: bool = True) -> Path | None:
     import shutil
     import subprocess
     import tempfile
-    engine = ENGINES[name]
-    if not cpu_runs(name):
-        return None
     files = _source_files(engine)
     if not files:
         return None
@@ -107,15 +116,16 @@ def library_path(name: str, *, build: bool = True) -> Path | None:
     if compiler is None:
         return None
     built.parent.mkdir(parents=True, exist_ok=True)
-    version = rust_source_version(None, name) or "0.0.0"
+    version = _version_in(_TREE / str(engine.version_file)) or "0.0.0"
+    apart = {_TREE / name for name in engine.included}
     with tempfile.TemporaryDirectory(dir=built.parent) as scratch:
         made = Path(scratch) / built.name
         done = subprocess.run([compiler, "-std=gnu99", "-O2", "-fPIC", "-shared", "-ffp-contract=off",
                                f'-DGSD_ENGINE_C_VERSION="{version}"', *[f"-D{name}" for name in engine.defines],
-                               "-o", str(made), *[str(path) for path in files if path.suffix in (".c", ".S")], "-lm"],
+                               "-o", str(made), *[str(path) for path in files if path.suffix in (".c", ".S") and path not in apart], "-lm"],
                               capture_output=True, text=True)
         if done.returncode != 0:
-            raise RuntimeError(f"the {name} engine did not compile: {done.stderr.strip()[:2000]}")
+            raise RuntimeError(f"the {engine.name} engine did not compile: {done.stderr.strip()[:2000]}")
         made.replace(built)
     return built
 
@@ -187,8 +197,11 @@ def rust_science_version(root: Path | None = None, name: str = DEFAULT_ENGINE) -
 
 
 def rust_source_version(root: Path | None = None, name: str = DEFAULT_ENGINE) -> str | None:
+    return _version_in((Path(root) if root is not None else _TREE) / str(ENGINES[name].version_file))
+
+
+def _version_in(path: Path) -> str | None:
     import re
-    path = (Path(root) if root is not None else _TREE) / str(ENGINES[name].version_file)
     try:
         package = path.read_text(encoding="utf-8").split("[package]", 1)[1].split("\n[", 1)[0]
     except (OSError, IndexError):

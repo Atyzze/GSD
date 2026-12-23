@@ -27,7 +27,7 @@ def folder(isolated_postgres_schema, monkeypatch):
     from graph_scale_dynamics.research import limit_sweep as LS
     init_db(isolated_postgres_schema.dsn)
     monkeypatch.setattr(limit_sweeps, "_SEEN", {})
-    monkeypatch.setattr(LS, "on_engine", lambda law, run: lambda spec, start, seed: CL.ends_at(CL.least_degree(spec, LS.AT_N)))
+    monkeypatch.setattr(LS, "OnEngine", lambda law, run: lambda spec, start, seed: CL.ends_at(CL.least_degree(spec, LS.AT_N)))
     with Repo(isolated_postgres_schema.dsn) as repo:
         design = SD.design_for(ROOT, "196")
         SD.start(repo, design, json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
@@ -107,8 +107,8 @@ def test_a_sweep_that_is_stopped_goes_on_from_the_words_it_has(folder, monkeypat
         return asked[0] > 40
     assert limit_sweeps.make(repo, "w1", row, stop_requested=stop)["status"] == "submitted"
     assert limit_sweeps.readings(repo) == {} and limit_sweeps.owed(repo)[0] == two
-    ran, word = [], LS.on_engine(two, None)
-    monkeypatch.setattr(LS, "on_engine", lambda law, run: lambda spec, start, seed: (ran.append(start), word(spec, start, seed))[1])
+    ran, word = [], LS.OnEngine(two, None)
+    monkeypatch.setattr(LS, "OnEngine", lambda law, run: lambda spec, start, seed: (ran.append(start), word(spec, start, seed))[1])
     monkeypatch.setattr(limit_sweeps, "_SEEN", {})
     row = limit_sweeps.claim(repo, "w2", slots=8)
     kept = len(json.loads(row["metadata_json"])["words"])
@@ -129,6 +129,7 @@ def test_the_limits_travel_with_the_dex_and_a_folder_that_reads_them_in_runs_non
     repo.conn.execute("DELETE FROM auxiliary_attempts")
     carried = limit_sweeps.put(repo, {"laws": [{"law": one}, {"law": two}]}, [{"laws": {two: written["laws"][1]}}])
     assert limit_sweeps.take_in(repo, carried) == 1 and limit_sweeps.owed(repo) == [one] and limit_sweeps.take_in(repo, carried) == 0
+    assert limit_sweeps.standing(repo)["done"] == 1 and limit_sweeps.standing(repo)["seconds_a_law"] is None, "a law that came with a dex took no time here"
 
 
 def test_a_share_that_is_no_share_is_refused():

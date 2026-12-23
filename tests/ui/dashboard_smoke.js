@@ -3621,6 +3621,12 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                                terms: [{ term: 'degree_fourth_sum', laws: 32 }], apart: 3, tags: ['empty: flat'],
                                ends: { empty: { n: 65536, mean_degree: [1.9, 2.0, 2.7], d_s: [0.93, 1.01, 1.14] } } }],
                    waiting: [{ words, laws: ['a'.repeat(64), 'b'.repeat(64)], fits: [9], fits_in_all: 1 }], not_classed: 139,
+                   regions: [{ locked: ['triangular'], ends: 'ends as a web', laws: 74, classes: [[9, 73], [25, 1]], classes_in_all: 3 }, { locked: [], ends: 'ends in strings', laws: 6, classes: [[13, 6]], classes_in_all: 1 }],
+                   links: [{ term: 'induced_square_count costs', sets: 68, laws: 111, classes: 25, more: [{ start: 'triangular', word: 'kept', sets: 52, blind: 9.8, of: 57 }], never: [{ start: 'bcc', word: 'kept', sets: 0, blind: 15.9, of: 93 }], seldom: [] },
+                           { term: 'edge_count pays', sets: 39, laws: 68, classes: 24, more: [], never: [], seldom: [] }],
+                   told: { said: 'told from the law alone', nearest: 9, sure: 0.9, tested: { laws: 10, all: 4, starts: { empty: { told: 10, right: 9, certain: 4, certain_right: 4, sure: 3, sure_right: 3 }, given: { told: 10, right: 7, certain: 0, certain_right: 0, sure: 5, sure_right: 4 } },
+                           commonest: { empty: { word: 'empty', share: 0.47 } } }, since: { laws: 2, all: 1, starts: { empty: { told: 2, right: 2, certain: 0, certain_right: 0, sure: 0, sure_right: 0 }, given: { told: 2, right: 1, certain: 0, certain_right: 0, sure: 0, sure_right: 0 } } },
+                           wrong: [{ law: 'd'.repeat(64), start: 'given', told: 'dark', share: 0.8, came: 'a line' }] },
                    made_utc: '2026-12-21T14:22:24Z', digest: 'd1' };
   const page = { number: 9, words: listed.classes[0].words, laws: 79, digest: 'p1', terms: [{ term: 'degree_fourth_sum', weights: { laws: 32, least: 0.006, middle: 0.26, most: 3.4 } }],
                  shared: [], dynamics: { laws: 79, zero_temperature: 54, beta: { laws: 25, least: 0.11, middle: 1.03, most: 86.6 } }, sizes: [4096, 65536],
@@ -3637,6 +3643,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                  limits: { n: 4096, zero_temperature: true, locked: ['empty', 'fcc'], rule: 'worked out, not run', formulas: { fcc: ['7825 w(degree_fourth_sum) + 12 w(square_count) > 0'] },
                            weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: [{ at: 0.0111636, start: 'fcc', does: 'is taken apart', by: 'add' }, { at: 0, start: 'given', does: 'ends', from: 'empties', to: 'ends in pieces' }],
                                        up: [{ at: 0.0132893, start: 'bcc', does: 'is locked', by: 'add' }] }, { term: 'square_count', value: -7.28, down: [], up: [] }] },
+                 region: { locked: ['triangular'], ends: 'ends as a web', inside: 73, laws: 77, regions: 3, others: [[25, 1]], others_in_all: 1 },
+                 links: { sets: 19, of: 397, always: ['induced_square_count costs'], more: [{ term: 'induced_square_count costs', sets: 19, blind: 3.3 }, { term: 'wedge_count pays', sets: 9, blind: 1.5 }],
+                          never: [{ term: 'degree_fourth_sum costs', sets: 0, blind: 7.3 }], seldom: [], absent: ['edge_count pays'] },
                  said: { far: 'far from the rest' } };
   const asked = [];
   SYS.getJson = async (url) => { if (url.startsWith('/api/focus/class')) asked.push(url); return url.startsWith('/api/focus/class-films?') ? { films: [{ attempt: 'film-c', law: 'c'.repeat(64), start: 'bcc', n: 1024, seed: 9, cover: true }] } : url.startsWith('/api/focus/class?') ? page : (asked.length > 1 ? { unchanged: true, digest: 'd1' } : listed); };
@@ -3647,6 +3656,13 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     for (const want of ['1 classes</b> hold 79 laws', '2 wait for a start to be read', 'href="/class/9"', '>C9<', 'k 2.0 d 1.01', 'degree_fourth_sum <span class=muted>32',
                         'cls-w-a-line', 'laws that wait for a start to be read', '>C9</a>']) {
       if (!html.includes(want)) throw new Error(`1126: the class list lacks ${want}: ${html.slice(0, 1500)}`);
+    }
+    for (const want of ['2 regions hold 80 laws; 79 are of the commonest class of theirs', '<td>triangular</td><td>ends as a web</td><td>74</td><td><a href="/class/9" data-gsd-page="classes">C9</a> 73', 'and 1 more</span>', '<span class=muted>none</span></td><td>ends in strings</td>']) {
+      if (!html.includes(want)) throw new Error(`1141: the class list lacks ${want}: ${html.slice(html.indexOf('classesRegionsFold'), html.indexOf('classesRegionsFold') + 3000)}`);
+    }
+    for (const want of ['what each term makes and what it was never seen to make', 'triangular: kept <span class=muted>52 of 57, 9.8 by chance</span>', 'bcc: kept <span class=muted>15.9 by chance</span>', 'chance would have it: edge_count pays (39 sets).', '2 terms, each by its side',
+                        'right for 16 of 20 starts of laws with other terms; decides nothing', '9 of 10 <span class=muted>90%</span>', '3 of 4 <span class=muted>75%</span>', 'from random, told']) {
+      if (!html.includes(want)) throw new Error(`1140: the class list lacks ${want}: ${html.slice(html.indexOf('classesTermsFold'), html.indexOf('classesTermsFold') + 4000)}`);
     }
     for (const [text, found] of [['C9', true], ['c1', false], ['Fourth', true], ['square: kept', true], ['random: a line', true], ['empty: flat', true], ['triangled', false]]) {
       if (sandbox.GSD_CLASSES.matches(listed.classes[0], text) !== found) throw new Error(`1126: ${text} ${found ? 'finds' : 'does not find'} the class`);
@@ -3668,12 +3684,19 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         '<td>0.01329</td><td title="">bcc is locked</td>', '<td>square_count</td><td>-7.28</td><td class=muted>no edge</td>', '<b>fcc</b> stays while <code>7825 w(degree_fourth_sum) + 12 w(square_count) &gt; 0</code>']) {
       if (!html.includes(want)) throw new Error(`1138: the class's page lacks ${want}: ${html.slice(html.indexOf('How far'), html.indexOf('How far') + 2500)}`);
     }
-    const run = { runs: 577, base: { empty: 'empties' }, weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: { same_to: 0.01117, other_at: 0.01116, to: { fcc: 'ends in pieces' }, again: { fcc: 'ends in pieces' }, same_again: true }, up: { same_to: 0.034, other_at: null } },
+    for (const want of ['By formulas alone', '<b>triangular</b> is locked and no other start is; by its degrees a node <b>ends as a web</b>. <b>73 of its 77</b> cold laws are so, the rest in 2 other regions; so is 1 law of another class: <a href="/class/25"']) {
+      if (!html.includes(want)) throw new Error(`1141: the class's page lacks ${want}: ${html.slice(html.indexOf('By formulas'), html.indexOf('By formulas') + 1500)}`);
+    }
+    for (const want of ['What makes it <span class=muted>of its 19 sets of terms, among the 397 that have a class', 'In every one: <b>induced_square_count costs</b>.', 'Oftener than chance: <b>wedge_count pays</b> in 9, 1.5 by chance.',
+                        'Never seen to make it</b>: <b>degree_fourth_sum costs</b>, 7.3 by chance.', 'which chance alone may explain: edge_count pays.']) {
+      if (!html.includes(want)) throw new Error(`1140: the class's page lacks ${want}: ${html.slice(html.indexOf('What makes'), html.indexOf('What makes') + 1500)}`);
+    }
+    const run = { runs: 577, told: 240, seeds: { empty: { empties: 5 }, given: { 'ends as a web': 4, empties: 1 } }, base: { empty: 'empties' }, weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: { same_to: 0.01117, other_at: 0.01116, to: { fcc: 'ends in pieces' }, again: { fcc: 'ends in pieces' }, same_again: true }, up: { same_to: 0.034, other_at: null } },
       { term: 'square_count', value: -7.28, down: { same_to: -7.4, other_at: -7.41, to: { fcc: 'ends in pieces', given: 'hits the cap' }, again: { fcc: 'ends in pieces' } }, up: { same_to: 0, other_at: null } }],
       temperature: { value: 0, up: { same_to: 0.006, other_at: 0.0075, to: { empty: 'ends in pieces' }, again: {} } }, locality: { value: 0.65, down: { same_to: 0, other_at: null, to: {} }, up: { same_to: 0.65, other_at: 0.98, to: { given: 'empties' } } },
       swap: { value: 0.29, down: { same_to: 0, other_at: null, to: {} }, up: { same_to: 0.97, other_at: null, to: {} } } };
     const both = SYS.limitsHtml(Object.assign({}, page.limits, { run, run_rule: 'run once' }), { of: 'its centre', startName: (s) => (s === 'given' ? 'random' : s) });
-    for (const want of ['every start run at N=1,024 (577 runs)', 'title="the same to 0.01117, otherwise at 0.01116">0.01116</td><td title="the same on another seed">fcc ends in pieces <span class=muted title="">as worked out: fcc is taken apart by an add</span>',
+    for (const want of ['every start run at N=1,024 (577 runs, 240 more told by them)', 'on 5 seeds at N=1,024: random ends as a web 4, empties 1; every other start ends the same on all', 'title="the same to 0.01117, otherwise at 0.01116">0.01116</td><td title="the same on another seed">fcc ends in pieces <span class=muted title="">as worked out: fcc is taken apart by an add</span>',
                         '>no edge to 0.034</td>', 'title="1 of 2 the same on another seed">fcc ends in pieces; random hits the cap</td>', '<td>temperature</td><td>0</td><td></td><td></td><td title=', '<td>share of swaps</td><td>0.29</td>', '<td title="one seed">random empties</td>']) {
       if (!both.includes(want)) throw new Error(`1138: a class's limits as run lack ${want}: ${both}`);
     }
@@ -5670,7 +5693,7 @@ const STUDY_ANSWER = {
                 readings: { queued: 4, leased: 1, failed: [{ ended: 'memory_hard_cap', words: 'memory hard cap', runs: 3, laws: 2 }] },
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
-  bundles: [{ filename: 'study_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
+  bundles: [{ filename: 'log_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
               campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
@@ -5687,9 +5710,9 @@ check('the System page says how the study ran, and nothing of what it found', ()
 check('an export is started and stopped by the admin alone, says its step, and its archive is a row to download or delete', () => {
   const app = sandbox.GSD_APP;
   const box = () => getElementById('studyExport').innerHTML;
-  if (!/id=studyExportStart/.test(box())) throw new Error(`no export offered: ${box()}`);
+  if (!/id=studyExportStart[^>]*>make the log</.test(box())) throw new Error(`no log offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
-  for (const want of ['href="/reports/study/bundles/study_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="study_196_x.zip"']) {
+  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });

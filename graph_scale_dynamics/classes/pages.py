@@ -4,12 +4,12 @@ import collections
 import json
 import statistics
 
-from graph_scale_dynamics.classes import nearest
+from graph_scale_dynamics.classes import links, nearest, regions
 from graph_scale_dynamics.classes.reader import NOT_READ
 from graph_scale_dynamics.observability.central_held import by_law
 from graph_scale_dynamics.research import class_limits, limit_sweep
 
-CONTRACT = "gsd-class-pages-3"
+CONTRACT = "gsd-class-pages-5"
 LIST, PAGE = "class_list", "class_page"
 QUANTITIES = ("mean_degree", "giant_fraction", "d_s", "d_V", "d_B", "d_w")
 FAR, FROM_LAWS, ERRORS, NARROW, FROM_N = 3.0, 8, 3.0, 0.02, 1024
@@ -19,7 +19,7 @@ SAID = {"whole": "a class is what each of a law's eight starts ends as, each wor
         "far": f"a law stands apart where, at its largest size from {FROM_N:,}, a start's value lies more than {FAR:g} times the middle half's "
                f"width outside that half (a width of {NARROW:.0%} of the middle at the least), {FROM_LAWS} laws or more of the class read there, "
                f"and more than {ERRORS:g} of its own errors; its row says where it lies the most of those widths outside, the rest in its last column",
-        "near": nearest.SAID}
+        "near": nearest.SAID, "links": links.SAID, "region": regions.SAID}
 
 
 def fits(words: dict, other: dict) -> bool:
@@ -125,6 +125,9 @@ def made(dex: dict) -> tuple[dict, dict[int, dict]]:
     held = by_law(central)
     asked = [{key: need.get(key) for key in ("name", "sizes", "seeds", "version")} for need in central.get("requirements") or []]
     specs_of = {number: [entries[law].get("spec") or {} for law in sorted(members.get(number) or []) if law in entries] for number in rows}
+    joined = [(number, rows[number]["words"], links.set_of(spec)) for number, specs in specs_of.items() for spec in specs]
+    of_class, of_ends = links.of_classes([(number, one) for number, _words, one in joined]), links.of_ends([(words, one) for _number, words, one in joined])
+    in_regions, own_region = regions.table([(number, rows[number]["words"], spec) for number, specs in specs_of.items() for spec in specs])
     pages, listed = {}, []
     for number, row in sorted(rows.items()):
         laws = sorted(members.get(number) or [])
@@ -141,7 +144,7 @@ def made(dex: dict) -> tuple[dict, dict[int, dict]]:
         page = {"contract": CONTRACT, "number": number, "words": row["words"], "laws": len(laws), "terms": terms,
                 "shared": [one["term"] for one in terms if one["weights"]["laws"] >= len(specs) > 0], "dynamics": dynamics_of(specs),
                 "sizes": sizes, "starts": starts, "apart": apart, "members": named, "near": nearest.nearest(number, rows, specs_of), "said": SAID,
-                "asked": asked, **of_the_table(row, held)}
+                "asked": asked, "links": of_class.get(number), "region": own_region.get(number), **of_the_table(row, held)}
         if (specs.get(str(row.get("centre"))) or {}).get("terms"):
             ran = entries[str(row["centre"])].get("limits") or limit_sweep.committed().get(str(row["centre"]))
             page["limits"] = dict(class_limits.page(specs[str(row["centre"])]), **({"run": ran, "run_rule": limit_sweep.RULE} if ran else {}))
@@ -156,7 +159,7 @@ def made(dex: dict) -> tuple[dict, dict[int, dict]]:
         waiting.append({"words": row["words"], "laws": row["members"], "fits": near[:FITS_NAMED], "fits_in_all": len(near)})
     listed.sort(key=lambda one: (-one["laws"], one["number"]))
     return {"contract": CONTRACT, "made_utc": dex.get("made_utc"), "study": dex.get("study") or (dex.get("made_by") or {}).get("study"), "said": SAID, "laws": len(entries),
-            "classes": listed, "waiting": waiting,
+            "classes": listed, "waiting": waiting, "links": links.by_term(joined, of_ends), "regions": in_regions,
             "not_classed": int(((found.get("table") or {}).get("not_classed") or {}).get("laws") or 0)}, pages
 
 
@@ -171,8 +174,9 @@ def ends_of(starts: dict, sizes: list[int]) -> dict[str, dict]:
     return out
 
 
-def kept(repo, dex: dict) -> dict:
+def kept(repo, dex: dict, told: dict | None = None) -> dict:
     listed, pages = made(dex)
+    listed["told"] = told
     repo.put_study_state(LIST, json.dumps(listed, sort_keys=True, separators=(",", ":")))
     for number, page in pages.items():
         repo.put_study_state(f"{PAGE}:{number}", json.dumps(page, sort_keys=True, separators=(",", ":")))

@@ -459,6 +459,11 @@ function placeBlock(law,campaign,again=false){
           ...startCols.map(c=>{ const x=(startBy.get(c.start)||new Map()).get(+r.n); return startCell(p,c,x,r.n,startMore(c,x,r.n)); }))); });
       if(startCols.some(c=>paperOf(p,c.start))) body.append(el('tr',{class:'size-trend-row',id:'sizePaperRow'},el('td',{class:'muted',title:'what is known of each start before it runs, from the law alone'},'on paper'),el('td',{},''),
         ...startCols.map(c=>{ const said=paperOf(p,c.start); return el('td',{class:`size-start-trend${said&&said.untouched?'':' muted'}`,'data-start':c.start,title:said?said.why:''},said?said.reason:'\u2014'); })));
+      if(p.told&&startCols.some(c=>(p.told.starts||{})[c.start])) body.append(el('tr',{class:'size-trend-row',id:'sizeToldRow'},el('td',{class:'muted',title:p.told.said},'told'),el('td',{},''),
+        ...startCols.map(c=>{ const x=(p.told.starts||{})[c.start], came=((p.settled||{}).words||{})[c.start], word=w=>window.GSD_SYSTEM.endWord(w); if(!x) return el('td',{class:'size-start-trend muted','data-start':c.start},'\u2014');
+          const near=(x.laws||[]).filter(l=>l[1]===x.word).length;
+          return el('td',{class:`size-start-trend${came&&came!==x.word?' warn':''}`,'data-start':c.start,title:x.certain?'every single move from it costs energy and it runs at zero temperature: certain':`the classed laws nearest to it on paper: ${(x.laws||[]).map(l=>`${window.GSD_SYSTEM.lawName(l[0])} ${word(l[1])}`).join(', ')}`},
+            word(x.word),el('small',{class:'muted'},` ${x.certain?'certain':`${near} of ${(x.laws||[]).length}`}${came?came===x.word?', as it came':`, came ${word(came)}`:''}`)); })));
       t.append(body); ladder.append(t);
       const films=filmsBlock(p); if(films) ladder.append(films);
       if(reach&&reach.rooms){ const h=reach.host||{}, rm=reach.rooms, lg=reach.largest||{};
