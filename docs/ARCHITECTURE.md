@@ -2045,11 +2045,7 @@ pointing at its row), `chain_runs` and `readings` by column (one line a column, 
 installs the table a contract-3 dex in its `import/` carries when its cells hash is the one the dex's science names
 (`operations/dex_table.py`, before the tree's seed): with no cell measured when the dex was made on this host model
 (`made_by.host` against `operations/hosts.py`), else with the seed's spot check. `tools/dex.py convert` writes either
-contract from any. **A bundle keeps each evidence file once** (946, `reporting/study_bundle.py`, `copies.json`,
-`gsd-bundle-copies-1`): a campaign's `evidence/probe_calibration.json`, `calibration.json`, `schema.json` or
-`supervisor_tail.log` the same byte for byte as one already in the bundle (the table at
-`calibration/probe_calibration.json` first) is left out and named in `copies.json` beside the file that holds its bytes;
-every member stays a plain file.
+contract from any.
 
 **The register of zones** (918, `operations/register.py`, `gsd-register-1`; the file `gsd-dex-2`). `dex.merge`
 still joins parts into laws, chains, rungs, regions and lucky hits in memory; what is written is `register.of(dex,
