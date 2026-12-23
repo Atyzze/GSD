@@ -79,7 +79,7 @@ Before these, 1122 to 1132: every start a run of its own, films on every free sl
 
 ## The decision in front of you
 
-**Merge 1135 to 1138, in that order, and start study 197 from 1138 in a new, empty folder**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1137 to 1138, in that order (1133 to 1136 are merged), and start study 197 from 1138 in a new, empty folder**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
