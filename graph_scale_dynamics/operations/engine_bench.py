@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.scheduling import pressed
 
 CONTRACT = "gsd-engine-bench-1"
 FLAG = "engine_bench"
@@ -50,8 +51,8 @@ def _keep(repo, held: dict) -> None:
     repo.set_flag(FLAG, json.dumps(held, sort_keys=True, separators=(",", ":")))
 
 
-def asked_by(number: int) -> str:
-    return f"{BY} {int(number)}"
+def asked_by(bench: dict) -> str:
+    return f"{BY} {int(bench['number'])}{f', {pressed.MARK}' if bench.get('pressed') else ''}"
 
 
 def sizes_of(bench: dict) -> list[int]:
@@ -103,7 +104,7 @@ def under_way(repo, bench: dict | None) -> bool:
     if not bench or bench.get("stopped_utc"):
         return False
     return bool(bench["next"] < len(bench["cells"])) or repo.conn.execute(
-        "SELECT 1 FROM jobs WHERE requested_by=? AND status IN ('queued','leased') LIMIT 1", (asked_by(bench["number"]),)).fetchone() is not None
+        "SELECT 1 FROM jobs WHERE requested_by=? AND status IN ('queued','leased') LIMIT 1", (asked_by(bench),)).fetchone() is not None
 
 
 def ready_engines(names=None) -> dict[str, dict]:
@@ -140,12 +141,16 @@ def press(repo, sizes, engines) -> dict:
     laws = [dict({key: one[key] for key in ("class", "law", "campaign", "centre", "score")}, seed=next_seed(repo, one["law"], recorded))
             for one in found[:TOP]]
     number = 1 + max((int(bench["number"]) for bench in held["benches"]), default=0)
-    bench = {"number": number, "asked_utc": utc_now(), "n": sizes[-1], "sizes": sizes, "engines": names, "laws": laws, "without": without, "next": 0,
+    bench = {"number": number, "asked_utc": utc_now(), "n": sizes[-1], "sizes": sizes, "engines": names, "laws": laws, "without": without, "next": 0, "pressed": True,
              "cells": [[size, at] for size in sizes for at in range(len(laws))], "runs": 0, "stopped_utc": None}
     held["benches"].append(bench)
     _keep(repo, held)
     asked = ask(repo, held)
     return {"number": number, "sizes": sizes, "laws": len(laws), "queued": asked}
+
+
+def queued(repo, bench: dict) -> bool:
+    return repo.conn.execute("SELECT 1 FROM jobs WHERE requested_by=? AND status='queued' LIMIT 1", (asked_by(bench),)).fetchone() is not None
 
 
 def ask(repo, held: dict, *, at_once: int = ASKED_AT_ONCE) -> int:
@@ -156,10 +161,12 @@ def ask(repo, held: dict, *, at_once: int = ASKED_AT_ONCE) -> int:
     made = 0
     while bench["next"] < len(bench["cells"]) and made < at_once:
         size, at = bench["cells"][bench["next"]]
+        if bench["next"] and bench["cells"][bench["next"] - 1][0] < size and (made or queued(repo, bench)):
+            break
         one = bench["laws"][at]
         store = stores.setdefault(one["campaign"], push_ladder._store(repo, one["campaign"]))
         made += int(store.enqueue_seeds(one["campaign"], one["law"], size, seeds=1, queue_order=0, named=[one["seed"]],
-                                        by=asked_by(bench["number"]),
+                                        by=asked_by(bench),
                                         execution={KEY: {"bench": bench["number"], "engines": bench["engines"]}}) or 0)
         bench["next"] += 1
     bench["runs"] += made
@@ -186,7 +193,7 @@ def stop(repo) -> dict:
     _keep(repo, held)
     let_go = int(repo.conn.execute(
         "UPDATE jobs SET status='cancelled',updated_utc=?,error=COALESCE(error,?) WHERE requested_by=? AND kind='simulate' AND "
-        "status='queued'", (utc_now(), STOPPED, asked_by(bench["number"]))).rowcount or 0)
+        "status='queued'", (utc_now(), STOPPED, asked_by(bench))).rowcount or 0)
     return {"number": bench["number"], "let_go": let_go}
 
 
@@ -203,7 +210,7 @@ def chosen_of_late(repo) -> tuple[list[dict], list[int]]:
 
 def runs_of(repo, bench: dict) -> list[dict]:
     from graph_scale_dynamics.services.worker.engine_race import KEY
-    by = asked_by(bench["number"])
+    by = asked_by(bench)
     rows = [dict(row) for row in repo.conn.execute(
         "SELECT job_id, campaign_id, candidate_id, n, start, seed, status FROM jobs WHERE requested_by=? AND kind='simulate'", (by,)).fetchall()]
     owed = [row["job_id"] for row in rows if row["status"] == "done" and row["job_id"] not in _READ]
@@ -337,7 +344,9 @@ def reading(repo, workers: int | None, number: int | None = None) -> dict:
     going = bench is not None and bench is benches[-1] and under_way(repo, bench)
     shown = None
     if bench:
-        not_asked = {n: starts * sum(1 for size, _at in bench["cells"][bench["next"]:] if size == n) for n in sizes_of(bench)}
+        asked = {(int(row["n"]), str(row["candidate_id"])) for row in rows}
+        ahead = [size for size, at in bench["cells"][bench["next"]:] if (size, bench["laws"][at]["law"]) not in asked]
+        not_asked = {n: starts * ahead.count(n) for n in sizes_of(bench)}
         left = {n: (0 if bench.get("stopped_utc") else not_asked[n]) + sum(1 for row in rows if int(row["n"]) == n and row["status"] in ("queued", "leased"))
                 for n in not_asked}
         done = {n: sum(1 for row in rows if int(row["n"]) == n and row["status"] == "done") for n in not_asked}

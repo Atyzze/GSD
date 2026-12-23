@@ -578,7 +578,8 @@ hundred best classes of the last dex written here, by the central law's score, a
 N=4,096 unless another is picked, up to 65,536, with a second size beside it where the two are to be compared (the operator, 2026-12-23 08:12). The seed is one
 the law's record does not hold. A class whose central law does not run in this folder is stood in for by its best law that does, and the page says for how
 many; one whose laws are all in the dex's archive is left out and named. Only sizes on the ladder of every one of these laws' campaigns are offered. Python is left out
-above N=4,096 unless it is ticked. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
+above N=4,096 unless it is ticked. A bench is the operator's press (`scheduling/pressed.py`): its runs go before the dex's check and the blind draw, and what is running gives
+its slots to them; of two sizes the smaller one's runs are all taken before the larger one's are queued. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
 is made the same job races the engines: each runs that seed again from its first move, one after another on one core, in an order that turns from run to run,
 each in a process of its own, so its processor time and its memory are its own, and its chains must be the seed's to the bit. The race's seconds are taken out
 of the run's own (`attempts.wall_seconds`) and its memory out of the run's peaks (the job's child leaves a file where the race begins, `race_begun`, and what

@@ -30,7 +30,7 @@ def classed(folder, monkeypatch):
 def _jobs(repo, number: int = 1) -> list[dict]:
     from graph_scale_dynamics.operations import engine_bench as B
     return [dict(row) for row in repo.conn.execute("SELECT job_id, start, n, seed, status, spec_json, campaign_id, candidate_id FROM jobs WHERE "
-                                                   "requested_by=? ORDER BY n, start", (B.asked_by(number),)).fetchall()]
+                                                   "requested_by=? ORDER BY n, start", (B.asked_by({"number": number, "pressed": True}),)).fetchall()]
 
 
 def _ends(repo, job: dict, engines: dict, wall: float = 1.0) -> None:
@@ -69,7 +69,9 @@ def test_a_second_size_is_set_beside_the_first_and_no_size_between_them_is_run(c
     from graph_scale_dynamics.operations import engine_bench as B
     repo, _home, _law = classed
     assert B.press(repo, [16384, 256], ENGINES)["sizes"] == [256, 16384]
-    assert sorted({job["n"] for job in _jobs(repo)}) == [256, 16384] and len(_jobs(repo)) == 16
+    assert {job["n"] for job in _jobs(repo)} == {256} and B.keep(repo) == 0, "the larger size is queued once the smaller one's runs are taken"
+    repo.conn.execute("UPDATE jobs SET status='leased' WHERE n=256")
+    assert B.keep(repo) == 8 and sorted({job["n"] for job in _jobs(repo)}) == [256, 16384] and len(_jobs(repo)) == 16
     read = B.reading(repo, 4)
     assert read["bench"]["sizes"] == read["kept"][0]["sizes"] == [256, 16384] and read["first"] == 4096
     alone = B.cost(B.each_of(repo, None), {256: 8}, B.TIMES_BEFORE_ANY, 4, "rust")
@@ -105,9 +107,24 @@ def test_a_bench_kept_from_before_sizes_were_chosen_apart_is_still_read(classed)
     held["benches"][0].update(n=1024)
     held["benches"][0].pop("sizes")
     held["benches"][0]["laws"][0].pop("centre")
+    held["benches"][0].pop("pressed")
     B._keep(repo, held)
+    repo.conn.execute("UPDATE jobs SET requested_by='the engines'' bench 1', status='done' WHERE requested_by LIKE 'the engines%'")
     bench = B.reading(repo, 4)["bench"]
+    assert bench["runs"]["done"] == 8, "its runs are found under the name they were asked by"
     assert bench["sizes"] == [64, 256, 1024] and bench["laws"][0]["centre"] is True
+
+
+def test_a_worker_takes_the_bench_s_runs_before_smaller_ones_the_dex_s_check_has_queued(classed):
+    from graph_scale_dynamics.operations import engine_bench as B
+    from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.services.worker import main as W
+    repo, _home, _law = classed
+    B.press(repo, [4096], ENGINES)
+    repo.conn.execute("UPDATE jobs SET requested_by='decider', n=64, priority=1 WHERE job_id=?", (_jobs(repo)[0]["job_id"],))
+    assert len(pressed.waiting(repo)) == 7 and {row["n"] for row in pressed.waiting(repo)} == {4096}
+    taken = W.claim_simulation_for_owner(repo, "a worker")
+    assert taken["n"] == 4096 and pressed.is_pressed(taken)
 
 
 def test_what_was_asked_wrongly_is_refused_in_words(classed):
@@ -159,7 +176,7 @@ def test_a_stop_lets_the_queued_runs_go_and_keeps_the_seeds_made(classed):
     repo, _home, _law = classed
     B.press(repo, [64, 256], ENGINES)
     _ends(repo, _jobs(repo)[0], {"rust": _took(0.1)})
-    assert focus_route.act(repo, {"do": "engine_bench_stop"})["bench"] == {"number": 1, "let_go": 15}
+    assert focus_route.act(repo, {"do": "engine_bench_stop"})["bench"] == {"number": 1, "let_go": 7}
     assert sorted({job["status"] for job in _jobs(repo)}) == ["cancelled", "done"]
     found = B.reading(repo, 4)["bench"]
     assert found["going"] is False and found["runs"] == {"done": 1, "of": 1} and found["seeds"]["made"] == 1
@@ -174,7 +191,12 @@ def test_a_large_bench_is_queued_a_part_at_a_time_smallest_size_first(classed, m
     monkeypatch.setattr(B.ask, "__kwdefaults__", {"at_once": 8})
     assert B.press(repo, [1024, 64], ENGINES)["queued"] == 8 and {job["n"] for job in _jobs(repo)} == {64}
     assert B.reading(repo, 2)["bench"]["runs"] == {"done": 0, "of": 16}
+    repo.conn.execute("UPDATE jobs SET status='leased' WHERE n=64")
+    before = B.document(repo)
     assert B.keep(repo) == 8 and {job["n"] for job in _jobs(repo)} == {64, 1024}
+    monkeypatch.setattr(B, "document", lambda _repo: before)
+    assert B.reading(repo, 2)["bench"]["runs"] == {"done": 0, "of": 16}, "runs queued while the page was being read are counted once"
+    monkeypatch.undo()
     assert B.keep(repo) == 0
 
 

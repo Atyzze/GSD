@@ -47,7 +47,7 @@
   function goingHtml(d,b){
     const now=(b.running||[]).slice(0,4).map(r=>`${esc(SYS.lawName(r.law))} at N=${num(r.n)}`).join(', ');
     return `<div>Bench ${num(b.number)}, ${esc(sizesSaid(b.sizes))}: <b>${num(b.runs.done)} of ${num(b.runs.of)}</b> runs done.${b.left_seconds!=null?` About ${esc(long(b.left_seconds))} left.`:''}</div>${SYS.progressBar({classes:'dex-phase-bar live',fraction:Math.max(0,Math.min(1,b.share||0)),decimals:1})}
-      <div class=muted>${now?`now: ${now}${b.running.length>4?` and ${num(b.running.length-4)} more`:''}`:'its first runs wait for a free worker'}</div>
+      <div class=muted>${now?`now: ${now}${b.running.length>4?` and ${num(b.running.length-4)} more`:''}`:'its first runs take the next free workers'}</div>
       <div class=eng-ask><button type=button class=gsd-control id=engineStop${acting?' disabled':''}>stop the bench</button> <span class=muted>the seeds already made stay in the dex</span></div>`}
   function sameCell(e){
     if(!e.runs)return '';
@@ -105,7 +105,7 @@
     catch(err){said=String(err&&err.message||err)}
     finally{acting=false}
     await refresh()}
-  function begin(){return act({do:'engine_bench',sizes:sizesAsked(held),engines:chosen(held)},done=>`bench ${done.number} has begun: ${done.laws===1?'one law':`${num(done.laws)} laws`}, ${done.laws===1?'its':'their'} runs start as workers come free`)}
+  function begin(){return act({do:'engine_bench',sizes:sizesAsked(held),engines:chosen(held)},done=>`bench ${done.number} has begun: ${done.laws===1?'one law':`${num(done.laws)} laws`}, ${done.laws===1?'its':'their'} runs go before everything else`)}
   function end(){return act({do:'engine_bench_stop'},done=>`bench ${done.number} is stopped: ${done.let_go===1?'one queued run':`${num(done.let_go)} queued runs`} let go`)}
   async function refresh(){
     if(window.GSD_ACTIVE_PAGE!=='engines')return;

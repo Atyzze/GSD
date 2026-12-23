@@ -3755,7 +3755,7 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
     needs('enginesHere', ['the reference', 'runs the fleet', '5 terms', 'this processor lacks avx512f']);
     await E.begin();
     if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'engine_bench', sizes: [256, 4096], engines: ['python', 'rust', 'c'] }]])) throw new Error(`the press sent ${JSON.stringify(posted)}`);
-    needs('enginesAsk', ['bench 3 has begun: 78 laws, their runs start as workers come free']);
+    needs('enginesAsk', ['bench 3 has begun: 78 laws, their runs go before everything else']);
     const law = 'e'.repeat(64);
     answer = { ...base, kept: [{ number: 3, sizes: [64], asked_utc: '2026-12-22T22:00:00Z', engines: [], stopped_utc: null }], bench: { number: 3, sizes: [64], going: true, stopped_utc: null, without: [145], share: 0.25, left_seconds: 600, runs: { done: 8, of: 32 }, running: [{ law, n: 64, start: 'empty' }],
       seeds: { made: 8, read: 7, failed: 0, probes_each: 0.4 }, laws: [{ class: 7, law, centre: false, seed: 3, done: 8, asked: 8, seconds: { python: 8, rust: 0.8, c: 0.9 }, same: false }],
