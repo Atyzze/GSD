@@ -36,6 +36,7 @@ The sixth of ten builds approved at 13:39 and 16:08 (`docs/ROADMAP.md`); 197's b
 - `resources/ui/system.js`: `limitsHtml`, one table for both pages.
 - Tests: `test_how_far_a_class_s_centre_can_go_in_each_weight.py`, `test_the_limits_of_a_class_are_run_where_paper_does_not_tell_them.py`, `test_the_fleet_finds_the_limits_of_every_classed_law_postgres.py`, page
   checks named 1138.
+- It lies on 1137 and on main with the other session's 155 and 157 in it.
 
 ## What the operator decides
 

@@ -1,7 +1,8 @@
 # A law known before it runs
 
-Status: the rule and its tool are in the tree (`research/run_range.py`, `tools/known_runs.py`), tested on laws drawn after the criterion was committed. The fleet does not use it yet; it waits
-for the operator's word on the two choices at the end.
+Status: the rule and its tool are in the tree (`research/run_range.py`, `tools/known_runs.py`), tested on laws drawn after the criterion was committed. **The blind draw does not use it and will not**
+(the operator, 2026-12-23 08:44): it needs moves from a list, and "the moment we enforce a specific mix of our kind, I'm not a fan, because that is a simplification that needs justification". It goes
+to the dex's verification, where one law keeps its own moves and random numbers while its weights are stepped: the plan at the end.
 
 **What they asked** (2026-12-22 21:51): "the classes should be build for all "zones" such that when we find a pattern and it's drawn again we don't compute it because it's already known by class in
 advance through the prior sweep of its range ... more and more draws are no longer started as they're all already known". And of any rule that skips (2026-12-19 00:57): "no we want 0%" wrong.
@@ -50,28 +51,27 @@ Only the counts the law itself weighs are written down: to count all six for eve
 **The first test failed**, on 12 calls, and is kept (`known_runs_judged_1.json`): the tool turned on counts the law did not weigh after the lattice was built, and the table behind one of them began
 empty. The mended tool never turns a count on.
 
-## What the fleet would need
-
-1. **The draw**: every law of a seed on the same random numbers, and the swap share and locality from a short list (study 198 already plans 25 mixes). The random start's degree from the seed and not
-   the law. This is a new study's rule: 196 keeps its own.
-2. **The engine** writes down the changes (`engine_rs/src/lib.rs`, a frozen source: about 45 lines, tried).
-3. **A table of ranges**, one row a run: its changes, its start, size, seed and moves. Most runs met under 100 different changes, the most about 260,000.
-4. **The ending** of a told law worked out from the run's counts, so it is read at its own length.
-5. **The proposer** asks it before a law's runs are made (`services/proposer/blind.py`). Told from all eight starts on all three seeds, the law is written down with its class and the law that told
-   it, and nothing starts. Told from some, only the rest run.
-6. **A share runs all the same**, a tenth and later a hundredth, as for the gates (`decisions/let_through.py`). One that ends on another graph stops the skipping and is said on the page.
-
-**The mix of moves then becomes cheap to sweep.** One central law of each range is run on each mix, and tells the other laws of its range there: the plan for build 1139.
-
 ## What it does not do
 
 - **A finite temperature** gains little: each law's bound lies elsewhere, and only strong couplings behave alike.
 - **It says nothing past the length the earlier run went.** At zero temperature runs come to rest, so this seldom matters; at a finite one it does.
-- **It is no forecast by class.** Tried on the 351 laws in the tree whose words are known (`study_193_record.json`, many of them near copies from one zone): a law surrounded by laws of one word was told right 239 times of 239 when the word was
-  empty, kept, a line, full or another dimension, and wrong 36 times of 778 when it was "dark". "Dark" is many behaviours under one name. Such a rule could come later, as a forecast that is still run.
+- **It is no forecast by class.** Tried on the 351 laws in the tree whose words are known (`study_193_record.json`, many of them near copies from one zone): a law surrounded by laws of one word was told
+  right 239 times of 239 when the word was empty, kept, a line, full or another dimension, and wrong 36 times of 778 when it was "dark". "Dark" is many behaviours under one name.
 
-## The choices
+## The plan for 1139 and 1140
 
-1. **May all laws of a study share their random numbers?** It is what makes one run stand for another. Its price: a fluke of one seed is shared by every law, so three seeds are three looks at the
-   whole landscape and not three for each law. Advised: yes, in the next blind draw.
-2. **May the draw take its moves from a short list?** Advised: yes, the 25 of study 198.
+Asked for on 2026-12-23 at 08:50, to be read by the build that makes them. Nothing here is decided beyond the first line of each.
+
+1. **Edges from one run** (1139). For the central law of each class at zero temperature: its own moves, its own random numbers, one watched run a start and seed. The run says between which values each
+   weight can be without one move changing. The next run is made just past that edge, and so on until the start's word changes: no step is guessed and none is run twice. *First measured* on the central
+   laws at N=256 and 1,024 with the Python engine, which does this today: runs needed against halving, by the same edges found. Only if it saves is the Rust engine asked to write the changes down (a
+   frozen source, about 45 lines, 20% on a run's time; the diff is in pull request 152).
+2. **The temperature, the swap share and the locality** are stepped as 1139 already says. One run tells nothing of them.
+3. **A class only where the seeds agree.** A start's word is read from the mean of its seeds (`conditions.read_of`), and the spread between them is written down with no vote (`seed_spread.py`). So one
+   seed of three can end otherwise unseen. On 3,000 small laws (N=64, from last night's draw) all three seeds agreed on 90% of the starts, and where two agreed the third did not in 1.8%. *First
+   counted* on study 197's first bundle (1138): how many classed laws have a start whose seeds have different words. *Then proposed*: three that agree give the word; a split asks for more seeds; one
+   that stays split is a word of its own, "goes either way". `conditions.py` is frozen, so the rule waits for their word on that count.
+4. **Other random numbers** for each central law: three more seeds (`push.more_seeds`), with the sweep. The dex's own check runs a record on the record's seeds, which shows that it repeats and not that
+   it holds.
+5. **Another generator, once.** Every run draws from the Mersenne Twister, begun from the law, the start, the size and the seed. The central laws at N=1,024 on one other generator, against what
+   another seed changes by itself. No difference closes the question.
