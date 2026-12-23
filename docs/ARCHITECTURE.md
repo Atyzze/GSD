@@ -2749,7 +2749,8 @@ the fleet's, stays 4. What a page draws comes by the way that costs least:
   builds the list's own (`node`), 500 laws an answer, the last seconds said twice since two transactions may end in the other order than they took their numbers. The page redraws those rows and leaves the others as they stand. The
   list itself is kept an hour (`EXPLORER_LIST_SECONDS`), as a reader catches up from any point. **Its search** (`explorerSearch`, `app.js`; the operator, 2026-12-22 23:45, asked for the class number beside the hash)
   takes a class number, `C9` or `9`, whose laws come first and the laws with those characters in their hash after them, with a link to the class's page; `C9 ab12`, a class and part of a hash together; part of a hash or a name as drawn; a study's code
-  (`C5-G12`, `S195-C5`), where `C5` is the campaign (`C5` alone was the campaign too before); and any text of the row. Its estimate and sample filters read `probes_valid`, `measured_rungs`, `limit_hits` and `unfiltered` of the row.
+  (`C5-G12`, `S195-C5`), where `C5` is the campaign (`C5` alone was the campaign too before); and any text of the row. Its estimate and sample filters read `probes_valid`, `measured_rungs`, `limit_hits` and `unfiltered` of the row. The filters stand folded under a button below
+  the search box (`explorerFold`; the operator, 2026-12-23 08:14), which says how many are set and which, so none works unseen.
 * *What counts the whole database is kept and read again behind* (`services/api/kept_parts.py`): the overview's counts, stranded laws, supply and ladder, where one took 0.05 s or more, are served as last read and
   read anew on a thread of their own once they have rested four times what they took, the longest overdue first, 32 s old at most. `/api/capacity` lists them (`kept_parts`) beside what the differences saved (`deltas`).
 
