@@ -30,15 +30,6 @@ def measurement_seeds(spec: dict) -> int:
     return max(MIN_MEASUREMENT_SEEDS, min(seeds, MAX_MEASUREMENT_SEEDS))
 
 
-def snapshot_base_sizes(snapshot: dict) -> tuple[int, ...]:
-    spec = ((snapshot or {}).get("campaign") or {}).get("spec") or {}
-    try:
-        sizes = tuple(base_sizes(spec))
-    except ValueError:
-        sizes = ()
-    return sizes or DEFAULT_BASE_SIZES
-
-
 def base_sizes(spec: dict) -> tuple[int, ...]:
     if not is_base_block_campaign(spec):
         return tuple()

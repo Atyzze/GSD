@@ -298,3 +298,25 @@ readers, the engines' comparison (`zone_benchmark.py`), and what measures the en
 
 Modules that left with them: `classes/known_answers.py`, `operations/paper_keepers.py`, `operations/seed_edges.py`, `research/certificate_audit.py`, `research/certificate_judged.py`, `research/certified_census.py`, `research/class_audit.py`, `research/data_audit.py`, `research/dimensional_cartography.py`, `research/flow_fitness.py`, `research/healing_longer.py`, `research/healing_screen.py`, `research/law_paths.py`, `research/probes_baseline.py`, `research/proof_rehearsal.py`, `research/reach_geometry.py`, `research/runaway_energy.py`, `research/small_world_reach.py`, `research/study_compare.py`. The proposer that steered its draws by what
 earlier laws did (`services/proposer/main.py`, before the blind draw) left too: since 1125 every campaign declares a blind draw or a hand-fed list.
+
+## Left with the numbered reports (2026-12-22 and 23, last on `main` at 3bf6206, build 1134)
+
+The numbered reports (04, 05, 10, 14, 16, 22, 23, 25, 28), their pages in a bundle and the pause of the fleet that made
+them left; the study is exported whole while the fleet runs on (`docs/ARCHITECTURE.md`, "The study bundle"). These tools
+read a numbered report and left with them. A bundle that carries reports is read with the tree of its own build.
+
+| tool | what it read |
+|---|---|
+| `starts_bundle.py` | Every law's starts, against what was decided for it |
+| `score_list.py` | The score's list, every chain scored again from report 28 |
+| `catalogue_reading.py` | Every law placed in the catalogue of behaviours |
+| `pilot_reading.py` | A pilot's predictions K1 to K8 |
+| `study_baseline.py` | A study law by law into one baseline |
+| `budget_reading.py` | What the budgets in work did to a study |
+| `cap_reading.py` | What a lower mean degree cap would cut |
+| `disordered_reading.py` | Whether any chain reached a disordered geometry |
+| `neutral_moves_check.py` | Whether a hold is the law's or the rounding's |
+| `law_rows.py` | No command: every law as one row, for those readers |
+| `report_audit.py` | What each report read, and what read it |
+
+Modules that left with them: `operations/quiet_report.py`, `operations/report_cycle.py`, `operations/report_home.py`, `operations/report_session.py`, `reporting/chains_meeting_report.py`, `reporting/cycle_record.py`, `reporting/evidence.py`, `reporting/gate_trees_page.py`, `reporting/reset_rules_report.py`, `reporting/snapshot_transport.py`, `reporting/starts_decided.py`, `reporting/study_explorer.py`, `reporting/study_front.py`, `reporting/study_reading.py`, `research/advice.py`, `research/all_rung_lanes.py`, `research/analysis_queue_reading.py`, `research/census_cost_reading.py`, `research/classification_report.py`, `research/compute_by_regime.py`, `research/compute_efficiency.py`, `research/cost_model.py`, `research/curvature_reading.py`, `research/d_s_shape_reading.py`, `research/decision_engine_report.py`, `research/decision_explanation.py`, `research/degree_prediction_extended.py`, `research/density_coupling.py`, `research/every_law.py`, `research/family_classification.py`, `research/finds.py`, `research/graph_trickle.py`, `research/lane_reading.py`, `research/law_ledger.py`, `research/measured_anchors.py`, `research/outcome_ledger.py`, `research/phenotype_symbols.py`, `research/report_bundle.py`, `research/report_catalog.py`, `research/report_pipeline.py`, `research/snapshot_peers.py`, `research/snapshot_rows.py`, `research/stability_report_parts.py`, `research/survey_reports.py`, `services/api/reports_route.py`, `services/reporter/__init__.py`, `services/reporter/main.py`, `services/reporter/study_run.py`, `services/web/bundle_keeper.py`

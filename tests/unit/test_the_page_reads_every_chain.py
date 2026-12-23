@@ -22,7 +22,7 @@ def five_chains():
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import study_design as SD
-    from tests.unit.test_a_designed_study_runs_its_starts import LAW, ROOT
+    from tests.unit.test_a_designed_study_runs_its_starts import LAW
     from tests.support import designs, starts
     design = designs.of_four_starts()
     design.pop("starts_reading")
@@ -153,16 +153,3 @@ def test_the_page_draws_every_chain_the_reader_writes(five_chains, tmp_path):
                             capture_output=True, text=True, timeout=180,
                             env={**os.environ, "GSD_TWO_CHAINS_PAYLOAD": str(path)})
     assert result.returncode == 0 and "two chains drawn from the reader's payload" in result.stdout, result.stdout
-
-
-def test_report_28_counts_every_given_chain_s_meeting_and_the_given_chains_at_the_cap(five_chains):
-    from graph_scale_dynamics.reporting.chains_meeting_report import chains_meeting
-    _, rows = five_chains
-    measurements = [dict(row, candidate_id="law") for row in rows]
-    rung = chains_meeting(measurements)["rungs"][0]
-    assert set(rung["more_readings"]) == set(GIVEN)
-    assert all(sum(counts.values()) == 3 for counts in rung["more_readings"].values())
-    one = [dict(row, candidate_id="law", metrics={k: v for k, v in row["metrics"].items()
-                                                   if k not in ("more_meeting_readings", "given_ended_at_cap")})
-           for row in rows]
-    assert "more_readings" not in chains_meeting(one)["rungs"][0], "a law with one given chain is counted as it was"

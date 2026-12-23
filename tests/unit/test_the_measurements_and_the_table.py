@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -67,17 +66,6 @@ def test_the_top_rung_s_own_error_leaves_a_block_unresolved_on_measured_errors()
     block = score_block([1.0, 1.01, 1.02, 1.01], [None] * 4, floor=0.05, sizes=[1024, 4096, 16384, 65536],
                         ses=[0.01] * 4, measured_ses=[0.01, 0.01, 0.01, 0.5])
     assert block["bucket"] == "UNRESOLVED_AT_TOP_RUNG"
-
-
-def test_a_move_is_priced_by_the_moves_run():
-    from graph_scale_dynamics.research import compute_efficiency as CE
-    spec = {"candidate_spec": {"dynamics": {"sweeps": 10}}, "execution": {"sweeps_multiplier": 1.0}}
-    recorded = {"n": 100, "spec": spec, "resource_json": json.dumps({"cpu_speed": {"moves": 10_000}})}
-    before_547 = {"n": 100, "spec": spec, "resource_json": json.dumps({"engine": {"name": "rust"}})}
-    proxy = CE.attempted_move_proxy(before_547)
-    assert CE.attempted_moves(recorded) == 10_000.0
-    assert CE.attempted_moves(before_547) == proxy and proxy is not None
-    assert CE._moves_basis([recorded, before_547]) == {"recorded": 1, "declared": 1}
 
 
 def _cell(family, n, seed, fingerprint, value=2.0):

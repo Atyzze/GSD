@@ -17,14 +17,6 @@ def finite_number(value) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def parse_finite_number(value) -> float | None:
-    try:
-        number = float(value)
-    except (TypeError, ValueError, OverflowError):
-        return None
-    return number if math.isfinite(number) else None
-
-
 def is_finite_number(value) -> bool:
     return finite_number(value) is not None
 

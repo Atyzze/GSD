@@ -77,27 +77,3 @@ def test_the_estimator_closure_does_not_hold_it():
     from graph_scale_dynamics.calibration.fingerprint import measurement_closure
     assert not any(path.endswith("d_s_shape.py") for path in measurement_closure()), (
         "outside the estimator closure, so no calibration cell moves")
-
-
-def _m(law, n, seed, d_s, se=0.1, drift=None):
-    metrics = {"d_s": {"valid": True, "d_s": d_s, "se": se}}
-    if drift is not None:
-        metrics["d_s_shape"] = {"measured": True, "drift_in_window": drift}
-    return {"candidate_id": law, "n": n, "seed": seed, "metrics": metrics}
-
-
-def test_report_28_reads_how_flat_it_is_and_whether_its_error_covers_its_seeds():
-    from graph_scale_dynamics.research.d_s_shape_reading import FLAT_DRIFT, record_section, render
-    rows = [_m("a", 1024, 0, 2.0, drift=0.05), _m("a", 1024, 1, 2.1, drift=-0.02), _m("a", 1024, 2, 1.9),
-            _m("a", 4096, 0, 2.05), _m("a", 4096, 1, 2.0), _m("a", 4096, 2, 2.1),
-            _m("b", 1024, 0, 3.0, drift=0.3), _m("b", 1024, 1, 3.0, drift=0.4), _m("b", 1024, 2, 3.0),
-            _m("b", 4096, 0, 4.0), _m("b", 4096, 1, 4.1), _m("b", 4096, 2, 3.9)]
-    section = record_section(rows)
-    rung = section["by_rung"]["1024"]
-    assert rung["laws"] == 2 and rung["seeds_with_a_shape"] == 4 and rung["median_abs_drift"] == pytest.approx(0.175)
-    assert rung["coverage"] == {"seeds": 6, "within_1": pytest.approx(4 / 6, abs=1e-4), "within_2": 1.0}, (
-        "a seed 0.15 from the others' mean, with errors of 0.1, lies 1.2 combined errors off")
-    assert section["flat_before_settled"] == {"flat": {"settled": 1, "moved": 0}, "drifting": {"settled": 0, "moved": 1}}
-    assert section["flat_drift_under"] == FLAT_DRIFT
-    line = render(section, "T0/16")[0]
-    assert line.startswith("  T0/16: d_s's error covers its seeds") and "a flat exponent then 1 settled, 0 moved" in line

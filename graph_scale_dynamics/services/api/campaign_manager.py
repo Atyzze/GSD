@@ -26,7 +26,6 @@ TOP_RUNGS = 3
 ACTIONS = ("pause", "resume", "reopen", "preflight", "clone", "create",
            "workers", "allocate", "fleet_pause", "fleet_resume", "delete", "budget",
            "fleet_workers", "workload")
-HELD_BY_A_QUIET_REPORT = frozenset({"resume", "reopen", "workers", "allocate", "fleet_resume"})
 
 _LAWS_BY_RUNG = ("SELECT campaign_id,n,COUNT(DISTINCT candidate_id) AS laws,"
                  "COUNT(*) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) AS graphs,"
@@ -770,12 +769,6 @@ def handle(repo, body: dict) -> tuple[dict, int]:
         return {"error": f"action must be one of {', '.join(ACTIONS)}"}, 400
     campaign_id = str(body.get("campaign_id") or "").strip()
     reason = str(body.get("reason") or "").strip() or None
-
-    if action in HELD_BY_A_QUIET_REPORT:
-        from graph_scale_dynamics.operations.quiet_report import holding
-        held = holding(repo)
-        if held:
-            return {"error": held}, 409
 
     if action == "fleet_workers":
         return fleet_workers(repo, body.get("workers"))

@@ -5,10 +5,6 @@ import pytest
 from graph_scale_dynamics.calibration.contract import SUITE_FAMILIES
 from graph_scale_dynamics.measurements.calibration import (
     CALIBRATION_FAMILIES, CRT_DF, CRT_DS, CRT_DW, balanced_tree, erdos_renyi_graph, uniform_random_tree)
-from graph_scale_dynamics.research.family_classification import classify_law
-from graph_scale_dynamics.research.stability_score import gate_bucket_names, population_summary
-
-SIZES = [64, 256, 1024, 4096, 16384]
 
 
 def test_a_uniform_random_tree_is_a_tree():
@@ -79,60 +75,6 @@ def test_the_crt_carries_three_distinct_exact_dimensions():
     assert crt["theory"]["d_w"] == pytest.approx(3.0)
     assert CRT_DS == pytest.approx(2 * CRT_DF / CRT_DW), "Alexander-Orbach must hold"
     assert len({CRT_DS, CRT_DF, CRT_DW}) == 3
-
-
-def test_the_population_histogram_counts_every_law():
-    scored = [
-        {"score": 0.0, "buckets": {"d_s": "NO_METRIC_STRUCTURE", "d_V": "NOT_ATTEMPTED",
-                                   "d_B": "NOT_ATTEMPTED", "d_w": "NOT_ATTEMPTED"}},
-        {"score": 0.0, "buckets": {"d_s": "NO_METRIC_STRUCTURE", "d_V": "NO_METRIC_STRUCTURE",
-                                   "d_B": "CONTROL_PERIODIC_RING", "d_w": "NOT_ATTEMPTED"}},
-        {"score": 25.0, "buckets": {"d_s": "CONVERGED", "d_V": "DEGRADED_WITH_N",
-                                    "d_B": "NOT_ATTEMPTED", "d_w": "NOT_ATTEMPTED"}},
-    ]
-    summary = population_summary(scored)
-    for probe, row in summary["bucket_counts_reconcile"].items():
-        assert row["balanced"], f"{probe} column does not sum to the population"
-        assert row["counted"] == len(scored)
-    assert summary["bucket_counts_unaccounted"] == {}
-    assert summary["settled_then_withheld_by_probe"]["d_s"] == 2
-    assert summary["bucket_counts_by_probe"]["d_s"]["NO_METRIC_STRUCTURE"] == 2
-
-
-def test_an_unknown_bucket_is_reported_rather_than_dropped():
-    scored = [{"score": 0.0, "buckets": {"d_s": "SOMETHING_NEW", "d_V": "NOT_ATTEMPTED",
-                                         "d_B": "NOT_ATTEMPTED", "d_w": "NOT_ATTEMPTED"}}]
-    summary = population_summary(scored)
-    assert summary["bucket_counts_unaccounted"] == {"d_s:SOMETHING_NEW": 1}
-    assert summary["bucket_counts_reconcile"]["d_s"]["balanced"] is False
-
-
-def test_gate_bucket_names_covers_every_gate():
-    names = set(gate_bucket_names())
-    assert "NO_METRIC_STRUCTURE" in names and "ON_BRANCHING_LINE" not in names, "the tree line left at 790"
-    assert any(n.startswith("CONTROL_") for n in names)
-
-
-def test_a_lattice_classifies_as_a_lattice():
-    result = classify_law({"d_s": 2.02, "d_V": 1.94, "d_B": 2.10, "d_w": 2.05},
-                          n=16384, mean_degree=4.0)
-    assert result["nearest_geometry"]["family"].startswith("periodic_")
-    assert result["nearest_geometry"]["match"] == "match"
-    assert "branching_line" not in result
-
-
-def test_a_real_tree_classifies_as_the_tree_family():
-    result = classify_law({"d_s": 1.26, "d_V": 1.77, "d_B": 1.55, "d_w": 2.58},
-                          n=16384, mean_degree=2.0)
-    tree = next(found for found in result["geometries"] if found["family"] == "uniform_random_tree")
-    assert tree["match"] == "match" and tree in result["geometries"][:2], (
-        "on theory alone a tree's four readings lie inside the gasket's bands too; the table's measured anchors "
-        "part them, and the table holds a tree by d_s only")
-
-
-def test_classification_declines_without_enough_probes():
-    result = classify_law({"d_s": 2.0}, n=16384, mean_degree=4.0)
-    assert result["nearest_geometry"] is None
 
 
 def test_the_declared_licence_file_exists():

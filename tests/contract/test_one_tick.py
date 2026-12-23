@@ -38,7 +38,6 @@ def test_every_named_interval_is_a_whole_number_of_ticks():
     from graph_scale_dynamics.artifact_store import resume_state
     from graph_scale_dynamics.operations import volatile_storage
     from graph_scale_dynamics.scheduling import concurrency, memory
-    from graph_scale_dynamics.operations import quiet_report
     from graph_scale_dynamics.services.api import campaign_manager
     from graph_scale_dynamics.services.api import main as api_main
     from graph_scale_dynamics.services.worker import main as worker
@@ -64,8 +63,6 @@ def test_every_named_interval_is_a_whole_number_of_ticks():
         "the Explorer's whole list": api_main.EXPLORER_LIST_SECONDS,
         "the execution-count cache": api_fleet_snapshots._EXECUTION_COUNT_SECONDS,
         "the Campaigns overview cache": campaign_manager._ACTIVE_TTL,
-        "a quiet report's drain timeout": quiet_report.DRAIN_TIMEOUT_SECONDS,
-        "a quiet report's cycle timeout": quiet_report.REPORT_TIMEOUT_SECONDS,
         "the controller's idle rest ceiling": controller.IDLE_REST_CEILING_SECONDS,
         "the checkpoint sweep's rest after work": maintenance.CHECKPOINT_SWEEP_FLOOR_SECONDS,
         "the checkpoint sweep's idle rest ceiling": maintenance.CHECKPOINT_SWEEP_CEILING_SECONDS,

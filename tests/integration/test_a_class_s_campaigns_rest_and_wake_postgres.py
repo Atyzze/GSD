@@ -5,7 +5,7 @@ import pytest
 from graph_scale_dynamics.db.repo import Repo, init_db
 from graph_scale_dynamics.domain.model import content_hash
 from graph_scale_dynamics.observability.log import Log
-from graph_scale_dynamics.operations import class_rest, focus, quiet_report
+from graph_scale_dynamics.operations import class_rest, focus
 from graph_scale_dynamics.services.controller import main as controller
 
 pytestmark = [pytest.mark.integration, pytest.mark.postgres]
@@ -58,7 +58,6 @@ def test_a_class_out_of_focus_rests_once_its_laws_are_decided_and_nothing_is_que
         rested = [e for e in repo.campaign_events("c4-N") if e["event_type"] == "campaign_status_changed"]
         assert rested and rested[-1]["detail"]["to"] == "completed"
         assert set(class_rest.resting(repo, focus.load(repo))) == {"c4-N", "c4-S"}
-        assert {"c4-N", "c4-S"} <= set(quiet_report.reportable(repo)), "a class at rest is still in the study bundle"
     finally:
         repo.close()
 
