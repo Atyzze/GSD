@@ -206,6 +206,7 @@ def least_of(repo, campaign: str | None, law_spec: dict | None):
 
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
+    from graph_scale_dynamics.observability.law_score import given_family
     from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, law_notes, told_ahead, push, push_reach, standing_controls,
                                                  start_costs)
@@ -214,7 +215,8 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     found, source = conditions_of(repo, state, law, campaign)
     held = dex_groups.class_of(state, law) if state else None
     camp = push_campaign_of(state)
-    starts = start_names((repo.campaign(str(camp or campaign)) or {}).get("spec") if hasattr(repo, "campaign") else None)
+    asked = (repo.campaign(str(camp or campaign)) or {}).get("spec") if hasattr(repo, "campaign") else None
+    starts = start_names(asked)
     kept = kept_runs.elsewhere(repo, camp, law) if camp else {}
     rows, probes = push.run_rows(repo, law), push.probe_prices(repo, law)
     windows = push.seed_windows(push.counted(rows, prefer=camp, kept=kept), probes)
@@ -240,7 +242,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law),
-            "starts": starts, "paper": told_ahead.of_law(spec),
+            "starts": starts, "given_start": given_family(asked, law, spec), "paper": told_ahead.of_law(spec),
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 
