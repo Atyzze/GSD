@@ -205,10 +205,10 @@ def test_the_blind_draw_starts_nothing_while_a_film_waits(isolated_postgres_sche
         assert W.claim_simulation_for_owner(repo, "executor-1-1", why) is None
         assert why["claim"] == "nothing: the blind draw waits until no film does"
         repo.conn.execute("UPDATE auxiliary_attempts SET status=? WHERE auxiliary_attempt_id=?", (films.RUNNING, asked))
-        assert repo.slots_at_work() == {"simulation": 0, "film": 1}, "a slot making a film is a slot at work"
+        assert repo.slots_at_work() == {"simulation": 0, "film": 1, "limits": 0}, "a slot making a film is a slot at work"
         taken = W.claim_simulation_for_owner(repo, "executor-1-1", why)
         assert taken is not None and taken["job_id"] == "drawn-64", "the last film taken, the slots left over draw again"
-        assert repo.slots_at_work() == {"simulation": 1, "film": 1}
+        assert repo.slots_at_work() == {"simulation": 1, "film": 1, "limits": 0}
     finally:
         repo.close()
 

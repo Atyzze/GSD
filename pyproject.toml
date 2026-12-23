@@ -4,7 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gsd"
+<<<<<<< origin/main
 version = "1137"
+=======
+version = "1138"
+>>>>>>> release1138
 description = "Graph Scale Dynamics: operator-space finite-size flow in stochastic graph ensembles"
 readme = "README.md"
 license = {file = "LICENSE"}

@@ -91,6 +91,19 @@ def _film_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict 
     return True
 
 
+def _limits_once(repo: Repo, log: Log, owner: str, detail: dict) -> bool:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    from graph_scale_dynamics.operations import limit_sweeps
+    beat = dict(detail, role="limits", worked=True)
+    made = limit_sweeps.one_if_owed(repo, owner, slots=int((detail.get("allocation") or {}).get("total_slots") or 1), stop_requested=_STOP_REQUESTED.is_set,
+                                    build=int(BUILD_NUMBER), heartbeat=lambda said: repo.heartbeat(owner, beat | said))
+    if made is None:
+        return False
+    _tried(detail, f"a law's limits: {made['status']}")
+    log.write("limits", attempt=str(made["attempt"]), status=str(made["status"]))
+    return True
+
+
 def _asked_for_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict, *, video=None) -> bool:
     return (_run_simulation_once(repo, blobs, log, owner, detail, claim=worker.claim_pressed_for_owner)
             or _film_once(repo, blobs, log, owner, detail, video=video))
@@ -196,7 +209,7 @@ def main(argv=None) -> int:
                     if not did_work and int(snapshot.get("queued_simulations", 0)) > 0:
                         did_work = _run_simulation_once(repo, blobs, log, owner, detail)
                 elif role == "simulation" and not did_work:
-                    did_work = _run_simulation_once(repo, blobs, log, owner, detail)
+                    did_work = _limits_once(repo, log, owner, detail) or _run_simulation_once(repo, blobs, log, owner, detail)
                     if not did_work and int(snapshot.get("analysis_backlog", 0)) > 0:
                         did_work = _analysis_once(repo, blobs, log, owner)
 
