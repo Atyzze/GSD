@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-CONTRACT = "gsd-film-3"
+CONTRACT = "gsd-film-4"
 STAGES = 220
 CARRIED_TIMES = 8
 NOISE = 2.0
@@ -31,7 +31,8 @@ AT_A_TIME = 256
 WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1500, 1000, 290, 160, 24
 WRAP = 110
 LABEL_PREFIX = "family_"
-SHOWN = {"given": "random", "tesseract": "4D"}
+SHOWN = {"given": "random"}
+CALLED_BEFORE = {"tesseract": "4D"}
 EMPTY, GIVEN = "empty", "given"
 BACKGROUND = "#000000"
 COLOURS = ("#73737f", "#5999ff", "#4dd9bf", "#ffb340", "#ff594d")
@@ -45,7 +46,7 @@ SAID = ("a film of one chain of a law: its seed run again by the engine from its
         "eight times its sweeps, and what comes after the run's end is marked as such; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
         "between stages that keep at least half their edges, else a cut with a "
-        "short fade; the law page's name, composition, rows and paper screen at the top; the last frame is the file's cover, which a file manager shows")
+        "short fade; the law page's name, composition, rows and paper screen at the top, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
 
 
 @lru_cache(maxsize=256)
@@ -354,7 +355,20 @@ def wrapped(rows: list[tuple[str, str]], width: int = WRAP) -> list[tuple[str, s
     return out
 
 
-def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int, ran_to: int | None = None) -> dict:
+def start_said(start: str, label: str | None) -> str:
+    from graph_scale_dynamics.measurements import random_starts, starts
+    if start == EMPTY:
+        return "0D, mean degree 0"
+    family = family_of(label or "")
+    lattice = starts.of_family(family) or starts.named(start)
+    if lattice is not None and lattice.dimension is not None:
+        return f"{lattice.dimension}D, mean degree {lattice.neighbours}"
+    degree = random_starts.parse(family)
+    return "" if degree is None else f"no dimension, mean degree {degree:.4g}"
+
+
+def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int, ran_to: int | None = None,
+           init: str | None = None) -> dict:
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
@@ -363,13 +377,18 @@ def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int
     if screen.get("words"):
         rows.append(("on paper", f"{screen.get('verdict')}: {screen['words']}"))
     return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(rows),
-            "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "n": int(n), "seed": int(seed),
+            "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
             "ran_to": ran_to, "lowest": degree_screen.floor_per_node(spec, int(n))}
 
 
-def file_name(law: str, n: int, start: str, seed: int) -> str:
+def file_name(name: str, n: int, start: str, seed: int, *, shown: dict = SHOWN) -> str:
+    return f"{str(name).replace(' ', '_')}_N{int(n)}_{shown.get(str(start), str(start))}_seed{int(seed)}.mp4"
+
+
+def names_before(law: str, n: int, start: str, seed: int) -> list[str]:
     from graph_scale_dynamics.operations import law_code
-    return f"{law_code.short(law)}_N{int(n)}_{SHOWN.get(str(start), str(start))}_seed{int(seed)}.mp4"
+    short = law_code.short(law)
+    return list(dict.fromkeys(file_name(short, n, start, seed, shown=shown) for shown in (SHOWN, SHOWN | CALLED_BEFORE)))
 
 
 MONO = {"family": "DejaVu Sans Mono"}
@@ -432,6 +451,8 @@ class Screen:
         self._write(EDGE, 44, head["name"], color="#f2f5fa", fontsize=22)
         self._write(EDGE + wide(head["name"], 22) + 40, 44, f"from {head['start']} \u00b7 N = {head['n']:,} \u00b7 seed {head['seed']}",
                     color="#b3b8c7", fontsize=11.5)
+        if head.get("start_said"):
+            self._write(EDGE + wide(head["name"], 22) + 40, 70, f"the start: {head['start_said']}", color="#b3b8c7", fontsize=11.5)
         self._write(EDGE, 70, f"Hamiltonian composition \u00b7 {head['terms']} terms", color="#999ead", fontsize=9.5)
         self._write(EDGE, 98, head["label"], color="#ffdb8c", fontsize=fitting(head["label"], 14.5))
         for line, (key, text) in enumerate(head["rows"][:6]):
@@ -634,7 +655,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     tail = carried_on(chain, run, progress=progress)
     clock["replay"] = time.monotonic()
-    head = header(law, class_number, spec, start=start, n=n, seed=seed, ran_to=tail and tail["from"])
+    head = header(law, class_number, spec, start=start, n=n, seed=seed, ran_to=tail and tail["from"], init=record.get("init"))
     laid = layouts(run, n, progress=progress)
     clock["layout"] = time.monotonic()
     out = Path(out)
@@ -654,5 +675,5 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
 
 __all__ = ["CARRIED_TIMES", "CONTRACT", "Chain", "ENCODER_THREADS", "FADE", "HOLD", "MORPH_KEPT", "SAID", "SHOWN", "STAGES", "STEPS", "Screen",
            "carried_on", "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "last_frame", "kept_share", "layouts", "marks", "refusal", "replay", "scaled", "settled", "share_said", "starts_for",
+           "frames_of", "has_cover", "header", "last_frame", "kept_share", "layouts", "marks", "names_before", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
            "still_changing", "wide", "wrapped"]

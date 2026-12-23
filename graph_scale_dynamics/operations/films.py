@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -20,6 +21,8 @@ TOLD_EVERY_SECONDS = 1.0
 GIB = 1024 ** 3
 PHASES = ("replay", "layout", "frames")
 VIDEO_FOLDER = "video"
+CLASS_IN_FRONT = re.compile(r"C(\d+) ")
+CLASS_AT_THE_END = re.compile(r"(?:^|(?<=_))C\d+_$")
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
         "that seed's own record (its memory and its chains' seconds) and the layout's arrays (40 bytes a pair of nodes), refused "
@@ -28,7 +31,7 @@ SAID = ("a film is a chain's seed run again by the fleet's engine, the graph rea
         "pressed for and no slot is free the newest film goes back to the queue; each film's "
         "time, phase by phase, its size, its frames and the most memory its slot held are kept with the build that made it, and time "
         "the next; the film and its JSON go to the blob store, never a graph, and the film is kept in the folder's "
-        "video/ under the law's short id, N, the start and the seed, played on the law's page or downloaded")
+        "video/ under the law's class and short id, N, the start and the seed, played on the law's page or downloaded")
 
 
 class Stopped(Exception):
@@ -40,8 +43,10 @@ def attempt_id(law: str, n: int, start: str, seed: int) -> str:
 
 
 def file_of(film: dict) -> str:
+    from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import film as F
-    return F.file_name(film["law"], int(film["n"]), str(film["start"]), int(film["seed"]))
+    drawn = CLASS_IN_FRONT.match(str(film.get("name")))
+    return F.file_name(law_code.name(film["law"], drawn and drawn[1]), int(film["n"]), str(film["start"]), int(film["seed"]))
 
 
 def video_of(var) -> Path:
@@ -85,6 +90,7 @@ def _kept(blobs, video: Path | None, film: dict) -> dict:
         source = blobs.path_of(artifact) if artifact else None
         if source is None or not Path(source).is_file():
             return {"file": name, "video": None, "video_error": "the film is not in the blob store"}
+        called_as_now(Path(video), film)
         noted = kept_in(Path(video), name, Path(source))
     except (OSError, ValueError) as exc:
         return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
@@ -94,6 +100,21 @@ def _kept(blobs, video: Path | None, film: dict) -> dict:
 def named_for(video: Path, name: str) -> Path | None:
     found = sorted(path for path in Path(video).glob("*.mp4") if path.name.endswith(name)) if Path(video).is_dir() else []
     return next((path for path in found if path.name == name), found[0] if found else None)
+
+
+def called_as_now(video: Path, film: dict) -> Path | None:
+    from graph_scale_dynamics.research import film as F
+    name = file_of(film)
+    there = named_for(video, name)
+    if there is not None:
+        return there
+    for tail in F.names_before(film["law"], int(film["n"]), str(film["start"]), int(film["seed"])):
+        old = named_for(video, tail)
+        if old is not None:
+            target = old.with_name(CLASS_AT_THE_END.sub("", old.name[:-len(tail)]) + name)
+            os.replace(old, target)
+            return target
+    return None
 
 
 def covered(blobs, film: dict, held: Path | None) -> dict:
@@ -129,6 +150,7 @@ def keep_every_film(repo, blobs, video: Path) -> list[str]:
             continue
         name, before = file_of(film), (film.get("film") or {}).get("video")
         old = Path(video) / Path(before).name if before else None
+        called_as_now(video, film)
         if old is not None and not old.name.endswith(name) and old.is_file():
             os.replace(old, Path(video) / name)
         there = named_for(video, name)
@@ -576,7 +598,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     film_hash, film_bytes = blobs.commit_file(out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
     cover_hash, cover_bytes = blobs.commit_file(out.with_suffix(".jpg"))
-    kept = _kept(blobs, video, {"law": law, "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
+    kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
     more = {"film": {"artifact": film_hash, "bytes": film_bytes, "drawn_as": F.CONTRACT, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "cover": {"artifact": cover_hash, "bytes": cover_bytes}, "name": said["name"], "stages_made": said["stages"],
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "peak_bytes": most[0]}
@@ -748,7 +770,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
-__all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+__all__ = ["called_as_now", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",

@@ -375,7 +375,7 @@ calibration table's own cells, `table_references`, below; `decisions/starts_rule
 lattices in another order than they were measured in, so whatever walks them takes the starts' order
 (`starts_rule.in_start_order`): the lattices a law holds, which the reason names and the structure gate reads
 first, since 770. The law's page shows its chains alike and none first, each start in a colour, a mark and a dash of
-its own and in the page's own order, empty, random, triangular, square, cubic, bcc, fcc, 4D (`START_STYLE` and
+its own and in the page's own order, empty, random, square, triangular, cubic, bcc, fcc, tesseract (`START_STYLE` and
 `START_ORDER` in `resources/ui/candidate.html`, held to the starts a law runs by
 `tests/unit/test_the_law_page_draws_every_start_in_its_own_colour.py`); the chains run in the order of
 `measurements/starts.py`, which the page does not change (`observability/two_chains.py`, `observability/space_score.py`;
@@ -877,7 +877,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -937,11 +937,12 @@ process, saying its phase and stage every second (`films.tell`, in the row's met
 at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
 is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were. **The
 film as a file** (1121, the operator's word of 2026-12-21 13:13): the slot that made it also writes it into the folder's `video/`, beside
-`var/` (`films.video_of(var)`), as `f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4` (`film.file_name`: the law's short id, the start as the page names it: `random`
-for `given`, `4D` for `tesseract`), copied from the blob store under a name of its own and renamed into place, so a half-written file is
+`var/` (`films.video_of(var)`), as `C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4` (`film.file_name`: the law's name as the film's own title has it, its class
+first, `C0` where it had none when the film was made; then the start as the page names it, `random` for `given`), copied from the blob store under a name of its own and renamed into place, so a half-written file is
 never seen; the row keeps `film.video` (`video/<name>`), or `film.video_error` where the folder could not be written. Every slot, as it
-starts, puts each made film that is not in `video/` yet there and gives one kept under 1121's long name its short one (`films.keep_every_film`,
-`executor._films_kept`), so the films made before
+starts, puts each made film that is not in `video/` yet there and gives one kept under an older name today's (`films.keep_every_film`,
+`films.called_as_now`, `executor._films_kept`): 1121's long name, the law's short id with no class before it, `4D` for the tesseract start. What the
+operator wrote before a film's name stays before it. So the films made before
 1121 land there once the folder runs 1121. `video/` is the folder's own (ignored by git, skipped by the size ratchet); `main.py reset`
 leaves it, and the blob store, which a backup carries, holds every film it lists.
 
@@ -1089,7 +1090,7 @@ law's `rung_readings` rows (947) in its campaign, each start's d_s, d_V, d_B and
 each N, beside its own lattice untouched at the nearest size of the calibration table
 (`observability/starts_reading.table_references`), the control; the page draws them folded under the class
 (`startCurves`). **A law with no class says what it lacks** (1134, `law_place.unclassed_of`, `lacks_of`): C0, then each
-start with no reading at N=4,096 or above, with the size it was lost at ("random, square, cubic and 4D not at rest at N=64"), the
+start with no reading at N=4,096 or above, with the size it was lost at ("random, square, cubic and tesseract not at rest at N=64"), the
 size it was read to, or "not run"; where all eight are read, that the size above has yet to read the same. One line says the
 law's one score and why (`scoreLine`). **The Top page reads the classes** (`focus_route.classes_of`, the `classes` and `outcomes` rows of
 the newest dex the folder wrote): each class by its words, its laws and zones, 916's classes it projects to, its
@@ -2477,7 +2478,13 @@ with a clock of its time so far drawn on the page's tick, `pushTick`) and one bu
 the starts': "A start's time over N" above.) The picture button stands beside
 the repro buttons and copies the PNG to the clipboard and saves it at once (`pictureLaw`; the clipboard takes a
 picture only on https or the machine itself). The legend gives each start its dimension and mean degree at the start,
-the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree.
+the random start its own draw for the law (`startGeometry`), ordered by dimension and then degree; so does the head of each
+start's column in the controls (the random start's from `law_place.reading`, `given_start`) and the head of a film (`film.start_said`).
+**What a start is**: empty is 0D at mean degree 0. A lattice has one degree at every node and size: square 4, triangular 6, cubic 6, bcc 8,
+fcc 12, tesseract 8. The tesseract start is not one tesseract, which is 16 nodes of degree 4, but tesseracts packed side by side in four
+directions and closed on themselves, as the cubic start packs cubes: two neighbours a direction, so 8. The random start has no dimension;
+its mean degree is drawn once a law, evenly between 0 and the top of the campaign's mean-degree window (32), from the law's own id
+(`random_starts.drawn_degree`), so it is the same at every size and seed, and each seed joins that many pairs of nodes at random.
 
 **The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
 class, zone and push table. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):

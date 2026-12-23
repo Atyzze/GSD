@@ -18,7 +18,7 @@ def test_each_start_without_a_reading_at_4096_is_named_with_the_size_it_was_lost
     first = _rung(64, {name: LOST if name in lost else REST for name in EIGHT})
     last = _rung(4096, {name: REST for name in EIGHT if name not in lost})
     found = law_place.lacks_of({"rungs": [last, first]})
-    assert found["said"] == "random, square, cubic and 4D not at rest at N=64"
+    assert found["said"] == "random, square, cubic and tesseract not at rest at N=64"
     assert [row["start"] for row in found["starts"]] == [name for name in EIGHT if name in lost]
 
 
