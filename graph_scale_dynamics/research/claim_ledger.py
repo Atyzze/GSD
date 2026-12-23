@@ -50,23 +50,6 @@ def _number(value):
     return out if out == out and abs(out) != float("inf") else None
 
 
-DS_NOISE_FLOOR_STATED = 0.234
-
-
-def _check_ds_noise_floor() -> dict:
-    from graph_scale_dynamics.research.score_door import table_noise_floors
-    floors = table_noise_floors()[0]
-    measured = _number((floors or {}).get("d_s"))
-    if measured is None:
-        return _finding(UNCHECKABLE, DS_NOISE_FLOOR_STATED, floors,
-                        "the calibration table loaded but carries no d_s noise floor, so the "
-                        f"stated {DS_NOISE_FLOOR_STATED} has nothing in this tree to be compared against.")
-    holds = abs(measured - DS_NOISE_FLOOR_STATED) <= 0.0005
-    return _finding(_verdict(holds), DS_NOISE_FLOOR_STATED, measured,
-                    f"the table in force reads a d_s noise floor of {measured:.6f}, which is "
-                    f"{'within' if holds else 'outside'} 0.0005 of the stated {DS_NOISE_FLOOR_STATED}.")
-
-
 def _check_mean_degree_window() -> dict:
     window = (_survey().get("limits") or {}).get("mean_degree_window") or {}
     low, high = _number(window.get("min")), _number(window.get("max"))
@@ -213,8 +196,6 @@ def _check_build_number_and_consolidation() -> dict:
 
 def tree_claims() -> list[Claim]:
     return [
-        Claim("ds_noise_floor", f"the d_s calibration noise floor is {DS_NOISE_FLOOR_STATED}",
-              "docs/HISTORY.md, build 529; " + _HANDOFF, LANE_TREE, _check_ds_noise_floor),
         Claim("mean_degree_window", "the campaign's mean-degree window is 0 to 16",
               _HANDOFF, LANE_TREE, _check_mean_degree_window),
         Claim("connectivity_floor", "the connectivity floor is 0.5",

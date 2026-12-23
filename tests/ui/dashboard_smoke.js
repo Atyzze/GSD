@@ -741,7 +741,6 @@ check('drawLandscape renders without exploding', () => {
       d_v_estimate: 2 + (i % 4) * 0.2, d_v_source: 'fit',
       d_b_estimate: i % 3 === 0 ? 1.8 : null, d_b_source: 'current',
       d_w_estimate: 2 + (i % 6) * 0.05, d_w_source: 'current',
-      contracting_band: i % 7 === 0,
       interest_score: 4.2, terms: [],
     });
   }
@@ -768,27 +767,15 @@ const LAW = {
 
 check('the band flag from the payload decides the band, not the evaluator fields', () => {
   const band = bandOfLaw({...LAW, d_v_estimate: null, d_w_estimate: null,
-    contracting_band: true, landscape_band: 'tier2',
-    stability_contracting_probes: ['d_s', 'd_B'], stability_contracting_tier: 2});
+    landscape_band: 'tier2',
+    settled_probes: ['d_s', 'd_B']});
   if (band !== 'tier2') throw new Error(`a two-probe law was drawn in ${band}`);
 });
 
 check('a law with no settled probe stays in the flowing band', () => {
-  const band = bandOfLaw({...LAW, contracting_band: false, landscape_band: 'flowing',
-    stability_contracting_probes: [], stability_contracting_tier: 0});
+  const band = bandOfLaw({...LAW, landscape_band: 'flowing',
+    settled_probes: []});
   if (band !== 'flowing') throw new Error(`a law with nothing settled was drawn in ${band}`);
-});
-
-check('an old payload without the band name still renders in a band', () => {
-  const legacy = {...LAW, d_v_estimate: null, d_b_estimate: null, d_w_estimate: null,
-    contracting_band: true};
-  if (bandOfLaw(legacy) !== 'contracting') {
-    throw new Error('a one-probe law fell out of the contracting band on the fallback path');
-  }
-  const legacyPair = {...LAW, stability_contracting_probes: ['d_s', 'd_B']};
-  if (bandOfLaw(legacyPair) !== 'tier2') {
-    throw new Error('the fallback ladder did not reach tier2 from the probe list alone');
-  }
 });
 
 check('the calibration page reads each probe by family, says where it never gets close, and ties the three probes on every family', () => {
@@ -840,53 +827,29 @@ check('the calibration page reads each probe by family, says where it never gets
 });
 
 check('a law that settles on all four probes is drawn in its own top band', () => {
-  const perfect = {...LAW, landscape_band: 'tier4', stability_contracting_tier: 4,
-    stability_contracting_probes: ['d_s', 'd_V', 'd_B', 'd_w']};
+  const perfect = {...LAW, landscape_band: 'tier4',
+    settled_probes: ['d_s', 'd_V', 'd_B', 'd_w']};
   const band = bandOfLaw(perfect);
   if (band !== 'tier4') {
     throw new Error(`a four-probe law was drawn in ${band}; it must be in the all-four band, not nowhere`);
-  }
-  const derived = {...LAW, stability_contracting_probes: ['d_s', 'd_V', 'd_B', 'd_w']};
-  if (bandOfLaw(derived) !== 'tier4') {
-    throw new Error('the client ladder dropped a four-probe law out of the all-four band');
-  }
-  const three = {...LAW, stability_contracting_probes: ['d_s', 'd_V', 'd_B']};
-  if (bandOfLaw(three) !== 'tier3') {
-    throw new Error('a three-probe law left the three-probe band');
   }
 });
 
 check('a chain whose four probes agree by the Einstein relation is drawn in the 5th band, above the four', () => {
   const four = ['d_s', 'd_V', 'd_B', 'd_w'];
-  const agreeing = {...LAW, stability_contracting_probes: four, stability_contracting_tier: 4,
-    einstein: { residual: 0.02, tau: 0.075, agree: true }};
-  const apart = {...agreeing, einstein: { residual: 0.3, tau: 0.075, agree: false }};
-  if (bandOfLaw(agreeing) !== 'einstein') throw new Error('four settled probes that agree by Einstein are not in the 5th band');
-  if (bandOfLaw(apart) !== 'tier4') throw new Error('four settled probes that do not agree left the four-probe band');
+  const agreeing = {...LAW, settled_probes: four, landscape_band: 'einstein'};
+  if (bandOfLaw(agreeing) !== 'einstein') throw new Error('the band the map was given is not the band drawn');
   const points = [{...agreeing, candidate_id: 'e1', d_s_estimate: 2.0, landscape_band: 'einstein'}];
   sandbox.GSD_APP.drawLandscape(points);
   const layout = sandbox.GSD_APP.bandLayout;
   if (layout[0].id !== 'einstein' || layout[0].count !== 1) throw new Error(`the 5th band is not the top band holding its law: ${JSON.stringify(layout[0])}`);
 });
 
-check('the ladder never demotes a law for settling one more probe', () => {
-  const order = ['tier4', 'tier3', 'tier2', 'contracting', 'flowing'];
-  const probes = ['d_s', 'd_V', 'd_B', 'd_w'];
-  let previous = order.length;
-  for (let tier = 0; tier <= 4; tier += 1) {
-    const rank = order.indexOf(bandOfLaw({...LAW,
-      stability_contracting_probes: probes.slice(0, tier), stability_contracting_tier: tier}));
-    if (rank < 0) throw new Error(`tier ${tier} landed outside the band ladder`);
-    if (rank > previous) throw new Error(`tier ${tier} was drawn below tier ${tier - 1}`);
-    previous = rank;
-  }
-});
-
 check('empty tiers collapse without vanishing and without overflowing', () => {
   const points = [];
   for (let i = 0; i < 12; i += 1) {
     points.push({...LAW, candidate_id: `c${i}`, d_s_estimate: 1 + i * 0.2,
-      landscape_band: 'flowing', stability_contracting_probes: [], stability_contracting_tier: 0});
+      landscape_band: 'flowing', settled_probes: []});
   }
   sandbox.GSD_APP.drawLandscape(points);
   const layout = sandbox.GSD_APP.bandLayout;
@@ -906,7 +869,7 @@ check('empty tiers collapse without vanishing and without overflowing', () => {
 check('fill state is per probe, not per law', () => {
   const one = {...LAW, candidate_id: 'a'.padEnd(64, '0'), landscape_band: 'contracting',
     d_s_estimate: 1.8, d_v_estimate: 2.4, d_b_estimate: 2.7, d_w_estimate: 2.1,
-    stability_contracting_probes: ['d_s'], stability_contracting_tier: 1};
+    settled_probes: ['d_s']};
   sandbox.GSD_APP.drawLandscape([one]);
   const marks = new Map(sandbox.GSD_APP.hitPoints.map((h) => [h.metric, h]));
   if (marks.size !== 4) throw new Error(`expected four marks, got ${marks.size}`);
@@ -919,7 +882,7 @@ check('fill state is per probe, not per law', () => {
 check('a tier-2 law says which two, not just how many', () => {
   const pair = {...LAW, candidate_id: 'b'.padEnd(64, '0'), landscape_band: 'tier2',
     d_s_estimate: 1.8, d_v_estimate: 2.4, d_b_estimate: 2.7, d_w_estimate: 2.1,
-    stability_contracting_probes: ['d_s', 'd_B'], stability_contracting_tier: 2};
+    settled_probes: ['d_s', 'd_B']};
   sandbox.GSD_APP.drawLandscape([pair]);
   const filled = sandbox.GSD_APP.hitPoints.filter((h) => h.settled).map((h) => h.metric).sort();
   if (filled.join(',') !== 'd_B,d_s') throw new Error(`filled marks were ${filled.join(',')}`);
@@ -928,7 +891,7 @@ check('a tier-2 law says which two, not just how many', () => {
 check('a law with no settled probe draws no filled mark', () => {
   const none = {...LAW, candidate_id: 'c'.padEnd(64, '0'), landscape_band: 'flowing',
     d_s_estimate: 1.8, d_w_estimate: 2.1,
-    stability_contracting_probes: [], stability_contracting_tier: 0};
+    settled_probes: []};
   sandbox.GSD_APP.drawLandscape([none]);
   if (sandbox.GSD_APP.hitPoints.some((h) => h.settled)) {
     throw new Error('a FLOWING law drew a settled mark');
@@ -938,7 +901,7 @@ check('a law with no settled probe draws no filled mark', () => {
 check('a settled law draws the values its other probes withheld, as withheld', () => {
   const law = {...LAW, candidate_id: 'w'.padEnd(64, '0'), landscape_band: 'contracting',
     d_s_estimate: 3.4, d_v_estimate: 2.6, d_b_estimate: null, d_w_estimate: null,
-    stability_contracting_probes: ['d_s'], stability_contracting_tier: 1,
+    settled_probes: ['d_s'],
     withheld: {d_B: {value: 3.1, n: 4096, seeds: 3, reasons: {NOT_POWER_LAW: 3}},
                d_V: {value: 9.9, n: 4096, seeds: 3, reasons: {EXPONENTIAL_GROWTH: 3}}}};
   sandbox.GSD_APP.drawLandscape([law]);
@@ -953,7 +916,7 @@ check('a settled law draws the values its other probes withheld, as withheld', (
 check('a small world is drawn faint and never settled', () => {
   const island = {...LAW, candidate_id: 's'.padEnd(64, '0'), landscape_band: 'flowing',
     d_s_estimate: 5.9, d_v_estimate: 5.6, d_b_estimate: 3.9, d_w_estimate: 2.5,
-    stability_contracting_probes: ['d_B'], stability_contracting_tier: 1,
+    settled_probes: ['d_B'],
     small_world: {sizes: [1024, 4096, 16384, 65536], radius_growth: 1.6, volume_growth: 64}};
   sandbox.GSD_APP.drawLandscape([island]);
   const hits = sandbox.GSD_APP.hitPoints;
@@ -965,11 +928,11 @@ check('a small world is drawn faint and never settled', () => {
 
 check('an occupied tier takes room back from the collapsed ones', () => {
   const flowing = {...LAW, candidate_id: 'f'.padEnd(64, '0'), landscape_band: 'flowing',
-    stability_contracting_probes: [], stability_contracting_tier: 0};
+    settled_probes: []};
   sandbox.GSD_APP.drawLandscape([flowing]);
   const before = sandbox.GSD_APP.bandLayout.find((l) => l.id === 'tier2').height;
   const pair = {...LAW, candidate_id: 'p'.padEnd(64, '0'), landscape_band: 'tier2',
-    stability_contracting_probes: ['d_s', 'd_B'], stability_contracting_tier: 2};
+    settled_probes: ['d_s', 'd_B']};
   sandbox.GSD_APP.drawLandscape([flowing, pair]);
   const after = sandbox.GSD_APP.bandLayout.find((l) => l.id === 'tier2').height;
   if (!(after > before)) {
@@ -987,8 +950,7 @@ check('specimen layout scales with canvas height', () => {
       points.push({
         candidate_id: `c${i}`, d_s_estimate: 1 + i * 0.2, d_v_estimate: 2,
         d_b_estimate: 1.5, d_w_estimate: 2, terms: [], interest_score: 1,
-        contracting_band: i % 2 === 0,
-      });
+        });
     }
     sandbox.GSD_APP.drawLandscape(points);
     const ys = sandbox.GSD_APP.hitPoints.map((p) => p.y);
@@ -1671,7 +1633,6 @@ function landscapeRow(overrides) {
     ensemble_code: 'G-361-373', state: 'PARKED', law: 'Σd⁴ + neighbor Δd²',
     terms: [], mean_degree: 2.87, limit_hits: [],
     law_score: lawScore(0),
-    stability_valid_rungs: { d_s: 0, d_V: 0, d_B: 0, d_w: 0 },
   }, overrides || {});
 }
 
@@ -1696,7 +1657,7 @@ check('the top-100 renders with real landscape rows', () => {
 
 check('the board shows the score read from every start', () => {
   sandbox.GSD_APP.landscapePayload = { top_candidates: [
-    landscapeRow({ stability_score: 100.0, stability_display_score: 100, stability_approach_score: 100.0 })] };
+    landscapeRow({})] };
   sandbox.GSD_APP.renderTop();
   const html = getElementById('best').innerHTML;
   if (!html.includes('<span class=score>0</span>')) throw new Error(`the score read from every start is not: ${html}`);
@@ -2407,7 +2368,7 @@ check('band geometry scales with the canvas height', () => {
     const points = [];
     for (let i = 0; i < 12; i += 1) {
       points.push({...LAW, candidate_id: `h${i}`, d_s_estimate: 1 + i * 0.2,
-        landscape_band: 'flowing', stability_contracting_probes: [], stability_contracting_tier: 0});
+        landscape_band: 'flowing', settled_probes: []});
     }
     sandbox.GSD_APP.drawLandscape(points);
     return sandbox.GSD_APP.bandLayout.map((b) => ({...b}));
@@ -2488,9 +2449,9 @@ function mountExplorer() {
     campaign_id: '1', revision: 'rev-1', lattice_who: LATTICE_WHO,
     dimension_points: [
       { candidate_id: EXPLORER_ROWS[0].candidate_id, law_score: lawScore(17),
-        stability_contracting_probes: ['d_s'] },
+        settled_probes: ['d_s'] },
       { candidate_id: EXPLORER_ROWS[1].candidate_id, law_score: lawScore(34, 'random'),
-        stability_contracting_probes: ['d_s', 'd_V'] },
+        settled_probes: ['d_s', 'd_V'] },
     ],
   };
   sandbox.GSD_APP.explorerSort = { key: 'created', dir: -1 };
@@ -2895,7 +2856,7 @@ check('an overdue rung fills its bar and says how far past typical it is', () =>
 
 check('the landscape has one filter, whether lattice starts count, and labels its bands by the probes settled (784)', () => {
   const law = (id, d_s, band, extra) => ({ ...LAW, candidate_id: id.padEnd(64, '0'), d_s_estimate: d_s, landscape_band: band,
-    stability_contracting_probes: [], stability_contracting_tier: 0, ...(extra || {}) });
+    settled_probes: [], ...(extra || {}) });
   sandbox.GSD_APP.campaign = '1';
   sandbox.GSD_APP.landscapePayload = { campaign_id: '1', revision: 'r2', top_candidates: [], exposure: { opportunities: 320, selected: 2 }, limits: {}, lattice_who: LATTICE_WHO,
     dimension_points: [law('a', 1.2, 'flowing', { landscape_band_with_lattices: 'flowing' }),
@@ -2928,7 +2889,7 @@ check('the landscape has one filter, whether lattice starts count, and labels it
 check('a resize, which a phone fires as its address bar hides on a scroll, redraws the landscape as the toggle left it', () => {
   if (bootPath !== '/') return;
   const law = (id, d_s, band, extra) => ({ ...LAW, candidate_id: id.padEnd(64, '0'), d_s_estimate: d_s, landscape_band: band,
-    stability_contracting_probes: [], stability_contracting_tier: 0, ...(extra || {}) });
+    settled_probes: [], ...(extra || {}) });
   sandbox.GSD_APP.campaign = '1';
   const points = [law('a', 1.2, 'flowing', { landscape_band_with_lattices: 'flowing' }),
                   law('b', 2.0, 'flowing', { landscape_band_with_lattices: 'tier2' })];
@@ -2960,7 +2921,7 @@ check('a resize, which a phone fires as its address bar hides on a scroll, redra
 
 check('every batch together: the toggle brings in each law at its best lattice start, filled by the score (787)', () => {
   const law = (id, cid, d_s, extra) => ({ ...LAW, candidate_id: id.padEnd(64, '0'), campaign_id: cid, d_s_estimate: d_s,
-    landscape_band: 'flowing', settled_probes: [], stability_contracting_probes: ['d_s'], ...(extra || {}) });
+    landscape_band: 'flowing', settled_probes: [], ...(extra || {}) });
   const kept = { landscape_band_with_lattices: 'einstein', settled_probes_with_lattices: ['d_s', 'd_V', 'd_B', 'd_w'],
                  law_score: { score: 17, by: 'kept', chain: 'triangular' } };
   sandbox.GSD_APP.campaign = 'study';
@@ -3179,7 +3140,7 @@ check('a Top 100 card says how deep its law is and what the engine last decided'
   sandbox.GSD_APP.campaign = '1';
   sandbox.GSD_APP.landscapePayload = { campaign_id: '1', revision: 'r2', dimension_points: [],
     top_candidates: [{ candidate_id: id, ensemble_code: 'G-10630', state: 'PARKED', law_score: lawScore(17),
-                       stability_top_rung: 65536, terms: [], mean_degree: 3.93,
+                       top_rung: 65536, terms: [], mean_degree: 3.93,
                        engine_decision: { action: 'run_next', rule: 'settled', priority: 1, at_n: 65536, next_n: 262144 } }],
     counts: {}, exposure: {}, limits: {}, selection: {} };
   sandbox.GSD_APP.renderHome({ active: [], campaigns: [], runtime_counts: {}, compute_utilization: {} });

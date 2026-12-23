@@ -2,53 +2,6 @@ from __future__ import annotations
 
 import pytest
 
-from graph_scale_dynamics.research.stability_score import (score_law)
-
-PROBES = ("d_s", "d_V", "d_B", "d_w")
-SIZES = [64, 256, 1024, 4096, 16384]
-FLOORS = {"d_s": 0.2433, "d_B": 0.1355, "d_V": 0.0545, "d_w": 0.0792}
-
-GATE_AGGREGATES = {"control_family": "control_families",
-                   "density": "density", "metric_class": "metric_class"}
-
-
-def _law(radius):
-    return score_law(
-        {p: [2.0, 2.1, 2.2, 2.25, 2.3] if p == "d_s" else [None] * 5 for p in PROBES},
-        {p: [None] * 5 for p in PROBES}, floors=FLOORS, sizes=list(SIZES),
-        probe_se_vectors={p: [0.05] * 5 for p in PROBES},
-        connectivity_vector=[1.0] * 5, connectivity_floor=0.9,
-        mean_degree_vector=[3.0] * 5, clustering_vector=[None] * 5,
-        half_volume_radius_vector=list(radius))
-
-
-PLANE = [4.0, 8.0, 16.0, 32.0, 64.0]
-SMALL_WORLD = [4.2, 5.5, 6.6, 7.6, 8.5]
-
-
-def test_every_per_law_gate_block_has_a_body_aggregate():
-    row = _law(PLANE)
-    gates = {k for k, v in row.items()
-             if isinstance(v, dict) and ("gate_applied" in v or "withheld_points" in v)}
-    unmapped = sorted(gates - set(GATE_AGGREGATES))
-    assert not unmapped, (
-        f"these gate blocks are computed per law and aggregated nowhere: {unmapped}. "
-        "A gate published only through `ranked` is published for the top 100 laws, "
-        "which is a sample, not a population. Add an aggregate to the report body "
-        "and name it in GATE_AGGREGATES.")
-
-
-def test_a_plane_and_a_small_world_graph_land_on_opposite_verdicts():
-    plane = (_law(PLANE).get("metric_class") or {})
-    small = (_law(SMALL_WORLD).get("metric_class") or {})
-    assert plane.get("logarithmic_wins") is False, (
-        f"a radius growing as sqrt(N) was called logarithmic: {plane.get('reason')}")
-    assert small.get("logarithmic_wins") is True, (
-        f"a radius growing as log(N) was called a power law: {small.get('reason')}")
-    assert plane["radius_growth"] > 3 * small["radius_growth"], (
-        "radius_growth is the number read beside the verdict and must separate "
-        "these two by a wide margin")
-
 
 def test_the_aicc_comparison_survives_into_the_rung_summary():
     from graph_scale_dynamics.scaleflow.flow import _diffusive_evidence

@@ -2,11 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from graph_scale_dynamics.research.stability_score import density_diagnostic
 from graph_scale_dynamics.scheduling.base_block import BASE_BLOCK_CONTRACT
 from graph_scale_dynamics.decisions import evidence
 
-ROOT = Path(__file__).resolve().parents[2]
 BASE = [64, 256, 1024, 4096, 16384]
 SPEC = {
     "ladder": list(BASE),
@@ -71,34 +69,6 @@ def test_the_contract_was_not_bumped_and_is_the_one_read():
         "the extension is additive: every base-block field keeps its name, "
         "length and meaning, so a v3 reader reads this record correctly")
     assert phenotype["contract"] == BASE_BLOCK_CONTRACT, "only what this tree writes is read"
-
-
-def test_tolerance_alone_is_not_settling():
-    corner = [2.698, 3.060, 3.325, 3.578, 3.789]
-    d = density_diagnostic(corner, BASE)
-    assert d["evaluable"]
-    assert d["flowing"] is False, "the shipped gate admits this law"
-    assert d["settled"] is False, "the measured gate does not"
-
-
-def test_a_genuinely_settling_law_reads_settled():
-    d = density_diagnostic([2.0, 2.60, 2.95, 2.97, 2.972], BASE)
-    assert d["settled"] is True
-    assert d["criteria"]["decelerating_and_within_tolerance"] is True
-
-
-def test_every_criterion_is_published_so_a_gate_can_be_chosen_on_evidence():
-    d = density_diagnostic([2.0, 2.60, 2.95, 2.97, 2.972], BASE)
-    assert {"not_flowing", "within_tolerance",
-            "decelerating_and_within_tolerance",
-            "decelerating_and_within_strict"}.issubset(set(d["criteria"]))
-    assert d["tolerance"] == 0.03 and d["strict_tolerance"] == 0.01
-
-
-def test_a_constant_mean_degree_is_settled_not_flowing():
-    d = density_diagnostic([4.0, 4.0, 4.0, 4.0, 4.0], BASE)
-    assert d["flowing"] is False
-    assert d["settled"] is True
 
 
 def test_the_landscape_records_which_rung_an_estimate_was_read_at():

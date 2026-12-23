@@ -7,15 +7,10 @@ import pytest
 
 from graph_scale_dynamics.measurements.calibration import periodic_square_lattice, random_regular_graph
 from graph_scale_dynamics.measurements.estimators import _measure_graph, build_adjacency, largest_component
-from tests.support.calibration_table import skip_module_without_table
-
-skip_module_without_table()
-
-from graph_scale_dynamics.research.stability_score import (
-    WITHHELD_SETTLED_BUCKETS, score_rung_rows)
+from graph_scale_dynamics.domain.names import PROBES
 from graph_scale_dynamics.scaleflow.flow import rung_summary
-from graph_scale_dynamics.research.score_door import table_noise_floors as _noise_floors
 from graph_scale_dynamics.scheduling.limits import mean_degree_window
+from graph_scale_dynamics.services.api.landscape_worker import small_world
 
 LADDER = (64, 256, 1024, 4096)
 FLOOR = 0.9
@@ -29,15 +24,12 @@ def _measure(n: int, edges, seed: int) -> dict:
     return result
 
 
-def _score(builds) -> dict:
-    floors, floors_by_n = _noise_floors()
+def _read(builds) -> list[dict]:
     rows = []
     for build in builds:
         n, edges = build()
-        per_seed = [_measure(n, edges, seed) for seed in range(2)]
-        rows.append({"n": n, "summary": rung_summary(per_seed),
-                     "terminal_classification": None})
-    return score_rung_rows(rows, floors=floors, floors_by_n=floors_by_n, connectivity_floor=FLOOR)
+        rows.append({"n": n, "summary": rung_summary([_measure(n, edges, seed) for seed in range(2)])})
+    return rows
 
 
 def binary_tree(n: int):
@@ -62,44 +54,24 @@ def k44_dust(n: int):
     return blocks * 8, edges
 
 
-NO_LONGER_READ = ("DEGRADED_WITH_N", "REFUSED_NO_SCALING_WINDOW")
-
-
-def _withheld(scored: dict) -> bool:
-    return not any(b == "CONVERGED" for b in scored["buckets"].values())
-
-
-@pytest.mark.parametrize("name,build,expect_gate", [
-    ("balanced binary tree", binary_tree, (*WITHHELD_SETTLED_BUCKETS, *NO_LONGER_READ, "NO_METRIC_STRUCTURE")),
-    ("sparse Erdos-Renyi <d>=3", sparse_er, ("NO_METRIC_STRUCTURE", *NO_LONGER_READ, *WITHHELD_SETTLED_BUCKETS)),
-    ("random 4-regular", lambda n: random_regular_graph(n, 4, seed=1), None),
-])
-def test_bounded_diameter_graphs_earn_nothing(name, build, expect_gate):
-    scored = _score([lambda n=n: build(n) for n in LADDER])
-    assert _withheld(scored), (name, scored["buckets"])
-    if expect_gate:
-        assert scored["buckets"]["d_s"] in expect_gate, (name, scored["buckets"])
-    assert scored["metric_class"]["verdict"] == "no_metric_structure", (name, scored["metric_class"])
-
-
-def test_disjoint_k44_blocks_are_refused_below_the_connectivity_floor():
-    scored = _score([lambda n=n: k44_dust(n) for n in LADDER])
-    assert all(b == "REFUSED_BELOW_CONNECTIVITY_FLOOR" for b in scored["buckets"].values()), scored["buckets"]
+@pytest.mark.parametrize("build", [binary_tree, sparse_er, lambda n: random_regular_graph(n, 4, seed=1)],
+                         ids=["balanced binary tree", "sparse Erdos-Renyi", "random 4-regular"])
+def test_a_graph_whose_radius_grows_like_a_logarithm_is_read_as_a_small_world(build):
+    found = small_world({"rungs": _read([lambda n=n: build(n) for n in (1024, 4096, 16384)])}, FLOOR)
+    assert found is not None and found["radius_growth"] < found["volume_growth"]
 
 
 def test_a_star_is_refused_by_every_estimator_and_a_complete_graph_by_the_window():
-    star = lambda n: (n, [(0, i) for i in range(1, n)])
-    scored = _score([lambda n=n: star(n) for n in LADDER])
-    assert all(b == "REFUSED_NO_SCALING_WINDOW" for p, b in scored["buckets"].items() if p != "d_s"), scored["buckets"]
-    assert scored["buckets"]["d_s"] in ("REFUSED_NO_SCALING_WINDOW", "DEGRADED_WITH_N"), scored["buckets"]
+    rows = _read([lambda n=n: (n, [(0, i) for i in range(1, n)]) for n in LADDER])
+    refused = [probe for probe in PROBES if not any((row["summary"].get(probe) or {}).get("mean") for row in rows[1:])]
+    assert set(refused) >= set(PROBES) - {"d_s"}, "no scaling window on a star"
     lo, hi = mean_degree_window({})
     assert all((n - 1) >= hi for n in LADDER), "a complete graph is above the window at every rung"
     assert lo <= 2 * (LADDER[-1] - 1) / LADDER[-1] < hi, "the star is inside the window; refusal is the estimators' job"
 
 
-def test_a_square_lattice_is_read_as_a_plane():
-    scored = _score([lambda s=s: periodic_square_lattice(s) for s in (8, 16, 32, 64)])
-    assert scored["buckets"]["d_s"] == "CONVERGED" and scored["buckets"]["d_B"] == "INSIDE_NOISE_TOO_FEW_RUNGS"
-    metric = scored["metric_class"]
-    assert metric["verdict"] == "metric" and abs(metric["dimension"] - 2.0) < 0.15, metric
-    assert "tree_line" not in scored
+def test_a_square_lattice_is_read_as_a_plane_and_blocks_apart_are_no_space():
+    rows = _read([lambda s=s: periodic_square_lattice(s) for s in (32, 64, 128)])
+    assert abs(rows[-1]["summary"]["d_s"]["mean"] - 2.0) < 0.1 and small_world({"rungs": rows}, FLOOR) is None
+    dust = _read([lambda n=n: k44_dust(n) for n in (1024, 4096)])
+    assert all(row["summary"]["connected_fraction"]["mean"] < FLOOR for row in dust)

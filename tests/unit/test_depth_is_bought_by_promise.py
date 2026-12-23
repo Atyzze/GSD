@@ -15,7 +15,6 @@ from graph_scale_dynamics.decisions.engine import (
     PARKING_RULES, RUN_NEXT, STOP, Decision, Policy, Rung, Seed, decide)
 from graph_scale_dynamics.decisions.every_chain import decide_every_chain
 from graph_scale_dynamics.decisions.replay import replay_matches
-from graph_scale_dynamics.research.stability_score import score_block
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
@@ -97,22 +96,6 @@ def test_the_decision_records_what_judged_its_step_and_replays():
     assert decision_inputs(LAW, rungs, Policy())["rules_revision"] == 1123, "a refused rung read at every size (998)"
     row = json.loads(json.dumps(decision.as_dict() | {"inputs": inputs}, default=str))
     assert replay_matches(row)["matches"], replay_matches(row)
-
-
-SQUARE_FLOW_5_0 = ((144, 2.251812, 0.031974), (256, 2.16342, 0.011788), (576, 2.10912, 0.010397),
-                   (1024, 2.067697, 0.012786), (2304, 2.032758, 0.008472), (4096, 2.012512, 0.006378))
-
-
-def test_the_stability_score_judges_d_s_steps_by_the_same_rule():
-    sizes, values, errors = zip(*SQUARE_FLOW_5_0, strict=True)
-    measured = score_block(list(values), [None] * 6, floor=0.01, sizes=list(sizes), ses=[0.01] * 6,
-                           measured_ses=list(errors))
-    assert measured["tolerance_rule"].startswith("measured") and measured["bucket"] == "CONVERGED"
-    plain = score_block(list(values), [None] * 6, floor=0.01, sizes=list(sizes), ses=[0.01] * 6)
-    assert "tolerance_rule" not in plain and plain["bucket"] != "CONVERGED", "a 0.01 floor calls its flow drift"
-    climb = score_block([4.0, 5.0, 6.0, 7.0], [None] * 4, floor=0.3, sizes=[1024, 4096, 16384, 65536],
-                        ses=[0.4] * 4, measured_ses=[0.05] * 4)
-    assert climb["bucket"] != "CONVERGED"
 
 
 def test_the_survey_climbs_to_a_million_and_a_salt_never_past_65536():

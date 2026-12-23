@@ -41,6 +41,7 @@ from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, cam
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
 from graph_scale_dynamics.research.law_identity import identity_for
 from graph_scale_dynamics.research.proposal_intelligence import SEARCH_SPACE_VERSION
+from graph_scale_dynamics.scheduling.limits import connectivity_floor
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
@@ -53,7 +54,7 @@ from graph_scale_dynamics.services.api.host import (
     _HOST_SNAPSHOT, _note_swallowed, host_snapshot,
 )
 from graph_scale_dynamics.services.api.overview import (
-    _age_seconds, _candidate_stability, _ensemble_code_for, _published_channels, _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
+    _age_seconds, _ensemble_code_for, _published_channels, _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
     public_row,
 )
 
@@ -806,9 +807,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                 "source_ensemble_code": _ensemble_code_for(repo, source_id, candidate_id),
                                 "source_ladder": (source_campaign["spec"].get("ladder") or []),
                                 "score_scope": (
-                                    "the stability score on this page is computed from this "
-                                    "campaign's rungs only; the rungs below were measured under "
-                                    "the source campaign's frozen spec and do not enter it"),
+                                    "the readings on this page are this campaign's own; the rungs below were measured "
+                                    "under the source campaign's frozen spec and do not enter them"),
                                 "rungs": [public_row(row, "summary_json") |
                                           {"channels": _published_channels(row["summary"])}
                                           for row in source_rows],
@@ -917,8 +917,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                      "role": campaign_row.get("campaign_role") or campaign_row["spec"].get("campaign_role", "discovery"),
                                      "link": repo.campaign_link(campaign_id)},
                         "reproduction": reproduction,
-                        "stability": _candidate_stability(
-                            (phenotype_row or {}).get("phenotype"), campaign_row["spec"], rung_rows=rung_rows),
+                        "connectivity_floor": connectivity_floor(campaign_row["spec"]),
                         "active_work": active_work,
                         "equilibration": equilibration_rows(measurement_rows, campaign_policy),
                         "candidate": {k: candidate[k] for k in

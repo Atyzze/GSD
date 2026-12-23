@@ -40,19 +40,6 @@ def test_an_anchor_listing_that_failed_is_unavailable(monkeypatch):
     assert document["count"] is None and "gone" in document["unavailable"]
 
 
-def test_the_landscape_carries_the_plateau_break_and_the_deepest_rung(monkeypatch):
-    from graph_scale_dynamics.research import score_door
-    from graph_scale_dynamics.services.api import landscape_worker as LW
-    monkeypatch.setattr(score_door, "score_evidence", lambda **kw: {
-        "blocks": {}, "buckets": {}, "valid_rungs": 5, "plateau_break": {"breaks": [{"n": 65536}]}})
-    phenotype = {"contract": LW.BASE_BLOCK_CONTRACT, "base_sizes": [64, 256, 1024, 4096],
-                 "per_n": {}, "extension_sizes": [16384, 65536]}
-    out = LW._score_candidate({"rungs": []}, floors={}, phenotype=phenotype)
-    assert out["plateau_break"] == {"breaks": [{"n": 65536}]}
-    assert out["evidence"]["top_rung"] == 65536
-    assert LW.stability_fields(dict(out, plateau_break=out["plateau_break"]))["stability_plateau_break"] == {"n": 65536}
-
-
 def test_a_refused_bundle_is_not_said_to_be_corrupt(tmp_path):
     from graph_scale_dynamics.research.bundle_layout import extract
     inner = tmp_path / "bundle.tar"
