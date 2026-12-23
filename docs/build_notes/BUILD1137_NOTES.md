@@ -32,7 +32,7 @@ The archive of dex 195 held 316 laws by this tree's reading and 318 in the table
 ## The frozen source that moved, and why
 
 `operations/retired.py`, which says what goes to the archive: a law whose starts hit the cap at 4,096 now needs a trial that says it only runs away. Asked for by the operator (16:08, "go with the advise"); ten
-laws come back, none goes in. `committed_readings.json` moved: `dex_195_notes.json` and `cap_trials.json` are new in it.
+laws come back, none goes in.
 
 ## Code
 
