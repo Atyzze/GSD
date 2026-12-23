@@ -39,6 +39,11 @@ def test_a_planted_fault_is_out_of_balance(moves, fault):
     assert not found["holds"] and found["out_of_balance"] > 0.1
 
 
+def test_a_return_too_rare_for_a_number_to_hold_is_counted_and_not_called_one_way():
+    found = X.balance(_law(("degree_anchor", 50.0, 3), beta=20.0), 4, X.MOVES["global"])
+    assert found["holds"] and found["return_too_rare_to_hold"] > 0 == found["one_way"]
+
+
 def test_the_engine_is_put_back_when_the_check_ends_or_fails():
     sample = E.GraphState.sample_non_edge
     X.balance(MIXED, 4, X.MOVES["global"])

@@ -15,6 +15,7 @@ CONTRACT = "gsd-exact-moves-1"
 LARGEST = 6
 COLD = 1e4
 WITHIN = 1e-9
+RAREST = 700.0
 MIX = {"p_add": 0.425, "p_del": 0.425, "p_swap": 0.15}
 MOVES = {
     "global": {"locality": 0.0, **MIX},
@@ -284,7 +285,7 @@ def balance(spec: dict, n: int, moves: dict, *, fault: str | None = None) -> dic
     with every_branch_open(fault) as missing:
         rows = {kind: chances(spec, n, kind, moves, beta) for kind in G.kinds}
         uneven = max((abs(chance * len(listed) - 1) for listed in map(dict, missing.values()) for chance in listed.values()), default=0.0)
-    checked, one_way, apart, energy_apart, short = 0, 0, 0.0, 0.0, 0.0
+    checked, one_way, too_rare, apart, energy_apart, short = 0, 0, 0, 0.0, 0.0, 0.0
     for kind, (reached, change) in rows.items():
         short = max(short, abs(sum(reached.values()) - 1))
         for other, chance in reached.items():
@@ -293,11 +294,14 @@ def balance(spec: dict, n: int, moves: dict, *, fault: str | None = None) -> dic
                 continue
             checked += 1
             back = rows[G.first[other]][0].get(G.seen_from_the_kind(kind, other), 0.0)
-            if back == 0:
+            fall = energy[kind] - energy[G.first[other]]
+            if back == 0 and beta * fall > RAREST:
+                too_rare += 1
+            elif back == 0:
                 one_way += 1
             else:
-                apart = max(apart, abs(math.log(chance / back) + beta * (energy[G.first[other]] - energy[kind])))
-    return {"contract": CONTRACT, "nodes": n, "moves_checked": checked, "one_way": one_way, "out_of_balance": apart, "energy_apart": energy_apart,
+                apart = max(apart, abs(math.log(chance) - math.log(back) - beta * fall))
+    return {"contract": CONTRACT, "nodes": n, "moves_checked": checked, "one_way": one_way, "return_too_rare_to_hold": too_rare, "out_of_balance": apart, "energy_apart": energy_apart,
             "chances_short_of_one": short, "missing_edge_uneven": uneven,
             "holds": one_way == 0 and max(apart, energy_apart, short, uneven) < WITHIN}
 
