@@ -23,7 +23,7 @@ from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services import dashboard_record, door
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
-from graph_scale_dynamics.services.api import deltas, kept_parts, overview_route, pulse, revisions
+from graph_scale_dynamics.services.api import deltas, explorer_rows, kept_parts, overview_route, pulse, revisions
 from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
 from graph_scale_dynamics.infrastructure import request_policy
@@ -242,7 +242,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
     def _heavy_cache_path(campaign_id: str) -> Path:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", campaign_id)[:48] or "campaign"
-        return snapshot_tmp_path / f"dashboard-heavy-{safe}-explorer.json"
+        return snapshot_tmp_path / f"dashboard-heavy-{safe}-{explorer_rows.LIST}.json"
 
     def _heavy_status(campaign_id: str) -> tuple[Path, float | None, bool, str | None]:
         path = _heavy_cache_path(campaign_id)

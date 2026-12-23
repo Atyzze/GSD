@@ -47,7 +47,7 @@ function overview(more) {
       .replace(/__GSD_RUNTIME_FINGERPRINT__/g, 'f'.repeat(16)).replace(/__GSD_RUNTIME_SHORT__/g, 'ffffffff')
       .replace(/__GSD_HOME_HREF__/g, '/').replace(/__GSD_DEV_MODE__/g, 'false');
     const asked = [];
-    let news = { since: 10, more: false, nodes: [] };
+    let news = { since: 10, read_utc: '2026-12-02T10:00:00Z', more: false, nodes: [] };
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     page.on('pageerror', (error) => failures.push(`an error in the page: ${String(error.message || error).slice(0, 200)}`));
     await page.addInitScript(() => {
@@ -69,10 +69,10 @@ function overview(more) {
       let body = {};
       if (url.pathname === '/api/campaigns') body = [{ campaign_id: '1', status: 'active', name: 'one' }];
       else if (url.pathname.startsWith('/api/overview/') && url.searchParams.get('exploration') === '1') {
-        body = { dashboard_response: {}, exploration_map: { included: true, since: 10, available_count: LAWS,
+        body = { dashboard_response: {}, exploration_map: { included: true, since: 10, read_utc: '2026-12-02T10:00:00Z', available_count: LAWS,
           filter_options: { states: ['BASE_BLOCK_RUNNING'] }, nodes: Array.from({ length: LAWS }, (_, at) => row(at)) } };
       } else if (url.pathname.startsWith('/api/overview/')) body = overview();
-      else if (url.pathname === '/api/explorer/changes') { body = Object.assign({ contract: 'gsd-explorer-changes-1' }, news); news = { since: news.since, more: false, nodes: [] }; }
+      else if (url.pathname === '/api/explorer/changes') { body = Object.assign({ contract: 'gsd-explorer-changes-1' }, news); news = { since: news.since, read_utc: news.read_utc, more: false, nodes: [] }; }
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
     });
     await page.goto('http://gsd.test/explorer');
@@ -84,7 +84,7 @@ function overview(more) {
     const feeds = () => asked.filter((where) => /explorer\/changes/.test(where)).length;
     expect(lists() === 1, `the whole list was asked ${lists()} times to open the page`);
     const changed = 5, entered = LAWS + 1;
-    news = { since: 12, more: false, nodes: [
+    news = { since: 12, read_utc: '2026-12-02T10:07:00Z', more: false, nodes: [
       row(changed, { state: 'STOPPED', state_reason: 'the size said no', largest_n: 4096, status_group: 'past',
                      status: { word: 'settled at N=4,096', by: 'a gate', text: 'settled' } }),
       row(entered, { created_utc: '2026-12-20T00:00:00.000Z' })] };
@@ -104,11 +104,11 @@ function overview(more) {
     expect(now.settled === 1, `${now.settled} rows say the changed law's new standing`);
     expect(/^701 candidates loaded/.test(now.status), `the page says "${now.status}"`);
     expect(lists() === 1, `the whole list was asked again (${lists()} times) for two laws that changed`);
-    expect(asked.some((where) => /explorer\/changes\?since=10&campaign=study$/.test(where)), `the changes were not asked since the list was read: ${asked.filter((where) => /changes/.test(where)).slice(0, 3).join(', ')}`);
+    expect(asked.some((where) => /explorer\/changes\?since=10&campaign=study&read=2026-12-02T10:00:00Z$/.test(where)), `the changes were not asked since the list was read: ${asked.filter((where) => /changes/.test(where)).slice(0, 3).join(', ')}`);
     const quiet = feeds();
     await page.waitForTimeout(3000);
     expect(feeds() - quiet <= 4 && lists() === 1, `a quiet page asked the changes ${feeds() - quiet} times in 3 s and the list ${lists()} times`);
-    expect(asked.filter((where) => /explorer\/changes/.test(where)).pop().includes('since=12'), 'the page did not go on from the last change it heard');
+    expect(asked.filter((where) => /explorer\/changes/.test(where)).pop().endsWith('since=12&campaign=study&read=2026-12-02T10:07:00Z'), 'the page did not go on from the last change it heard');
     const bars = await page.evaluate(() => [31, 57, 83].map((percent) => {
       window.__stream.emit('pulse', { at: Date.now(), host: { cpu_percent: percent } });
       return (document.body.textContent.match(/(\d+)\s*%/g) || []).map((said) => said.replace(/\s/g, ''));
