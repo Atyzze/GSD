@@ -82,5 +82,27 @@ def known_answers() -> list[dict]:
             for law in (criterion or {}).get("laws") or []]
 
 
-__all__ = ["CONTRACT", "ENDING", "KNOWN_ANSWERS", "SAID", "SHAPE", "WORDS", "document", "files", "is_file",
+GIVEN = "hand_fed_given"
+
+
+def given_by_the_design(repo, folder: Path, state: dict | None) -> list[str]:
+    import shutil
+    asked = [str(name) for name in ((state or {}).get("plan") or {}).get("search", {}).get("hand_fed") or []]
+    before = json.loads(repo.get_flag(GIVEN, "") or "[]") if asked else []
+    put = []
+    for name in asked:
+        source, target = KNOWN_ANSWERS.parent / name, Path(folder) / name
+        if name in before or Path(name).name != name or not source.is_file():
+            continue
+        if not target.exists():
+            held = target.with_name(f".{name}.partial")
+            shutil.copyfile(source, held)
+            held.replace(target)
+        put.append(name)
+    if put:
+        repo.set_flag(GIVEN, json.dumps(sorted({*before, *put})))
+    return put
+
+
+__all__ = ["GIVEN", "given_by_the_design", "CONTRACT", "ENDING", "KNOWN_ANSWERS", "SAID", "SHAPE", "WORDS", "document", "files", "is_file",
            "is_hand_fed", "known_answers", "law_of", "specs_of"]

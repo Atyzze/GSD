@@ -446,6 +446,15 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
+## tools/study_198_reading.py
+
+Study 198's seven bars (`study_198_criterion.json`, committed at 1139 before any start) on its bundle: **W1** every law with a class that is not archived has its limits and no sweep failed; **W2** a locked start run once
+beside the edge that would end its lock does not move; **W3** nor does any lattice the 13 laws put in by hand were made to lock; **W4** where a locked start is the first to change, nine edges in ten lie where they were
+worked out; **W5** seven in ten are the same on a second seed; **W6** two laws in five at zero temperature have a limit in the locality or the share of swaps; **W7** 197's V1 to V5. W1 to W3 have no exception; W4 to W6 are
+judged once 100 laws have been swept in the folder. Beside them every edge in a weight by where it falls, with what chance gives, and how many laws have a limit in every parameter.
+
+    python3 tools/study_198_reading.py <bundle folder | .zip> [--json <file>]
+
 ## tools/study_197_reading.py
 
 Study 197's eight bars (`study_197_criterion.json`, committed at 1135 before any start) on its bundle: **V1** every start of an ended law ran every size the law ran to N=4,096, but one that hit the degree
