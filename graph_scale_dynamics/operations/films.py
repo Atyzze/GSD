@@ -21,6 +21,7 @@ TOLD_EVERY_SECONDS = 1.0
 GIB = 1024 ** 3
 PHASES = ("replay", "layout", "frames")
 VIDEO_FOLDER = "video"
+CLASS_IN_FRONT = re.compile(r"C(\d+) ")
 CLASS_AT_THE_END = re.compile(r"(?:^|(?<=_))C\d+_$")
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
@@ -44,8 +45,8 @@ def attempt_id(law: str, n: int, start: str, seed: int) -> str:
 def file_of(film: dict) -> str:
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import film as F
-    number = (law_code.named(film.get("name")) or {}).get("class")
-    return F.file_name(law_code.name(film["law"], number), int(film["n"]), str(film["start"]), int(film["seed"]))
+    drawn = CLASS_IN_FRONT.match(str(film.get("name")))
+    return F.file_name(law_code.name(film["law"], drawn and drawn[1]), int(film["n"]), str(film["start"]), int(film["seed"]))
 
 
 def video_of(var) -> Path:
