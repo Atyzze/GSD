@@ -26,7 +26,7 @@ in it.
   unpacks past its ceiling are refused in words.
 - Gone: five readers and three writers of their own (`operations/dex.py`, `reporting/study_bundle.py`, `research/bundle_layout.py`, `tools/package_release.py`, `tools/study_twice.py`,
   `tools/collect_calibration.py`, `tools/healing_scaling.py`), and 30 conditions in the tests that skipped them where `zstd` was missing.
-- `research/report_bundle.py`: contract `gsd-report-bundle-5-numbered-zip-evidence`.
+- It lies on 1135 and on main with the other session's 143 to 149 in it; the one export of every row that 148 made is a zip here, and `research/bundle_layout.py`, which nothing calls any more, is gone.
 - The frozen readers of studies 194 to 197 and `tools/floor_audit.py` are untouched; their help still says `.tar.zst`, and they read a zip.
 - Tests: `test_archives_are_zip_and_an_older_one_is_still_read.py` (with a stand-in for `zstd`, so it runs anywhere), `test_a_build_is_put_into_a_folder_by_the_tree_s_own_script.py`.
 
