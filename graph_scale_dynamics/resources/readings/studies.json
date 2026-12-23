@@ -237,7 +237,7 @@
    "design": "graph_scale_dynamics/resources/readings/study_196_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_196_criterion.json",
    "laws": null,
-   "status": "committed at 1125, not started"
+   "status": "closed at 1140 on its only bundle, of 2026-12-23T10:25:48Z, for study 198: 3,054 laws drawn blind, 671 ended in order; Q1 to Q6 hold (Q4 once 14 starts are set apart whose seeds ended while the bundle was written), Q7 and Q8 not judged before 10,000 laws (docs/agent/past/STUDY_196_READING.md)"
   },
   {
    "id": "197",

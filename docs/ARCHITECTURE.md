@@ -2643,7 +2643,7 @@ the register of zones; the list of the study's ten deepest laws (`push.deepest`)
 (929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`). From
 1109 what the machine writes for a person is on the host's own clock with its offset (`domain/clock.py`): every line
 of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervisor] ...`) and the names of the
-bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.zip`); a name of before, ending in `Z`,
+logs, dexes and other exports (`log_198_2026-12-23T19-32-40+0100.zip`; a folder's archive of every row was `study_...` before 1140); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
 the header's clock shows the server's time on its last answer (its `Date`) or pulse, every second, amber after twelve

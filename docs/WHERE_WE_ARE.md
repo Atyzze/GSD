@@ -35,7 +35,7 @@ What the instrument reads on known answers (1, 2). **No data from a study before
 
 ## What is running
 
-**Study 196 runs on your host**, a dex read in; no bundle of it has been read here yet.
+**Study 196 is closed**, and study 198 comes in its place. In 196's bundle nothing is wrong and nothing new was found: no law grew more than a line from nothing, laws score as often as before, and the seeds of a start end the same way in all but 0.4% of starts at N=4,096 (`docs/agent/past/STUDY_196_READING.md`).
 
 **Study 195 has ended**: its last runs finished on the 21st at 01:16 your time. At its bundle of 11:26 all 754 members had ended, 654 read at 65,536
 (404 from all eight starts). Its folder stays up for the films and the seeds you press for. **Every bar set before it started holds**: no law of the dex differs

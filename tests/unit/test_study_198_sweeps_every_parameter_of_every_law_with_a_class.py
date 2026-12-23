@@ -14,14 +14,15 @@ READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 def test_198_is_197_with_the_limits_swept_and_laws_of_its_own():
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import limit_sweeps
+    from graph_scale_dynamics.scheduling import fleet_engine
     from graph_scale_dynamics.scheduling.campaign import validate_campaign
     was, now = SD.design_for(ROOT, "197"), SD.design_for(ROOT, "198")
     changed = {key for key in set(was) | set(now) if was.get(key) != now.get(key)}
     assert changed == {"study", "name", "question", "decided", "limits", "search_seeds", "focus_plan", "path", "sha256"}
-    assert {key: value for key, value in now["limits"].items() if was["limits"].get(key) != value} == {limit_sweeps.KEY: 0.5}
+    assert {key: value for key, value in now["limits"].items() if was["limits"].get(key) != value} == {limit_sweeps.KEY: 0.5, fleet_engine.KEY: "vector"}
     assert not set(now["search_seeds"]) & {seed for study in SD.designed_studies(ROOT) if study != "198" for seed in SD.design_for(ROOT, study).get("search_seeds") or []}
     for spec in (SD.campaign_spec(now, control.shipped_spec(), SD.entry_of(now, 0), 0), SD.ladder_to(SD.campaign_spec(now, control.shipped_spec(), SD.dex_entry(now), 1), now, SD.verify_level(now))):
-        assert validate_campaign(spec) == [] and spec["limits"][limit_sweeps.KEY] == 0.5
+        assert validate_campaign(spec) == [] and spec["limits"][limit_sweeps.KEY] == 0.5 and spec["limits"][fleet_engine.KEY] == "vector"
     plan = focus.plan_for(ROOT, "198")
     assert focus.by_hand({"plan": plan}) and plan["search"]["hand_fed"] == ["lattice_lock_laws.json"]
 

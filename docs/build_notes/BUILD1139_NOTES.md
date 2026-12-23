@@ -1,4 +1,4 @@
-**Type: study 198, committed before it starts: the fleet sweeps every parameter of every law with a class; its criterion and its reader; 13 laws put in by the program itself. No reading moves.**
+**Type: study 198, committed before it starts: the fleet sweeps every parameter of every law with a class, on the vector engine; its criterion and its reader; 13 laws put in by the program itself. No reading moves.**
 
 # Build 1139: study 198
 
@@ -12,6 +12,8 @@ fleet for it. No schema change; it goes over a running folder and changes nothin
   workers on it.
 - **The 13 laws that lock lattices no law of the dex does** are put into `import/` by the program at the first start. Nothing has to be done by hand.
 - **Its criterion is committed before it starts**: W1 to W3 have no exception (every law swept, no locked start moves, the 13 lock what they were made to), W4 to W6 are set a tenth or more under what the sandbox showed.
+- **198 runs on the vector engine from its first run** (the operator, 2026-12-23 11:46: "why wait?"). At every start the engine first makes 56 short runs beside Rust, every term among them, and each must come out the same; where one
+  does not, or the processor lacks AVX-512, every run is made by Rust and the start says why. The dex's check then sets the new engine's runs beside the ones Rust made, on real laws. A folder begun before keeps Rust.
 - **198 takes 197's place where 197 was not started**: it holds 197's rules and reads 197's V1 to V5 on its own runs.
 
 ## Tried
@@ -28,8 +30,10 @@ Study 198 was started here in a folder of its own on two workers, with the compa
 ## Code
 
 - `resources/readings/study_198_design.json`, `study_198_criterion.json`, `studies.json`; `tests/fixtures/committed_readings.json` moved with them. `tools/study_198_reading.py` (new, held by the freeze).
+- `scheduling/fleet_engine.py`: `limits.runs_on_engine`, `choose`; `services/worker/engine_trial.py` (new); `main.py` hands the engine to every service; `operations/limit_sweeps.py` sweeps on it; `dex_check.seconds_expected`: Rust's
+  times in a dex stand in, scaled, until the engine has its own; the Engines page names the engine that runs this fleet. `scheduling/limits.py`, for the key.
 - `operations/hand_fed.py`: `given_by_the_design`; `operations/imports.py` calls it.
-- Tests: `test_study_198_sweeps_every_parameter_of_every_law_with_a_class.py`.
+- Tests: `test_study_198_sweeps_every_parameter_of_every_law_with_a_class.py`, `test_a_study_names_the_engine_its_fleet_runs_on.py`, `test_the_fleet_s_engine_is_tried_beside_rust_before_it_runs.py`.
 
 ## What the operator decides
 
