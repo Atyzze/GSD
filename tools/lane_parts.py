@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from graph_scale_dynamics.operations.process_ownership import die_with_owner, owned_env  # noqa: E402
+
 KEPT = ROOT / "var" / "gate"
 PART_SECONDS, UNKNOWN_BYTES_A_SECOND = 180.0, 2000.0
 
@@ -73,7 +75,7 @@ def run(folder: Path, junit: Path, files: list[str], durations: dict, pytest: li
             taken += 1
         else:
             mine.unlink(missing_ok=True)
-            code = call([*pytest, f"--junitxml={mine}", "-o", "junit_family=xunit2", *part], cwd=ROOT)
+            code = call([*pytest, f"--junitxml={mine}", "-o", "junit_family=xunit2", *part], cwd=ROOT, env=owned_env())
             if code == 0 and mine.is_file():
                 (folder / f"{name_of(part)}.passed").touch()
             status = status or code
@@ -90,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("lane", type=Path, help="what to run, as tools/test_suite.py wrote it")
     args = parser.parse_args(argv)
     lane = json.loads(args.lane.read_text(encoding="utf-8"))
+    die_with_owner()
     return run(Path(lane["folder"]), Path(lane["junit"]), every_file(lane["targets"]), lane["durations"], lane["pytest"])
 
 

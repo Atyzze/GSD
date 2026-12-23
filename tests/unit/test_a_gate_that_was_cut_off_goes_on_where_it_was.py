@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -18,7 +21,7 @@ def _files(tmp_path, names):
 def _pytest(fails=(), stops=()):
     ran = []
 
-    def call(command, cwd):
+    def call(command, cwd, env):
         files = [word for word in command if word.endswith(".py")]
         ran.append(files)
         if set(files) & set(stops):
@@ -75,6 +78,19 @@ def test_a_lane_is_the_same_files_in_parts_and_its_report_is_one(tmp_path):
     assert [name for part in P.parts(files, held["durations"]) for name in part] == files
     whole = P.joined([_report(tmp_path, "x"), _report(tmp_path, "y")], tmp_path / "whole.xml")
     assert [case.get("name") for case in ET.parse(whole).getroot().iter("testcase")] == ["x", "y"]
+
+
+def test_a_part_run_for_real_is_owned_by_its_lane_and_taken_the_second_time(tmp_path):
+    from graph_scale_dynamics.operations.process_ownership import owned_env
+    lane = tmp_path / "lane.json"
+    folder = tmp_path / "kept"
+    folder.mkdir()
+    test_suite.in_parts(lane, tmp_path / "lane.xml", ["tests/unit/test_size_ratchet.py"], [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"])
+    lane.write_text(json.dumps(dict(json.loads(lane.read_text()), folder=str(folder))))
+    said = [subprocess.run([sys.executable, str(ROOT / "tools" / "lane_parts.py"), str(lane)], cwd=ROOT, env=owned_env(dict(os.environ)), capture_output=True, text=True, timeout=300)
+            for _ in range(2)]
+    assert [one.returncode for one in said] == [0, 0], said[0].stdout[-2000:] + said[0].stderr[-2000:]
+    assert "0 of 1 parts had passed" in said[0].stdout and "1 of 1 parts had passed" in said[1].stdout and " passed" not in said[1].stdout.replace("had passed", "")
 
 
 def _report(tmp_path, name):
