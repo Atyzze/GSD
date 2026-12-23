@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from graph_scale_dynamics.classes.reader import NOT_READ  # noqa: E402
 from graph_scale_dynamics.research import limit_sweep as LS  # noqa: E402
 from graph_scale_dynamics.resources import committed  # noqa: E402
 from tools import study_194_reading as S194  # noqa: E402
@@ -43,6 +44,10 @@ def optional(bundle: Path, name: str) -> list[dict]:
 def archived_of(focus: dict) -> set[str]:
     from graph_scale_dynamics.operations import retired
     return set(retired.here(focus))
+
+
+def with_a_class(rows: list[dict]) -> set[str]:
+    return {str(row["law"]) for row in rows if not {part.partition(":")[0].strip() for part in str(row.get("class") or NOT_READ[0]).split(";")} & set(NOT_READ)}
 
 
 def w1(limits: list[dict], classed: set[str], archived: set[str]) -> dict:
@@ -142,7 +147,7 @@ def reading(bundle: Path) -> dict:
     study, focus = json.loads(found["study.json"]), json.loads(found.get("focus.json") or "{}")
     limits, members = optional(bundle, "limits"), {str(row["candidate_id"]): row for row in tables["laws"]}
     specs = {law: row.get("spec") for law, row in members.items() if row.get("spec")}
-    classed = {str(row["law"]) for row in optional(bundle, "law_class")}
+    classed = with_a_class(optional(bundle, "law_class"))
     edges = edges_of(limits, specs)
     here = sum(1 for row in limits if row["status"] == "done" and not row.get("carried"))
     out = {"study": STUDY, "bundle": bundle.name, "progress": {"swept": here, "judged_at": int(bars["W4"]["laws"]), "whole": here >= int(bars["W4"]["laws"])},
