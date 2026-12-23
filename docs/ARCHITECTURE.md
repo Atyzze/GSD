@@ -560,6 +560,12 @@ the parity lane and the contract hold it to that. The default engine stays Rust 
 the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
 covers (the plan's R2, coverage by declaration).
 
+**Which engine a fleet runs on** (1139, `scheduling/fleet_engine.py`): the one a study's design names in `limits.runs_on_engine`, Rust where it names none, and one given on the start (`GSD_ENGINE`) before either. At every start
+an engine that is not Rust first makes 56 short runs beside Rust in a process of its own (`services/worker/engine_trial.py`: every term, at zero temperature and above it, moves over the whole graph and near by, N=64 to
+4,096); one run that comes out otherwise, a crash, or a processor without the instructions, and every run is made by Rust, with the reason in the start's own lines. The services get the engine in their environment, so runs and
+the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
+Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
+
 **The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
 its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
 (`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
@@ -2635,7 +2641,7 @@ the register of zones; the list of the study's ten deepest laws (`push.deepest`)
 (929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`). From
 1109 what the machine writes for a person is on the host's own clock with its offset (`domain/clock.py`): every line
 of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervisor] ...`) and the names of the
-bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.zip`); a name of before, ending in `Z`,
+logs, dexes and other exports (`log_198_2026-12-23T19-32-40+0100.zip`; a folder's archive of every row was `study_...` before 1140); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
 the header's clock shows the server's time on its last answer (its `Date`) or pulse, every second, amber after twelve

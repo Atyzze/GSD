@@ -257,7 +257,7 @@ def build(var: Path, repo, *, on_step=None) -> dict:
     rows = repo.all_campaigns()
     campaign_ids = [str(row["campaign_id"]) for row in rows if not central_work.is_central(row.get("spec"))]
     sid, built = study_id(base, repo), _utc()
-    stem = f"study_{sid}_{name_stamp(dt.datetime.fromisoformat(built.replace('Z', '+00:00')))}"
+    stem = f"log_{sid}_{name_stamp(dt.datetime.fromisoformat(built.replace('Z', '+00:00')))}"
     records = [_campaign_record(repo, cid) for cid in campaign_ids]
     clock.step("ledger")
     gates = gates_ledger_document(repo, campaign_ids) if learns_alone(repo, campaign_ids) else None

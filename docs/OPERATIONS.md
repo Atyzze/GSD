@@ -39,7 +39,7 @@ their first line whether it may be started for one. Each run takes a folder that
     ./tools/setup_host.sh --verify
     uv run python main.py run --study <id>       # a design the tree holds; how each past study was started: docs/agent/past/STUDIES_STARTED.md
 
-**When it is done** every batch reads **done**: press **export every row** on the System page and send
+**When it is done** every batch reads **done**: press **make the log** on the System page and send
 `study_<id>_<utc>.zip`; it carries the supervisor's log (`evidence/supervisor_tail.log`, its last 2,000 lines). If it has not ended when you want the host back, stop it and
 make the bundle anyway. Delete the folder once the build that read it is delivered.
 
@@ -225,7 +225,7 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 
 The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
 runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
-the last 24 hours (`observability/study_operations.py`). **export every row** makes one archive of every row the folder
+the last 24 hours (`observability/study_operations.py`). **make the log**, under **Log**, makes one archive (`log_<study>_<time>.zip`; `study_...` before 1140) of every row the folder
 holds, `var/reports/study/bundles/study_<study>_<utc>.zip` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
 The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
 says its step of six; **stop** ends it and makes nothing; an export that fails says why there, with its log in
@@ -603,7 +603,8 @@ longer than in 196. `python3 tools/study_197_reading.py <bundle>` reads V1 to V8
 **Study 198, every parameter of every law with a class** (committed at 1139): in a new, empty folder on 1139 or later, with the newest dex alone in its `import/` (197's where it has written one, dex 195 else):
 `uv run python main.py run --allow-host <host> --study 198`. It has 197's rules, so where 197 was not started yet, start 198 in its place; a 197 that runs may go on in its own folder. The dex is checked to 4,096 first; from
 the folder's first dex on (minutes after that check has begun) half of the workers sweep how far each law can go, the centre of every class first, then every law with a class that is not archived: about 450 short runs a
-law, ten minutes of one core, 125 core hours for 750 laws, 16 hours of 8 workers. The program puts `lattice_lock_laws.json`, 13 laws made to lock lattices that no law of the dex locks, into `import/` itself, once. New laws are drawn whenever
+law, ten minutes of one core, 125 core hours for 750 laws, 16 hours of 8 workers. Every run is made by the vector engine: the start's own lines say so (`engine: the vector
+engine made 56 runs here the same as rust`), and where it does not make them, or the processor lacks AVX-512, they say that every run is made by Rust. The program puts `lattice_lock_laws.json`, 13 laws made to lock lattices that no law of the dex locks, into `import/` itself, once. New laws are drawn whenever
 nothing else waits. Home's Workers name a sweep "its limits". A class's page and a law's page show what was found. `python3 tools/study_198_reading.py <bundle>` reads W1 to W7.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been

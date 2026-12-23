@@ -5652,7 +5652,7 @@ const STUDY_ANSWER = {
                 readings: { queued: 4, leased: 1, failed: [{ ended: 'memory_hard_cap', words: 'memory hard cap', runs: 3, laws: 2 }] },
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
-  bundles: [{ filename: 'study_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
+  bundles: [{ filename: 'log_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
               campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
@@ -5669,9 +5669,9 @@ check('the System page says how the study ran, and nothing of what it found', ()
 check('an export is started and stopped by the admin alone, says its step, and its archive is a row to download or delete', () => {
   const app = sandbox.GSD_APP;
   const box = () => getElementById('studyExport').innerHTML;
-  if (!/id=studyExportStart/.test(box())) throw new Error(`no export offered: ${box()}`);
+  if (!/id=studyExportStart[^>]*>make the log</.test(box())) throw new Error(`no log offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
-  for (const want of ['href="/reports/study/bundles/study_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="study_196_x.zip"']) {
+  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });
