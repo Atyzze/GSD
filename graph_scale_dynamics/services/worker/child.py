@@ -21,6 +21,7 @@ from graph_scale_dynamics.domain.version import (
     DeploymentProvenanceFence, verify_environment_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
+from graph_scale_dynamics.services.worker import engine_race
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 
@@ -131,7 +132,10 @@ def _run(argv: list[str]) -> int:
     from graph_scale_dynamics.scheduling import run_length_floor, told_ends
     floor_file = run_length_floor.file_for(job_file)
     floor_now = run_length_floor.asker(floor_file) if run_length_floor.asked_from(one_shot) is not None else None
-    if one_shot.get(told_ends.KEY) and (run_length_floor.read(floor_file) or {}).get("told") is not None:
+    raced, answers = engine_race.asked_of(execution), None
+    if raced is not None and floor_now is not None:
+        floor_now = answers = engine_race.Answers(floor_now)
+    if raced is None and one_shot.get(told_ends.KEY) and (run_length_floor.read(floor_file) or {}).get("told") is not None:
         watched = told_ends.Watched(run, floor_now, lambda: (run_length_floor.read(floor_file) or {}).get("told"), job["start"], n,
                                     candidate_spec["dynamics"]["sweeps"], course_points, start_graphs)
         simulate, floor_now, last_look = watched.simulate, watched.answer, watched.last
@@ -144,6 +148,15 @@ def _run(argv: list[str]) -> int:
         )
     except StopRequested:
         return STOPPED_EXIT_CODE
+
+    def again(one_simulate) -> dict:
+        return run_one_shot(
+            candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
+            proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
+            floor_now=None if answers is None else answers.again(resumed=resume is not None))
+
+    race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
+                                                       stop_file=stop_file)
     envelope["course"] = course.course_of(
         course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
@@ -202,6 +215,8 @@ def _run(argv: list[str]) -> int:
         manifest["runtime_imports"] = runtime_import_snapshot()
         from graph_scale_dynamics.observability.attempt_cost import snapshot as cost_snapshot
         manifest["child_cost"] = cost_snapshot()
+        if race is not None:
+            manifest[engine_race.KEY] = race
         Path(out_file).write_text(
             json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False),
             encoding="utf-8",

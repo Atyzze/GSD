@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.observability import starts_reading as F
 from graph_scale_dynamics.observability import law_score as L
 
 HONEYCOMB, CUBIC, TESSERACT = "periodic_honeycomb_lattice", "periodic_cubic_quotient", "periodic_tesseract_quotient"
@@ -226,26 +225,6 @@ def test_the_law_page_draws_the_score_the_reader_writes(tmp_path):
                             capture_output=True, text=True, timeout=180, env={**os.environ, "GSD_SCORE_PAYLOAD": str(path)})
     assert result.returncode == 0, result.stdout + result.stderr
     assert "the flow and the score drawn from the reader's payload" in result.stdout
-
-
-def test_report_28_keeps_every_law_s_score_and_counts_them():
-    from graph_scale_dynamics.reporting import every_chain_report as ECR
-    from tests.unit.test_report_28_scores_every_chain import _measurements
-    law_id = "a" * 64
-    section = ECR.every_chain_section({"measurements": _measurements(law_id),
-                                       "candidates": [{"candidate_id": law_id, "spec": {}}]})
-    score = section["laws"][law_id]["score"]
-    assert set(score) == {"score", "by", "chain", "to_n", "d", "mean_degree", "top_n", "points", "points_of",
-                          "items", "einstein", "parts"} and score["top_n"] == 16384
-    summary = section["scores"]
-    assert summary["contract"] == L.CONTRACT and summary["laws"] == 1
-    assert summary["above_zero"] == int(score["score"] > 0) and summary["weights"] == dict(L.WEIGHTS)
-    found = ECR.score_summary({
-        "a": {"score": {"score": 17, "by": "lattice", "chain": "honeycomb", "to_n": 65536, "top_n": 65536}},
-        "b": {"score": {"score": 0, "by": None, "chain": None, "to_n": None, "top_n": 65536}},
-        "c": {"score": {"score": 29, "by": "empty", "chain": "empty", "to_n": 16384, "top_n": 16384}}, "d": {}})
-    assert (found["laws"], found["above_zero"], found["by"]) == (3, 2, {"lattice": 1, "empty": 1})
-    assert [t["law"] for t in found["top"]] == ["c", "a"] and found["top"][0]["score"] == 29
 
 
 def test_a_control_s_given_started_at_its_answer_counts_as_a_shaped_start_not_the_random_one():

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import collections
 import itertools
-import json
 import math
 import random
 import statistics
@@ -247,22 +246,3 @@ def test_the_readings_of_a_scan():
     assert verdicts["C"]["verdict"] == "missed" and verdicts["C"]["as_expected"]
     assert C.parse_anneal("conrady:180@0.625x3,720@0.625;conrady_p:180@2", ["conrady", "conrady_p"]) == {
         "conrady": [(180, 0.625, 3), (720, 0.625, None)], "conrady_p": [(180, 2.0, None)]}
-
-
-def test_the_command_writes_a_document_the_explorer_reads(tmp_path, monkeypatch):
-    monkeypatch.setitem(C.SCHEDULE, "temperatures", [0.75, 3.0])
-    monkeypatch.setitem(C.SCHEDULE, "anneal_steps_per_edge", 100)
-    monkeypatch.setitem(C.SCHEDULE, "settle_steps_per_edge", 100)
-    monkeypatch.setattr(C, "scan_steps", lambda ne, t: (500, 1000))
-    out = tmp_path / "graph_scale_dynamics" / "resources" / "readings" / "replication_conrady_test.json"
-    assert C.main(["--models", "conrady", "--scan", "24", "--anneal", "conrady:24@0.75", "--seeds", "1",
-                   "--workers", "1", "--output", str(out)]) == 0
-    document = json.loads(out.read_text())
-    assert document["paper"] == "conrady" and document["open_choices"] == C.OPEN_CHOICES
-    cell = document["cells"][0]
-    assert (cell["model"], cell["n"], cell["read_at"]) == ("conrady", 24, "annealed to 0.75")
-    assert cell["vertices"] and cell["mean_degree"]
-    from graph_scale_dynamics.reporting import study_explorer as E
-    papers = [p for p in E.papers(tmp_path) if p["model"] == "conrady"]
-    assert papers and papers[0]["n"] == cell["vertices"] and papers[0]["k"] == cell["mean_degree"], (
-        "a paper whose size is its edges is drawn at its vertices and its mean degree")

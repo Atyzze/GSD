@@ -205,18 +205,6 @@ def changed(before, after, path: str = "") -> list:
     return differences
 
 
-def reports(snapshot: dict) -> dict:
-    import copy
-
-    from graph_scale_dynamics.research.report_pipeline import BUILDERS
-    bodies = {}
-    for code in sorted(BUILDERS):
-        replication = copy.deepcopy(snapshot)
-        first = replication["campaign_snapshots"][0]
-        bodies[code] = BUILDERS[code](dict(first, replication_snapshot=replication))
-    return json.loads(json.dumps(bodies, sort_keys=True, default=str))
-
-
 def write(path: Path, document: dict) -> None:
     text = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
     path.write_bytes(gzip.compress(text, compresslevel=9, mtime=0) if path.suffix == ".gz" else text + b"\n")

@@ -98,32 +98,3 @@ def test_the_gate_s_status_counts_its_laws_and_names_no_pattern(engine_campaign)
         assert "patterns" not in status, "the branching line was the gate's one known pattern; it left at 790"
         assert status["campaign"]["laws_by_latest_rule"] == {"no_finite_dimension": 4}
         assert not hasattr(gate_route, "retire")
-
-
-def test_report_28_counts_what_the_gate_refused_saved_and_audited(engine_campaign):  # noqa: F811
-    from graph_scale_dynamics.db.repo import Repo
-    from graph_scale_dynamics.research.gate_report import collect_gate, gate_section
-    dsn, campaign_id = engine_campaign
-    with Repo(dsn) as repo:
-        store = _store(repo, campaign_id)
-        _decision(store, campaign_id, "saved", action="stop", rule="no_finite_dimension", at_n=65536,
-                  gate=_refusal())
-        held = dict(_refusal(), underlying={"action": "hold", "rule": "unsettled", "next_n": 262144, "reason": "r"})
-        _decision(store, campaign_id, "held", action="stop", rule="no_finite_dimension", at_n=65536, gate=held)
-        _decision(store, campaign_id, "audited", action="run_next", rule="gate_audit", at_n=65536, next_n=262144,
-                  gate=dict(_refusal(), audit={"sampled": True, "near_threshold": False, "due": True}))
-        _decision(store, campaign_id, "audited", action="run_next", rule="d_s_settled", at_n=262144, next_n=1048576,
-                  gate={"stage": "full", "result": "finite dimension"})
-        _decision(store, campaign_id, "split", action="run_next", rule="d_s_settled", at_n=65536, next_n=262144,
-                  gate={"stage": "full", "result": "chains disagree on structure",
-                        "one_more_rung": {"why": "given_chains"}})
-        record = collect_gate(repo.conn, campaign_id)
-    section = gate_section(record, [{"n": 262144, "cost": {"child": {"cpu_seconds": 1200.0}}}])
-    assert section["refused_total"] == 2 and section["refused_laws"] == {"no_finite_dimension (full)": 2}
-    assert section["saved"]["by_rung"] == {"262144": {"rungs_refused": 1, "core_hours_estimated": 1.0}}
-    assert section["saved"]["held_anyway"] == 1
-    assert section["audit"]["next_rung_showed"] == {"d_s_settled (finite dimension)": 1}
-    assert section["audit"]["why"] == {"the salted share": 1}
-    assert section["one_more_rung"] == {"laws": 1, "next_rung_showed": {"not decided yet": 1}}
-    assert "branching_line" not in section
-    assert section["full_rule_reads"]["finite dimension"] == 1

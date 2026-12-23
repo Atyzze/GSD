@@ -4,6 +4,7 @@ import json
 import math
 
 from graph_scale_dynamics.research.range_edges import STARTS
+from graph_scale_dynamics.scheduling import fleet_engine
 
 CONTRACT = "gsd-start-costs-7"
 FIT_FROM = 1024
@@ -58,20 +59,22 @@ def whole_seconds(repo, law: str, artifacts) -> dict[str, dict[str, float]]:
 
 def seeds_of(repo, law: str) -> list[dict]:
     rows = [dict(row) for row in repo.conn.execute(
-            "SELECT s.n AS n, s.seed AS seed, s.start AS start, s.chains_json AS chains_json, s.result_artifact AS artifact, "
+            "SELECT s.n AS n, s.seed AS seed, s.start AS start, s.chains_json AS chains_json, s.result_artifact AS artifact, s.created_utc AS made, "
             "(SELECT MAX(a.peak_rss_bytes) FROM attempts a WHERE a.job_id=s.job_id AND a.exit_code=0) AS peak "
             "FROM seed_chains s WHERE s.candidate_id=? ORDER BY s.n, s.start, s.seed", (str(law),)).fetchall()]
     totals = whole_seconds(repo, law, [row["artifact"] for row in rows])
+    spans, mine = fleet_engine.spans(repo.conn), fleet_engine.in_use(repo.conn)
     runs, seen = [], set()
     for row in rows:
         chain = next((each for each in _chains(row["chains_json"]) if str(each["start"]) == str(row["start"])), None)
         if chain is None or (row["artifact"] and row["artifact"] in seen):
             continue
         seen.add(row["artifact"])
+        same = fleet_engine.at(spans, row.get("made")) == mine
         runs.append({"n": int(row["n"]), "start": str(row["start"]), "seed": int(row["seed"]), "edges": _edges(chain),
-                     "peak": int(row["peak"]) if row["peak"] else None, "seconds": float(chain.get("seconds") or 0.0),
+                     "peak": int(row["peak"]) if row["peak"] else None, "seconds": float(chain.get("seconds") or 0.0) if same else 0.0,
                      "moves": float((chain.get("parts") or {}).get("moves") or 0.0), "certified": chain.get("certified") is not False,
-                     "whole": (totals.get(str(row["artifact"])) or {}).get(str(row["start"]))})
+                     "whole": (totals.get(str(row["artifact"])) or {}).get(str(row["start"])) if same else None})
     return one_a_seed(runs)
 
 

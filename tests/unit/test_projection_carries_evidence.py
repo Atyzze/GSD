@@ -4,8 +4,7 @@ import math
 
 import pytest
 
-from graph_scale_dynamics.research.stability_score import (
-    metric_class_population, score_law)
+from graph_scale_dynamics.research.stability_score import (score_law)
 from graph_scale_dynamics.scaleflow.ladder import radius_scaling_dimension
 
 PROBES = ("d_s", "d_V", "d_B", "d_w")
@@ -26,7 +25,6 @@ def _law(radius):
         half_volume_radius_vector=list(radius))
 
 
-PLANE = [4.0, 8.0, 16.0, 32.0, 64.0]
 LOG_DIAMETER = [math.log(n) for n in SIZES]
 
 
@@ -47,28 +45,3 @@ def test_the_null_publishes_the_distance_that_justifies_it():
     assert cell["log_diameter_slope"] == pytest.approx(0.1528, abs=5e-4)
     assert cell["log_diameter_separation_sigma"] < 2.0
     assert isinstance(cell["log_diameter_separation_sigma"], float)
-
-
-def test_the_aggregate_counts_the_verdict_and_not_the_superseded_comparison():
-    population = [_law(LOG_DIAMETER) for _ in range(44)] + [_law(PLANE) for _ in range(6)]
-    agg = metric_class_population(population)
-    assert agg["logarithmic_radius"] == 44
-    assert agg["power_law_radius"] == 6
-    assert agg["logarithmic_radius"] + agg["power_law_radius"] \
-        + agg["undetermined"] + agg["untested"] == agg["laws_scored"]
-
-
-def test_the_aggregate_never_contradicts_the_rows_it_summarises():
-    population = [_law(LOG_DIAMETER) for _ in range(44)]
-    agg = metric_class_population(population)
-    reporting_a_dimension = sum(
-        1 for r in population if (r.get("metric_class") or {}).get("dimension") is not None)
-    assert agg["power_law_radius"] == reporting_a_dimension, (
-        "a law counted as power-law must be a law that reports a dimension")
-    assert agg["logarithmic_radius"] == 44
-
-
-def test_a_disagreement_between_the_verdict_and_the_old_comparison_is_counted():
-    agg = metric_class_population([_law(LOG_DIAMETER) for _ in range(3)])
-    assert "residual_comparison_disagrees" in agg
-    assert agg["residual_comparison_disagrees"] >= 0

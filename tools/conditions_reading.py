@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import glob
 import gzip
 import json
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -78,29 +78,25 @@ def load(root: Path, campaigns: list[str]) -> dict[str, dict[str, dict]]:
     wanted = {str(campaign) for campaign in campaigns if campaign is not None}
     known = campaign_laws(root, wanted)
     seeds = seeds_of(root, wanted)
-    out: dict[str, dict[str, dict]] = {}
-    for campaign in sorted(wanted):
-        reports = sorted(glob.glob(str(root / f"campaign_{campaign}_reports_*" / "28-decision-engine.json")))
-        out[campaign] = {}
-        if not reports:
+    held: dict[tuple, dict] = defaultdict(lambda: {"n": defaultdict(dict), "seconds": defaultdict(float)})
+    for row in _rows(root, "rungs.ndjson.gz"):
+        campaign, law, n = str(row["campaign_id"]), str(row["candidate_id"]), int(row["n"])
+        if campaign not in wanted:
             continue
-        every = (json.loads(Path(reports[-1]).read_text(encoding="utf-8")).get("body") or {}).get("every_chain") or {}
-        columns = every.get("value_columns") or []
-        for law, entry in (every.get("laws") or {}).items():
-            by_n: dict[int, dict] = defaultdict(dict)
-            cost: dict[int, float] = defaultdict(float)
-            for start, table in (entry.get("values") or {}).items():
-                for row in table:
-                    cell = dict(zip(columns, row, strict=True))
-                    n = int(cell["n"])
-                    found = seeds.get((campaign, law, start, n)) or []
-                    by_n[n][start] = _side(cell, found)
-                    cost[n] += sum(seed["seconds"] for seed in found)
-            rungs = [{"n": n, **{k: v for k, v in by_n[n].items() if k in C.TWINS},
-                      "more_given": {k: v for k, v in by_n[n].items() if k not in C.TWINS}} for n in sorted(by_n)]
-            held = (known.get(campaign) or {}).get(law) or {}
-            out[campaign][law] = {"code": held.get("code"), "spec": held.get("spec") or {}, "chains": {"rungs": rungs},
-                                  "seconds": dict(cost)}
+        one = held[(campaign, law)]
+        for start, cell in (row.get("per_start") or {}).items():
+            found = seeds.get((campaign, law, start, n)) or []
+            moves = [seed["moved"] for seed in found if seed["moved"] is not None]
+            means = {key: pair[0] for key, pair in cell.items()}
+            one["n"][n][start] = _side(dict(means, moved=statistics.median(moves) if moves else None), found)
+            one["seconds"][n] += sum(seed["seconds"] for seed in found)
+    out: dict[str, dict[str, dict]] = {campaign: {} for campaign in sorted(wanted)}
+    for (campaign, law), one in held.items():
+        rungs = [{"n": n, **{k: v for k, v in starts.items() if k in C.TWINS},
+                  "more_given": {k: v for k, v in starts.items() if k not in C.TWINS}} for n, starts in sorted(one["n"].items())]
+        kept = (known.get(campaign) or {}).get(law) or {}
+        out[campaign][law] = {"code": kept.get("code"), "spec": kept.get("spec") or {}, "chains": {"rungs": rungs},
+                              "seconds": dict(one["seconds"])}
     return out
 
 

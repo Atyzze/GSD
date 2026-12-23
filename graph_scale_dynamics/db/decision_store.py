@@ -573,7 +573,8 @@ class DecisionStore:
     def control_family(self, phenotype: dict) -> str | None:
         from graph_scale_dynamics.research.score_door import score_evidence
         from graph_scale_dynamics.research.stability_score import (
-            control_family_reference, noise_floors, noise_floors_by_n)
+            control_family_reference)
+        from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
         from graph_scale_dynamics.scheduling.limits import connectivity_floor
         if not hasattr(self, "_control_reference"):
             self._control_reference = control_family_reference(self._calibration)
@@ -743,14 +744,14 @@ class DecisionStore:
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
-                      starts: list[str] | None = None, to_length: int | None = None) -> int:
+                      starts: list[str] | None = None, to_length: int | None = None, execution: dict | None = None) -> int:
         from graph_scale_dynamics.operations import dex_level
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, starts_asked
         if by == "decider" and dex_level.waits(self.repo, campaign_id, n):
             self._waits.add((str(campaign_id), str(law)))
             return 0
         scale = float(budget_scale or 1.0)
-        stretched = {"budget_scale": scale} if scale != 1.0 else {}
+        stretched = dict({"budget_scale": scale} if scale != 1.0 else {}, **({"execution_overrides": dict(execution)} if execution else {}))
         wanted = [int(seed) for seed in named] if named else self.seeds_for(law, int(n), int(seeds))
         candidate = self.repo.candidate(law, campaign_id)
         state = self._law_state(campaign_id, law)

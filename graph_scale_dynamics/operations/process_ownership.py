@@ -56,7 +56,7 @@ def popen_owned(*args, **kwargs) -> subprocess.Popen:
     return out["process"]
 
 
-def _set_parent_death_signal(sig: int) -> bool:
+def set_parent_death_signal(sig: int) -> bool:
     if not sys.platform.startswith("linux"):
         return False
     try:
@@ -74,7 +74,7 @@ def die_with_owner(sig: int = signal.SIGTERM) -> str:
         owner = int(named)
     except ValueError:
         return "unowned"
-    if not _set_parent_death_signal(sig):
+    if not set_parent_death_signal(sig):
         return "unsupported"
     if os.getppid() != owner:
         os.kill(os.getpid(), sig)

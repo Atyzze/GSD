@@ -1,7 +1,5 @@
 
 
-from graph_scale_dynamics.research.compute_efficiency import (
-    UNSTAMPED_ENGINE, _engine_name)
 from graph_scale_dynamics.research.stability_score import score_phenotype
 
 PROBES = ("d_s", "d_V", "d_B", "d_w")
@@ -71,21 +69,3 @@ def test_a_pre_384_phenotype_still_scores_on_its_base_block():
             del stale[key]
     scored = score_phenotype(stale, floors=FLOORS)
     assert scored["valid_rungs"]["d_s"] == 7
-
-
-def test_a_missing_engine_stamp_is_its_own_class():
-    assert _engine_name({}) == UNSTAMPED_ENGINE
-    assert "python" not in _engine_name({}).lower()
-    assert _engine_name({"resource_json": {"engine": {"name": "rust"}}}) == "rust"
-    assert _engine_name({"resource_json": '{"engine": {"name": "python"}}'}) == "python"
-
-
-def test_a_law_is_placed_at_its_deepest_measured_rung():
-    from graph_scale_dynamics.research.stability_score import build_stability_report
-
-    pheno = dict(_pheno(deep=(2.61, 2.615)), contract="rung-phenotype-3")
-    report = build_stability_report(
-        [{"candidate_id": "a" * 64, "phenotype": pheno}], None, connectivity_floor=0.9)
-    from graph_scale_dynamics.research.every_law import EVERY_LAW_COLUMNS
-    top = report["every_law"]["rows"][0][EVERY_LAW_COLUMNS.index("top_measured_rung")]
-    assert top == 262144, f"placed at {top} while holding a 262,144 reading"

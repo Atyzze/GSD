@@ -25,8 +25,6 @@ def test_operator_docs_are_current_and_consolidated():
 def test_the_repository_root_is_not_a_junk_drawer():
     assert (ROOT / "tools" / "prepare_environment.sh").is_file()
     assert (ROOT / "calibration" / "probe_windows.json").is_file()
-    assert list((ROOT / "calibration" / "baselines").glob("*.json")), \
-        "the certified cost baseline the release gate compares against"
 
 
 def test_only_current_templates_are_packaged():

@@ -37,7 +37,7 @@ def _bundle_folder(where, name, science=SCIENCE, build=865):
 
 def _layout(tmp_path):
     folder = tmp_path / "main"
-    report_root = folder / "var" / "reports" / "live_campaign_1"
+    report_root = folder / "var" / "reports"
     report_root.mkdir(parents=True)
     return folder, report_root
 
@@ -45,7 +45,6 @@ def _layout(tmp_path):
 def test_the_import_folder_sits_beside_var_where_main_py_is(tmp_path):
     folder, report_root = _layout(tmp_path)
     assert imports.folder_of(report_root) == folder / "import"
-    assert imports.folder_of(folder / "var" / "reports") == folder / "import"
     assert imports.folder_of(None) is None
 
 

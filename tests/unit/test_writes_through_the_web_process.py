@@ -50,7 +50,7 @@ def through_web(monkeypatch, tmp_path: Path):
         "unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1"))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
-        allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
+        allowed_hosts=("snekpas.nl",), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
 
@@ -135,7 +135,7 @@ def test_pause_needs_the_token_even_from_a_page_of_this_dashboard(monkeypatch, t
         "unused", str(tmp_path), TOKEN, 8765, bind_host="127.0.0.1"))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="0.0.0.0",
-        allowed_hosts=("snekpas.nl",), base_path="", report_root=None))
+        allowed_hosts=("snekpas.nl",), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

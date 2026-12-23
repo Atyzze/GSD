@@ -19,6 +19,14 @@ GOING = ("run_next", "done", "hold")
 LISTED = 30
 
 
+def study_campaigns(root: Path) -> set[str] | None:
+    path = Path(root) / "study.json"
+    if not path.is_file():
+        return None
+    study = json.loads(path.read_text(encoding="utf-8"))
+    return {str(c["campaign_id"]) for c in study.get("campaigns") or [] if c.get("study_design")} or None
+
+
 def parsed_variant(text: str) -> tuple[str, str]:
     key, _, value = text.partition("=")
     if not key or not value:
@@ -126,7 +134,6 @@ def render(found: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from disordered_reading import study_campaigns
     from read_bundle import scratch_dir, unpacked
     parser = argparse.ArgumentParser(description="tools/gate_variants.py: see docs/TOOLS.md")
     parser.add_argument("bundle", type=Path)

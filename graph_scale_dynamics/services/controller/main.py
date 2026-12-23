@@ -76,7 +76,7 @@ def dex_pass(repo: Repo, log: Log, root: Path | None, blobs: Path | None) -> Non
 
 def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
-    from graph_scale_dynamics.operations import bottom_up, dex, dex_check, dex_groups, dex_level, hosts, imports
+    from graph_scale_dynamics.operations import bottom_up, dex, dex_check, dex_groups, dex_level, engine_bench, hosts, imports
     noted = hosts.note(repo) if hosts.due(repo) and focus.load(repo) is not None else None
     if noted is not None:
         log.write("host_noted", host=noted["id"], cpu=str(noted["host"].get("cpu"))[:120])
@@ -87,6 +87,9 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     level = dex_level.keep(repo)
     if level and (level["set"] or level["let_go"] or level["opened"]):
         log.write("dex_level", n=level["n"], queued_let_go=level["let_go"], judged_again=level["again"], opened=level["opened"])
+    benched = engine_bench.keep(repo)
+    if benched:
+        log.write("engine_bench", queued=benched)
     turn = bottom_up.keep(repo)
     if turn and turn["opened"]:
         log.write("dex_size_opened", n=turn["opened"], held=turn["held"], by=turn["by"])
@@ -107,23 +110,21 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
 def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None = None,
                 blobs: Path | None = None) -> None:
     from graph_scale_dynamics.operations import ticks
-    from graph_scale_dynamics.operations import quiet_report
     held = focus.load(repo)
     may_rest = class_rest.may_rest(held)
-    bundling = quiet_report.holds_the_study(repo)
     for campaign in active:
         if is_engine_campaign(campaign["spec"]) or str(campaign["campaign_id"]) in may_rest:
             _completion(repo, log, campaign, may_rest)
-    woken = [] if bundling else class_rest.wake_owed(repo, held)
+    woken = class_rest.wake_owed(repo, held)
     if woken:
         log.write("campaigns_woken", campaigns=[c[:17] for c in woken])
-    mapped = None if bundling else study_map.step(repo)
+    mapped = study_map.step(repo)
     if mapped and (mapped["added"] or mapped["entered"]):
         log.write("study_map", added=mapped["added"], entered=mapped["entered"], mapping=mapped["mapping"],
                   known=mapped["known"])
     focused = None
     try:
-        focused = None if bundling else focus.step(repo)
+        focused = focus.step(repo)
     except (ValueError, KeyError, TypeError, IndexError) as exc:
         log.write("study_focus_failed", error=f"{type(exc).__name__}: {exc}"[:400])
     if focused and focused["added"]:
@@ -137,7 +138,7 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                          errors=told_ahead.ERRORS)
     if on_paper and on_paper["wrongs"]:
         log.write("told_ahead", said=on_paper["said"], wrongs=on_paper["wrongs"], last=on_paper["wrong"][-1])
-    scouted = None if bundling else ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo),
+    scouted = ticks.run(repo, log, ticks.SCOUTS, lambda: scouts.tick(repo),
                                               event="scouts_failed", errors=scouts.ERRORS)
     if scouted:
         log.write("scouts", **{key: value for key, value in scouted.items() if isinstance(value, int)})
@@ -150,12 +151,12 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if marked and marked.get("changed"):
         log.write("graph_archive_laws", laws=marked["laws"])
     from graph_scale_dynamics.operations import central_work
-    central = None if bundling else ticks.run(repo, log, ticks.CENTRAL, lambda: central_work.tick(repo, blobs),
+    central = ticks.run(repo, log, ticks.CENTRAL, lambda: central_work.tick(repo, blobs),
                                               event="central_work_failed")
     if central and central.get("queued_now"):
         log.write("central_work", queued=len(central["queued_now"]), owed=central["owed"])
     from graph_scale_dynamics.operations import behaviour_list
-    listed = None if bundling else ticks.run(repo, log, ticks.LIST, lambda: behaviour_list.tick(repo),
+    listed = ticks.run(repo, log, ticks.LIST, lambda: behaviour_list.tick(repo),
                                              event="behaviour_list_failed")
     if listed:
         log.write("behaviour_list", laws=listed["laws"], deepest=max((n for n, k in listed["read_to"].items() if k), default=0))

@@ -202,7 +202,7 @@ def _get(handler, db_path: str, parts: list[str]) -> None:
                 return names(repo)
         return handler._json(dashboard_limit.cached(handler, ("names", db_path), compute))
     if parts[1] == "study-bundles":
-        return handler._json({"error": "use POST /api/study-bundles/delete"}, 405)
+        return study_route.get(handler, db_path, parts)
     if parts[1] == "explorer":
         return explorer_changes(handler, db_path, parts)
     if parts[1] == "gate":
@@ -242,7 +242,7 @@ def post(handler, db_path: str, parts: list[str], max_bytes: int) -> None:
     if parts[1] == "focus":
         return focus_route.post(handler, db_path, parts, max_bytes)
     if parts[1] == "study-bundles":
-        return study_route.post(handler, parts, max_bytes)
+        return study_route.post(handler, db_path, parts, max_bytes)
     if parts[1] == "runtime-imports" and len(parts) == 2:
         return runtime_imports(handler, db_path, publish=True)
     return handler._json({"error": "not found"}, 404)

@@ -16,7 +16,7 @@ from graph_scale_dynamics.services.web import main as web
 def test_every_file_the_shell_names_is_answered_from_every_address_it_is_served_at(base: str, taken_away: str):
     outside = taken_away or base
     server = web.BoundedThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
-        api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(), base_path=base, report_root=None))
+        api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(), base_path=base, reports=None))
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]

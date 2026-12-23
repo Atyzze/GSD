@@ -71,7 +71,7 @@ def dashboard(monkeypatch, tmp_path: Path):
         calibration_root=tmp_path / "calibration", repository_root=tmp_path, internal_token="internal"))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
-        base_path="", report_root=None))
+        base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{web.server_address[1]}", acted, held

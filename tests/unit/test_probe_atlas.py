@@ -5,9 +5,6 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.research.probe_atlas import TOLERANCES, _from_n_onward, build_probe_atlas
-from graph_scale_dynamics.research.survey_reports import build_fleet_and_host
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
@@ -43,19 +40,6 @@ def test_the_atlas_says_what_the_table_says(atlas):
     assert anchor["refused"] == anchor["seeds"] > 0, "refused on every seed at every size"
 
 
-def test_fleet_report_attributes_live_compute_across_campaigns():
-    r = build_fleet_and_host({
-        "campaign_id": "2",
-        "host_jobs_by_campaign": [{"campaign_id": "1", "n": 4096, "status": "leased", "c": 10},
-                                  {"campaign_id": "2", "n": 16384, "status": "leased", "c": 6},
-                                  {"campaign_id": "2", "n": 16384, "status": "queued", "c": 40}],
-        "attempts": [], "telemetry_trend": [], "jobs": [], "telemetry": {},
-    })
-    assert r["campaigns_sharing_the_fleet"] == 2
-    assert r["home_leased_share"] == pytest.approx(6 / 16)
-    assert r["live_compute_by_campaign"][0]["campaign_id"] == "1"
-
-
 def test_a_family_s_trend_and_its_accuracy_at_the_top_are_said_apart():
     from graph_scale_dynamics.research.probe_atlas import at_the_top, trend_of
     improving_into_noise = {"early_median_drift": 0.048, "late_median_drift": 0.007, "late_median_spread": 0.069}
@@ -71,7 +55,6 @@ def test_a_family_s_trend_and_its_accuracy_at_the_top_are_said_apart():
 
 def test_every_measured_family_of_the_seed_table_has_a_trend_and_an_accuracy():
     import json
-    from pathlib import Path
     from graph_scale_dynamics.research.probe_atlas import build_probe_atlas
     table = json.loads((Path(__file__).resolve().parents[2] / "calibration" / "seed_table.json").read_text())
     atlas = build_probe_atlas(table)

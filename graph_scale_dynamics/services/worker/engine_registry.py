@@ -22,6 +22,8 @@ class Engine:
     library: str | None = None
     defines: tuple[str, ...] = ()
     covers: tuple[str, ...] | None = None
+    needs: tuple[str, ...] = ()
+    appended: bool = False
 
 
 ENGINES = {
@@ -34,6 +36,11 @@ ENGINES = {
                   version_file="engine_asm/engine.toml", doors=("c_abi",), library="libgsd_engine_asm",
                   defines=("GSD_ASM",), covers=("edge_count", "degree_square_sum", "wedge_count", "degree_anchor",
                                                 "degree_anchor_abs")),
+    "vector": Engine(name="vector", reference=False,
+                     sources=("engine_vector/*.c", "engine_vector/*.h", "engine_vector/*.S", "engine_c/value.h",
+                              "engine_c/accounting.*"),
+                     version_file="engine_vector/engine.toml", doors=("c_abi",), library="libgsd_engine_vector",
+                     needs=("avx512f", "bmi1", "bmi2", "abm"), appended=True),
 }
 REFERENCE = next(name for name, engine in ENGINES.items() if engine.reference)
 DEFAULT_ENGINE = "rust"
@@ -55,12 +62,14 @@ def _python_fingerprint() -> str:
 _ENGINE_SOURCES: dict = {}
 
 
-def engine_sources_digest() -> str:
-    if "digest" not in _ENGINE_SOURCES:
-        files = [path for engine in ENGINES.values() for path in _source_files(engine)]
+def engine_sources_digest(name: str | None = None) -> str:
+    own = name if name in ENGINES and ENGINES[name].appended else None
+    if own not in _ENGINE_SOURCES:
+        engines = [ENGINES[own]] if own else [engine for engine in ENGINES.values() if not engine.appended]
+        files = [path for engine in engines for path in _source_files(engine)]
         source = b"".join(path.name.encode() + b"\0" + path.read_bytes() for path in files)
-        _ENGINE_SOURCES["digest"] = hashlib.sha256(source).hexdigest()[:16]
-    return _ENGINE_SOURCES["digest"]
+        _ENGINE_SOURCES[own] = hashlib.sha256(source).hexdigest()[:16]
+    return _ENGINE_SOURCES[own]
 
 
 def _extension(name: str = DEFAULT_ENGINE):
@@ -68,11 +77,25 @@ def _extension(name: str = DEFAULT_ENGINE):
     return importlib.import_module(str(ENGINES[name].extension))
 
 
+def cpu_runs(name: str, cpuinfo: Path = Path("/proc/cpuinfo")) -> bool:
+    needs = ENGINES[name].needs
+    if not needs:
+        return True
+    try:
+        lines = cpuinfo.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return False
+    flags = next((set(line.split(":", 1)[1].split()) for line in lines if line.startswith("flags")), set())
+    return set(needs) <= flags
+
+
 def library_path(name: str, *, build: bool = True) -> Path | None:
     import shutil
     import subprocess
     import tempfile
     engine = ENGINES[name]
+    if not cpu_runs(name):
+        return None
     files = _source_files(engine)
     if not files:
         return None
@@ -222,7 +245,8 @@ def door_of(name: str = DEFAULT_ENGINE, door: str | None = None) -> Callable:
         else:
             found = library_path(name) if engine.library else rust_extension_path(name)
             if found is None:
-                raise ValueError(f"engine {name!r} is not built on this host and cannot be: no C compiler")
+                raise ValueError(f"engine {name!r} is not built on this host and cannot be: no C compiler"
+                                 + (f", or a CPU without {', '.join(engine.needs)}" if engine.needs else ""))
             _DOORS[(name, door)] = boundary.through_the_c_abi(found)
     return _DOORS[(name, door)]
 

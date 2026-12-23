@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import os
-import sys
 import threading
 import time
 from pathlib import Path
@@ -74,7 +73,7 @@ def _write(path: Path, found: dict) -> None:
 
 
 def standing(root, before: Path, after: Path, *, now: float | None = None) -> dict:
-    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.operations import helper_program
     key, place = key_of(before, after), folder_of(root)
     made = _json(place / f"{key}.json")
     if made is not None:
@@ -84,7 +83,7 @@ def standing(root, before: Path, after: Path, *, now: float | None = None) -> di
         return {"state": "none"}
     if on.get("failed"):
         return {"state": "failed", "why": on["failed"]}
-    if dex_writer.gone(on.get("by")):
+    if helper_program.gone(on.get("by")):
         return {"state": "none"}
     clock = time.time() if now is None else float(now)
     spent, share = max(0.0, clock - float(on.get("at") or clock)), float(on.get("share") or 0.0)
@@ -94,8 +93,8 @@ def standing(root, before: Path, after: Path, *, now: float | None = None) -> di
 
 
 def busy(root, key: str) -> bool:
-    from graph_scale_dynamics.operations import dex_writer
-    return any((on := _json(path)) and not on.get("failed") and not dex_writer.gone(on.get("by"))
+    from graph_scale_dynamics.operations import helper_program
+    return any((on := _json(path)) and not on.get("failed") and not helper_program.gone(on.get("by"))
                for path in folder_of(root).glob("*.on.json") if path.name != f"{key}.on.json")
 
 
@@ -110,9 +109,7 @@ def usual_seconds(root, before: Path, after: Path) -> float:
 
 
 def start(root, before: Path, after: Path) -> dict:
-    from graph_scale_dynamics import PROJECT_ROOT
-    from graph_scale_dynamics.operations import dex_writer
-    from graph_scale_dynamics.operations.process_ownership import owned_env, popen_owned
+    from graph_scale_dynamics.operations import helper_program
     with _STARTING:
         found = standing(root, before, after)
         if found["state"] != "none":
@@ -123,23 +120,19 @@ def start(root, before: Path, after: Path) -> dict:
         place.mkdir(parents=True, exist_ok=True)
         on = place / f"{key}.on.json"
         on.unlink(missing_ok=True)
-        logs = Path(root) / "var" / "log"
-        with open((logs if logs.is_dir() else place) / LOG, "ab") as log:
-            child = popen_owned([sys.executable, "-m", MODULE, str(before), str(after), "--root", str(root)], cwd=str(PROJECT_ROOT),
-                                stdout=log, stderr=log, env=owned_env(), start_new_session=True)
+        by = helper_program.start(MODULE, [before, after, "--root", root], Path(root), log=LOG)
         if not on.exists():
-            _write(on, {"by": dex_writer.mark(child.pid), "at": time.time(), "share": 0.0, "usual": usual_seconds(root, before, after)})
-        threading.Thread(target=child.wait, name="gsd-landscape-reaper", daemon=True).start()
+            _write(on, {"by": by, "at": time.time(), "share": 0.0, "usual": usual_seconds(root, before, after)})
     return standing(root, before, after)
 
 
 def made_now(root, before: Path, after: Path) -> dict:
-    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.operations import helper_program
     from graph_scale_dynamics.research import landscape
     place = folder_of(root)
     place.mkdir(parents=True, exist_ok=True)
     key, began = key_of(before, after), time.time()
-    on, by, took = place / f"{key}.on.json", dex_writer.mark(), usual_seconds(root, before, after)
+    on, by, took = place / f"{key}.on.json", helper_program.mark(), usual_seconds(root, before, after)
 
     def report(share: float, what: str) -> None:
         _write(on, {"by": by, "at": began, "share": share, "what": what, "usual": took})

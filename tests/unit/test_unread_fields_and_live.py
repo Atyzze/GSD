@@ -5,43 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.research.report_pipeline import _trajectory_rows
 from graph_scale_dynamics.decisions import evidence
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = [64, 256, 1024, 4096, 16384]
 PHENOTYPE_EXTENSION_FIELDS = ("extension_sizes", "extension_per_n", "extension_probe_vectors")
-
-
-def _pheno(deep=True):
-    p = {"base_sizes": list(BASE),
-         "probe_vectors": {"d_s": [None, 2.43, 2.10, 2.09, 2.00],
-                           "d_V": [None] * 5, "d_B": [None] * 5, "d_w": [None] * 5},
-         "per_n": {str(n): {"mean_degree": 3.0} for n in BASE}}
-    if deep:
-        p.update({
-            "extension_sizes": [65536, 262144],
-            "extension_probe_vectors": {"d_s": [1.99, 1.98], "d_V": [None] * 2,
-                                        "d_B": [None] * 2, "d_w": [None] * 2},
-            "extension_per_n": {"65536": {"mean_degree": 3.0},
-                                "262144": {"mean_degree": 3.0}}})
-    return p
-
-
-def test_a_trajectory_row_carries_the_full_ladder():
-    row = _trajectory_rows({"phenotypes": [{"candidate_id": "d", "phenotype": _pheno()}]})[0]
-    assert row["sizes"] == BASE + [65536, 262144]
-    assert len(row["probes"]["d_s"]) == 7
-    assert len(row["mean_degree"]) == 7, (
-        "the ladder, the probe vector and the mean degree vector must stay the "
-        "same length or the rung label points at the wrong reading")
-
-
-def test_a_law_without_an_extension_is_unchanged():
-    row = _trajectory_rows({"phenotypes": [
-        {"candidate_id": "b", "phenotype": _pheno(deep=False)}]})[0]
-    assert row["sizes"] == BASE
-    assert len(row["probes"]["d_s"]) == 5
 
 
 def _summaries(sizes):

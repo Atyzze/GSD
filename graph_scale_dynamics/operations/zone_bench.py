@@ -4,6 +4,7 @@ import hashlib
 import json
 import time
 from graph_scale_dynamics.domain.names import DIGEST
+from graph_scale_dynamics.services.worker.engine_race import KEY
 
 CONTRACT = "gsd-zone-bench-1"
 SPEC_CONTRACT = "gsd-zone-bench-spec-1"
@@ -16,7 +17,7 @@ def key_of(execution: dict) -> str:
 
 
 def execution_of(job: dict) -> dict:
-    return {"execution": dict(job.get("execution") or {}), "record_points": int(job.get("record_points", 240)),
+    return {"execution": {name: value for name, value in (job.get("execution") or {}).items() if name != KEY}, "record_points": int(job.get("record_points", 240)),
             "engine_version": job.get("engine_version")}
 
 
