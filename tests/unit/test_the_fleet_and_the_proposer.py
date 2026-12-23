@@ -94,16 +94,6 @@ def test_the_database_s_own_fault_is_still_the_loop_s(monkeypatch):
         P.serve_campaigns(_Repo(), _Log(), [{"campaign_id": "6"}])
 
 
-def test_a_let_through_s_stop_is_its_spend_however_the_share_moved():
-    from tests.unit.test_the_gate_tree import row
-    from graph_scale_dynamics.research import gate_tree as T
-    record = {"S": [row(4096, "run_next", "base_block", salted=["too_dense"]), row(16384, "stop", "too_dense")],
-              "W": [row(4096, "run_next", "base_block"), row(16384, "stop", "too_dense")]}
-    tree = T.build_gate_tree(record)
-    gate = next(g for g in tree["gates"] if g["gate"] == "too_dense")
-    assert (gate["withheld"], gate["salt_spent"]) == (1, 1)
-
-
 def test_a_law_s_own_peak_is_never_priced_below_its_rung_s_p95(monkeypatch):
     from graph_scale_dynamics.scheduling import memory as M
     n = 1048576

@@ -131,7 +131,7 @@ def test_performance_window_is_clamped_to_the_work_actually_done(postgres_schema
             json.loads((Path(__file__).resolve().parents[2] / "tests/fixtures/campaign_5rung_sparse_survey.json").read_text()),
             search_seed=1)
         cid = campaign["campaign_id"]
-        empty = performance_payload(repo, cid, window_hours=24.0)
+        empty = performance_payload(repo, window_hours=24.0)
         assert empty["window_hours"] == 24.0 and empty["work_span_hours"] is None
         assert empty["effective_window_hours"] == 24.0
         from graph_scale_dynamics.domain.model import CandidateState
@@ -150,7 +150,7 @@ def test_performance_window_is_clamped_to_the_work_actually_done(postgres_schema
             repo.conn.execute(
                 "INSERT INTO attempts(attempt_id,job_id,number,started_utc,finished_utc,exit_code,wall_seconds) "
                 "VALUES(?,?,?,?,?,?,?)", (f"att-{i}", job_id, 1, stamp, stamp, 0, 1.0))
-        payload = performance_payload(repo, cid, window_hours=24.0)
+        payload = performance_payload(repo, window_hours=24.0)
     assert payload["work_span_hours"] == 1.5
     assert payload["effective_window_hours"] == 1.5
     assert payload["simulation"]["completed_per_hour_window"] == round(2 / 1.5, 3)

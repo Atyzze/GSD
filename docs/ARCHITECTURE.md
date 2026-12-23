@@ -327,7 +327,7 @@ lattice), family, dimension, neighbours, and whether study A runs it. Eight run:
 `triangular`, `cubic`, `bcc`, `fcc`, `tesseract`; the honeycomb is known, a family of the calibration table, and no
 start. The module imports the lattices' builders and nothing of the calibration table's key imports it, so a change to
 it measures nothing again. `observability/starts_reading.LATTICES` and `NAMED`, `research/dimension_rule.LATTICES` and
-`GROWN`, and the reader `tools/law_rows.py` are made from it; a design lists the
+and `GROWN` are made from it; a design lists the
 starts its campaigns run, and `tests/unit/test_the_eight_starts_run.py` holds the shakedown's to the definition.
 **A job is one start** (1123, the operator, 2026-12-21 16:27: "each law, each start, each rung, is its own equal sim"). A law's run at a
 size is one job for each start and each seed: `scheduling/job_creation.enqueue_simulation_rung` asks a job a seed and a start
@@ -381,8 +381,7 @@ its own and in the page's own order, empty, random, triangular, square, cubic, b
 `measurements/starts.py`, which the page does not change (`observability/two_chains.py`, `observability/space_score.py`;
 `observability/every_chain_graph.py` for every chain's graph and census, read by the one reader
 `research/structure_reading.law_structure`, and for every chain's kept curves a size at a time,
-`/api/curves/<campaign>/<law>/<N>`, thinned to 120 points a curve); report 28 (`reporting/every_chain_report.py`,
-`reporting/starts_decided.py`) and `tools/starts_bundle.py` read the same reading.
+`/api/curves/<campaign>/<law>/<N>`, thinned to 120 points a curve).
 
 **A term** is updated by the engine on every proposed move: written in `engine/engine.py` and `engine_rs/src/graph.rs`
 (named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
@@ -981,8 +980,7 @@ application name, state, wait, seconds in its transaction and its query, the que
 scheduler's split of the slots, the memory hold, each executor slot's heartbeat of the last five minutes, and the
 claims deferred for memory in the minute before by reason and size (the last 2,000 events by their key, so the read
 stays bounded). Nothing is asked of the database when no slot stands free. The file keeps its newest 3,000 lines;
-`/api/performance/<campaign>` serves the newest 600 as `fleet_stalls.moments`, which the bundle keeps in
-`evidence/performance.json`, and `fleet_stalls.summary` names what held a transaction 5 s or more, who waited on
+the study bundle keeps the newest 600 as `fleet_stalls.moments` in `evidence/performance.json`, and `fleet_stalls.summary` names what held a transaction 5 s or more, who waited on
 another, how often the scheduler was paused or a hold ran, and the deferrals. It reads in shadow: nothing claims or
 schedules by it.
 
@@ -1210,8 +1208,7 @@ each other start's cell is built from its own seeds read alone with its own stat
 `own_state`). A start refused at N has no cell at N or above, takes no part in its law's decision there, and the law
 climbs on its chain from empty, or, where its design sets `any_start_climbs` (1095) and empty is refused after its longer run,
 on the first start at rest. Class work, the push and
-the dex check read as before: a rung only where every seed is certified. A bundle's report 28
-carries no seed's class, so a tool that scores a bundle again counts every seed. **Scale** (848, `scale_at`,
+the dex check read as before: a rung only where every seed is certified. **Scale** (848, `scale_at`,
 `scale_kept`): a step from a to b settles only where the graph's reach grows as the dimension the probes read at b,
 |ln(r_b / r_a) - ln(b / a) / d_b| within q ln(b / a) / d_b, half a hop at each end and two standard errors (q = 0.2,
 twice the widest excess of the calibration table's lattices, in `score_margins.json`), and only where the chain's next
@@ -1230,7 +1227,7 @@ a size (856, `still_at`, the catalogue's rule: its mean degree within 5% of its 
 the median over its seeds of its accepted moves an edge at most 0.05) scores 1 the same way, as
 `still_lattice_criterion_1.json`, passed at 854, said it would. The moves come from each seed's move accounting
 (`two_chains.accepted_moves_of`, the snapshot keeping only their sum as `accepted_moves`), summed per chain over the
-final edges, the median over seeds in `moved`; report 28's values carry it as the column `moved`. A chain with no
+final edges, the median over seeds in `moved`. A chain with no
 moves read is never still, so every structure of the score's known answers reads as 8 read it. **Depth**: a seventh a size from 1,024 to
 4,194,304. The margins by probe and size and tau are `resources/calibration/score_margins.json`, made by
 `tools/score_known_answers.py --write` from the calibration seed's exact lattices and fractals (twice the widest
@@ -1242,7 +1239,7 @@ before it settled alike, and the operator put the rules in force at 848 (2026-11
 The score is read beside a decision, never in it, kept per campaign in a control flag (`observability/score_board.py`,
 which a new contract rescans; since 857 it keeps every scanned law's catalogue kind beside it, scored or not, and the
 landscape marks each point with its kind, group, batch and region for Home's filters, `landscape_worker.marked`, each
-start's point as well as its law's since 859) and read by the landscape, `/api/structure` and report 28; `compact`
+start's point as well as its law's since 859) and read by the landscape and `/api/structure`; `compact`
 carries each part's items so the landscape can band a law by its twins alone or by every start.
 
 The Top 100 (`landscape_worker.top_candidates_of`) ranks the laws by their score, then (since 860) the campaign's
@@ -1294,10 +1291,7 @@ degree k, and a d that rises by a tenth: `rule.small_world`, its random reach re
 tenth, d at least 1.5), `ring` (the same below 1.5: told from made by the d they agree on, not the mean degree),
 `empty`, `full`, `frozen` (a lattice chain at its own degree, within 5%, that accepted no move), `still` (the same
 with at most 0.05 accepted moves an edge, some), `rewired` (at its own degree, moving more), `moved` (lattice chains
-off their degree), `broken`, `apart`, `unread`. The stream and the tree of long paths are listed but read elsewhere. Nothing decides by it: `tools/catalogue_reading.py` places every law
-of a bundle, says how early each kind was known and how often that early call held at the deepest size, and scores
-every law in force with its chains' accepted moves from the bundle's chains table, beside what it scored with no chain
-still. `observability/law_kind.py` reads the same kinds from a law's rungs in a live folder, for the map. A new kind is
+off their degree), `broken`, `apart`, `unread`. The stream and the tree of long paths are listed but read elsewhere. Nothing decides by it. `observability/law_kind.py` reads the same kinds from a law's rungs in a live folder, for the map. A new kind is
 a new entry; a changed rule is a new criterion (`small_world_criterion_1.json`, committed at 856).
 
 ## The map of the best and the work groups (`operations/study_map.py`, `scheduling/work_groups.py`, 856)
@@ -2071,11 +2065,7 @@ pointing at its row), `chain_runs` and `readings` by column (one line a column, 
 installs the table a contract-3 dex in its `import/` carries when its cells hash is the one the dex's science names
 (`operations/dex_table.py`, before the tree's seed): with no cell measured when the dex was made on this host model
 (`made_by.host` against `operations/hosts.py`), else with the seed's spot check. `tools/dex.py convert` writes either
-contract from any. **A bundle keeps each evidence file once** (946, `reporting/study_bundle.py`, `copies.json`,
-`gsd-bundle-copies-1`): a campaign's `evidence/probe_calibration.json`, `calibration.json`, `schema.json` or
-`supervisor_tail.log` the same byte for byte as one already in the bundle (the table at
-`calibration/probe_calibration.json` first) is left out and named in `copies.json` beside the file that holds its bytes;
-every member stays a plain file.
+contract from any.
 
 **The register of zones** (918, `operations/register.py`, `gsd-register-1`; the file `gsd-dex-2`). `dex.merge`
 still joins parts into laws, chains, rungs, regions and lucky hits in memory; what is written is `register.of(dex,
@@ -2937,16 +2927,15 @@ study 191's 366, 221 of them empty. A class is held by its words (`focus.class_k
 them, `names.class_key`; its number, `class_label`, only names it), so a class numbered after its campaigns began keeps
 one key, and one held under its number before 1022 is moved under its words with its campaigns. The push stays one
 campaign: it is the operator's queue across classes, its runs where each push began. The Explorer names each law's
-class campaigns beside the campaign it was found in (`study_explorer.class_campaigns_of`, the field
-`class_campaigns`). **A class's campaigns rest** (1038; the operator, 2026-12-10: study 192 had 366 campaigns and the
+class campaigns beside the campaign it was found in (the field `class_campaigns`). **A class's campaigns rest** (1038; the operator, 2026-12-10: study 192 had 366 campaigns and the
 controller passed every one of them each pass): at the end of a controller pass (`finish_pass`), a class's own
 campaign whose class is not in focus (`class_rest.may_rest`; never the shared ones, never one the focus runs now) is
 completed, continuous as it is, once every law of it is decided and nothing of it is queued or leased
 (`_completion`, `class_rest.AT_REST`), so the controller, the proposer and the claims pass it by. Work put into it wakes
 it: a job or a law inserted into a completed campaign sets it active again (`wake_completed`, the rule the focus's
 inserts and the zone search's buys already kept for their own), and at every pass a class's campaign at rest with
-work queued or a law undecided by any other road is woken (`class_rest.wake_owed`). A class at rest is still reported in
-the study bundle (`quiet_report.reportable` adds `class_rest.resting`), and the dashboard still counts it.
+work queued or a law undecided by any other road is woken (`class_rest.wake_owed`). A class at rest is still in
+the study bundle, and the dashboard still counts it.
 
 ## A law's status in words (`observability/law_status.py`, 864)
 
@@ -2995,8 +2984,7 @@ current before its edit and measured under this tree's analysis (`adopt.restamp_
 families read only current cells (`table.cell_is_current`). The atlas reads the table as how much to trust each probe
 at each N. A cell carries d_s's two AICc margins (`calibration/margins.py`) and the full census on the large ones, so a
 fresh folder owes no backfill. The bands derived from the seed (`resources/calibration/d_s_margin_bands.json`, stamped
-with its sha256) are read by report 28 and the Calibration page and decide nothing. Every report bundle carries the
-table.
+with its sha256) are read by the Calibration page and decide nothing. Every study bundle carries the table.
 
 **A cell's key names its analysis** (766). A cell's fingerprint is the analysis's name
 (`measurements/version.ANALYSIS_VERSION`, read from the tree whose cells are judged), the estimator's fingerprint and
@@ -3112,87 +3100,39 @@ Where `d_s` reads the spectrum alone, the quantum walk reads where the eigenvect
 torus the two agree (1.0 and 1.01; 2.0 and 2.08), on the Sierpinski gasket and a uniform random tree `d_s` reads 1.37
 and 1.29 and the walk does not spread (0.00 to 0.03): a space that diffuses but does not carry a wave.
 
-## The reports
+## The study bundle
 
-The study runner (`services/reporter/study_run.py`) makes each campaign's cycle from one REPEATABLE READ snapshot,
-only when requested and only on a quiet fleet (`operations/quiet_report.py`; how it is asked for:
-`docs/OPERATIONS.md`, "Reports: only when asked, only on a quiet fleet, one bundle for every campaign"). The quiet
-report pauses what runs (a campaign already paused stays paused), gives back what a start gives back, makes one cycle
-for every reportable campaign at once and resumes exactly what it paused; the API process writes the study bundle
-(`reporting/study_bundle.py`) under `var/reports/study/bundles/`, and the web process lists and serves it
-(`/api/reports/study`). Every report is reporting-only: no search, evaluation or scheduling policy reads one. The
-catalog is `research/report_catalog.py`.
+One folder is one study, and the dex says what it found. Beside it stand two things that pass no verdict:
 
-**The study bundle**, `study_<id>_<utc>.zip`, every member a plain file, the study's own first:
+**How it ran** (`observability/study_operations.py`, contract `gsd-study-operations-1`, `GET /api/study-bundles`, the System
+page's first box): the core hours in runs by size, in probe readings and given up, each given-up run's reason, the runs and
+readings that stand failed by class with their laws, and the runs that ended in each of the last 24 hours, all from the
+jobs and their attempts.
 
-* `index.html` (`reporting/study_front.py`): what the study found, what deserves a closer look, and what a law costs
-  before it runs (report 16's model);
-* `explorer.html` (`reporting/study_explorer.py`): every law of every campaign at every rung, placed against the
-  calibration families (`research/classification_report.place`), its data inside, fetching nothing, opening on the
-  Classify maps (script and style in `resources/explorer/`);
-* `gate_trees.html` (`reporting/gate_trees_page.py`): every campaign's report 28 gate tree, with pages Tree, Gates,
-  Survival, Table and About; a click on a piece opens those laws in the explorer;
-* `study.json`; `advice.json` (`research/advice.py`, from the bundle's reports only); `anchors.json`;
-  `gates_ledger.json` (784); `finds.json` (795, `research/finds.py`: every law scoring above zero, its spec, its score
-  with `d`, the dimension read, and every chain's values by size: the study's own data); `tables/`
-  (`reporting/study_tables.py`, a row per
-  law and per law and rung, `*.ndjson.gz`, `draws.ndjson.gz` among them, and since 798 `decisions.ndjson.gz`, every decision with its inputs; each law's row carries its regime,
-  and since 860 the law whole (`spec`, its fingerprint its id) and the folder's own score of it (`law_score`, the
-  score board's entry), so a study can start from a bundle's laws;
-  since 836 `chains.ndjson.gz`, a row per seed and chain from each run's compact evidence in the folder's blob store
-  (`var/blobs`), its final and peak edges and mean degree, whether it ended at the cap and the seed's peak memory, read
-  by `tools/cap_reading.py`; since 841 also its moves, the moves it accepted (none means no edge changed), its work in
-  the campaign's unit with the six counts the unit weighs, and its seconds in the engine; the database keeps only the
-  empty start's peak);
-* every campaign's bundle, `campaign_<id>_reports_<utc>_<rev>/`: its reports as numbered JSON files with a `body`, and
-  `evidence/` (`memory_ledger.json`, `system.json`, `calibration.json`, `probe_calibration.json`, API samples).
+**The export** (`operations/study_export.py`, contract `gsd-study-export-1`; `POST /api/study-bundles/export`, the admin's):
+a program of its own (`operations/helper_program.py`, which the dex's writer and its compares are too: marked by process,
+host and start, so one that died is known), at the lowest priority, while the fleet runs on. It reads every row in one
+REPEATABLE READ snapshot (`Repo.one_snapshot`), so every table is of the same moment, and says its step of six in the flag
+`study_export`. A read that fails there fails the export and says why; an archive half made is never listed. The web
+process serves `var/reports/study/bundles/` and nothing else under `/reports`.
 
-`reporting/study_reading.py`
-reads a bundle the same way every time (`tools/read_bundle.py --against` sets two side by side) and writes nothing
-into it. A bundle holds only the cycles
-finished in its own request, checks each part before it writes (`report_bundle.check_coherence`), names every campaign
-it lacks (`study.json`'s `absent`), stamps what it read after the fleet resumed (`read_utc`), and writes the next
-study's ledgers only once its archive is written. **A quiet bundle leaves the N-push running** (899, the operator,
-2026-11-27 18:26): it pauses every running campaign but a push campaign (`quiet_report.beside_the_push`, the record's
-`beside`), waits for nothing of it (`work_in_flight(beside=...)`, its work under `beside`), and the bundle's
-`focus.json` (`push_now`) lists the seeds that ran beside the report. While a quiet report holds the fleet a resume, reopen or allocation
-is refused (409, `campaign_manager.HELD_BY_A_QUIET_REPORT`); the admin's `cancel` (the panel's button, action `cancel`)
-stops it while it holds the fleet (the report runner's group ended), resumes what it paused and makes no bundle. A
-runner step that fails is printed to the API's log and kept on the record (`runner_error`); fifteen in a row resume the
-fleet the same way (734).
+**`study_<id>_<utc>.zip`** (`reporting/study_bundle.py`, contract `gsd-study-bundle-2`), every member a plain file:
 
-The runner forks one worker per campaign, as many as their measured costs fit, each collecting a snapshot
-(`research/report_pipeline`, `research/snapshot_rows.py`, `reporting/snapshot_transport.py`) of only what the reports
-read (no peer campaign, rows streamed without their text; what it keeps is declared, "The blockers"). The reports that
-read every measurement (04, 14, 16, 23, 28, `services/reporter/main.BUILT_BEFORE_THE_CHILDREN`) are built before the
-fork. `tools/report_audit.py` says what each report reads and what reads it.
+* `study.json`: each campaign with its design, state, laws, simulations and, for a campaign of known answers, the folder's
+  own verdict (`research/control_verdict.py`); `left_out` names the central laws' readings campaign and why; `files` lists
+  the rest;
+* `tables/` (`reporting/study_tables.py`, `*.ndjson.gz`, `README.json` naming each with its rows): a row per law
+  (its regime, the law whole as `spec`, the folder's own score of it), per law and rung, per draw, per decision with its
+  inputs (798), per seed and chain from each run's compact evidence in `var/blobs` (836: its final and peak edges and mean
+  degree, its end, its moves and accepted moves, its work and its seconds in the engine), and the rows of `operations/rows.py`:
+  runs, readings, zones, edges, classes and outcomes;
+* `gates_ledger.json` (784), `focus.json` and `map.json` (the dex's work), `anchors.json`, the calibration table, the
+  dashboard's own record;
+* `evidence/`: `operations.json` (how it ran), `performance.json` (a run's time and memory by size, the occupancy, the
+  slots that stood free), `schema.json`, `supervisor_tail.log`.
 
-| # | slug | question |
-|---|---|---|
-| 04 | flow | How do the probes evolve with N? |
-| 05 | phenotypes | Which regions are populated, and why do laws refuse? |
-| 10 | decisions | Every engine decision by action and rule, with each law's trail |
-| 14 | compute | What limits the fleet right now? |
-| 16 | efficiency | What does each stage, size, sampling and operator cost? |
-| 22 | stability-score | Does each probe settle, and when a block scores zero, why? |
-| 23 | hang-autopsy | Which laws cost the most and what stopped them? |
-| 25 | fleet-and-host | Who owns the fleet, and how did the host behave by the hour? |
-| 28 | decision-engine | What did each engine rule decide and cost, and what would each final-verdict stop lose? |
-
-Where to look: 05 holds per law its connectivity and dimensional classes and rung vectors; 14 the queues, failures,
-capacity and memory admission deferrals; 25 running and queued per rung by hour (starvation shows here). A new report takes the next number
-(`report_catalog.catalog_payload`'s `next_report_number`).
-
-**28** reads the engine's own record (`engine_decisions`). `the_record` holds the draw ledger, the depth audit, the
-decision replays, the cost split per contract, and the structure section (`the_record.structure_gate`): what the
-structure gate refused, where, what that saved and what its audit found a rung later (`research/gate_report.py`; the
-gate panel reads the folder-wide half, `/api/gate`, `services/api/gate_route.py`), with `three_readings`,
-`chains_by_law` and `given_only_finite`. Its stop losses are measured on the laws each final verdict let through (keys
-still `audit_sample`), one rung past the stop, with their denominators: a zero over none examined is not a zero.
-Beside `the_record`: `gate_tree`, `lanes` (`research/lane_reading.py`), `law_ledger` (`research/law_ledger.py`, with
-`research/degree_prediction.py`'s predicted mean degree), `given_probes_by_law`, the law scores (`every_chain.scores`)
-and `d_s_shape` (d_s's running exponent, `measurements/d_s_shape.py`). **22** is every law's blocks, the gates' labels
-and its control family (`every_law`; `metric_class`, the half-volume radius test); it ranks nothing.
+A bundle of before this (contract 1) held a folder a campaign with nine numbered reports; its tables read the same, and
+`docs/agent/TOOLS_ARCHIVED.md` names the readers its reports need.
 
 ## Outside the fleet
 
@@ -3293,10 +3233,10 @@ pairs, set beside; `judged` holds the criterion's six predictions. Nothing is wr
   study runs once, apart from every page and under the fleet's statement timeout (`campaign_manager._gathered_once`):
   every asker meanwhile, the first too, is told at once that the study's counts are being gathered (503, retryable).
   **A viewer reads snapshots** (1036, `services/api/snapshots.py`): a `Shelf` keeps each product built by one
-  producer at a time (the batch overviews, the Reports page's status), serves what it holds with its age however many
+  producer at a time (the batch overviews), serves what it holds with its age however many
   ask, starts one rebuild when an asker finds it older than its age (a page's tick for an overview, or four times what the snapshots of the
-  campaigns at work took together where that is longer, 16 s at most: `freshness.rest_seconds`, 1122; 2 s for the reports'
-  status, 15 s for the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
+  campaigns at work took together where that is longer, 16 s at most: `freshness.rest_seconds`, 1122; 15 s for
+  the System page's memory ledger, 1037), each rebuild taking a viewer slot like any read, the overviews at most the slots less one at once
   (`turns`; a rebuild waits 60 s for its turn and one that waits longer is let go, not failed), so a page and the
   other shelves always find a slot, and keeps the last snapshot with its error when a rebuild
   fails; the first asker of an empty shelf waits up to 5 s for its first build. An operator's action marks every shelf
@@ -3399,11 +3339,6 @@ build that grows past one moves code out first or raises the bound and says so i
 * The API: `services/api/main.py` is the server and handler (73,168 bytes; `build_handler` 1,085 of 1,085 lines,
   the generic reads in `Handler._read`, the snapshots in `snapshots.py`), `host.py` the host's sensors, `fleet_snapshots.py` the fleet's and database's, `overview.py` the
   overview (65,956 bytes; `build_fast_overview` 507 of 520). A route goes through `services/api/readings_route.py`.
-* `research/report_pipeline.py`: 54,783 bytes (`_collect_snapshot_rows` 318 lines).
-* `reporting/study_reading.py` (41,706 bytes) and `reporting/study_bundle.py` (27,256): a new part goes in a module
-  beside them (as `research/advice.py`, `reporting/gate_trees_page.py`), called once from each. The bundle is made in
-  the API process after the fleet resumed, so a part that computes for minutes is measured once and committed, and a
-  section that needs a campaign's whole report 28 (tens of MB) streams it (`ijson`, as `reporting/study_explorer` does).
 * `tools/replication.py`: 45,645 bytes. A paper goes in a module of its own (`replication_conrady.py`, 39,440;
   `replication_konopka.py`, 24,743) that imports the harness's `instrument`, `parse_sizes`, `_meets` and
   `render_verdicts`, so every paper is read and judged the same way, with its own runs where its protocol is. The

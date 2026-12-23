@@ -90,13 +90,13 @@ def serve(monkeypatch, tmp_path: Path, *, bounded: bool = True):
     handler = api_main.build_handler(
         "folder-schema:fake", str(tmp_path / "blobs"), TOKEN, 0, bind_host="127.0.0.1",
         snapshot_tmp=tmp_path / "tmp", calibration_root=tmp_path / "calibration", repository_root=tmp_path,
-        internal_token=INTERNAL, report_root=tmp_path / "reports", report_campaign_id="c1")
+        internal_token=INTERNAL)
     if bounded:
         api = api_main.BoundedThreadingHTTPServer(("127.0.0.1", 0), handler, max_request_threads=16)
     else:
         api = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     web_handler = web_main.build_handler(api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-                                         allowed_hosts=(), base_path="", report_root=None)
+                                         allowed_hosts=(), base_path="", reports=None)
     web = (web_main.BoundedThreadingHTTPServer if bounded else ThreadingHTTPServer)(("127.0.0.1", 0),
                                                                                             web_handler)
     for server in (api, web):

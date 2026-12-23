@@ -158,23 +158,3 @@ def committed_bands() -> dict | None:
     except (OSError, ValueError):
         return None
 
-
-def place(delta, n: int, table: dict | None) -> str:
-    value = _finite(delta)
-    if value is None:
-        return "no comparison"
-    if value <= 2.0:
-        return "not reported (2 or less)"
-    entry = ((table or {}).get("bands") or {}).get(str(survey_rung(n))) or {}
-    plateau = entry.get("plateau") or {}
-    geometry, null = plateau.get("geometry"), plateau.get("no_finite_dimension")
-    if not geometry or not null:
-        return "reported, no band at this rung"
-    in_geometry, in_null = value >= geometry[0], value <= null[1]
-    if in_geometry and in_null:
-        return "reported, where both kinds of family sit"
-    if in_null:
-        return "reported, where only families with no finite dimension sit"
-    if in_geometry:
-        return "reported, where only geometry families sit"
-    return "reported, between the two kinds"

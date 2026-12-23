@@ -111,32 +111,3 @@ def test_the_ladder_counts_each_seed_that_ended_at_its_budget_once_at_its_rung(a
         rows = {int(r["n"]): r for r in rung_distribution_for(repo, campaign_id)}
     assert rows[4096]["budget_ended_seeds"] == 2, "two seeds counted once, however many decisions name them"
     assert rows[4096]["stopped_by_rule"] == {} and rows[4096]["stopped"] == 0, "a seed at its budget stops no law"
-
-
-def test_an_interrupted_run_is_counted_apart_and_kept_out_of_timing(a_law_the_engine_decided):
-    from graph_scale_dynamics.db.repo import ATTEMPT_CLASS_FLEET_PAUSED, Repo
-    from graph_scale_dynamics.observability.rung_distribution import rung_distribution_for
-    dsn, campaign_id = a_law_the_engine_decided
-    with Repo(dsn) as repo:
-        repo.insert_job(job_id="job-interrupted", campaign_id=campaign_id, candidate_id=LAW, kind="simulate",
-                        stage="rung_n4096_x16", n=4096, seed=0, replicate=0, spec={"execution": {"sweeps_multiplier": 16}},
-                        priority=10, sealed=False, requested_by="decider")
-        for attempt, error_class, wall in (("att-paused", ATTEMPT_CLASS_FLEET_PAUSED, 3345.0), ("att-done", None, 20.0)):
-            repo.record_attempt(attempt, "job-interrupted", 1, "executor-test")
-            repo.close_attempt(attempt, -9 if error_class else 0, 1000, wall,
-                               "preempted: fleet stopped" if error_class else None, {}, error_class=error_class)
-        samples = repo.rung_attempt_durations(campaign_id)
-        rows = {int(r["n"]): r for r in rung_distribution_for(repo, campaign_id, samples)}
-        compute = {int(r["n"]): r for r in repo.candidate_rung_compute(campaign_id, LAW)}
-        history_before = repo.fleet_ladder_hourly(campaign_id)
-        from graph_scale_dynamics.observability.ladder_history import LadderRecorder
-        assert LadderRecorder().maybe_record(repo, campaign_id, now_monotonic=0.0)
-        history = repo.fleet_ladder_hourly(campaign_id)
-        events = repo.campaign_events(campaign_id)
-    assert [s["wall_seconds"] for rows_ in samples.values() for s in rows_] == [20.0]
-    assert (rows[4096]["interrupted"], rows[4096]["interrupted_seconds"], rows[4096]["attempts"]) == (1, 3345.0, 1)
-    assert (compute[4096]["interrupted_attempts"], compute[4096]["interrupted_seconds"]) == (1, 3345.0)
-    assert compute[4096]["failed_seconds"] == 0.0
-    assert history_before["snapshots"] == 0 and history["snapshots"] == 1
-    assert history["hours"][0]["rows"][0]["n"] and "candidates_by_state" in history["hours"][0]
-    assert all(event["event_type"] != "fleet_ladder_snapshot" for event in events)

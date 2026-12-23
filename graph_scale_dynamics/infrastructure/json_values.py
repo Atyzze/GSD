@@ -1,7 +1,3 @@
-from datetime import date, datetime, time
-from decimal import Decimal
-from pathlib import Path
-from uuid import UUID
 import math
 
 
@@ -22,19 +18,3 @@ def normalize_json(value, *, key=str, sequences=(list, tuple), scalar=_identity)
 def preserve_json_keys(value):
     return normalize_json(value, key=_identity)
 
-
-def _report_scalar(value):
-    if isinstance(value, Decimal):
-        if not value.is_finite():
-            return None
-        integral = value.to_integral_value()
-        return int(integral) if value == integral else float(value)
-    if isinstance(value, (datetime, date, time)):
-        return value.isoformat()
-    if isinstance(value, (UUID, Path)):
-        return str(value)
-    return value
-
-
-def report_json(value):
-    return normalize_json(value, sequences=(list, tuple, set), scalar=_report_scalar)

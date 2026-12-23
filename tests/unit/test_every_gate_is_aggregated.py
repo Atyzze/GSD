@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from graph_scale_dynamics.research.stability_score import (
-    metric_class_population, score_law)
+from graph_scale_dynamics.research.stability_score import (score_law)
 
 PROBES = ("d_s", "d_V", "d_B", "d_w")
 SIZES = [64, 256, 1024, 4096, 16384]
@@ -39,17 +38,6 @@ def test_every_per_law_gate_block_has_a_body_aggregate():
         "and name it in GATE_AGGREGATES.")
 
 
-def test_the_metric_class_aggregate_counts_the_whole_population_not_the_ranked_cut():
-    population = [_law(SMALL_WORLD) for _ in range(150)] + [_law(PLANE) for _ in range(7)]
-    agg = metric_class_population(population)
-    assert agg["laws_scored"] == 157, "the denominator is every scored law"
-    assert agg["logarithmic_radius"] + agg["power_law_radius"] + agg["untested"] == 157, (
-        "the three outcomes must sum to the population, or the table is not a "
-        "summary of it")
-    assert agg["logarithmic_radius"] >= 150 > 100, (
-        "the aggregate must see past the ranked cut; this is the whole point")
-
-
 def test_a_plane_and_a_small_world_graph_land_on_opposite_verdicts():
     plane = (_law(PLANE).get("metric_class") or {})
     small = (_law(SMALL_WORLD).get("metric_class") or {})
@@ -60,14 +48,6 @@ def test_a_plane_and_a_small_world_graph_land_on_opposite_verdicts():
     assert plane["radius_growth"] > 3 * small["radius_growth"], (
         "radius_growth is the number read beside the verdict and must separate "
         "these two by a wide margin")
-
-
-def test_radius_growth_percentiles_are_ordered():
-    agg = metric_class_population([_law(SMALL_WORLD) for _ in range(20)]
-                                  + [_law(PLANE) for _ in range(20)])
-    g = agg["radius_growth"]
-    assert g["count"] == 40
-    assert g["min"] <= g["p10"] <= g["median"] <= g["p90"] <= g["max"]
 
 
 def test_the_aicc_comparison_survives_into_the_rung_summary():

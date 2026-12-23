@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.operations import dex
+from graph_scale_dynamics.operations import dex, helper_program
 
 ROOT = Path(__file__).resolve().parents[2]
 NODE = shutil.which("node")
@@ -121,7 +121,7 @@ def _writer_like(children):
         children.append(child)
         import threading
         threading.Thread(target=child.wait, daemon=True).start()
-        return dex_writer.mark(child.pid)
+        return helper_program.mark(child.pid)
     return start
 
 
@@ -281,6 +281,6 @@ def test_a_process_that_has_only_just_started_is_asked_its_name_again(monkeypatc
     from graph_scale_dynamics.operations import dex_writer
     lines = iter((b"", b"", f"python\0-m\0{dex_writer.MODULE}\0".encode()))
     monkeypatch.setattr(Path, "read_bytes", lambda _path: next(lines))
-    assert dex_writer.MODULE in dex_writer._command(1), "its command line reads empty for a moment while it starts"
+    assert dex_writer.MODULE in helper_program._command(1), "its command line reads empty for a moment while it starts"
     monkeypatch.setattr(Path, "read_bytes", lambda _path: b"")
-    assert dex_writer._command(1, looks=2) == ""
+    assert helper_program._command(1, looks=2) == ""

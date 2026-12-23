@@ -1427,7 +1427,7 @@ def part(name: str) -> None:
 
 def _writing(repo, step: str | None, started: float, done: dict[str, float], *, by: dict | None = None,
              parts: dict | None = None) -> None:
-    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.operations import helper_program
     setter = getattr(repo, "set_flag", None)
     if not callable(setter):
         return
@@ -1435,7 +1435,7 @@ def _writing(repo, step: str | None, started: float, done: dict[str, float], *, 
     try:
         setter(WRITING, "" if step is None else json.dumps(
             {"step": step, "index": names.index(step) + 1, "of": len(names), "words": dict(WRITE_STEPS)[step],
-             "started": started, "utc": utc_now(), "done": done, **(by or dex_writer.mark()),
+             "started": started, "utc": utc_now(), "done": done, **(by or helper_program.mark()),
              **({"part": parts["now"], "parts": parts["took"], "parts_done": len(parts["took"]),
                  "parts_of": OWN_PARTS} if parts and parts.get("now") else {})},
             sort_keys=True))
@@ -1453,21 +1453,21 @@ def writing(repo) -> dict | None:
 
 
 def writing_now(repo, *, now: float | None = None) -> dict | None:
-    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.operations import helper_program
     found = writing(repo)
-    if not found or dex_writer.gone(found):
+    if not found or helper_program.gone(found):
         return None
     clock = time.time() if now is None else float(now)
     return found if clock - float(found.get("started") or 0.0) < WRITING_STALE_SECONDS else None
 
 
 def ended_unfinished(repo) -> dict | None:
-    from graph_scale_dynamics.operations import dex_writer
+    from graph_scale_dynamics.operations import helper_program
     found = writing(repo)
-    if not found or not dex_writer.gone(found):
+    if not found or not helper_program.gone(found):
         return None
     where = f"step {found.get('index')} of {found.get('of')}" + (f", {found['part']}" if found.get("part") else "")
-    if dex_writer.names_no_process(found):
+    if helper_program.names_no_process(found):
         return {"at": float(found.get("started") or 0.0), "no_process": True,
                 "why": f"a write claimed at {where} named no process (a claim from before a dex was written in a "
                        f"process of its own), so nothing could end it: set aside, never finished"}

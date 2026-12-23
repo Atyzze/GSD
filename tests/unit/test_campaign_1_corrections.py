@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 
-from graph_scale_dynamics.research.stability_score import (
-    CONTROL_FAMILY_MEAN_DEGREE, CONTROL_MATCH_AMBIGUITY_MARGIN, gate_bucket_names)
+from graph_scale_dynamics.research.stability_score import (CONTROL_FAMILY_MEAN_DEGREE, CONTROL_MATCH_AMBIGUITY_MARGIN)
 
 
 def _match(candidates: dict) -> dict:
@@ -79,16 +78,6 @@ def test_every_calibration_family_declares_a_mean_degree():
     assert set(CONTROL_FAMILY_MEAN_DEGREE) <= set(SUITE_FAMILIES)
     for family, degree in CONTROL_FAMILY_MEAN_DEGREE.items():
         assert degree > 0, family
-
-
-def test_the_histogram_can_name_every_bucket_a_gate_can_write():
-    names = set(gate_bucket_names())
-    from graph_scale_dynamics.calibration.contract import SUITE_FAMILIES
-
-    for family in SUITE_FAMILIES[:17]:
-        assert f"CONTROL_{family.upper()}" in names, family
-    for family in SUITE_FAMILIES[17:]:
-        assert f"CONTROL_{family.upper()}" not in names, "no bucket for a family this score cannot be matched to"
 
 
 def test_the_tree_families_are_declared_below_mean_degree_two():

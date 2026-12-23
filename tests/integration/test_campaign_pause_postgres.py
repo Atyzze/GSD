@@ -412,17 +412,6 @@ def test_a_campaign_resumed_while_its_deletion_waits_for_the_lock_is_not_deleted
         repo.close()
 
 
-def test_a_deleted_campaign_stops_being_the_reporting_focus(isolated_postgres_schema):
-    repo = _fleet(isolated_postgres_schema.dsn)
-    try:
-        control.set_reporting_focus(repo, "camp-a")
-        control.pause(repo, "camp-a")
-        _manage(repo, action="delete", campaign_id="camp-a", confirm="camp-a")
-        assert repo.get_flag(control.FOCUS_FLAG, "") == ""
-    finally:
-        repo.close()
-
-
 def test_a_campaign_started_from_the_defaults_records_no_parent(isolated_postgres_schema):
     repo = _fleet(isolated_postgres_schema.dsn)
     try:

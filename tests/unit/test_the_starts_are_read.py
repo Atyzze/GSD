@@ -11,14 +11,11 @@ import pytest
 from graph_scale_dynamics.measurements import starts as the_starts
 from graph_scale_dynamics.observability import starts_reading as F
 from graph_scale_dynamics.observability import space_score as S
-from graph_scale_dynamics.resources import committed
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import starts_check as C  # noqa: E402
-from tests.support.readings import readings
 
-READINGS = readings(ROOT)
 INPUTS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 CRITERION = INPUTS / "starts_known_answers_criterion.json"
 HONEYCOMB, CUBIC, TESSERACT = "periodic_honeycomb_lattice", "periodic_cubic_quotient", "periodic_tesseract_quotient"
@@ -277,27 +274,6 @@ def test_a_law_is_read_at_its_largest_size_two_chains_read():
         "honeycomb", "cubic", "tesseract"}, "the fates of the size the law is read at"
     never = F.law_reading({"rungs": [rung(N, RANDOM, {}, {}, {}, {})]}, references=REFS)
     assert never["class"] == "not_read" and never["at_n"] is None and never["top_dense"] is False
-
-
-def test_report_28_reads_the_starts_of_every_law_it_scores():
-    from tests.support.calibration_table import skip_if_references_owed
-    skip_if_references_owed()
-    from graph_scale_dynamics.reporting import every_chain_report as ECR
-    from tests.unit.test_report_28_scores_every_chain import _measurements
-    law_id = "a" * 64
-    snapshot = {"measurements": _measurements(law_id),
-                "candidates": [{"candidate_id": law_id, "spec": {"dynamics": {"zero_temperature": True}}}]}
-    section = ECR.every_chain_section(snapshot)
-    five = section["laws"][law_id]["starts_reading"]
-    assert five["class"] in dict(F.CLASSES) and list(five["by_n"]) == ["1024", "4096", "16384"]
-    assert set(five["fates"]) == {"cubic"}, "the cubic chain read against its start, the random start a generic"
-    counts = section["starts_reading"]
-    assert counts["contract"] == F.CONTRACT and sum(counts["classes"].values()) == section["laws_scored"] == 1
-    assert counts["by_temperature"] == {"zero": {five["class"]: 1}} and counts["references"] is True
-    unknown = ECR.starts_reading_classes({"x": {"starts_reading": {"class": "forgets"}}, "y": {}}, {"x": {"terms": []}})
-    assert unknown["classes"] == {"forgets": 1, "not_read": 1}
-    assert unknown["by_temperature"] == {"finite": {"forgets": 1}, "not known": {"not_read": 1}}, (
-        "no switch is a finite temperature; no spec is not known")
 
 
 def test_the_reading_keeps_its_shares_and_the_space_score_s_tolerances():

@@ -83,17 +83,3 @@ def predicted_mean_degree(spec: dict, n: int, cap: float) -> dict | None:
         value, method = gibbs_mean_degree(spec, n, cap, beta), GIBBS_METHOD
     return {"mean_degree": value, "method": method, "too_dense": value >= cap - 0.5}
 
-
-def accuracy(pairs) -> dict:
-    pairs = [(float(p), float(m)) for p, m in pairs if p is not None and m is not None]
-    if not pairs:
-        return {"compared": 0}
-    predicted = np.array([p for p, _ in pairs])
-    measured = np.array([m for _, m in pairs])
-    miss = np.abs(measured - predicted)
-    spread = float(((measured - measured.mean()) ** 2).sum())
-    return {"compared": len(pairs),
-            "r2": (round(1.0 - float(((measured - predicted) ** 2).sum()) / spread, 4) if spread > 0 else None),
-            "within_a_quarter": round(float(np.mean(miss <= 0.25)), 4),
-            "within_one": round(float(np.mean(miss <= 1.0)), 4),
-            "median_miss": round(float(np.median(miss)), 4)}

@@ -16,11 +16,11 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 
 ## What they send
 
-* **A study bundle** (`study_<id>_<utc>.zip`, the Reports page's one button), often with no words: read it by
-  `docs/OPERATIONS.md`, "Reading what the operator sends" (what it holds: `docs/ARCHITECTURE.md`, "The reports"),
+* **A study bundle** (`study_<id>_<utc>.zip`, the System page's **export every row**), often with no words: read it by
+  `docs/OPERATIONS.md`, "Reading what the operator sends" (what it holds: `docs/ARCHITECTURE.md`, "The study bundle"),
   answer in one plain sentence first, and build what the reading calls for.
 * **Never ask them to run a command or a query of your own.** Ask for a bundle: what the database holds belongs in it
-  as a report section, so one quiet bundle is the whole ask. A collector's zip is only for what a quiet fleet cannot
+  as a row or a part of the export, so one bundle is the whole ask. A collector's zip is only for what a quiet fleet cannot
   show (live processes over minutes); if no existing tool gathers what is needed, write one in the build and name its
   command (`docs/OPERATIONS.md`, "Sending evidence for a diagnosis").
 * **When something breaks** they send screenshots (read them for numbers; a terminal usually shows a tool's log beside
