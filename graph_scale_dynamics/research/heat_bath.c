@@ -4,19 +4,20 @@
 #include <string.h>
 #include <time.h>
 
-enum { EDGES, DEGREE_SQUARES, WEDGES, TRIANGLES, TRIANGLE_OVERLAP, SQUARES, SQUARE_OVERLAP, INDUCED_SQUARES,
-       NEIGHBOUR_GRADIENT, ANCHOR, ANCHOR_ABS, DEGREE_CUBES, DEGREE_FOURTHS, TERMS };
+enum { EDGES, TRIANGLES, TRIANGLE_OVERLAP, SQUARES, SQUARE_OVERLAP, INDUCED_SQUARES, NEIGHBOUR_GRADIENT, TERMS };
 enum { ENDED_BY_SPAN, ENDED_BY_EVENTS, ENDED_BY_CAP, ENDED_BY_SECONDS, ENDED_AT_REST };
 enum { TIME, KEPT_EDGES, KEPT_DEGREE_SQUARES, KEPT_TRIANGLES, KEPT_SQUARES, KEPT_ENERGY, KEPT };
 
 #define LARGEST 1024
 #define WORDS (LARGEST / 64)
+#define BLOCK 32
+#define BLOCKS (LARGEST / BLOCK)
 #define NOTHING_LEFT 1e-300
 #define ROUNDING 1e-12
 
 typedef struct {
-    int n, words, anchor, anchor_abs, zero_temperature;
-    double coupling[TERMS], beta;
+    int n, words, reach, zero_temperature;
+    double coupling[TERMS], beta, degree_change[LARGEST], degree_size[LARGEST];
     uint64_t row[LARGEST][WORDS], random[2];
     int degree[LARGEST];
 } Graph;
@@ -121,18 +122,13 @@ static double with_less_without(Graph *g, int a, int b, int *triangles, int *squ
     int present = has(g, a, b);
     if (present) flip(g, a, b);
     const double *c = g->coupling;
-    double da = g->degree[a], db = g->degree[b], part[TERMS] = {0}, energy = 0, size = 0;
-    int t = common(g, a, b), s = 0;
+    int da = g->degree[a], db = g->degree[b], t = 0, s = 0;
+    double part[TERMS] = {0}, energy = g->degree_change[da] + g->degree_change[db], size = g->degree_size[da] + g->degree_size[db];
+    if (triangles || c[TRIANGLES] || c[TRIANGLE_OVERLAP] || c[INDUCED_SQUARES]) t = common(g, a, b);
     if (squares || c[SQUARES] || c[SQUARE_OVERLAP]) EACH(x, g->row[a], g->words) s += common(g, x, b);
     part[EDGES] = 1;
-    part[DEGREE_SQUARES] = 2 * (da + db) + 2;
-    part[WEDGES] = da + db;
     part[TRIANGLES] = t;
     part[SQUARES] = s;
-    part[DEGREE_CUBES] = 3 * (da * da + da + db * db + db) + 2;
-    part[DEGREE_FOURTHS] = 4 * (da * da * da + db * db * db) + 6 * (da * da + db * db) + 4 * (da + db) + 2;
-    part[ANCHOR] = 2 * (da + db - 2 * g->anchor) + 2;
-    part[ANCHOR_ABS] = (da >= g->anchor_abs ? 1 : -1) + (db >= g->anchor_abs ? 1 : -1);
     if (c[TRIANGLE_OVERLAP]) part[TRIANGLE_OVERLAP] = triangle_overlap(g, a, b, t);
     if (c[SQUARE_OVERLAP]) part[SQUARE_OVERLAP] = square_overlap(g, a, b, s);
     if (c[INDUCED_SQUARES]) part[INDUCED_SQUARES] = induced_squares(g, a, b, t);
@@ -154,27 +150,29 @@ static double rate(Graph *g, int a, int b) {
     return 1 / (1 + exp(g->beta * change));
 }
 
-static double sum(const double *values, int from, int to) {
-    double lane[8] = {0}, total = 0;
-    int i = from;
-    for (; i + 8 <= to; i += 8)
-        for (int k = 0; k < 8; k++) lane[k] += values[i + k];
-    for (; i < to; i++) total += values[i];
-    for (int k = 0; k < 8; k++) total += lane[k];
+static double sum(const double *values, int count) {
+    double total = 0;
+    for (int i = 0; i < count; i++) total += values[i];
     return total;
 }
 
-static Graph *opened(int n, int m, const int *edges, const double *coupling, int anchor, int anchor_abs, double beta,
-                     int zero_temperature, uint64_t seed) {
+static int reach_of(const double *c) {
+    if (c[SQUARE_OVERLAP]) return 2;
+    return c[SQUARES] || c[INDUCED_SQUARES] || c[TRIANGLE_OVERLAP] || c[NEIGHBOUR_GRADIENT];
+}
+
+static Graph *opened(int n, int m, const int *edges, const double *coupling, const double *degree_change,
+                     const double *degree_size, double beta, int zero_temperature, uint64_t seed) {
     Graph *g = calloc(1, sizeof *g);
     if (!g) return 0;
     g->n = n;
     g->words = (n + 63) / 64;
-    g->anchor = anchor;
-    g->anchor_abs = anchor_abs;
+    g->reach = reach_of(coupling);
     g->beta = beta;
     g->zero_temperature = zero_temperature;
     memcpy(g->coupling, coupling, sizeof g->coupling);
+    memcpy(g->degree_change, degree_change, n * sizeof *degree_change);
+    memcpy(g->degree_size, degree_size, n * sizeof *degree_size);
     g->random[0] = seed * 0x9E3779B97F4A7C15ull + 1;
     g->random[1] = seed ^ 0xD1B54A32D192ED03ull;
     for (int i = 0; i < 20; i++) uniform(g);
@@ -182,8 +180,54 @@ static Graph *opened(int n, int m, const int *edges, const double *coupling, int
     return g;
 }
 
-int gsd_heat_bath_changes(int n, int m, const int *edges, const double *coupling, int anchor, int anchor_abs, double *out) {
-    Graph *g = opened(n, m, edges, coupling, anchor, anchor_abs, 1, 0, 1);
+typedef struct {
+    int n, blocks;
+    double *of_pair, *of_block, *of_row;
+    uint32_t *stale;
+} Rates;
+
+static void closed(Graph *g, Rates *r) {
+    free(g);
+    free(r->of_pair);
+    free(r->of_block);
+    free(r->of_row);
+    free(r->stale);
+}
+
+static void set(Rates *r, int low, int high, double value) {
+    r->of_pair[(size_t)low * r->n + high] = value;
+    r->stale[low] |= 1u << (high / BLOCK);
+}
+
+static double added_up(Rates *r) {
+    for (int a = 0; a < r->n; a++) {
+        if (!r->stale[a]) continue;
+        double *blocks = r->of_block + (size_t)a * r->blocks;
+        for (uint32_t left = r->stale[a]; left; left &= left - 1) {
+            int block = __builtin_ctz(left), from = block * BLOCK, to = from + BLOCK < r->n ? from + BLOCK : r->n;
+            blocks[block] = sum(r->of_pair + (size_t)a * r->n + from, to - from);
+        }
+        r->of_row[a] = sum(blocks, r->blocks);
+        r->stale[a] = 0;
+    }
+    return sum(r->of_row, r->n);
+}
+
+static int drawn(const Rates *r, double pick, int *a_out, int *b_out) {
+    int a = 0, block = 0, b;
+    while (a < r->n - 2 && pick >= r->of_row[a]) pick -= r->of_row[a++];
+    const double *blocks = r->of_block + (size_t)a * r->blocks, *row = r->of_pair + (size_t)a * r->n;
+    while (block < r->blocks - 1 && pick >= blocks[block]) pick -= blocks[block++];
+    int last = (block + 1) * BLOCK < r->n ? (block + 1) * BLOCK - 1 : r->n - 1;
+    for (b = block * BLOCK; b < last && pick >= row[b]; b++) pick -= row[b];
+    *a_out = a;
+    *b_out = b;
+    return row[b] > 0;
+}
+
+int gsd_heat_bath_changes(int n, int m, const int *edges, const double *coupling, const double *degree_change,
+                          const double *degree_size, double *out) {
+    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, 1, 0, 1);
     if (!g) return -1;
     for (int a = 0, i = 0; a < n; a++)
         for (int b = a + 1; b < n; b++) out[i++] = with_less_without(g, a, b, 0, 0);
@@ -207,16 +251,35 @@ static void keep(double *out, int batches, double span, double from, double to, 
     }
 }
 
-int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, int anchor, int anchor_abs, double beta,
-                      int zero_temperature, uint64_t seed, double burn, double span, int batches, int64_t most, int most_edges,
-                      double seconds, double *out, int *edges_out, int *m_out, int64_t *events, int64_t *last_fall,
-                      double *rate_left, int *ended) {
-    Graph *g = opened(n, m, edges, coupling, anchor, anchor_abs, beta, zero_temperature, seed);
-    double *rates = calloc((size_t)n * n, sizeof *rates), *of_row = calloc(n, sizeof *of_row);
-    if (!g || !rates || !of_row) {
-        free(g);
-        free(rates);
-        free(of_row);
+static void refresh_near(Graph *g, Rates *r, int a, int b) {
+    uint64_t near[WORDS] = {0};
+    near[a >> 6] |= 1ull << (a & 63);
+    near[b >> 6] |= 1ull << (b & 63);
+    for (int step = 0; step < g->reach; step++) {
+        uint64_t wider[WORDS];
+        memcpy(wider, near, sizeof wider);
+        EACH(x, near, g->words) for (int w = 0; w < g->words; w++) wider[w] |= g->row[x][w];
+        memcpy(near, wider, sizeof near);
+    }
+    EACH(u, near, g->words) for (int v = 0; v < g->n; v++) {
+        if (v == u || (v < u && (near[v >> 6] >> (v & 63) & 1))) continue;
+        int low = u < v ? u : v, high = u < v ? v : u;
+        set(r, low, high, rate(g, low, high));
+    }
+}
+
+int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, const double *degree_change,
+                      const double *degree_size, double beta, int zero_temperature, uint64_t seed, double burn, double span,
+                      int batches, int64_t most, int most_edges, double seconds, double *out, int *edges_out, int *m_out,
+                      int64_t *events, int64_t *last_fall, double *rate_left, int *ended) {
+    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, zero_temperature, seed);
+    Rates r = {.n = n, .blocks = (n + BLOCK - 1) / BLOCK};
+    r.of_pair = calloc((size_t)n * n, sizeof *r.of_pair);
+    r.of_block = calloc((size_t)n * r.blocks, sizeof *r.of_block);
+    r.of_row = calloc(n, sizeof *r.of_row);
+    r.stale = calloc(n, sizeof *r.stale);
+    if (!g || !r.of_pair || !r.of_block || !r.of_row || !r.stale) {
+        closed(g, &r);
         return -1;
     }
     double now[KEPT] = {0}, at = -burn, total = 0, stop = (double)clock() / CLOCKS_PER_SEC + seconds;
@@ -227,54 +290,33 @@ int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, in
             now[KEPT_TRIANGLES] += common(g, a, b);
             now[KEPT_SQUARES] += squares_on(g, a, b);
         }
-        for (int b = a + 1; b < n; b++) rates[(size_t)a * n + b] = rate(g, a, b);
-        of_row[a] = sum(rates + (size_t)a * n, a + 1, n);
+        for (int b = a + 1; b < n; b++) set(&r, a, b, rate(g, a, b));
     }
     now[KEPT_TRIANGLES] /= 3;
     now[KEPT_SQUARES] /= 4;
     memset(out, 0, sizeof(double) * KEPT * batches);
     *events = *last_fall = 0;
     for (;;) {
-        total = sum(of_row, 0, n);
+        total = added_up(&r);
         double until = total > NOTHING_LEFT ? at + 1 / total : INFINITY;
         keep(out, batches, span, at, until, now);
         at = until;
         *ended = total <= NOTHING_LEFT ? ENDED_AT_REST : at >= span ? ENDED_BY_SPAN : *events >= most ? ENDED_BY_EVENTS
                  : now[KEPT_EDGES] > most_edges ? ENDED_BY_CAP : (double)clock() / CLOCKS_PER_SEC > stop ? ENDED_BY_SECONDS : -1;
         if (*ended >= 0) break;
-        double pick = uniform(g) * total;
-        int a = 0, b;
-        while (a < n - 2 && pick >= of_row[a]) pick -= of_row[a++];
-        const double *row = rates + (size_t)a * n;
-        for (b = a + 1; b < n - 1 && pick >= row[b]; b++) pick -= row[b];
-        if (row[b] <= 0) continue;
-        int triangles, squares, sign = has(g, a, b) ? -1 : 1;
+        int a, b, triangles, squares;
+        if (!drawn(&r, uniform(g) * total, &a, &b)) continue;
+        double da = g->degree[a], db = g->degree[b], sign = has(g, a, b) ? -1 : 1;
         double change = sign * with_less_without(g, a, b, &triangles, &squares);
-        double before = (double)g->degree[a] * g->degree[a] + (double)g->degree[b] * g->degree[b];
         flip(g, a, b);
         now[KEPT_EDGES] += sign;
-        now[KEPT_DEGREE_SQUARES] += (double)g->degree[a] * g->degree[a] + (double)g->degree[b] * g->degree[b] - before;
+        now[KEPT_DEGREE_SQUARES] += sign * 2 * (da + db) + 2;
         now[KEPT_TRIANGLES] += sign * triangles;
         now[KEPT_SQUARES] += sign * squares;
         now[KEPT_ENERGY] += change;
         *events += 1;
         if (change < 0) *last_fall = *events;
-        uint64_t near[WORDS];
-        for (int w = 0; w < g->words; w++) near[w] = g->row[a][w] | g->row[b][w];
-        near[a >> 6] |= 1ull << (a & 63);
-        near[b >> 6] |= 1ull << (b & 63);
-        if (g->coupling[SQUARE_OVERLAP]) {
-            uint64_t wider[WORDS];
-            memcpy(wider, near, sizeof wider);
-            EACH(x, near, g->words) for (int w = 0; w < g->words; w++) wider[w] |= g->row[x][w];
-            memcpy(near, wider, sizeof near);
-        }
-        EACH(u, near, g->words) for (int v = 0; v < n; v++) {
-            if (v == u || (v < u && (near[v >> 6] >> (v & 63) & 1))) continue;
-            int low = u < v ? u : v, high = u < v ? v : u;
-            rates[(size_t)low * n + high] = rate(g, low, high);
-        }
-        for (int u = 0; u < n; u++) of_row[u] = sum(rates + (size_t)u * n, u + 1, n);
+        refresh_near(g, &r, a, b);
     }
     *rate_left = total;
     *m_out = 0;
@@ -284,8 +326,6 @@ int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, in
             edges_out[2 * *m_out + 1] = v;
             *m_out += 1;
         }
-    free(g);
-    free(rates);
-    free(of_row);
+    closed(g, &r);
     return 0;
 }

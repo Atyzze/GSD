@@ -18,8 +18,11 @@ CONTRACT = "gsd-heat-bath-1"
 SOURCE = Path(__file__).with_suffix(".c")
 BUILT = Path(__file__).resolve().parents[2] / "var" / "engines"
 LARGEST = 1024
-TERMS = ("edge_count", "degree_square_sum", "wedge_count", "triangle_count", "triangle_edge_overlap", "square_count", "square_edge_overlap",
-         "induced_square_count", "degree_neighbor_gradient", "degree_anchor", "degree_anchor_abs", "degree_cube_sum", "degree_fourth_sum")
+OF_THE_GRAPH = ("edge_count", "triangle_count", "triangle_edge_overlap", "square_count", "square_edge_overlap", "induced_square_count",
+                "degree_neighbor_gradient")
+OF_A_DEGREE = {"degree_square_sum": lambda d, k: d * d, "wedge_count": lambda d, k: d * (d - 1) // 2, "degree_anchor": lambda d, k: (d - k) ** 2,
+               "degree_anchor_abs": lambda d, k: abs(d - k), "degree_cube_sum": lambda d, k: d ** 3, "degree_fourth_sum": lambda d, k: d ** 4}
+TERMS = (*OF_THE_GRAPH, *OF_A_DEGREE)
 KEPT = ("time", "edges", "degree_square_sum", "triangles", "squares", "energy")
 NO_LIMIT, FOREVER = 2 ** 62, 1e300
 ENDED = ("span", "events", "mean_degree_cap", "seconds", "at_rest")
@@ -55,7 +58,7 @@ def library_path() -> Path:
 @functools.lru_cache(maxsize=None)
 def _library() -> ctypes.CDLL:
     library, whole, real = ctypes.CDLL(str(library_path())), ctypes.c_int, ctypes.c_double
-    graph = [whole, whole, _WHOLE, _REAL, whole, whole]
+    graph = [whole, whole, _WHOLE, _REAL, _REAL, _REAL]
     library.gsd_heat_bath_changes.argtypes = [*graph, _REAL]
     library.gsd_heat_bath_run.argtypes = [*graph, real, whole, ctypes.c_uint64, real, real, whole, ctypes.c_int64, whole, real, _REAL, _WHOLE,
                                           ctypes.POINTER(whole), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(real), ctypes.POINTER(whole)]
@@ -71,13 +74,18 @@ def _graph(spec: dict, n: int, edges) -> list:
     pairs = {(min(int(u), int(v)), max(int(u), int(v))) for u, v in edges}
     if len(pairs) != len(edges) or any(u == v or u < 0 or v >= n for u, v in pairs):
         raise ValueError("the edges name a pair twice, a loop or a node that is not there")
-    coupling, anchor = np.zeros(len(TERMS)), {"degree_anchor": 0, "degree_anchor_abs": 0}
+    coupling, degree_change, degree_size = np.zeros(len(OF_THE_GRAPH)), np.zeros(n), np.zeros(n)
     for term in spec["terms"]:
-        coupling[TERMS.index(term["op"])] = coefficient(term, n)
-        if term["op"] in anchor:
-            anchor[term["op"]] = int(term["params"]["k"])
+        value, op = coefficient(term, n), term["op"]
+        if op in OF_THE_GRAPH:
+            coupling[OF_THE_GRAPH.index(op)] += value
+            continue
+        k = int((term.get("params") or {}).get("k", 0))
+        steps = value * np.array([OF_A_DEGREE[op](d + 1, k) - OF_A_DEGREE[op](d, k) for d in range(n)], dtype=float)
+        degree_change += steps
+        degree_size += np.abs(steps)
     listed = np.array(sorted(pairs) or [(0, 0)], dtype=np.int32).reshape(-1)
-    return [int(n), len(pairs), listed, coupling, anchor["degree_anchor"], anchor["degree_anchor_abs"]]
+    return [int(n), len(pairs), listed, coupling, degree_change, degree_size]
 
 
 def changes(spec: dict, n: int, edges) -> np.ndarray:

@@ -17,11 +17,12 @@ CONTRACT = "gsd-heat-bath-beside-1"
 SURVEY = Path(__file__).resolve().parents[1] / "resources" / "configs" / "campaign_engine_survey.json"
 ENGINES = ("rust", "c", "vector")
 CAP = 32.0
-BATCHES = 40
+BATCHES = 20
 APART = 4.0
 SWEEPS = 16_000
-POINTS_A_SWEEP = 32
-SECONDS = 6.0
+POINTS_A_SWEEP = 16
+SECONDS = 1.5
+BATH = {"first": 10, "tried": 5, "read": 40, "least_seconds": 3.0, "most_seconds": 60.0}
 RESOLVED = 1e-3
 AT_REST = {"mean_degree": 8.0, "sweeps": 2000, "events_a_node": 60, "seconds": 60.0}
 READ = ("edges", "degree_square_sum", "energy")
@@ -94,20 +95,22 @@ def _by_the_engine(runner, spec, n, edges, seed) -> dict:
 
 def _seconds_a_move(runner, spec, n, edges, seed) -> tuple[float, dict]:
     tried = chain(runner, spec, n, edges, random.Random(seed), 200 * n)
-    moves = max(200 * n, int(SECONDS / 4 * 200 * n / max(tried["seconds"], 1e-6)))
+    moves = max(200 * n, int(SECONDS * 200 * n / max(tried["seconds"], 1e-6)))
     return chain(runner, spec, n, edges, random.Random(seed), moves)["seconds"] / moves, tried
 
 
-def _by_the_heat_bath(spec, n, edges, seed) -> dict:
-    first = heat_bath.run(spec, n, edges, seed, span=heat_bath.FOREVER, batches=1, cap=CAP, seconds=SECONDS / 4)
-    if first["ended"] == "mean_degree_cap":
+def _by_the_heat_bath(spec, n, edges, seed, held: float) -> dict:
+    turned_over, limit = int(n + 2 * held), BATH["most_seconds"]
+    first = heat_bath.run(spec, n, edges, seed, span=heat_bath.FOREVER, batches=1, cap=CAP, most=BATH["first"] * turned_over, seconds=limit)
+    if first["ended"] in ("mean_degree_cap", "seconds"):
         return {"ended": first["ended"]}
-    span = heat_bath.FOREVER if first["ended"] == "at_rest" else float(first["time"][0])
-    tried = heat_bath.run(spec, n, first["edges"], seed + 1, span=heat_bath.FOREVER, batches=1, seconds=SECONDS / 8)
-    span = span if tried["ended"] == "at_rest" else float(tried["time"][0]) * 8
     began = time.process_time()
-    done = heat_bath.run(spec, n, first["edges"], seed + 2, span=span, batches=BATCHES, seconds=4 * SECONDS)
-    seconds, begun, means = time.process_time() - began, E.configuration_energy(spec, n, first["edges"]), done["means"]
+    tried = heat_bath.run(spec, n, first["edges"], seed + 1, span=heat_bath.FOREVER, batches=1, most=BATH["tried"] * turned_over)
+    events_read = max(BATH["read"] * turned_over, int(BATH["least_seconds"] * tried["events"] / max(time.process_time() - began, 1e-6)))
+    span = heat_bath.FOREVER if tried["ended"] == "at_rest" else float(tried["time"][0]) / tried["events"] * events_read
+    began = time.process_time()
+    done = heat_bath.run(spec, n, tried["edges"], seed + 2, span=span, batches=BATCHES, seconds=limit)
+    seconds, begun, means = time.process_time() - began, E.configuration_energy(spec, n, tried["edges"]), done["means"]
     return {**_read(np.column_stack([means[:, 0], means[:, 1], means[:, 4] + begun])), "ended": done["ended"], "seconds": seconds,
             "events": done["events"]}
 
@@ -132,12 +135,14 @@ def settled(spec: dict, n: int, seed: int, engines) -> dict:
     row = {"terms": [term["op"] for term in spec["terms"]], "beta": spec["dynamics"]["beta"], "nodes": n}
     if any(run["ended"] == "mean_degree_cap" for run in known):
         return {**row, "word": "fills"}
-    bath, held = [_by_the_heat_bath(spec, n, edges, seed) for edges in begun], known[0].pop("held")
-    known[1].pop("held")
+    held = [run.pop("held") for run in known][0]
+    bath = [_by_the_heat_bath(spec, n, edges, seed, run["mean"][0]) for edges, run in zip(begun, known, strict=True)]
     timed = {name: _seconds_a_move(runner_of(name), spec, n, held, seed) for name in engines}
     row |= {"engine": known, "heat_bath": bath, "seconds_a_move": {name: seconds for name, (seconds, _tried) in timed.items()},
             "engines_alike": len({(tuple(sorted(tried["edges"])), tried["energy"], tried["taken"]) for _seconds, tried in timed.values()}) == 1}
-    if any(run["ended"] in ("mean_degree_cap", "seconds") for run in bath) or apart(*known) > APART or apart(*bath) > APART:
+    if any(run["ended"] == "seconds" for run in bath):
+        return {**row, "word": "too slow for the heat bath"}
+    if any(run["ended"] == "mean_degree_cap" for run in bath) or apart(*known) > APART or apart(*bath) > APART:
         return {**row, "word": "not settled"}
     pooled = both(*known), both(*bath)
     row["errors_apart"] = apart(*pooled)

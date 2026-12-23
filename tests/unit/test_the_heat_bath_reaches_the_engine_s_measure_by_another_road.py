@@ -30,13 +30,25 @@ MIXED = _law(("edge_count", 0.3, None), ("triangle_count", -0.8, None), ("square
 EVERY_TERM = _law(*[(op, 0.1 + 0.07 * at, _anchor(op)) for at, op in enumerate(heat_bath.TERMS)])
 
 
-@pytest.mark.parametrize("spec", [*[_law((op, 0.7, _anchor(op))) for op in heat_bath.TERMS], EVERY_TERM, *[_law(("square_count", 0.7, None), scale=scale) for scale in SCALES]])
+TWO_ANCHORS = _law(("degree_anchor", 0.4, 1), ("degree_fourth_sum", 0.01, None), ("degree_anchor", -0.3, 3), ("degree_anchor_abs", 0.2, 2), ("degree_anchor_abs", 0.5, 4))
+
+
+@pytest.mark.parametrize("spec", [*[_law((op, 0.7, _anchor(op))) for op in heat_bath.TERMS], EVERY_TERM, TWO_ANCHORS, *[_law(("square_count", 0.7, None), scale=scale) for scale in SCALES]])
 def test_each_pair_changes_the_energy_by_what_the_definitions_say(spec):
     G = exact_moves.graphs(5)
     energy = {kind: exact_moves.energy_by_definition(spec, 5, G.edges(kind)) for kind in G.kinds}
     for kind in G.kinds:
         expected = [energy[G.first[kind | 1 << at]] - energy[G.first[kind & ~(1 << at)]] for at in range(len(G.pairs))]
         assert heat_bath.changes(spec, 5, G.edges(kind)) == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize("op", [op for op in heat_bath.TERMS if op != "edge_count"])
+def test_the_rates_kept_from_event_to_event_are_those_of_the_graph_it_ends_on(op):
+    law, n = _law(("degree_anchor", 0.2, 4), ("degree_anchor", 0.1, 5), (op, 0.03 if op != "degree_fourth_sum" else 1e-4, _anchor(op)), beta=0.5), 70
+    done = heat_bath.run(law, n, [], 2, span=heat_bath.FOREVER, most=700)
+    afresh = heat_bath.run(law, n, done["edges"], 2, span=heat_bath.FOREVER, most=0)
+    assert done["events"] == 700 and len(done["edges"]) > n
+    assert done["rate_left"] == pytest.approx(afresh["rate_left"], rel=1e-12)
 
 
 def test_a_larger_graph_changes_as_the_engine_says():
