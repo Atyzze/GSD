@@ -121,6 +121,9 @@ def test_a_worker_takes_the_bench_s_runs_before_smaller_ones_the_dex_s_check_has
     from graph_scale_dynamics.services.worker import main as W
     repo, _home, _law = classed
     B.press(repo, [4096], ENGINES)
+    armed = json.loads(_jobs(repo)[0]["spec_json"])
+    armed["execution"].setdefault("one_shot", {})["run_length_floor_from"] = 64
+    repo.conn.execute("UPDATE jobs SET spec_json=? WHERE n=4096", (json.dumps(armed),))
     repo.conn.execute("UPDATE jobs SET requested_by='decider', n=64, priority=1 WHERE job_id=?", (_jobs(repo)[0]["job_id"],))
     assert len(pressed.waiting(repo)) == 7 and {row["n"] for row in pressed.waiting(repo)} == {4096}
     taken = W.claim_simulation_for_owner(repo, "a worker")

@@ -481,7 +481,8 @@ smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
 says nothing): at 1,048,576 only rest, the degree cap or the budget ends it. `limits.unmoved_starts_run_to` is how long a start that has taken no move must go on before it may be called at rest, unless
 the paper proves it unable to move (`proved_starts.unmoved_runs_to`, `one_shot.unmoved`): 23 lattice starts of 195 were called at rest at their first look with a move open to them.
 **A run waits for a smaller size of its start** that is queued or running, doubling its length meanwhile, since that size sets its floor. A seed pressed for goes before whatever was not, so since 1135 it waits
-only for what runs or was pressed for too; until then a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
+only for what runs or was pressed for too, once taken and, since the engines' bench asked for one size alone (2026-12-23), before a worker takes it as well (`repo_jobs.SMALLER_SIZES_ENDED`);
+until 1135 a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
 floor and only waits is at rest when its budget ends.
 `limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length; and a run that passed its
 checks is at rest where its budget ends before the floor, which its record says (`under_its_floor`). `limits.moving_starts_run_to` (`scheduling/spent_budgets.py`): at a finite temperature a start none of whose
@@ -2253,7 +2254,7 @@ next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's
 serves and by size, and each choice about the edge search priced against all of them; read by
 `tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
-or running; across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
+or running (a job the operator pressed for waits only for those running or pressed for too); across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
 first chunk (`one_shot.run_one_shot`) and doubles while a smaller size of its law runs anywhere. The bundle's chains
 table keeps the floor each run read. **The Dex page's payload** (1076, `operations/focus_folds.py`): `focus_route.slim_answer` is `/api/focus`, every
 fold's rows left out and counted under `folded`; `focus_route.fold_of` is `/api/focus/fold?name=`, routed through
