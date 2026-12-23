@@ -21,6 +21,7 @@ No schema change; it goes over a running folder.
 ## Mended in the merge
 
 - **Every law saved on the Custom page opened a campaign of its own** in a folder where no law had been pushed yet, which is every new folder of 198: the campaign was made and not remembered, and the page then offered no starts. It is remembered now.
+- **An installed copy lacked the second sampler's C file** (`research/heat_bath.c`): the packaging list named no such file. It is named now (`pyproject.toml`). The release's own check of the wheel found it.
 
 ## What it does not do
 
