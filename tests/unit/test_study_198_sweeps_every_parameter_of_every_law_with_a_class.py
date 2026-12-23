@@ -108,3 +108,10 @@ def test_the_edges_and_the_moves_are_counted_against_their_bars():
     assert found["holds"] is True and "of 1 laws at zero temperature 1 have a limit in the moves: 1 in the locality, 0 in the share of swaps" in found["read"]
     said = T.reported(edges, [_swept("a")])
     assert said["edges"][LS.LOCK] == {"edges": 9, "by_chance": 1.0} and said["a_limit_in_every_parameter"] == 0
+
+
+def test_a_law_with_a_start_not_read_has_no_class_and_owes_no_limits():
+    from tools import study_198_reading as T
+    rows = [{"law": "a", "class": "kept: bcc; dark: empty, random, square, triangular, cubic, fcc, 4D"},
+            {"law": "b", "class": "refused: square; dark: empty, random, triangular, cubic, bcc, fcc, 4D"}, {"law": "c", "class": "dark: empty; unread: random"}, {"law": "d", "class": None}]
+    assert T.with_a_class(rows) == {"a"}
