@@ -33,7 +33,7 @@ Study 198 was started here in a folder of its own on two workers, with the compa
 
 ## What the operator decides
 
-Nothing new. Merge 1137 and 1138, then this, and start 198 in a new, empty folder with the newest dex in its `import/`.
+Nothing new. Merge 1138, then this, and start 198 in a new, empty folder with the newest dex in its `import/`.
 
 ## Verification
 
