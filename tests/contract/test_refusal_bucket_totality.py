@@ -36,28 +36,6 @@ def test_bucket_for_rung_executes_on_every_code():
         assert isinstance(bucket, Bucket), f"{code.value} did not produce a Bucket"
 
 
-def test_the_scorer_survives_a_refusal_code_on_a_rung():
-    from graph_scale_dynamics.research.stability_score import score_rung_rows
-
-    def row(n, refusal=None):
-        summary = {p: {"valid": True, "mean": 1.0, "se": 0.01} for p in ("d_s", "d_V", "d_w")}
-        if refusal:
-            summary["d_B"] = {"valid": False}
-            summary["probe_refusals"] = {"d_B": {refusal: 3}}
-        else:
-            summary["d_B"] = {"valid": True, "mean": 1.5, "se": 0.01}
-        summary["connected_fraction"] = 1.0
-        return {"n": n, "summary": summary,
-                "terminal_classification": "EQUILIBRATED_ACTIVE"}
-
-    for code in RefusalCode:
-        rows = [row(64, code.value), row(256, code.value),
-                row(1024), row(4096), row(16384)]
-        scored = score_rung_rows(rows, floors={}, floors_by_n={}, connectivity_floor=0.9)
-        assert scored["buckets"]["d_B"] is not None, (
-            f"scoring a block whose early rungs refused with {code.value} produced no bucket")
-
-
 def test_an_unmapped_code_names_its_recovery():
     sentinel = RefusalCode.NOT_POWER_LAW
     saved = _CODE_TO_BUCKET.pop(sentinel)

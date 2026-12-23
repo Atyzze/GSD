@@ -9,9 +9,7 @@ PACKAGE = ROOT / "graph_scale_dynamics"
 CITATION = re.compile(r"\((?:[5-8]\d\d)(?:[,;] ?[^)]{0,60})?\)"
                       r"|\b(?:since|before|from build|until|after|at build|build) [5-8]\d\d\b")
 KEPT = {
-    "graph_scale_dynamics/research/stability_score.py": "a value in a law's recorded stability, part of its outputs",
     "graph_scale_dynamics/scaleflow/equilibration.py": "a note in a law's outputs, which outputs_of_a_law holds fixed",
-    "graph_scale_dynamics/research/claim_ledger.py": "a pointer into docs/HISTORY.md, where the builds are the history",
     "graph_scale_dynamics/research/document_claims.py": "the documents' own words, held as written; the docs keep theirs",
 }
 

@@ -134,7 +134,7 @@ says whether you moved it; the lane runs its freeze and calibration checks
     graph_scale_dynamics/reporting/      the study bundle and its tables
     graph_scale_dynamics/decisions/      the decision engine, the evidence it reads, the decider
     graph_scale_dynamics/observability/  the readings the dashboard panels are views of
-    graph_scale_dynamics/research/       the stability score, the atlas
+    graph_scale_dynamics/research/       the known families, the atlas
     calibration/                         probe windows, the seed table
     tools/                               bring-up, release, audits, benchmarks
 

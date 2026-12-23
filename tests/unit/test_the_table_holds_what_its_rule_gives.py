@@ -136,9 +136,9 @@ def test_a_family_s_fingerprint_covers_the_module_its_builder_lives_in(tmp_path)
     assert moved == set(NEW_FAMILIES[:4]), "a change to the starts' builders makes their cells stale, and no others"
 
 
-def test_the_stability_score_matches_a_law_to_the_families_it_always_did():
+def test_a_law_is_matched_to_the_families_it_always_did():
     from graph_scale_dynamics.calibration import fingerprint
-    from graph_scale_dynamics.research import stability_score as S
+    from graph_scale_dynamics.research import control_family as S
 
     def cell(family):
         return {"status": "ok", "family": family, "n": 4096, "science_fingerprint": fingerprint.science_fingerprint(),
@@ -146,4 +146,4 @@ def test_the_stability_score_matches_a_law_to_the_families_it_always_did():
                 "channels": {"d_s": {"valid": True, "value": 3.0, "se": 0.05}}}
     table = {"cells": {name: cell(name) for name in ("periodic_cubic_lattice", "periodic_cubic_quotient")}}
     assert set(S.control_family_reference(table)) == {"periodic_cubic_lattice"}, (
-        "a table that holds the six families of 765 changes nothing the stability score reads")
+        "a table that holds the six families of 765 changes nothing a law is matched to")
