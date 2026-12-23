@@ -328,7 +328,7 @@ function engineDecisionText(d){
   return `done at N=${d.at_n}`;
 }
 function topDepthText(x){
-  const id=String(x.candidate_id), top=Number(x.stability_top_rung)||null, parts=[];
+  const id=String(x.candidate_id), top=Number(x.top_rung)||null, parts=[];
   if(top) parts.push(`measured to N=${top}`);
   const act=((last&&last.active)||[]).find(a=>String(a.candidate_id)===id);
   const deeper=act?(act.running||[]).map(r=>+r.n).filter(n=>!top||n>top):[];
@@ -748,11 +748,11 @@ const BAND_HELP={
   tier4:{title:'4 probes: all four settled',
     body:'Every channel settled on this law: d_s, d_V, d_B and d_w, but they do not agree by the Einstein relation d_s = 2 d_f / d_w within its tolerance, so they are not yet one geometry: the band above holds the chains where they do. Hover a point for how far the relation misses.'},
   tier3:{title:'3 probes settled',
-    body:'Three of the four independent channels settled on this law. A single settled probe is weak evidence: build 274 measured 78 of 104 CONVERGED blocks as probes drifting monotonically, too coarsely measured to notice they were still climbing. Agreement across channels that fail differently is the cheapest check on that. A law settling on all four has its own band above this one.'},
+    body:'Three of the four independent channels settled on this law. A single settled probe is weak evidence. Agreement across channels that fail differently is the cheapest check on that. A law settling on all four has its own band above this one.'},
   tier2:{title:'2 probes settled',
     body:'Two of the four channels settled. Read which two before believing it: d_w is tied to the other channels by the Einstein relation rather than independent of them, so d_s + d_w is closer to one channel voting twice; and the atlas shows d_V and d_B both plateau on at least one known geometry, so that pair can agree on a shared artefact. The pair is on the specimen tooltip.'},
   contracting:{title:'1 probe settled',
-    body:'At least one of the four probes has settled: its successive factor-of-four steps in N shrank toward the instrument\u2019s own noise floor, so that block scored a full 25. One probe is enough: the score is four independent blocks and this band asks whether any geometry is settling, not whether all of them are.'},
+    body:'At least one of the four probes has settled: its reading held between two sizes from N=4,096 within the margin the known lattices set. One probe is enough: this band asks whether any geometry is settling, not whether all of them are.'},
   flowing:{title:'Flowing',
     body:'No probe has settled yet. Drift persists or grows as N increases, or too few valid rungs exist to have an opinion, so no finite value should be read off these estimates. Faint marks are small worlds: the radius grows like ln N on the rungs the readings come from, so there is no dimension to read, and their box and volume readings creep up toward ln N / ln(diameter) however settled their steps look. Faint dashed marks are readings one seed of three gave, the other two refusing it at that size; in study 174 (06:26Z) the d_w readings near 4, 6.6 and 8.6 are such, on graphs in pieces or trees whose next sizes every seed refused.'}
 };
@@ -760,19 +760,10 @@ function bandCountText(count){
   const n=+count||0;
   return n?`${n.toLocaleString()} law${n===1?'':'s'}`:'none yet';
 }
-function bandOf(p){
-  if(p&&p.landscape_band)return p.landscape_band;
-  const tier=(p&&(p.stability_contracting_tier??(p.stability_contracting_probes||[]).length))|0;
-  if(tier>=4&&p&&p.einstein&&p.einstein.agree)return 'einstein';
-  if(tier>=4)return 'tier4';
-  if(tier>=3)return 'tier3';
-  if(tier===2)return 'tier2';
-  if(p&&p.contracting_band)return 'contracting';
-  return 'flowing';
-}
+function bandOf(p){return (p&&p.landscape_band)||'flowing'}
 let labelHits=[],channelCounts={},bandLayout=[];
 
-function settledOf(p){return Array.isArray(p&&p.settled_probes)?p.settled_probes:((p&&p.stability_contracting_probes)||[])}
+function settledOf(p){return (p&&p.settled_probes)||[]}
 function estimateOf(point,key){
   const v=point?.[key];
   return (typeof v==='number'&&Number.isFinite(v))?v:null;
@@ -976,9 +967,9 @@ function tooltipHtml(h,{pinned=false}={}){
   return (pinned?`<button class="tip-close" data-tip-close="1" title="unpin">×</button>`:'')
     +code+`<br>`
     +(h.withheld?withheldLine(h):`${esc(h.metric)} ${esc(h.value)} · ${esc(src)} · score ${esc(lawScoreOf(p)?lawScoreOf(p).score:'not yet')}<br>`+readingFromLine(h.from))
-    +(p.stability_control_family?`control: reproduces ${esc(p.stability_control_family)} \u00b7 points withheld<br>`:'')
+    +(p.control_family?`control: reproduces ${esc(p.control_family)}<br>`:'')
     +(p.small_world?`<b>small world</b>: the radius grows like ln N from N=${esc(Number((p.small_world.sizes||[])[0]).toLocaleString('en-US'))}, so no dimension to read<br>`:'')
-    +(p.stability_plateau_break?plateauBreakLine(p.stability_plateau_break)+'<br>':'')
+    +(p.plateau_break?plateauBreakLine(p.plateau_break)+'<br>':'')
     +`${esc(p.state?lawStatusWord(p):'measured')}`
     +(p.terms?.length?'<br>'+TERMS.html(p.terms,{compact:true}):'')
     +(pinned?'<br><span class=muted>click to open · × to unpin</span>':'');
@@ -1131,7 +1122,7 @@ const STOP_KINDS=[
    rules:['over_budget','memory_ceiling','cut','failed','deep_lane_full','invalid_spec']}];
 const STOP_KIND_OF=Object.fromEntries(STOP_KINDS.flatMap(kind=>kind.rules.map(rule=>[rule,kind.head])));
 function renderSelection(){rungLadderRow()}
-function renderHome(d){last=d;markHomeLoading();renderLive(d);renderTop();paintBlindScope();rungLadderRow();renderGatesBox();refreshStudyNow();refreshSelection();const use=landscape&&String(landscape.campaign_id)===String(campaign),pts=use?landChainPoints():[];if(use){const c=landChainCounts(),model=landscape.score_model||{},parts=model.components||{};channelCounts={d_s:c.d_s_estimates,d_V:c.d_V_estimates,d_B:c.d_B_estimates,d_w:c.d_w_estimates};
+function renderHome(d){last=d;markHomeLoading();renderLive(d);renderTop();paintBlindScope();rungLadderRow();renderGatesBox();refreshStudyNow();refreshSelection();const use=landscape&&String(landscape.campaign_id)===String(campaign),pts=use?landChainPoints():[];if(use){const c=landChainCounts();channelCounts={d_s:c.d_s_estimates,d_V:c.d_V_estimates,d_B:c.d_B_estimates,d_w:c.d_w_estimates};
 const metaHtml=`<span>${fmt(c.measured_candidates)} measured candidates</span><span title="laws with no dimension estimate on any probe. Open the Explorer and filter Estimates to \u2018refused\u2019 to list them.">${fmt(c.refused_candidates)} refused</span><span title="laws whose measurement landed outside a declared limit: at or above the mean-degree cap, or out of seed budget. A standing property of the measurements, true of history the moment it can be read \u2014 not a count of filter actions.">${fmt(c.limit_hit_candidates)} at a limit</span><span class="${(c.band_candidates?.contracting||0)+(c.band_candidates?.tier2||0)+(c.band_candidates?.tier3||0)+(c.band_candidates?.tier4||0)+(c.band_candidates?.einstein||0)?'good':''}" title="Laws in each band, by how many of the four probes settled under the score (784: between two sizes from N=4,096, on a piece of 4,096 nodes or more): 1 probe, 2, 3 and 4, as the chart's bands are labelled, and the 5th band, all four settled and the Einstein relation d_s = 2 d_f / d_w held at two sizes. In three dimensions d_B and d_w first read at 16,384 (a 3D graph of 4,096 nodes is too small across for their fits), so a 3D law reaches the 5th band only once it is read at 65,536 too. More than one settled is a stronger claim than one: two channels that fail differently agreeing is the cheapest available check on a single probe's false positives; build 274 measured 78 of 104 CONVERGED blocks as probes still drifting. Zero is the expected reading on a young campaign and is a finding, not a fault.">${fmt(c.band_candidates?.contracting||0)} at 1 probe \u00b7 ${fmt(c.band_candidates?.tier2||0)} at 2 \u00b7 ${fmt(c.band_candidates?.tier3||0)} at 3 \u00b7 ${fmt(c.band_candidates?.tier4||0)} at 4 \u00b7 ${fmt(c.band_candidates?.einstein||0)} by Einstein</span>${landChainPicker()}`;const metaKey=`${campaign}|${landscape.revision||''}|${landscape.generated_utc||''}|${landLattices}`;if(metaKey!==landMetaKey){document.getElementById('landMeta').innerHTML=metaHtml;landMetaKey=metaKey}const drawnKey=`${metaKey}|${document.documentElement.dataset.theme||''}`;if(currentPage==='home'&&drawnKey!==landDrawnKey){landDrawnKey=drawnKey;drawLandscape(pts.filter(blindScope))}}else{document.getElementById('landMeta').innerHTML='<span>complete landscape warming independently; operational UI remains live</span>';landMetaKey=null}}
 let homeLoading=null;
 let landLattices=false,landDrawnKey=null;

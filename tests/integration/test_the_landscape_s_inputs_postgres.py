@@ -7,8 +7,6 @@ import pytest
 
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
-SCANS = ("SELECT relname,seq_scan,COALESCE(idx_scan,0) AS idx_scan FROM pg_stat_user_tables "
-         "WHERE schemaname=current_schema()")
 STARTS = ("given", "square", "cubic")
 
 
@@ -61,12 +59,6 @@ def _campaign(repo, tmp_path) -> tuple[str, str]:
 def _flushed(repo) -> None:
     repo.conn.execute("SELECT pg_stat_force_next_flush()")
     repo.conn.execute("SELECT 1")
-
-
-def _scans(dsn) -> dict:
-    from graph_scale_dynamics.db.repo import Repo
-    with Repo(dsn) as repo:
-        return {r["relname"]: (int(r["seq_scan"]), int(r["idx_scan"])) for r in repo.conn.execute(SCANS).fetchall()}
 
 
 def _stamp(dsn) -> str:
@@ -140,19 +132,19 @@ def test_the_stamp_holds_still_without_writes_and_moves_with_one(isolated_postgr
 def test_a_campaign_with_no_law_read_is_drawn_without_the_table_s_control_reference(isolated_postgres_schema, tmp_path,
                                                                                        monkeypatch):
     from graph_scale_dynamics.db.repo import Repo, init_db
-    from graph_scale_dynamics.research import stability_score
+    from graph_scale_dynamics.research import control_family
     from graph_scale_dynamics.services.api import landscape_worker
     from tests.integration.slice_driver import every_chain_spec
     init_db(isolated_postgres_schema.dsn)
     asked = []
-    real = stability_score.control_family_reference
-    monkeypatch.setattr(stability_score, "control_family_reference", lambda table: asked.append(1) or real(table))
+    real = control_family.control_family_reference
+    monkeypatch.setattr(control_family, "control_family_reference", lambda table: asked.append(1) or real(table))
     with Repo(isolated_postgres_schema.dsn) as repo:
         spec = json.loads(every_chain_spec(tmp_path / "spec.json", let_through=True).read_text())
         fresh = str(repo.create_campaign(spec, search_seed=2)["campaign_id"])
         empty = landscape_worker.build_landscape(repo, fresh)
         assert asked == [] and empty["dimension_points"] == [] and empty["top_candidates"] == [], (
-            "954: a fresh batch reads no source to fingerprint the table's controls it would score nothing against")
+            "954: a fresh batch reads no source to fingerprint the table's controls it would match nothing to")
         campaign_id, _version = _campaign(repo, tmp_path)
         assert landscape_worker.build_landscape(repo, campaign_id)["dimension_points"] and asked == [1], (
-            "a batch with laws read scores them against the controls as before")
+            "a batch with laws read is matched to the controls")

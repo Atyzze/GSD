@@ -7,14 +7,13 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
 
 GUARDED_MODULES = [
     "graph_scale_dynamics.services.api.main",
     "graph_scale_dynamics.services.api.landscape_worker",
     "graph_scale_dynamics.observability.workers_now",
     "graph_scale_dynamics.scheduling.rung_eta",
-    "graph_scale_dynamics.research.stability_score",
+    "graph_scale_dynamics.research.control_family",
 ]
 
 BUILTIN_NAMES = frozenset(dir(builtins))

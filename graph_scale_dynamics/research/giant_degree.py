@@ -22,11 +22,6 @@ def line_degrees(whole: list | None, giant: list | None) -> tuple[list, list]:
     return degrees, used
 
 
-def reading(used: list) -> str | None:
-    kinds = {u for u in used if u}
-    return None if not kinds else kinds.pop() if len(kinds) == 1 else "mixed"
-
-
 def phenotype_giant_degrees(phenotype: dict) -> list:
     base = [int(n) for n in (phenotype.get("base_sizes") or [])]
     extension = [int(n) for n in (phenotype.get("extension_sizes") or []) if not base or int(n) > base[-1]]

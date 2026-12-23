@@ -32,7 +32,6 @@
     "calibration/seed_table.json",
     "graph_scale_dynamics/resources/readings/starts_known_answers_criterion.json",
     "graph_scale_dynamics/resources/readings/starts_known_answers_judged.json",
-    "graph_scale_dynamics/resources/readings/noise_floors_analysis-4.0.0.json",
     "graph_scale_dynamics/resources/readings/chained_cubic_criterion.json",
     "graph_scale_dynamics/resources/readings/chained_cubic_judged.json",
     "graph_scale_dynamics/resources/readings/certificate_known_answers_criterion_3.json",

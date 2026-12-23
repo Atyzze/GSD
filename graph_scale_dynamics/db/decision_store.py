@@ -571,21 +571,10 @@ class DecisionStore:
         return standing
 
     def control_family(self, phenotype: dict) -> str | None:
-        from graph_scale_dynamics.research.score_door import score_evidence
-        from graph_scale_dynamics.research.stability_score import (
-            control_family_reference)
-        from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
-        from graph_scale_dynamics.scheduling.limits import connectivity_floor
+        from graph_scale_dynamics.research import control_family as C
         if not hasattr(self, "_control_reference"):
-            self._control_reference = control_family_reference(self._calibration)
-        if not self._control_reference:
-            return None
-        scored = score_evidence(phenotype=phenotype, floors=noise_floors(self._calibration),
-                                floors_by_n=noise_floors_by_n(self._calibration),
-                                connectivity_floor=connectivity_floor(self.spec),
-                                control_reference=self._control_reference)
-        family = (scored.get("control_family") or {}).get("family")
-        return str(family) if family else None
+            self._control_reference = C.control_family_reference(self._calibration)
+        return C.family_of(C.vectors_of_phenotype(phenotype), self._control_reference) if self._control_reference else None
 
     def laws_in_flight_at(self, campaign_id: str, n: int) -> int:
         from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES

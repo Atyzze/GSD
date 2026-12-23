@@ -130,17 +130,6 @@ def _ensemble_codes(repo, campaign_id: str) -> dict:
     return {cid: ensemble_code(by_n) for cid, by_n in ordinals.items()}
 
 
-def _candidate_stability(phenotype, spec, rung_rows=None) -> dict | None:
-    from graph_scale_dynamics.scheduling.base_block import (
-        BASE_BLOCK_CONTRACT, base_sizes, extension_sizes)
-    from graph_scale_dynamics.scheduling.limits import connectivity_floor
-    declared = set(base_sizes(spec or {})) | set(extension_sizes(spec or {}))
-    measured = any(int(r["n"]) in declared for r in rung_rows or [])
-    if not (isinstance(phenotype, dict) and phenotype.get("contract") == BASE_BLOCK_CONTRACT) and not measured:
-        return None
-    return {"connectivity_floor": connectivity_floor(spec or {})}
-
-
 def _ensemble_code_for(repo, campaign_id: str, candidate_id: str) -> str | None:
     by_n = {
         int(row["n"]): int(row["ordinal"])

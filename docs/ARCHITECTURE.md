@@ -2939,16 +2939,14 @@ fingerprint and cells; not its adoption times) and one SHA-256 over them all; th
 (`calibration/probe_calibration.json`), its file's own SHA-256 beside the hash. Two bundles with one science hash were
 read the same way on the same table; `science_contract.same` names what differs.
 
-## The stability blocks (`research/stability_score.py`, gsd-stability-score-14)
+## A law named after a known geometry (`research/control_family.py`)
 
-Five blocks, the mean degree and the four probes of the chain from empty, each saying whether its quantity settles
-over the law's valid rungs, with a bucket saying why; the gates (no metric structure, control family, density flowing)
-relabel a settled block's bucket; the branching line's left at 790. No total is summed: reports 04, 05, 10 and 22, the landscape and
-the bundle's reading classify laws by the blocks and gates. A d_s step with a measured error is judged as the decision
-engine judges it, within twice that error plus a known geometry's finite-size drift (`research/d_s_slack.py`); the
-noise floors are `research/noise_floors.py`.
+One score is in force, the law score ("The scores"), and Home's map bands every law by it alone; a law the score board has
+not reached yet reads as not settled. Two readings of a law's own rungs stand beside it on a point's hover: the family of
+the calibration table that every probe agrees with at three rungs or more, its deepest among them, at the family's mean
+degree (`family_of`), and the last plateau of d_s that then moved (`broken_plateau`, `research/plateau_break.py`).
 
-Nothing reads the score or the blocks to buy, park or stop a law. They order a full deep lane's waiters
+Nothing reads the score or the family to buy, park or stop a law. They order a full deep lane's waiters
 (`db/decision_store.laws_waiting_for_the_lane`, with `DecisionStore.control_family`; `docs/DECISIONS.md`, "The
 lanes").
 

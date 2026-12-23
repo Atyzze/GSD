@@ -196,9 +196,3 @@ def test_the_starts_group_on_distances_as_computed():
     from graph_scale_dynamics.observability import starts_reading as F
     assert F.groups(["a", "b"], {F.pair_key("a", "b"): 1.0004}) == [["a"], ["b"]]
     assert F.groups(["a", "b"], {F.pair_key("a", "b"): 1.0}) == [["a", "b"]]
-
-
-def test_the_probe_step_ratios_are_judged_unrounded():
-    from graph_scale_dynamics.research.step_shape import decelerating, shown, step_ratios
-    ratios = step_ratios([1.0, 0.99999, 0.99998])
-    assert decelerating(ratios) and shown(ratios) == [1.0, 1.0], "shown 1.0, judged below one"

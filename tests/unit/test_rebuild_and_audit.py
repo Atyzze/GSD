@@ -4,7 +4,6 @@ import pytest
 
 from graph_scale_dynamics.measurements.analysis import CLUSTERING_MAX_N
 from graph_scale_dynamics.research.phenotype_rebuild import rebuild_phenotypes
-from graph_scale_dynamics.research.stability_score import density_diagnostic
 
 BASE = [64, 256, 1024, 4096, 16384]
 
@@ -145,20 +144,6 @@ def test_clustering_reaches_the_deepest_rung_any_campaign_buys():
         "campaign 1's laws at N=16,384 and above. It is the observable that "
         "separates a tree-like graph from one with loops, and its absence at "
         "depth is what stops report 27 taking a structural invariant")
-
-
-def test_every_settling_criterion_is_counted_not_only_the_weakest():
-    d = density_diagnostic([2.0, 2.60, 2.95, 2.97, 2.972], BASE)
-    assert {"not_flowing", "within_tolerance",
-            "decelerating_and_within_tolerance",
-            "decelerating_and_within_strict"}.issubset(set(d["criteria"]))
-    assert d["settled"] is True and d["flowing"] is False
-
-
-def test_the_corner_that_looks_settled_at_the_base_block_does_not():
-    d = density_diagnostic([2.698, 3.060, 3.325, 3.578, 3.789], BASE)
-    assert d["flowing"] is False, "the field the gate acts on admits it"
-    assert d["settled"] is False
 
 
 def test_the_rebuild_reads_each_rung_s_verdict_from_its_measurements(patched_repo):
