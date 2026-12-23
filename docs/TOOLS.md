@@ -896,23 +896,6 @@ Only a host with the `zstd` program can run it, and nothing else needs it: a dex
 
 No command: the rows a long run has so far, written when it fails, for the tools that run for hours.
 
-## tools/pilot_difference.py
-
-A study's bundle against another bundle of the same seeds, or a record written from one, law by law (`docs/OPERATIONS.md`,
-"The pilots"): how a replication is read against the study it replicates. No record is committed since 785. Every law
-whose last decision, depth or reading moved, by id with both values; a record is a bundle's blind laws, each with its
-decision and its readings at every size. A law a deep size's lane held (its last decision `deep_lane_full` or
-`lane_resumed` in either run, read from the bundle's `tables/decisions.ndjson.gz`) and a law named before the run are
-listed and not judged; since 806 no clock ends a seed, so a seed that ended at its budget in work is judged as any
-other. R1 asks
-only that every law of the record is in the run: a run of a larger budget holds more, counted, listed in the JSON
-(`only_in_the_run_laws`) and read as a wide pilot's (the operator, 2026-11-13 22:06). Exit 1 when a law of the record
-is missing, or one moved that none of the three explains.
-
-    python3 tools/pilot_difference.py <bundle> --against <a record, or another bundle of the same seeds> \
-        [--declared <law,law>] [--md <out>] [--json <out>]
-    python3 tools/pilot_difference.py <bundle> --record <out.json>      # write the bundle's record and stop
-
 ## tools/planted_faults.py
 
 Stable's first half, run right before study A (made at 838, contract `gsd-planted-faults-run-1`): each fault of `tests/fixtures/planted_faults.json`
@@ -1184,6 +1167,13 @@ the rule gives; `--check` says whether the committed file is that, which
 `tests/unit/test_the_table_holds_what_its_rule_gives.py` also holds.
 
     python3 tools/table_rule.py [--write | --check]
+
+## tools/lane_parts.py
+
+One lane of `tools/test_suite.py --keep`, run in parts of about three minutes (1135); the suite starts it and nobody else has to. A part that passed leaves its report and a mark in `var/gate/<the tree's digest>/`, and
+the same part of the same tree is taken from there the next time. A part that failed, or was cut off, runs again. Another tree's folder is removed.
+
+    python3 tools/lane_parts.py <lane.json, as the suite wrote it>
 
 ## tools/test_suite.py
 
