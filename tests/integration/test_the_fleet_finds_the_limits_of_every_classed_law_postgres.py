@@ -129,6 +129,7 @@ def test_the_limits_travel_with_the_dex_and_a_folder_that_reads_them_in_runs_non
     repo.conn.execute("DELETE FROM auxiliary_attempts")
     carried = limit_sweeps.put(repo, {"laws": [{"law": one}, {"law": two}]}, [{"laws": {two: written["laws"][1]}}])
     assert limit_sweeps.take_in(repo, carried) == 1 and limit_sweeps.owed(repo) == [one] and limit_sweeps.take_in(repo, carried) == 0
+    assert limit_sweeps.standing(repo)["done"] == 1 and limit_sweeps.standing(repo)["seconds_a_law"] is None, "a law that came with a dex took no time here"
 
 
 def test_a_share_that_is_no_share_is_refused():

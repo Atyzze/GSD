@@ -79,7 +79,7 @@ def test_a_film_s_row_is_read_back_as_the_page_will_show_it():
                             '"seconds": {"replay": 1.0}, "stages_made": 10, "frames": 117}'}
     found = films.shown(row)
     assert (found["n"], found["start"], found["seed"], found["film"], found["stages"], found["frames"]) == (
-        64, "empty", 3, {"artifact": "f", "file": "abc_N64_empty_seed3.mp4"}, 10, 117)
+        64, "empty", 3, {"artifact": "f", "file": "C9_abc_N64_empty_seed3.mp4"}, 10, 117)
     assert films.attempt_id("abc" * 10, 64, "square", 2) == "film-abcabcabcabcabca-square-n64-s2"
 
 

@@ -251,7 +251,7 @@ def table_rows(repo):
 
 def standing(repo) -> dict:
     counts = {str(row["status"]): int(row["c"]) for row in repo.conn.execute("SELECT status, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? GROUP BY status", (WORK_KIND,)).fetchall()}
-    spent = repo.conn.execute("SELECT COALESCE(SUM(wall_seconds),0) AS s, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? AND status=?", (WORK_KIND, DONE)).fetchone()
+    spent = repo.conn.execute("SELECT COALESCE(SUM(wall_seconds),0) AS s, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? AND status=? AND wall_seconds IS NOT NULL", (WORK_KIND, DONE)).fetchone()
     left = len(owed(repo))
     typical = float(spent["s"]) / int(spent["c"]) if int(spent["c"]) else None
     return {"contract": CONTRACT, "share": share_of(repo), "done": counts.get(DONE, 0), "running": counts.get(RUNNING, 0), "failed": counts.get(FAILED, 0), "owed": left,
