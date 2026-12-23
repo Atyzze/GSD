@@ -1832,9 +1832,14 @@ the share of swaps were tried among the numbers and told nothing more, so they a
 held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told" under "on paper". A start that was not read
 tells nothing and is not judged.
 
-**A class as a region of the weights** (1141, `classes/regions.py`). At zero temperature two things of a law are known without a run: which starts no single move can leave, each of them a set of inequalities of the
-weights, and what the degree at which a node's energy is least comes to (nothing, pieces, strings, a web, the cap). The laws of which both are the same are a region. A class's page names the region most of its laws lie in,
-how many do, and which other classes lie there; the Dex page lists the regions. The lock itself is worked out in one place, `class_limits.locked`, for the regions, the limits and the told ends.
+**A class as a region of the weights** (1141, `classes/regions.py`; `gsd-class-regions-2` since 1143). At zero temperature some things of a law are known without a run: which starts no single move can leave, each of them a set of
+inequalities of the weights; what the degree at which a node's energy is least comes to (nothing, pieces, strings, a web, the cap); where that is nothing, whether a small knot of links stands by itself; and whether nearly
+every move stays near by (95% or more). The laws of which all of these are the same are a region. A class's page names the region most of its laws lie in, how many do, and which other classes lie there; the Dex page lists
+the regions. The lock itself is worked out in one place, `class_limits.locked`, for the regions, the limits and the told ends.
+
+**A knot that stands by itself** (1143, `research/knots.py`, `gsd-knots-1`). A law whose energy a node is least at no link should empty. It does unless a small graph can stand alone: a knot stands where taking away any one of its links
+costs energy, which is an inequality of the weights (a triangle stands while -6 w(degree_square_sum) - w(triangle_count) > 0). Every connected graph of up to four links is tried, ten of them, then cliques, pairs of sides, stars
+and rings of up to twelve nodes. It is used in the regions, in the told ends (`ends_told`, `gsd-ends-told-2`), and on a law's and a class's page. `tools/knots_test.py` is its test on laws drawn after its criterion was committed.
 
 **Which terms make a class** (1140, `classes/links.py`). A term is named with its side: it costs (weight above zero) or pays. What is counted is sets of such terms, not laws, since the laws of one set are often near
 copies. A term makes an end where the sets that reached it hold it more often than a blind draw of as many sets would (hypergeometric), and never makes it where none holds it though a blind draw would; the bar is one in
