@@ -1,0 +1,103 @@
+from __future__ import annotations
+
+import ctypes
+import functools
+import hashlib
+import os
+import platform
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from graph_scale_dynamics.dsl.dsl import coefficient
+
+CONTRACT = "gsd-heat-bath-1"
+SOURCE = Path(__file__).with_suffix(".c")
+BUILT = Path(__file__).resolve().parents[2] / "var" / "engines"
+LARGEST = 1024
+TERMS = ("edge_count", "degree_square_sum", "wedge_count", "triangle_count", "triangle_edge_overlap", "square_count", "square_edge_overlap",
+         "induced_square_count", "degree_neighbor_gradient", "degree_anchor", "degree_anchor_abs", "degree_cube_sum", "degree_fourth_sum")
+KEPT = ("time", "edges", "degree_square_sum", "triangles", "squares", "energy")
+NO_LIMIT, FOREVER = 2 ** 62, 1e300
+_WHOLE = np.ctypeslib.ndpointer(np.int32, flags="C")
+_REAL = np.ctypeslib.ndpointer(np.float64, flags="C")
+
+
+def covers(spec: dict) -> bool:
+    return {term["op"] for term in spec["terms"]} <= set(TERMS)
+
+
+def _flags() -> list[str]:
+    return ["-O3", "-fPIC", "-shared", "-std=gnu11", *(["-mpopcnt"] if platform.machine() in ("x86_64", "AMD64") else [])]
+
+
+def library_path() -> Path:
+    built = BUILT / f"libgsd_heat_bath-{hashlib.sha256(SOURCE.read_bytes() + ' '.join(_flags()).encode()).hexdigest()[:16]}.so"
+    if built.is_file():
+        return built
+    compiler = shutil.which(os.environ.get("CC") or "cc") or shutil.which("gcc")
+    if compiler is None:
+        raise RuntimeError("the heat bath needs a C compiler, and this machine has none")
+    built.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=built.parent) as scratch:
+        made = Path(scratch) / built.name
+        done = subprocess.run([compiler, *_flags(), "-o", str(made), str(SOURCE), "-lm"], capture_output=True, text=True)
+        if done.returncode != 0:
+            raise RuntimeError(f"the heat bath did not compile: {done.stderr.strip()[:2000]}")
+        made.replace(built)
+    return built
+
+
+@functools.lru_cache(maxsize=None)
+def _library() -> ctypes.CDLL:
+    library, whole, real = ctypes.CDLL(str(library_path())), ctypes.c_int, ctypes.c_double
+    graph = [whole, whole, _WHOLE, _REAL, whole, whole]
+    library.gsd_heat_bath_changes.argtypes = [*graph, _REAL]
+    library.gsd_heat_bath_run.argtypes = [*graph, real, whole, ctypes.c_uint64, real, real, whole, ctypes.c_int64, _REAL, _WHOLE,
+                                          ctypes.POINTER(whole), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(real)]
+    return library
+
+
+def _graph(spec: dict, n: int, edges) -> list:
+    if not 2 <= int(n) <= LARGEST:
+        raise ValueError(f"the heat bath holds a rate for every pair and runs 2 to {LARGEST:,} nodes, not {int(n):,}")
+    beyond = sorted({term["op"] for term in spec["terms"]} - set(TERMS))
+    if beyond:
+        raise ValueError(f"the heat bath does not count {', '.join(beyond)}")
+    pairs = {(min(int(u), int(v)), max(int(u), int(v))) for u, v in edges}
+    if len(pairs) != len(edges) or any(u == v or u < 0 or v >= n for u, v in pairs):
+        raise ValueError("the edges name a pair twice, a loop or a node that is not there")
+    coupling, anchor = np.zeros(len(TERMS)), {"degree_anchor": 0, "degree_anchor_abs": 0}
+    for term in spec["terms"]:
+        coupling[TERMS.index(term["op"])] = coefficient(term, n)
+        if term["op"] in anchor:
+            anchor[term["op"]] = int(term["params"]["k"])
+    listed = np.array(sorted(pairs) or [(0, 0)], dtype=np.int32).reshape(-1)
+    return [int(n), len(pairs), listed, coupling, anchor["degree_anchor"], anchor["degree_anchor_abs"]]
+
+
+def changes(spec: dict, n: int, edges) -> np.ndarray:
+    out = np.empty(n * (n - 1) // 2)
+    if _library().gsd_heat_bath_changes(*_graph(spec, n, edges), out) != 0:
+        raise MemoryError("the heat bath found no room for the graph")
+    return out
+
+
+def run(spec: dict, n: int, edges, seed: int, *, span: float, burn: float = 0.0, batches: int = 20, most: int = NO_LIMIT) -> dict:
+    dynamics = spec["dynamics"]
+    out, ended = np.empty((int(batches), len(KEPT))), np.empty(n * (n - 1), dtype=np.int32)
+    count, events, last_fall, left = ctypes.c_int(), ctypes.c_int64(), ctypes.c_int64(), ctypes.c_double()
+    failed = _library().gsd_heat_bath_run(*_graph(spec, n, edges), float(dynamics["beta"]), int(bool(dynamics.get("zero_temperature"))), int(seed),
+                                          float(burn), float(span), int(batches), int(most), out, ended, ctypes.byref(count), ctypes.byref(events),
+                                          ctypes.byref(last_fall), ctypes.byref(left))
+    if failed:
+        raise MemoryError("the heat bath found no room for a rate of every pair")
+    covered = out[out[:, 0] > 0]
+    return {"contract": CONTRACT, "edges": [tuple(pair) for pair in ended[:2 * count.value].reshape(-1, 2).tolist()], "events": events.value,
+            "last_fall": last_fall.value, "rate_left": left.value, "time": covered[:, 0], "means": covered[:, 1:] / covered[:, :1]}
+
+
+__all__ = ["CONTRACT", "FOREVER", "KEPT", "LARGEST", "TERMS", "changes", "covers", "library_path", "run"]
