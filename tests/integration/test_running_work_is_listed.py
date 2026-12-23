@@ -78,7 +78,6 @@ def test_the_distribution_is_a_declared_key_even_when_empty(isolated_postgres_sc
 def test_a_seed_whose_worker_commits_reads_committing_not_evolving(campaign_with_a_deep_queue):
     from graph_scale_dynamics.db.repo import Repo
     from graph_scale_dynamics.services.api.main import build_fast_overview
-    from graph_scale_dynamics.services.api.overview import build_overview
     from graph_scale_dynamics.services.worker.main import COMMITTING
 
     dsn, campaign_id = campaign_with_a_deep_queue
@@ -89,10 +88,9 @@ def test_a_seed_whose_worker_commits_reads_committing_not_evolving(campaign_with
             repo.conn.execute("UPDATE campaign_candidates SET state='BASE_BLOCK_RUNNING' WHERE candidate_id=?", (law,))
         repo.heartbeat("worker-a", {"job": f"j-{committing}", "phase": COMMITTING, "elapsed": 9.0}, paced=True)
         repo.heartbeat("worker-b", {"job": f"j-{evolving}", "elapsed": 9.0}, paced=True)
-        for overview in (build_fast_overview(repo, campaign_id), build_overview(repo, campaign_id)):
-            phases = {str(row["candidate_id"]): [run.get("phase") for run in row.get("running") or []]
-                      for row in overview.get("active") or []}
-            assert phases[committing] == ["committing"] and phases[evolving] == [None], phases
+        phases = {str(row["candidate_id"]): [run.get("phase") for run in row.get("running") or []]
+                  for row in build_fast_overview(repo, campaign_id).get("active") or []}
+        assert phases[committing] == ["committing"] and phases[evolving] == [None], phases
         repo.heartbeat("worker-a", {"job": "j-another", "phase": COMMITTING}, paced=True)
         phases = {str(row["candidate_id"]): [run.get("phase") for run in row.get("running") or []]
                   for row in build_fast_overview(repo, campaign_id).get("active") or []}

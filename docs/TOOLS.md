@@ -14,7 +14,7 @@ The command line of the instrument; with no subcommand it is `run`.
     python3 main.py serve [--port 8765]        # the dashboard and reports without the fleet
     python3 main.py pause | resume             # stop or let new simulation and analysis claims
     python3 main.py campaign list | start --spec <file> --reason "<why>" | use <id> | provenance <id>
-    python3 main.py campaign pause <id> | resume <id> | close <id> | reopen <id> | delete <id> | archive <id>
+    python3 main.py campaign pause <id> | resume <id> | close <id> | reopen <id> | delete <id>
     python3 main.py candidate show --id <id> | submit --campaign <id> --file <spec>
     python3 main.py status --campaign <id>     # a campaign's jobs by state
     python3 main.py report --campaign <id>     # every law's rungs and decisions, printed

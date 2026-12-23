@@ -33,8 +33,8 @@ def folder(isolated_postgres_schema):
 
 
 def _whole(repo, campaign: str) -> dict:
-    from graph_scale_dynamics.services.api.overview import build_overview
-    return build_overview(repo, campaign, include_exploration=True)["exploration_map"]
+    from graph_scale_dynamics.services.api.overview import build_exploration_map
+    return build_exploration_map(repo, campaign)
 
 
 def _rows(nodes) -> dict:

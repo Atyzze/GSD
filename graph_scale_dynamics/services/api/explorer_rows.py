@@ -42,10 +42,10 @@ def node(candidate: dict, *, identity: dict, coupling: str, status: dict | None,
 
 def probed(rungs: list[dict], limits: dict) -> dict:
     from graph_scale_dynamics.scaleflow.probes import LIMIT_TERMINALS
-    from graph_scale_dynamics.services.api import overview as O
+    from graph_scale_dynamics.services.api import landscape_worker, overview as O
     return {"probes_valid": sum(1 for row in rungs for key in PROBES if O._published_dims(row["summary"]).get(key) is not None),
             "limit_hits": sorted({int(row["n"]) for row in rungs
-                                  if str(O._summary_classification(row["summary"], limits) or "") in LIMIT_TERMINALS})}
+                                  if str(landscape_worker._classification(row["summary"], limits) or "") in LIMIT_TERMINALS})}
 
 
 def newest_event(repo) -> int:

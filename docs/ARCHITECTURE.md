@@ -43,15 +43,6 @@ A folder runs any number of campaigns, each with a frozen spec: its term set (`o
 (`clone_spec`, `derive_spec`, `create_campaign`, the parent recorded). What may change is what it is given: its share
 (`workers_target`, 0 a pause), its extend-only switch and its law budget (flag `law_budget:<id>`: `top_up` proposes
 nothing past it, `law_budget_reached:<id>` records it once, `budget_state` says **done** once nothing is in flight).
-**Auto extend** (829, made to act at 830; `operations/auto_extend.py`, flag `auto_extend`, off unless set from the
-Campaigns page): at the end of every controller pass (`controller.finish_pass`), when every campaign with a law budget
-that is active or completed is finished, each gets 50 more laws (`set_law_budget`, from what it holds or its budget,
-the larger, which clears the budget's reached record so the proposer draws again) and a completed one is active again.
-Finished is the Campaigns page's **done** (`study.budget_state`: the budget reached and nothing in flight), or
-`completed`. A study's batches are continuous campaigns, never completed, so their **done** is what counts; a bounded
-campaign with a law budget is held from completing while it is on, so the fleet does not end before the pass extends
-it. A campaign without a law budget (the standing controls) neither counts nor is extended. `auto_extend_last` keeps
-the last extension, an event (`study_auto_extended`) each one.
 
 **A folder is a study**, chosen at its first start and recorded in `var/study.json` (`operations/study_record.py`,
 `study.study_choice`); its name chooses nothing. No `--study`: the default study (`operations/study.py`, `start_study`:

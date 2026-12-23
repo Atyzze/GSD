@@ -19,25 +19,20 @@ from graph_scale_dynamics.measurements.analysis import select_best_runs
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.observability import law_status, workers_now
 from graph_scale_dynamics.observability.rung_distribution import rung_distribution_for
-from graph_scale_dynamics.operations import campaign_control
 from graph_scale_dynamics.operations.compute_ecology import memory_room
 from graph_scale_dynamics.operations.lifecycle_recovery import decision_backlog_alerts, stranded_work_alerts
 from graph_scale_dynamics.research.coupling import COUPLING_STRATA, coupling_stratum
 from graph_scale_dynamics.research.law_identity import identity_context, node_identity
 from graph_scale_dynamics.research.proposal_intelligence import (
-    SCALING_PROFILES, SEARCH_SPACE_VERSION, scaling_profile,
+    SCALING_PROFILES,
 )
-from graph_scale_dynamics.research.proposal_memory import FAMILY_MEMORY_VERSION
-from graph_scale_dynamics.research.search_measure import SEARCH_MEASURE_VERSION
 from graph_scale_dynamics.scaleflow.equilibration import rung_certified
 from graph_scale_dynamics.scaleflow.flow import summary_dimensions as _summary_dims
-from graph_scale_dynamics.scheduling.cpu import configured_monitor_ceiling, cpu_topology
+from graph_scale_dynamics.scheduling.cpu import cpu_topology
 from graph_scale_dynamics.scheduling.memory import (
-    admission_headroom, aggregate_launch_budget_bytes, effective_hard_fraction, memory_deferred_simulations,
+    admission_headroom, memory_deferred_simulations,
     recorded_lease_reservations,
 )
-from graph_scale_dynamics.scheduling.rungs import extension_enabled, next_unmeasured_rung, rung_extension_config
-from graph_scale_dynamics.scheduling.runtime import observed_profile, predict_wall
 from graph_scale_dynamics.services.api import campaign_manager, explorer_rows, kept_parts
 from graph_scale_dynamics.services.api.host import (
     _cpu_iowait_percent, _note_swallowed, _service_process_sample, host_snapshot,
@@ -56,7 +51,6 @@ OP_SHORT = {"edge_count": "E", "degree_anchor": "(d-{k})²", "degree_anchor_abs"
             "square_edge_overlap": "□overlap", "ollivier_curvature": "κ"}
 SCALE_SHORT = {"one": "", "log_N": "·lnN", "inv_log_N": "/lnN", "inv_N": "/N",
                "inv_sqrt_N": "/√N"}
-_CAMPAIGN_STATS_CACHE: dict[str, tuple[str, float, dict]] = {}
 
 
 def _films_making(repo) -> list[dict]:
@@ -158,19 +152,6 @@ def _ensemble_code_for(repo, campaign_id: str, candidate_id: str) -> str | None:
         )
     }
     return ensemble_code(by_n) if by_n else None
-
-
-def _child_campaigns_with_generation(repo: Repo, parent_campaign: dict) -> list[dict]:
-    rows = repo.child_campaigns(parent_campaign["campaign_id"])
-    for row in rows:
-        row["spec_generation"] = None
-    return rows
-
-
-def _proposal_mode(spec: dict) -> str:
-    proposer = spec.get("proposer") or {}
-    family_memory = proposer.get("family_memory") or {}
-    return str(family_memory.get("mode", "off" if proposer == {} else "shadow"))
 
 
 def normalize_base_path(value: str | None) -> str:
@@ -275,17 +256,6 @@ def equilibration_rows(measurements: list[dict], policy: dict) -> list[dict]:
     return rows
 
 
-def _cached_campaign_stats(repo: Repo, campaign_id: str, status: str) -> dict:
-    now = __import__("time").monotonic()
-    cached = _CAMPAIGN_STATS_CACHE.get(campaign_id)
-    ttl = 15.0 if status == "active" else 3600.0
-    if cached and cached[0] == status and now - cached[1] < ttl:
-        return cached[2]
-    stats = repo.campaign_stats(campaign_id)
-    _CAMPAIGN_STATS_CACHE[campaign_id] = (status, now, stats)
-    return stats
-
-
 def _build_exploration_map(nodes: list[dict]) -> dict:
     if not nodes:
         return {"nodes": [], "roots": 0, "state_counts": {},
@@ -350,12 +320,6 @@ def _stranded_work_alerts(repo, campaign_id, analysis_version) -> list[dict]:
         return []
     return (behind + stranded_work_alerts(rows, _ensemble_codes(repo, campaign_id), _age_seconds, learning)
             if rows else [])
-
-
-def _summary_classification(summary, limits) -> str | None:
-    from graph_scale_dynamics.readmodel.rung_classification import classification_from_summary
-    stored = (summary or {}).get("rung_terminal_classification")
-    return stored or classification_from_summary(summary or {}, limits)
 
 
 def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
@@ -703,343 +667,51 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
         "ladder_runtime": [], "dimension_model": "uncapped_radius_scaling", "proposal_intelligence": None,
         "active": active,
         "exploration_map": {"included": False, "available_count": candidate_counts.get(str(campaign_id), 0), "nodes": []},
-        "past_research": {"included": False, "available_count": sum(
-            int(row["n"] or 0) for row in repo.conn.execute(
-                "SELECT COUNT(*) AS n FROM campaign_candidates WHERE campaign_id=? AND state IN "
-                f"({','.join('?' for _ in TERMINAL_CANDIDATE_STATES)})",
-                (str(campaign_id), *sorted(TERMINAL_CANDIDATE_STATES))
-            ).fetchall())},
-        "dashboard_sections": {"exploration_map": {"mode": "lazy", "included": False},
-                               "past_research": {"mode": "lazy", "included": False}},
         "dashboard_response": {"build_ms": elapsed_ms, "built_at": round(time.time(), 3), "stale": False,
                                "contract": "gsd-dashboard-fast-summary-1"},
     }
 
 
-def build_overview(repo: Repo, campaign_id: str, *,
-                   include_exploration: bool = True,
-                   include_past: bool = True) -> dict:
+def _filter_options(spec: dict, candidates: list[dict]) -> dict:
+    return {
+        "operators": list(spec.get("operator_whitelist") or sorted(dsl.OPERATORS)),
+        "coupling_strata": list(COUPLING_STRATA),
+        "scaling_profiles": list(SCALING_PROFILES),
+        "coefficient_scales": list(dsl.SCALES),
+        "states": sorted({str(candidate.get("state") or "") for candidate in candidates if candidate.get("state")}),
+        "status_groups": ["active", "past", "proposed"],
+        "rungs": [int(n) for n in spec.get("ladder", [])],
+    }
+
+
+def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
     campaign = repo.campaign(campaign_id)
     if not campaign:
         return {"error": "unknown campaign"}
-    spec = campaign["spec"]
-    ladder = spec.get("ladder", [])
-    declared_max_n = max(ladder) if ladder else 0
-    budget_max_n = spec.get("budgets", {}).get("max_n", declared_max_n)
-    extension = rung_extension_config(spec)
-    configured_hard_fraction, effective_hard = effective_hard_fraction(spec, n=None)
-    extension["configured_hard_single_job_fraction_total"] = configured_hard_fraction
-    extension["hard_single_job_fraction_total"] = effective_hard
-    unbounded_by_static_n = extension_enabled(spec)
-    if unbounded_by_static_n:
-        extension["enabled"] = True
-    max_n = declared_max_n if unbounded_by_static_n else budget_max_n
-    dimension_model = "uncapped_radius_scaling"
-    version = spec.get("analysis_version", ANALYSIS_VERSION)
-    job_snapshot = repo.dashboard_job_snapshot(campaign_id)
-    job_counts = job_snapshot["counts"]
-    jobs_by_candidate = job_snapshot["current_by_candidate"]
-    committing = workers_now.committing_jobs(repo)
-    roles: dict[str, dict] = {}
-    for row in repo.conn.execute("SELECT * FROM service_heartbeats ORDER BY service"):
-        age = _age_seconds(row["sampled_utc"])
-        if age > 60:
-            continue
-        service_name = row["service"]
-        role = "executor" if service_name.startswith("executor-") else service_name.rsplit("-", 1)[0]
-        bucket = roles.setdefault(role, {"role": role, "alive": 0, "total": 0})
-        bucket["total"] += 1
-        detail = json.loads(row["detail_json"] or "{}")
-        if age < 40:
-            bucket["alive"] += 1
-        if role == "executor":
-            task_role = detail.get("role", "idle")
-            bucket[task_role] = bucket.get(task_role, 0) + 1
-            bucket["worked"] = bucket.get("worked", 0) + int(bool(detail.get("worked")))
-    services = sorted(roles.values(), key=lambda r: r["role"])
-    paused = repo.get_flag("paused") == "1"
-    allocation = repo.scheduler_snapshot() or {
-        "total_slots": int(repo.get_flag("compute_total_slots", "1") or 1),
-        "analysis_slots": 0, "simulation_slots": 0, "analysis_backlog": 0,
-        "queued_simulations": 0, "leased_simulations": 0,
-        "blocked_simulations": 0, "paused": paused,
-    }
-    total_slots = int(allocation["total_slots"])
-    at_work = repo.slots_at_work()
-    simulation_busy, film_busy = at_work["simulation"], at_work["film"]
-    analysis_busy = repo.active_analysis_claims()
-    physical_cores, logical_threads = cpu_topology()
-    compute_utilization = {
-        "simulation_busy": simulation_busy,
-        "film_busy": film_busy,
-        "active_total": simulation_busy + film_busy + analysis_busy,
-        "simulation_eligible": int(allocation["simulation_slots"]),
-        "analysis_busy": analysis_busy,
-        "analysis_eligible": int(allocation["analysis_slots"]),
-        "idle_slots": max(0, total_slots - simulation_busy - film_busy - analysis_busy),
-        "blocked_simulations": int(allocation.get("blocked_simulations", 0)),
-        "queued_simulations": int(allocation.get("queued_simulations", 0)),
-        "total_slots": total_slots,
-        "host_physical_cores": physical_cores,
-        "host_logical_threads": logical_threads,
-        "configured_monitor_ceiling": round(
-            configured_monitor_ceiling(total_slots, logical_threads), 1
-        ),
-        "below_physical_core_count": total_slots < physical_cores,
-    }
-    database_activity = repo.database_activity()
-    claim_lock_waiters = sum(
-        int(row.get("count", 0)) for row in database_activity.get("groups", [])
-        if row.get("wait_type") == "Lock" and row.get("wait_event") == "advisory"
-    )
-    if not claim_lock_waiters:
-        claim_lock_waiters = sum(
-            int(row.get("count", 0)) for row in database_activity.get("groups", [])
-            if str(row.get("wait_event", "")).lower() == "advisory"
-        )
-    memory_reservations = recorded_lease_reservations(repo.conn)
-    memory_reservations["budget"] = aggregate_launch_budget_bytes(repo.conn)
-    memory_reservations["percent"] = round(
-        100.0 * memory_reservations["total"] / max(1, memory_reservations["budget"]), 1
-    )
-    compute_utilization["claim_lock_waiters"] = claim_lock_waiters
-    compute_utilization["memory_reservation"] = memory_reservations
-    benchmark = repo.benchmark(version)
-    analysis_queue = repo.analysis_queue_status(campaign_id, version)
-    explorer_since = {"since": explorer_rows.newest_event(repo), "read_utc": explorer_rows.newest_reading(repo)} if include_exploration else {}
+    spec, since, read = campaign["spec"], explorer_rows.newest_event(repo), explorer_rows.newest_reading(repo)
+    limits, unfiltered = spec.get("limits") or {}, repo.unfiltered_candidate_ids(campaign_id)
+    jobs_by_candidate = repo.dashboard_job_snapshot(campaign_id)["current_by_candidate"]
     candidates = repo.candidates(campaign_id)
-    rung_rows = repo.campaign_rung_summaries(campaign_id, version)
+    rung_rows = repo.campaign_rung_summaries(campaign_id, spec.get("analysis_version", ANALYSIS_VERSION))
     latest_decisions = repo.latest_engine_decisions(campaign_id)
-    proposal_rows = {row["candidate_id"]: row for row in repo.proposal_assessments(campaign_id)}
-    proposed, active, past = [], [], []
-    exploration_codes = _ensemble_codes(repo, campaign_id) if include_exploration else {}
-    exploration_numbers, shared = identity_context(repo, campaign_id, include_exploration)
-    unfiltered = repo.unfiltered_candidate_ids(campaign_id) if include_exploration else set()
-    exploration_nodes: list[dict] = []
-    dimension_nodes: list[dict] = []
-    terminal = TERMINAL_CANDIDATE_STATES
+    codes = _ensemble_codes(repo, campaign_id)
+    numbers, shared = identity_context(repo, campaign_id, True)
+    nodes = []
     for candidate in candidates:
-        cid = candidate["candidate_id"]
-        entry = {"candidate_id": cid, "state": candidate["state"],
-                 "unfiltered": bool(((proposal_rows.get(cid) or {}).get("assessment") or {})
-                                    .get("unfiltered")),
-                 "state_reason": candidate["state_reason"],
-                 "law": law_label(candidate["spec"]),
-                 "terms": (candidate.get("spec") or {}).get("terms") or [],
-                 "visual_grammar_version": "hamiltonian-visual-1",
-                 "complexity": candidate["complexity"],
-                 "lineage_parent": candidate["lineage_parent"],
-                 "created_utc": candidate.get("created_utc"),
-                 "updated_utc": candidate.get("updated_utc")}
-        proposal = proposal_rows.get(cid)
-        if proposal:
-            entry["proposal_assessment"] = proposal["assessment"] | {
-                "mode": proposal["mode"], "source": proposal["source"]
-            }
-        if candidate["state"] == "PROPOSED":
-            entry["largest_n"] = None
-            entry["measured_rungs"] = 0
-            event_stamps = [candidate.get("updated_utc"), candidate.get("created_utc")]
-            event_stamps = [stamp for stamp in event_stamps if stamp]
-            entry["event_utc"] = max(event_stamps) if event_stamps else None
-            if include_exploration:
-                exploration_nodes.append(explorer_rows.node(
-                    candidate, identity=node_identity(cid, candidate["spec"], shared, campaign_id),
-                    coupling=coupling_stratum(candidate["spec"]), status=None, law=entry["law"],
-                    code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)), largest_n=None,
-                    measured_rungs=0, event_utc=entry.get("event_utc"), unfiltered=cid in unfiltered))
-            proposed.append(entry)
-            continue
-        rungs = rung_rows.get(cid, [])
-        entry["rungs"] = [{"n": r["n"]} | _published_dims(r["summary"]) for r in rungs]
-        measured = [r["n"] for r in rungs]
-        probed = explorer_rows.probed(rungs, (spec or {}).get("limits") or {})
-        entry.update(probed)
-        decision = latest_decisions.get(str(cid))
-        if decision:
-            entry["engine_decision"] = decision
-        candidate_jobs = jobs_by_candidate.get(cid, [])
-        running = [{**workers_now.run_of(j), "owner": j["lease_owner"], **workers_now.phase_of(j, committing),
-                    "started_utc": j.get("started_utc") or j.get("updated_utc"),
-                    "since_s": round(_age_seconds(j.get("started_utc") or j.get("updated_utc")), 1)}
-                   for j in candidate_jobs if j["status"] == "leased"]
-        queued = [workers_now.run_of(j) for j in candidate_jobs if j["status"] == "queued"]
-        known_rungs = set(measured + [j["n"] for j in candidate_jobs])
-        horizon = max(known_rungs, default=0)
-        entry["running"] = running
-        entry["queued"] = queued
-        upcoming = [n for n in ladder if n > horizon and (unbounded_by_static_n or n <= max_n)]
-        if not upcoming and candidate["state"] not in terminal:
-            dynamic_next = next_unmeasured_rung(spec, known_rungs)
-            if dynamic_next is not None and dynamic_next > horizon:
-                upcoming = [dynamic_next]
-        entry["upcoming_rungs"] = upcoming
-        entry["largest_n"] = horizon or None
-        entry["measured_rungs"] = len(measured)
-        event_stamps = [candidate.get("updated_utc"), candidate.get("created_utc")]
-        if decision:
-            event_stamps.append(decision.get("created_utc"))
-        event_stamps = [stamp for stamp in event_stamps if stamp]
-        entry["event_utc"] = max(event_stamps) if event_stamps else None
-        dimension_node = _authoritative_dimension_point(cid, entry)
-        d_s_estimate = None if dimension_node is None else dimension_node.get("d_s_estimate")
-        d_s_source = None if dimension_node is None else dimension_node.get("d_s_source")
-        if dimension_node is not None:
-            dimension_nodes.append(dimension_node)
-        if include_exploration:
-            exploration_nodes.append(explorer_rows.node(
-                candidate, identity=node_identity(cid, candidate["spec"], shared, campaign_id),
-                coupling=coupling_stratum(candidate["spec"]),
-                status=law_status.of_row({"state": candidate["state"], "state_reason": candidate.get("state_reason"),
-                                          "largest_n": entry.get("largest_n")}),
-                law=entry["law"], code=exploration_codes.get(str(cid)), number=exploration_numbers.get(str(cid)),
-                largest_n=entry.get("largest_n"), measured_rungs=entry.get("measured_rungs"),
-                event_utc=entry.get("event_utc"), estimate=d_s_estimate, source=d_s_source, unfiltered=cid in unfiltered,
-                **probed))
-        if candidate["state"] in terminal:
-            if include_past:
-                past.append(entry)
-        else:
-            active.append(entry)
-    child_campaigns = _child_campaigns_with_generation(repo, campaign)
-    child_generation = {
-        row["child_campaign_id"]: row.get("spec_generation") for row in child_campaigns
-    }
-    campaigns = []
-    for r in repo.conn.execute(
-            "SELECT campaign_id,status,created_utc,workers_target,spec_json,campaign_role,"
-            "parent_campaign_id,campaign_series_id,science_contract_hash,search_policy_hash,"
-            "resource_policy_hash,created_build FROM campaigns ORDER BY created_utc DESC"):
-        stats = _cached_campaign_stats(repo, r["campaign_id"], r["status"])
-        campaign_spec = json.loads(r["spec_json"])
-        link = repo.campaign_link(r["campaign_id"])
-        queued_count = int((stats.get("job_counts") or {}).get("queued", 0))
-        target = r["workers_target"]
-        campaigns.append({"campaign_id": r["campaign_id"], "status": r["status"],
-                          "created_utc": r["created_utc"], "workers_target": target,
-                          "mode": campaign_spec.get("mode", "bounded"),
-                          "name": campaign_spec.get("name"),
-                          "campaign_role": r.get("campaign_role") or "discovery",
-                          "parent_campaign_id": r.get("parent_campaign_id") or (link and link["parent_campaign_id"]),
-                          "campaign_series_id": r.get("campaign_series_id"),
-                          "science_contract_hash": r.get("science_contract_hash"),
-                          "search_policy_hash": r.get("search_policy_hash"),
-                          "resource_policy_hash": r.get("resource_policy_hash"),
-                          "created_build": r.get("created_build"),
-                          "channel": link and link["channel"],
-                          "spec_generation": child_generation.get(r["campaign_id"]),
-                          "cap_blocked": bool(queued_count and target == 0)} | stats)
-    proposal_mode = _proposal_mode(spec)
-    archive_row = repo.conn.execute(
-        "SELECT state,summary_json,completed_utc,source_db_logical_bytes,source_blob_bytes "
-        "FROM campaign_archives WHERE campaign_id=?", (campaign_id,)
-    ).fetchone()
-    archive_payload = None
-    if archive_row is not None:
-        archive_payload = {
-            "state": archive_row["state"],
-            "completed_utc": archive_row["completed_utc"],
-            "source_db_logical_bytes": int(archive_row["source_db_logical_bytes"] or 0),
-            "source_blob_bytes": int(archive_row["source_blob_bytes"] or 0),
-            "summary": json.loads(archive_row["summary_json"] or "{}"),
-        }
-    proposal_profiles = dict(__import__("collections").Counter(
-        scaling_profile(candidate["spec"]) for candidate in candidates
-    ))
-    proposal_categories = dict(__import__("collections").Counter(
-        str(row["assessment"].get("category") or "unclassified") for row in proposal_rows.values()
-    ))
-    profile = observed_profile(
-        repo.conn, campaign_id=campaign_id, nonterminal_only=True
-    )
-    ladder_runtime = []
-    for rung in ladder:
-        if rung in profile:
-            ladder_runtime.append({"n": rung, "seconds": round(profile[rung], 1),
-                                   "observed": True})
-        else:
-            predicted = predict_wall(profile, rung)
-            ladder_runtime.append({"n": rung,
-                                   "seconds": None if predicted is None else round(predicted, 1),
-                                   "observed": False})
-    return {"versions": {"engine": ENGINE_VERSION,
-                         "analysis": ANALYSIS_VERSION, "policy": RULE_VERSION,
-                         "search_space": SEARCH_SPACE_VERSION,
-                         "search_measure": SEARCH_MEASURE_VERSION,
-                         "build": BUILD_NUMBER,
-                         "build_id": runtime_fingerprint()[:8],
-                         "environment_id": environment_fingerprint()[:8],
-                         "database": repo.backend},
-            "campaigns": campaigns,
-            "campaign_id": campaign_id, "status": campaign["status"],
-            "archive": archive_payload,
-            "reporting_campaign_id": campaign_control.reporting_focus(repo),
-            "mode": spec.get("mode", "bounded"), "name": spec.get("name"),
-            "campaign_role": campaign.get("campaign_role") or spec.get("campaign_role", "discovery"),
-            "campaign_provenance": {
-                "parent_campaign_id": campaign.get("parent_campaign_id"),
-                "campaign_series_id": campaign.get("campaign_series_id"),
-                "created_utc": campaign.get("created_utc"),
-                "created_build": campaign.get("created_build"),
-                "science_contract_hash": campaign.get("science_contract_hash"),
-                "search_policy_hash": campaign.get("search_policy_hash"),
-                "resource_policy_hash": campaign.get("resource_policy_hash"),
-                "experiment_config_hash": campaign.get("experiment_config_hash"),
-            },
-            "parent_campaign": repo.campaign_link(campaign_id),
-            "child_campaigns": child_campaigns,
-            "objective": spec.get("description"),
-            "dimension_model": dimension_model,
-            "ladder": ladder, "max_n": max_n, "max_n_is_ceiling": not unbounded_by_static_n,
-            "rung_extension": extension if unbounded_by_static_n else None,
-            "ladder_runtime": ladder_runtime,
-            "system_resources": host_snapshot(),
-            "paused": paused, "compute_allocation": allocation,
-            "compute_utilization": compute_utilization,
-            "fleet_workers": _fleet_workers(repo), "workload": _workload(repo), "fleet_mode": _fleet_mode(repo),
-            "analysis_backlog": allocation["analysis_backlog"],
-            "analysis_queue": analysis_queue,
-            "operational_alerts": [public_row(row, "detail_json") for row in
-                                   repo.operational_alerts(active_only=True, limit=50)],
-            "benchmark_passed": bool(benchmark and benchmark["passed"]),
-            "benchmark_state": ("passed" if (benchmark and benchmark["passed"])
-                                else "failed" if benchmark else "not_recorded"),
-            "services": services, "job_counts": job_counts,
-            "database_activity": database_activity,
-            "proposal_intelligence": {
-                "version": FAMILY_MEMORY_VERSION, "mode": proposal_mode,
-                "scaling_profiles": proposal_profiles,
-                "categories": proposal_categories,
-                "zero_probability_exclusions": False,
-            },
-            "exploration_map": (
-                _build_exploration_map(exploration_nodes) | {
-                    "included": True, **explorer_since, "available_count": len(candidates),
-                    "filter_options": {
-                        "operators": list(spec.get("operator_whitelist") or sorted(dsl.OPERATORS)),
-                        "coupling_strata": list(COUPLING_STRATA),
-                        "scaling_profiles": list(SCALING_PROFILES),
-                        "coefficient_scales": list(dsl.SCALES),
-                        "states": sorted({str(candidate.get("state") or "") for candidate in candidates if candidate.get("state")}),
-                        "status_groups": ["active", "past", "proposed"],
-                        "rungs": [int(n) for n in ladder],
-                    },
-                }
-                if include_exploration else
-                {"nodes": [], "roots": 0, "state_counts": {}, "earliest_utc": None,
-                 "latest_utc": None, "included": False, "available_count": len(candidates),
-                 "filter_options": {
-                    "operators": list(spec.get("operator_whitelist") or sorted(dsl.OPERATORS)),
-                    "coupling_strata": list(COUPLING_STRATA),
-                    "scaling_profiles": list(SCALING_PROFILES),
-                    "coefficient_scales": list(dsl.SCALES),
-                    "states": [], "status_groups": ["active", "past", "proposed"],
-                    "rungs": [int(n) for n in ladder],
-                 }}
-            ),
-            "dimension_points": dimension_nodes,
-            "past_research": {
-                "included": bool(include_past),
-                "available_count": sum(1 for candidate in candidates if candidate["state"] in terminal),
-            },
-            "proposed": proposed, "active": active, "past": past}
+        cid, law = str(candidate["candidate_id"]), candidate["spec"]
+        proposed = candidate["state"] == explorer_rows.PROPOSED
+        rungs = [] if proposed else rung_rows.get(cid, [])
+        known = {r["n"] for r in rungs} | (set() if proposed else {j["n"] for j in jobs_by_candidate.get(cid, [])})
+        largest = max(known, default=0) or None
+        decided = None if proposed else (latest_decisions.get(cid) or {}).get("created_utc")
+        point = _authoritative_dimension_point(cid, {"rungs": [{"n": r["n"]} | _published_dims(r["summary"]) for r in rungs]}) or {}
+        nodes.append(explorer_rows.node(
+            candidate, identity=node_identity(cid, law, shared, campaign_id), coupling=coupling_stratum(law),
+            status=None if proposed else law_status.of_row({"state": candidate["state"], "largest_n": largest,
+                                                            "state_reason": candidate.get("state_reason")}),
+            law=law_label(law), code=codes.get(cid), number=numbers.get(cid), largest_n=largest, measured_rungs=len(rungs),
+            event_utc=max((s for s in (candidate.get("updated_utc"), candidate.get("created_utc"), decided) if s), default=None),
+            unfiltered=cid in unfiltered, estimate=point.get("d_s_estimate"), source=point.get("d_s_source"),
+            **explorer_rows.probed(rungs, limits)))
+    return _build_exploration_map(nodes) | {"included": True, "since": since, "read_utc": read, "available_count": len(candidates),
+                                            "filter_options": _filter_options(spec, candidates)}
