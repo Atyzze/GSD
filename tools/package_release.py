@@ -84,7 +84,7 @@ REQUIRED_RELEASE_PATHS = {
     "graph_scale_dynamics/scaleflow/one_shot.py",
     "graph_scale_dynamics/scaleflow/equilibration.py",
     "graph_scale_dynamics/research/probe_atlas.py",
-    "graph_scale_dynamics/research/stability_score.py",
+    "graph_scale_dynamics/research/control_family.py",
     "docs/ARCHITECTURE.md",
     "docs/RESEARCH_METHOD.md",
     "docs/ROADMAP.md",

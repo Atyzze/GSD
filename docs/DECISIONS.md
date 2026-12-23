@@ -546,9 +546,8 @@ against the gap's, within 0.4) and the predicted mean degree decide nothing. The
 
 ### Where the code's names and the readings' words disagree
 
-* Three connectivity floors: the engine's `disconnected` stop (`engine.policy.connectivity_floor`, 0.5), the probe
-  bucket at the campaign's limit (`limits.connectivity_floor`, 0.9 by default, 0.5 in the survey), and the
-  landscape's own when a spec names none (`research/landscape_audit.CONNECTIVITY_FLOOR`, 0.9). The standing that
+* Two connectivity floors: the engine's `disconnected` stop (`engine.policy.connectivity_floor`, 0.5), and the probe
+  bucket at the campaign's limit (`limits.connectivity_floor`, 0.9 by default, 0.5 in the survey). The standing that
   orders the lane waiters reads the spec's floor. The names stay (837): each is a recorded key,
   a campaign's spec, an engine policy's fingerprint or every report's bucket counts, and a rename moves recorded data
   for no new reading.
