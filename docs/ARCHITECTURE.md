@@ -481,7 +481,8 @@ smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
 says nothing): at 1,048,576 only rest, the degree cap or the budget ends it. `limits.unmoved_starts_run_to` is how long a start that has taken no move must go on before it may be called at rest, unless
 the paper proves it unable to move (`proved_starts.unmoved_runs_to`, `one_shot.unmoved`): 23 lattice starts of 195 were called at rest at their first look with a move open to them.
 **A run waits for a smaller size of its start** that is queued or running, doubling its length meanwhile, since that size sets its floor. A seed pressed for goes before whatever was not, so since 1135 it waits
-only for what runs or was pressed for too; until then a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
+only for what runs or was pressed for too, once taken and, since the engines' bench asked for one size alone (2026-12-23), before a worker takes it as well (`repo_jobs.SMALLER_SIZES_ENDED`);
+until 1135 a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
 floor and only waits is at rest when its budget ends.
 `limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length; and a run that passed its
 checks is at rest where its budget ends before the floor, which its record says (`under_its_floor`). `limits.moving_starts_run_to` (`scheduling/spent_budgets.py`): at a finite temperature a start none of whose
@@ -573,15 +574,20 @@ chain is the reference's to the bit (`tests/scientific/test_the_vector_engine_ru
 **appended** engine (`Engine.appended`): its sources are hashed apart (`engine_sources_digest(name)`), so adding it moved no other engine's resume hash and no
 saved run was lost to it.
 
-**The engines against each other** (`operations/engine_bench.py`, `services/worker/engine_race.py`, the Engines page). A bench takes one law of each class of
-the last dex written here, the class's centre where this folder runs it, and asks one seed of it from every start at each size to the one chosen, at most
-N=4,096: a seed its record does not hold. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
+**The engines against each other** (`operations/engine_bench.py`, `services/worker/engine_race.py`, the Engines page). A bench takes the central laws of the
+hundred best classes of the last dex written here, by the central law's score, and asks one seed of each from every start at the size chosen and at no other:
+N=4,096 unless another is picked, up to 65,536, with a second size beside it where the two are to be compared (the operator, 2026-12-23 08:12). The seed is one
+the law's record does not hold. A class whose central law does not run in this folder is stood in for by its best law that does, and the page says for how
+many; one whose laws are all in the dex's archive is left out and named. Only sizes on the ladder of every one of these laws' campaigns are offered. Python is left out
+above N=4,096 unless it is ticked. A bench is the operator's press (`scheduling/pressed.py`): its runs go before the dex's check and the blind draw, and what is running gives
+its slots to them; of two sizes the smaller one's runs are all taken before the larger one's are queued. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
 is made the same job races the engines: each runs that seed again from its first move, one after another on one core, in an order that turns from run to run,
 each in a process of its own, so its processor time and its memory are its own, and its chains must be the seed's to the bit. The race's seconds are taken out
-of the run's own (`attempts.wall_seconds`), its result stands in the attempt's record under `engine_bench`, and nothing of it is in the seed's artifact or in
-the recipe a dex keeps of a run. An engine that fails, that does not cover a law, or that a stop cuts short is said so; the seed counts all the same. A class
-whose laws are all in the dex's archive is left out and named. `GET /api/focus/engines`; `POST /api/focus {"do": "engine_bench", "n": ..., "engines": [...]}`
-and `{"do": "engine_bench_stop"}`.
+of the run's own (`attempts.wall_seconds`) and its memory out of the run's peaks (the job's child leaves a file where the race begins, `race_begun`, and what
+its processes hold from then on is watched but not recorded), so neither teaches the fleet what a seed costs. Its result stands in the attempt's record under
+`engine_bench`, and nothing of it is in the seed's artifact or in the recipe a dex keeps of a run. An engine that fails, that does not cover a law, or that a
+stop cuts short is said so; the seed counts all the same. `GET /api/focus/engines`; `POST /api/focus {"do": "engine_bench", "sizes": [4096], "engines":
+[...]}` with one size or two, and `{"do": "engine_bench_stop"}`.
 
 **A run's time is told from its own engine's runs** (`scheduling/fleet_engine.py`; the operator, 2026-12-22 23:12: "when we rely on previous data for best
 predictions we know to only compare the same engine etas"). The fleet notes at its start which engine it runs on, and since when (flag `fleet_engine`); every
@@ -2259,7 +2265,7 @@ next write reads only what changed (`dex.kept_by_the_last_write`; the manifest's
 serves and by size, and each choice about the edge search priced against all of them; read by
 `tools/range_edges_reading.py`, acting nowhere. **The floor by its order** (1077): `repo_jobs.SMALLER_SIZES_ENDED` is a clause of every claim, so a job whose design
 arms the floor from N is not taken while a job of its law, kind and campaign at a size from N up to its own is queued
-or running; across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
+or running (a job the operator pressed for waits only for those running or pressed for too); across campaigns, where a fleet mode takes from its own campaigns only, a run reads its floor before its
 first chunk (`one_shot.run_one_shot`) and doubles while a smaller size of its law runs anywhere. The bundle's chains
 table keeps the floor each run read. **The Dex page's payload** (1076, `operations/focus_folds.py`): `focus_route.slim_answer` is `/api/focus`, every
 fold's rows left out and counted under `folded`; `focus_route.fold_of` is `/api/focus/fold?name=`, routed through
