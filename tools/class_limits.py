@@ -34,11 +34,22 @@ def chosen(document: dict, asked: list[str]) -> dict[str, dict]:
     return found
 
 
+def summed(laws: dict[str, dict], made: dict[str, dict]) -> str:
+    edges = [edge for law, reading in made.items() for edge in LS.beside_paper(laws[law], reading)]
+    if not edges:
+        return "no edge in a weight at zero temperature"
+    first = [edge for edge in edges if edge["locked_first"]]
+    told = "; ".join(f"{sum(edge['kind'] == kind for edge in edges)} {kind}, {sum(edge['chance'].get(kind, 0.0) for edge in edges):.1f} by chance" for kind in (LS.LOCK, LS.UNLOCKED, LS.TURNS))
+    return (f"{len(edges)} edges in the weights of the laws at zero temperature: {told}; {sum(edge['kind'] == LS.NEITHER for edge in edges)} {LS.NEITHER}. Where a locked start is the first to change, "
+            f"{sum(edge['kind'] == LS.LOCK for edge in first)} of {len(first)} on its edge. {sum(edge['again'] for edge in edges)} of {len(edges)} the same on another seed")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/class_limits.py: see docs/TOOLS.md")
     parser.add_argument("dex", help="a dex: its .zip or its folder")
     parser.add_argument("--law", action="append", default=[], help="a law's id or its first characters; without one, the centre of every class")
     parser.add_argument("--paper", action="store_true", help="only what is worked out, nothing run")
+    parser.add_argument("--read", type=Path, help="count the edges of a file --json wrote, beside the ones worked out, and run nothing")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument("--json", type=Path, help=f"write what was run here, in the form of {LS.NAME}")
     args = parser.parse_args(argv)
@@ -48,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
         for law, spec in laws.items():
             print(json.dumps({"law": law, **CL.page(spec)}, sort_keys=True))
         return 0
+    if args.read:
+        held = json.loads(args.read.read_text(encoding="utf-8"))["laws"]
+        every = chosen(D.read_part(args.dex), list(held))
+        print(summed(every, {law: reading for law, reading in held.items() if law in every}))
+        return 0
     made: dict[str, dict] = {}
     with ProcessPoolExecutor(args.workers) as pool:
         for done in as_completed([pool.submit(one, law, spec) for law, spec in laws.items()]):
@@ -56,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{law[:12]}: {reading['runs']:,} runs, {seconds / 60.0:.1f} min; {len(made)} of {len(laws)} laws", flush=True)
             if args.json:
                 args.json.write_text(json.dumps({"contract": LS.CONTRACT, "n": LS.AT_N, "sweeps": LS.SWEEPS, "laws": made}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(summed(laws, made))
     return 0
 
 

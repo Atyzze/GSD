@@ -899,6 +899,7 @@ How far a law can go in each of its parameters (1138): for the centre of every c
 in the form of `class_limits_run.json`. A folder whose study asks for it does the same by itself (`operations/limit_sweeps.py`).
 
     python3 tools/class_limits.py <dex folder | .zip> [--law <id>]... [--paper] [--workers N] [--json <file>]
+    python3 tools/class_limits.py <dex folder | .zip> --read <file --json wrote>   # its edges beside the ones worked out, and beside chance
 
 ## tools/to_zip.py
 
