@@ -191,7 +191,7 @@ def _decoded(raw: bytes, rows: int, columns: list[str]) -> list[dict]:
             if many is not None and next(many, None) is not None:
                 raise ValueError("dex column count differs from the manifest")
         else:
-            for parent, value in zip(here, _listed(line, len(here))):
+            for parent, value in zip(here, _listed(line, len(here)), strict=True):
                 parent[path[-1]] = value
     if later:
         _remade(out, later)
@@ -207,7 +207,7 @@ def _remade(out: list[dict], later: list[tuple]) -> None:
         rows = [row for row in out if _at(row, path) is not MISSING]
         if len(rows) != len(here):
             raise ValueError("dex column count differs from the manifest")
-        for place, (row, parent) in enumerate(zip(rows, here)):
+        for place, (row, parent) in enumerate(zip(rows, here, strict=True)):
             value = but[place] if place in but else _made(rule[0], row, rule[1])
             if value is MISSING:
                 raise ValueError("a dex column cannot be made from what it names")

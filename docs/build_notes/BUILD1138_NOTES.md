@@ -17,7 +17,7 @@ The sixth of ten builds approved at 13:39 and 16:08 (`docs/ROADMAP.md`); 197's b
 
 ## Tried
 
-- **The formulas are exact.** 889 edges of dex 195's laws at zero temperature were checked one by one: the proof that the start cannot move holds a millionth of the weight on one side and fails on the other.
+- **The formulas are exact.** 889 edges of 165 laws of dex 195 at zero temperature were checked one by one: the proof that the start cannot move holds a millionth of the weight on one side and fails on the other.
 - **The runs find them again.** The central law of 41 classes was run with one weight changed at a time, 19,950 runs at N=1,024 (`resources/readings/class_limits_run.json`, shown on those laws' and classes' pages from the
   first start). They have 149 edges in a weight at zero temperature. 42 lie where a locked start stops being locked, and chance would put 4 there. 21 lie where the degree of least energy turns (3 by chance), 8 where a free start becomes locked
   (1 by chance). 78 lie at no edge that is worked out.
