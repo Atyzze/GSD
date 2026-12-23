@@ -1,5 +1,5 @@
 {
- "baseline_build": 1136,
+ "baseline_build": 1137,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -88,7 +88,7 @@
  "readers": {
   "graph_scale_dynamics/observability/conditions.py": "371dbe68c48374574d5fe019d79c12966ed53f27ddf1f313379db734c0c7e101",
   "graph_scale_dynamics/observability/rung_starts.py": "ecfc43334e00a70119bceb9453b861bc24be80e4fc0bb5bc6885ed442272467b",
-  "graph_scale_dynamics/operations/retired.py": "1bffbe7cd6ddac028263526d245d4800f903e7cf77f3836b5a7f76eaa5823489",
+  "graph_scale_dynamics/operations/retired.py": "42fdf4aad90496cb2b5c70d5c34995ac95e65e93c3e365fa4e23403f2b8f5673",
   "graph_scale_dynamics/research/behaviours.py": "8d772bb8d8fda5f849e821a3e9cba0132feab8e2bb9ce9f6611af8411793f908",
   "graph_scale_dynamics/research/landscape.py": "b90d6dcbeec1c02c7c7dd0c399cc9c25b427326d936a0660387bf3ef5fdc0e22",
   "graph_scale_dynamics/scheduling/run_length_floor.py": "b80ef6f03aafb375cc68eefcb777cd05228d08d1c8419498b3a05a7e37a9ef43",

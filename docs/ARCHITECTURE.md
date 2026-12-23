@@ -2253,8 +2253,22 @@ first chunk (`one_shot.run_one_shot`) and doubles while a smaller size of its la
 table keeps the floor each run read. **The Dex page's payload** (1076, `operations/focus_folds.py`): `focus_route.slim_answer` is `/api/focus`, every
 fold's rows left out and counted under `folded`; `focus_route.fold_of` is `/api/focus/fold?name=`, routed through
 `readings_route.py` like every `/api/focus` path (`docs/agent/DEX_PAGE.md`).
-**Every dex in contract 4; the heal said whole** (1031). `dex.write` writes `dex.WRITTEN_AS` (`gsd-dex-4`, the
-rooted 3 with each start's table, 1021) unless a contract is named, so a folder's dex at every write and every press
+**The dex kept small** (1137, `gsd-dex-5`, `dex_contracts.SMALL`; the operator, 2026-12-22 12:09). `dex_small.small` chooses what is written, `dex_leaves` how, and `dex.members` calls both; a reader
+gets the same rows back through `dex.files`.
+* **A run is kept once**: of the runs of one law, size, seed, start and science the longest, and the longest that came to rest where the longest did not. A reading goes with its runs, unless it is the only
+  one of its law a space probe read at N=4,096 or above: without that, tidying a law would send it to the archive.
+* **A law of the archive** (`retired`) keeps its make-up, its word, what was read of it from 4,096 up and its runs' check numbers (`dex_small.CHECKED`: what a run again is compared by), not its probes, its
+  census or its course.
+* **A law with a note is kept whole wherever it is** (`operations/law_notes.py`): `notes` on its entry, each what is odd, what was seen, whether it was explained and who says so. The 220 outliers of the study of
+  dex 195 are in the tree (`dex_195_notes.json`) and put on their laws at every write; a law's page shows them.
+* **A law kept as one line** is in the document's `lines`: its make-up and class. The compact dex of the study of dex 195 brings 810.
+* **A table is written by its leaves**: a column that holds a record is split into the record's parts, a list of records too, a value that repeats is written with its count, and a value the same row holds
+  elsewhere is not written again (`SAME`). `work_parts` is not kept: a run again counts it.
+* Dex 195 written so is 16.9 MB against 34.8, 188,857 runs of 217,165, and every law's class, score, archive mark and note read back the same.
+**A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
+with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.
+
+**Every dex in contract 4; the heal said whole** (1031; contract 5 since 1137). `dex.write` writes `dex.WRITTEN_AS` unless a contract is named, so a folder's dex at every write and every press
 carry each start's verdict; every reader took contract 4 since 1021. `dex.healed_at_write` reads the read-in's bounds
 (`dex.read_in_bounds`: the size the dex campaign reads to, its seeds, the laws ended there) and `heal.at_write` adds
 `unread`: each unread seed of the record by why (`heal.unread_why`): above the size its law stopped at here, above

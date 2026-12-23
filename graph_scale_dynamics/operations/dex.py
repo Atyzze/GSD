@@ -31,7 +31,7 @@ SEEDING_FILES = (NAME, STUDY, LAWS, FOCUS)
 PREFIX = "dex_"
 TOP = 100
 FOLDER = "export"
-WRITTEN_AS = DC.EACH_START
+WRITTEN_AS = DC.SMALL
 EVERY_SECONDS = 3600.0
 LONG_SEED_SECONDS = 3600.0
 WRITING = "dex_writing"
@@ -114,11 +114,11 @@ def _read_archive(path: Path, wanted) -> tuple[dict[str, bytes], dict[str, bytes
     return found, third
 
 
-def _from_archive(path: Path, wanted) -> dict[str, bytes]:
+def _from_archive(path: Path, wanted, *, parsed: bool = False) -> dict:
     from graph_scale_dynamics.operations import dex3
     found, third = _read_archive(path, wanted)
     if dex3.MANIFEST in third and NAME not in found and dex3.is_manifest(third[dex3.MANIFEST]):
-        return dex3.unpack(third, wanted)
+        return dex3.unpack(third, wanted, parsed=parsed)
     return found
 
 
@@ -133,7 +133,7 @@ def tables_of(path) -> dict[str, bytes] | None:
     return third if NAME not in found and dex3.is_manifest(third.get(dex3.MANIFEST)) else None
 
 
-def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
+def files(path, wanted=DEX_FILES + BUNDLE_FILES, *, parsed: bool = False) -> dict:
     from graph_scale_dynamics.operations import dex3, hand_fed
     path = Path(str(path or "").strip()).expanduser()
     if not str(path) or not path.exists():
@@ -144,17 +144,20 @@ def files(path, wanted=DEX_FILES + BUNDLE_FILES) -> dict[str, bytes]:
         root = _root_of(path)
         if dex3.is_folder(root) and not (root / NAME).is_file():
             third = {name: (root / name).read_bytes() for name in dex3.MEMBERS if (root / name).is_file()}
-            return dex3.unpack(third, wanted)
+            return dex3.unpack(third, wanted, parsed=parsed)
         return {name: (root / name).read_bytes() for name in wanted if (root / name).is_file()}
-    return _from_archive(path, wanted)
+    return _from_archive(path, wanted, parsed=parsed)
 
 
 def is_dex(found: dict) -> bool:
     return NAME in found
 
 
-def _rows(raw: bytes | None):
+def _rows(raw: bytes | list | None):
     if not raw:
+        return
+    if isinstance(raw, list):
+        yield from raw
         return
     with gzip.open(io.BytesIO(raw), "rt", encoding="utf-8") as handle:
         for line in handle:
@@ -264,7 +267,7 @@ def part_of_bundle(found: dict, name: str) -> dict:
 
 def part_of_dex(found: dict, name: str) -> dict:
     from graph_scale_dynamics.operations import register
-    dex = json.loads(found[NAME])
+    dex = found[NAME] if isinstance(found[NAME], dict) else json.loads(found[NAME])
     contract = dex.get("contract")
     if contract not in CONTRACTS:
         raise ValueError(f"{name} is not a dex of contract {' or '.join(CONTRACTS)}")
@@ -278,6 +281,11 @@ def part_of_dex(found: dict, name: str) -> dict:
         if spec and _fingerprint_ok(str(law), spec):
             laws[str(law)] = dict(entry, law=str(law), spec=spec, codes=list(entry.get("codes") or []),
                                   seen=list(entry.get("seen") or []), verified=list(entry.get("verified") or []))
+    from graph_scale_dynamics.operations import law_notes
+    noted, lines = law_notes.of_document(dex)
+    for law, notes in noted.items():
+        if law in laws:
+            laws[law][law_notes.KEY] = [*(laws[law].get(law_notes.KEY) or []), *notes]
     rungs = ([register.rung_of(row) for row in _rows(found.get(READINGS)) if row.get("summary", True)]
              if zoned else list(_rows(found.get(RUNGS))))
     zones = [dict(zone, laws={law: entry for law, entry in (zone.get("laws") or {}).items() if str(law) in laws})
@@ -292,6 +300,7 @@ def part_of_dex(found: dict, name: str) -> dict:
             "folder_id": (dex.get("made_by") or {}).get("folder_id"),
             "science": _dict(dex.get("science")), "laws": laws, "regions": held["regions"],
             "lucky": held["lucky"], "verify_to": level_of(dex.get("verify_to")),
+            **({law_notes.LINES: lines} if lines else {}),
             "hosts": dict(dex.get("hosts") or {}), "zones": zones, "classes": dex.get("classes"),
             "held": [dict(one) for one in ((dex.get("held_back") or {}).get("held") or []) if isinstance(one, dict)],
             "chains": [row for row in _rows(found.get(CHAINS)) if str(row.get("law")) in laws],
@@ -330,7 +339,7 @@ def read_part(path) -> dict:
 
 
 def _read_part(path) -> dict:
-    found = files(path)
+    found = files(path, parsed=True)
     name = name_of(path)
     if is_dex(found):
         return part_of_dex(found, name)
@@ -570,6 +579,7 @@ def document(dex: dict) -> dict:
                   retired=sum(1 for e in laws if e.get("retired") and not retired.runs(e["retired"])),
                   archived=sum(1 for e in laws if retired.archived(e)),
                   members=sum(1 for e in laws if not retired.archived(e)),
+                  noted=sum(1 for e in laws if e.get("notes")), lines=len(dex.get("lines") or {}),
                   hosts=len(dex.get("hosts") or {}), outcomes=int(found.get("outcomes") or 0),
                   classes=int(found.get("classes") or 0))
     kept = {key: value for key, value in dex.items()
@@ -644,20 +654,29 @@ def readme() -> dict:
                     f"{LAWS_FIRST} as before (its laws first, each a zone of its own until grouped)")}
 
 
-def members(dex: dict, top: str) -> list[tuple[str, bytes]]:
+def members(dex: dict, top: str, *, small: bool = False, parsed: bool = False) -> list[tuple[str, bytes | list]]:
     held = registered(dex)
     place = held["zone_of_law"]
-    runs = [(f"{top}/{EXECUTIONS}", _gz(row for _key, row in sorted((dex.get("executions") or {}).items())))]
-    return [(f"{top}/{NAME}", json.dumps(document(dex), sort_keys=True, indent=1, default=str).encode("utf-8")),
-            *(runs if dex.get("executions") else []),
-            (f"{top}/{CHAINS}", _gz(dict(row, zone=place.get(str(row.get("law")))) for row in dex["chains"])),
-            (f"{top}/{READINGS}", _gz(held["readings"])),
+    chains = [dict(row, zone=place.get(str(row.get("law")))) for row in dex["chains"]]
+    readings, executions, said = held["readings"], dex.get("executions") or {}, None
+    if small:
+        from graph_scale_dynamics.operations import dex_small
+        kept = dex_small.small(chains, readings, dex_small.archived_of(dex["laws"]))
+        chains, readings, said = kept["chains"], kept["readings"], kept["said"]
+        named = dex_small.runs_named(chains)
+        executions = {key: row for key, row in executions.items() if str(key) in named}
+    packed = list if parsed else _gz
+    runs = [(f"{top}/{EXECUTIONS}", packed(row for _key, row in sorted(executions.items())))]
+    return [(f"{top}/{NAME}", json.dumps(dict(document(dex), **({"small": said} if said else {})), sort_keys=True, indent=1, default=str).encode("utf-8")),
+            *(runs if executions else []),
+            (f"{top}/{CHAINS}", packed(chains)),
+            (f"{top}/{READINGS}", packed(readings)),
             (f"{top}/{README}", json.dumps(readme(), indent=1, sort_keys=True).encode("utf-8"))]
 
 
 def members_of_contract(dex: dict, top: str, table: bytes | None, contract: str) -> list[tuple[str, bytes]]:
     from graph_scale_dynamics.operations import dex3
-    second = members(dex, top)
+    second = members(dex, top, small=contract == DC.SMALL, parsed=contract == DC.SMALL)
     if contract == CONTRACT:
         return second
     found = {name.split("/", 1)[1]: payload for name, payload in second}
@@ -1108,9 +1127,10 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
     from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import names, retired
+    from graph_scale_dynamics.operations import law_notes, names, retired
     dex[names.KEY] = names.load(repo)
     dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
+    dex["changes"]["words"] = [*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, parts))]
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))

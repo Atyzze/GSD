@@ -3,13 +3,13 @@ from __future__ import annotations
 import hashlib
 import importlib
 import inspect
-import io
+import itertools
 import json
-import tarfile
 import time
 from pathlib import Path
 
 from graph_scale_dynamics.artifact_store import graph_archive as A
+from graph_scale_dynamics.infrastructure import archives
 
 CONTRACT = "gsd-graph-keep-1"
 LAWS_CONTRACT = "gsd-graph-archive-laws-1"
@@ -290,19 +290,8 @@ def export(archive: A.GraphArchive, pairs: list[tuple[dict, dict]], out: Path) -
     said = {"contract": A.CONTRACT, "made_utc": A.utc_stamp(), "entries": len(entries),
             "graphs": sum(1 for name in members if name.startswith(A.GRAPHS + "/")),
             "bytes": sum(path.stat().st_size for path in members.values())}
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with tarfile.open(out, "w") as tar:
-        blob = A.canonical(said)
-        info = tarfile.TarInfo("archive.json")
-        info.size, info.mtime = len(blob), 0
-        tar.addfile(info, io.BytesIO(blob))
-        for name, path in sorted(members.items()):
-            info = tarfile.TarInfo(name)
-            info.size, info.mtime = path.stat().st_size, 0
-            with open(path, "rb") as handle:
-                tar.addfile(info, handle)
-    return dict(said, path=str(out))
+    held = ((name, path.read_bytes()) for name, path in sorted(members.items()))
+    return dict(said, path=str(archives.write(out, itertools.chain([("archive.json", A.canonical(said))], held))))
 
 
 NAME_HEX = 16

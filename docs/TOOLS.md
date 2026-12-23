@@ -333,7 +333,7 @@ starts (276 s, 4.0 s, 3.8 s).
     python3 tools/graph_archive.py replay [--name <entry>] [--engine python --engine rust]
     python3 tools/graph_archive.py read "cycle rank" [--start empty] [--certified] [--out rows.ndjson]
     python3 tools/graph_archive.py fill <zone benchmark spec> [--engine rust] [--n 1024]
-    python3 tools/graph_archive.py export --out graphs.tar [--law <fp>] [--n 4096]
+    python3 tools/graph_archive.py export --out graphs.zip [--law <fp>] [--n 4096]
 
 ## tools/density_reading.py
 
@@ -897,6 +897,13 @@ writes only the build's files, `BUILD_NUMBER` last, and removes a file only wher
 and nobody changed it: the database, `var/`, `import/`, `export/` and `video/` stay. Where the folder is a git repository of its own it
 commits those files as "Build <N>" and tags `build-<N>`. It reads every file back before it says it is done.
 
+## tools/cap_trial.py
+
+The laws of a dex with nothing left to read, a start of which hit the degree cap, that no trial has tried yet (1137): each such start run once at N=1,024 on the engine with the cap at 96. It says for each law whether
+it only runs away, and writes the trials in the form of `cap_trials.json`, which decides whether such a law goes to the archive.
+
+    python3 tools/cap_trial.py <dex folder | .zip> [--json <file>]
+
 ## tools/to_zip.py
 
 An older `.tar.zst` (a dex, a study bundle, a build) as a `.zip` of the same files (1136), each checked by its digest; the older file stays.
@@ -1183,7 +1190,7 @@ the rule gives; `--check` says whether the committed file is that, which
 ## tools/lane_parts.py
 
 One lane of `tools/test_suite.py --keep`, run in parts of about three minutes (1135); the suite starts it and nobody else has to. A part that passed leaves its report and a mark in `var/gate/<the tree's digest>/`, and
-the same part of the same tree is taken from there the next time. A part that failed, or was cut off, runs again. Another tree's folder is removed.
+each file of it is taken from there the next time, however the lanes and their parts are cut then (1137: the cut follows the files' last times, so a whole gate changed it, and a second run took none of the first's). A part that failed, or was cut off, runs again. Another tree's folder is removed.
 
     python3 tools/lane_parts.py <lane.json, as the suite wrote it>
 
@@ -1197,7 +1204,7 @@ The test lanes with consistent resource bounds; `tools/gate.py` and the release 
 
 With `--keep` (1135, `tools/lane_parts.py`) each lane runs in parts of about three minutes and a part that passed is kept in `var/gate/` under the tree's
 own digest: a gate whose host restarted goes on where it was, a file changed anywhere starts it from the beginning, and each lane says how many of its
-parts had passed before. The release runs it so.
+files had passed before. The release runs it so.
 
 The capacity lane (`tests/capacity`, outside `testpaths`, so no other lane collects it) drives
 `tools/load_dashboard.py` at the target of `docs/agent/past/PLAN_DASHBOARD.md`; the release runs it alone after the full
