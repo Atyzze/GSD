@@ -1809,6 +1809,8 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
             time.sleep(telemetry_baseline + min(2.0, telemetry_poll))
         repo.set_flag("compute_active_slots", "0" if initially_paused else str(args.workers))
         repo.set_flag(worker_count.MOST_FLAG, str(slot_most))
+        from graph_scale_dynamics.scheduling import fleet_engine
+        print(f"engine: every run is made by {fleet_engine.note(repo)}, and times are told from its own runs", flush=True)
         repo.set_flag("resource_governor_phase", "paused" if initially_paused else "host_managed")
         spawn("graph_scale_dynamics.services.maintenance.main", shared, critical=False)
         if spec.get("proposer"):

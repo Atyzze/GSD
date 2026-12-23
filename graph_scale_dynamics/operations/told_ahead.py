@@ -5,6 +5,8 @@ import math
 import time
 from datetime import datetime, timedelta, timezone
 
+from graph_scale_dynamics.scheduling import fleet_engine
+
 CONTRACT = "gsd-told-ahead-2"
 FLAG = "told_ahead"
 EVERY_SECONDS = 30.0
@@ -29,10 +31,15 @@ def fresh() -> dict:
             "unlikely": {"runs": 0, "moved": 0, "seconds": 0.0}, "prices": {}, "untold": {}, "sizes": {}, "ends": {}, "late": []}
 
 
+def flag_of(repo) -> str:
+    mine = fleet_engine.in_use(getattr(repo, "conn", None))
+    return FLAG if mine == fleet_engine.FIRST_ENGINE else f"{FLAG}:{mine}"
+
+
 def kept(repo) -> dict:
     getter = getattr(repo, "get_flag", None)
     try:
-        found = json.loads(getter(FLAG, "") or "{}") if callable(getter) else {}
+        found = json.loads(getter(flag_of(repo), "") or "{}") if callable(getter) else {}
     except (TypeError, ValueError):
         found = {}
     now = fresh()
@@ -176,7 +183,8 @@ RUNS_SQL = ("SELECT s.candidate_id,s.n,s.seed,s.start,s.sweeps_multiplier,s.chai
 
 def runs_where(repo, where: str, values: tuple) -> list[dict]:
     found = (run_of(row) for row in repo.conn.execute(RUNS_SQL + where + " ORDER BY s.created_utc,s.job_id", values).fetchall())
-    return [run for run in found if run is not None]
+    spans, mine = fleet_engine.spans(repo.conn), fleet_engine.in_use(repo.conn)
+    return [run if fleet_engine.at(spans, run["at"]) == mine else dict(run, seconds=None) for run in found if run is not None]
 
 
 def rows_of(repo, since: str, to: str) -> tuple[list[dict], str]:
@@ -212,7 +220,7 @@ def tick(repo, *, now: datetime | None = None, force: bool = False) -> dict | No
     laws = {row["candidate_id"] for row in rows}
     ended = ended_of_laws(repo, laws)
     found = dict(compared(rows, specs_of(repo, laws).get, lambda law, start: ended.get((law, start)) or [], found), to=to)
-    repo.set_flag(FLAG, json.dumps(found, sort_keys=True, separators=(",", ":")))
+    repo.set_flag(flag_of(repo), json.dumps(found, sort_keys=True, separators=(",", ":")))
     return found
 
 

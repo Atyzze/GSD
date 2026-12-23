@@ -39,6 +39,7 @@ from graph_scale_dynamics.observability.child_diagnostics import (
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.artifact_store.resume_state import (
     STOP_GRACE_SECONDS, discard_resume_state, resume_path, resume_saved_at, stop_file_for)
+from graph_scale_dynamics.services.worker import engine_race
 from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, run_length_floor, told_ends, work_groups
 from graph_scale_dynamics.scheduling.memory import (
     RUNAWAY,
@@ -433,6 +434,8 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                     f"(got {receipt.get('artifact_manifest_contract')!r})"
                 )
             child_usage = extracted.get("resource_usage") or {}
+            race = extracted.get(engine_race.KEY)
+            wall = wall if race is None else max(0.0, wall - float(race["seconds"]))
             final = extracted.get("final") or {}
             peak_edges = int(extracted.get("peak_edge_count") or 0)
             peak_rss = max(peak_rss, int(child_usage.get("peak_rss_bytes", 0) or 0))
@@ -475,6 +478,7 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
             resource_record["artifact_storage_ratio"] = (
                 float(size) / raw_uncompressed_size if raw_uncompressed_size else None
             )
+            resource_record.update({} if race is None else {engine_race.KEY: race})
             resource_record.update(cost=attempt_cost.record(extracted.get("child_cost"), cost_start),
                                    compact_artifact_bytes=int(compact_size), record_artifact_bytes=record_size,
                                    checkpoint_artifact_bytes=int(checkpoint_size), **graph_archive_note(extracted))

@@ -388,7 +388,7 @@ its own and in the page's own order, empty, random, triangular, square, cubic, b
 (named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`)
+## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -559,6 +559,36 @@ the parity lane and the contract hold it to that. The default engine stays Rust 
 `GSD_ASM`. An engine that covers part of the terms declares which (`Engine.covers`, `engine_asm/engine.toml`), refuses
 the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
 covers (the plan's R2, coverage by declaration).
+
+**The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
+its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
+(`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
+on a random number: a neighbour's place in a list in one masked compare (`gsd_v_find`); the Mersenne Twister's block twisted and tempered sixteen words at
+once (`gsd_v_refill`), and a node drawn by testing sixteen candidates and taking the first below N (`gsd_v_below`), since N is a power of two and half of all
+words are refused; the acceptance decided from the bits of the random number, `log` called only where its bounds do not settle it (`gsd_v_accept`); squares
+and pentagons found by a filter of a node's neighbours held in two registers, each hit then compared exactly (`gsd_v_paths_wide`, `gsd_v_pentagons`), with no
+mark array read. Four changes are not assembly: the count of missing edges is `N(N-1) - 2E`, so no Fenwick tree is kept; the logarithms of the proposal ratio
+are kept by edge count; a number is written at 15 digits first and not at each from one; and from 8,192 nodes the next six moves' random words, already
+tempered, name the nodes they will read, which are prefetched (`look_ahead`). A prefetch is a hint, so a wrong guess costs time and moves no value. Every
+chain is the reference's to the bit (`tests/scientific/test_the_vector_engine_runs_the_same_chains.py`, the parity lane and the contract). It is an
+**appended** engine (`Engine.appended`): its sources are hashed apart (`engine_sources_digest(name)`), so adding it moved no other engine's resume hash and no
+saved run was lost to it.
+
+**The engines against each other** (`operations/engine_bench.py`, `services/worker/engine_race.py`, the Engines page). A bench takes one law of each class of
+the last dex written here, the class's centre where this folder runs it, and asks one seed of it from every start at each size to the one chosen, at most
+N=4,096: a seed its record does not hold. The job is a seed like any other: the fleet's own engine makes it, the probes read it, and the dex keeps it. Once it
+is made the same job races the engines: each runs that seed again from its first move, one after another on one core, in an order that turns from run to run,
+each in a process of its own, so its processor time and its memory are its own, and its chains must be the seed's to the bit. The race's seconds are taken out
+of the run's own (`attempts.wall_seconds`), its result stands in the attempt's record under `engine_bench`, and nothing of it is in the seed's artifact or in
+the recipe a dex keeps of a run. An engine that fails, that does not cover a law, or that a stop cuts short is said so; the seed counts all the same. A class
+whose laws are all in the dex's archive is left out and named. `GET /api/focus/engines`; `POST /api/focus {"do": "engine_bench", "n": ..., "engines": [...]}`
+and `{"do": "engine_bench_stop"}`.
+
+**A run's time is told from its own engine's runs** (`scheduling/fleet_engine.py`; the operator, 2026-12-22 23:12: "when we rely on previous data for best
+predictions we know to only compare the same engine etas"). The fleet notes at its start which engine it runs on, and since when (flag `fleet_engine`); every
+time told reads only the attempts of the spans that engine ran in, and each chain a dex holds names its `engine`, one that names none being Rust's. A folder
+that has run on one engine asks nothing more of the database. Where the engine in use has timed nothing yet no time is told. What does not hang on the engine,
+a run's length in moves, its memory and its probes' reading, is still read from every run.
 
 **The engines' memory** (875): the Rust graph keeps each edge's slot beside its ends' neighbour lists and its square
 and cycle counts in arrays by slot, no hash map per edge; the in-process door shares one Python number per node; a
