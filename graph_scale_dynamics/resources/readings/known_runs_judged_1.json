@@ -1,0 +1,311 @@
+{
+ "contract": "gsd-known-runs-1",
+ "criterion": "known_runs_criterion.json",
+ "criterion_sha256": "ca394121317ced9306271e71411329bb6e541faf20a9bdb1afbb1b9417a37447",
+ "cells": {
+  "zero temperature, N=64": {
+   "laws": 400,
+   "runs": 3200,
+   "told": 1869,
+   "wrong": 0,
+   "seen_before": 1869,
+   "seen_and_not_told": 0,
+   "unsure": 0,
+   "fleet_graph_differs": 5,
+   "fleet_length_differs": 5,
+   "whole_laws_told": 0.5075,
+   "runs_told": 0.5841,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.26,
+     "runs": 0.355
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.34,
+     "runs": 0.42
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.62,
+     "runs": 0.67
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.48,
+     "runs": 0.5575
+    },
+    {
+     "laws": "201 to 250",
+     "whole": 0.6,
+     "runs": 0.6725
+    },
+    {
+     "laws": "251 to 300",
+     "whole": 0.48,
+     "runs": 0.605
+    },
+    {
+     "laws": "301 to 350",
+     "whole": 0.6,
+     "runs": 0.6475
+    },
+    {
+     "laws": "351 to 400",
+     "whole": 0.68,
+     "runs": 0.745
+    }
+   ],
+   "changes": {
+    "middle": 1614,
+    "most": 27023
+   },
+   "by_start": {
+    "empty": {
+     "told": 299,
+     "wrong": 0
+    },
+    "given": {
+     "told": 212,
+     "wrong": 0
+    },
+    "square": {
+     "told": 235,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 221,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 229,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 226,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 224,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 223,
+     "wrong": 0
+    }
+   }
+  },
+  "zero temperature with local moves, N=64": {
+   "laws": 150,
+   "runs": 1200,
+   "told": 598,
+   "wrong": 5,
+   "seen_before": 596,
+   "seen_and_not_told": 3,
+   "unsure": 0,
+   "fleet_graph_differs": 5,
+   "fleet_length_differs": 11,
+   "whole_laws_told": 0.4067,
+   "runs_told": 0.4983,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.26,
+     "runs": 0.3875
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.34,
+     "runs": 0.4325
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.62,
+     "runs": 0.675
+    }
+   ],
+   "changes": {
+    "middle": 1144,
+    "most": 14789
+   },
+   "by_start": {
+    "empty": {
+     "told": 103,
+     "wrong": 0
+    },
+    "given": {
+     "told": 64,
+     "wrong": 0
+    },
+    "square": {
+     "told": 77,
+     "wrong": 5
+    },
+    "triangular": {
+     "told": 70,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 73,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 71,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 69,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 71,
+     "wrong": 0
+    }
+   }
+  },
+  "zero temperature, N=256": {
+   "laws": 100,
+   "runs": 800,
+   "told": 311,
+   "wrong": 6,
+   "seen_before": 306,
+   "seen_and_not_told": 1,
+   "unsure": 0,
+   "fleet_graph_differs": 2,
+   "fleet_length_differs": 2,
+   "whole_laws_told": 0.3,
+   "runs_told": 0.3887,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.26,
+     "runs": 0.3625
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.34,
+     "runs": 0.415
+    }
+   ],
+   "changes": {
+    "middle": 1663,
+    "most": 58467
+   },
+   "by_start": {
+    "empty": {
+     "told": 68,
+     "wrong": 0
+    },
+    "given": {
+     "told": 32,
+     "wrong": 0
+    },
+    "square": {
+     "told": 43,
+     "wrong": 6
+    },
+    "triangular": {
+     "told": 33,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 35,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 34,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 32,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 34,
+     "wrong": 0
+    }
+   }
+  },
+  "a finite temperature, N=64": {
+   "laws": 200,
+   "runs": 1600,
+   "told": 209,
+   "wrong": 1,
+   "seen_before": 210,
+   "seen_and_not_told": 2,
+   "unsure": 0,
+   "fleet_graph_differs": 34,
+   "fleet_length_differs": 184,
+   "whole_laws_told": 0.08,
+   "runs_told": 0.1306,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.0,
+     "runs": 0.0475
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.14,
+     "runs": 0.1675
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.08,
+     "runs": 0.1475
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.1,
+     "runs": 0.16
+    }
+   ],
+   "changes": {
+    "middle": 835,
+    "most": 14125
+   },
+   "by_start": {
+    "empty": {
+     "told": 48,
+     "wrong": 0
+    },
+    "given": {
+     "told": 19,
+     "wrong": 0
+    },
+    "square": {
+     "told": 28,
+     "wrong": 1
+    },
+    "triangular": {
+     "told": 21,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 25,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 22,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 22,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 24,
+     "wrong": 0
+    }
+   }
+  }
+ },
+ "holds": {
+  "no_wrong_call": false,
+  "at_zero_temperature_the_fleet_ends_on_the_same_graph": false,
+  "nearly_every_repeat_is_told": true,
+  "many_late_laws_need_no_run": true
+ },
+ "what_went_wrong": "twelve calls, each on a law that weighs the squares every edge is in, from the square lattice. The tool switched all six counts on after the lattice was built, so that count's own table began empty and its changes were written down wrongly. The rule asks for the changes a run met; these were not they. Mended by writing down only the counts the run's own law weighs, which are kept from the first edge on; tested anew on laws not drawn before by known_runs_criterion_2.json"
+}

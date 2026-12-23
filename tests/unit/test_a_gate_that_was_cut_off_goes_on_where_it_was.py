@@ -58,7 +58,19 @@ def test_a_part_cut_off_in_the_middle_was_not_run(tmp_path):
     call, _ran = _pytest(stops=["b.py"])
     assert P.run(folder, tmp_path / "cut.xml", names, dict.fromkeys(names, 100.0), ["pytest"], call=call) == 2 and not (tmp_path / "cut.xml").exists()
     (folder / f"{P.name_of(['b.py'])}.xml").write_text("<testsuites/>")
-    assert P.passed(folder, ["a.py"]) and not P.passed(folder, ["b.py"]), "a report without its mark is one that was cut off"
+    assert list(P.passed(folder).values()) == [["a.py"]], "a report without its mark is one that was cut off"
+
+
+def test_what_passed_stays_passed_however_the_lanes_are_cut_the_next_time(tmp_path):
+    names = _files(tmp_path, ["a.py", "b.py", "c.py", "d.py"])
+    folder = tmp_path / "kept"
+    folder.mkdir()
+    call, ran = _pytest(fails=["d.py"])
+    assert P.run(folder, tmp_path / "first.xml", names, dict.fromkeys(names, 60.0), ["pytest"], call=call) == 1 and ran == [["a.py", "b.py", "c.py"], ["d.py"]]
+    call, ran = _pytest()
+    lanes = [P.run(folder, tmp_path / f"{i}.xml", files, dict.fromkeys(names, 100.0), ["pytest"], call=call) for i, files in enumerate((["d.py", "b.py"], ["c.py", "a.py"]))]
+    assert lanes == [0, 0] and ran == [["d.py"]], "the three that passed are not run again though their times and their lanes are others"
+    assert sum(test_suite._junit_counts(tmp_path / f"{i}.xml")["tests"] for i in range(2)) == 4, "each test is counted once"
 
 
 def test_what_passed_is_kept_for_one_tree_only(tmp_path):
@@ -90,7 +102,7 @@ def test_a_part_run_for_real_is_owned_by_its_lane_and_taken_the_second_time(tmp_
     said = [subprocess.run([sys.executable, str(ROOT / "tools" / "lane_parts.py"), str(lane)], cwd=ROOT, env=owned_env(dict(os.environ)), capture_output=True, text=True, timeout=300)
             for _ in range(2)]
     assert [one.returncode for one in said] == [0, 0], said[0].stdout[-2000:] + said[0].stderr[-2000:]
-    assert "0 of 1 parts had passed" in said[0].stdout and "1 of 1 parts had passed" in said[1].stdout and " passed" not in said[1].stdout.replace("had passed", "")
+    assert "0 of 1 files had passed" in said[0].stdout and "1 of 1 files had passed" in said[1].stdout and " passed" not in said[1].stdout.replace("had passed", "")
 
 
 def _report(tmp_path, name):
