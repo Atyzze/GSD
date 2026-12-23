@@ -1,0 +1,454 @@
+{
+ "contract": "gsd-known-runs-1",
+ "criterion": "known_runs_criterion_2.json",
+ "criterion_sha256": "92526beda7b12dd9ef110e69012dd00e6e550f9b2d8eaab7470a6aca241730f3",
+ "cells": {
+  "zero temperature, N=64": {
+   "laws": 800,
+   "runs": 6400,
+   "told": 3781,
+   "wrong": 0,
+   "ran_before": 3897,
+   "tellable": 3782,
+   "tellable_and_not_told": 1,
+   "unsure": 0,
+   "fleet_graph_differs": 1,
+   "fleet_length_differs": 1,
+   "whole_laws_told": 0.5262,
+   "runs_told": 0.5908,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.34,
+     "runs": 0.38
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.42,
+     "runs": 0.495
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.48,
+     "runs": 0.53
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.58,
+     "runs": 0.63
+    },
+    {
+     "laws": "201 to 250",
+     "whole": 0.44,
+     "runs": 0.5175
+    },
+    {
+     "laws": "251 to 300",
+     "whole": 0.6,
+     "runs": 0.64
+    },
+    {
+     "laws": "301 to 350",
+     "whole": 0.58,
+     "runs": 0.64
+    },
+    {
+     "laws": "351 to 400",
+     "whole": 0.54,
+     "runs": 0.605
+    },
+    {
+     "laws": "401 to 450",
+     "whole": 0.4,
+     "runs": 0.535
+    },
+    {
+     "laws": "451 to 500",
+     "whole": 0.58,
+     "runs": 0.6125
+    },
+    {
+     "laws": "501 to 550",
+     "whole": 0.54,
+     "runs": 0.645
+    },
+    {
+     "laws": "551 to 600",
+     "whole": 0.4,
+     "runs": 0.4575
+    },
+    {
+     "laws": "601 to 650",
+     "whole": 0.56,
+     "runs": 0.64
+    },
+    {
+     "laws": "651 to 700",
+     "whole": 0.58,
+     "runs": 0.645
+    },
+    {
+     "laws": "701 to 750",
+     "whole": 0.62,
+     "runs": 0.665
+    },
+    {
+     "laws": "751 to 800",
+     "whole": 0.76,
+     "runs": 0.815
+    }
+   ],
+   "changes": {
+    "middle": 412,
+    "most": 22410
+   },
+   "by_start": {
+    "empty": {
+     "told": 564,
+     "wrong": 0
+    },
+    "given": {
+     "told": 438,
+     "wrong": 0
+    },
+    "square": {
+     "told": 477,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 453,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 462,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 469,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 459,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 459,
+     "wrong": 0
+    }
+   }
+  },
+  "zero temperature with local moves, N=64": {
+   "laws": 300,
+   "runs": 2400,
+   "told": 1205,
+   "wrong": 0,
+   "ran_before": 1294,
+   "tellable": 1205,
+   "tellable_and_not_told": 0,
+   "unsure": 0,
+   "fleet_graph_differs": 0,
+   "fleet_length_differs": 3,
+   "whole_laws_told": 0.4533,
+   "runs_told": 0.5021,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.44,
+     "runs": 0.455
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.32,
+     "runs": 0.3725
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.42,
+     "runs": 0.515
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.54,
+     "runs": 0.575
+    },
+    {
+     "laws": "201 to 250",
+     "whole": 0.62,
+     "runs": 0.655
+    },
+    {
+     "laws": "251 to 300",
+     "whole": 0.38,
+     "runs": 0.44
+    }
+   ],
+   "changes": {
+    "middle": 426,
+    "most": 23870
+   },
+   "by_start": {
+    "empty": {
+     "told": 187,
+     "wrong": 0
+    },
+    "given": {
+     "told": 139,
+     "wrong": 0
+    },
+    "square": {
+     "told": 157,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 142,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 145,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 147,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 142,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 146,
+     "wrong": 0
+    }
+   }
+  },
+  "zero temperature, N=256": {
+   "laws": 200,
+   "runs": 1600,
+   "told": 754,
+   "wrong": 0,
+   "ran_before": 791,
+   "tellable": 754,
+   "tellable_and_not_told": 0,
+   "unsure": 0,
+   "fleet_graph_differs": 0,
+   "fleet_length_differs": 0,
+   "whole_laws_told": 0.41,
+   "runs_told": 0.4713,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.24,
+     "runs": 0.26
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.36,
+     "runs": 0.42
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.56,
+     "runs": 0.6375
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.48,
+     "runs": 0.5675
+    }
+   ],
+   "changes": {
+    "middle": 431,
+    "most": 49536
+   },
+   "by_start": {
+    "empty": {
+     "told": 122,
+     "wrong": 0
+    },
+    "given": {
+     "told": 89,
+     "wrong": 0
+    },
+    "square": {
+     "told": 91,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 91,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 93,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 86,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 89,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 93,
+     "wrong": 0
+    }
+   }
+  },
+  "zero temperature, N=1,024": {
+   "laws": 60,
+   "runs": 480,
+   "told": 246,
+   "wrong": 0,
+   "ran_before": 270,
+   "tellable": 246,
+   "tellable_and_not_told": 0,
+   "unsure": 0,
+   "fleet_graph_differs": 0,
+   "fleet_length_differs": 0,
+   "whole_laws_told": 0.4833,
+   "runs_told": 0.5125,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.48,
+     "runs": 0.51
+    },
+    {
+     "laws": "51 to 60",
+     "whole": 0.5,
+     "runs": 0.525
+    }
+   ],
+   "changes": {
+    "middle": 300,
+    "most": 71180
+   },
+   "by_start": {
+    "empty": {
+     "told": 37,
+     "wrong": 0
+    },
+    "given": {
+     "told": 29,
+     "wrong": 0
+    },
+    "square": {
+     "told": 30,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 30,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 30,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 30,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 30,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 30,
+     "wrong": 0
+    }
+   }
+  },
+  "a finite temperature, N=64": {
+   "laws": 300,
+   "runs": 2400,
+   "told": 319,
+   "wrong": 0,
+   "ran_before": 348,
+   "tellable": 321,
+   "tellable_and_not_told": 2,
+   "unsure": 0,
+   "fleet_graph_differs": 2,
+   "fleet_length_differs": 279,
+   "whole_laws_told": 0.1033,
+   "runs_told": 0.1329,
+   "by_block": [
+    {
+     "laws": "1 to 50",
+     "whole": 0.0,
+     "runs": 0.015
+    },
+    {
+     "laws": "51 to 100",
+     "whole": 0.12,
+     "runs": 0.14
+    },
+    {
+     "laws": "101 to 150",
+     "whole": 0.18,
+     "runs": 0.215
+    },
+    {
+     "laws": "151 to 200",
+     "whole": 0.14,
+     "runs": 0.165
+    },
+    {
+     "laws": "201 to 250",
+     "whole": 0.12,
+     "runs": 0.1375
+    },
+    {
+     "laws": "251 to 300",
+     "whole": 0.06,
+     "runs": 0.125
+    }
+   ],
+   "changes": {
+    "middle": 268,
+    "most": 12395
+   },
+   "by_start": {
+    "empty": {
+     "told": 58,
+     "wrong": 0
+    },
+    "given": {
+     "told": 35,
+     "wrong": 0
+    },
+    "square": {
+     "told": 35,
+     "wrong": 0
+    },
+    "triangular": {
+     "told": 34,
+     "wrong": 0
+    },
+    "cubic": {
+     "told": 34,
+     "wrong": 0
+    },
+    "bcc": {
+     "told": 40,
+     "wrong": 0
+    },
+    "fcc": {
+     "told": 42,
+     "wrong": 0
+    },
+    "tesseract": {
+     "told": 41,
+     "wrong": 0
+    }
+   }
+  }
+ },
+ "holds": {
+  "no_wrong_call": true,
+  "at_zero_temperature_the_fleet_ends_on_the_same_graph": false,
+  "nearly_every_repeat_is_told": true,
+  "many_late_laws_need_no_run": true
+ },
+ "the_bar_that_fails": "one law of the first cell (the 701st, from the square lattice) runs the run it was told, at 480 sweeps and at 960, 1,920 and 3,840, but the fleet's rule for when a run is at rest reads each law's own energy and stops one at 60 sweeps and the other at 120. The graph goes on being rewired by moves that cost nothing, so the two ends differ. One run read at two lengths, and no wrong call; a told law must be read at the length its own energy asks for, which the run's counts give"
+}
