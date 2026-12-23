@@ -21,6 +21,10 @@ What is known: under 198's rules 5 of 60 blind laws had starts cut at N=64, some
 with no move are no end by themselves: 17 of 17 chains of `a283415b` at N=64 were quiet that long before theirs, none for longer than 35% of its run. The certificate watches the energy, the pieces and the largest piece, not the
 share of moves taken, the edges or the degrees. It also asks for independent samples, which a chain standing on its lowest energy never gives.
 
+**An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). `a283415b` late
+in its run takes about 3 moves in a million. Two ways, to be measured before either is built: the same chain to the bit, with what each move would cost kept until a move is taken; or a chain that makes no refused move at all
+(`research/heat_bath.py` is one, with rates of its own), the same law of motion but other random numbers, which also says how long the next move is to be waited for instead of waiting for it.
+
 ## A bundle's reading, or how far a start gets
 
 The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on

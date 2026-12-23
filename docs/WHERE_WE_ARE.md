@@ -75,9 +75,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 - **The classes begin to fold into formulas**: at zero temperature C3, C9 and C26 are, but for a few laws, three regions of the weights that nothing had to be run for. Where laws should empty by their degrees they do not fold yet.
 - **A sweep runs less and says more**: at zero temperature one run answers for all the weights between which it would be the same run, so an edge is exact, and each law is run on five seeds.
 
-**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle.
-
-**Next, 1144 and study 199: no budget.** A chain ends when nothing it is watched for changes any more, never because its work ran out. Your law `a283415b` is the test: from every start it should end as the closed square lattice. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
+**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle. **Next, 1144 and study 199: no budget.** A chain ends when nothing it is watched for changes any more, never because its work ran out. Your law `a283415b` is the test: from every start it should end as the closed square lattice. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
