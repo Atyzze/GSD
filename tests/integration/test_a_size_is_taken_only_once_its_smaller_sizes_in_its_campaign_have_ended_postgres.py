@@ -9,10 +9,10 @@ pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 ARMED = {"execution": {"one_shot": {"run_length_floor_from": 1024}}}
 
 
-def _queued(repo, campaign: str, law: str, n: int, seed: int, spec: dict) -> str:
+def _queued(repo, campaign: str, law: str, n: int, seed: int, spec: dict, by: str | None = None) -> str:
     job = f"job-{campaign}-{law[:8]}-{n}-{seed}"
     repo.insert_job(job_id=job, campaign_id=campaign, candidate_id=law, kind="simulate", stage=f"rung_n{n}", n=n,
-                    seed=seed, spec=spec, priority=n)
+                    seed=seed, spec=spec, priority=n, requested_by=by)
     return job
 
 
@@ -69,5 +69,25 @@ def test_the_order_holds_only_from_the_floor_s_size_only_in_the_campaign_and_onl
         _queued(repo, two, law, 4096, 2, {})
         assert repo.claim_job("w3", ("simulate",), order="deepest")["job_id"] == loose, (
             "a campaign whose design arms no floor takes its sizes as before")
+    finally:
+        repo.__exit__(None, None, None)
+
+
+def test_a_size_the_operator_pressed_for_waits_only_for_smaller_ones_running_or_pressed_for_too(isolated_postgres_schema):
+    from graph_scale_dynamics.scheduling import pressed
+    repo, one, _two, law = _study(isolated_postgres_schema.dsn)
+    try:
+        for seed in range(2):
+            _queued(repo, one, law, 1024, seed, ARMED, "decider")
+        asked = _queued(repo, one, law, 4096, 7, ARMED, pressed.BY)
+        assert repo.claim_job("w1", ("simulate",), order="deepest")["job_id"] == asked, "two of its 1,024 are queued, and nobody pressed for them"
+        held = _queued(repo, one, law, 16384, 7, ARMED, pressed.BY)
+        smaller = _queued(repo, one, law, 1024, 7, ARMED, pressed.BY)
+        assert repo.claim_job("w2", ("simulate",), job_id=held) is None, "its own 4,096 runs"
+        repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (asked,))
+        assert repo.claim_job("w2", ("simulate",), job_id=held) is None, "a 1,024 was pressed for too"
+        repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (smaller,))
+        assert repo.claim_job("w2", ("simulate",), job_id=held)["job_id"] == held
+        assert _queued(repo, one, law, 4096, 8, ARMED, "decider") and repo.claim_job("w3", ("simulate",), order="deepest")["n"] == 1024
     finally:
         repo.__exit__(None, None, None)

@@ -6,30 +6,36 @@ from datetime import datetime, timezone
 
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.scheduling import pressed
 
 CONTRACT = "gsd-engine-bench-1"
 FLAG = "engine_bench"
 BY = "the engines' bench"
-SIZES = (64, 256, 1024, 4096)
-FIRST = SIZES[-1]
+SIZES = (64, 256, 1024, 4096, 16384, 65536)
+FIRST = 4096
+SIZES_AT_ONCE = 2
+TOP = 100
+SLOW = {"python": 4096}
 MAIN = ("python", "rust", "c", "vector")
 KEPT = 12
 ASKED_AT_ONCE = 160
 BASE = "rust"
 WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "C with x86-64 assembly", "vector": "C with AVX-512 assembly"}
 SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "Assembly, the first five terms", "vector": "Vector"}
-SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.76, 4096: 2.97}
-TIMES_BEFORE_ANY = {"python": 40.0, "rust": 1.0, "c": 0.9, "asm": 1.1, "vector": 0.55}
+SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.81, 4096: 3.4, 16384: 13.5, 65536: 64.8}
+TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1},
+                    "vector": {64: 0.62, 256: 0.49, 1024: 0.42, 4096: 0.35}}
 STOPPED = "the engines' bench was stopped on the Engines page"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 AROUND_A_RUN = 0.6
 PACED_FROM = 10
 LEAST_SHARE = 0.05
 CHOSEN_KEPT_SECONDS = 60.0
-SAID = ("one law of each class of the last dex written here, its centre where this folder runs it, from every start at each size up to the one "
-        "chosen, on one seed the dex does not hold. The fleet's own engine makes the seed, and it is probed and kept as any other: it is one more "
-        "seed of the dex. In the same job every engine then runs that seed again from its first move, one after another on one core, in an order "
-        "that turns from run to run, each in a process of its own; its time is the processor's, and its graph must be the seed's to the bit")
+SAID = ("the central laws of the hundred best classes of the last dex written here, best score first, each from every start at the size chosen, on "
+        "one seed the dex does not hold; where a class's central law does not run in this folder, its best law that does stands in for it. The fleet's own "
+        "engine makes the seed, and it is probed and kept as any other: it is one more seed of the dex. In the same job every engine then runs that seed "
+        "again from its first move, one after another on one core, in an order that turns from run to run, each in a process of its own; its time is the "
+        "processor's, and its graph must be the seed's to the bit")
 
 
 def document(repo) -> dict:
@@ -45,59 +51,59 @@ def _keep(repo, held: dict) -> None:
     repo.set_flag(FLAG, json.dumps(held, sort_keys=True, separators=(",", ":")))
 
 
-def asked_by(number: int) -> str:
-    return f"{BY} {int(number)}"
+def asked_by(bench: dict) -> str:
+    return f"{BY} {int(bench['number'])}{f', {pressed.MARK}' if bench.get('pressed') else ''}"
 
 
-def sizes_to(n: int) -> list[int]:
-    return [size for size in SIZES if size <= int(n)]
+def sizes_of(bench: dict) -> list[int]:
+    return sorted(int(n) for n in bench.get("sizes") or [size for size in SIZES if size <= int(bench["n"])])
 
 
-def homes_of(repo, laws) -> dict[str, str]:
+def homes_of(repo, laws, sizes) -> dict[str, dict]:
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
     wanted = sorted({str(law) for law in laws})
     if not wanted:
         return {}
-    found: dict[str, tuple[int, str]] = {}
+    found: dict[str, tuple[int, str, list[int]]] = {}
     for row in repo.conn.execute(
             "SELECT cc.candidate_id AS law, cc.campaign_id AS campaign, c.spec_json AS spec, (SELECT COUNT(*) FROM jobs j WHERE "
             "j.campaign_id=cc.campaign_id AND j.candidate_id=cc.candidate_id AND j.kind='simulate' AND j.status='done') AS runs "
             "FROM campaign_candidates cc JOIN campaigns c ON c.campaign_id=cc.campaign_id WHERE c.status='active' AND "
             f"{runnable_candidate_sql('cc.state')} AND cc.candidate_id IN ({','.join('?' for _ in wanted)})",
             (*TERMINAL_STATES, *wanted)).fetchall():
-        if not set(SIZES) <= {int(n) for n in (json.loads(row["spec"]).get("ladder") or [])}:
-            continue
-        found[str(row["law"])] = max(found.get(str(row["law"]), (-1, "")), (int(row["runs"] or 0), str(row["campaign"])))
-    return {law: campaign for law, (_runs, campaign) in found.items()}
+        ladder = sorted({int(n) for n in (json.loads(row["spec"]).get("ladder") or [])})
+        if set(sizes) <= set(ladder):
+            found[str(row["law"])] = max(found.get(str(row["law"]), (-1, "", [])), (int(row["runs"] or 0), str(row["campaign"]), ladder))
+    return {law: {"campaign": campaign, "ladder": ladder} for law, (_runs, campaign, ladder) in found.items()}
 
 
-def chosen(repo) -> tuple[list[dict], list[int]]:
+def chosen(repo, sizes=(FIRST,)) -> tuple[list[dict], list[int]]:
     from graph_scale_dynamics.classes import pages
     classes = [pages.page(repo, row["number"]) for row in pages.listing(repo).get("classes") or []]
-    homes = homes_of(repo, [member["law"] for page in classes for member in page.get("members") or []])
+    homes = homes_of(repo, [member["law"] for page in classes for member in page.get("members") or []], sizes)
     laws, without = [], []
     for page in sorted(classes, key=lambda one: int(one["number"])):
-        members = [str(member["law"]) for member in page.get("members") or []]
+        scores = {str(member["law"]): int(member.get("score") or 0) for member in page.get("members") or []}
         centre = str(page.get("centre") or "")
-        law = next((law for law in ([centre] if centre in members else []) + members if law in homes), None)
+        law = next((law for law in ([centre] if centre in scores else []) + list(scores) if law in homes), None)
         if law is None:
             without.append(int(page["number"]))
         else:
-            laws.append({"class": int(page["number"]), "law": law, "campaign": homes[law]})
+            laws.append({"class": int(page["number"]), "law": law, "centre": law == centre, "score": scores[law], **homes[law]})
+    laws.sort(key=lambda one: (-one["score"], one["class"]))
     return laws, without
 
 
 def next_seed(repo, law: str, recorded: dict) -> int:
-    from graph_scale_dynamics.operations import push
-    asked = {seed for held in push.seeds_ran(repo, law).values() for seed in held["asked"]}
-    return 1 + max(asked | {int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds}, default=-1)
+    asked = repo.conn.execute("SELECT MAX(seed) AS seed FROM jobs WHERE candidate_id=? AND kind='simulate'", (str(law),)).fetchone()["seed"]
+    return 1 + max([-1 if asked is None else int(asked)] + [int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds])
 
 
 def under_way(repo, bench: dict | None) -> bool:
     if not bench or bench.get("stopped_utc"):
         return False
     return bool(bench["next"] < len(bench["cells"])) or repo.conn.execute(
-        "SELECT 1 FROM jobs WHERE requested_by=? AND status IN ('queued','leased') LIMIT 1", (asked_by(bench["number"]),)).fetchone() is not None
+        "SELECT 1 FROM jobs WHERE requested_by=? AND status IN ('queued','leased') LIMIT 1", (asked_by(bench),)).fetchone() is not None
 
 
 def ready_engines(names=None) -> dict[str, dict]:
@@ -110,10 +116,12 @@ def ready_engines(names=None) -> dict[str, dict]:
 
 
 @study_mutation
-def press(repo, n, engines) -> dict:
+def press(repo, sizes, engines) -> dict:
     from graph_scale_dynamics.operations import recorded_seeds
-    if isinstance(n, bool) or not isinstance(n, int) or n not in SIZES:
-        raise ValueError(f"the engines are compared to one of {', '.join(f'N={size:,}' for size in SIZES)}")
+    asked = sizes if isinstance(sizes, list) else [sizes]
+    if not 1 <= len(asked) <= SIZES_AT_ONCE or any(isinstance(n, bool) or not isinstance(n, int) or n not in SIZES for n in asked) or len(set(asked)) < len(asked):
+        raise ValueError(f"choose one size, or two to compare, of {', '.join(f'N={size:,}' for size in SIZES)}")
+    sizes = sorted(asked)
     held = document(repo)
     if under_way(repo, next(iter(held["benches"][::-1]), None)):
         raise ValueError("a bench is under way: stop it, or wait until it ends")
@@ -124,19 +132,24 @@ def press(repo, n, engines) -> dict:
     if unknown or absent or not names:
         raise ValueError(f"no engine {', '.join(unknown)}" if unknown else f"this host cannot run {', '.join(SHOWN[name] for name in absent)}"
                          if absent else "choose one engine or more")
-    laws, without = chosen(repo)
-    if not laws:
-        raise ValueError("no class of the dex has a law this folder runs: the bench adds seeds to laws that run here")
+    found, without = chosen(repo, sizes)
+    if not found:
+        raise ValueError(f"no class of the dex has a law this folder runs at {' and '.join(f'N={size:,}' for size in sizes)}: "
+                         "the bench adds seeds to laws that run here")
     recorded = recorded_seeds.held(repo)
-    for one in laws:
-        one["seed"] = next_seed(repo, one["law"], recorded)
+    laws = [dict({key: one[key] for key in ("class", "law", "campaign", "centre", "score")}, seed=next_seed(repo, one["law"], recorded))
+            for one in found[:TOP]]
     number = 1 + max((int(bench["number"]) for bench in held["benches"]), default=0)
-    bench = {"number": number, "asked_utc": utc_now(), "n": n, "engines": names, "laws": laws, "without": without, "next": 0,
-             "cells": [[size, at] for size in sizes_to(n) for at in range(len(laws))], "runs": 0, "stopped_utc": None}
+    bench = {"number": number, "asked_utc": utc_now(), "n": sizes[-1], "sizes": sizes, "engines": names, "laws": laws, "without": without, "next": 0, "pressed": True,
+             "cells": [[size, at] for size in sizes for at in range(len(laws))], "runs": 0, "stopped_utc": None}
     held["benches"].append(bench)
     _keep(repo, held)
     asked = ask(repo, held)
-    return {"number": number, "n": n, "laws": len(laws), "queued": asked}
+    return {"number": number, "sizes": sizes, "laws": len(laws), "queued": asked}
+
+
+def queued(repo, bench: dict) -> bool:
+    return repo.conn.execute("SELECT 1 FROM jobs WHERE requested_by=? AND status='queued' LIMIT 1", (asked_by(bench),)).fetchone() is not None
 
 
 def ask(repo, held: dict, *, at_once: int = ASKED_AT_ONCE) -> int:
@@ -147,10 +160,12 @@ def ask(repo, held: dict, *, at_once: int = ASKED_AT_ONCE) -> int:
     made = 0
     while bench["next"] < len(bench["cells"]) and made < at_once:
         size, at = bench["cells"][bench["next"]]
+        if bench["next"] and bench["cells"][bench["next"] - 1][0] < size and (made or queued(repo, bench)):
+            break
         one = bench["laws"][at]
         store = stores.setdefault(one["campaign"], push_ladder._store(repo, one["campaign"]))
         made += int(store.enqueue_seeds(one["campaign"], one["law"], size, seeds=1, queue_order=0, named=[one["seed"]],
-                                        by=asked_by(bench["number"]),
+                                        by=asked_by(bench),
                                         execution={KEY: {"bench": bench["number"], "engines": bench["engines"]}}) or 0)
         bench["next"] += 1
     bench["runs"] += made
@@ -177,7 +192,7 @@ def stop(repo) -> dict:
     _keep(repo, held)
     let_go = int(repo.conn.execute(
         "UPDATE jobs SET status='cancelled',updated_utc=?,error=COALESCE(error,?) WHERE requested_by=? AND kind='simulate' AND "
-        "status='queued'", (utc_now(), STOPPED, asked_by(bench["number"]))).rowcount or 0)
+        "status='queued'", (utc_now(), STOPPED, asked_by(bench))).rowcount or 0)
     return {"number": bench["number"], "let_go": let_go}
 
 
@@ -194,7 +209,7 @@ def chosen_of_late(repo) -> tuple[list[dict], list[int]]:
 
 def runs_of(repo, bench: dict) -> list[dict]:
     from graph_scale_dynamics.services.worker.engine_race import KEY
-    by = asked_by(bench["number"])
+    by = asked_by(bench)
     rows = [dict(row) for row in repo.conn.execute(
         "SELECT job_id, campaign_id, candidate_id, n, start, seed, status FROM jobs WHERE requested_by=? AND kind='simulate'", (by,)).fetchall()]
     owed = [row["job_id"] for row in rows if row["status"] == "done" and row["job_id"] not in _READ]
@@ -236,13 +251,13 @@ def compared(bench: dict, rows: list[dict]) -> dict:
                 "apart": [{key: cell[key] for key in ("law", "n", "start")} for cell in ran[name] if not cell["same"]][:20],
                 "outside": sum(1 for cell in cells[name] if "outside" in cell), "stopped": sum(1 for cell in cells[name] if cell.get("stopped")),
                 "errors": [cell["error"] for cell in cells[name] if "error" in cell][:3],
-                "sizes": {str(n): dict(_sum(at), times_rust=against(at)) for n in sizes_to(bench["n"])
+                "sizes": {str(n): dict(_sum(at), times_rust=against(at)) for n in sizes_of(bench)
                           if (at := [cell for cell in ran[name] if cell["n"] == n])}} for name in bench["engines"]]
     laws = []
     for law, one in by_class.items():
         mine = {name: _sum([cell for cell in ran[name] if cell["law"] == law]) for name in bench["engines"]}
         done = sum(1 for row in rows if str(row["candidate_id"]) == law and row["status"] == "done")
-        laws.append({"class": one["class"], "law": law, "seed": one["seed"], "done": done,
+        laws.append({"class": one["class"], "law": law, "centre": one.get("centre", True), "seed": one["seed"], "done": done,
                      "asked": sum(1 for row in rows if str(row["candidate_id"]) == law and row["status"] != "cancelled"),
                      "seconds": {name: found["seconds"] for name, found in mine.items() if found["runs"]},
                      "same": all(cell["same"] for name in bench["engines"] for cell in ran[name] if cell["law"] == law)})
@@ -252,18 +267,23 @@ def compared(bench: dict, rows: list[dict]) -> dict:
                       "probes_each": round(sum(probes) / len(probes), 3) if probes else None}}
 
 
+def times_before_any(engine: str, n: int) -> float:
+    told = TIMES_BEFORE_ANY[engine]
+    return told[max(size for size in told if size <= n)]
+
+
 def each_of(repo, found: dict | None) -> dict[str, dict[int, float]]:
     from graph_scale_dynamics.scheduling import fleet_engine
     same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
     here = {int(row["n"]): float(row["each"]) for row in repo.conn.execute(
         "SELECT j.n AS n, AVG(a.wall_seconds) AS each, COUNT(*) AS runs FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' "
         f"AND j.status='done' AND a.exit_code=0 AND a.wall_seconds IS NOT NULL AND j.n<=?{same} GROUP BY j.n HAVING COUNT(*)>=15",
-        (FIRST, *spans)).fetchall()}
-    mine = TIMES_BEFORE_ANY[fleet_engine.in_use(repo.conn)]
-    rust = {n: here[n] / mine if here.get(n) else SECONDS_BEFORE_ANY[n] for n in SIZES}
+        (SIZES[-1], *spans)).fetchall()}
+    mine = fleet_engine.in_use(repo.conn)
+    rust = {n: here[n] / times_before_any(mine, n) if here.get(n) else SECONDS_BEFORE_ANY[n] for n in SIZES}
     sizes = {one["engine"]: one["sizes"] for one in (found or {}).get("engines") or []}
-    return {name: {n: float(((sizes.get(name) or {}).get(str(n)) or {}).get("each") or rust[n] * times) for n in SIZES}
-            for name, times in TIMES_BEFORE_ANY.items()}
+    return {name: {n: float(((sizes.get(name) or {}).get(str(n)) or {}).get("each") or rust[n] * times_before_any(name, n)) for n in SIZES}
+            for name in TIMES_BEFORE_ANY}
 
 
 def cost(each: dict, runs: dict[int, int], engines, workers: int, makes: str) -> dict:
@@ -299,7 +319,7 @@ def engines_here(*, every: float = 300.0) -> list[dict]:
     if not _ENGINES or time.monotonic() - _ENGINES["at"] > every:
         found = ready_engines()
         _ENGINES.update(at=time.monotonic(), rows=[
-            {"engine": name, "shown": SHOWN[name], "written_in": WRITTEN_IN[name], "main": name in MAIN, "covers": len(row["covers"]) if row["covers"] else None,
+            {"engine": name, "shown": SHOWN[name], "written_in": WRITTEN_IN[name], "main": name in MAIN, "slow_from": SLOW.get(name), "covers": len(row["covers"]) if row["covers"] else None,
              **{key: row[key] for key in ("available", "fingerprint", "needs", "reference", "default", "version", "runs_here")}}
             for name, row in found.items()])
     return _ENGINES["rows"]
@@ -314,6 +334,7 @@ def reading(repo, workers: int | None, number: int | None = None) -> dict:
     if number is not None and bench is None:
         raise ValueError(f"no bench {int(number)} is kept here")
     laws, without = chosen_of_late(repo)
+    offered = [n for n in SIZES if all(n in one["ladder"] for one in laws)]
     starts = 8
     at_once = int(workers or push_ladder.workers(repo) or 1)
     rows = runs_of(repo, bench) if bench else []
@@ -322,19 +343,21 @@ def reading(repo, workers: int | None, number: int | None = None) -> dict:
     going = bench is not None and bench is benches[-1] and under_way(repo, bench)
     shown = None
     if bench:
-        not_asked = {n: starts * sum(1 for size, _at in bench["cells"][bench["next"]:] if size == n) for n in sizes_to(bench["n"])}
+        asked = {(int(row["n"]), str(row["candidate_id"])) for row in rows}
+        ahead = [size for size, at in bench["cells"][bench["next"]:] if (size, bench["laws"][at]["law"]) not in asked]
+        not_asked = {n: starts * ahead.count(n) for n in sizes_of(bench)}
         left = {n: (0 if bench.get("stopped_utc") else not_asked[n]) + sum(1 for row in rows if int(row["n"]) == n and row["status"] in ("queued", "leased"))
                 for n in not_asked}
         done = {n: sum(1 for row in rows if int(row["n"]) == n and row["status"] == "done") for n in not_asked}
         spent, owed = (cost(each, some, bench["engines"], at_once, makes)["core_seconds"] for some in (done, left))
-        shown = dict(found, number=bench["number"], n=bench["n"], asked_utc=bench["asked_utc"], stopped_utc=bench.get("stopped_utc"),
+        shown = dict(found, number=bench["number"], sizes=sizes_of(bench), asked_utc=bench["asked_utc"], stopped_utc=bench.get("stopped_utc"),
                      going=going, without=bench["without"], runs={"done": sum(done.values()), "of": sum(done.values()) + sum(left.values())},
                      share=round(spent / (spent + owed), 4) if spent + owed else 0.0, left_seconds=seconds_left(bench, rows, left, each, at_once, makes) if going else None,
                      running=[{"law": str(row["candidate_id"]), "n": int(row["n"]), "start": str(row["start"])} for row in rows if row["status"] == "leased"])
-    return {"contract": CONTRACT, "said": SAID, "sizes": list(SIZES), "first": FIRST, "engines": engines_here(), "workers": at_once,
-            "classes": len(laws), "without": without, "starts": starts,
-            "costs": {str(n): cost(each, {size: starts * len(laws) for size in sizes_to(n)}, list(TIMES_BEFORE_ANY), at_once, makes) for n in SIZES},
-            "bench": shown, "kept": [{key: one[key] for key in ("number", "asked_utc", "n", "engines", "stopped_utc")} for one in benches[::-1]]}
+    return {"contract": CONTRACT, "said": SAID, "sizes": offered, "first": FIRST, "engines": engines_here(), "workers": at_once,
+            "classes": len(laws[:TOP]), "of_classes": len(laws), "stand_ins": sum(1 for one in laws[:TOP] if not one["centre"]), "without": without, "starts": starts,
+            "costs": {str(n): cost(each, {n: starts * len(laws[:TOP])}, list(TIMES_BEFORE_ANY), at_once, makes) for n in offered},
+            "bench": shown, "kept": [dict({key: one[key] for key in ("number", "asked_utc", "engines", "stopped_utc")}, sizes=sizes_of(one)) for one in benches[::-1]]}
 
 
 __all__ = ["BY", "CONTRACT", "FIRST", "FLAG", "MAIN", "SAID", "SIZES", "asked_by", "chosen", "compared", "keep", "press", "reading", "stop"]

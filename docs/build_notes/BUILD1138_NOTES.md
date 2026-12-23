@@ -44,4 +44,4 @@ Nothing new. Merge 1137, then this.
 
 ## Verification
 
-GATE_RESULT
+5222 passed, 41 skipped in 3304.58s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.87s (0:03:03)
