@@ -53,7 +53,7 @@ own search seed). `--study <id>` with a committed design
 budgets in work, starts, rules and law budget. A design may fix its campaigns' search seeds (`search_seeds`, one a campaign;
 `study_design.seed_of`): every folder of it then draws the same laws, a law being drawn from its campaign's seed and
 its index (`services/proposer/blind.law_stream`), and `--search-seed` is refused. Studies 169 to 172 do, a seed
-a campaign, so their laws are their own; `tools/pilot_difference.py` reads a run against another bundle of the same seeds.
+a campaign, so their laws are their own; `tools/two_runs.py` reads a run against another of the same seeds.
 A campaign of kind `perturb` (847, study 175; `study_design.perturb_laws`, `research/perturb.py`) draws nothing: its laws
 are its holders, rebuilt laws each checked by its fingerprint (`study_175_holders.json`), and each holder's variants:
 every real parameter (a term's coefficient, a power's exponent, beta at finite temperature, the locality and the swap
