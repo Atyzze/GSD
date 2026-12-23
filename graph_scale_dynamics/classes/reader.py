@@ -7,7 +7,7 @@ ROW = "classes"
 UNSETTLED = "unsettled"
 ANCHORS = ("d1", "d2", "d3", "d4")
 SHORT = {"empty": "empty", "given": "random", "square": "square", "triangular": "triangular", "cubic": "cubic",
-         "bcc": "bcc", "fcc": "fcc", "tesseract": "4D"}
+         "bcc": "bcc", "fcc": "fcc", "tesseract": "tesseract"}
 RULE = {"class": ("a law's class is the word each of its eight starts ends as where that word is the same at the "
                   "size it was read at and the size above, and unsettled where it is not (reading B, "
                   "class_reading_1_judged.json); scheme 916's class is its projection"),

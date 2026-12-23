@@ -3491,7 +3491,7 @@ check('483: NOW RESEARCHING draws one column per thing, and the three grids line
   if (!/probing/.test(probe.children[1].innerHTML)) throw new Error(`the phase cell has no verb: ${probe.children[1].innerHTML}`);
   if (!/evolving/.test(chain.children[1].innerHTML)) throw new Error(`the chain's phase cell has no verb: ${chain.children[1].innerHTML}`);
   if (!/>random<\/b> 1</.test(serialize(probe.children[2]))) throw new Error(`the probe does not name its start and seed: ${serialize(probe.children[2])}`);
-  if (!/>4D<\/b> 2</.test(serialize(probeTwo.children[2]))) throw new Error(`the second probe has no seed: ${serialize(probeTwo.children[2])}`);
+  if (!/>tesseract<\/b> 2</.test(serialize(probeTwo.children[2]))) throw new Error(`the second probe has no seed: ${serialize(probeTwo.children[2])}`);
   if (!/> 2</.test(serialize(chain.children[2]))) throw new Error(`the chain has no seed cell: ${serialize(chain.children[2])}`);
   if (!/live-clock/.test(chain.children[3].innerHTML)) throw new Error(`elapsed is not a live clock: ${chain.children[3].innerHTML}`);
   if (!/lease-bar/.test(chain.children[4].innerHTML)) throw new Error(`the bar is not in its own cell: ${chain.children[4].innerHTML}`);
