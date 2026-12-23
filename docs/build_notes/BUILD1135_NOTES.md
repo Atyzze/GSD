@@ -92,4 +92,4 @@ study on the System page, one export of every row and no numbered reports; 146, 
 
 ## Verification
 
-GATE_RESULT
+5137 passed, 41 skipped in 3226.07s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.04s (0:03:03)
