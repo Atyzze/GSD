@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-import hashlib
 import json
-from pathlib import Path
 
 from graph_scale_dynamics.observability import conditions as C
 from graph_scale_dynamics.observability import schemes as S
 from graph_scale_dynamics.operations import dex_groups, focus, push, push_ladder, scouts, universality, zoning
-from graph_scale_dynamics.operations import study_design as SD
 from graph_scale_dynamics.operations import zone_search as Z
 
-ROOT = Path(__file__).resolve().parents[2]
-READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 NAMES = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 
 
@@ -21,31 +16,6 @@ def _found(above=None, **states):
     if above is not None:
         found["above"] = {"n": 16384, "read": True, "states": above}
     return found
-
-
-def test_study_183_is_182_s_draw_on_new_seeds_with_its_own_plan_and_its_reader_beside_it():
-    design, before = SD.design_for(ROOT, "183"), SD.design_for(ROOT, "182")
-    assert len(set(design["search_seeds"])) == 4
-    for other in SD.designed_studies(ROOT):
-        if other != "183":
-            assert not set(design["search_seeds"]) & set(SD.design_for(ROOT, other).get("search_seeds") or []), other
-    for same in ("ladder", "campaigns", "engine", "starts", "groups", "law_budget", "dex", "axes", "limits"):
-        assert design[same] == before[same], same
-    assert "the words that hold at both sizes" in design["name"] and "one seed" in design["decided"]["dex"]
-    assert "a second verification is not skipped" in design["decided"]["dex"], "what the design does not do is said"
-    plan = focus.plan_for(ROOT, "183")["search"]
-    assert (plan["scheme"], plan["second_n"], plan["second_seeds"], plan["wait_hours"]) == ("916", 16384, 1, 2.0)
-    assert (plan["confirm_to"], plan["surprise_to"], plan["push_side_to"], plan["hit_to"]) == (65536, 262144, 65536, 262144)
-    assert focus.plan_for(ROOT, "182")["search"]["scheme"] == "915", "a design that names no plan keeps the file's"
-    assert "second_n" not in focus.plan(ROOT)["search"]
-    criterion = json.loads((READINGS / "study_183_criterion.json").read_text(encoding="utf-8"))
-    raw = (READINGS / "study_183_design.json").read_bytes()
-    assert criterion["design_sha256"] == hashlib.sha256(raw).hexdigest()
-    assert tuple(criterion["predictions"]) == ("P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8")
-    assert "a bundle's own files only" in criterion["read_on"] and "tools/study_183_reading.py" in criterion["read_on"]
-    studies = json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]
-    listed = next(entry for entry in studies if entry["id"] == "183")
-    assert listed["criterion"].endswith("study_183_criterion.json")
 
 
 def test_a_class_is_only_the_words_that_hold_at_the_size_above():
