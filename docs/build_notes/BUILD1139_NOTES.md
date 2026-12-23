@@ -16,7 +16,14 @@ fleet for it. No schema change; it goes over a running folder and changes nothin
 
 ## Tried
 
-RESULTS
+Study 198 was started here in a folder of its own on two workers, with the compact dex of the study of dex 195 in its `import/` (115 laws with a class), and stopped after about an hour and a half of work, most of it beside a gate. It is a trial, not a reading.
+
+- The program put the 13 laws in, read the dex in, and began the sweeps with the centres of the classes by itself. Home's Workers name them "its limits".
+- **Six laws were swept, none failed**, eleven minutes of one core each beside other work. They have 26 edges in a weight at zero temperature.
+- All 5 edges at which a locked start is the first to change are the formula's. All 5 locked starts run beside the edge that would end their lock stayed. 24 of the 26 edges came out the same on a second seed.
+- All 6 have a limit in the moves: 5 in the locality, 3 in the share of swaps.
+- 184 runs of a start proved unable to move, and none moved. The 13 laws put in had not run yet when it was stopped, so W3 is untried on real runs; that they lock what they should is worked out and tested.
+- The reader (`tools/study_198_reading.py`) reads the bundle the trial made. It had counted laws with a start not read as laws with a class; that is mended, with a test.
 
 ## Code
 
