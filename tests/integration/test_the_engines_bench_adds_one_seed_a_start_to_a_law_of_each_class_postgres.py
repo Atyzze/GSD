@@ -74,6 +74,8 @@ def test_a_second_size_is_set_beside_the_first_and_no_size_between_them_is_run(c
     assert read["bench"]["sizes"] == read["kept"][0]["sizes"] == [256, 16384] and read["first"] == 4096
     alone = B.cost(B.each_of(repo, None), {256: 8}, B.TIMES_BEFORE_ANY, 4, "rust")
     assert read["costs"]["256"] == alone, "each size is priced by itself: the page adds the ones chosen"
+    each = B.each_of(repo, None)
+    assert each["python"][64] / each["rust"][64] == pytest.approx(10.0) and each["python"][65536] / each["rust"][65536] == pytest.approx(45.0)
 
 
 def test_the_central_laws_of_the_best_hundred_classes_are_taken_best_score_first(classed, monkeypatch):

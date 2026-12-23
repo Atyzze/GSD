@@ -22,7 +22,8 @@ BASE = "rust"
 WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "C with x86-64 assembly", "vector": "C with AVX-512 assembly"}
 SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "Assembly, the first five terms", "vector": "Vector"}
 SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.81, 4096: 3.4, 16384: 13.5, 65536: 64.8}
-TIMES_BEFORE_ANY = {"python": 40.0, "rust": 1.0, "c": 0.9, "asm": 1.1, "vector": 0.55}
+TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.81}, "asm": {64: 1.1},
+                    "vector": {64: 0.62, 256: 0.49, 1024: 0.42}}
 STOPPED = "the engines' bench was stopped on the Engines page"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 AROUND_A_RUN = 0.6
@@ -260,6 +261,11 @@ def compared(bench: dict, rows: list[dict]) -> dict:
                       "probes_each": round(sum(probes) / len(probes), 3) if probes else None}}
 
 
+def times_before_any(engine: str, n: int) -> float:
+    told = TIMES_BEFORE_ANY[engine]
+    return told[max(size for size in told if size <= n)]
+
+
 def each_of(repo, found: dict | None) -> dict[str, dict[int, float]]:
     from graph_scale_dynamics.scheduling import fleet_engine
     same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
@@ -267,11 +273,11 @@ def each_of(repo, found: dict | None) -> dict[str, dict[int, float]]:
         "SELECT j.n AS n, AVG(a.wall_seconds) AS each, COUNT(*) AS runs FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' "
         f"AND j.status='done' AND a.exit_code=0 AND a.wall_seconds IS NOT NULL AND j.n<=?{same} GROUP BY j.n HAVING COUNT(*)>=15",
         (SIZES[-1], *spans)).fetchall()}
-    mine = TIMES_BEFORE_ANY[fleet_engine.in_use(repo.conn)]
-    rust = {n: here[n] / mine if here.get(n) else SECONDS_BEFORE_ANY[n] for n in SIZES}
+    mine = fleet_engine.in_use(repo.conn)
+    rust = {n: here[n] / times_before_any(mine, n) if here.get(n) else SECONDS_BEFORE_ANY[n] for n in SIZES}
     sizes = {one["engine"]: one["sizes"] for one in (found or {}).get("engines") or []}
-    return {name: {n: float(((sizes.get(name) or {}).get(str(n)) or {}).get("each") or rust[n] * times) for n in SIZES}
-            for name, times in TIMES_BEFORE_ANY.items()}
+    return {name: {n: float(((sizes.get(name) or {}).get(str(n)) or {}).get("each") or rust[n] * times_before_any(name, n)) for n in SIZES}
+            for name in TIMES_BEFORE_ANY}
 
 
 def cost(each: dict, runs: dict[int, int], engines, workers: int, makes: str) -> dict:
