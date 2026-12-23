@@ -9,7 +9,7 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
+**What the operator will send**: pictures of pages with what is wrong in them, and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
 ## 1141: a bundle's reading, or the clean-up that is left
 
@@ -30,7 +30,9 @@ Answer 197's criterion on it ("Study 197", below), first the starts that hit the
 mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
 first, on known answers, and no wrong call.
 
-## When a bundle of 196 comes
+## What every log is read for
+
+Written for 196, whose log was read so at 1140; the same questions for 198's.
 
 Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
 

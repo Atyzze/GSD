@@ -13,6 +13,11 @@ never been seen to make this?" The eighth of the ten builds. No schema change; i
 - **Under the classes on the Dex page two lists open**: every term with the ends it makes and never made; and how often the telling is right, start by start.
 - **A folder keeps the count by itself.** Each time it writes its dex, the laws classed since the last one are told by the laws that one held and set beside what they did.
 
+- **A folder's own archive is its log** (the operator, 2026-12-23 11:49: "log and dex, dex and log, short, catchy"). The part of the System page that said "This study, as it ran" is **Log**, its button **make the log**, its file
+  `log_<study>_<time>.zip`. What a folder did on its machine is in its log; what is known of the laws is in the dex. The numbered studies keep their name, and older `study_...` archives still read and stay listed.
+- **Study 196 is read and closed** (`docs/agent/past/STUDY_196_READING.md`): Q1 to Q6 hold, no law grew more than a line from nothing, and the seeds of a start end the same way in all but 0.4% of the starts at N=4,096, so classes ask
+  for no new rule.
+
 ## Measured on dex 195
 
 Every law with a class (921) was told from the laws of **other terms** than its own. The starts that were not read are left out.
@@ -42,7 +47,8 @@ How near two laws are was set on these same laws, so the count a folder keeps on
 ## Code
 
 - `research/ends_told.py`, `classes/links.py`, `operations/ends_shadow.py`, `tools/ends_told.py` (new). `classes/pages.py`: `gsd-class-pages-4`. `operations/dex.py`, `operations/law_place.py`: they are kept and shown.
-- `resources/ui/classes.js`, `resources/ui/candidate.html`.
+- `resources/ui/classes.js`, `resources/ui/candidate.html`; `resources/ui/index.html`, `resources/ui/app.js` and `reporting/study_bundle.py` for the log.
+- `resources/readings/studies.json`: 196 closed; `tests/fixtures/committed_readings.json` moved with it.
 - Tests: `test_how_a_law_ends_is_told_from_its_terms_before_it_runs.py`, `test_which_terms_make_an_end_and_which_were_never_seen_to.py`, page checks named 1140.
 
 ## What the operator decides
