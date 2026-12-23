@@ -18,7 +18,19 @@ A law's page says how many runs were told by others: "(192 runs, 109 more told b
 
 ## Measured
 
-MEASURED
+On five of dex 195's central laws, all their weights from the four starts a sweep takes, N=1,024, the vector engine, on a cloud machine of two cores with other work beside it. Processor seconds.
+
+| law | halving as before: seconds, runs | as now: seconds, runs, told |
+| --- | --- | --- |
+| `08fa2a61` | 144.7, 501 | 60.1, 239, 257 |
+| `1ed9893f` | 115.8, 512 | 82.3, 494, 54 |
+| `06233137` | 248.3, 584 | 187.1, 471, 104 |
+| `093da188` | 240.8, 620 | 140.0, 407, 233 |
+| `0dd7c475` | 77.3, 371 | 98.6, 332, 85 |
+| all five | 826.9, 2,588 | 568.1, 1,943, 733 |
+
+So 31% less processor time over the five, and more of it on one of them: a watched run costs a little more than a plain one, and that law's runs tell few others. Every told run was checked by making it, on other laws and sizes: at N=1,024, 1,523 of
+3,010 asked runs of 11 laws were told and none wrong; at N=256, 4,617 of 8,437 and none wrong.
 
 ## Code
 
