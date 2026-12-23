@@ -199,6 +199,9 @@ def page(spec: dict, n: int = AT_N) -> dict:
         return dict(out, why=found["why"], weights=[])
     out["weights"] = [{"term": name_of(term), "value": row["value"], **{side: [_edge(spec, edge) for edge in row[side]] for side in ("down", "up")}}
                       for term, row in zip(spec["terms"], found["parameters"], strict=True)]
+    if end_told(spec, n) == EMPTIES:
+        from graph_scale_dynamics.research import knots
+        out["knot"], out["knot_rule"] = knots.smallest(spec), knots.SAID
     out["heat"] = {name: heat(spec, name, n) for name in found["locked"]}
     told: dict[str, list[str]] = {}
     for row in out["weights"]:
