@@ -54,4 +54,4 @@ Nothing new. 1135 and 1136 are merged; this comes next. This is the first build 
 
 ## Verification
 
-GATE_RESULT
+5193 passed, 41 skipped in 2338.58s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.64s (0:03:03)
