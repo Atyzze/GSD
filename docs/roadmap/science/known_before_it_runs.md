@@ -55,7 +55,7 @@ empty. The mended tool never turns a count on.
 
 - **A finite temperature** gains little: each law's bound lies elsewhere, and only strong couplings behave alike.
 - **It says nothing past the length the earlier run went.** At zero temperature runs come to rest, so this seldom matters; at a finite one it does.
-- **It is no forecast by class.** Tried on the 351 laws in the tree whose words are known (`study_193_record.json`, many of them near copies from one zone): a law surrounded by laws of one word was told
+- **It is no forecast by class.** Tried on 351 laws of study 193's dex, whose words are known, many of them near copies from one zone: a law surrounded by laws of one word was told
   right 239 times of 239 when the word was empty, kept, a line, full or another dimension, and wrong 36 times of 778 when it was "dark". "Dark" is many behaviours under one name.
 
 ## The plan for 1139 and 1140

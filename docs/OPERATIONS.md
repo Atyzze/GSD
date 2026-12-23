@@ -560,7 +560,7 @@ folder on 1094 or later (a folder begun on 1093: stop it, unpack 1094 over it, s
 first start: `uv run python main.py run --allow-host <host> --study 194`. 193 may be stopped first (its folder kept). Every
 one of the dex's 710 laws runs again on its record's own seeds to N=65,536 under the run-length floor and is compared with
 its record chain by chain; beside them, on the workers they leave free, the 350 laws the design lists
-(`study_194_laws.json`) on three new seeds. Every gate records and none holds, each start climbs on its own certified
+(the list left the tree on 2026-12-23, so 194 starts from an earlier build) on three new seeds. Every gate records and none holds, each start climbs on its own certified
 seeds, and nothing else runs: no blind draw, no zone, no push and no healing by itself; a press on a law's page runs first.
 The dex runs one size at a time from N=64: the next opens once every law has run the one below and been compared there, and the
 listed laws take the workers left free (1094). The Dex page's strip is the import, the re-run and the listed laws, each with

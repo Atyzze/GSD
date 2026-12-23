@@ -42,10 +42,9 @@ def laws_of(design: dict, tree=None) -> list[dict]:
 def new_in_the_dex(design: dict, tree=None) -> set[str] | None:
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.operations import study_design as SD
-    from graph_scale_dynamics.resources import committed
     root = PROJECT_ROOT if tree is None else tree
     source = SD.design_for(root, str(design["study"]))[SD.LISTED]["source"]
-    dex = json.loads(committed.resolve(source, root).read_text(encoding="utf-8")).get("dex")
+    dex = SD.given_laws(source, root).get("dex")
     return None if dex is None else {str(law) for law in dex["not_read_at_65536"]}
 
 

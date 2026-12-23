@@ -40,17 +40,6 @@ def test_193_s_blind_draw_is_counted_from_its_bundle_of_the_15th():
                                                                                "zero_temperature": 5095}
 
 
-def test_193_s_record_is_its_dex_of_the_15th_and_reads_with_187_s_science():
-    record = json.loads((READINGS / "study_193_record.json").read_text(encoding="utf-8"))
-    base = json.loads((READINGS / "study_187_record.json").read_text(encoding="utf-8"))
-    assert record["study"] == "193" and record["dex"] == "dex_193_2026-12-15T09-20-58Z"
-    assert record["counts"] == {"zones": 485, "laws": 710, "laws_read": 351, "read_at_two_sizes": 282,
-                                "classes_916": 16}
-    assert record["science"]["estimator_fingerprint"] == base["science"]["estimator_fingerprint"], (
-        "193 reads with the probes 187 was recorded with: the two records compare")
-    assert sum(record["classes_916"].values()) == len(record["laws"]) == record["counts"]["laws_read"]
-
-
 def test_the_reader_takes_a_bundle_folder(tmp_path):
     from tools import blind_census as T
     (tmp_path / "tables").mkdir()
