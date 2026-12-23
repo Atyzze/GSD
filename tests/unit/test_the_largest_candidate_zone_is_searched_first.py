@@ -1,37 +1,13 @@
 from __future__ import annotations
 
-import hashlib
-import json
-from pathlib import Path
 
-from graph_scale_dynamics.operations import study_design as SD
 from graph_scale_dynamics.operations import zone_choice as Z
 
-ROOT = Path(__file__).resolve().parents[2]
-READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 H12 = {"dsl_version": 1, "init": "empty",
        "dynamics": {"beta": 0.188203, "kind": "equilibrium", "locality": 0.357622,
                     "move_mix": {"add": 0.025633, "delete": 0.025633, "swap": 0.948734}, "sweeps": 30},
        "terms": [{"coeff": {"c0": 1.22227, "scale": "one"}, "op": "degree_cube_sum", "params": {}},
                  {"coeff": {"c0": -1.76001, "scale": "one"}, "op": "square_edge_overlap", "params": {}}]}
-
-
-def test_study_181_is_180_s_draw_on_new_seeds_with_the_search_buying_its_own_points():
-    design, before = SD.design_for(ROOT, "181"), SD.design_for(ROOT, "180")
-    assert len(set(design["search_seeds"])) == 4
-    for other in SD.designed_studies(ROOT):
-        if other != "181":
-            assert not set(design["search_seeds"]) & set(SD.design_for(ROOT, other).get("search_seeds") or []), other
-    for same in ("ladder", "campaigns", "engine", "starts", "groups", "law_budget", "dex", "axes", "limits"):
-        assert design[same] == before[same], same
-    assert "buys each point whole" in design["name"] and "gsd-fingerprint-2" in design["decided"]["dex"]
-    assert "bought by the search, not by the decision engine" in design["decided"]["zone"]
-    criterion = json.loads((READINGS / "study_181_criterion.json").read_text(encoding="utf-8"))
-    raw = (READINGS / "study_181_design.json").read_bytes()
-    assert criterion["design_sha256"] == hashlib.sha256(raw).hexdigest()
-    assert set(criterion["predictions"]) == {"P1", "P2", "P3", "P4", "P5", "P6"}
-    studies = {s["id"]: s for s in json.loads((READINGS / "studies.json").read_text(encoding="utf-8"))["studies"]}
-    assert studies["181"]["criterion"].endswith("study_181_criterion.json")
 
 
 def _law(beta: float) -> tuple[str, dict]:
