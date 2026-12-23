@@ -247,6 +247,11 @@ made; a time without a Z is the operator's local time.
   seen to make this? ... basically, sweep all parameters of all the laws that are currently classified and tried to find universality behavior"; of the zones: "scanning for where the boundaries are of the
   central law? so that eventually we may fold all laws into the central candidate + some math formulas around that describe its edges"; of the draw: "did we also already improve our blind draw to not
   waste time running sweeps beyond what the math says can guarantee is needed?" (197 asks for the proof, `limits.proved_starts_run_short`).
+* **198 on the new engine from its first run, and "log and dex"** (2026-12-23 11:25: "I did not start study 197 yet ...should I? what build to use for it?"; 11:35, with a picture of 1134's Reports page at "bundling": "ill test the
+  new engine, and then in a later study we can/should adopt the new engine as the default no?"; 11:46, on being told the study after 198: "Why not make it the default for 197 instead? ... why wait? we already have the bundle
+  from 196 (and ALL previous lol) to establish baseline, better to get the actual data of the new engine earlier no?"; 11:49, with 196's bundle: "the 'study' really deserves the rename to 'operations' or 'log' or something I like
+  log, log and dex, dex and log, short, catchy, and it shows the difference, one is about the operational full log which is per-run different and unique to that machine"). 198 takes 197's place, on 1139, and its design names
+  the vector engine. The archive of a folder's rows and the part of the System page that says how it ran become the log at 1140; a study keeps its number and its name.
 * **Nothing comes as a tar any more** (2026-12-23 08:39, on 1136 sent as a `.tar.zst`: "it's a bit funny to still get tars for the project code when we have decided to adopt zip instead as the main format to use and
   export data as"). 1136 was sent so once more only because their own `apply_build.py` opened nothing else; it was sent as a zip too the same morning. From 1137 a build is a zip, and so is the export of the final graphs, the one tar 1136 had left.
 * **The handover of the study of dex 195 taken into the ten builds, each of its four questions as advised** (2026-12-22 16:08: "fold it in our build plan also regarding the questions for the

@@ -560,6 +560,12 @@ the parity lane and the contract hold it to that. The default engine stays Rust 
 the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
 covers (the plan's R2, coverage by declaration).
 
+**Which engine a fleet runs on** (1139, `scheduling/fleet_engine.py`): the one a study's design names in `limits.runs_on_engine`, Rust where it names none, and one given on the start (`GSD_ENGINE`) before either. At every start
+an engine that is not Rust first makes 56 short runs beside Rust in a process of its own (`services/worker/engine_trial.py`: every term, at zero temperature and above it, moves over the whole graph and near by, N=64 to
+4,096); one run that comes out otherwise, a crash, or a processor without the instructions, and every run is made by Rust, with the reason in the start's own lines. The services get the engine in their environment, so runs and
+the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
+Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
+
 **The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
 its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
 (`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
@@ -2282,6 +2288,8 @@ gets the same rows back through `dex.files`.
 * **By the fleet** (`operations/limit_sweeps.py`): where a study's `limits.limit_sweeps_share` says so, no more than that share of the workers sweeps one law each, the centre of every class first, then every other law
   with a class that is not archived, each once. It is extra work (`auxiliary_attempts`, `work_kind` limits), never a run of the dex. A sweep that is stopped goes on from its words. A law's `limits` travel in the dex, and a
   folder that reads them in runs none again.
+* **Laws put in by hand by the study itself** (1139): a design's `focus_plan.search.hand_fed` names files of `resources/hand_fed/`; the controller's pass over `import/` puts each in once (`hand_fed.given_by_the_design`),
+  and one taken out by hand stays out.
 * A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together.
 **A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
 with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.

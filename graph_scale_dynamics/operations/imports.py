@@ -236,15 +236,16 @@ def _attempt(name: str, did: str, act) -> dict:
 
 
 def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read_one) -> list[dict]:
-    from graph_scale_dynamics.operations import dex, focus, study_seed
+    from graph_scale_dynamics.operations import dex, focus, hand_fed, study_seed
     if folder is None or not Path(folder).is_dir():
         return []
+    state = focus.load(repo)
+    hand_fed.given_by_the_design(repo, Path(folder), state)
     try:
         paths = [path for path in sorted(Path(folder).iterdir(), key=lambda p: p.name) if is_bundle(path)]
         stamps = {path.name: _stamp(path) for path in paths}
     except OSError as exc:
         return [{"scan": "failed", "why": f"{type(exc).__name__}: {exc}"[:300]}]
-    state = focus.load(repo)
     if state is None:
         return []
     before = STEADY if steady is None else steady

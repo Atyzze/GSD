@@ -1,0 +1,41 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "198",
+ "committed_utc": "2026-12-23T04:45:00Z",
+ "committed_before": "study 198's first start in its own folder; its bars from the 41 central laws of dex 195 swept in the sandbox for build 1138, its reader run on a sandbox try's bundle",
+ "design": "graph_scale_dynamics/resources/readings/study_198_design.json",
+ "design_sha256": "d4f2798808745519b76ff6bde2c399403ecf197b62a598a1fa89193cc5f79905",
+ "question": "Does every law with a class get its limits, and do the edges stand where the formulas say?",
+ "read_on": "a bundle of 198's folder, by tools/study_198_reading.py <bundle>. W1 to W3 fail at their first exception, at any bundle; W4 to W6 are read once 100 laws have been swept in this folder, and said as they stand before; W7 is 197's V1 to V5 on this folder's runs",
+ "predictions": {
+  "W1": "every law with a class that is not archived is swept, or its limits came with the dex, and no sweep failed; while sweeps are owed, how many",
+  "W2": "a locked start run once beside the edge that would take it apart does not move: none does",
+  "W3": "each of the 13 laws put in by hand keeps every lattice it was made to lock whole, no move taken, on every seed at every size it ran",
+  "W4": "where a locked start is the first to change, the edge that is run lies on the edge worked out from single moves (42 of 44 in the sandbox)",
+  "W5": "an edge is the same on a second seed: the starts that change there end the same way again (four in five in the sandbox)",
+  "W6": "at zero temperature the moves decide as the weights do: of the laws swept, at least 40% have a limit in the locality or the share of swaps within 0 to 0.9 (of 34 in the sandbox 21 in each)",
+  "W7": "197's V1 to V5 hold on this folder's runs"
+ },
+ "bars": {
+  "W4": {
+   "share": 0.9,
+   "laws": 100
+  },
+  "W5": {
+   "share": 0.7,
+   "laws": 100
+  },
+  "W6": {
+   "share": 0.4,
+   "at_most": 0.9,
+   "laws": 100
+  }
+ },
+ "bars_from": "zero where a wrong call is possible (W1 to W3); W4 to W6 a tenth or more under what the sandbox showed, since its laws were central ones only",
+ "reported": {
+  "edges": "of the edges in the weights: on the edge of a lock, on the turn of the least degree, on neither, each beside what chance gives",
+  "temperature": "at what temperature, in units of the median cost of a single move, each class's centre changes",
+  "classes": "how many classes have a limit in every parameter, and in which none was found"
+ },
+ "what_follows": "W1 fails: the sweeps are mended while the study runs on. W2 or W3 fails: the proof of a locked start is wrong somewhere, and that comes before everything else. W4 fails: locked lattices outlive their lock at the drawn laws, and the word kept needs its share said. W5 fails: an edge is a band, and its width is measured before any formula is fitted. W6 fails: the moves matter less than the study of dex 195 said"
+}
