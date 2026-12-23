@@ -55,7 +55,7 @@ budgets in work, starts, rules and law budget. A design may fix its campaigns' s
 its index (`services/proposer/blind.law_stream`), and `--search-seed` is refused. Studies 169 to 172 do, a seed
 a campaign, so their laws are their own; `tools/two_runs.py` reads a run against another of the same seeds.
 A campaign of kind `perturb` (847, study 175; `study_design.perturb_laws`, `research/perturb.py`) draws nothing: its laws
-are its holders, rebuilt laws each checked by its fingerprint (`study_175_holders.json`), and each holder's variants:
+are its holders, rebuilt laws each checked by its fingerprint (from the file its design names), and each holder's variants:
 every real parameter (a term's coefficient, a power's exponent, beta at finite temperature, the locality and the swap
 share where drawn) moved together by half to all of a radius, up or down, from a stream keyed by the study, the
 holder, the radius and the variant, kept to 12 significant figures and to the declared space (the language's checks
@@ -1319,8 +1319,8 @@ a worker claims from the group furthest below its share of the simulations runni
 queued, and inside it as before (`in_shares`, then `allowed_campaigns`), so a group with nothing queued leaves its
 slots to the others. **The system's CPUs**: the flag `system_cores` (btop's numbers); the worker and the analyzer pin
 themselves to the other CPUs just before each child starts (`pin_to_work`), and the child inherits it; with none
-named every CPU is the children's. **The map**: its state is the flag `study_map`. It begins from a committed list of
-holders (176: `study_176_first_ten.json`), each with its points: the holder run again, each real parameter moved alone
+named every CPU is the children's. **The map**: its state is the flag `study_map`. It begins from a list of
+holders its design names, each with its points: the holder run again, each real parameter moved alone
 a step up and down (`research/neighbourhood.alone`), and the midpoint of a line toward its partner, the nearest law of
 the same terms whose kind at 4,096 differs and at least 0.001 away. At the end of every controller pass, at most once a
 minute (`step`), a point decided is read for its kinds (`law_kind`), a line is halved on the side where the kind flips

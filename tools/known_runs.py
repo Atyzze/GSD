@@ -221,7 +221,7 @@ def main(argv=None) -> int:
     one.add_argument("--start", default="empty")
     one.add_argument("--sweeps", type=int, default=480)
     few = parts.add_parser("condense", help="how many different laws a list holds once all share their moves and random numbers")
-    few.add_argument("--laws", default=str(ROOT / "graph_scale_dynamics/resources/readings/study_195_laws.json"))
+    few.add_argument("--laws", required=True, help="a file of laws, {\"laws\": [{\"spec\": ...}]}: the project holds none of its own")
     few.add_argument("--n", type=int, default=256)
     few.add_argument("--seed", type=int, default=21)
     few.add_argument("--sweeps", type=int, default=240)
