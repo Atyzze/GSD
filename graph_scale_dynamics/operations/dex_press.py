@@ -60,8 +60,9 @@ def press(paths, *, out: Path, label: str | None = None, science: dict | None = 
     said_retired = retired.words(retired.mark(dex, None), every)
     changes = dex.get("changes") or {}
     dex["changes"] = dict(changes, words=list(changes.get("words") or []) + said_retired)
-    from graph_scale_dynamics.operations import law_notes
+    from graph_scale_dynamics.operations import law_notes, limit_sweeps
     dex["changes"] = dict(dex["changes"], words=[*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, every))])
+    limit_sweeps.put(None, dex, every)
     D.with_classes(D.with_trails(dex))
     dex["central"] = D.central_of(dex, None, every)
     path = D.write(dex, Path(out), label)

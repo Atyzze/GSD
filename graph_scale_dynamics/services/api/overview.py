@@ -54,9 +54,9 @@ SCALE_SHORT = {"one": "", "log_N": "·lnN", "inv_log_N": "/lnN", "inv_N": "/N",
 
 
 def _films_making(repo) -> list[dict]:
-    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.operations import films, limit_sweeps
     try:
-        return films.making(repo)
+        return [*films.making(repo), *limit_sweeps.making(repo)]
     except Exception as exc:
         _note_swallowed("_films_making", exc)
         undo = getattr(getattr(repo, "conn", None), "rollback_if_open", None)
@@ -403,7 +403,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
     }
     total_slots = int(allocation.get("total_slots", 0) or 0)
     at_work = repo.slots_at_work()
-    simulation_busy, film_busy = at_work["simulation"], at_work["film"]
+    simulation_busy, film_busy = at_work["simulation"], at_work["film"] + at_work.get("limits", 0)
     analysis_busy = 0 if paused else int(repo.active_analysis_claims() or 0)
     active_slots = simulation_busy + film_busy + analysis_busy
     physical_cores, logical_threads = cpu_topology()

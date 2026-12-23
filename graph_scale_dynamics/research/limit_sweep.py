@@ -52,20 +52,27 @@ def with_parameter(spec: dict, name, value: float, n: int = AT_N) -> dict:
 
 
 class Sweep:
-    def __init__(self, spec: dict, word, n: int = AT_N):
-        self.spec, self.n, self._word, self.said, self.runs = spec, int(n), word, {}, 0
+    def __init__(self, spec: dict, word, n: int = AT_N, *, said: list | None = None, tell=None):
+        self.spec, self.n, self._word, self.tell, self.at = spec, int(n), word, tell, "as drawn"
+        self.said = {(name, value, start, seed): found for name, value, start, seed, found in said or []}
+        self.runs = len(self.said)
         words = {start: [self.word(spec, start, seed, None, None) for seed in SEEDS] for start in STARTS}
         self.base = {start: found[0] for start, found in words.items() if len(set(found)) == 1}
         self.order = list(self.base)
 
+    def words(self) -> list:
+        return [[*key, found] for key, found in self.said.items()]
+
     def word(self, spec: dict, start: str, seed: int, name, value) -> str:
         key = (name, value, start, seed)
         if key not in self.said:
+            if self.tell is not None:
+                self.tell(self)
             if start != FP.RANDOM and FP.zero_temperature(spec) and FP.untouched(spec, start, self.n):
                 self.said[key] = CL.EMPTIES if start == FP.EMPTY else KEPT
             else:
                 self.said[key] = self._word(spec, start, seed)
-                self.runs += 1
+            self.runs = len(self.said)
         return self.said[key]
 
     def others(self, name, value: float, *, every: bool = False, seed: int = SEEDS[0]) -> dict[str, str]:
@@ -105,6 +112,7 @@ class Sweep:
         paper = {row["term"]: row for row in told["parameters"]}
         for i, value in enumerate(CL.weights(self.spec, self.n)):
             row = {"term": CL.name_of(self.spec["terms"][i]), "value": value}
+            self.at = row["term"]
             for side, sign in (("down", -1.0), ("up", 1.0)):
                 first = next((edge for edge in (paper.get(i) or {}).get(side) or [] if edge["does"] != "ends"), None)
                 far = None if first is None else abs(first["at"] - value)
@@ -116,6 +124,7 @@ class Sweep:
         return out
 
     def temperature(self) -> dict:
+        self.at = TEMPERATURE
         if FP.zero_temperature(self.spec):
             rises = sorted(rise for start in CL.starts() if not isinstance(rows := CL.rows_of(self.spec, start, self.n), str) for _kind, counts in rows
                            if (rise := abs(math.fsum(c * r for c, r in zip(CL.weights(self.spec, self.n), counts, strict=True)))) > 0)
@@ -125,6 +134,7 @@ class Sweep:
         return {"value": own, "up": self.edge(TEMPERATURE, WARMER, lambda step: own * 10.0 ** step), "down": self.edge(TEMPERATURE, COOLER, lambda step: own * 10.0 ** -step)}
 
     def shares(self, name: str) -> dict:
+        self.at = name
         own = float(self.spec["dynamics"].get("locality") or 0.0) if name == LOCALITY else FP.swap_share(self.spec)
         grid = LOCALITIES if name == LOCALITY else SWAPS
         found = {at: self.others(name, at, every=True) for at in grid}
@@ -141,6 +151,15 @@ class Sweep:
         out = {"base": self.base, "unsteady": [start for start in STARTS if start not in self.base], "weights": self.weights(), TEMPERATURE: self.temperature(),
                LOCALITY: self.shares(LOCALITY), SWAP: self.shares(SWAP)}
         return dict(out, runs=self.runs)
+
+
+def committed() -> dict[str, dict]:
+    import json
+
+    from graph_scale_dynamics.resources import committed as C
+    path = C.path(NAME)
+    held = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return dict(held.get("laws") or {}) if held.get("contract") == CONTRACT else {}
 
 
 def largest_piece(n: int, edges) -> int:
@@ -189,5 +208,5 @@ def on_engine(law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
     return word
 
 
-__all__ = ["AT_N", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "ended",
+__all__ = ["AT_N", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "committed", "ended",
            "largest_piece", "on_engine", "with_parameter"]

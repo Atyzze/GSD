@@ -207,7 +207,7 @@ def least_of(repo, campaign: str | None, law_spec: dict | None):
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.domain.campaign import start_names
-    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, law_notes, told_ahead, push, push_reach, standing_controls,
+    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, law_notes, limit_sweeps, told_ahead, push, push_reach, standing_controls,
                                                  start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
@@ -224,7 +224,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     costs = start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH), ladder=push.RUNGS, prices=told_ahead.kept(repo)["prices"],
                                 least=least_of(repo, camp or campaign, spec)) if hasattr(repo, "conn") else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
-            "terms": terms_of(spec), "notes": law_notes.of_entry(law, None),
+            "terms": terms_of(spec), "notes": law_notes.of_entry(law, None), "limits": limit_sweeps.shown(repo, law, spec),
             "settled": (settled := settled_of(found)), "class": class_of(found), "conditions_from": source,
             "unclassed": unclassed_of(repo, law, campaign, settled), "curves": curves_of(repo, law, campaign),
             "dex": held, "place": focus.place_of(state, law) if state else None,
