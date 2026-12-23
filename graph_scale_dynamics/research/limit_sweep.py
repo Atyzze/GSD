@@ -15,10 +15,10 @@ OUT, OFF = (0.1, 0.3, 0.7, 1.5, 3.0), (0.1, 0.3, 0.6, 0.85, 1.0)
 NEAR, REACH, HALVINGS, CLOSE = 0.03, 4.0, 4, 0.0601
 LOCALITIES, SWAPS = (0.0, 0.25, 0.5, 0.75, 0.9, 0.95, 0.98, 0.995), (0.0, 0.02, 0.1, 0.3, 0.5, 0.7, 0.9, 0.97)
 COLD, HEATS, WARMER, COOLER = -4.0, (-3.0, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0), (0.1, 0.3, 0.6, 1.0), (0.1, 0.3, 0.6, 1.0, 2.0)
-TEMPERATURE, LOCALITY, SWAP = "temperature", "locality", "swap"
+TEMPERATURE, LOCALITY, SWAP, PROOF = "temperature", "locality", "swap", "proof"
 RULE = (f"every start of a law run once at N={AT_N:,} for {SWEEPS:,} sweeps with one parameter changed: stepped out until a start's word is another, then halved, and both sides of the "
         "edge run once more on another seed. A word is where the start ended: at the cap, empty, its lattice half kept or more, strings, pieces or a web. A start whose word differs "
-        "between two seeds as drawn is left out, and a start proved unable to move is not run")
+        "between two seeds as drawn is left out. A start proved unable to move is not run, but for once beside each edge that would take it apart, where it must not move")
 
 
 def ended(mean_degree: float, largest: float, left: float | None, at_cap: bool) -> str:
@@ -75,6 +75,15 @@ class Sweep:
             self.runs = len(self.said)
         return self.said[key]
 
+    def run(self, spec: dict, start: str, seed: int, name, value) -> str:
+        key = (name if isinstance(name, str) else f"{name[0]} {name[1]}", value, start, seed)
+        if key not in self.said:
+            if self.tell is not None:
+                self.tell(self)
+            self.said[key] = self._word(spec, start, seed)
+            self.runs = len(self.said)
+        return self.said[key]
+
     def others(self, name, value: float, *, every: bool = False, seed: int = SEEDS[0]) -> dict[str, str]:
         spec, out = with_parameter(self.spec, name, value, self.n), {}
         for start in list(self.order):
@@ -104,8 +113,17 @@ class Sweep:
                 high = middle
             else:
                 low = middle
-        return {"same_to": at(low), "other_at": at(high), "to": self.others(name, at(high), every=True), "again": self.others(name, at(high), every=True, seed=SEEDS[1]),
-                "same_again": not self.others(name, at(low), every=True, seed=SEEDS[1])}
+        to = self.others(name, at(high), every=True)
+        return {"same_to": at(low), "other_at": at(high), "to": to, "again": self.others(name, at(high), every=True, seed=SEEDS[1]),
+                "same_again": not self.others(name, at(low), every=True, seed=SEEDS[1]), **self.proof(name, at(low), to)}
+
+    def proof(self, name, value: float, starts) -> dict:
+        spec = with_parameter(self.spec, name, value, self.n)
+        if not FP.zero_temperature(spec):
+            return {}
+        locked = [start for start in starts if start != FP.RANDOM and FP.untouched(spec, start, self.n)]
+        ran = {start: self.run(spec, start, SEEDS[1], (PROOF, name), value) for start in locked}
+        return {"proved": {start: found == self.base[start] for start, found in ran.items()}} if ran else {}
 
     def weights(self) -> list[dict]:
         told, out = CL.limits(self.spec, self.n), []

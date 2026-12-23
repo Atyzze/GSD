@@ -45,6 +45,18 @@ def test_a_start_that_cannot_move_is_not_run_and_an_edge_told_on_paper_is_taken_
     assert down["other_at"] < edge < down["same_to"] and down["same_to"] - down["other_at"] < 0.07 * (0.0113654 - edge) and down["to"] == {"fcc": CL.PIECES}
 
 
+def test_beside_an_edge_that_would_take_a_lock_apart_the_locked_start_is_run_once_and_must_not_move():
+    spec = law(("degree_fourth_sum", None, 0.0113654), ("square_count", None, -7.27957475))
+
+    def word(spec, start, seed):
+        return (CL.EMPTIES if start == "empty" else LS.KEPT) if start != "given" and FP.untouched(spec, start, LS.AT_N) else CL.PIECES
+
+    down = LS.Sweep(spec, word).weights()[0]["down"]
+    assert down["to"] == {"fcc": CL.PIECES} and down["proved"] == {"fcc": True}
+    moved = LS.Sweep(spec, lambda spec, start, seed: CL.PIECES).weights()[0]["down"]
+    assert moved["proved"] == {"fcc": False}, "a wrong call of the proof is said"
+
+
 def test_a_start_that_two_seeds_end_otherwise_is_left_out():
     sweep = LS.Sweep(ANCHORED, lambda spec, start, seed: CL.WEB if start == "bcc" and seed else CL.STRINGS)
     assert "bcc" not in sweep.base and "bcc" not in sweep.order
