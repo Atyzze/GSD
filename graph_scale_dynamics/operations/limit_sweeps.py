@@ -188,8 +188,8 @@ def make(repo, owner: str, row: dict, *, stop_requested=lambda: False, run_simul
     began, cpu, told = time.monotonic(), time.process_time(), [0.0]
     candidate = repo.candidate(law, str(row["campaign_id"])) or repo.candidate(law)
     if run_simulation is None:
-        from graph_scale_dynamics.services.worker import engine_rs
-        run_simulation = engine_rs.run_simulation
+        from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
+        run_simulation = resolve_engine(None)[1]
 
     def tell(sweep) -> None:
         now = time.monotonic()

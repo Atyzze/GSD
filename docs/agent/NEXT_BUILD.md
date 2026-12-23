@@ -50,7 +50,7 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 | part | where |
 |---|---|
-| design | `study_198_design.json`: 197 with `limits.limit_sweeps_share` a half, `focus_plan.search.hand_fed`, a search seed of its own, a dex read in |
+| design | `study_198_design.json`: 197 with `limits.limit_sweeps_share` a half, `limits.runs_on_engine` vector, `focus_plan.search.hand_fed`, a search seed of its own, a dex read in |
 | criterion | `study_198_criterion.json`: W1 to W7; W4 to W6 once 100 laws were swept in the folder |
 | reader | `tools/study_198_reading.py <bundle>`, held by the freeze |
 

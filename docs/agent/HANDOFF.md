@@ -86,6 +86,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Outliers | never thrown away, each with its note, kept whole in the dex (2026-12-22, `docs/HISTORY.md`; 1137) |
 | What of an older run the dex keeps | nothing where a longer run of the same seed is held; of the archived laws, check numbers and their word (2026-12-22 13:39), from 1137 |
 | Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
+| Which engine runs a study | the one its design names, from 198 on the vector engine, from the folder's first run (2026-12-23 11:46); a folder begun before keeps Rust |
 | Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
 | When a gate is added | only where it saves about a quarter of the compute; no guessed bar, a count of exceptions (2026-12-13 10:47, 11:08, 13:44) |
 | Blind draw or dex | a dex read in first (2026-12-12 22:09; 2026-12-17 19:10); the blind draw whenever nothing else waits, campaign 0 (2026-12-21 15:45) |
