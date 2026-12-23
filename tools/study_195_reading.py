@@ -308,7 +308,7 @@ def lines(found: dict) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/study_195_reading.py: see docs/TOOLS.md")
-    parser.add_argument("bundle", help="a study bundle's folder or its .zip")
+    parser.add_argument("bundle", help="a study bundle's folder or its .tar.zst")
     parser.add_argument("--json", help="write the reading as JSON here")
     args = parser.parse_args(argv)
     found = reading(Path(args.bundle))
