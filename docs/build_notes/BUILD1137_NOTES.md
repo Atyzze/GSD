@@ -42,7 +42,7 @@ laws come back, none goes in. And a law in the archive keeps the reason it went 
 - `operations/dex_small.py`, `operations/dex_leaves.py`, `operations/law_notes.py`, `operations/cap_trials.py` (new). `operations/dex3.py`: a table's layout is its contract's; `unpack(parsed=True)` gives rows, not
   bytes. `operations/dex.py`: `members(small=)`, `files(parsed=)`. `operations/retired.py`: `kept_apart` asks the trials.
 - `resources/readings/dex_195_notes.json` (220 laws, 255 notes), `cap_trials.json` (174 laws). `tools/cap_trial.py`.
-- It lies on 1136 and on main with the other session's 143 to 153 in it; `research/run_range.py` and `tools/known_runs.py` (152, 153) are untouched.
+- It lies on 1136 and on main with the other session's 143 to 155 in it; `research/run_range.py` and `tools/known_runs.py` (152, 153) are untouched.
 - `operations/graph_keep.py`: `export` writes through `infrastructure/archives.py`.
 - `tools/lane_parts.py`: a gate that is run again takes each file that passed, however its lanes are cut; at 1136 the second run cut them otherwise and took almost nothing of the first.
 - Tests: `test_a_table_written_down_to_its_leaves_reads_back_as_it_was.py`, `test_the_dex_keeps_each_run_once_and_the_archive_as_check_numbers.py`,
@@ -50,7 +50,7 @@ laws come back, none goes in. And a law in the archive keeps the reason it went 
 
 ## What the operator decides
 
-Nothing new. Merge 1135, 1136, then this. This is the first build that comes as a zip: `apply_build.py`, sent with 1136, puts it in.
+Nothing new. 1135 and 1136 are merged; this comes next. This is the first build that comes as a zip: `apply_build.py`, sent with 1136, puts it in.
 
 ## Verification
 

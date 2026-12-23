@@ -20,7 +20,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. Two more are
   open, which the operator asked it for and which change files that are here (2026-12-22 20:35 and 21:51): 143 takes out what nothing uses, 144 moves the pages four times a second. No build of the ten
   waits for them; whichever is merged second is put on the other.
-- **What waits on the operator**: to merge 1135, 1136 and 1137 in that order (1133 and 1134 are merged), and to start 197 from 1137 in a new, empty folder; 196's folder may be stopped and kept. To put the new
+- **What waits on the operator**: to merge 1137 (1133 to 1136 are merged, 2026-12-23), and to start 197 from 1137 in a new, empty folder; 196's folder may be stopped and kept. To put the new
   `apply_build.py` in place of theirs once: 1137 comes as a zip.
 
 ## What a new context must know of the last ten builds
