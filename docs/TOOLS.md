@@ -1178,7 +1178,7 @@ the rule gives; `--check` says whether the committed file is that, which
 ## tools/lane_parts.py
 
 One lane of `tools/test_suite.py --keep`, run in parts of about three minutes (1135); the suite starts it and nobody else has to. A part that passed leaves its report and a mark in `var/gate/<the tree's digest>/`, and
-the same part of the same tree is taken from there the next time. A part that failed, or was cut off, runs again. Another tree's folder is removed.
+each file of it is taken from there the next time, however the lanes and their parts are cut then (1137: the cut follows the files' last times, so a whole gate changed it, and a second run took none of the first's). A part that failed, or was cut off, runs again. Another tree's folder is removed.
 
     python3 tools/lane_parts.py <lane.json, as the suite wrote it>
 
@@ -1192,7 +1192,7 @@ The test lanes with consistent resource bounds; `tools/gate.py` and the release 
 
 With `--keep` (1135, `tools/lane_parts.py`) each lane runs in parts of about three minutes and a part that passed is kept in `var/gate/` under the tree's
 own digest: a gate whose host restarted goes on where it was, a file changed anywhere starts it from the beginning, and each lane says how many of its
-parts had passed before. The release runs it so.
+files had passed before. The release runs it so.
 
 The capacity lane (`tests/capacity`, outside `testpaths`, so no other lane collects it) drives
 `tools/load_dashboard.py` at the target of `docs/agent/past/PLAN_DASHBOARD.md`; the release runs it alone after the full
