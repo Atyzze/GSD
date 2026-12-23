@@ -10,6 +10,7 @@ from graph_scale_dynamics.scheduling import rung_eta
 
 ALIVE_WITHIN_SECONDS = 2 * heartbeat_interval_seconds() + ticks(1)
 FILM_FIELDS = ("attempt", "n", "start", "seed", "started_utc", "left", "expected")
+LIMITS_FIELDS = ("attempt", "n", "start", "seed", "phase", "runs", "share", "started_utc")
 
 
 def committing_jobs(repo) -> dict[str, str]:
@@ -87,7 +88,7 @@ def _of_a_campaign(repo, campaign_id: str, laws: list[str], committing: dict) ->
         out.append({"campaign_id": campaign_id, "candidate_id": law, "state": row["state"], "terms": terms,
                     "running": [_running(job, base, spec, samples, timing["seconds_a_seed"].get((law, str(job["start"]))) or {}, medians, committing)
                                 for job in timing["current_by_candidate"].get(law) or [] if job["status"] == "leased"],
-                    "probing": probing.get(law) or [], "filming": [],
+                    "probing": probing.get(law) or [], "filming": [], "limits": [],
                     "rungs": [{"n": n, "elapsed_s": round(spent["seconds"], 1), "runs": spent["runs"]}
                               for (of, n), spent in sorted(timing["rungs"].items()) if of == law],
                     "compute_seconds": round(timing["compute_by_candidate"].get(law, 0.0), 1)})
@@ -111,8 +112,9 @@ def laws(repo, making: list[dict] | None = None) -> list[dict]:
     committing, films = committing_jobs(repo), [film for film in making or [] if film.get("status") == F.RUNNING]
     rows = [row for campaign_id, at_work in _at_work(repo, films).items() for row in _of_a_campaign(repo, campaign_id, at_work, committing)]
     for film in films:
-        next(row for row in rows if (row["campaign_id"], row["candidate_id"]) == (str(film["campaign"]), str(film["law"])))["filming"].append(
-            {name: film.get(name) for name in FILM_FIELDS} | {"since_s": round(live_panel.age_seconds(film.get("started_utc")), 1)})
+        limits = film.get("kind") == "limits"
+        next(row for row in rows if (row["campaign_id"], row["candidate_id"]) == (str(film["campaign"]), str(film["law"])))["limits" if limits else "filming"].append(
+            {name: film.get(name) for name in (LIMITS_FIELDS if limits else FILM_FIELDS)} | {"since_s": round(live_panel.age_seconds(film.get("started_utc")), 1)})
     _pushed_as(repo, rows)
     return rows
 

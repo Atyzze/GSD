@@ -414,13 +414,14 @@ const LIVE_KIND={
   commit:{verb:'committing', title:'the chains have finished: the worker is writing the result before the graph is probed'},
   probe:{verb:'probing', title:'the probes are reading this graph'},
   joins:{verb:'summing up', title:'the law\u2019s readings of every start and seed are being joined'},
+  limits:{verb:'its limits', title:'how far each of this law\u2019s parameters can go before a start ends otherwise: every start run at N=1,024 with one parameter changed, stepped out and halved'},
   film:{verb:'filming', title:'a film of a run: the seed run again from its first move to its last, drawn as it goes; it plays on the law\u2019s page once made'},
 };
-const LIVE_KIND_RANK={graph:0, probe:1, film:2}, LIVE_ENDED={cls:'done', text:'ended'};
+const LIVE_KIND_RANK={graph:0, probe:1, film:2, limits:3}, LIVE_ENDED={cls:'done', text:'ended'};
 function liveLeaseRows(d){
   const out=[];
   for(const row of (d.active||[])){
-    for(const [kind,jobs] of [['graph',row.running],['probe',row.probing],['film',row.filming]]) for(const job of (jobs||[])) out.push({row, job, kind,
+    for(const [kind,jobs] of [['graph',row.running],['probe',row.probing],['film',row.filming],['limits',row.limits]]) for(const job of (jobs||[])) out.push({row, job, kind,
       n:job.n==null?null:+job.n, key:`${row.campaign_id??''}:${row.candidate_id}:${kind}:${job.n}:${job.start}:${job.seed==null?'s':job.seed}`});
   }
   return out;
@@ -526,17 +527,20 @@ function liveElapsedHtml(lease){
     +(branched?' <span class=branched-mark>\u2192</span></span>':' <span class=resumed-mark>\u21bb</span></span>');
 }
 function liveBarHtml(lease, elapsed, ended, d){
+  if(lease.kind==='limits') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+lease.job.share||0))});
   if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
   return lease.kind==='graph' ? liveGraphBar(lease, elapsed, ended)
                               : liveProbeBar(probeTimings(d, lease.n), elapsed, ended);
 }
 function liveTypicalHtml(lease, elapsed, ended, d){
   if(ended) return `<span class=muted>${esc(ended.text)}</span>`;
+  if(lease.kind==='limits') return `<span title="runs made so far; a law takes about 450">${esc((+lease.job.runs||0).toLocaleString("en-US"))} runs${lease.job.phase?`, now its ${esc(lease.job.phase)}`:''}</span>`;
   if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none made yet</span>'}</span>`}
   if(lease.kind==='probe') return liveProbeFacts(lease, elapsed, probeTimings(d, lease.n));
   return `<span${etaTitle(lease.job.eta)}>${liveGraphFacts(lease, elapsed)}</span>`;
 }
 function liveBudgetHtml(lease){
+  if(lease.kind==='limits') return '<span class=muted>\u2014</span>';
   if(lease.kind==='film'&&(lease.job.left||{}).left_seconds!=null) return `<span title="its time left">${esc(durationText(lease.job.left.left_seconds))} left</span>`;
   const units=unitsText(lease.job.budget_units);
   if(units===null) return '<span class=muted>\u2014</span>';
