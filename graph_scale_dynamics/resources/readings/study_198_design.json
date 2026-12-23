@@ -17,7 +17,7 @@
   "proved": "a start the paper proves unable to move begins at the shortest length and ends at twice that (limits.proved_starts_run_short, 1128): 10,551 such runs of 195 and none moved. The operator, 2026-12-22 20:03: \"did we also already improve our blind draw to not waste time running sweeps beyond what the math says can guarantee is needed?\"",
   "moving": "at a finite temperature a start none of whose seeds came to rest inside its budget runs, at every larger size, about 64 times its law's drawn sweeps and no longer (limits.moving_starts_run_to): tried in the sandbox, 5 of the first 48 laws took over half of the hours at 256 without it, and the starts still moving at 64 were still moving there in 90 of 93 runs. It still gets every size, and its word",
   "words": "a start whose seeds not at rest were all ended by their budget is \"still moving\": no dimension and no score from it, and its law has a class (the operator, 2026-12-22 13:39)",
-  "limits": "a quarter of the workers at most sweep one law each (limits.limit_sweeps_share, operations/limit_sweeps.py): about 450 runs of one start at N=1,024, ten minutes of one core. The centre of every class goes first, then every other law with a class that is not archived, each once, new classes of the blind draw as they come. A dex that brings a law's limits spares its sweep",
+  "limits": "half of the workers at most sweep one law each (limits.limit_sweeps_share, operations/limit_sweeps.py): about 450 runs of one start at N=1,024, ten minutes of one core. The centre of every class goes first, then every other law with a class that is not archived, each once, new classes of the blind draw as they come. A dex that brings a law's limits spares its sweep",
   "by_hand": "resources/hand_fed/lattice_lock_laws.json, 13 laws each worked out to lock a lattice, or a set of them, that no law of dex 195 locks; put into the import folder by the program itself at the first start (focus_plan.search.hand_fed)"
  },
  "axes": {
@@ -212,7 +212,7 @@
   "run_length_floor_of": "rested",
   "proved_starts_run_short": true,
   "moving_starts_run_to": 64,
-  "limit_sweeps_share": 0.25
+  "limit_sweeps_share": 0.5
  },
  "starts_reading": {
   "hold_structure": true

@@ -8,7 +8,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
   00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
-- **Study 198 is what runs next, in a new folder** (1139): 197's rules, a dex read in, and every law with a class swept in every parameter by a quarter of the workers. It takes 197's place where 197 was not started.
+- **Study 198 is what runs next, in a new folder** (1139): 197's rules, a dex read in, and every law with a class swept in every parameter by half of the workers. It takes 197's place where 197 was not started.
 - **Study 197** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
   rests or its budget ends (`docs/agent/NEXT_BUILD.md`, "Study 197"). It takes 196's place; a study's number costs nothing (the operator, 2026-12-22 20:03).
 - **Study 196 came before it**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and

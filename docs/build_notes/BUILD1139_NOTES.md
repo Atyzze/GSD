@@ -7,9 +7,9 @@ fleet for it. No schema change; it goes over a running folder and changes nothin
 
 ## What changed
 
-- **Study 198**: 197's rules on laws of its own, with a dex read in. A quarter of the workers find how far each law can go in its weights, its temperature, its locality and its share of swaps. The centre of every class goes
-  first, then every other law with a class that is not archived, then new classes as the blind draw finds them. About 125 core hours for the 750 laws of dex 195: a third of a day on 16 workers, a quarter of them on it: a
-  day and a half.
+- **Study 198**: 197's rules on laws of its own, with a dex read in. Half of the workers find how far each law can go in its weights, its temperature, its locality and its share of swaps. The centre of every class goes
+  first, then every other law with a class that is not archived, then new classes as the blind draw finds them. About 125 core hours for the 750 laws of dex 195: 16 hours with 8 of 16
+  workers on it.
 - **The 13 laws that lock lattices no law of the dex does** are put into `import/` by the program at the first start. Nothing has to be done by hand.
 - **Its criterion is committed before it starts**: W1 to W3 have no exception (every law swept, no locked start moves, the 13 lock what they were made to), W4 to W6 are set a tenth or more under what the sandbox showed.
 - **198 takes 197's place where 197 was not started**: it holds 197's rules and reads 197's V1 to V5 on its own runs.

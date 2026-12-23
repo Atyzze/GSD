@@ -4,7 +4,7 @@
  "committed_utc": "2026-12-23T04:45:00Z",
  "committed_before": "study 198's first start in its own folder; its bars from the 41 central laws of dex 195 swept in the sandbox for build 1138, its reader run on a sandbox try's bundle",
  "design": "graph_scale_dynamics/resources/readings/study_198_design.json",
- "design_sha256": "3e35dd84aacd01aa563053725a617488eb68b6ec0b88f1a82b71c7bcb8a14aac",
+ "design_sha256": "8b0c1fcb64213d2f5f42a64504cbb1a20eec55716059d24103bf7cbdc7aeb3dc",
  "question": "Does every law with a class get its limits, and do the edges stand where the formulas say?",
  "read_on": "a bundle of 198's folder, by tools/study_198_reading.py <bundle>. W1 to W3 fail at their first exception, at any bundle; W4 to W6 are read once 100 laws have been swept in this folder, and said as they stand before; W7 is 197's V1 to V5 on this folder's runs",
  "predictions": {

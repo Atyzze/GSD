@@ -602,8 +602,8 @@ longer than in 196. `python3 tools/study_197_reading.py <bundle>` reads V1 to V8
 
 **Study 198, every parameter of every law with a class** (committed at 1139): in a new, empty folder on 1139 or later, with the newest dex alone in its `import/` (197's where it has written one, dex 195 else):
 `uv run python main.py run --allow-host <host> --study 198`. It has 197's rules, so where 197 was not started yet, start 198 in its place; a 197 that runs may go on in its own folder. The dex is checked to 4,096 first; from
-the folder's first dex on (minutes after that check has begun) a quarter of the workers sweep how far each law can go, the centre of every class first, then every law with a class that is not archived: about 450 short runs a
-law, ten minutes of one core, 125 core hours for 750 laws. The program puts `lattice_lock_laws.json`, 13 laws made to lock lattices that no law of the dex locks, into `import/` itself, once. New laws are drawn whenever
+the folder's first dex on (minutes after that check has begun) half of the workers sweep how far each law can go, the centre of every class first, then every law with a class that is not archived: about 450 short runs a
+law, ten minutes of one core, 125 core hours for 750 laws, 16 hours of 8 workers. The program puts `lattice_lock_laws.json`, 13 laws made to lock lattices that no law of the dex locks, into `import/` itself, once. New laws are drawn whenever
 nothing else waits. Home's Workers name a sweep "its limits". A class's page and a law's page show what was found. `python3 tools/study_198_reading.py <bundle>` reads W1 to W7.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
