@@ -136,12 +136,20 @@ def around_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return laws
 
 
+def given_laws(source: str, tree: Path) -> dict:
+    from graph_scale_dynamics.resources import committed
+    path = committed.resolve(source, tree)
+    if not path.is_file():
+        raise ValueError(f"this study starts from a list of laws, {Path(str(source)).name}, and the project holds no laws: "
+                         f"put the list at {path}, or start the study from the build that had it")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     from graph_scale_dynamics.dsl.dsl import fingerprint, normalize
     from graph_scale_dynamics.research import perturb as P
-    from graph_scale_dynamics.resources import committed
     plan = design["perturb"]
-    source = json.loads(committed.resolve(plan["source"], tree).read_text(encoding="utf-8"))
+    source = given_laws(plan["source"], tree)
     laws = []
     for holder in source["holders"]:
         if fingerprint(holder["spec"]) != holder["candidate_id"]:
@@ -160,8 +168,7 @@ def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
 
 def listed_laws(design: dict, tree: Path) -> list[dict]:
     from graph_scale_dynamics.dsl.dsl import fingerprint
-    from graph_scale_dynamics.resources import committed
-    source = json.loads(committed.resolve(design[LISTED]["source"], tree).read_text(encoding="utf-8"))
+    source = given_laws(design[LISTED]["source"], tree)
     laws = [dict(law) for law in source["laws"]]
     wrong = next((law for law in laws if fingerprint(law["spec"]) != law["candidate_id"]), None)
     if wrong is not None:
@@ -170,8 +177,7 @@ def listed_laws(design: dict, tree: Path) -> list[dict]:
 
 
 def map_holders(design: dict, tree: Path) -> list[dict]:
-    from graph_scale_dynamics.resources import committed
-    source = json.loads(committed.resolve(design["map"]["source"], tree).read_text(encoding="utf-8"))
+    source = given_laws(design["map"]["source"], tree)
     return list(source["holders"])
 
 
