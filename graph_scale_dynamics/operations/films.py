@@ -8,13 +8,13 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-films-3"
+CONTRACT = "gsd-films-4"
 WORK_KIND = "film"
 PASSED_BY_SECONDS = 600.0
 UNFIT_SECONDS = 60.0
 LAYOUT_BYTES_PER_NODE_PAIR = 40
 EDGE_BYTES = 16
-SUBMITTED, RUNNING, DONE, REFUSED, FAILED = "submitted", "running", "done", "refused", "failed"
+SUBMITTED, RUNNING, DONE, REFUSED, FAILED, REMOVED = "submitted", "running", "done", "refused", "failed", "removed"
 OPEN = (SUBMITTED, RUNNING)
 STALE_SECONDS = 3600.0
 TOLD_EVERY_SECONDS = 1.0
@@ -30,8 +30,8 @@ SAID = ("a film is a chain's seed run again by the fleet's engine, the graph rea
         "what runs, after the seeds pressed for and before any other work, and the blind draw starts nothing while a film waits; where a seed is "
         "pressed for and no slot is free the newest film goes back to the queue; each film's "
         "time, phase by phase, its size, its frames and the most memory its slot held are kept with the build that made it, and time "
-        "the next; the film and its JSON go to the blob store, never a graph, and the film is kept in the folder's "
-        "video/ under the law's class and short id, N, the start and the seed, played on the law's page or downloaded")
+        "the next; the film is one file, in the folder's video/ under the law's class and short id, N, the start and the seed, and the pages play and "
+        "download that file: deleted there it is gone everywhere, and can be asked for again; its JSON and its last frame are in the blob store, never a graph")
 
 
 class Stopped(Exception):
@@ -81,20 +81,19 @@ def kept_in(video: Path, name: str, source: Path) -> dict:
     return noted
 
 
-def _kept(blobs, video: Path | None, film: dict) -> dict:
-    name = file_of(film)
-    if video is None:
-        return {"file": name, "video": None}
-    artifact = str((film.get("film") or {}).get("artifact") or "")
-    try:
-        source = blobs.path_of(artifact) if artifact else None
-        if source is None or not Path(source).is_file():
-            return {"file": name, "video": None, "video_error": "the film is not in the blob store"}
-        called_as_now(Path(video), film)
-        noted = kept_in(Path(video), name, Path(source))
-    except (OSError, ValueError) as exc:
-        return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
-    return {"file": name, "video": f"{VIDEO_FOLDER}/{name}", **noted}
+def _kept(blobs, video: Path | None, film: dict, made: Path) -> dict:
+    name, size = file_of(film), made.stat().st_size
+    noted: dict = {"video": None}
+    if video is not None:
+        try:
+            called_as_now(Path(video), film)
+            noted = dict(kept_in(Path(video), name, made), video=f"{VIDEO_FOLDER}/{name}")
+            made.unlink(missing_ok=True)
+        except (OSError, ValueError) as exc:
+            noted = {"video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
+    if noted["video"] is None:
+        noted["artifact"] = blobs.commit_file(made)[0]
+    return {"file": name, "bytes": size, **noted}
 
 
 def named_for(video: Path, name: str) -> Path | None:
@@ -121,7 +120,7 @@ def covered(blobs, film: dict, held: Path | None) -> dict:
     from graph_scale_dynamics.research import film as F
     picture = Path(blobs.staging_dir(film["attempt"])) / f"{film['attempt']}.jpg"
     try:
-        F.last_frame(blobs.path_of(str(film["film"]["artifact"])), picture)
+        F.last_frame(held if held is not None else blobs.path_of(str(film["film"]["artifact"])), picture)
         digest, size = blobs.commit_file(picture)
         if held is not None and not F.has_cover(held):
             F.cover(held)
@@ -130,6 +129,50 @@ def covered(blobs, film: dict, held: Path | None) -> dict:
     finally:
         picture.unlink(missing_ok=True)
     return {"cover": {"artifact": digest, "bytes": size}}
+
+
+def moved_out(blobs, video: Path, film: dict) -> dict:
+    name = file_of(film)
+    try:
+        source = blobs.path_of(str(film["film"]["artifact"]))
+        if not Path(source).is_file():
+            return {"file": name, "video": None, "video_error": "the film is not in the blob store"}
+        return {"file": name, "video": f"{VIDEO_FOLDER}/{name}", **kept_in(Path(video), name, Path(source))}
+    except (OSError, ValueError) as exc:
+        return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
+
+
+def standing(video: Path, film: dict) -> Path | None:
+    noted = (film.get("film") or {}).get("video")
+    held = Path(video) / Path(noted).name if noted else None
+    return called_as_now(video, film) or (held if held is not None and held.is_file() else None)
+
+
+def removed(repo, video: Path, blobs=None) -> list[str]:
+    if not Path(video).is_dir():
+        return []
+    gone = []
+    for film in films_of(repo):
+        if film["status"] != DONE or not (film.get("film") or {}).get("video") or standing(video, film) is not None:
+            continue
+        changed = repo.conn.execute(
+            "UPDATE auxiliary_attempts SET status=?, metadata_json=(COALESCE(metadata_json,'{}')::jsonb - 'film' - 'json' - 'cover')::text "
+            "WHERE auxiliary_attempt_id=? AND status=?", (REMOVED, film["attempt"], DONE))
+        if not getattr(changed, "rowcount", 1):
+            continue
+        gone.append(str(film["film"]["video"]))
+        for part in ("film", "json", "cover"):
+            _let_go(blobs, (film.get(part) or {}).get("artifact"))
+    return gone
+
+
+def _let_go(blobs, digest) -> None:
+    if blobs is None or not digest:
+        return
+    try:
+        blobs.delete(str(digest))
+    except (OSError, ValueError):
+        return
 
 
 def keep_every_film_once(repo, blobs, video: Path) -> list[str]:
@@ -144,28 +187,34 @@ def keep_every_film_once(repo, blobs, video: Path) -> list[str]:
 
 
 def keep_every_film(repo, blobs, video: Path) -> list[str]:
+    removed(repo, video, blobs)
     written = []
     for film in films_of(repo):
-        if film["status"] != DONE or not (film.get("film") or {}).get("artifact"):
+        if film["status"] != DONE or not film.get("film"):
             continue
-        name, before = file_of(film), (film.get("film") or {}).get("video")
-        old = Path(video) / Path(before).name if before else None
-        called_as_now(video, film)
-        if old is not None and not old.name.endswith(name) and old.is_file():
-            os.replace(old, Path(video) / name)
-        there = named_for(video, name)
-        found = _kept(blobs, video, film) if there is None else {"file": name, "video": f"{VIDEO_FOLDER}/{there.name}"}
+        name, artifact, before = file_of(film), film["film"].get("artifact"), film["film"].get("video")
+        there = standing(video, film)
+        if there is not None and not there.name.endswith(name):
+            os.replace(there, Path(video) / name)
+            there = Path(video) / name
+        if there is None and not artifact:
+            continue
+        found = {"file": name, "video": f"{VIDEO_FOLDER}/{there.name}"} if there is not None else moved_out(blobs, video, film)
         held = named_for(video, name)
         more = {} if film.get("cover") else covered(blobs, film, held)
         found.update(pictured(held) if held is not None else {})
-        kept = {key: value for key, value in film["film"].items() if key != "thumbnail_error"}
-        if found["video"] == before and not more and found.get("thumbnail_error") == film["film"].get("thumbnail_error"):
+        kept = {key: value for key, value in film["film"].items() if key not in ("thumbnail_error", "video_error")}
+        spare = artifact if held is not None else None
+        if found["video"] == before and not more and not spare and found.get("thumbnail_error") == film["film"].get("thumbnail_error"):
             continue
+        if spare:
+            kept.pop("artifact")
         meta = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?",
                                             (film["attempt"],)).fetchone()["metadata_json"] or "{}")
         meta["film"] = dict(kept, **found)
         repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=? WHERE auxiliary_attempt_id=? AND status=?",
                           (json.dumps(dict(meta, **more), sort_keys=True), film["attempt"], DONE))
+        _let_go(blobs, spare)
         if found["video"]:
             written.append(found["video"])
     return written
@@ -595,16 +644,15 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         finish(repo, attempt, owner, FAILED, {"error": f"{type(exc).__name__}: {exc}"[:500]}, wall=time.monotonic() - began,
                cpu=time.process_time() - cpu)
         return {"status": FAILED, "error": f"{type(exc).__name__}: {exc}"}
-    film_hash, film_bytes = blobs.commit_file(out)
+    kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed}, out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
     cover_hash, cover_bytes = blobs.commit_file(out.with_suffix(".jpg"))
-    kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
-    more = {"film": {"artifact": film_hash, "bytes": film_bytes, "drawn_as": F.CONTRACT, **kept},
+    more = {"film": {"drawn_as": F.CONTRACT, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "cover": {"artifact": cover_hash, "bytes": cover_bytes}, "name": said["name"], "stages_made": said["stages"],
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "ends": said["ends"],
             "end_said": said["end_said"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
-    return {"status": DONE, "film": film_hash, "json": json_hash}
+    return {"status": DONE, "film": kept["video"] or kept["artifact"], "json": json_hash}
 
 
 def _longest(row: dict) -> tuple[int, int]:
@@ -749,7 +797,7 @@ def making(repo, *, clock: float | None = None) -> list[dict]:
 PARTS = {"film": ("film", "video/mp4", ".mp4"), "json": ("json", "application/json; charset=utf-8", ".json"), "cover": ("cover", "image/jpeg", ".jpg")}
 
 
-def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
+def served(repo, attempt: str, part: str, *, video: Path | None = None, blobs=None) -> tuple[Path, str, str]:
     if part not in PARTS:
         raise ValueError(f"a film's part is {' or '.join(PARTS)}")
     film = row_of(repo, str(attempt))
@@ -757,9 +805,17 @@ def served(repo, attempt: str, part: str) -> tuple[str, str, str]:
         raise ValueError(f"no film {attempt!r} in this folder")
     key, content_type, suffix = PARTS[part]
     held = film.get(key) or {}
-    if film["status"] != DONE or not held.get("artifact"):
+    if film["status"] != DONE or not (held.get("artifact") or held.get("video")):
         raise ValueError(f"the film {attempt!r} is {film['status']}, not made")
-    return str(held["artifact"]), content_type, file_of(film)[:-4] + suffix
+    name = file_of(film)[:-4] + suffix
+    there = named_for(video, file_of(film)) if video is not None else None
+    if key == "film" and there is not None:
+        return there, content_type, name
+    if held.get("artifact") and blobs is not None and (key == "film" or there is not None or video is None or not film["film"].get("video")):
+        path = blobs.path_of(str(held["artifact"]))
+        if Path(path).is_file():
+            return Path(path), content_type, name
+    raise FileNotFoundError(f"{film['film'].get('video') or name} is not in this folder: the film was deleted, and can be asked for again")
 
 
 def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build: int | None = None, heartbeat=None,
@@ -771,7 +827,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
-__all__ = ["called_as_now", "CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+__all__ = ["called_as_now", "CONTRACT", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",

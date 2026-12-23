@@ -193,6 +193,7 @@ check('load term_visual.js', () => load('term_visual.js'));
 check('load map.js', () => load('map.js'));
 check('load classes.js', () => load('classes.js'));
 check('load engines.js', () => load('engines.js'));
+check('load custom.js', () => load('custom.js'));
 check('load selection.js', () => load('selection.js'));
 check('load app.js', () => load('app.js'));
 
@@ -3111,10 +3112,10 @@ check('945: the header names the project before its build, GSD B209', () => {
   if (mark !== 'GSD B209') throw new Error(`the header's build mark reads ${mark}`);
 });
 
-check('577, 862 and 889: the nav reads Home, Dex, Top, Engines, Campaigns, Explorer, Calibration, System', () => {
+check('577, 862 and 889: the nav reads Home, Dex, Top, Custom, Engines, Campaigns, Explorer, Calibration, System', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const order = [...html.matchAll(/class="gsd-nav-link" data-gsd-page="([a-z]+)"/g)].map((m) => m[1]);
-  if (order.join(',') !== 'home,classes,top,engines,campaigns,explorer,calibration,system') {
+  if (order.join(',') !== 'home,classes,top,custom,engines,campaigns,explorer,calibration,system') {
     throw new Error(`the nav reads ${order.join(', ')}`);
   }
 });
@@ -3767,6 +3768,46 @@ checkAsync('1133: a table of the Dex page is sorted by its column headers, once 
     if (!/<b>hit d32 cap<\/b>/.test(html) || /<b>full<\/b>/.test(html) || !C.matches(listed.classes[1], 'empty: hit d32') || !C.matches(listed.classes[1], 'empty: full')) throw new Error(`1133: the cap is not named on the list: ${html.slice(0, 1500)}`);
     if (/sort by/.test(html) || (html.match(/data-cls-sort="classes:/g) || []).length !== 13 || (html.match(/aria-sort="descending"/g) || []).length !== 1) throw new Error(`1133: every header sorts and one says how: ${html.slice(0, 1500)}`);
   } finally { SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
+checkAsync('the Custom page opens a law as it is, sends what was changed, and shows each run with its film', async () => {
+  const SYS = sandbox.GSD_SYSTEM, C = sandbox.GSD_CUSTOM, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, posted = [], asked = [];
+  const base = 'a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe', made = 'f'.repeat(64), weight = (c0) => ({ c0, scale: 'one' });
+  const spec = { dsl_version: 1, init: 'empty', terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: weight(5) }, { op: 'induced_square_count', params: {}, coeff: weight(-6) }],
+    dynamics: { kind: 'equilibrium', beta: 4, move_mix: { add: 0.425, delete: 0.425, swap: 0.15 }, sweeps: 250 } };
+  let laws = [];
+  const answer = () => ({ base: { law: base, spec }, operators: [{ op: 'degree_anchor', cost: 1, params: { k: [1, 64] } }, { op: 'induced_square_count', cost: 3, params: {} }, { op: 'wedge_count', cost: 1, params: {} }],
+    scales: ['one', 'log_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100 }, sizes: [64, 256, 1024, 4096], first: [64, 256], starts: { empty: 'empty', given: 'random', square: 'square' }, focus: true, laws });
+  SYS.getJson = async (url) => { asked.push(url); return url.startsWith('/api/focus/craft-check') ? { problems: [], law: made, here: false, floor: -20 } : answer(); };
+  SYS.postJson = async (url, body) => { posted.push([url, body]); return { crafted: { said: '6 runs queued' } }; };
+  const said = (id) => String(getElementById(id).innerHTML), needs = (id, wants) => wants.forEach((want) => { if (!said(id).includes(want)) throw new Error(`#${id} lacks ${want}: ${said(id).slice(0, 2500)}`); });
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'custom';
+    await C.refresh();
+    needs('customTerms', ['data-cst-weight="0" value="5"', 'data-cst-weight="1" value="-6"', 'as it was', '<option value="wedge_count">wedge</option>']);
+    needs('customDynamics', ['id=customT value="0.25"', 'id=customBeta value="4"', 'id=customSwap value="0.15"']);
+    needs('customLaws', ['no hand-crafted law in this folder yet']);
+    C.draft().terms[1].coeff.c0 = -14;
+    C.render();
+    needs('customTerms', ['was -6']);
+    const timed = sandbox.setTimeout;
+    let checked;
+    sandbox.setTimeout = (fn) => { checked = fn(); return 0; };
+    C.look();
+    sandbox.setTimeout = timed;
+    await checked;
+    needs('customCheck', ['new to this folder', 'no graph goes below -20 a node']);
+    needs('customRunBox', ['6 runs, before the fleet', 'data-cst-size="64" checked', 'data-cst-start="square" checked']);
+    if (/id=customRun[^>]* disabled/.test(said('customRunBox'))) throw new Error('a law that is one cannot be run');
+    laws = [{ law: made, from: base, changed: ['induced_square_count -6 to -14'], note: 'space?', made_utc: '2026-12-23T17:00:00Z', films: true, going: true, runs: [
+      { n: 64, start: 'square', seed: 0, status: 'done', film: { attempt: 'film-1', status: 'done', file: 'C0_ffff.mp4', end_said: 'its lowest energy', cover: true } },
+      { n: 64, start: 'given', seed: 0, status: 'leased', film: null }, { n: 64, start: 'empty', seed: 0, status: 'done', film: { attempt: 'film-2', status: 'removed' } }] }];
+    await C.run();
+    const [[url, body]] = posted;
+    if (url !== '/api/focus' || body.do !== 'craft' || body.from !== base || body.spec.terms[1].coeff.c0 !== -14 || body.sizes.join() !== '64,256' || body.films !== true || posted.length !== 1) throw new Error(`the press sent ${JSON.stringify(posted)}`);
+    needs('customRunBox', ['6 runs queued']);
+    needs('customLaws', ['induced_square_count -6 to -14', 'space?', 'its lowest energy', 'download="C0_ffff.mp4"', 'random, N=64, seed 0', 'running now', 'its film was deleted from the video folder', 'data-cst-stop=']);
+  } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
 const ENGINES_HERE = [['python', 'Python', true, null, true], ['rust', 'Rust', true, null, true], ['c', 'C', true, null, true], ['asm', 'Assembly, the first five terms', false, 5, true], ['vector', 'Vector', true, null, false]]

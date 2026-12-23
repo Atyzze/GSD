@@ -393,7 +393,8 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         made = films.row_of(repo, asked["attempt"])
         kept = (tmp_path / "video" / name)
         assert made["status"] == films.DONE and made["film"]["file"] == name and made["film"]["video"] == f"video/{name}"
-        assert kept.read_bytes() == blobs.get_bytes(made["film"]["artifact"]), "the file in video/ is the film the blob store holds"
+        assert "artifact" not in made["film"] and made["film"]["bytes"] == kept.stat().st_size, "the file in video/ is the film: no other copy is kept"
+        assert not [path for path in (tmp_path / "blobs").rglob("*") if path.is_file() and path.read_bytes()[4:8] == b"ftyp"]
         assert not [p for p in kept.parent.iterdir() if p.name.endswith(".part")], "written whole, never half"
         assert T.is_shown(kept) and "thumbnail_error" not in made["film"], "the desktop's store holds its last frame from the moment it is there"
 
@@ -419,13 +420,16 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         repo.conn.execute("UPDATE auxiliary_attempts SET status=?,metadata_json=replace(?,'gsd-film-2',?) WHERE auxiliary_attempt_id=?",
                           (held["status"], held["metadata_json"], F.CONTRACT, asked["attempt"]))
 
+        (tmp_path / "before.mp4").write_bytes(kept.read_bytes())
+        artifact, _size = blobs.commit_file(tmp_path / "before.mp4")
         kept.unlink()
-        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb #- '{film,video}')::text "
-                          "WHERE auxiliary_attempt_id=?", (asked["attempt"],))
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(jsonb_set(metadata_json::jsonb #- '{film,video}', '{film,artifact}', "
+                          "to_jsonb(?::text)))::text WHERE auxiliary_attempt_id=?", (artifact, asked["attempt"]))
         assert films.row_of(repo, asked["attempt"])["film"].get("video") is None
         assert X._films_kept(repo, blobs, Log(tmp_path / "var", "executor-9-2"), films.video_of(tmp_path / "var")) == [f"video/{name}"], (
             "a film made before its folder kept films in video/ is put there when a slot starts")
         assert kept.is_file() and films.row_of(repo, asked["attempt"])["film"]["video"] == f"video/{name}"
+        assert "artifact" not in films.row_of(repo, asked["attempt"])["film"] and not blobs.exists(artifact), "once in video/, its copy in the store goes"
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [], "a film kept is not written again"
 
         long_name = f"{law}_N{N}_empty_seed{SEED}.mp4"
@@ -460,7 +464,9 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
 
         cover = films.row_of(repo, asked["attempt"])["cover"]
         assert blobs.get_bytes(cover["artifact"])[:3] == b"\xff\xd8\xff" and F.has_cover(renamed)
-        assert films.served(repo, asked["attempt"], "cover") == (cover["artifact"], "image/jpeg", name[:-4] + ".jpg")
+        shown = {"video": tmp_path / "video", "blobs": blobs}
+        assert films.served(repo, asked["attempt"], "cover", **shown) == (blobs.path_of(cover["artifact"]), "image/jpeg", name[:-4] + ".jpg")
+        assert films.served(repo, asked["attempt"], "film", **shown) == (renamed, "video/mp4", name), "what the page plays is the file in video/"
         assert films.of_laws(repo, [law, "0" * 64]) == [{"attempt": asked["attempt"], "law": law, "start": "empty", "n": N, "seed": SEED, "cover": True,
                                                         "stands": made["end"]}]
         assert films.of_laws(repo, ["0" * 64]) == []
@@ -475,5 +481,18 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         again = films.row_of(repo, asked["attempt"])
         assert F.has_cover(renamed) and again["cover"]["bytes"] > 0, "a film made before 1126 gets its cover when a slot starts"
         assert T.is_shown(renamed)
+
+        renamed.unlink()
+        with pytest.raises(FileNotFoundError, match="the film was deleted, and can be asked for again"):
+            films.served(repo, asked["attempt"], "film", **shown)
+        json_of = films.row_of(repo, asked["attempt"])["json"]["artifact"]
+        assert films.removed(repo, tmp_path / "elsewhere", blobs) == [], "a folder that is not there says nothing of its films"
+        assert films.removed(repo, tmp_path / "video", blobs) == [f"video/{renamed.name}"]
+        gone = films.row_of(repo, asked["attempt"])
+        assert gone["status"] == films.REMOVED and gone["film"] is gone["cover"] is gone["json"] is None and not blobs.exists(json_of)
+        assert films.keep_every_film(repo, blobs, tmp_path / "video") == [] and list((tmp_path / "video").iterdir()) == [], "nothing puts it back"
+        cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
+        assert cell["made"] == [] and SEED in [seed["seed"] for seed in cell["seeds"]], "its cell offers the film again"
+        assert films.ask(repo, law=law, n=N, start="empty", seed=SEED, stages=10)["asked"]
     finally:
         repo.close()

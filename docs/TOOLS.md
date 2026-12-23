@@ -25,6 +25,11 @@ The command line of the instrument; with no subcommand it is `run`.
                                                # the study's best laws one at a time beside its blind draw: their
                                                # neighbours, seeds and depth (groups N and D, 861); the Map page
                                                # starts, steers, stops and shows it (862)
+    python3 main.py craft --from <law> --set TERM=WEIGHT [--set TERM:k=4=WEIGHT] [--drop TERM] [--temperature T | --beta B]
+        [--swap S] [--locality L] [--sizes 64,256] [--starts empty,random] [--seeds 1] [--no-films] [--note "<why>"]
+                                               # a law written by hand from another (or --file <spec>): saved, run from its
+                                               # starts and filmed to its end, as the Custom page does; --show prints it and
+                                               # saves nothing, --list every one made here with its runs and films, --stop <law>
     python3 main.py proposal status
     python3 main.py benchmark                  # the analyzer's battery, which `campaign start` needs: four cells
                                                # of the table read through the analyzer, held to the table's rule

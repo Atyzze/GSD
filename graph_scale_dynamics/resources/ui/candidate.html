@@ -348,6 +348,8 @@ function placeBlock(law,campaign,again=false){
     const folded=placeFolded();
     const fold=el('button',{class:'place-fold',type:'button',title:'fold the controls into their first line, to see more of the plots; the page remembers it','aria-expanded':folded?'false':'true'},folded?'\u25b8':'\u25be');
     fold.onclick=()=>{ const on=!String(controls.getAttribute('class')||'').includes('place-folded'); controls.setAttribute('class',on?'law-controls place-folded':'law-controls'); folding(on); fold.textContent=on?'\u25b8':'\u25be'; fold.setAttribute('aria-expanded',on?'false':'true'); };
+    const crafted=p.crafted, custom=el('a',{class:'gsd-control law-customize',id:'lawCustomize',href:window.GSD_SYSTEM.route(`/custom?law=${encodeURIComponent(law)}`),title:'open this law on the Custom page: change any weight, term, temperature or move, save it as a law of its own, run it and film it'},'customize');
+    box.append(el('div',{class:'candidate-place-line',id:'lawCrafted'},...(crafted?[el('b',{},'hand-crafted '),...(crafted.from?['from ',el('a',{class:'candidate-link',href:window.GSD_SYSTEM.lawHref(crafted.from)},window.GSD_SYSTEM.lawName(crafted.from)),`: ${(crafted.changed||[]).join(', ')||'unchanged'} `]:[]),el('span',{class:'muted'},`${clockOf(crafted.made_utc)}${crafted.note?`, ${crafted.note}`:''} `)]:[]),custom));
     const classLine=el('div',{class:'candidate-place-line'},el('b',{},'class '));
     const settled=p.settled;
     const numbered=window.GSD_SYSTEM.classOf(law);

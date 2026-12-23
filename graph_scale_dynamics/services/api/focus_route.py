@@ -174,6 +174,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         from graph_scale_dynamics.operations import engine_bench
         return {"ok": True, "did": do, "bench": engine_bench.press(repo, body.get("sizes"), body.get("engines")) if do == "engine_bench"
                 else engine_bench.stop(repo)}
+    if do in ("craft", "craft_stop"):
+        from graph_scale_dynamics.operations import hand_crafted
+        return {"ok": True, "did": do, "crafted": hand_crafted.press(repo, body) if do == "craft" else hand_crafted.stop(repo, str(body.get("law") or ""))}
     if do == "bring_back":
         from graph_scale_dynamics.operations import retired
         return {"ok": True, "did": do, **retired.pressed(repo, body.get("laws"), import_folder())}
@@ -251,12 +254,14 @@ def dex_law(repo, query: dict) -> dict:
 def film(handler, repo, query: dict) -> bool:
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.operations import films
-    digest, content_type, name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]))
     from graph_scale_dynamics.services.api import readings_route
-    root = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root())
-    path = BlobStore.reader(root).path_of(digest) if root is not None else None
-    if path is None or not path.is_file():
-        return handler._json({"error": "the film's file is not in this folder's blob store"}, 404)
+    folder = folder_root()
+    root = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder)
+    try:
+        path, content_type, name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]),
+                                                video=None if folder is None else folder / films.VIDEO_FOLDER, blobs=None if root is None else BlobStore.reader(root))
+    except FileNotFoundError as gone:
+        return handler._json({"error": str(gone)}, 404)
     return handler._send_file(path, content_type, download=name)
 
 
@@ -264,10 +269,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
-                     ["api", "focus", "engines"]):
+                     ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -281,6 +286,12 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 from graph_scale_dynamics.operations import engine_bench
                 number = (asked.get("bench") or [""])[0]
                 return handler._json(engine_bench.reading(repo, workers_of(repo), int(number) if number.isdigit() else None))
+            if parts[-1] == "craft":
+                from graph_scale_dynamics.operations import hand_crafted
+                return handler._json(hand_crafted.reading(repo, (asked.get("law") or [""])[0].strip() or None))
+            if parts[-1] == "craft-check":
+                from graph_scale_dynamics.operations import hand_crafted
+                return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))
             if parts[-1] == "dex-progress":
                 return handler._json(dex_progress_of(repo))
             if parts[-1] == "class-films":

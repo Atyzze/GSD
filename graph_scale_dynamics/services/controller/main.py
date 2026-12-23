@@ -160,6 +160,15 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
                                              event="behaviour_list_failed")
     if listed:
         log.write("behaviour_list", laws=listed["laws"], deepest=max((n for n, k in listed["read_to"].items() if k), default=0))
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import films, hand_crafted
+    if root is not None:
+        gone = ticks.run(repo, log, ticks.FILMS, lambda: films.removed(repo, root / films.VIDEO_FOLDER, None if blobs is None else BlobStore.reader(blobs)), event="films_removed_failed")
+        if gone:
+            log.write("films_removed", files=gone[:20], count=len(gone))
+    filmed = ticks.run(repo, log, ticks.CRAFTED, lambda: hand_crafted.keep(repo), event="hand_crafted_failed")
+    if filmed:
+        log.write("hand_crafted", films_asked=filmed)
     dex_pass(repo, log, root, blobs)
 
 
