@@ -185,6 +185,16 @@ def test_a_stop_lets_the_queued_runs_go_and_keeps_the_seeds_made(classed):
     assert B.press(repo, [64], ENGINES)["number"] == 2 and {job["seed"] for job in _jobs(repo, 2)} == {4}
 
 
+def test_a_bench_after_one_stopped_before_its_first_run_asks_runs_of_its_own(classed):
+    from graph_scale_dynamics.operations import engine_bench as B
+    repo, _home, _law = classed
+    B.press(repo, [4096], ENGINES)
+    assert B.stop(repo)["let_go"] == 8
+    assert B.press(repo, [4096], ["rust"])["queued"] == 8
+    assert {(job["seed"], job["status"]) for job in _jobs(repo)} == {(3, "cancelled")} and {(job["seed"], job["status"]) for job in _jobs(repo, 2)} == {(4, "queued")}
+    assert B.reading(repo, 4)["bench"]["runs"] == {"done": 0, "of": 8}
+
+
 def test_a_large_bench_is_queued_a_part_at_a_time_smallest_size_first(classed, monkeypatch):
     from graph_scale_dynamics.operations import engine_bench as B
     repo, _home, _law = classed

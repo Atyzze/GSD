@@ -95,9 +95,8 @@ def chosen(repo, sizes=(FIRST,)) -> tuple[list[dict], list[int]]:
 
 
 def next_seed(repo, law: str, recorded: dict) -> int:
-    from graph_scale_dynamics.operations import push
-    asked = {seed for held in push.seeds_ran(repo, law).values() for seed in held["asked"]}
-    return 1 + max(asked | {int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds}, default=-1)
+    asked = repo.conn.execute("SELECT MAX(seed) AS seed FROM jobs WHERE candidate_id=? AND kind='simulate'", (str(law),)).fetchone()["seed"]
+    return 1 + max([-1 if asked is None else int(asked)] + [int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds])
 
 
 def under_way(repo, bench: dict | None) -> bool:
