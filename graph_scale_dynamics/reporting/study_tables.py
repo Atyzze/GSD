@@ -690,7 +690,7 @@ def _law_class(repo):
 
 
 def row_tables() -> dict:
-    from graph_scale_dynamics.operations import rows
+    from graph_scale_dynamics.operations import limit_sweeps, rows
     return {
         "readings.ndjson.gz": (_each_campaign(rows.readings), "seed and start",
                                "the view readings (947): each start's probes of each seed, the chain from empty from "
@@ -715,6 +715,9 @@ def row_tables() -> dict:
                            "when, and each attempt's start, end, wall and processor seconds and the class of what "
                            "stopped it (a press, the fleet's mode, a pause); the fleet's order, the work it lost to "
                            "preemption and its idle minutes are read from them (observability/fleet_order.py)"),
+        "limits.ndjson.gz": (_once(limit_sweeps.table_rows), "law whose limits were swept, or brought by a dex",
+                             "auxiliary_attempts, work_kind limits (1138): how far each parameter of the law can go before a start ends otherwise (`reading`, research/limit_sweep.py), when and how long, and "
+                             "whether a dex brought it (`carried`)"),
         "outcomes.ndjson.gz": (_once(rows.outcomes), "outcome",
                                "the view outcomes (950): each outcome, its readings, laws and starts"),
     }

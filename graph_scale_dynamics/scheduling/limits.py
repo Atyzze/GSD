@@ -138,7 +138,8 @@ def validate_limits(spec: dict) -> list[str]:
             problems.append("limits.mean_degree_window.max must be a finite number > 0")
         if lo is not None and hi is not None and lo >= hi:
             problems.append("limits.mean_degree_window.min must be below max")
-    problems.extend(proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw))
+    from graph_scale_dynamics.operations import limit_sweeps
+    problems.extend(proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw) + limit_sweeps.problems(raw))
     floor = _finite(raw.get("connectivity_floor"), None)
     if floor is None or not 0.0 < floor <= 1.0:
         problems.append("limits.connectivity_floor must be a number in (0, 1]")
