@@ -261,6 +261,7 @@ compares, by a criterion committed first: calls wrong, repeats missed, whether t
 Python engine, each checked against the Rust engine's. It keeps every start's rows as they are done, and a second call goes on from them. About two hours on two cores.
 
     python3 tools/known_runs.py edges <law.json> [--n 64] [--seed 21] [--start empty] [--sweeps 480]
+    python3 tools/known_runs.py condense [--laws <list.json>] [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
     python3 tools/known_runs.py measure --rows <file> --json <reading> [--criterion <file>] [--workers 2]
 
 ## tools/measurement_register.py

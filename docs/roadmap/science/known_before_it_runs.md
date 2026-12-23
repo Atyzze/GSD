@@ -41,6 +41,9 @@ out along the same line, about 72% at 10,000 laws and 80% at 100,000: it goes on
 
 **What repeats is not only the dull half.** Of those runs that end neither empty, nor at the cap, nor as they began, 57% from the square lattice had been run before, and 65% from empty.
 
+**The dex condensed.** Given the same moves and random numbers, its 609 laws at zero temperature are 401 different laws: 258 of them run the very runs of another from all eight starts (N=256, 240
+sweeps, one seed; `known_runs.py condense`, no criterion). Its 145 laws at a finite temperature stay 143. Their classes were read on each law's own moves, so this does not merge any class.
+
 **What it costs.** Writing down the changes a run meets takes a scratch copy of the Rust engine 20% longer at zero temperature and 4% at a finite one (N=1,024 and 4,096), every graph the same.
 Only the counts the law itself weighs are written down: to count all six for every law would take 7.6 times as long and tells almost nothing more.
 

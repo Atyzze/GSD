@@ -9,6 +9,7 @@ import random
 import statistics
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
@@ -184,6 +185,27 @@ def edges(law: dict, n: int, seed: int, start: str, sweeps: int) -> list[dict]:
     return found.edges(law, n)
 
 
+def ends_of(law: dict, n: int, seed: int, sweeps: int, stream: str) -> tuple[str, ...]:
+    from graph_scale_dynamics.domain.campaign import start_names
+    from graph_scale_dynamics.scaleflow import engine_door
+    simulate = engine_door.simulate_of("rust")
+    return tuple(end_of(simulate(law, n, seed, **start_of(n, seed, start, stream), target_sweeps=sweeps, identity_fingerprint=stream,
+                                 mean_degree_cap=32.0, record_points=RECORD_POINTS)) for start in start_names(campaign()))
+
+
+def condensed(laws: list[dict], n: int, seed: int, sweeps: int, moves: dict, workers: int) -> dict:
+    asked = [with_moves(law, moves) for law in laws]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        ends = list(pool.map(functools.partial(ends_of, n=n, seed=seed, sweeps=sweeps, stream="condensed"), asked, chunksize=4))
+    out = {}
+    for name, zero in (("zero temperature", True), ("a finite temperature", False)):
+        held = [end for law, end in zip(asked, ends, strict=True) if K.zero_temperature(law) is zero]
+        groups = Counter(held)
+        out[name] = {"laws": len(held), "different": len(groups), "share_a_run": sum(size for size in groups.values() if size > 1),
+                     "largest": sorted(groups.values(), reverse=True)[:5]}
+    return out
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/known_runs.py")
     parts = parser.add_subparsers(dest="part", required=True)
@@ -198,7 +220,18 @@ def main(argv=None) -> int:
     one.add_argument("--seed", type=int, default=21)
     one.add_argument("--start", default="empty")
     one.add_argument("--sweeps", type=int, default=480)
+    few = parts.add_parser("condense", help="how many different laws a list holds once all share their moves and random numbers")
+    few.add_argument("--laws", default=str(ROOT / "graph_scale_dynamics/resources/readings/study_195_laws.json"))
+    few.add_argument("--n", type=int, default=256)
+    few.add_argument("--seed", type=int, default=21)
+    few.add_argument("--sweeps", type=int, default=240)
+    few.add_argument("--workers", type=int, default=2)
     args = parser.parse_args(argv)
+    if args.part == "condense":
+        laws = [law["spec"] for law in json.loads(Path(args.laws).read_text(encoding="utf-8"))["laws"]]
+        moves = {"move_mix": {"add": 0.35, "delete": 0.35, "swap": 0.3}}
+        print(json.dumps(condensed(laws, args.n, args.seed, args.sweeps, moves, args.workers), indent=1))
+        return 0
     if args.part == "edges":
         for row in edges(json.loads(Path(args.law).read_text(encoding="utf-8")), args.n, args.seed, args.start, args.sweeps):
             low, high = ("no edge" if row[end] is None else f"{row[end]:.6g}" for end in ("from", "to"))

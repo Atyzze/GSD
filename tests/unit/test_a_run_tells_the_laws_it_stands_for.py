@@ -94,6 +94,14 @@ def test_a_blind_draw_is_told_with_no_wrong_call():
     assert all(row["right"] for row in rows)
 
 
+def test_a_list_is_condensed_to_the_laws_that_run_differently():
+    one, same, other = (_law(("degree_anchor", 6, value)) for value in (1.0, 2.5, -1.0))
+    other["terms"][0]["coeff"]["c0"] = 1.0
+    other["terms"][0]["params"]["k"] = 3
+    found = T.condensed([one, same, other], N, SEED, 60, GLOBAL, 1)
+    assert found["zero temperature"] == {"laws": 3, "different": 2, "share_a_run": 2, "largest": [2, 1]}
+
+
 def test_the_reading_is_judged_by_the_criterion_that_was_committed_before_it():
     criterion = READINGS / "known_runs_criterion_2.json"
     first = json.loads((READINGS / "known_runs_judged_1.json").read_text(encoding="utf-8"))
