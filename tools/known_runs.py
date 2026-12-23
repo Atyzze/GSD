@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 from graph_scale_dynamics.research import run_range as K  # noqa: E402
 
 CONTRACT = "gsd-known-runs-1"
-CRITERION = "graph_scale_dynamics/resources/readings/known_runs_criterion.json"
+CRITERION = "graph_scale_dynamics/resources/readings/known_runs_criterion_2.json"
 LAW_A_BLOCK = 50
 RECORD_POINTS = 40
 
@@ -39,9 +39,9 @@ def with_moves(law: dict, moves: dict) -> dict:
     return dict(law, dynamics=dict(dynamics, **moves))
 
 
-def laws_of(cell: dict, search_seed: int) -> list[dict]:
+def laws_of(cell: dict) -> list[dict]:
     from graph_scale_dynamics.services.proposer import blind
-    spec, rng, out = campaign(), random.Random(search_seed), []
+    spec, rng, out = campaign(), random.Random(int(cell["search_seed"])), []
     while len(out) < int(cell["laws"]):
         law = blind.blind_law(rng, spec["operator_whitelist"], spec["search_policy"]["grid"],
                               complexity_budget=int(spec["complexity_budget"]))
@@ -87,19 +87,20 @@ def ended_as_the_fleet_ends(law: dict, n: int, seed: int, start: str, stream: st
             "reason": envelope["rung_terminal"]["reason"]}
 
 
-def of_a_start(cell: dict, start: str, search_seed: int, stream: str, cap: float) -> dict:
+def of_a_start(cell: dict, start: str, stream: str, cap: float) -> dict:
     from graph_scale_dynamics.scaleflow import engine_door
     n, seed, sweeps = int(cell["n"]), int(cell["seed"]), int(cell["sweeps"])
     given = dict(start_of(n, seed, start, stream), target_sweeps=sweeps, identity_fingerprint=stream, mean_degree_cap=cap,
                  record_points=RECORD_POINTS)
     simulate = engine_door.simulate_of("rust")
     known, rows, fleet = [], [], {}
-    for law in laws_of(cell, search_seed):
+    for law in laws_of(cell):
         said = [one["range"].of(law, n) for one in known]
         told = [one for one, word in zip(known, said, strict=True) if word == K.SAME]
         end = end_of(simulate(law, n, seed, **given))
-        before = next((one for one in known if one["end"] == end), None)
-        row = {"told": bool(told), "right": all(one["end"] == end for one in told), "seen": before is not None,
+        same = [word for one, word in zip(known, said, strict=True) if one["end"] == end]
+        row = {"told": bool(told), "right": all(one["end"] == end for one in told), "ran_before": bool(same),
+               "tellable": any(word != K.UNCOUNTED for word in same),
                "unsure": not told and K.UNSURE in said}
         if told:
             first = told[0]
@@ -128,8 +129,9 @@ def of_a_cell(cell: dict, starts: dict[str, list[dict]]) -> dict:
     rows = [row for law in each for row in law]
     told = [row for row in rows if row["told"]]
     return {"laws": len(each), "runs": len(rows), "told": len(told), "wrong": sum(not row["right"] for row in told),
-            "seen_before": sum(row["seen"] for row in rows),
-            "seen_and_not_told": sum(row["seen"] and not row["told"] for row in rows), "unsure": sum(row["unsure"] for row in rows),
+            "ran_before": sum(row["ran_before"] for row in rows), "tellable": sum(row["tellable"] for row in rows),
+            "tellable_and_not_told": sum(row["tellable"] and not row["told"] for row in rows),
+            "unsure": sum(row["unsure"] for row in rows),
             "fleet_graph_differs": sum(not row["fleet_graph"] for row in told),
             "fleet_length_differs": sum(not row["fleet_whole"] for row in told),
             "whole_laws_told": share(whole), "runs_told": share([row["told"] for row in rows]),
@@ -144,7 +146,7 @@ def of_a_cell(cell: dict, starts: dict[str, list[dict]]) -> dict:
 
 def judged(criterion: dict, cells: dict[str, dict]) -> dict:
     bars, found = criterion["bars"], list(cells.values())
-    seen, missed = (sum(cell[key] for cell in found) for key in ("seen_before", "seen_and_not_told"))
+    seen, missed = (sum(cell[key] for cell in found) for key in ("tellable", "tellable_and_not_told"))
     at_rest = [cells[cell["name"]] for cell in criterion["cells"] if cell["zero_temperature"]]
     late = cells[bars["late_laws_told_whole"]["cell"]]["by_block"][-int(bars["late_laws_told_whole"]["blocks"]):]
     return {"no_wrong_call": sum(cell["wrong"] for cell in found) <= bars["wrong"],
@@ -162,8 +164,7 @@ def measure(path: Path, out: Path, workers: int) -> dict:
     held = json.loads(out.read_text(encoding="utf-8")).get("starts", {}) if out.is_file() else {}
     asked = [(cell, name) for cell in criterion["cells"] for name in names if name not in held.get(cell["name"], {})]
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        waiting = [pool.submit(of_a_start, cell, name, int(criterion["search_seed"]), criterion["stream"],
-                               float(criterion["mean_degree_cap"])) for cell, name in asked]
+        waiting = [pool.submit(of_a_start, cell, name, criterion["stream"], float(criterion["mean_degree_cap"])) for cell, name in asked]
         for done in as_completed(waiting):
             found = done.result()
             held.setdefault(found["cell"], {})[found["start"]] = found["rows"]

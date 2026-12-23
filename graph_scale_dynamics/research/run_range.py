@@ -16,6 +16,7 @@ AXES = ("edge_count", "degree_square_sum", "degree_cube_sum", "degree_fourth_sum
 AT = {name: place for place, name in enumerate(AXES)}
 ROUNDING = 1e-9
 SAME, OTHER, UNSURE = "the same run", "another run", "too near an edge to say"
+UNCOUNTED = "a term this run did not count"
 
 
 def zero_temperature(law: dict) -> bool:
@@ -37,6 +38,10 @@ def axis_of(term: dict) -> dict[str, float]:
     return {f"degree_anchor_abs {k}" if op == "degree_anchor_abs" else op: 1.0}
 
 
+def counts_of(law: dict) -> frozenset:
+    return frozenset(term["op"] for term in law["terms"]) & frozenset(COUNTS)
+
+
 def couplings(law: dict, n: int) -> np.ndarray:
     out = np.zeros((len(law["terms"]), len(AXES)))
     beta = 1.0 if zero_temperature(law) else float(law["dynamics"]["beta"])
@@ -49,12 +54,14 @@ def couplings(law: dict, n: int) -> np.ndarray:
 
 
 class Range:
-    def __init__(self, changes: np.ndarray, low: np.ndarray, high: np.ndarray, moves: tuple):
-        self.changes, self.low, self.high, self.moves = changes, low, high, moves
+    def __init__(self, changes: np.ndarray, low: np.ndarray, high: np.ndarray, moves: tuple, counted: frozenset):
+        self.changes, self.low, self.high, self.moves, self.counted = changes, low, high, moves, counted
 
     def of(self, law: dict, n: int) -> str:
         if moves_of(law) != self.moves:
             return OTHER
+        if not counts_of(law) <= self.counted:
+            return UNCOUNTED
         each = couplings(law, n)
         used = np.flatnonzero(np.abs(each).max(axis=0))
         total, size = each[:, used].sum(axis=0), np.abs(each[:, used]).sum(axis=0)
@@ -147,7 +154,6 @@ class Watch:
     def __call__(self, ctx, rng, state, energy, points, **given):
         if getattr(ctx, "local_walk", False) or ctx.proposal_locality or getattr(ctx, "cooling_moves", None):
             raise ValueError("a run's range is worked out for the fleet's own moves alone")
-        state.require_ops(COUNTS)
         inner, change, tests = ctx.apply_edge, E.swap_change, state.tests_edge
         zero, beta = bool(ctx.zero_temperature), float(ctx.beta)
 
@@ -203,7 +209,7 @@ class Watch:
                    of_degree(lambda d: (d + 1) ** 4 - d ** 4), *held[:, 3:].T,
                    *(toggled * of_degree(lambda d, k=k: np.abs(d + 1 - k) - np.abs(d - k)) for k in ANCHORS)]
         bounds = np.array(list(self.seen.values()), dtype=float).reshape(-1, 2)
-        return Range(np.stack(columns, axis=1).astype(float), bounds[:, 0], bounds[:, 1], moves_of(law))
+        return Range(np.stack(columns, axis=1).astype(float), bounds[:, 0], bounds[:, 1], moves_of(law), counts_of(law))
 
 
 def watched(law: dict, n: int, seed: int, **given) -> tuple[dict, Range]:
@@ -212,4 +218,4 @@ def watched(law: dict, n: int, seed: int, **given) -> tuple[dict, Range]:
     return envelope, watch.range(law)
 
 
-__all__ = ["AXES", "CONTRACT", "OTHER", "Range", "SAME", "UNSURE", "Watch", "couplings", "moves_of", "watched"]
+__all__ = ["AXES", "CONTRACT", "OTHER", "Range", "SAME", "UNCOUNTED", "UNSURE", "Watch", "counts_of", "couplings", "moves_of", "watched"]

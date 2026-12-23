@@ -35,6 +35,8 @@ def _end(law: dict, start: str = "empty") -> str:
 
 LAWS = {
     "at zero temperature": _law(("degree_anchor_abs", 6, 1.0), ("triangle_count", None, -0.7), ("square_count", None, 0.21)),
+    "with the squares each edge is in": _law(("square_edge_overlap", None, -0.0645786), ("degree_fourth_sum", None, 0.049584),
+                                             ("triangle_edge_overlap", None, -0.00576364)),
     "with local moves": _law(("degree_anchor", 5, 1.0), ("triangle_count", None, -2.3), moves=LOCAL),
     "at a finite temperature": _law(("degree_anchor", 5, 0.8), ("induced_square_count", None, 0.3), zero=False, beta=1.7),
     "at a finite temperature with local moves": _law(("degree_square_sum", None, 0.5), ("edge_count", None, -4.3),
@@ -76,16 +78,27 @@ def test_other_moves_or_another_temperature_are_never_told():
         assert found.of(dict(law, dynamics=dict(law["dynamics"], **change)), N) == K.OTHER
 
 
+def test_a_law_with_a_term_the_run_did_not_count_is_never_told_and_one_with_fewer_can_be():
+    many = _law(("degree_anchor", 6, 1.0), ("triangle_count", None, -0.05))
+    alone = _law(("degree_anchor", 6, 3.0))
+    _envelope, of_many = K.watched(many, N, SEED, **_given())
+    _envelope, of_alone = K.watched(alone, N, SEED, **_given())
+    assert of_alone.of(many, N) == K.UNCOUNTED
+    assert (of_many.of(alone, N) == K.SAME) is (_end(alone) == _end(many))
+
+
 def test_a_blind_draw_is_told_with_no_wrong_call():
-    cell = {"name": "a few", "n": N, "seed": SEED, "sweeps": 60, "laws": 12, "zero_temperature": True, "moves": GLOBAL}
-    rows = T.of_a_start(cell, "empty", 4, STREAM, 32.0)["rows"]
+    cell = {"name": "a few", "search_seed": 4, "n": N, "seed": SEED, "sweeps": 60, "laws": 12, "zero_temperature": True, "moves": GLOBAL}
+    rows = T.of_a_start(cell, "empty", STREAM, 32.0)["rows"]
     assert any(row["told"] for row in rows)
     assert all(row["right"] for row in rows)
 
 
 def test_the_reading_is_judged_by_the_criterion_that_was_committed_before_it():
-    criterion = READINGS / "known_runs_criterion.json"
-    held = READINGS / "known_runs_judged.json"
+    criterion = READINGS / "known_runs_criterion_2.json"
+    first = json.loads((READINGS / "known_runs_judged_1.json").read_text(encoding="utf-8"))
+    assert not first["holds"]["no_wrong_call"] and first["what_went_wrong"], "the first test failed and says why"
+    held = READINGS / "known_runs_judged_2.json"
     if not held.is_file():
         return
     found = json.loads(held.read_text(encoding="utf-8"))
