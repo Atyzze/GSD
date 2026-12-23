@@ -97,6 +97,29 @@ def test_the_film_s_head_is_the_law_page_s_name_composition_rows_and_paper_scree
     assert "every node wants degree 2" in joined
 
 
+@pytest.mark.parametrize("start, init, said", [
+    ("empty", None, "0D, mean degree 0"), ("given", "family_random_mean_degree_11.443475", "no dimension, mean degree 11.44"),
+    ("given", "family_random_mean_degree_0.000109", "no dimension, mean degree 0.000109"),
+    ("square", "family_periodic_square_lattice", "2D, mean degree 4"), ("fcc", "family_periodic_face_centred_cubic_lattice", "3D, mean degree 12"),
+    ("tesseract", "family_periodic_tesseract_quotient", "4D, mean degree 8"), ("given", "family_periodic_cubic_quotient", "3D, mean degree 6"),
+    ("given", None, "")], ids=["empty", "random", "random, thin", "square", "fcc", "tesseract", "a lattice given by hand", "no family"])
+def test_the_film_says_the_dimension_and_the_mean_degree_of_the_graph_it_starts_from(start, init, said):
+    assert F.header(LAW, 9, _spec(), start=start, n=1024, seed=15, init=init)["start_said"] == said
+
+
+def test_what_a_film_says_of_a_start_is_what_the_graph_built_holds():
+    from graph_scale_dynamics.measurements import calibration, starts
+    from graph_scale_dynamics.measurements.random_starts import drawn_family
+    family = drawn_family(LAW, "random", 32.0)
+    for start in starts.run():
+        if start.name == "empty":
+            continue
+        name, built = ("given", family) if start.name == "random" else (start.name, start.family)
+        edges = calibration.control_family_edges(built, 256, seed=3)
+        said = float(F.start_said(name, f"family_{built}").rsplit(" ", 1)[1])
+        assert 2 * len(edges) / 256 == pytest.approx(said, abs=1 / 128), f"{start.name} is said to start at {said}"
+
+
 def _course(**more):
     return dict({"sweeps": 10, "mean_degree": 2.0, "h": 0.5, "junctions": 3, "accepted": 0.02, "largest": 0.9, "pieces": 4, "kept": 0.9,
                  "degrees": np.array([1, 2, 2, 1]), "place": np.array([[0.0, 0.0], [0.4, 0.0], [0.4, 0.4], [0.0, 0.4]])}, **more)
@@ -142,7 +165,7 @@ def test_the_share_of_moves_accepted_is_that_of_the_moves_since_the_stage_before
 
 
 def test_a_frame_is_drawn_the_same_whatever_was_drawn_before_it_and_no_text_overlaps_or_leaves_the_picture():
-    head = dict(F.header(LAW, 200, _spec(), start="fcc", n=256, seed=15, ran_to=60), label="+1.23456 term " * 12)
+    head = dict(F.header(LAW, 200, _spec(), start="given", n=256, seed=15, ran_to=60, init="family_random_mean_degree_11.443475"), label="+1.23456 term " * 12)
     course = [_course(sweeps=1, mean_degree=14.0), _course(sweeps=60, mean_degree=7.0), _course(sweeps=200, mean_degree=1.0, accepted=0.0)]
     pairs = [(np.array([[0, 1], [1, 2], [2, 3]]), 0.55)]
     screen = F.Screen(head, course)
@@ -154,6 +177,7 @@ def test_a_frame_is_drawn_the_same_whatever_was_drawn_before_it_and_no_text_over
     from matplotlib.transforms import Bbox
     renderer = screen.canvas.get_renderer()
     boxes = [(text.get_text(), text.get_window_extent(renderer)) for text in screen.figure.texts if text.get_text().strip()]
+    assert "the start: no dimension, mean degree 11.44" in [said for said, _ in boxes]
     for said, box in boxes:
         assert box.x0 >= 0 and box.x1 <= F.WIDTH and box.y0 >= 0 and box.y1 <= F.HEIGHT, f"{said!r} leaves the picture: {box}"
     for at, (one, box) in enumerate(boxes):

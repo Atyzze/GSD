@@ -761,7 +761,7 @@ check('every chain of a law with a list of starts is drawn alike, each by its st
   }
   if (String(tableCell(app, 'at_cap', null, 4096).textContent) !== 'tesseract') throw new Error('the chain that ended alone at the cap is not named');
   const checks = String(nodesWhere(app, (n) => n.attributes && n.attributes['data-quantity'] === 'checks')[0].innerHTML);
-  if (!checks.includes('N=4,096, seed 2 of 4D, at 1,600 sweeps: a late drift of 2.2')) throw new Error('the checks across N do not draw each start\u2019s own');
+  if (!checks.includes('N=4,096, seed 2 of tesseract, at 1,600 sweeps: a late drift of 2.2')) throw new Error('the checks across N do not draw each start\u2019s own');
   nodesWhere(runApp, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
   const listed = nodesWhere(runApp, (n) => n.tagName === 'TR' && /^tc-(pass|fail)$/.test(String(n.attributes.class || '')));
   if (listed.length !== 5 * 3 * 3 || !listed.every((n) => n.attributes['data-start']) || /z energy|z degree/.test(String(runApp.textContent))) {
@@ -775,7 +775,7 @@ check('every chain of a law with a list of starts is drawn alike, each by its st
   sandbox.renderRunTab(coldApp, cold, 'cold-five');
   nodesWhere(coldApp, (n) => hasClass(n, 'tc-size')).find((c) => String(c.textContent).includes('N=4,096')).onclick();
   const coldText = String(coldApp.textContent);
-  for (const want of ['rest', 'random', 'honeycomb', '4D', '50.00%', '0.40%']) {
+  for (const want of ['rest', 'random', 'honeycomb', 'tesseract', '50.00%', '0.40%']) {
     if (!coldText.includes(want)) throw new Error(`a cold law with five chains lacks "${want}"`);
   }
   const two = makeElement('div');
@@ -856,7 +856,7 @@ check('the eight starts: each its own colour, in the page\u2019s order, the char
   const wanted = ['empty', 'random', 'square', 'triangular', 'cubic', 'bcc', 'fcc', 'tesseract'];
   if (shown.join(',') !== wanted.join(',')) throw new Error(`944: the page does not show the starts by their dimension, then their degree: ${shown}, not ${wanted}`);
   const geometry = items.map((n) => (n.children[2] ? String(n.children[2].textContent) : ''));
-  if (geometry.join(',') !== '⟨d⟩ 0,⟨d⟩ 2.8,2D ⟨d⟩ 4,2D ⟨d⟩ 6,3D ⟨d⟩ 6,3D ⟨d⟩ 8,3D ⟨d⟩ 12,4D ⟨d⟩ 8') throw new Error(`944: each start does not say its dimension and its mean degree at the start, the random one its own draw: ${geometry}`);
+  if (geometry.join('|') !== '0D, mean degree 0|no dimension, mean degree 2.81|2D, mean degree 4|2D, mean degree 6|3D, mean degree 6|3D, mean degree 8|3D, mean degree 12|4D, mean degree 8') throw new Error(`944: each start does not say its dimension and its mean degree at the start, the random one its own draw: ${geometry}`);
   const inks = items.map((n) => (/var\(--start-[a-z-]+/.exec(String(n.children[0].attributes.style)) || [''])[0]);
   if (new Set(inks).size !== 8 || inks.some((ink) => !ink)) throw new Error(`two starts share a colour: ${inks}`);
   wanted.forEach((name, i) => { if (inks[i] !== `var(--start-${name}`) throw new Error(`${name} is drawn in ${inks[i]}`); });
@@ -1371,7 +1371,7 @@ async function pageChecks() {
       starts: [['empty', 'empty', 'nothing', 'nothing', null, []], ['square', 'another', 'thickened', 'another', 2.01, ['apart']],
         ['bcc', 'kept', 'untouched', 'its own', 3.0, []]] },
     dex: { zone: 4, class: 25, name: 'changes square, keeps bcc', found: 'K3f9a1c' }, place: { region: null, how: 'in focus now' },
-    settled: { contract: 'gsd-classes-1', name: 'kept: bcc; another: square; dark: empty, random, triangular, cubic, fcc, 4D',
+    settled: { contract: 'gsd-classes-1', name: 'kept: bcc; another: square; dark: empty, random, triangular, cubic, fcc, tesseract',
       words: { empty: 'dark', given: 'dark', square: 'another', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'dark' },
       did: {}, projection_916: 'changes square, keeps bcc', anchors: { square: null, bcc: 'd3' }, unsettled: ['fcc'],
       rule: "a law's class is the word each of its eight starts ends as where that word is the same one size up" },
@@ -1545,10 +1545,10 @@ async function pageChecks() {
   await draw();
   if (/recorded 27|makes 2\.5/.test(placeText)) throw new Error(`1134: a law page says one score: ${placeText}`);
   const heldClass = { settled: placePayload.settled, class: placePayload.class, at: data.engine_decisions };
-  Object.assign(placePayload, { settled: null, class: null, unclassed: { starts: [], said: 'random, square, cubic and 4D not at rest at N=64' } });
+  Object.assign(placePayload, { settled: null, class: null, unclassed: { starts: [], said: 'random, square, cubic and tesseract not at rest at N=64' } });
   Object.assign(data, { engine_decisions: [{ action: 'run_next', rule: 'settled', at_n: 4096, next_n: 16384, reason: 'on', facts: {} }], next_waits: 'waits for a press on the Dex page: the dex is checked to N=4,096' });
   const lacking = String(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0].textContent), everything = String(documentStub.getElementById('app').textContent);
-  if (!lacking.includes('class C0: random, square, cubic and 4D not at rest at N=64') || !lacking.includes('One start is enough for a score; a class waits for all eight.') || lacking.includes('not classed yet')) throw new Error(`1134: a law with no class says which starts it lacks: ${lacking}`);
+  if (!lacking.includes('class C0: random, square, cubic and tesseract not at rest at N=64') || !lacking.includes('One start is enough for a score; a class waits for all eight.') || lacking.includes('not classed yet')) throw new Error(`1134: a law with no class says which starts it lacks: ${lacking}`);
   if (!everything.includes('next N=16,384, which waits for a press on the Dex page: the dex is checked to N=4,096')) throw new Error('1134: a size above the dex\u2019s says that it waits for a press');
   placePayload.settled = { ...heldClass.settled, name: 'kept: bcc; full: empty, random', words: { ...heldClass.settled.words, empty: 'full' }, anchors: { empty: null } };
   placePayload.class = { ...heldClass.class, starts: [['empty', 'full', 'full', 'nothing', null, []]] };
@@ -1716,6 +1716,7 @@ async function pageChecks() {
   }
   placePayload.start_costs = START_COSTS;
   placePayload.starts = START_PAGE.starts;
+  placePayload.given_start = 'random_mean_degree_11.443475';
   placePayload.runs.sizes[0].seeds.push({ start: 'bcc', seed: 8, state: 'waiting' });
   posted.length = 0;
   placePayload.paper = { empty: { reason: 'a move is taken', why: 'an add does not raise the energy (-1): it is taken', untouched: false },
@@ -1732,6 +1733,8 @@ async function pageChecks() {
     if (uText.includes(gone)) throw new Error(`1081: the controls still say "${gone}"`);
   }
   const uHeads = nodesWhere(ladders[0], (n) => n.tagName === 'TH').map((n) => (n.attributes['data-start'] ? `start ${n.attributes['data-start']}` : String(n.textContent).trim()));
+  const uShapes = nodesWhere(ladders[0], (n) => hasClass(n, 'start-geo')).map((n) => String(n.textContent));
+  if (uShapes.join('|') !== '0D, mean degree 0|no dimension, mean degree 11.44|3D, mean degree 8') throw new Error(`each start's column does not say the dimension and the mean degree it starts at, the random one this law's own: ${uShapes.join('|')}`);
   if (uHeads.join('|') !== 'N|seeds|start empty|start given|start bcc') {
     throw new Error(`1122: the one table is not N, seeds and a column a start: ${uHeads.join('|')}`);
   }

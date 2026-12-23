@@ -757,7 +757,7 @@
   const LAWS=[
     {key:'name',label:'law',title:'a press opens the law with every plot the dex has of it'},
     {key:'terms',label:'its terms',title:'what its energy counts'},
-    {key:'words',label:'its eight starts',title:'what each start became at the largest size the dex read it at from its starts: empty, random, square, triangular, cubic, bcc, fcc, 4D; filter by a start and its word, as in square: kept'},
+    {key:'words',label:'its eight starts',title:'what each start became at the largest size the dex read it at from its starts: empty, random, square, triangular, cubic, bcc, fcc, tesseract; filter by a start and its word, as in square: kept'},
     {key:'at',label:'from its starts to N=',num:true,title:'the largest size the dex holds a reading of every start at'},
     {key:'read_to',label:'read to N=',num:true,title:'the largest size the dex holds any reading at'},
     {key:'here_to',label:'run here to N=',num:true,title:'the largest size this folder has read the law at itself'},

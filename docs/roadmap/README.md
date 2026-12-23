@@ -20,7 +20,7 @@ by adding a file here or updating one.
 | `fleet/` | what the fleet decides and runs: the gates to tune, a lattice called before it runs, a law stopped empty |
 | `science/` | open questions about the results: those gated on data, the square lattice's hysteresis, laws and moves for healing; the fewest edges a space needs; the first laws read again by today's instrument (1112); a law known before it runs; what the blind draw fixes |
 | `pictures/` | what the graphs look like: the film of a run, from its first move to its last, made without storing a graph (1112) |
-| `cleaning/` | the running list of what to fold, rename or drop, part of the roadmap from 1122; the cleaning road |
+| `cleaning/` | the running list of what to fold, rename or drop, part of the roadmap from 1122; the cleaning road; which data leaves the tree for the dex, and in which order |
 | `far/` | the far road: the open network, a shared mapping effort, every folder its own seed |
 
 `closed_with_reason.md` keeps the items closed before 1050, each with its reason. `tests/unit/test_the_roadmap_is_a_tree_of_files.py`
