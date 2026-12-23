@@ -164,7 +164,10 @@ def press(repo, body: dict) -> dict:
     if isinstance(seeds, bool) or not isinstance(seeds, int) or not 1 <= seeds <= SEEDS_AT_ONCE:
         raise ValueError(f"seeds are one to {SEEDS_AT_ONCE} at a time")
     note = str(body.get("note") or "").strip()[:NOTE_LENGTH]
+    known = push_ladder.PUSH in state["campaigns"]
     campaign = str(push_ladder.campaign(repo, state))
+    if not known:
+        focus.save(repo, state)
     ladder = {int(n) for n in (repo.campaign(campaign) or {}).get("spec", {}).get("ladder") or SIZES}
     sizes = _list_of(body.get("sizes"), [n for n in SIZES if n in ladder] if body.get("sizes") is not None else [n for n in FIRST if n in ladder], "sizes")
     starts = list(starts_asked((repo.campaign(campaign) or {}).get("spec") or {}, body.get("starts")))
