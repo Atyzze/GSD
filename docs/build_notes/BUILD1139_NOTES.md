@@ -41,4 +41,4 @@ Nothing new. Merge 1138, then this, and start 198 in a new, empty folder with th
 
 ## Verification
 
-GATE_RESULT
+5250 passed, 41 skipped in 2456.66s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.76s (0:03:03)
