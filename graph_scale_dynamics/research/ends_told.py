@@ -7,19 +7,20 @@ from graph_scale_dynamics.observability.conditions import ORDER
 from graph_scale_dynamics.research import class_limits as CL
 from graph_scale_dynamics.research import degree_screen as DS
 from graph_scale_dynamics.research import frozen_paper as FP
+from graph_scale_dynamics.research import knots
 
-CONTRACT = "gsd-ends-told-1"
+CONTRACT = "gsd-ends-told-2"
 NEAREST, SOFT, SURE = 9, 0.5, 0.9
 STAYS, STAYS_EMPTY = "kept", "empty"
 SIGN = 1e-9
 RANK = {CL.EMPTIES: 0, CL.PIECES: 1, CL.STRINGS: 2, CL.WEB: 3, CL.AT_CAP: 4}
 SHAPES = ("triangle_count", "square_count", "induced_square_count", "triangle_edge_overlap", "square_edge_overlap", "degree_neighbor_gradient", "wedge_count")
 STEPS, BESIDE, MOVES = (1.0, 2.0), (0.5, 1.0), (2.0, 2.0)
-OF_RANK, OF_LEAST, OF_COLD, OF_HEAT, OF_SHAPE = 2.0, 2.0, 6.0, 2.8, 1.0
+OF_RANK, OF_LEAST, OF_COLD, OF_HEAT, OF_SHAPE, OF_KNOT = 2.0, 2.0, 6.0, 2.8, 1.0, 2.0
 FIRST_MOVES = (FP.ADD, FP.DELETE, FP.SWAP)
 SAID = (f"told from the law alone, before it runs. At zero temperature a start every single move of which costs energy stays as it is. For every other start the "
         f"{NEAREST} classed laws nearest to it on paper are looked up, by what one link more or less costs a node, by the cheapest move from that start, by the "
-        "temperature and by which shapes its terms cost or pay for, and the word most of them ended as is told, with their share. It decides nothing")
+        "temperature, by which shapes its terms cost or pay for and by whether a small knot of links stands by itself, and the word most of them ended as is told, with their share. It decides nothing")
 
 
 def signed(value: float, sign: float, size: float) -> list[float]:
@@ -45,6 +46,7 @@ def on_paper(spec: dict) -> dict:
     for term, weight in zip(spec["terms"], held, strict=True):
         signs[term["op"]] += weight
     shared += [OF_SHAPE * ((signs[op] > 0) - (signs[op] < 0)) for op in SHAPES]
+    shared.append(OF_KNOT * (knots.size_of(spec) == knots.SMALL))
     return {"locked": CL.locked(held, table) if cold else [], "of_law": [round(part, 3) for part in shared],
             "of_start": {name: [round(part, 3) for kind in FIRST_MOVES for part in signed(costs.get(kind, 0.0) / scale, *MOVES)] for name, costs in sorted(cheapest.items())}}
 
