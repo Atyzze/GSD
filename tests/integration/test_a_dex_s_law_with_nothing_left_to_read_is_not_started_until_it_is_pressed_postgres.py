@@ -71,7 +71,7 @@ def test_the_law_waits_as_a_record_is_written_into_the_next_dex_and_starts_at_a_
         kept = {entry["law"]: entry for entry in written["laws"]}
         assert set(kept) == {nothing} and kept[nothing][retired.KEY]["starts"] == {start: "empty" for start in behaviours.order()}, (
             "its record goes on into the next dex though it did not run here; the other law waits for its own run")
-        assert [row["n"] for row in written["rungs"]] == [64, 256, 1024, 4096] and written["register"]["counts"]
+        assert [row["n"] for row in written["rungs"]] == [4096] and written["register"]["counts"], "of an archived law a dex keeps what was read from N=4,096 up"
         assert any("1 law kept as a record only, nothing left to read at N=4,096" in line for line in written["changes"]["words"])
 
         rows = {row["law"]: row for row in dex_law.listing(repo, folder)["laws"]}

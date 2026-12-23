@@ -51,6 +51,23 @@ def test_a_law_of_the_archive_keeps_its_check_numbers_and_what_was_read_from_409
     assert thin["said"]["archived_laws"] == 1 and thin["said"]["archived_chains"] == 2
 
 
+def test_the_check_numbers_still_carry_the_verdict_a_study_asks_of_every_run():
+    from graph_scale_dynamics.operations import prior
+    ran = _chain("194", 240, certified_under="gsd-certified-3")
+    kept = S.small([ran], [], {LAW})["chains"]
+    assert prior.verdict(ran) == prior.CERTIFIED == prior.verdict(kept[0])
+    part = {"laws": {LAW: {"law": LAW, "spec": {}, "codes": [], "seen": []}}, "chains": kept, "rungs": [_row(_all(EMPTY))]}
+    assert prior.kept_apart(part)["prior_laws"] == [], "or every law of the archive would be read in as never proven, and run again"
+
+
+def test_an_archived_law_keeps_the_reason_it_was_archived_for_until_it_is_read_again():
+    was = {"contract": retired.CONTRACT, "n": N, "starts": {"empty": "empty"}, "readings": 2, "why": "nothing left to read", "read": False}
+    fallen = {"contract": retired.CONTRACT, "n": N, "kind": retired.ARCHIVE, "readings": 2, "why": "no space probe"}
+    assert retired.as_it_was({retired.KEY: was}, fallen) == was
+    assert retired.as_it_was({retired.KEY: was}, dict(fallen, readings=3)) == dict(fallen, readings=3), "a new reading is judged anew"
+    assert retired.as_it_was({}, fallen) == fallen and retired.as_it_was({retired.KEY: was}, dict(was, why="other")) == dict(was, why="other")
+
+
 def test_a_law_with_a_note_is_kept_whole_wherever_it_is():
     mark = {"contract": retired.CONTRACT, "read": False}
     assert S.archived_of([{"law": "a", "retired": mark}, {"law": "b", "retired": mark, "notes": [{"kind": "odd"}]}, {"law": "c"}]) == {"a"}

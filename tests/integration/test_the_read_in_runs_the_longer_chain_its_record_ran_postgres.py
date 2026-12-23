@@ -32,6 +32,11 @@ def _chain(law: str, n: int, seed: int, init: str, source: str, sweeps: int) -> 
             "science": _science()["sha256"], "source": source, "study": "177", "sweeps_multiplier": sweeps}
 
 
+def _every_run(law: str, source: str) -> list[dict]:
+    return ([_chain(law, n, seed, init, source, 4) for n in (64, 256) for seed in (0, 1, 2) for init in STARTS]
+            + [_chain(law, n, seed, init, source, sweeps) for n, sweeps in LONGER.items() for seed in (0, 1) for init in STARTS])
+
+
 def _dex(root: Path, law: str, spec: dict, code: str = "S176-C12-G1") -> Path:
     from graph_scale_dynamics.operations import dex as D
     folder = root / "study_177_2026-11-26T19-33-48Z"
@@ -43,10 +48,7 @@ def _dex(root: Path, law: str, spec: dict, code: str = "S176-C12-G1") -> Path:
                                  "law_score": {"score": 1}, "graph": 1}) + "\n")
     (folder / "focus.json").write_text(json.dumps({"contract": "gsd-focus-1", "regions": []}))
     part = D.read_part(folder)
-    part["chains"] = ([_chain(law, n, seed, init, part["name"], 4) for n in (64, 256) for seed in (0, 1, 2)
-                       for init in STARTS]
-                      + [_chain(law, n, seed, init, part["name"], sweeps) for n, sweeps in LONGER.items()
-                         for seed in (0, 1) for init in STARTS])
+    part["chains"] = _every_run(law, part["name"])
     made = D.merge([part], science=_science(), made_by={"study": "177", "build": 885})
     return D.write(made, root / "177" / "main" / "import", "177")
 
@@ -65,7 +67,9 @@ def test_a_law_its_record_ran_longer_is_run_once_more_on_that_chain_before_it_is
     law = dsl.fingerprint(spec)
     root = tmp_path / "177" / "main"
     dropped = _dex(tmp_path, law, spec)
-    recorded = [dict(row, source="study 178's folder") for row in D.read_part(dropped)["chains"]]
+    held = D.read_part(dropped)["chains"]
+    recorded = _every_run(law, "study 178's folder")
+    assert (len(held), len(recorded)) == (12, 16), "a dex holds the longer of two runs of one seed; this folder runs both"
     with Repo(isolated_postgres_schema.dsn) as repo:
         SD.start(repo, SD.design_for(ROOT, "178"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
         D.absorb(repo, root / "import")
@@ -98,8 +102,8 @@ def test_a_law_its_record_ran_longer_is_run_once_more_on_that_chain_before_it_is
         checked = dex_check.keep(repo, root, blobs=None, force=True)
         assert checked["checked"] == 1 and checked["owed"] == 0
         entry = focus.load(repo)[dex_check.STATE]["laws"][law]
-        assert entry["verdict"] == Z.CONFIRMED and entry["agree"] == len(recorded) and entry["other_length"] == 0, (
-            "every chain the record holds, both lengths, run again and the same")
+        assert entry["verdict"] == Z.CONFIRMED and entry["agree"] == len(held) and entry["other_length"] == 4, (
+            "every run the record holds is run again and the same; the four shorter ones of those seeds have no record of their own any more")
 
 
 def test_a_law_its_record_named_by_a_hex_string_is_named_by_the_code_this_folder_gave_it(
@@ -115,7 +119,9 @@ def test_a_law_its_record_named_by_a_hex_string_is_named_by_the_code_this_folder
     law = dsl.fingerprint(spec)
     root = tmp_path / "177" / "main"
     dropped = _dex(tmp_path, law, spec, code=f"S176-C12-{law[:8]}")
-    recorded = [dict(row, source="study 178's folder") for row in D.read_part(dropped)["chains"]]
+    held = D.read_part(dropped)["chains"]
+    recorded = _every_run(law, "study 178's folder")
+    assert (len(held), len(recorded)) == (12, 16), "a dex holds the longer of two runs of one seed; this folder runs both"
     with Repo(isolated_postgres_schema.dsn) as repo:
         SD.start(repo, SD.design_for(ROOT, "178"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
         D.absorb(repo, root / "import")

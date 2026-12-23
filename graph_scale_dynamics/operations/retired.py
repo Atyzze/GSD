@@ -169,8 +169,14 @@ def kept_apart(laws: dict[str, dict], rungs: list[dict], chains: list[dict]) -> 
     for law, why in {**unread(laws, rungs), **left}.items():
         stays = cap_trials.keeps(law, capped.get(law), AT_N) if why.get("kind") != ARCHIVE and archived({KEY: why}) else None
         if stays is None:
-            out[law] = why
+            out[law] = as_it_was(laws[law], why)
     return out
+
+
+def as_it_was(entry: dict, why: dict) -> dict:
+    was = entry.get(KEY)
+    same = isinstance(was, dict) and why.get("kind") == ARCHIVE and was.get("starts") and was.get("contract") == CONTRACT and was.get("readings") == why["readings"]
+    return dict(was) if same else why
 
 
 def runs(why: dict | None) -> bool:
