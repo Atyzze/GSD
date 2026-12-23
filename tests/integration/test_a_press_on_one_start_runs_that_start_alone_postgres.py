@@ -71,6 +71,17 @@ def test_a_press_on_the_triangular_start_queues_that_start_and_no_other(folder):
     assert [(one["start"], one["seed"], one["state"]) for one in size["seeds"]] == [("triangular", 3, "waiting")], size
 
 
+def test_the_law_page_is_told_the_random_graph_its_runs_start_from(folder):
+    from graph_scale_dynamics.measurements import random_starts
+    from graph_scale_dynamics.operations import focus, law_place
+    from graph_scale_dynamics.services.api import focus_route
+    repo, home, law = folder
+    focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": home, "n": 256, "count": 2, "starts": ["random"]})
+    ran = {one_shot["given_start"]["family"] for _start, _n, _seed, one_shot in _queued(repo, law)}
+    said = law_place.reading(repo, focus.load(repo), law, home)["given_start"]
+    assert ran == {said} and 0 < random_starts.parse(said) <= 32, "one mean degree a law, the same on every seed, and the page says that one"
+
+
 def test_the_random_start_is_asked_by_its_name_and_several_starts_make_a_run_each(folder):
     from graph_scale_dynamics.services.api import focus_route
     repo, home, law = folder

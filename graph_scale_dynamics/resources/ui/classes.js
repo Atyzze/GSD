@@ -1,7 +1,7 @@
 (function(){
   const SYS=window.GSD_SYSTEM, esc=SYS.esc;
   const ORDER=['empty','given','square','triangular','cubic','bcc','fcc','tesseract'];
-  const START_NAME={empty:'empty',given:'random',square:'square',triangular:'triangular',cubic:'cubic',bcc:'bcc',fcc:'fcc',tesseract:'4D'};
+  const START_NAME={empty:'empty',given:'random',square:'square',triangular:'triangular',cubic:'cubic',bcc:'bcc',fcc:'fcc',tesseract:'tesseract'};
   const PROBES=[['mean_degree','degree'],['d_s','d_s'],['d_V','d_V'],['d_B','d_B'],['d_w','d_w'],['giant_fraction','giant']];
   const FILMS_EVERY_MS=10000;
   const num=v=>Number(v).toLocaleString('en-US');
@@ -12,7 +12,7 @@
   function numberAsked(){const m=/\/class\/(\d+)\/?$/.exec(location.pathname);return m?+m[1]:null}
   function classHref(n){return SYS.route('/class/'+n)}
   function lawLink(law){return `<a class="candidate-link" href="${esc(SYS.lawHref(law))}" title="${esc(SYS.lawNameTitle(law))}">${esc(SYS.lawName(law))}</a>`}
-  function words(w){return `<span class=cls-words>${ORDER.map(s=>`<i class="cls-word ${wordClass(w[s])}" title="${esc(START_NAME[s])}: ${esc(SYS.endWord(w[s]))}">${esc((START_NAME[s]||s).slice(0,1))}</i>`).join('')}</span>`}
+  function words(w){return `<span class=cls-words>${ORDER.map(s=>`<i class="cls-word ${wordClass(w[s])}" title="${esc(START_NAME[s])}: ${esc(SYS.endWord(w[s]))}">${s==='tesseract'?'T':esc((START_NAME[s]||s).slice(0,1))}</i>`).join('')}</span>`}
   function wordCell(word,end){
     const d=end&&end.d_s?fix(end.d_s[1]):'',k=end&&end.mean_degree?fix(end.mean_degree[1],end.mean_degree[1]>0&&end.mean_degree[1]<1?2:1):'';
     const piece=end&&end.giant_fraction?end.giant_fraction[1]:null,small=piece!=null&&piece<.5&&word!=='empty'?`${piece<.01?'under 1':Math.round(100*piece)}% in one piece`:'';
