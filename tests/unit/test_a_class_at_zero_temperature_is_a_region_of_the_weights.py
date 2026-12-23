@@ -9,7 +9,11 @@ WEB = law(("degree_anchor", 6, 1.0))
 
 
 def test_a_region_is_what_is_locked_and_where_a_node_s_energy_is_least():
-    assert regions.region_of(LOCKS_FCC) == (("empty", "fcc"), CL.EMPTIES)
+    assert regions.region_of(LOCKS_FCC) == (("empty", "fcc"), CL.EMPTIES, True, False)
+    assert regions.region_of(law(("degree_square_sum", None, 1.0)))[1:] == (CL.EMPTIES, False, False), "nothing small stands by itself"
+    near = law(("degree_anchor", 2, 1.0))
+    near["dynamics"]["locality"] = 0.98
+    assert regions.region_of(near)[1:] == (CL.STRINGS, False, True) and regions.shown(regions.region_of(near))["near"], "nearly every move stays near by"
     assert regions.region_of(STRINGS)[1] == CL.STRINGS and regions.region_of(WEB)[1] == CL.WEB
     assert regions.region_of(law(("triangle_count", None, 1.0)))[1] == "no degree terms"
     assert regions.region_of(law(("degree_anchor", 2, 1.0), zero=False)) is None, "at a finite temperature nothing is locked for certain"
