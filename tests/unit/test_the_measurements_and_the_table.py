@@ -61,13 +61,6 @@ def test_the_seed_rows_say_which_given_chain_ended_at_the_cap(monkeypatch):
     assert [row.get("given_at_cap") for row in rows[4096]] == [True, False]
 
 
-def test_the_top_rung_s_own_error_leaves_a_block_unresolved_on_measured_errors():
-    from graph_scale_dynamics.research.stability_score import score_block
-    block = score_block([1.0, 1.01, 1.02, 1.01], [None] * 4, floor=0.05, sizes=[1024, 4096, 16384, 65536],
-                        ses=[0.01] * 4, measured_ses=[0.01, 0.01, 0.01, 0.5])
-    assert block["bucket"] == "UNRESOLVED_AT_TOP_RUNG"
-
-
 def _cell(family, n, seed, fingerprint, value=2.0):
     from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
     return {"family": family, "n": n, "seed": seed, "parameter": None, "status": "ok", "analysis": ANALYSIS_VERSION,
@@ -79,7 +72,7 @@ def test_a_stale_cell_is_read_by_no_one_and_stays_stale_through_an_adoption(monk
     from graph_scale_dynamics.calibration import adopt as ADOPT
     from graph_scale_dynamics.calibration import fingerprint as FP
     from graph_scale_dynamics.calibration import table as T
-    from graph_scale_dynamics.research.stability_score import control_family_reference
+    from graph_scale_dynamics.research.control_family import control_family_reference
     monkeypatch.setattr(FP, "cell_fingerprint", lambda family, root=None: "now")
     current, stale = _cell("periodic_ring", 64, 0, "now", 2.0), _cell("periodic_ring", 1048576, 9, "pre-627", 9.0)
     assert T.cell_is_current(current) and not T.cell_is_current(stale)

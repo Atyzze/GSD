@@ -41,8 +41,6 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   was read on seeds 0 to 2; the run against the calibration table's own references,
   `graph_scale_dynamics/resources/readings/starts_known_answers_judged.json` (8 of 11 cases pass; the three misses are
   the fcc start's fate at 1,024; it does not pass by its own rule).
-* `graph_scale_dynamics/resources/readings/noise_floors_analysis-4.0.0.json`: the noise floors the score uses, frozen
-  with the estimator that measured them.
 * The structure rule's blind spot (read at 537, again on the final probes at 818, `tools/calibrate_structure.py
   --read-chained`): its criterion, `graph_scale_dynamics/resources/readings/chained_cubic_criterion.json`, committed
   before any graph was read; the reading, `graph_scale_dynamics/resources/readings/chained_cubic_judged.json`: random

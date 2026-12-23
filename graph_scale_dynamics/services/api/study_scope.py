@@ -85,7 +85,7 @@ def merge_landscapes(bodies: list[dict]) -> dict:
     selection = dict(first.get("selection") or {})
     selection["headline"] = f"all {len(batches)} batches: campaigns {', '.join(batches)}"
     ledgers = [b["gates_ledger"] for b in bodies if isinstance(b.get("gates_ledger"), dict)]
-    return {**{key: first.get(key) for key in ("analysis_version", "limits", "score_model")},
+    return {**{key: first.get(key) for key in ("analysis_version", "limits")},
             "campaign_id": STUDY, "contract": CONTRACT, "batches": batches,
             "revision": revision_of([b.get("revision") for b in bodies]),
             "generated_utc": max(str(b.get("generated_utc") or "") for b in bodies),

@@ -42,7 +42,7 @@ notes):
   queue is empty, the structure gate's audit and plateau follow under their in-flight counts, the gate's early stage on
   its five-minute cache. Each takes a fixed point of its own before a study deeper than 65,536 is run twice.
 * The control-family match compares a law only at a size the calibration table holds a cell at exactly
-  (`research/stability_score.control_family_match`), so the balanced binary tree (2^k - 1 nodes), the gaskets and the
+  (`research/control_family.control_family_match`), so the balanced binary tree (2^k - 1 nodes), the gaskets and the
   close-packed 4D lattices are never matched; a match withholds the law's points from the score, so a match at a
   nearby size changes the score, read on the pilots' laws first (moved here at 837).
 * `REFUSED_COMPUTE_BUDGET`, which nothing has written since 782, is still a bucket (`scaleflow/probes.py`,

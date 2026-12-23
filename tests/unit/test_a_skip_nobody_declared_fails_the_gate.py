@@ -79,7 +79,7 @@ def test_every_declared_skip_names_a_test_in_the_tree_and_none_is_the_release_la
 
 def test_the_release_runs_the_lane_that_refuses_skips():
     source = (ROOT / "tools" / "package_release.py").read_text(encoding="utf-8")
-    assert '"tools/test_suite.py", "--lane", "all", "--require-postgres",\n                             "--shards", "auto"]' in source
+    assert '"tools/test_suite.py", "--lane", "all", "--require-postgres",\n                             "--shards", "auto", "--keep"]' in source
     assert '"--lane", "fast", "--require-postgres"]' in source
     assert "--allow-skips" not in source
 

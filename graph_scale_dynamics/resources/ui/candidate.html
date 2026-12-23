@@ -2437,7 +2437,7 @@ async function candidateView(id,into=null){
     return el('span',{title:`mean over ${used} of ${totalSeeds} seeds; the rest produced no usable estimate for this channel`},
       text+` (${used}/${totalSeeds} seeds)`);
   };
-  const connFloor=(d.stability&&d.stability.connectivity_floor!=null)?+d.stability.connectivity_floor:null;
+  const connFloor=d.connectivity_floor!=null?+d.connectivity_floor:null;
   const floorLabel=connFloor==null?'connected':`connected (floor ${connFloor})`;
   const belowFloor=s=>connFloor!=null&&s&&s.connected_fraction&&s.connected_fraction.mean!=null&&+s.connected_fraction.mean<connFloor;
   const logDiamText=s=>{ const y=+(s.log_diameter_flags||0), n=+(s.log_diameter_false||0), u=+(s.log_diameter_unknown||0);

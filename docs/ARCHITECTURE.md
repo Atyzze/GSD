@@ -2716,10 +2716,13 @@ the fleet's, stays 4. What a page draws comes by the way that costs least:
   most of what the page holds comes back as status 226, `IM: gsd-delta-1`, the difference in a grammar of four forms (`services/api/deltas.py`: a value, an object's fields, a list's places, a list's runs of rows told apart by
   their name), laid on by `applied` in `system.js`; Home's 146 KB is 1 to 6 KB on the wire. The API holds the answers it last gave (32 MB, the oldest let go), so
   a page whose answer it no longer holds, or a reader that does not ask, is given the whole. The landscape is a file, so its worker leaves the difference from the revision before beside it (`<landscape>.delta.json`) and `?since=<revision>` answers it.
-* *The Explorer reads its list once and then follows the journal.* Each change of a law's state is a row of `candidate_state_history`; the list says the newest it holds (`since`), and
-  `/api/explorer/changes?since=<event>&campaign=<id or study>` (`services/api/explorer_rows.py`, `gsd-explorer-changes-1`) gives the rows of the laws that moved after it, built by the function that
-  builds the list's own (`node`), 500 laws an answer, the last two seconds said twice since two transactions may end in the other order than they took their numbers. The page redraws those rows and leaves the others as they stand. The
-  list itself is kept an hour (`EXPLORER_LIST_SECONDS`), as a reader catches up from any point.
+* *The Explorer reads its list once and then follows the journal.* Each change of a law's state is a row of `candidate_state_history` and each new reading a row of `rung_summaries`, mostly with no change of state beside it; the list says the newest
+  of each that it holds (`since`, `read_utc`), and
+  `/api/explorer/changes?since=<event>&read=<moment>&campaign=<id or study>` (`services/api/explorer_rows.py`, `gsd-explorer-changes-2`) gives the rows of the laws that moved or were read after them, built by the function that
+  builds the list's own (`node`), 500 laws an answer, the last seconds said twice since two transactions may end in the other order than they took their numbers. The page redraws those rows and leaves the others as they stand. The
+  list itself is kept an hour (`EXPLORER_LIST_SECONDS`), as a reader catches up from any point. **Its search** (`explorerSearch`, `app.js`; the operator, 2026-12-22 23:45, asked for the class number beside the hash)
+  takes a class number, `C9` or `9`, whose laws come first and the laws with those characters in their hash after them, with a link to the class's page; `C9 ab12`, a class and part of a hash together; part of a hash or a name as drawn; a study's code
+  (`C5-G12`, `S195-C5`), where `C5` is the campaign (`C5` alone was the campaign too before); and any text of the row. Its estimate and sample filters read `probes_valid`, `measured_rungs`, `limit_hits` and `unfiltered` of the row.
 * *What counts the whole database is kept and read again behind* (`services/api/kept_parts.py`): the overview's counts, stranded laws, supply and ladder, where one took 0.05 s or more, are served as last read and
   read anew on a thread of their own once they have rested four times what they took, the longest overdue first, 32 s old at most. `/api/capacity` lists them (`kept_parts`) beside what the differences saved (`deltas`).
 
@@ -2959,16 +2962,14 @@ fingerprint and cells; not its adoption times) and one SHA-256 over them all; th
 (`calibration/probe_calibration.json`), its file's own SHA-256 beside the hash. Two bundles with one science hash were
 read the same way on the same table; `science_contract.same` names what differs.
 
-## The stability blocks (`research/stability_score.py`, gsd-stability-score-14)
+## A law named after a known geometry (`research/control_family.py`)
 
-Five blocks, the mean degree and the four probes of the chain from empty, each saying whether its quantity settles
-over the law's valid rungs, with a bucket saying why; the gates (no metric structure, control family, density flowing)
-relabel a settled block's bucket; the branching line's left at 790. No total is summed: reports 04, 05, 10 and 22, the landscape and
-the bundle's reading classify laws by the blocks and gates. A d_s step with a measured error is judged as the decision
-engine judges it, within twice that error plus a known geometry's finite-size drift (`research/d_s_slack.py`); the
-noise floors are `research/noise_floors.py`.
+One score is in force, the law score ("The scores"), and Home's map bands every law by it alone; a law the score board has
+not reached yet reads as not settled. Two readings of a law's own rungs stand beside it on a point's hover: the family of
+the calibration table that every probe agrees with at three rungs or more, its deepest among them, at the family's mean
+degree (`family_of`), and the last plateau of d_s that then moved (`broken_plateau`, `research/plateau_break.py`).
 
-Nothing reads the score or the blocks to buy, park or stop a law. They order a full deep lane's waiters
+Nothing reads the score or the family to buy, park or stop a law. They order a full deep lane's waiters
 (`db/decision_store.laws_waiting_for_the_lane`, with `DecisionStore.control_family`; `docs/DECISIONS.md`, "The
 lanes").
 
