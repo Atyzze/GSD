@@ -246,6 +246,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_197_criterion.json",
    "laws": null,
    "status": "committed at 1135, not started"
+  },
+  {
+   "id": "198",
+   "notes": "how far every law with a class can go in every parameter, swept by the fleet with a quarter of the workers (1138); a dex read in; 13 laws by hand that lock lattices no law of the dex does; 197's rules and blind draw on a search seed of its own; read by tools/study_198_reading.py, W1 to W7",
+   "design": "graph_scale_dynamics/resources/readings/study_198_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_198_criterion.json",
+   "laws": null,
+   "status": "committed at 1139, not started"
   }
  ]
 }
