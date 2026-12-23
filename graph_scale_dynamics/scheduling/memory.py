@@ -696,11 +696,6 @@ def memory_deferred_simulations(conn) -> int:
     return int(row["c"] or 0) if row else 0
 
 
-def aggregate_launch_budget_bytes(conn, *, snapshot: MemorySnapshot | None = None,
-                                  quantiles: dict | None = None) -> int:
-    return int(admission_headroom(conn, snapshot=snapshot, quantiles=quantiles)["budget_bytes"])
-
-
 def admission_quantiles(conn, observations: list[dict] | None = None) -> dict:
     rows = lease_memory_observations(conn) if observations is None else observations
     rungs = sorted({("analysis" if row["kind"] == "analysis" else "simulation", int(row["n"] or 0))

@@ -5,6 +5,7 @@ import json
 import os
 import random
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from graph_scale_dynamics.db.connection import DatabaseOperationalError, connect_database, resolve_target
@@ -164,6 +165,16 @@ class Repo(CampaignStore, CandidateStore, JobStore, AnalysisStore, RecordStore):
             transient=True,
         )
 
+    @contextmanager
+    def transaction(self, attempts: int = 12):
+        self.begin_transaction(attempts)
+        try:
+            yield
+            if self.conn.in_transaction:
+                self.conn.execute("COMMIT")
+        except Exception:
+            self.conn.rollback_if_open()
+            raise
 
     def _next_graph_ordinal(self, campaign_id: str) -> int:
         row = self.conn.execute(

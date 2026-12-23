@@ -6,6 +6,8 @@ import statistics
 def observed_profile(conn, *, campaign_id: str | None = None,
                      candidate_id: str | None = None,
                      nonterminal_only: bool = False) -> dict[int, float]:
+    from graph_scale_dynamics.scheduling import fleet_engine
+    same, spans = fleet_engine.same_sql(conn, "a.started_utc")
     clauses = ["a.exit_code = 0", "a.wall_seconds IS NOT NULL", "j.kind='simulate'"]
     params: list[object] = []
     joins = ""
@@ -27,7 +29,7 @@ def observed_profile(conn, *, campaign_id: str | None = None,
     rows = conn.execute(
         "SELECT j.n AS n, a.wall_seconds AS w FROM attempts a "
         "JOIN jobs j ON j.job_id = a.job_id " + joins +
-        "WHERE " + " AND ".join(clauses), tuple(params)).fetchall()
+        "WHERE " + " AND ".join(clauses) + same, (*params, *spans)).fetchall()
     by_n: dict[int, list[float]] = {}
     for row in rows:
         by_n.setdefault(int(row["n"]), []).append(float(row["w"]))

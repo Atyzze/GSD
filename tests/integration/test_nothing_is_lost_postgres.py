@@ -47,7 +47,6 @@ def test_a_reopen_gives_the_live_laws_back_the_work_the_close_cancelled(isolated
 
 def test_an_archived_run_s_chain_record_is_never_garbage(isolated_postgres_schema):
     from graph_scale_dynamics.operations import artifact_gc as G
-    from graph_scale_dynamics.operations.campaign_archive import CHAIN_RECORD_KEY
     repo = _campaign(isolated_postgres_schema.dsn)
     try:
         record = "r" * 64
@@ -68,25 +67,9 @@ def test_an_archived_run_s_chain_record_is_never_garbage(isolated_postgres_schem
             "INSERT INTO campaign_archive_runs(campaign_id,job_id,candidate_id,n,seed,start,replicate,source_artifact,"
             "source_size_bytes,verified,compact_json,created_utc) VALUES(?,?,?,?,?,'empty',?,?,?,?,?,?)",
             ("camp-a", "job-law-live", "law-live", 64, 0, 0, "s" * 64, 1, 1,
-             json.dumps({"schema": "compact-simulation-evidence-v1", CHAIN_RECORD_KEY: record}),
+             json.dumps({"schema": "compact-simulation-evidence-v1", "chain_record_artifact": record}),
              "2026-10-01T00:00:00Z"))
         assert record not in garbage(), "the archive keeps every seed's chain record, as it promises"
-    finally:
-        repo.close()
-
-
-def test_an_archive_with_an_error_retires_nothing_even_when_asked_to_run_to_the_end(isolated_postgres_schema, tmp_path):
-    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    from graph_scale_dynamics.operations.campaign_archive import archive_campaign
-    repo = _campaign(isolated_postgres_schema.dsn)
-    try:
-        repo.conn.execute("UPDATE jobs SET status='done',result_artifact=? WHERE job_id='job-law-live'", ("m" * 64,))
-        with pytest.raises(RuntimeError, match="archive verification failed.*errors=1"):
-            archive_campaign(repo, BlobStore(tmp_path / "blobs"), "camp-a", allow_incomplete=True)
-        assert repo.conn.execute("SELECT COUNT(*) c FROM campaign_candidates WHERE campaign_id='camp-a'"
-                                 ).fetchone()["c"] == 2, "every live row is where it was"
-        assert repo.conn.execute("SELECT state FROM campaign_archives WHERE campaign_id='camp-a'"
-                                 ).fetchone()["state"] == "incomplete"
     finally:
         repo.close()
 

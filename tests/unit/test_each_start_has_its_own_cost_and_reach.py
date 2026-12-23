@@ -21,6 +21,9 @@ class _Rows:
     def fetchall(self):
         return list(self._rows)
 
+    def fetchone(self):
+        return next(iter(self._rows), None)
+
 
 class _Repo:
     def __init__(self, runs, said=None):
@@ -28,6 +31,8 @@ class _Repo:
 
     def execute(self, sql, given=()):
         self.asked.append(sql)
+        if "FROM control" in sql:
+            return _Rows([])
         if "FROM measurements" in sql:
             return _Rows([{"artifact": key, "said": json.dumps({"empty_chain_seconds": self.said[key]})}
                           for key in given[1:] if key in self.said])

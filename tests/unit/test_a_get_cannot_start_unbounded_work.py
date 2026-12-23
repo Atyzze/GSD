@@ -44,8 +44,7 @@ def api(monkeypatch, tmp_path: Path):
 
     monkeypatch.setattr(api_main, "Repo", _Repo)
     monkeypatch.setattr(api_main.subprocess, "run", run)
-    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
-                                     exploration_map_mode="lazy", past_research_mode="off")
+    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp")
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
@@ -103,13 +102,6 @@ def test_a_failed_worker_is_not_started_again_on_every_poll(api):
     assert _workers(api.launched, "landscape_worker") == ["c1"], api.launched
 
 
-def test_a_section_that_is_off_on_the_dashboard_still_answers_the_explorer_within_the_bound(api):
-    status, _body = api.get("/api/overview/c1?past=1")
-    assert status != 409
-    time.sleep(0.3)
-    assert len(_workers(api.launched, "overview_worker")) <= 2
-
-
 def test_a_history_build_cannot_hold_up_the_landscape(api):
     for campaign in CAMPAIGNS:
         api.get(f"/api/overview/{campaign}?exploration=1")
@@ -127,8 +119,7 @@ def test_a_real_campaign_is_not_called_unknown_when_the_list_cannot_be_read(monk
 
     monkeypatch.setattr(api_main, "Repo", _Down)
     monkeypatch.setattr(api_main.subprocess, "run", lambda *_a, **_k: SimpleNamespace(returncode=0, stderr=""))
-    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
-                                     exploration_map_mode="lazy", past_research_mode="off")
+    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp")
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

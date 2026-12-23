@@ -192,6 +192,7 @@ check('load system.js', () => load('system.js'));
 check('load term_visual.js', () => load('term_visual.js'));
 check('load map.js', () => load('map.js'));
 check('load classes.js', () => load('classes.js'));
+check('load engines.js', () => load('engines.js'));
 check('load selection.js', () => load('selection.js'));
 check('load app.js', () => load('app.js'));
 
@@ -3322,10 +3323,10 @@ check('945: the header names the project before its build, GSD B209', () => {
   if (mark !== 'GSD B209') throw new Error(`the header's build mark reads ${mark}`);
 });
 
-check('577, 862 and 889: the nav reads Home, Dex, Top, Campaigns, Explorer, Reports, Calibration, System', () => {
+check('577, 862 and 889: the nav reads Home, Dex, Top, Engines, Campaigns, Explorer, Reports, Calibration, System', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const order = [...html.matchAll(/class="gsd-nav-link" data-gsd-page="([a-z]+)"/g)].map((m) => m[1]);
-  if (order.join(',') !== 'home,classes,top,campaigns,explorer,reports,calibration,system') {
+  if (order.join(',') !== 'home,classes,top,engines,campaigns,explorer,reports,calibration,system') {
     throw new Error(`the nav reads ${order.join(', ')}`);
   }
 });
@@ -3957,6 +3958,44 @@ checkAsync('1133: a table of the Dex page is sorted by its column headers, once 
     if (!/<b>hit d32 cap<\/b>/.test(html) || /<b>full<\/b>/.test(html) || !C.matches(listed.classes[1], 'empty: hit d32') || !C.matches(listed.classes[1], 'empty: full')) throw new Error(`1133: the cap is not named on the list: ${html.slice(0, 1500)}`);
     if (/sort by/.test(html) || (html.match(/data-cls-sort="classes:/g) || []).length !== 13 || (html.match(/aria-sort="descending"/g) || []).length !== 1) throw new Error(`1133: every header sorts and one says how: ${html.slice(0, 1500)}`);
   } finally { SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
+const ENGINES_HERE = [['python', 'Python', true, null, true], ['rust', 'Rust', true, null, true], ['c', 'C', true, null, true], ['asm', 'Assembly, the first five terms', false, 5, true], ['vector', 'Vector', true, null, false]]
+  .map(([engine, shown, main, covers, available]) => ({ engine, shown, main, covers, available, written_in: shown, fingerprint: available ? `${engine}:1` : null, needs: engine === 'vector' ? ['avx512f'] : [], reference: engine === 'python', default: engine === 'rust', runs_here: available }));
+const ENGINES_COST = { seeds_core_seconds: 100, by_engine: { python: 4000, rust: 100, c: 90, asm: 110, vector: 55 } };
+const engineRan = (engine, shown, each, times_rust, more = {}) => ({ engine, shown, runs: 8, seconds: each * 8, each, times_rust, same: 8, apart: [], outside: 0, stopped: 0, errors: [], peak_bytes: 9 * 1048576, sizes: { 64: { runs: 8, seconds: each * 8, each, times_rust } }, ...more });
+checkAsync('the Engines page says what a bench costs before its press, races only what this host runs, and sets each engine against Rust', async () => {
+  const SYS = sandbox.GSD_SYSTEM, E = sandbox.GSD_ENGINES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, posted = [];
+  const base = { sizes: [64, 256, 1024, 4096], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, without: [145, 230], starts: 8, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST }, bench: null, kept: [] };
+  let answer = base;
+  SYS.getJson = async (url) => { if (url !== '/api/focus/engines') throw new Error(`the page asks ${url}`); return answer; };
+  SYS.postJson = async (url, body) => { posted.push([url, body]); return { bench: { number: 3, n: body.n, laws: 78, let_go: 12 } }; };
+  const said = (id) => String(getElementById(id).innerHTML), needs = (id, wants) => wants.forEach((want) => { if (!said(id).includes(want)) throw new Error(`#${id} lacks ${want}: ${said(id).slice(0, 2500)}`); });
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'engines';
+    await E.refresh();
+    needs('enginesAsk', ['78 classes</b>, one law of each from its 8 starts: 2,496 new seeds for the dex', 'About <b>4 min</b> on 16 workers', '93% of it Python', 'data-engine="vector" disabled', 'data-engine="python" checked', 'this processor lacks avx512f', 'Left out: ', '>C145</a>', 'value="4096" selected']);
+    if (/data-engine="asm" checked/.test(said('enginesAsk')) || /16384/.test(said('enginesAsk'))) throw new Error('the first assembly engine is asked for by hand, and no size above 4,096 is offered');
+    needs('enginesResult', ['no bench has run in this folder yet']);
+    needs('enginesHere', ['the reference', 'runs the fleet', '5 terms', 'this processor lacks avx512f']);
+    await E.begin();
+    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'engine_bench', n: 4096, engines: ['python', 'rust', 'c'] }]])) throw new Error(`the press sent ${JSON.stringify(posted)}`);
+    needs('enginesAsk', ['bench 3 has begun: 78 laws, their runs start as workers come free']);
+    const law = 'e'.repeat(64);
+    answer = { ...base, kept: [{ number: 3, n: 64, asked_utc: '2026-12-22T22:00:00Z', engines: [], stopped_utc: null }], bench: { number: 3, n: 64, going: true, stopped_utc: null, without: [145], share: 0.25, left_seconds: 600, runs: { done: 8, of: 32 }, running: [{ law, n: 64, start: 'empty' }],
+      seeds: { made: 8, read: 7, failed: 0, probes_each: 0.4 }, laws: [{ class: 7, law, seed: 3, done: 8, asked: 8, seconds: { python: 8, rust: 0.8, c: 0.9 }, same: false }],
+      engines: [engineRan('python', 'Python', 1, 0.02), engineRan('rust', 'Rust', 0.1, 1), engineRan('c', 'C', 0.05, 2, { same: 7, apart: [{ law, n: 64, start: 'fcc' }] }), engineRan('asm', 'Assembly, the first five terms', null, null, { runs: 0, seconds: 0, outside: 8, sizes: {} })] } };
+    await E.refresh();
+    needs('enginesAsk', ['<b>8 of 32</b> seeds made. About 10 min left', 'width:25.0%', 'id=engineStop']);
+    needs('enginesResult', ['<b>2.00×</b>', '<b>1/50</b>', '1 of 8 differ</b>', 'all 8</span>', '0.45 s', '<b>8</b> new seeds made, <b>7</b> read by the probes', 'no run (8 outside its terms)', '>C7</a>', '<b class=bad>no</b>']);
+    const order = [...said('enginesResult').matchAll(/data-key="e(\w+)"/g)].map((m) => m[1]).join(' ');
+    if (order !== 'c rust python') throw new Error(`the fastest engine is not first: ${order}`);
+    await E.end();
+    if (JSON.stringify(posted[1]) !== JSON.stringify(['/api/focus', { do: 'engine_bench_stop' }])) throw new Error(`the stop sent ${JSON.stringify(posted[1])}`);
+    SYS.postJson = async () => { throw new Error('a bench is under way: stop it, or wait until it ends'); };
+    await E.begin();
+    needs('enginesAsk', ['a bench is under way: stop it, or wait until it ends']);
+  } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
 checkAsync('1008 and 1049: Home draws neither the start table nor the fleet’s last hour', async () => {

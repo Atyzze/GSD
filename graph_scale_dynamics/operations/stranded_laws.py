@@ -47,8 +47,7 @@ def survey(repo) -> dict:
 
 
 def repair(repo) -> dict:
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         laws = stranded(repo)
         taken = {(str(x["campaign_id"]), str(x["candidate_id"])) for x in laws}
         waited = [x for x in lasting(repo) if (str(x["campaign_id"]), str(x["candidate_id"])) not in taken]
@@ -60,10 +59,6 @@ def repair(repo) -> dict:
             repo.conn.execute("INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
                               ("law_redecided", json.dumps({"contract": STRANDED_CONTRACT, **law}, default=str),
                                utc_now()))
-        repo.conn.execute("COMMIT")
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
     marked = taken | {(str(x["campaign_id"]), str(x["candidate_id"])) for x in waited}
     return {"contract": STRANDED_CONTRACT, "redecided": [_name(x) for x in laws],
             "waited": [_name(x) for x in waited],

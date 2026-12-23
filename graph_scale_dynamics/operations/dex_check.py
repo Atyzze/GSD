@@ -11,6 +11,7 @@ from pathlib import Path
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import dex_level
 from graph_scale_dynamics.operations import zone_choice as Z
+from graph_scale_dynamics.scheduling import fleet_engine
 
 CONTRACT = "gsd-dex-check-1"
 STATE, ZONE = "dex_check", "zone_chosen"
@@ -20,7 +21,7 @@ NOT_BEGUN = "could not be begun"
 EVERY_SECONDS = 60.0
 IN_TURN_SECONDS = 15.0
 KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds",
-        "sweeps_multiplier", "certified", "certified_under")
+        "sweeps_multiplier", "certified", "certified_under", "engine")
 SECONDS_FLAG = "dex_seconds"
 SECONDS_CONTRACT = "gsd-dex-seconds-2"
 LONGER, LONGER_RULE = "longer", "longer_chain"
@@ -251,12 +252,12 @@ def recorded(path: Path) -> dict[str, list[dict]]:
     return by_law
 
 
-def seconds_of(rows_by_law: dict[str, list[dict]]) -> dict[str, dict[str, float]]:
+def seconds_of(rows_by_law: dict[str, list[dict]], engine: str = fleet_engine.FIRST_ENGINE) -> dict[str, dict[str, float]]:
     out: dict[str, dict[str, float]] = {}
     for law, rows in rows_by_law.items():
         seeds: dict[tuple, dict[tuple, float]] = {}
         for row in rows:
-            if not row.get("ran") or row.get("seconds") is None:
+            if not row.get("ran") or row.get("seconds") is None or fleet_engine.of_chain(row) != engine:
                 continue
             cell = seeds.setdefault((int(row["n"]), str(row.get("source"))), {})
             key = (row.get("seed"), row.get("replicate"), row.get("chain"), row.get("init"))
@@ -270,12 +271,13 @@ def seconds_of(rows_by_law: dict[str, list[dict]]) -> dict[str, dict[str, float]
 
 
 def note_seconds(repo, state: dict, folder: Path | None) -> bool:
-    names = [str(record["bundle"]) for record in records(state)]
+    names, engine = [str(record["bundle"]) for record in records(state)], fleet_engine.in_use(getattr(repo, "conn", None))
     try:
         held = json.loads(repo.get_flag(SECONDS_FLAG, "") or "{}")
     except (TypeError, ValueError):
         held = {}
-    if held.get("contract") == SECONDS_CONTRACT and held.get("bundles") == names:
+    if held.get("contract") == SECONDS_CONTRACT and held.get("bundles") == names \
+            and held.get("engine", fleet_engine.FIRST_ENGINE) == engine:
         return False
     rows: dict[str, list[dict]] = {}
     for name in names:
@@ -284,7 +286,7 @@ def note_seconds(repo, state: dict, folder: Path | None) -> bool:
             continue
         for law, found in recorded(path).items():
             rows.setdefault(law, []).extend(found)
-    repo.set_flag(SECONDS_FLAG, json.dumps({"contract": SECONDS_CONTRACT, "bundles": names, "laws": seconds_of(rows)},
+    repo.set_flag(SECONDS_FLAG, json.dumps({"contract": SECONDS_CONTRACT, "bundles": names, "engine": engine, "laws": seconds_of(rows, engine)},
                                            sort_keys=True, separators=(",", ":")))
     return True
 

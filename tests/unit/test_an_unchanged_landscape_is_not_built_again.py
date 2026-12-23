@@ -47,8 +47,7 @@ def api(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(api_main, "Repo", _Repo)
     monkeypatch.setattr(api_main.subprocess, "run", run)
     monkeypatch.setattr(landscape_inputs, "stamp", lambda _conn: state["inputs"])
-    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp",
-                                     exploration_map_mode="off", past_research_mode="off")
+    handler = api_main.build_handler("unused", str(tmp_path), "token", 0, snapshot_tmp=tmp_path / "tmp")
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
