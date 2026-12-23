@@ -211,7 +211,7 @@ def _add_seen(entry: dict, seen: dict) -> None:
 
 def _chain(row: dict, law: str, source: str, science: str | None, study) -> dict:
     kept = {key: row.get(key) for key in CHAIN_KEPT}
-    kept.update({key: row[key] for key in EACH_START_KEPT if key in row})
+    kept.update({key: row[key] for key in (*EACH_START_KEPT, "engine") if key in row})
     return dict(kept, law=law, source=source, science=science, study=None if study in (None, "") else str(study))
 
 
