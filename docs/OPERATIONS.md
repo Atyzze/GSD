@@ -560,7 +560,7 @@ folder on 1094 or later (a folder begun on 1093: stop it, unpack 1094 over it, s
 first start: `uv run python main.py run --allow-host <host> --study 194`. 193 may be stopped first (its folder kept). Every
 one of the dex's 710 laws runs again on its record's own seeds to N=65,536 under the run-length floor and is compared with
 its record chain by chain; beside them, on the workers they leave free, the 350 laws the design lists
-(`study_194_laws.json`) on three new seeds. Every gate records and none holds, each start climbs on its own certified
+(the list left the tree on 2026-12-23, so 194 starts from an earlier build) on three new seeds. Every gate records and none holds, each start climbs on its own certified
 seeds, and nothing else runs: no blind draw, no zone, no push and no healing by itself; a press on a law's page runs first.
 The dex runs one size at a time from N=64: the next opens once every law has run the one below and been compared there, and the
 listed laws take the workers left free (1094). The Dex page's strip is the import, the re-run and the listed laws, each with
@@ -829,11 +829,11 @@ to buy, from the share of laws that went on at each size. When something looks w
 at that size, on the seed with the longest run there. Every free slot makes films while any waits and its memory fits, after
 the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each film shows its
 time left, here and on Home. Once one is made the button is ⤓: play it in a window on the page, download it, or make a new one of
-another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's short id, N, the start and
-the seed (`f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the random start as `random`, the 4D lattice as `4D`), with its stages'
+another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
+the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the class is the one the film shows, `C0` where the law had none yet), with its stages'
 JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
 picture: its edges were still changing, or its energy still falling. A dot's colour is how many edges its node has; the line above the plot counts them ("5: 559", in
-that colour). A film made before 1126 can be made again as films are drawn now: open ⤓ and choose its seed.
+that colour). A film drawn another way than today's can be made again as films are drawn now: open ⤓ and choose its seed.
 **A film's thumbnail** is its last frame. Each film carries it as its cover (1126), and from 1132 the fleet also writes it into the desktop's own store of thumbnails (`~/.cache/thumbnails`), which
 Dolphin reads first: a Dolphin that passes covers by shows it all the same. The store goes by a file's name, so a film you rename shows an early frame again until the folder next starts, or at once
 with `uv run python tools/film_covers.py <folder>/video`, which also serves films made before 1132 or on another folder's build (a second is added to a file's time, no frame encoded again, and a

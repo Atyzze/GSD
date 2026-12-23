@@ -261,7 +261,7 @@ compares, by a criterion committed first: calls wrong, repeats missed, whether t
 Python engine, each checked against the Rust engine's. It keeps every start's rows as they are done, and a second call goes on from them. About two hours on two cores.
 
     python3 tools/known_runs.py edges <law.json> [--n 64] [--seed 21] [--start empty] [--sweeps 480]
-    python3 tools/known_runs.py condense [--laws <list.json>] [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
+    python3 tools/known_runs.py condense --laws <list.json> [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
     python3 tools/known_runs.py measure --rows <file> --json <reading> [--criterion <file>] [--workers 2]
 
 ## tools/measurement_register.py
@@ -474,7 +474,7 @@ Study 195's eight bars (`study_195_criterion.json`, committed at 1106 and again 
 From 1109 each line names its bar beside the letter (`NAMES`: T1 no member differs from its record, T2 no archived law runs, T3 the run-length
 floor holds, T4 no seventh word, T5 as many members read at 65,536 as in 194, T6 as many read again by a space probe as in 194, T7 every chain
 carries its counts and they add up, T8 every stored mean is its seeds' mean), and the JSON gives each bar its `name`
-(`study_195_laws.json`): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
+(a list kept until 1138): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
 differing from its record on a chain of one seed and one length (as 194's S6); **T2** no chain of any of the 306 archived laws; **T3** the floor
 audited seed by seed from 256 (`tools/floor_audit.py`), none missed; **T4** no word outside the six; **T5** at least 619 members read at 65,536
 from some start and 402 from all eight, as many as 194 read, every member not read there named with how it ended; **T6** at least 616 members read
@@ -602,14 +602,14 @@ runs (`measurements/starts.run()`), and its criterion by default
 
 ## tools/film.py
 
-A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-3`; the operator's films of 2026-12-20). It
+A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-4`; the operator's films of 2026-12-20). It
 runs the chain's seed again by the engine from its start (empty, the random start as `given`, or a lattice start by its name), building
 the start as the fleet builds it from the family the record names, to the moves the record ran; reads the graph at stages spaced evenly
 in the logarithm of the sweeps (220 asked, fewer where they round to the same sweep) and drops each once drawn; refuses (exit 2,
 nothing written) where the last stage is not the record's end (edges, largest degree, pieces by size), where the record's moves are not
 whole sweeps, or where it ended at the mean-degree cap. Each stage is laid out until it settles; the dots move only between stages that
 keep at least half their edges, else the film cuts with a fade of three frames and says so on the frame. The head is the law page's:
-the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality and global moves, the paper screen; under it
+the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality and global moves, the paper screen, and the dimension and mean degree of the graph it starts from; under it
 the sweep, mean degree, H per node (the chain's own energy over N, with its lowest where the law has a floor), junctions, the share
 of moves accepted, the largest piece and the pieces; above the bottom plot, how many nodes have each degree, in its colour (1126). A chain whose edges still change, or whose energy
 still falls (1126), at its record's end is carried on past it, marked as such. It runs on the fleet's engine (1126; the Python engine before). Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of what each stage
@@ -617,7 +617,7 @@ read (`course`). The law C9 334e~03cad673~cdca from empty at N=256 on seed 15: 1
 in 86 s here.
 
     python3 tools/film.py <dex folder or .zip> --law "<name as the law page writes it, or its id>" --n <N> [--start empty]
-        [--seed <seed>] [--stages 220] [--out <file.mp4>]   # default: films/<short id>_N<N>_<start>_seed<seed>.mp4
+        [--seed <seed>] [--stages 220] [--out <file.mp4>]   # default: films/C<class>_<short id>_N<N>_<start>_seed<seed>.mp4
 
 ## tools/film_covers.py
 

@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from graph_scale_dynamics.operations import law_code
 from graph_scale_dynamics.research import film as F
 from graph_scale_dynamics.services.worker import engine_rs
 
@@ -24,7 +25,6 @@ def opened(path: Path) -> tuple[list[dict], list[dict]]:
 
 
 def law_of(laws: list[dict], asked: str) -> dict:
-    from graph_scale_dynamics.operations import law_code
     asked = str(asked).strip()
     found = [row for row in laws if law_code.names_law(asked, str(row["law"])) or str(row["law"]).startswith(asked.lower())]
     if len(found) != 1:
@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     entry = law.get("entry") or {}
     record = record_of(chains, str(law["law"]), args.n, args.start, args.seed)
     seed = int(record["seed"])
-    out = args.out or Path("films") / F.file_name(str(law["law"]), args.n, args.start, seed)
+    out = args.out or Path("films") / F.file_name(law_code.name(str(law["law"]), class_number_of(entry)), args.n, args.start, seed)
     try:
         said = F.film(law=str(law["law"]), class_number=class_number_of(entry), spec=entry.get("spec") or {}, start=args.start,
                       n=args.n, seed=seed, record=record, out=out, stages=args.stages, engine=engine_rs)

@@ -66,7 +66,7 @@ def _a_store_of_its_own(tmp_path_factory, monkeypatch):
 def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(isolated_postgres_schema, tmp_path, monkeypatch):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
-    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.operations import films, law_code
     from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.services.executor import main as X
     repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
@@ -96,7 +96,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
         assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"]
         assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["carried_on"] == made["carried_on"]
-        assert made["film"]["file"] == F.file_name(law, N, "empty", SEED) and made["film"]["file"].startswith(f"{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
+        assert made["film"]["file"] == F.file_name(law_code.name(law), N, "empty", SEED) and made["film"]["file"].startswith(f"C0_{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
         assert made["peak_bytes"] > 0 and made["film"]["bytes"] == blobs.stat(made["film"]["artifact"]).st_size, "what it held and weighs"
         assert made["film"]["video"] is None, "a slot given no video folder keeps the film in the blob store alone"
         assert beats and all(detail["role"] == "film" for _owner, detail in beats), "the slot says it works on a film"
@@ -264,7 +264,7 @@ class _Answer:
 def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_blob_store(isolated_postgres_schema, tmp_path,
                                                                                           monkeypatch):
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    from graph_scale_dynamics.operations import films, focus
+    from graph_scale_dynamics.operations import films, focus, law_code
     from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.services.api import focus_route, readings_route
     repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
@@ -300,14 +300,14 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         assert focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["film"]})
         path, content_type, code = answer.sent
         assert content_type == "video/mp4" and code == 200 and path.read_bytes()[4:8] == b"ftyp", "an mp4 from the blob store"
-        assert answer.download == F.file_name(law, N, "empty", SEED), "a download named for the law, its size, its start and its seed"
+        assert answer.download == F.file_name(law_code.name(law), N, "empty", SEED), "a download named for the law, its size, its start and its seed"
         focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["json"]})
         assert answer.sent[1].startswith("application/json") and json.loads(answer.sent[0].read_text())["n"] == N
-        assert answer.download == F.file_name(law, N, "empty", SEED)[:-4] + ".json"
+        assert answer.download == F.file_name(law_code.name(law), N, "empty", SEED)[:-4] + ".json"
         with pytest.raises(ValueError, match="a film's part is film or json"):
             focus_route.film(answer, repo, {"attempt": [said["attempt"]], "part": ["graph"]})
         listed = films.offers(repo, law)
-        assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"] == F.file_name(law, N, "empty", SEED)
+        assert listed["films"][0]["status"] == films.DONE and listed["films"][0]["film"]["file"] == F.file_name(law_code.name(law), N, "empty", SEED)
         assert {(o["start"], o["status"]) for o in listed["offers"]} == {("empty", films.DONE), ("given", None)}
         assert films.making(repo) == [], "a film made is no work any more"
     finally:
@@ -374,7 +374,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.observability.log import Log
     from graph_scale_dynamics.operations import film_thumbnails as T
-    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.operations import films, law_code
     from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.services.executor import main as X
     T.thumbnails_folder().mkdir(parents=True)
@@ -389,7 +389,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         assert films.video_of(tmp_path / "var") == (tmp_path / "video").resolve(), "video/ stands beside the folder's var/"
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert X._film_once(repo, blobs, Log(tmp_path / "var", "executor-9-1"), "executor-9-1", {"slot": 1}, video=films.video_of(tmp_path / "var"))
-        name = F.file_name(law, N, "empty", SEED)
+        name = F.file_name(law_code.name(law), N, "empty", SEED)
         made = films.row_of(repo, asked["attempt"])
         kept = (tmp_path / "video" / name)
         assert made["status"] == films.DONE and made["film"]["file"] == name and made["film"]["video"] == f"video/{name}"
@@ -434,6 +434,13 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
                           "WHERE auxiliary_attempt_id=?", (f"video/{long_name}", asked["attempt"]))
         assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{name}"]
         assert [p.name for p in kept.parent.iterdir()] == [name], "a film kept under 1121's long name takes the short one, never both"
+
+        unclassed = name.removeprefix("C0_")
+        kept.rename(kept.with_name(unclassed))
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(jsonb_set(metadata_json::jsonb, '{film,video}', to_jsonb(?::text)))::text "
+                          "WHERE auxiliary_attempt_id=?", (f"video/{unclassed}", asked["attempt"]))
+        assert films.keep_every_film(repo, blobs, films.video_of(tmp_path / "var")) == [f"video/{name}"]
+        assert [p.name for p in kept.parent.iterdir()] == [name], "a film kept under its law's id alone takes its class in front, never both"
 
         renamed = kept.with_name(f"knot_d2.013_{name}")
         kept.rename(renamed)

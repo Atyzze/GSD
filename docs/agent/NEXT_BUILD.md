@@ -72,7 +72,7 @@ they ended when let go on, and whether any law's class changed.
 
 ## Study 195, read and closed
 
-`study_195_design.json`, `study_195_criterion.json`, `study_195_laws.json`, `tools/study_195_reading.py`, `study_195_reading.json`: T1 to T8 hold (1124). Its bundle of 2026-12-21 15:33 is what 1128 to
+`study_195_design.json`, `study_195_criterion.json`, `tools/study_195_reading.py`, `study_195_reading.json`: T1 to T8 hold (1124). Its bundle of 2026-12-21 15:33 is what 1128 to
 1130 were measured on; it is the operator's and not in the tree.
 
 ## What every build keeps

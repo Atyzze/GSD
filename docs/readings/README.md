@@ -13,6 +13,10 @@ readings left at 829, the operator, 2026-11-20 11:48: "we weren't using the budg
 probes yet"; into `GSD_readings_archive_829.tar.zst`): no study's data before 169 (the operator, 2026-11-18 16:43: "ALL old data we want GONE"), and a pilot's reading
 goes into the notes of the build that reads it. The finds register is made again after study A.
 
+**The tree holds no list of laws** (the operator, 2026-12-23 12:25: "the project shouldnt contain laws, thats bias that doesnt belong in it, known laws are for in the dex ... the codebase itself should be as
+data-agnostic as possible"). Twelve lists left that day: the laws of 194 and 195, the records of 185, 187 and 193, the holders of 175 and 176, and those the screens of 926 to 992 ran. They are in the
+dexes and bundles they were taken from, and in git at c728379. `tests/contract/test_the_tree_holds_no_laws.py` names the few files with laws in them that wait for a place in the dex.
+
 * **The inputs the code reads** (the criteria, the study design, the register of studies, the starts' references
   and known answers) are in `graph_scale_dynamics/resources/readings/`, found through
   `graph_scale_dynamics/resources/committed.py`; below each is written with that path. A path a spec recorded as
@@ -131,10 +135,10 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   them for run again; no build moved any).
 * Study 185's record (945, `tools/study_record.py`), the reference 186 is read against: every law of dex 185 with its
   words at 4,096 and 16,384 and its scheme 916 class, and every zone,
-  `graph_scale_dynamics/resources/readings/study_185_record.json`.
+  a list that left the tree.
 * Whether the dex's parked keepers mend a lattice or only keep one that is whole (926, `tools/mender_screen.py`):
   the laws the dex of study 183 classes as keeping a lattice, each with the lattices it keeps,
-  `graph_scale_dynamics/resources/readings/mender_screen_1_keepers.json`, written from the operator's dex before the
+  a list that left the tree, written from the operator's dex before the
   criterion; its criterion, `graph_scale_dynamics/resources/readings/mender_screen_criterion.json`, committed before
   any of its seeds ran; the 528 runs as the tool wrote them,
   `graph_scale_dynamics/resources/readings/mender_screen_1_runs.json`; judged,
@@ -142,7 +146,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   `mender_screen_1_judged.md` (passes: none of 175 pairs mends; 3 clear the edges put in, 11 ease, 84 spread and 77
   lose more than half of their lattice to a damage of 1 edge in 256).
 * Which zone's central law heals a lattice, and how they rank (940, `tools/healing_screen.py`): every zone's central
-  law of study 185's dex, `graph_scale_dynamics/resources/readings/healing_screen_1_laws.json`, written from the
+  law of study 185's dex, a list that left the tree, written from the
   operator's dex before the criterion; its criterion,
   `graph_scale_dynamics/resources/readings/healing_screen_criterion.json`, committed before any of its seeds ran; the
   813 runs as the tool wrote them, `graph_scale_dynamics/resources/readings/healing_screen_1_runs.json`; judged,
@@ -151,7 +155,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   256 or 1 in 16; 22 pairs clear, 7 of them ending nearer the lattice than the damage put them, and one law,
   S184-Z21-G0, clears both the square and the bcc lattice so; two laws keep all six lattices whole and heal none).
 * The laws that clear a damage, run longer and larger (941, `tools/healing_longer.py`): the nine pairs of a law and a
-  lattice that 940 and 926 found clearing a damage, `graph_scale_dynamics/resources/readings/healing_longer_1_laws.json`;
+  lattice that 940 and 926 found clearing a damage, a list that left the tree;
   its criterion, `graph_scale_dynamics/resources/readings/healing_longer_criterion.json`, committed before any of its
   seeds ran; the 90 runs, `graph_scale_dynamics/resources/readings/healing_longer_1_runs.json`; judged,
   `graph_scale_dynamics/resources/readings/healing_longer_1_judged.json`, and as a page here,
@@ -191,7 +195,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   (`graph_scale_dynamics/resources/calibration/table_rule_2.json`).
 * The certificate audited on known answers (992, `tools/certificate_audit.py`): its criterion,
   `graph_scale_dynamics/resources/readings/certificate_audit_criterion_1.json`, committed at 2026-12-07 00:05Z before
-  any of its runs; 187's laws it drew, `graph_scale_dynamics/resources/readings/certificate_audit_1_laws.json`; its runs,
+  any of its runs; 187's laws it drew, a list that left the tree; its runs,
   `graph_scale_dynamics/resources/readings/certificate_audit_1_runs.json`; judged as a page here,
   `certificate_audit_1_judged.md` (C10 too strict: a law with an exact answer certified in 8 runs of 54 with each
   chain's samples counted over the last chunk, 37 of 54 over the late run, the rule since 992; R5 not borne out).
@@ -238,9 +242,7 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
   reach it assumes is read by `tools/small_world_reach.py`.
 * `graph_scale_dynamics/resources/readings/study_176_design.json` and `graph_scale_dynamics/resources/readings/study_176_criterion.json`
   (865, replacing 856's, which never ran): study 176, A's ten blind batches, the focus from its start and a seeded
-  campaign filled from bundles, its criterion committed before its first start;
-  `graph_scale_dynamics/resources/readings/study_176_first_ten.json` (856): the ten laws 856's map was to start from
-  (by `tools/map_first_ten.py` on the baseline bundles; the tool left the tree at 966, `docs/agent/TOOLS_ARCHIVED.md`), read now only by its test.
+  campaign filled from bundles, its criterion committed before its first start.
 * `graph_scale_dynamics/resources/readings/study_174_run_on.json` (864): the 193 laws `starts_alike` holds at 16,384 in
   174's bundle of 2026-11-25 09:59Z, each classed by the best reading of its starts there, and the 40 that read
   something, all lines or rings, which the Map page's "run them on" names (`tools/held_by_a_gate.py`).

@@ -70,7 +70,7 @@ function lawStatusWord(x){return (x&&x.status&&x.status.word)||STATE_WORDS[Strin
 function topClass(x){const s=lawScoreOf(x);if(s&&s.score>0)return'stable';const st=String(x.state||'');if(st.startsWith('REJECTED_'))return'unstable';return'provisional'}
 
 
-function startSaid(start){ return start==='given'?'random':start==='tesseract'?'4D':String(start||''); }
+function startSaid(start){ return start==='given'?'random':String(start||''); }
 function rungLadderRow(){
   const root=document.getElementById('rungLadder');
   if(!root)return;
