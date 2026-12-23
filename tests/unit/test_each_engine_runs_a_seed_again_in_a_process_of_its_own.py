@@ -48,6 +48,17 @@ def test_every_engine_makes_the_seed_s_graph_to_the_bit_and_its_time_and_memory_
     assert found["seconds"] >= sum(one["wall_seconds"] for one in found["engines"].values())
 
 
+def test_what_the_race_holds_in_memory_is_not_what_the_seed_is_recorded_to_have_held(tmp_path, monkeypatch):
+    from graph_scale_dynamics.services.worker import main as W
+    held = iter([{"rss_bytes": 40, "pss_bytes": 30, "uss_bytes": 20}, {"rss_bytes": 900, "pss_bytes": 800, "uss_bytes": 700}])
+    monkeypatch.setattr(W, "_process_resources", lambda _pid: next(held))
+    begun, peaks = Race.begun_file(tmp_path / "job.json"), {}
+    assert W._looked_at(1, peaks, begun)["rss_bytes"] == 40
+    Race.race({"bench": 1, "engines": ["python"]}, {"chains": []}, lambda _simulate: {"chains": []}, key="k", begun=begun)
+    assert begun.exists() and W._looked_at(1, peaks, begun)["rss_bytes"] == 900, "what the host holds now is still seen"
+    assert (peaks["rss_bytes"], peaks["pss_bytes"], peaks["uss_bytes"]) == (40, 30, 20)
+
+
 def test_a_chain_one_move_apart_is_not_the_same_and_its_seconds_do_not_count():
     envelope = {"chains": [{"start": "empty", "seconds": 1.0, "final": {"edge_count": 4}, "accounting": {"moves": 9}}]}
     slower = {"chains": [dict(envelope["chains"][0], seconds=55.0)]}
