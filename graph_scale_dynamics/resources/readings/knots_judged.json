@@ -1,0 +1,141 @@
+{
+ "contract": "gsd-knots-test-1",
+ "criterion": "knots_criterion.json",
+ "laws": {
+  "none": 120,
+  "small": 120,
+  "larger": 80
+ },
+ "starts": {
+  "none": 839,
+  "small": 836,
+  "larger": 557
+ },
+ "holds": {
+  "none": 1,
+  "small": 781,
+  "larger": 218
+ },
+ "words": {
+  "none": {
+   "empties": 838,
+   "ends in pieces": 1
+  },
+  "small": {
+   "empties": 55,
+   "ends in pieces": 151,
+   "hits the cap": 408,
+   "ends in strings": 36,
+   "keeps its lattice": 31,
+   "ends as a web": 155
+  },
+  "larger": {
+   "hits the cap": 175,
+   "empties": 339,
+   "ends as a web": 17,
+   "ends in strings": 1,
+   "ends in pieces": 23,
+   "keeps its lattice": 2
+  }
+ },
+ "verdicts": {
+  "none_empties": true,
+  "small_holds": true,
+  "larger_holds_at_most": false
+ },
+ "holds_all": false,
+ "by_knot": {
+  "None": [
+   1,
+   839
+  ],
+  "a triangle": [
+   297,
+   313
+  ],
+  "a ring of four": [
+   261,
+   300
+  ],
+  "a clique of 4": [
+   158,
+   217
+  ],
+  "a path of two links": [
+   160,
+   160
+  ],
+  "a clique of 5": [
+   47,
+   109
+  ],
+  "a clique of 6": [
+   7,
+   84
+  ],
+  "a star of three": [
+   63,
+   63
+  ],
+  "a clique of 8": [
+   0,
+   35
+  ],
+  "a clique of 12": [
+   0,
+   28
+  ],
+  "a clique of 7": [
+   0,
+   21
+  ],
+  "a clique of 10": [
+   0,
+   14
+  ],
+  "a clique of 9": [
+   0,
+   14
+  ],
+  "a star of 9": [
+   1,
+   7
+  ],
+  "a clique of 11": [
+   0,
+   7
+  ],
+  "sides of 3 and 6": [
+   0,
+   7
+  ],
+  "sides of 2 and 8": [
+   5,
+   7
+  ],
+  "a star of 10": [
+   0,
+   7
+  ]
+ },
+ "not_emptied": [
+  {
+   "law": "54b189cdd7c739b4866af1d9503346a633f69e51f604dfa6329247d423eb5f20",
+   "terms": [
+    "induced_square_count",
+    "wedge_count"
+   ],
+   "locality": 0.915866,
+   "ends": {
+    "given": "empties",
+    "square": "empties",
+    "cubic": "empties",
+    "bcc": "empties",
+    "fcc": "ends in pieces",
+    "tesseract": "empties"
+   }
+  }
+ ],
+ "made": "2026-12-23, N=1,024, the vector engine, 320 laws and 2,232 starts. Made from both ends of the list at once; the 26 laws both runs made came out the same",
+ "said": "Two of three bars hold. Where no knot stands 838 of 839 starts emptied; where one of up to four links does 781 of 836 did not; where only a larger one does 218 of 557 did not, more than the 30% it was to stay under. So it is not told what a law with only a larger knot does"
+}

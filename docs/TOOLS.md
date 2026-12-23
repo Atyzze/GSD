@@ -196,6 +196,13 @@ The settling rule's finite-size slack, fitted from the seed calibration table.
     python3 tools/finite_size_tolerance.py            # whether the committed fits are current
     python3 tools/finite_size_tolerance.py --write    # fit again from calibration/seed_table.json
 
+## tools/knots_test.py
+
+The test of `research/knots.py` on laws nobody had drawn: 320 laws from a search seed of its own, at zero temperature, whose energy a node is least at no link, sorted on paper by whether a small graph can stand alone, then run at N=1,024
+and judged by `resources/readings/knots_criterion.json`. The verdict is `knots_judged.json`: two of three bars held. About two and a half hours of a core, and one start of a dense law alone took over twenty minutes.
+
+    python3 tools/knots_test.py [--workers 2] [--json <file>]
+
 ## tools/load_dashboard.py
 
 The dashboard under load (1036, `gsd-load-dashboard-1`; the operator, 2026-12-10, a room of a few dozen viewers). It

@@ -61,3 +61,12 @@ def test_the_test_of_it_is_judged_by_the_bars_committed_before_its_laws_were_dra
     assert found["holds_all"] and found["not_emptied"] == [] and found["by_knot"]["a triangle"] == [1, 1]
     rows[0]["ends"]["fcc"] = CL.WEB
     assert not T.judged(rows, criterion)["verdicts"]["none_empties"] and T.judged(rows, criterion)["not_emptied"][0]["law"] == "a"
+
+
+def test_two_of_its_three_bars_held_and_the_third_is_said_to_have_failed():
+    criterion, found = (json.loads((READINGS / name).read_text(encoding="utf-8")) for name in ("knots_criterion.json", "knots_judged.json"))
+    share = {sort: found["holds"][sort] / found["starts"][sort] for sort in found["starts"]}
+    bars = criterion["bars"]
+    assert found["laws"] == criterion["laws"] and "rows" not in found
+    assert found["verdicts"] == {"none_empties": 1 - share["none"] >= bars["none_empties"], "small_holds": share["small"] >= bars["small_holds"], "larger_holds_at_most": share["larger"] <= bars["larger_holds_at_most"]}
+    assert found["verdicts"] == {"none_empties": True, "small_holds": True, "larger_holds_at_most": False} and not found["holds_all"]

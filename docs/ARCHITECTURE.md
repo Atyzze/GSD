@@ -1839,7 +1839,8 @@ the regions. The lock itself is worked out in one place, `class_limits.locked`, 
 
 **A knot that stands by itself** (1143, `research/knots.py`, `gsd-knots-1`). A law whose energy a node is least at no link should empty. It does unless a small graph can stand alone: a knot stands where taking away any one of its links
 costs energy, which is an inequality of the weights (a triangle stands while -6 w(degree_square_sum) - w(triangle_count) > 0). Every connected graph of up to four links is tried, ten of them, then cliques, pairs of sides, stars
-and rings of up to twelve nodes. It is used in the regions, in the told ends (`ends_told`, `gsd-ends-told-2`), and on a law's and a class's page. `tools/knots_test.py` is its test on laws drawn after its criterion was committed.
+and rings of up to twelve nodes. It is used in the regions, in the told ends (`ends_told`, `gsd-ends-told-2`), and on a law's and a class's page. `tools/knots_test.py` is its test on laws drawn after its criterion was committed. Two of its three bars
+held (`knots_judged.json`): with no knot 838 of 839 starts emptied, with one of up to four links 781 of 836 did not; with only a larger one 218 of 557 did not, where at most 30% was asked, so nothing is told from a larger knot.
 
 **Which terms make a class** (1140, `classes/links.py`). A term is named with its side: it costs (weight above zero) or pays. What is counted is sets of such terms, not laws, since the laws of one set are often near
 copies. A term makes an end where the sets that reached it hold it more often than a blind draw of as many sets would (hypergeometric), and never makes it where none holds it though a blind draw would; the bar is one in
