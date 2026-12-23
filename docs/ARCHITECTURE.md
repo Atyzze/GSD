@@ -477,7 +477,19 @@ says `floor` and `under_its_floor`. A design that names no size runs as before. 
 campaign's `limits` (`limits.run_length_floor_from`), where a design's `limits` land in every campaign it makes; 1064
 read it from a `policy` no design writes, so it armed nothing until 193. The other way, a larger size's length given back to the
 smaller ones, is the rule `one_length` (1096, `docs/DECISIONS.md`).
-**Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-3`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found
+**When a run may end, where a design asks** (1135, study 197). `ladder.longest` is the most multiples of its size's first length a run may take (`sampling_contract.max_sweeps_multiplier`; 64 where a design
+says nothing): at 1,048,576 only rest, the degree cap or the budget ends it. `limits.unmoved_starts_run_to` is how long a start that has taken no move must go on before it may be called at rest, unless
+the paper proves it unable to move (`proved_starts.unmoved_runs_to`, `one_shot.unmoved`): 23 lattice starts of 195 were called at rest at their first look with a move open to them.
+**A run waits for a smaller size of its start** that is queued or running, doubling its length meanwhile, since that size sets its floor. A seed pressed for goes before whatever was not, so since 1135 it waits
+only for what runs or was pressed for too; until then a larger size pressed while the smaller ones were still queued ran on to the end of its budget and was refused for it. A run that passed, is not under its
+floor and only waits is at rest when its budget ends.
+`limits.run_length_floor_of: "rested"` takes the floor only from runs that came to rest, so a seed its budget ended at a small size does not hold every larger one to the same length; and a run that passed its
+checks is at rest where its budget ends before the floor, which its record says (`under_its_floor`). `limits.moving_starts_run_to` (`scheduling/spent_budgets.py`): at a finite temperature a start none of whose
+seeds came to rest inside its budget at the size below runs about that many times its law's sweeps at the next and no longer; its budget there is priced from its own runs below (`still_moving_at` in its
+policy). In 197's trial such starts, of 5 of the first 48 laws, took over half of the hours at N=256 without it, and 90 of their 93 runs were still moving there too.
+**Still moving** is the word of a start whose seeds not at rest were all ended by their budget (`observability/conditions.IS_MOVING`, `certified.out_of_budget`: ended so and still changing at its last
+looks, whatever the reason's code). It gives a law its class and never a dimension or a score.
+**Since 1069 the floor is read where a run ends**, and since 1123 it is a start's own (`gsd-run-length-floor-4`: the most any smaller size ran from that start). 1066's start of 193 in the sandbox found
 the floor armed in every campaign and on no job: it was read when a job was made, from the analysis, and the blind
 draw makes its base block, 64 to 4,096, at once. Now a job of an armed campaign carries only the size the floor is
 armed from (`one_shot.run_length_floor_from`, `run_length_floor.of_policy`, no floor fixed at its making); its worker
@@ -929,6 +941,9 @@ thumbnail specification; KDE's `ThumbnailCache::matches`). `films.kept_in` write
 thing the fleet writes outside its folder, and only where the desktop has such a store already (`a_desktop_keeps_them`); a thumbnail that cannot be made is said in the film's row
 (`film.thumbnail_error`) and the film kept.
 
+**One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▸ all" makes a film of every start (`data-every-start`, `withEvery` in
+`candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
+above it only the starts that ran the size below are taken, and the answer names the others. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
 **The law page asks for one, plays it and offers it as a download** (1118, the download from 1121, the window from 1122). The page's payload carries `films`
 (`films.offers`, read in `law_place.reading`): for every start and size the folder ran, a cell with the films made there (`made`: each
 film's seed, its file name and where `video/` keeps it), those queued or being made (`making`), the seeds with no film yet, the longest run
@@ -1802,7 +1817,7 @@ could have ended (`told_ahead.of_the_end`). No design asks yet; 196's bar Q2 rul
 
 **The proof's use** (`scheduling/proved_starts.py`, `limits.proved_starts_run_short`): where a design asks, the job of a start that cannot move begins at the
 shortest length instead of its size's own. The loop already ends a run that took no move over two chunks in a row, so it ends at twice the
-shortest length, those moves are the check, and a run that moved after all goes on as any other: a wrong call costs nothing. No design asks yet.
+shortest length, those moves are the check, and a run that moved after all goes on as any other: a wrong call costs nothing. 197 asks (1135).
 
 **Zones side by side, and a search that buys at once** (914, `operations/zone_search.py`, `gsd-zone-search-6`;
 `operations/focus.py`; the plan's `search.side_by_side`, `ahead_depth`, `confirm_to`). Study 182's first zone used

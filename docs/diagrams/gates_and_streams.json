@@ -291,6 +291,13 @@
   },
   {
    "action": "run_next",
+   "rule": "every_start",
+   "means": "no start is at rest at the largest size, and every start gets its sizes to the one the design names: the next size for every start not at the degree cap (1135, a design that asks for it)",
+   "audit": false,
+   "gate": false
+  },
+  {
+   "action": "run_next",
    "rule": "one_length",
    "means": "a size was called at rest on a shorter run than another size of the law needed: its seeds go on to that length (1096, a design that asks for it)",
    "audit": false,

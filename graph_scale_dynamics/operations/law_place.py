@@ -95,7 +95,7 @@ def lacks_of(chains: dict | None) -> dict | None:
     found: dict[tuple, list[str]] = {}
     for start in C.ORDER:
         ran = [n for n in sorted(rungs) if start in rungs[n]]
-        refused = {n for n in ran if C.refused_start(rungs[n][start]) is not None}
+        refused = {n for n in ran if (block := C.refused_start(rungs[n][start])) is not None and not (n >= C.AT_N and C.still_moving(block))}
         if any(n >= C.AT_N and n not in refused for n in ran):
             continue
         last = ran[-1] if ran else None

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 CONTRACT = "gsd-study-record-1"
-LETTERS = {"full": "F", "empty": "E", "kept": "K", "a line": "L", "another": "A", "dark": "D", "unsettled": "U"}
+LETTERS = {"full": "F", "empty": "E", "kept": "K", "a line": "L", "another": "A", "dark": "D", "unsettled": "U", "still moving": "M"}
 
 
 def letters(states: dict | None, order) -> str | None:

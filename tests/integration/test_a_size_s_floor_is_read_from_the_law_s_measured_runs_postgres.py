@@ -28,6 +28,7 @@ def test_the_floor_is_the_most_a_smaller_size_from_its_start_ran_and_waits_on_on
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import study_map
     from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.scheduling import pressed as P
     from graph_scale_dynamics.scheduling import run_length_floor as F
     from tests.integration.test_a_push_keeps_the_seeds_a_law_already_ran_postgres import H12, ROOT, SURVEY
     init_db(isolated_postgres_schema.dsn)
@@ -52,6 +53,13 @@ def test_the_floor_is_the_most_a_smaller_size_from_its_start_ran_and_waits_on_on
         assert F.floor_now(repo, law, 16384, 1024, sweeps, "empty")["waiting"] == 1, "a smaller size still running is waited on"
         repo.conn.execute("UPDATE jobs SET status='queued' WHERE job_id=?", (running,))
         assert F.floor_now(repo, law, 16384, 1024, sweeps, "empty")["waiting"] == 1, "and one queued where a worker may take it"
+        pressed = lambda: F.floor_now(repo, law, 16384, 1024, sweeps, "empty", pressed_for=True)["waiting"]
+        assert pressed() == 0, "a seed pressed for runs before what is only queued: waiting for that would hold it to the end of its budget"
+        repo.conn.execute("UPDATE jobs SET requested_by=? WHERE job_id=?", (P.BY, running))
+        assert pressed() == 1, "one pressed for too is ahead of it"
+        repo.conn.execute("UPDATE jobs SET requested_by=NULL, status='leased' WHERE job_id=?", (running,))
+        assert pressed() == 1, "and one that runs already is waited on"
+        repo.conn.execute("UPDATE jobs SET status='queued' WHERE job_id=?", (running,))
         repo.conn.execute("UPDATE campaign_candidates SET state='DONE' WHERE campaign_id=? AND candidate_id=?",
                           (two, law))
         assert F.floor_now(repo, law, 16384, 1024, sweeps, "empty")["waiting"] == 0, (
@@ -63,6 +71,7 @@ def test_a_job_of_an_armed_campaign_asks_its_floor_and_the_worker_keeps_it_besid
     from graph_scale_dynamics.db.repo import Repo, init_db
     from graph_scale_dynamics.operations import study_map
     from graph_scale_dynamics.operations import study_design as SD
+    from graph_scale_dynamics.scheduling import pressed as P
     from graph_scale_dynamics.scheduling import run_length_floor as F
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     from tests.integration.test_a_push_keeps_the_seeds_a_law_already_ran_postgres import H12, ROOT, SURVEY
@@ -85,4 +94,6 @@ def test_a_job_of_an_armed_campaign_asks_its_floor_and_the_worker_keeps_it_besid
         (tmp_path / "square").mkdir()
         assert F.keep(repo, dict(job, start="square"), tmp_path / "square" / "job.json")["floor"] is None, "another start's runs set it no floor"
         assert kept["floor"] == 64 and F.asker(F.file_for(job_file))() == {"floor": 64, "waiting": 0}
+        _ended(repo, one, law, 1024, 1, 0, status="queued")
+        assert F.keep(repo, job, job_file)["waiting"] == 1 and F.keep(repo, dict(job, requested_by=P.BY), job_file)["waiting"] == 0
         assert F.keep(repo, dict(job, spec={"candidate_spec": H12, "execution": {"one_shot": {}}}), job_file) is None

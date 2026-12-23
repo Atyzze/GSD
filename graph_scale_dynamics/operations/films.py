@@ -340,7 +340,26 @@ def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: 
     return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": found}
 
 
+def of_every_start(repo, law: str, n: int) -> dict:
+    law, n = str(law or ""), int(n or 0)
+    here = [offer for offer in offers(repo, law)["offers"] if int(offer["n"]) == n]
+    if not here:
+        raise ValueError(f"no run of this law at N={n:,} to film yet")
+    open_ = [offer for offer in here if not offer["made"] and not offer["making"]]
+    if not open_:
+        raise ValueError(f"every start of this law has its film at N={n:,}: another seed is filmed from its start's own cell")
+    found = {offer["start"]: ask(repo, law=law, n=n, start=offer["start"]) for offer in open_}
+    asked = [start for start, one in found.items() if one.get("asked")]
+    refused = {start: one["refused"] for start, one in found.items() if one.get("refused")}
+    if not asked and refused:
+        raise ValueError(next(iter(refused.values())))
+    return {"asked": asked, "refused": refused, "status": SUBMITTED,
+            "said": f"{len(asked)} film{'' if len(asked) == 1 else 's'} queued at N={n:,}" + (f"; {len(refused)} refused" if refused else "")}
+
+
 def pressed(repo, body: dict) -> dict:
+    if body.get("every_start") is True:
+        return of_every_start(repo, body.get("law"), body.get("n"))
     seed = body.get("seed")
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise ValueError("seed is a whole number")
@@ -733,6 +752,6 @@ __all__ = ["CONTRACT", "DONE", "EDGE_BYTES", "FAILED", "LAYOUT_BYTES_PER_NODE_PA
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",
-           "next_that_fits", "NOT_TIMED", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
+           "next_that_fits", "NOT_TIMED", "of_every_start", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
            "served", "shown", "slots", "tell", "timed"]

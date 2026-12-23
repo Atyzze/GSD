@@ -135,6 +135,7 @@ FOUND_CONTRACT = "gsd-classes-found-1"
 NO_EXPONENT = "-"
 OUTCOME_WORDS = {C.IS_KEPT: "a lattice kept", C.IS_ANOTHER: "another dimension", C.IS_LINE: "a line",
                  C.IS_DARK: "a graph no probe reads", C.IS_EMPTY: "nothing left", C.IS_FULL: "full, at the cap",
+                 C.IS_MOVING: "still moving when its budget ended",
                  C.IS_REFUSED: "refused: its seeds not certified at rest"}
 RULE = {"observed": ["what a start ends as", *EXPONENTS],
         "same": ("two readings are one outcome when the start ends as the same word and, where it reads a "

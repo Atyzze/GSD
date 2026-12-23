@@ -238,7 +238,7 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
                                       **(design.get("engine") or {}), **(entry.get("engine") or {}),
                                       **(entry.get(DRAW_ENGINE) or {})})
     if design.get("limits") or entry.get("limits"):
-        spec["limits"] = dict(spec.get("limits") or {}, **(design.get("limits") or {}), **(entry.get("limits") or {}))
+        spec["limits"] = {**(spec.get("limits") or {}), **(design.get("limits") or {}), **(entry.get("limits") or {})}
     policy = Policy.from_spec(spec)
     base_sizes, deep_sizes = [int(n) for n in design["ladder"]["base"]], [int(n) for n in design["ladder"]["deep"]]
     budgets = {int(n): int(units) for n, units in design["ladder"].get("budgets") or []}
@@ -257,6 +257,8 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         sampling.pop(key, None)
         if key in (design.get("starts_reading") or {}):
             sampling[key] = bool(design["starts_reading"][key])
+    if design["ladder"].get("longest"):
+        sampling["max_sweeps_multiplier"] = int(design["ladder"]["longest"])
     spec["sampling_contract"] = sampling
     label = entry["label"]
     spec["name"] = f"study {design['study']}: {label}"

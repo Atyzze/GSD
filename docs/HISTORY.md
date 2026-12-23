@@ -241,6 +241,12 @@ made; a time without a Z is the operator's local time.
   any other, and Home's first box is Workers (1134). **zip and not zst** (12:09: "use/pick whatever standard has most support", a tenet). **The move mix and the locality are swept like the
   parameters** (12:09: "ideally, what we're looking for is predictive power so that we can get the answer as to how a chain will stabilize or look like in the end is known without even needing to
   compute it").
+* **Keep building** (2026-12-22 20:03: "always keep building unless explicitly asked to pause/stop OR if there is a blocker that needs clarification from the operator"). A build delivered is no reason to
+  stop. The same message, of 1135: "wasnt this already the default tho? ... it should have been filled by default to 4k already, though yes we do want a button to start a seed/film for all starts on
+  that rung, 1 seed each"; "we can arbitrarily increase study number as much/fast as we want without consequence"; of the classes: "what terms are able to make this class and what terms have never been
+  seen to make this? ... basically, sweep all parameters of all the laws that are currently classified and tried to find universality behavior"; of the zones: "scanning for where the boundaries are of the
+  central law? so that eventually we may fold all laws into the central candidate + some math formulas around that describe its edges"; of the draw: "did we also already improve our blind draw to not
+  waste time running sweeps beyond what the math says can guarantee is needed?" (197 asks for the proof, `limits.proved_starts_run_short`).
 * **The handover of the study of dex 195 taken into the ten builds, each of its four questions as advised** (2026-12-22 16:08: "fold it in our build plan also regarding the questions for the
   operator mentioned in the handover, go with the advise"). A law whose starts hit the cap is archived only where a trial at 1,024 nodes with the cap lifted ends the same; the fleet's cap stays at 32.
   The draw's complexity limit stays 7: laws worth trying above it are hand fed. The compact dex stands beside dex 195 until 1137 carries its index and its notes. Two sessions work at once, one making

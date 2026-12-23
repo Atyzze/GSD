@@ -50,7 +50,7 @@ def test_one_definition_of_certified_for_every_way_a_run_stops(terminal, refused
         assert certified.WORDS[refused]
 
 
-def test_t3_a_budget_stop_after_one_passing_check_is_not_certified_scored_classed_or_kept():
+def test_t3_a_budget_stop_after_one_passing_check_is_not_certified_scored_or_kept_and_reads_no_space():
     assert EQ.terminal_at_ceiling(REST, [], "budget") == EQ.AT_REST_UNCONFIRMED, "no budget stop carries AT_REST"
     assert EQ.terminal_at_ceiling(REST, [], "frozen") == EQ.AT_REST
     good = [_seed(n, s, {"reason": "completed", "passes_in_a_row": 2}) for n in SIZES for s in (1, 2, 3)]
@@ -62,8 +62,9 @@ def test_t3_a_budget_stop_after_one_passing_check_is_not_certified_scored_classe
     rung = chains["rungs"][0]
     assert rung["empty"]["refused_rung"]["refused"] == certified.BUDGET and rung["empty"]["d_s"]["mean"] is None
     found = C.of_chains(chains, 4096)
-    assert {cell["state"] for cell in found["starts"].values()} == {C.IS_REFUSED}
-    assert C.class_of(found) == [C.UNREAD_CLASS], "the classing does not count it"
+    assert {cell["state"] for cell in found["starts"].values()} == {C.IS_MOVING}, "a spent budget is still moving (1135)"
+    assert {cell["did"] for cell in found["starts"].values()} == {C.UNREAD}
+    assert C.class_of(found) == [C.NO_START_READS], "a start still moving reads no space, and keeps no law from a class (1135)"
     from graph_scale_dynamics.reporting.study_tables import rung_row
     from graph_scale_dynamics.services.analyzer.main import certified_summary
     summary = certified_summary([row["metrics"] for row in stopped if row["n"] == 4096])

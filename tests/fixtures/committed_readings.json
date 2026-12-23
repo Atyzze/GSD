@@ -91,7 +91,7 @@
   "graph_scale_dynamics/resources/readings/starts_known_answers_judged.json": "44b4255944b899aa208c762afe7b1444324cb61ca6c809ea5c632235536c9ef4",
   "graph_scale_dynamics/resources/readings/still_lattice_criterion_1.json": "beefd0f1e37306efa19849f8929e86f6ded1ddb413c2b7e10329b68091c1c81c",
   "graph_scale_dynamics/resources/readings/still_lattice_judged_1.json": "a0118cf36df87c945f1a9871df061563e05576f46567189b7c4ed44e697d8d19",
-  "graph_scale_dynamics/resources/readings/studies.json": "a55ed84a9aedc8b8517771f9b4393593ff3fa7d6f99146030ae1e54737fe599c",
+  "graph_scale_dynamics/resources/readings/studies.json": "c21b24bae5fafb52e8eb1c84403b95cc0dd53a482a480ccbae108580bcdf1591",
   "graph_scale_dynamics/resources/readings/study_169_criterion.json": "4be49e142d12097051d8425ca8868cfb4090d3d93d805b1ea3a020312c5e70d8",
   "graph_scale_dynamics/resources/readings/study_169_design.json": "c0a14e4e15f6f08eeb42445caa3a74ac54771411075104d60d6b24a02dbd7b97",
   "graph_scale_dynamics/resources/readings/study_170_criterion.json": "5099e964caac6941513e861bd1c40c3b4ba5dc642828565f05c7f3cce9a053b4",
@@ -162,6 +162,8 @@
   "graph_scale_dynamics/resources/readings/study_195_laws.json": "01ddb2502d6f3fe339cce132ea7a1f4bec00f9f1d2fb2a39ea0ba7041746115b",
   "graph_scale_dynamics/resources/readings/study_195_reading.json": "7988531715eadd5062d11f6eae936dcbd7fdedc4c72e348ab9ba2ce01e319744",
   "graph_scale_dynamics/resources/readings/study_196_criterion.json": "63667d66dee3a98f6789d87262f7668ec01d16a27c5c6114d52217c57d45b28f",
-  "graph_scale_dynamics/resources/readings/study_196_design.json": "ac3de8dac13cc74af57debdd4d82e6bc4b70afb832b8025de1d8fba91eff7f87"
+  "graph_scale_dynamics/resources/readings/study_196_design.json": "ac3de8dac13cc74af57debdd4d82e6bc4b70afb832b8025de1d8fba91eff7f87",
+  "graph_scale_dynamics/resources/readings/study_197_criterion.json": "eadb340b07c26cf7ab49470d9620699c7ded4c4cf0945476d28972e817c32fb2",
+  "graph_scale_dynamics/resources/readings/study_197_design.json": "e6ddfbb31ad2a366f8652fd100dc6585f210d0b25954dbc35e40320a81353464"
  }
 }

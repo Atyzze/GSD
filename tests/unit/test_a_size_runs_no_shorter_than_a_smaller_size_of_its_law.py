@@ -94,6 +94,22 @@ def test_a_run_doubles_while_a_smaller_size_of_its_law_still_runs_then_ends(law,
             "a 4,096 run whose 1,024 still runs is not read at rest before the 1,024 ends")
 
 
+def test_a_run_that_passed_its_checks_and_only_waits_is_at_rest_when_its_budget_ends(law, policy):
+    free = run_one_shot(law, 64, 1, one_shot=policy, initial_multiplier=4, record_points=120)
+    assert free["rung_terminal"]["reason"] == "completed"
+    room = 6 * int(free["rung_terminal"]["work"]["units"])
+    waited = run_one_shot(law, 64, 1, one_shot=dict(policy, work_budget=room), initial_multiplier=4, record_points=120,
+                          floor_now=lambda: {"floor": 1, "waiting": 3})["rung_terminal"]
+    assert waited["chunks"] > free["rung_terminal"]["chunks"] and waited["work"]["units"] <= room, "it went on while it waited, inside its budget"
+    assert waited["reason"] == "completed" and waited["passes_in_a_row"] >= waited["passes_required"]
+    below = run_one_shot(law, 64, 1, one_shot=dict(policy, work_budget=room), initial_multiplier=4, record_points=120,
+                         floor_now=lambda: {"floor": 10**6, "waiting": 3})["rung_terminal"]
+    assert below["reason"] == "budget" and below["under_its_floor"] is True, "under its floor the budget still ends it, and says so"
+    asked = run_one_shot(law, 64, 1, one_shot=dict(policy, work_budget=room, run_length_floor_of="rested"), initial_multiplier=4, record_points=120,
+                         floor_now=lambda: {"floor": 10**6, "waiting": 0})["rung_terminal"]
+    assert asked["reason"] == "completed" and asked["under_its_floor"] is True, "where a design asks (1135), it passed its checks and is at rest, its floor unmet and said"
+
+
 def test_a_floor_of_nothing_and_no_size_waiting_leaves_the_run_as_it_was(law, policy):
     a = run_one_shot(law, 64, 1, one_shot=policy, initial_multiplier=4, record_points=120)
     b = run_one_shot(law, 64, 1, one_shot=policy, initial_multiplier=4, record_points=120,

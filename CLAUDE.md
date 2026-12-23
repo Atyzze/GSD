@@ -39,7 +39,7 @@ internally can work on your own builds/branches to be merged into the main publi
    them alone, so two workers do not rewrite the same page.
 5. **What is live is not touched without the operator's word**: a running study, a folder's database, a criterion
    after its run started (`docs/agent/HANDOFF.md`, "Start here").
-6. **Long work checks in** with the operator about every four hours: what is done, what is next, and only the
+6. **Keep building** until the operator says stop or a question only they can answer blocks the work (2026-12-22 20:03); a delivered build is no reason to stop. **Long work checks in** with them about every four hours: what is done, what is next, and only the
    questions whose answer could change the outcome.
 
 7. **One session makes the builds** (the operator, 2026-12-22 16:08): it alone takes numbers and touches the shared pages, the running code, the pages, the schema and the studies. Another sends pull

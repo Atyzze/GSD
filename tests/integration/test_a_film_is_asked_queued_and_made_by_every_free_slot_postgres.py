@@ -277,6 +277,11 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         cells = {(o["start"], o["n"]): o for o in offered["offers"]}
         assert set(cells) == {("empty", N), ("given", N)} and cells[("empty", N)]["seed"] == SEED and cells[("empty", N)]["status"] is None
         assert cells[("empty", N)]["refused"] is None and cells[("empty", N)]["stages"] == len(F.marks(SWEEPS))
+        both = focus.act(repo, {"do": "film", "law": law, "n": N, "every_start": True})
+        assert sorted(both["asked"]) == ["empty", "given"] and both["said"] == f"2 films queued at N={N:,}", "one press films every start of a size"
+        with pytest.raises(ValueError, match="every start of this law has its film"):
+            focus.act(repo, {"do": "film", "law": law, "n": N, "every_start": True})
+        repo.conn.execute("DELETE FROM auxiliary_attempts WHERE work_kind=?", (films.WORK_KIND,))
         said = focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})
         assert said["ok"] and said["did"] == "film" and said["asked"] and said["status"] == films.SUBMITTED
         assert focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})["asked"] is False
