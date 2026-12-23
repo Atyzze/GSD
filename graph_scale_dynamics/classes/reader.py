@@ -44,7 +44,7 @@ def name_of(key: tuple) -> str:
     groups: dict[str, list[str]] = collections.defaultdict(list)
     for name, word in zip(C.ORDER, key, strict=True):
         groups[word].append(SHORT.get(name, name))
-    order = ("kept", "another", "a line", "dark", "empty", "full", UNSETTLED, "unread")
+    order = ("kept", "another", "a line", "dark", "empty", "full", "still moving", UNSETTLED, "unread")
     return "; ".join(f"{word}: {', '.join(groups[word])}" for word in sorted(groups, key=lambda w: (
         order.index(w) if w in order else len(order), w)))
 

@@ -1614,8 +1614,8 @@ async function pageChecks() {
       || !hover[5].includes('priced from every size it ran, N=64 to 16,384') || !hover[5].includes('each held between N and N squared')) {
     throw new Error(`954, 960, 1091: a size does not say what a seed costs for a pointer resting on it: ${hover[4]} | ${hover[5]}`);
   }
-  if (sandbox.placeSpan(150, 209) !== '2.5 to 3.5 min' || sandbox.placeSpan(8.9 * 3600, 8.9 * 3600) !== '8.9 to 8.9 h' || sandbox.placeBytesSpan(2 ** 30, 2 ** 30) !== '1.0 to 1.0 GiB') {
-    throw new Error(`960: two ends that print alike are written with one more decimal, never as "about": ${sandbox.placeSpan(150, 209)} | ${sandbox.placeSpan(8.9 * 3600, 8.9 * 3600)}`);
+  if (sandbox.placeSpan(150, 209) !== '2.5 to 3.5 min' || sandbox.placeSpan(8.9 * 3600, 8.9 * 3600) !== '8.9 h' || sandbox.placeBytesSpan(2 ** 30, 2 ** 30) !== '1.0 to 1.0 GiB') {
+    throw new Error(`960, 1135: two ends that print alike are written with one more decimal, never as "about", and once where they are one: ${sandbox.placeSpan(150, 209)} | ${sandbox.placeSpan(8.9 * 3600, 8.9 * 3600)}`);
   }
   const leftCell = nodesWhere(rungRows[5], (n) => hasClass(n, 'push-seeds-said'))[0];
   if (!leftCell || String(leftCell.textContent) !== '5 to 8 min left' || !String(leftCell.attributes.title).startsWith('read between ')) {
@@ -1864,6 +1864,12 @@ async function pageChecks() {
   if (!bar || !String(bar.attributes.style).includes('width:50.0%')) {
     throw new Error(`1122: a film being made shows its phase, a bar and its time left: ${filmsBox.textContent}`);
   }
+  const every = Object.fromEntries(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-every-start']).map((n) => [n.attributes['data-every-start'], n]));
+  if (!every['every:4096'] || String(every['every:4096'].textContent) !== '+ all' || !every['films:4096']) throw new Error(`1135: a size has no button for every start: ${Object.keys(every).join(' ')}`);
+  if (every['every:1048576']) throw new Error('1135: above N=4,096 a size no start is ready for has no button for them all');
+  await every['every:4096'].onclick(); await settle();
+  const wholeSize = posted[posted.length - 1];
+  if (wholeSize.do !== 'more_seeds' || wholeSize.n !== 4096 || wholeSize.count !== 1 || 'starts' in wholeSize) throw new Error(`1135: "+ all" asks one seed of every start: ${JSON.stringify(wholeSize)}`);
   const filmsHeld = placePayload.films.films;
   placePayload.films.films = filmsHeld.filter((f) => f.status === 'done');
   if (nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms').length) throw new Error('1134: once every film is made, nothing about films is left under the table');

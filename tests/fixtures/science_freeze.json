@@ -1,5 +1,5 @@
 {
- "baseline_build": 1134,
+ "baseline_build": 1135,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -14,12 +14,13 @@
   "graph_scale_dynamics/decisions/cut.py": "2058f11f4f8c6f5c72b294f6fc455345ea87c12b4e5c9571be5c1910a64e57f8",
   "graph_scale_dynamics/decisions/decider.py": "b565bbc501e33d0d2c5cb4b3e61c2172a8eb1a26b1d317bb6271e4eb9e5e0997",
   "graph_scale_dynamics/decisions/depth.py": "6fb16c996fd821906db515f4dd67ee5a4f69a1791b2d91ebbe9a24970aebdaa1",
-  "graph_scale_dynamics/decisions/engine.py": "9e05bf401cbd354722c038c0debadd5e0d7602cf0bfe5c8347a6060b2ad3707c",
-  "graph_scale_dynamics/decisions/every_chain.py": "d2a38d21a9da38d13715066d22dced08bd682cf7b993ff28dfe61bce844523aa",
+  "graph_scale_dynamics/decisions/engine.py": "d95d752bc5ade98e5081a4477a9e696ae06d97bc1e55a8ff33335ec49d900532",
+  "graph_scale_dynamics/decisions/every_chain.py": "21dd757af91b68deb23a1b75807479f14e613a35de276d21efaca6446a63b971",
+  "graph_scale_dynamics/decisions/every_start.py": "b42d078f3544f6a44e76f119a358c592f2f229f736d1d3cae9791c700dab5464",
   "graph_scale_dynamics/decisions/evidence.py": "e34c5d940a85f46ffdda216ac1fc8d79c5e2c674c76c911a9218f912ff55ee89",
-  "graph_scale_dynamics/decisions/gates.py": "7c0add44bee113a0abeb18a6816ee21b0bf60e00255a17b5177cdbad42943b64",
+  "graph_scale_dynamics/decisions/gates.py": "3cb7616bce14314524cc2e0ba43e0578cf98f9e14478a75afdfb5f46a941fcbd",
   "graph_scale_dynamics/decisions/known_result.py": "d4fc64ffeb1e0e4f760a1280da14e41243ab373bdea333e4d30dc489640a78d8",
-  "graph_scale_dynamics/decisions/let_through.py": "6e290d231d34b8c546575cc69a5016f951a9917c8536777e8f8d8ce501cdbb0c",
+  "graph_scale_dynamics/decisions/let_through.py": "afc188ea4cf11827eb9c97b8dc2e3e330058f76012b99f7d5396da10bc2dcde9",
   "graph_scale_dynamics/decisions/memory_ceiling.py": "dee7451453fb5222a3721edecbcd98887e18fcb77afe83b1875d6c40bcb63c43",
   "graph_scale_dynamics/decisions/nothing_read.py": "f8608dd9d24524bc453873da0b4f9d611cdbbb7160e7e00de50622bfdb7c3616",
   "graph_scale_dynamics/decisions/one_length.py": "e23892069ce76510927468cd70ea2f5bb2fde8eb1b7a87ad2c4bcf7bb9418e87",
@@ -72,7 +73,7 @@
   "graph_scale_dynamics/resources/configs/campaign_engine_survey.json": "b8938619431521578c5d091f88496bc088675cf895a391dfbf7007911ea7f9d4",
   "graph_scale_dynamics/resources/configs/candidate_sparse_anchor.json": "87eafeb5c035da2e19b9ee3a4fdf954e3a06ddc765b05f3cc89bd9db5dc97c57",
   "graph_scale_dynamics/scaleflow/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "graph_scale_dynamics/scaleflow/certified.py": "a70bd41896a1dad99b94b8bf22ef5c061d2fd3857cc74a7cb9c9f8494db6ae16",
+  "graph_scale_dynamics/scaleflow/certified.py": "82753ac2f029a9aa999175edfb18325cbd08d336fb0c3366f3b193dee4e95567",
   "graph_scale_dynamics/scaleflow/couplings.py": "48d5a2d80204de88f3aa5b7712e02497748b644ffa182b712ade6ec8eff5d834",
   "graph_scale_dynamics/scaleflow/descent.py": "d82cd45676fd41bedbff31d262fae947682f41e2545717b3541a25166b92f24b",
   "graph_scale_dynamics/scaleflow/engine_door.py": "e61aaf31a9b66edbd719aca2eb1cc6fd3599acbf2976a2106daa41383515beca",
@@ -80,20 +81,21 @@
   "graph_scale_dynamics/scaleflow/flow.py": "e254c65e92ded7605c35b5c1e4f9f9d695912787187d345508f5cde8751aa689",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",
-  "graph_scale_dynamics/scaleflow/one_shot.py": "294161be3dd74affcb0337f9bf562c96258f3553bdd7a9870fe1ceab1a09adb0",
+  "graph_scale_dynamics/scaleflow/one_shot.py": "ff4d72b49f1aec856e3fe7a57d276a7309efadf9b77992583b12b9817f5e6511",
   "graph_scale_dynamics/scaleflow/probes.py": "c5f4ffd2fe3475da5d369e00f525da0d223d65e8f8a6b6b2776717edc489833a"
  },
  "note": "Re-anchored whenever science sources change deliberately.",
  "readers": {
-  "graph_scale_dynamics/observability/conditions.py": "6a81e9a8f1c7a7672f14019f5546c6fcc308e04bd46fa13d4ab58818fef04d3d",
+  "graph_scale_dynamics/observability/conditions.py": "371dbe68c48374574d5fe019d79c12966ed53f27ddf1f313379db734c0c7e101",
   "graph_scale_dynamics/observability/rung_starts.py": "ecfc43334e00a70119bceb9453b861bc24be80e4fc0bb5bc6885ed442272467b",
   "graph_scale_dynamics/operations/retired.py": "1bffbe7cd6ddac028263526d245d4800f903e7cf77f3836b5a7f76eaa5823489",
-  "graph_scale_dynamics/research/behaviours.py": "45b408ca51f2cc6144225889fa6d0fc05ef554d3b09768a436339ca023b3d3ce",
+  "graph_scale_dynamics/research/behaviours.py": "8d772bb8d8fda5f849e821a3e9cba0132feab8e2bb9ce9f6611af8411793f908",
   "graph_scale_dynamics/research/landscape.py": "b90d6dcbeec1c02c7c7dd0c399cc9c25b427326d936a0660387bf3ef5fdc0e22",
-  "graph_scale_dynamics/scheduling/run_length_floor.py": "9d4e2ddd301edd238641bb87279907267f8aa919e63dd0049bcd536a9ed6648f",
+  "graph_scale_dynamics/scheduling/run_length_floor.py": "b80ef6f03aafb375cc68eefcb777cd05228d08d1c8419498b3a05a7e37a9ef43",
   "tools/floor_audit.py": "0cbdb7269f5aef53d6a1a46f7c9ff3bea2a2bc21aacbed45b69581cc1d8c333e",
   "tools/study_194_reading.py": "f047753f38b3cf507ddadd71ba61707105c31f5a57899f190c6503889673dbb5",
   "tools/study_195_reading.py": "b8c4ad65150cba89844416d191eecb8f57b2eecee7fe0cb07f36ad7a00191fc2",
-  "tools/study_196_reading.py": "bb82f2100ea29ffe917b6debe5df7e9129c72b3d4264c5d5db8aab6a630e2407"
+  "tools/study_196_reading.py": "bb82f2100ea29ffe917b6debe5df7e9129c72b3d4264c5d5db8aab6a630e2407",
+  "tools/study_197_reading.py": "7dfbb66c98204108b0df9cb2d92f124cfbe7843a78642eaaf934a2502bb77ad8"
  }
 }

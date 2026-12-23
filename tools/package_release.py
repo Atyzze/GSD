@@ -907,7 +907,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.skip_tests:
             test_command = (fast_lane_command(number) if args.fast else
                             [sys.executable, "tools/test_suite.py", "--lane", "all", "--require-postgres",
-                             "--shards", "auto"])
+                             "--shards", "auto", "--keep"])
             summary = run_gate_and_capture_summary(test_command)
             capacity = run_gate_and_capture_summary([sys.executable, "tools/test_suite.py", "--lane", "capacity"])
             stamp_gate_result(number, f"{summary}; the capacity lane, alone after it: {capacity}")

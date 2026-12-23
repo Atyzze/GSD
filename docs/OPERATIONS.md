@@ -595,6 +595,11 @@ for, a film, a law pushed and a dex put in `import/` come first. 193's draw on 1
 only. `python3 tools/study_196_reading.py <bundle>` reads Q1 to Q8, committed before any start; Q7 and Q8 are judged on the first 10,000 laws once each has
 ended.
 
+**Study 197, campaign 0** (committed at 1135): in a new, empty folder on 1135 or later, nothing in its `import/`: `uv run python main.py run --allow-host <host>
+--study 197`. 196's folder may be stopped first and kept; it keeps 196's rules, as its campaign's own record says them. 197 draws 196's laws again, in the same order from the same search
+seed, with every start getting its sizes to N=4,096 whatever a smaller size did and every run going on until it rests, hits the degree cap or ends its budget. A law therefore takes
+longer than in 196. `python3 tools/study_197_reading.py <bundle>` reads V1 to V8, and with `--before <a bundle of 196>` sets the two side by side, law by law.
+
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
 the zone's workers now; the next, who runs now against the zone's share. In the rings table, "running", "queued" and

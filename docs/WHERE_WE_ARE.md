@@ -1,4 +1,4 @@
-# Where we are, at build 1134
+# Where we are, at build 1135
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -64,21 +64,21 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 and 1134 are made:
+**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 to 1135 are made:
 
 - **The Dex page opens on how far the check is**, with its time left and every dex in the watched folder. The dex is checked to 4,096; a button for each larger size says first what it costs.
 - **Several dexes are one pool**, and tables sort by their column headers.
 - **Home opens on Workers**: every run, probe and film under way, whatever asked for it.
 - **A law not classed yet is C0**, and its page says which starts it lacks and, once, why it scores.
+- **Every start gets its sizes to 4,096**, whatever a smaller size did: that mends what you saw on law 60c6, whose seeds were stopped while still moving at a hundredth of their budget. Beside each size one press starts a seed of every start, another films every start.
 
-**Next, 1135**: every start gets its first
-four sizes, with study 197 in a new folder. The handover of your study of dex 195 is in the plan, each of its four questions as it advised. That mends what you saw on law 60c6: some of its seeds were stopped while still moving, at a hundredth of their budget.
+**Next, 1136**: zip in place of zst for everything written, with one converter for the old files. Then the dex made small, and every parameter swept.
 
 Before these, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1133, then 1134, and unpack them over 196's folder**, as you do; 1134 holds 1133. What runs goes on; the dex's larger sizes then wait for you to press them. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1135 and start study 197 from it in a new, empty folder**; 196's may be stopped and kept. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
