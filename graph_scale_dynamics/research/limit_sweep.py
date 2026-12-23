@@ -5,11 +5,11 @@ import math
 
 from graph_scale_dynamics.research import class_limits as CL
 from graph_scale_dynamics.research import frozen_paper as FP
+from graph_scale_dynamics.research.range_edges import STARTS
 
 CONTRACT = "gsd-class-limits-run-1"
 NAME = "class_limits_run.json"
 AT_N, SWEEPS, STAGES, SEEDS = 1024, 1000, 8, (0, 1)
-STARTS = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 KEPT, KEPT_AT, IN_PIECES, NONE_LEFT, STRING_DEGREES = "keeps its lattice", 0.5, 0.5, 0.1, (1.5, 2.1)
 OUT, OFF = (0.1, 0.3, 0.7, 1.5, 3.0), (0.1, 0.3, 0.6, 0.85, 1.0)
 NEAR, REACH, HALVINGS, CLOSE = 0.03, 4.0, 4, 0.0601

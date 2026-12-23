@@ -1572,6 +1572,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
         keep(reader.ROW, json.dumps(full["classes"]["read"], sort_keys=True, separators=(",", ":")))
         from graph_scale_dynamics.classes import pages
         pages.kept(repo, full)
+        from graph_scale_dynamics.operations import limit_sweeps
         limit_sweeps.take_in(repo, full)
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import dex_history as DH
