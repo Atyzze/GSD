@@ -1,0 +1,78 @@
+--- /home/claude/clean5/GSD/engine_rs/src/lib.rs	2026-12-23 03:22:22.188964670 +0100
++++ /home/claude/work/rr/engine_rs/src/lib.rs	2026-12-23 04:20:39.166304387 +0100
+@@ -149,6 +149,22 @@
+     Ok(())
+ }
+ 
++struct Fx(u64);
++impl Default for Fx { fn default() -> Self { Fx(0) } }
++impl std::hash::Hasher for Fx {
++    fn finish(&self) -> u64 { self.0 }
++    fn write(&mut self, b: &[u8]) { for c in b.chunks(8) { let mut w = [0u8; 8]; w[..c.len()].copy_from_slice(c); self.write_u64(u64::from_le_bytes(w)); } }
++    fn write_u64(&mut self, x: u64) { self.0 = (self.0.rotate_left(5) ^ x).wrapping_mul(0x517cc1b727220a95); }
++}
++type Seen = std::collections::HashMap<[i32; 14], [f64; 2], std::hash::BuildHasherDefault<Fx>>;
++fn note(seen: &mut Seen, head: [i32; 3], ledger: &[f64; LEDGERS], took: bool, at: f64) {
++    let mut key = [0i32; 14];
++    key[..3].copy_from_slice(&head);
++    for (k, v) in key[3..3 + LEDGERS].iter_mut().zip(ledger.iter()) { *k = *v as i32; }
++    let held = seen.entry(key).or_insert([f64::NEG_INFINITY, f64::INFINITY]);
++    if took { held[1] = held[1].min(at) } else { held[0] = held[0].max(at) }
++}
++
+ #[derive(Clone)]
+ struct Term {
+     op: Op,
+@@ -356,6 +372,10 @@
+     let accept = |rng: &mut Mt, delta_h: f64, log_ratio: f64, mv: usize| -> bool {
+         if zero_temperature { delta_h <= 0.0 } else { (rng.random() + 1e-300).ln() < -beta_at(mv) * delta_h + log_ratio }
+     };
++    let mut seen = Seen::default();
++    let accept_at = |rng: &mut Mt, delta_h: f64, log_ratio: f64, mv: usize| -> (bool, f64) {
++        if zero_temperature { (delta_h <= 0.0, 0.0) } else { let l = (rng.random() + 1e-300).ln(); (l < -beta_at(mv) * delta_h + log_ratio, log_ratio - l) }
++    };
+     let (terms, node_terms) = parse_terms(field(request, "terms")?)?;
+     let required: Vec<Op> = terms.iter().map(|t| t.op).filter(|op| !op.is_node()).collect();
+     let model = Model { terms, node_terms };
+@@ -543,7 +563,10 @@
+                         return Err(Fault::floating(
+                             format!("non-finite energy delta at move {mv}; refusing to sample")));
+                     }
+-                    let took = accept(&mut rng, delta_h, 0.0, mv);
++                    let (took, at) = accept_at(&mut rng, delta_h, 0.0, mv);
++                    let own = if adding { 0 } else { 1 };
++                    let (da, db) = (state.degree(a) as i32 - own, state.degree(b) as i32 - own);
++                    note(&mut seen, [if adding { 1 } else { -1 }, da.min(db), da.max(db)], &deltas.ledger, took, at);
+                     if took {
+                         state.apply(a, b, adding, &deltas);
+                         energy += delta_h;
+@@ -646,7 +669,8 @@
+                     }
+                     let delta_h = model.swap_change(&moved);
+                     energy = old_energy + delta_h;
+-                    let took = accept(&mut rng, delta_h, 0.0, mv);
++                    let (took, at) = accept_at(&mut rng, delta_h, 0.0, mv);
++                    note(&mut seen, [0, 0, 0], &moved, took, at);
+                     if took {
+                         accepted.swap += 1;
+                     } else {
+@@ -688,7 +712,11 @@
+                         return Err(Fault::floating(
+                             format!("non-finite energy delta at move {mv}; refusing to sample")));
+                     }
+-                    let took = accept(&mut rng, delta_h, log_ratio, mv);
++                    let (took, at) = accept_at(&mut rng, delta_h, log_ratio, mv);
++                    let own = if adding { 0 } else { 1 };
++                    let (da, db) = (state.degree(u) as i32 - own, state.degree(v) as i32 - own);
++                    note(&mut seen, [if adding { 1 } else { -1 }, da.min(db), da.max(db)], &deltas.ledger, took, at);
++                    
+                     if took {
+                         state.apply(u, v, adding, &deltas);
+                         energy += delta_h;
+@@ -777,6 +805,7 @@
+     }
+     let (words, index) = rng.state();
+     let mut out = MapBuilder::new();
+     out.set("edge_list", Value::Pairs(state.edge_list.clone())).set("energy", energy).set("energy_is_int", energy_int)
+         .set("trajectory", Value::List(trajectory));
+     match (late_from, state.late.take()) {
