@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import tarfile
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +8,7 @@ import pytest
 
 from graph_scale_dynamics.artifact_store import graph_archive as A
 from graph_scale_dynamics.artifact_store.chain_record import graph_digest, read_record, sorted_pairs
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.operations import graph_keep as G
 from tests.support.starts import EVERY as STARTS
 
@@ -231,11 +231,10 @@ def test_a_run_the_dex_records_fills_the_archive_only_where_it_runs_again_to_the
 
 
 def test_an_export_holds_its_entries_whole_and_reads_as_an_archive_where_it_is_unpacked(ran, tmp_path):
-    out = tmp_path / "export" / "graphs_test.tar"
+    out = tmp_path / "export" / "graphs_test.zip"
     said = G.export(ran["archive"], G.chosen(ran["archive"]), out)
     assert said["entries"] == len(STARTS) and said["graphs"] >= 1 and said["bytes"] > 0
-    with tarfile.open(out) as tar:
-        tar.extractall(tmp_path / "unpacked", filter="data")
+    archives.unpack(out, tmp_path / "unpacked")
     unpacked = A.GraphArchive(tmp_path / "unpacked")
     assert unpacked.check() == [] and sorted(e["name"] for e in unpacked.entries()) == sorted(
         job["job_id"] for job in ran["jobs"].values())

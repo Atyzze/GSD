@@ -333,7 +333,7 @@ starts (276 s, 4.0 s, 3.8 s).
     python3 tools/graph_archive.py replay [--name <entry>] [--engine python --engine rust]
     python3 tools/graph_archive.py read "cycle rank" [--start empty] [--certified] [--out rows.ndjson]
     python3 tools/graph_archive.py fill <zone benchmark spec> [--engine rust] [--n 1024]
-    python3 tools/graph_archive.py export --out graphs.tar [--law <fp>] [--n 4096]
+    python3 tools/graph_archive.py export --out graphs.zip [--law <fp>] [--n 4096]
 
 ## tools/density_reading.py
 

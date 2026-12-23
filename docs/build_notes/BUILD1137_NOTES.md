@@ -16,6 +16,8 @@ written by this build needs this build or a later one to read it.** An older dex
 - **Ten laws are back from the archive.** A start that hits the degree cap may hide its end. Nine were known from the study of dex 195; the tenth, 323f, had no trial and was tried here: from the random start it
   thins out to a star, one node joined to all the others.
 
+- **Nothing is written as a tar any more** (the operator, 2026-12-23 08:39). 1136 said that every archive was a zip and had missed one, the export of the final graphs (`tools/graph_archive.py export`). It is a zip now.
+
 ## Measured on dex 195
 
 | | before | after |
@@ -41,6 +43,7 @@ laws come back, none goes in. And a law in the archive keeps the reason it went 
   bytes. `operations/dex.py`: `members(small=)`, `files(parsed=)`. `operations/retired.py`: `kept_apart` asks the trials.
 - `resources/readings/dex_195_notes.json` (220 laws, 255 notes), `cap_trials.json` (174 laws). `tools/cap_trial.py`.
 - It lies on 1136 and on main with the other session's 143 to 153 in it; `research/run_range.py` and `tools/known_runs.py` (152, 153) are untouched.
+- `operations/graph_keep.py`: `export` writes through `infrastructure/archives.py`.
 - `tools/lane_parts.py`: a gate that is run again takes each file that passed, however its lanes are cut; at 1136 the second run cut them otherwise and took almost nothing of the first.
 - Tests: `test_a_table_written_down_to_its_leaves_reads_back_as_it_was.py`, `test_the_dex_keeps_each_run_once_and_the_archive_as_check_numbers.py`,
   `test_a_law_that_hit_the_cap_is_archived_only_where_a_trial_says_it_runs_away.py`, `test_a_law_s_note_and_a_law_kept_as_one_line_travel_with_the_dex.py`.
