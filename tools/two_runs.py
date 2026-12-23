@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import glob
 import gzip
 import hashlib
 import json
@@ -25,10 +24,7 @@ TABLES = {"laws.ndjson.gz": ("campaign_id", "candidate_id"),
           "rungs.ndjson.gz": ("campaign_id", "candidate_id", "n"),
           "draws.ndjson.gz": ("campaign_id", "stream_index", "draw_index"),
           "chains.ndjson.gz": ("campaign_id", "candidate_id", "n", "seed", "replicate", "chain", "audit")}
-SEED_TIMING = ("attempts", "simulation_seconds", "cpu_seconds", "peak_memory_bytes", "d_s_seconds", "d_V_seconds",
-               "d_B_seconds", "d_w_seconds", "interrupted", "kappa_seconds", "moves_per_cpu_second", "cpu", "die")
 APART = 1e-8
-SECONDS = ("simulation_seconds", "d_s_seconds", "d_V_seconds", "d_B_seconds", "d_w_seconds", "kappa_seconds")
 SHOWN = 20
 
 
@@ -190,31 +186,15 @@ def compare_decisions(first: Path, second: Path, campaigns: set[str], whole: boo
 
 
 def seed_table(root: Path, campaigns: set[str]) -> dict:
-    found = {}
-    for path in sorted(glob.glob(str(Path(root) / "campaign_*_reports_*" / "28-decision-engine.json"))):
-        campaign = Path(path).parent.name.split("_reports_")[0].replace("campaign_", "")
-        if campaign not in campaigns:
+    found: dict = {}
+    for row in _rows(root, "chains.ndjson.gz"):
+        if str(row.get("campaign_id")) not in campaigns:
             continue
-        seeds = (json.loads(Path(path).read_text(encoding="utf-8")).get("body") or {}).get("seeds") or {}
-        columns, laws = list(seeds.get("columns") or []), list(seeds.get("laws") or [])
-        for row in seeds.get("rows") or []:
-            entry = dict(zip(columns, row, strict=False))
-            key = (campaign, str(laws[entry.pop("law")]), int(entry["n"]), int(entry["seed"]))
-            found[key] = entry
+        key = (str(row["campaign_id"]), str(row["candidate_id"]), int(row["n"]), int(row["seed"]))
+        entry = found.setdefault(key, {"seconds": 0.0, "work_units": 0})
+        entry["seconds"] += float(row.get("seconds") or 0.0)
+        entry["work_units"] += int(row.get("work_units") or 0)
     return found
-
-
-def compare_seeds(a: dict, b: dict) -> dict:
-    differ, fields = [], Counter()
-    for key in sorted(set(a) & set(b)):
-        x = {k: v for k, v in a[key].items() if k not in SEED_TIMING}
-        y = {k: v for k, v in b[key].items() if k not in SEED_TIMING}
-        if x != y:
-            differ.append(f"{key[1][:12]} N={key[2]} seed {key[3]}")
-            fields.update(k for k in set(x) | set(y) if x.get(k) != y.get(k))
-    only = {"first": len(set(a) - set(b)), "second": len(set(b) - set(a))}
-    return {"seeds": [len(a), len(b)], "same": not differ and not any(only.values()), "differ": differ[:SHOWN],
-            "differ_count": len(differ), "fields": dict(fields), "only": only}
 
 
 def _utc(text) -> datetime | None:
@@ -258,8 +238,7 @@ def in_window(seeds: dict, decided: dict, start: str | None, hours: float | None
 def speed(first: dict, second: dict, wall: dict, decided: dict | None = None) -> dict:
     by_size = defaultdict(lambda: {"seeds": 0, "first_hours": 0.0, "second_hours": 0.0, "ratios": []})
     for key in sorted(set(first) & set(second)):
-        a = sum(float(first[key].get(name) or 0.0) for name in SECONDS)
-        b = sum(float(second[key].get(name) or 0.0) for name in SECONDS)
+        a, b = first[key]["seconds"], second[key]["seconds"]
         cell = by_size[key[2]]
         cell["seeds"] += 1
         cell["first_hours"] += a / 3600.0
@@ -290,11 +269,11 @@ def speed(first: dict, second: dict, wall: dict, decided: dict | None = None) ->
 
 
 def occupancy(root: Path, campaigns: set[str]) -> dict | None:
-    home = min(campaigns, key=lambda c: (len(c), c)) if campaigns else None
-    found = sorted(glob.glob(str(Path(root) / f"campaign_{home}_reports*" / "evidence" / "performance.json")))
+    from read_bundle import evidence_of
+    found = evidence_of(root, "performance.json")
     if not found:
         return None
-    series = json.loads(Path(found[-1]).read_text(encoding="utf-8")).get("occupancy_series") or []
+    series = json.loads(found[0].read_text(encoding="utf-8")).get("occupancy_series") or []
     if not series:
         return None
     busy = [int(x.get("active_simulations") or 0) + int(x.get("active_analyses") or 0) for x in series]
@@ -354,28 +333,22 @@ def read(first: Path, second: Path) -> dict:
     tables = {name: compare_table(first, second, name, keys, campaigns, whole=whole,
                                   finished=None if whole else chosen.get(name))
               for name, keys in TABLES.items()}
-    seeds_a, seeds_b = seed_table(first, campaigns), seed_table(second, campaigns)
-    if not whole:
-        seeds_a = {key: row for key, row in seeds_a.items() if key[:3] in both}
-        seeds_b = {key: row for key, row in seeds_b.items() if key[:3] in both}
-    seeds = compare_seeds(seeds_a, seeds_b)
     wall = {"first": wall_hours(first, campaigns), "second": wall_hours(second, campaigns)}
-    same = all(t["same"] for t in tables.values()) and decisions["same"] and seeds["same"]
+    same = all(t["same"] for t in tables.values()) and decisions["same"]
     every_a, every_b = seed_table(first, campaigns), seed_table(second, campaigns)
     return {"contract": CONTRACT, "bundles": [Path(first).name, Path(second).name], "studies": studies,
             "campaigns": sorted(campaigns), "states": states,
             "compared": "the whole of both runs" if whole else "what both runs had finished",
             "same": same and studies[0] == studies[1], "tables": tables,
-            "decisions": decisions, "seeds": seeds,
+            "decisions": decisions,
             "speed": dict(speed(every_a, every_b, wall, decided), reached=reached(decided, wall),
                           slots={"first": occupancy(first, campaigns), "second": occupancy(second, campaigns)}),
             "reading": ("Two runs of one design, the second against the first. The same: every law, rung, draw and "
                         "chain row with what is the host's own left out (tools/study_twice.normal: when, how long, "
                         "how much memory, which process or folder, the database's ids); every law's decisions in "
                         "order, the deep lane's holds and releases and what records only when a decision was made "
-                        "(the lane, what the law learned from and waited for) left out and counted apart; every "
-                        "seed of report 28 with its timing left out. The speed: the wall time from the campaign's "
-                        "creation to its last decision; the seed-hours, every compared seed's evolve and probe seconds "
+                        "(the lane, what the law learned from and waited for) left out and counted apart. The speed: the wall time from the campaign's "
+                        "creation to its last decision; the seed-hours, every compared seed's seconds in the engine "
                         "summed; slots, from each bundle's occupancy series (its last samples, the span given): the "
                         "slots busy, simulations and analyses together, and the host's CPU; reached, the hour from "
                         "its start at which each run had made half, nine tenths and all of the decisions both made, "
@@ -408,9 +381,6 @@ def render(found: dict) -> str:
                     f"(the order of a sum) {d['last_digits'][:5]}" if d.get("last_digits_count") else "")
                  + f"; left out as timing: first {d['timing_left_out']['first']}, second "
                  f"{d['timing_left_out']['second']}")
-    s = found["seeds"]
-    lines.append(f"  seeds: {s['seeds'][0]:,} and {s['seeds'][1]:,}, "
-                 + ("the same" if s["same"] else f"{s['differ_count']} differ in {s['fields']} {s['differ'][:3]}"))
     sp = found["speed"]
     lines.append(f"speed: wall {sp['wall']['first']['hours']} h and {sp['wall']['second']['hours']} h"
                  + (f", gain {sp['gain']}" if found["compared"] == "the whole of both runs" else "")

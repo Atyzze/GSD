@@ -17,9 +17,7 @@ _OURS: dict = {}
 def folder_of(report_root) -> Path | None:
     if report_root is None:
         return None
-    from graph_scale_dynamics.operations.report_home import base_of
-    var = base_of(Path(report_root)).parent
-    return var.parent / FOLDER
+    return Path(report_root).parent.parent / FOLDER
 
 
 def _var_of(folder: Path) -> Path:

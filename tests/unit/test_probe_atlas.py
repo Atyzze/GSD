@@ -6,8 +6,6 @@ import pytest
 
 from graph_scale_dynamics.research.probe_atlas import TOLERANCES, _from_n_onward, build_probe_atlas
 
-ROOT = Path(__file__).resolve().parents[2]
-
 
 @pytest.fixture(scope="module")
 def atlas():
@@ -57,7 +55,6 @@ def test_a_family_s_trend_and_its_accuracy_at_the_top_are_said_apart():
 
 def test_every_measured_family_of_the_seed_table_has_a_trend_and_an_accuracy():
     import json
-    from pathlib import Path
     from graph_scale_dynamics.research.probe_atlas import build_probe_atlas
     table = json.loads((Path(__file__).resolve().parents[2] / "calibration" / "seed_table.json").read_text())
     atlas = build_probe_atlas(table)

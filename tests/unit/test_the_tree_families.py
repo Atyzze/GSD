@@ -6,8 +6,6 @@ from graph_scale_dynamics.calibration.contract import SUITE_FAMILIES
 from graph_scale_dynamics.measurements.calibration import (
     CALIBRATION_FAMILIES, CRT_DF, CRT_DS, CRT_DW, balanced_tree, erdos_renyi_graph, uniform_random_tree)
 
-SIZES = [64, 256, 1024, 4096, 16384]
-
 
 def test_a_uniform_random_tree_is_a_tree():
     for n in (64, 1024, 8192):

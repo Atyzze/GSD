@@ -12,21 +12,6 @@ BASE = [64, 256, 1024, 4096, 16384]
 PHENOTYPE_EXTENSION_FIELDS = ("extension_sizes", "extension_per_n", "extension_probe_vectors")
 
 
-def _pheno(deep=True):
-    p = {"base_sizes": list(BASE),
-         "probe_vectors": {"d_s": [None, 2.43, 2.10, 2.09, 2.00],
-                           "d_V": [None] * 5, "d_B": [None] * 5, "d_w": [None] * 5},
-         "per_n": {str(n): {"mean_degree": 3.0} for n in BASE}}
-    if deep:
-        p.update({
-            "extension_sizes": [65536, 262144],
-            "extension_probe_vectors": {"d_s": [1.99, 1.98], "d_V": [None] * 2,
-                                        "d_B": [None] * 2, "d_w": [None] * 2},
-            "extension_per_n": {"65536": {"mean_degree": 3.0},
-                                "262144": {"mean_degree": 3.0}}})
-    return p
-
-
 def _summaries(sizes):
     return {n: {"n": n, "seeds": 3,
                 "d_s": {"mean": 2.0, "se": 0.09, "n_seeds": 3},

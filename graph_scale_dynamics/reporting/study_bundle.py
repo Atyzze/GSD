@@ -62,10 +62,7 @@ class StepClock:
 
 def _tables(repo, campaign_ids: list[str], blobs: Path | None = None) -> dict:
     from graph_scale_dynamics.reporting.study_tables import tables
-    try:
-        return tables(repo, campaign_ids, blobs=blobs if blobs is not None and blobs.is_dir() else None)
-    except Exception as exc:  # noqa: BLE001
-        return {"unavailable.json": _compact({"why": f"{type(exc).__name__}: {str(exc)[:300]}"})}
+    return tables(repo, campaign_ids, blobs=blobs if blobs is not None and blobs.is_dir() else None)
 
 
 def _utc() -> str:
@@ -261,13 +258,13 @@ def _map_and_groups(repo) -> tuple[dict | None, dict | None]:
         return None, {"unavailable": f"{type(exc).__name__}: {str(exc)[:200]}"}
 
 
-def _evidence(repo, var: Path, campaign_id: str | None) -> dict[str, bytes]:
+def _evidence(repo, var: Path) -> dict[str, bytes]:
     from graph_scale_dynamics.observability import evidence_sources as E
     from graph_scale_dynamics.observability import fleet_stalls, study_operations
     out = {}
     for name, read in (
             ("operations.json", lambda: study_operations.reading(repo)),
-            ("performance.json", lambda: dict(E.performance_payload(repo, str(campaign_id)), fleet_stalls={
+            ("performance.json", lambda: dict(E.performance_payload(repo), fleet_stalls={
                 "said": fleet_stalls.SAID, "moments": fleet_stalls.kept(var)})),
             ("schema.json", lambda: E.schema_payload(repo)),
             ("supervisor_tail.log", lambda: E.supervisor_log_tail(var))):
@@ -309,7 +306,7 @@ def build(var: Path, repo, *, on_step=None) -> dict:
     parts = {name: part for name, part in parts.items() if part}
     science, table = _science()
     clock.step("evidence")
-    evidence = _evidence(repo, var, next(iter(campaign_ids), None))
+    evidence = _evidence(repo, var)
     clock.step("tables")
     study_tables = _tables(repo, campaign_ids, blobs=var / "blobs")
     try:
@@ -338,6 +335,7 @@ def build(var: Path, repo, *, on_step=None) -> dict:
             for name in sorted(files):
                 yield f"{stem}/{folder}/{name}", files[name]
 
+    repo.conn.execute("SELECT 1")
     clock.step("archive")
     folder = bundles_dir(base)
     target = folder / f"{stem}.tar.zst"

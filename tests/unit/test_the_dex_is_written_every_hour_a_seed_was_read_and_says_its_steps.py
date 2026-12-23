@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.operations import dex
+from graph_scale_dynamics.operations import dex, helper_program
 
 ROOT = Path(__file__).resolve().parents[2]
 NODE = shutil.which("node")

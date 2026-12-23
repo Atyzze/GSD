@@ -542,4 +542,8 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .study-hours i{flex:1;background:var(--blue);border-radius:2px 2px 0 0}
 .study-why-lists{display:flex;flex-wrap:wrap;gap:8px 40px;margin:10px 0}
 .study-why-lists>div{max-width:46ch}
-.study-sizes{width:auto}
+.study-hours-said{font-size:11px;margin:-4px 0 8px}
+.study-scroll{overflow-x:auto}
+.study-sizes .num{text-align:right}
+.study-sizes td,.study-sizes th{padding-right:18px;white-space:nowrap}
+#studyExport{min-width:0}

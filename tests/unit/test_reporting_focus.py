@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import pytest
 
 from graph_scale_dynamics.operations import campaign_control as control
 from graph_scale_dynamics.services.api.campaign_manager import ACTIONS

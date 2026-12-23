@@ -1,13 +1,11 @@
 from __future__ import annotations
 
 import io
-import json
 import os
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -16,8 +14,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 
 def test_a_control_s_lattice_chain_is_read_with_its_start(monkeypatch):
-    from graph_scale_dynamics.observability import starts_reading as F
     from graph_scale_dynamics.observability import law_score
+    from graph_scale_dynamics.observability import starts_reading as F
     asked = []
     real = F.law_reading
     monkeypatch.setattr(F, "law_reading", lambda chains, starts=None, refs=None, **kw: asked.append(starts) or real(
@@ -88,19 +86,3 @@ def test_the_depth_claim_says_what_the_rule_set_holds():
     claim = next(c for c in C.tree_claims() if c.claim_id == "depth_is_bought_on_ds_alone")
     assert claim.statement.startswith("of the rules that settle a law, d_s alone does")
     assert "Other rules buy rungs too" in claim.check()["reading"]
-
-
-def test_a_missing_control_has_not_passed(tmp_path, monkeypatch, capsys):
-    import positive_control as P
-    (tmp_path / "study.json").write_text(json.dumps({"campaigns": []}))
-    args = type("A", (), {"criterion": None, "bundle": str(tmp_path), "json": False})()
-    assert P.cmd_check(args) == 1
-    assert "gsd-controls-criterion-3" in P.ONLY_IN_A_GROWTH_STUDY
-
-
-def test_report_28_is_read_in_either_layout(tmp_path):
-    import law_rows as L
-    (tmp_path / "reports").mkdir()
-    (tmp_path / "reports" / "28.json").write_text(json.dumps({"body": {"every_chain": {"laws": {"x": {}}}}}))
-    assert L.body(tmp_path)["every_chain"]["laws"] == {"x": {}}
-    assert L.body(tmp_path / "nowhere") == {}

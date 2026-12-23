@@ -25,7 +25,6 @@ def _law(radius):
         half_volume_radius_vector=list(radius))
 
 
-PLANE = [4.0, 8.0, 16.0, 32.0, 64.0]
 LOG_DIAMETER = [math.log(n) for n in SIZES]
 
 
@@ -46,5 +45,3 @@ def test_the_null_publishes_the_distance_that_justifies_it():
     assert cell["log_diameter_slope"] == pytest.approx(0.1528, abs=5e-4)
     assert cell["log_diameter_separation_sigma"] < 2.0
     assert isinstance(cell["log_diameter_separation_sigma"], float)
-
-

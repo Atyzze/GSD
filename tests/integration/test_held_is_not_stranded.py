@@ -89,5 +89,3 @@ def test_a_campaign_whose_idle_laws_are_all_held_has_no_stranded_law(isolated_po
         starved = [item for item in liveness_findings(repo.conn, queue_age_seconds=0)
                    if item["key"] == "liveness:work-supply-starved"]
         assert starved and starved[0]["detail"]["stranded_candidates"] == 1, starved
-
-

@@ -3,7 +3,6 @@ from __future__ import annotations
 from http.server import ThreadingHTTPServer
 import http.client
 import json
-import os
 import threading
 import time
 from pathlib import Path
@@ -64,10 +63,10 @@ def served(monkeypatch, tmp_path: Path):
     db = f"folder-schema:{tmp_path.name}"
     api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         db, str(tmp_path / "blobs"), TOKEN, 0, snapshot_tmp=tmp_path / "tmp", calibration_root=tmp_path / "cal",
-        repository_root=tmp_path, report_root=tmp_path / "reports", report_campaign_id="c1"))
+        repository_root=tmp_path))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
-        base_path="", report_root=None))
+        base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     yield SimpleNamespace(api=api.server_address[1], web=web.server_address[1], db=db)
@@ -145,5 +144,3 @@ def test_a_fault_s_detail_goes_with_the_admin_token_not_the_address(served, monk
     assert status == 503 and body.get("retryable") and "detail" not in body and SECRET not in json.dumps(body)
     status, body = _ask(served.web, "/api/campaigns", **{"X-GSD-Admin-Token": TOKEN})
     assert status == 503 and SECRET in body["detail"]
-
-

@@ -11,58 +11,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import law_rows as L  # noqa: E402
 from graph_scale_dynamics.domain import chain_list as CL  # noqa: E402
 from graph_scale_dynamics.research.control_verdict import (  # noqa: E402
-    CAMPAIGN_OF, FINITE, control_laws, judge, STEM)
+    FINITE, control_laws, judge, STEM)
 
 CRITERION = ROOT / "graph_scale_dynamics" / "resources" / "readings" / "positive_control_criterion.json"
-CRITERION_2 = ROOT / "graph_scale_dynamics" / "resources" / "readings" / "controls_criterion_2.json"
-GROWTH_CRITERION = ROOT / "graph_scale_dynamics" / "resources" / "readings" / "controls_criterion_3.json"
-ONLY_IN_A_GROWTH_STUDY = frozenset({"gsd-controls-criterion-3"})
-
-
-def _as_folder(path: Path) -> Path:
-    path = Path(path)
-    if path.is_dir():
-        return path
-    from read_bundle import scratch_dir
-
-    from graph_scale_dynamics.research.bundle_layout import extract
-    return extract(path, scratch_dir("gsd-control-check-"))
 
 
 def load_criterion(path: Path = CRITERION) -> dict:
     from graph_scale_dynamics.resources import committed
     return committed.read(path)
-
-
-def _parts(path: Path, criterion: dict) -> list[Path]:
-    study = next(iter(sorted(Path(path).rglob("study.json"))), None)
-    name = CAMPAIGN_OF.get(criterion.get("contract")) or criterion.get("campaign")
-    if study is not None and name:
-        listed = json.loads(study.read_text(encoding="utf-8")).get("campaigns") or []
-        return [study.parent / str(c["bundle"]) for c in listed if c.get("name") == name and c.get("bundle")]
-    return [Path(path)]
-
-
-def chains_from_bundle(path: Path, criterion: dict | None = None) -> dict:
-    found = {}
-    for part in (_parts(Path(path), criterion) if criterion is not None else [Path(path)]):
-        for body in L.bodies(part):
-            section = (body.get("the_record") or {}).get("structure_by_the_committed_rule") or {}
-            for row in section.get("chains_by_law") or []:
-                found[str(row["candidate_id"])] = row
-    return found
-
-
-def probes_from_bundle(path: Path, criterion: dict, chain: str = "given") -> dict:
-    found = {}
-    for part in _parts(Path(path), criterion):
-        for body in L.bodies(part):
-            section = (body.get("the_record") or {}).get("structure_by_the_committed_rule") or {}
-            found.update(section.get(f"{STEM[chain]}_probes_by_law") or {})
-    return found
 
 
 def render(result: dict) -> str:
@@ -94,66 +52,20 @@ def cmd_laws(args) -> int:
     return 0
 
 
-def _laws_in(part: Path) -> set[str]:
-    return {law for body in L.bodies(part) for law in L.latest(body)}
-
-
-def _for_a_lone_part(bundle: Path, criteria: list[dict]) -> list[dict]:
-    held = _laws_in(bundle)
-    fitting = [c for c in criteria if {law["candidate_id"] for law in control_laws(c)} <= held]
-    most = max((len(c["laws"]) for c in fitting), default=0)
-    return [c for c in fitting if len(c["laws"]) == most] or criteria[:1]
-
-
-def judged_in_this_study(bundle: Path, criteria: list[dict]) -> list[dict]:
-    from graph_scale_dynamics.operations.study_design import design_for
-    from graph_scale_dynamics.research.control_verdict import for_campaign, judged_by
-    study = next(iter(sorted(Path(bundle).rglob("study.json"))), None)
-    if study is None:
-        return criteria
-    try:
-        design = design_for(ROOT, str(json.loads(study.read_text(encoding="utf-8")).get("study_id") or ""))
-    except ValueError:
-        design = None
-    judging = judged_by(design)
-    if judging is None:
-        return criteria
-    out = []
-    for criterion in criteria:
-        part = for_campaign(judging, CAMPAIGN_OF.get(criterion.get("contract")) or "")
-        out.append(part if part is not None else criterion)
-    return out
-
-
-def parts_of(criterion: dict) -> list[dict]:
-    from graph_scale_dynamics.research.control_verdict import for_campaign
-    if "campaigns" not in criterion:
-        return [criterion]
-    return [for_campaign(criterion, name) for name in criterion["campaigns"]]
-
-
 def cmd_check(args) -> int:
-    criteria = (parts_of(load_criterion(Path(args.criterion))) if args.criterion else
-                [load_criterion(path) for path in (CRITERION_2, GROWTH_CRITERION)
-                 if path.is_file()])
-    bundle = _as_folder(Path(args.bundle))
-    if not args.criterion and next(iter(bundle.rglob("study.json")), None) is None:
-        criteria = _for_a_lone_part(bundle, criteria)
-    if not args.criterion:
-        criteria = judged_in_this_study(bundle, criteria)
-    outcomes = []
-    for criterion in criteria:
-        if (next(iter(bundle.rglob("study.json")), None) is not None and not _parts(bundle, criterion)):
-            print(f"{criterion['contract']}: no campaign "
-                  f"{CAMPAIGN_OF.get(criterion['contract']) or criterion.get('campaign')} in this bundle")
-            if criterion["contract"] not in ONLY_IN_A_GROWTH_STUDY:
-                outcomes.append("missing")
-            continue
-        result = judge(criterion, chains_from_bundle(bundle, criterion), probes_from_bundle(bundle, criterion),
-                       probes_from_bundle(bundle, criterion, chain="empty"))
-        outcomes.append(result["overall"])
-        print(json.dumps(result, indent=2) if args.json else render(result))
-    return 0 if outcomes and all(o == "pass" for o in outcomes) else 1
+    from read_bundle import _unpack
+    study = json.loads((_unpack(Path(args.bundle)) / "study.json").read_text(encoding="utf-8"))
+    read = [(c, c["known_answers"]) for c in study.get("campaigns") or [] if c.get("known_answers")]
+    for campaign, result in read:
+        if args.json:
+            print(json.dumps(result, indent=2))
+        elif result.get("laws") is None:
+            print(f"campaign {campaign['campaign_id']}: {result.get('overall')}, {result.get('why')}")
+        else:
+            print(render(result))
+    if not read:
+        print("no campaign of known answers in this bundle")
+    return 0 if read and all(result.get("overall") == "pass" for _campaign, result in read) else 1
 
 
 def sandbox_rows(law: dict, spec_of_campaign: dict, sizes, seeds, simulate) -> list[dict]:
@@ -214,9 +126,8 @@ def main(argv=None) -> int:
     laws = sub.add_parser("laws", help="write the control's law set for `benchmark_campaign.py start --kind control`")
     laws.add_argument("--output", default="var/specs/positive_control_laws.json")
     laws.set_defaults(func=cmd_laws)
-    check = sub.add_parser("check", help="judge the criterion on a bundle")
+    check = sub.add_parser("check", help="what a bundle's folder judged of its campaigns of known answers")
     check.add_argument("bundle")
-    check.add_argument("--criterion", help="one criterion file; by default every committed one, each on its campaign")
     check.add_argument("--json", action="store_true")
     check.set_defaults(func=cmd_check)
     sandbox = sub.add_parser("sandbox", help="run the laws through the pipeline's own path here, no fleet")

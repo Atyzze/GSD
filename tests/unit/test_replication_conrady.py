@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import collections
 import itertools
-import json
 import math
 import random
 import statistics
@@ -247,5 +246,3 @@ def test_the_readings_of_a_scan():
     assert verdicts["C"]["verdict"] == "missed" and verdicts["C"]["as_expected"]
     assert C.parse_anneal("conrady:180@0.625x3,720@0.625;conrady_p:180@2", ["conrady", "conrady_p"]) == {
         "conrady": [(180, 0.625, 3), (720, 0.625, None)], "conrady_p": [(180, 2.0, None)]}
-
-

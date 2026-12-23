@@ -98,5 +98,3 @@ def test_the_gate_s_status_counts_its_laws_and_names_no_pattern(engine_campaign)
         assert "patterns" not in status, "the branching line was the gate's one known pattern; it left at 790"
         assert status["campaign"]["laws_by_latest_rule"] == {"no_finite_dimension": 4}
         assert not hasattr(gate_route, "retire")
-
-

@@ -11,14 +11,11 @@ import pytest
 from graph_scale_dynamics.measurements import starts as the_starts
 from graph_scale_dynamics.observability import starts_reading as F
 from graph_scale_dynamics.observability import space_score as S
-from graph_scale_dynamics.resources import committed
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import starts_check as C  # noqa: E402
-from tests.support.readings import readings
 
-READINGS = readings(ROOT)
 INPUTS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 CRITERION = INPUTS / "starts_known_answers_criterion.json"
 HONEYCOMB, CUBIC, TESSERACT = "periodic_honeycomb_lattice", "periodic_cubic_quotient", "periodic_tesseract_quotient"

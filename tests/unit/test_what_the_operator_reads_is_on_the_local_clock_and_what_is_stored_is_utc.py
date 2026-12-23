@@ -95,5 +95,3 @@ def test_the_fleet_reader_reads_both_kinds_of_log_line():
              "2026-12-19T19:30:00.000+01:00 [supervisor] research runtime up: home campaign 1\n")
     found = F.stamped_lines(lines)
     assert [utc for utc, _line in found] == ["2026-12-19T18:00:00Z", "2026-12-19T18:30:00Z"]
-
-

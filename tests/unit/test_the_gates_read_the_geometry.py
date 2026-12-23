@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 from graph_scale_dynamics.research.stability_score import score_law
 
 SIZES = [64, 256, 1024, 4096, 16384]
 FLOORS = {"d_s": 0.05, "d_V": 0.05, "d_B": 0.05, "d_w": 0.05}
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _vectors(d_s, **others):

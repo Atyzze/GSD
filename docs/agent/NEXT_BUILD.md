@@ -110,21 +110,17 @@ and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bun
     python3 tools/dex.py classes <bundle> --top 30 --json <dir>/classes.json   # every law classed (13 s at 835 laws)
     python3 tools/dashboard_soak_reading.py <bundle>                        # the dashboard's soak, from its own record (1039)
     python3 tools/read_bundle.py <bundle>                                   # the first look: build, campaigns, laws
-    python3 tools/catalogue_reading.py <bundle> --md <dir>/kinds.md        # every law's kind, the score in force
     python3 tools/replay_bundle.py <bundle>                                 # every decision replayed (13 s)
 
 The readers of the older studies (188 to 192, the counters, the costs, the gates' variants): `docs/TOOLS.md`; those gone: `docs/agent/TOOLS_ARCHIVED.md`.
 From 951 a bundle's `tables/` also holds the rows (`readings`, `rung_readings`, `zones`, `zone_edges`, `classes`,
 `law_class`, `outcomes`; `tables/README.json` names each), read as rows with no nested JSON to undo.
 
-Then "The pilots" of `docs/OPERATIONS.md`: `pilot_reading.py` and `disordered_reading.py bundle` on the unpacked
-folder, `study_baseline.py`, `fleet_reading.py`, `starts_bundle.py`, `score_list.py`. In a clone, copy the tree's
-`calibration/probe_calibration.json` first: without the table `pilot_reading.py` calls every scorer irregular. Where
-the engine cannot be compiled, `uv sync --frozen --extra dev --no-install-package gsd-engine-rs` runs every reader.
-The readers that held every decision (1 GB at 2,500 laws, about 38 GB at 100,000) read them from a disk index since
-842 (`tools/decision_index.py`): about 150 to 300 MB at 2,500 laws, flat with the study's size. What still grows with
-a batch is a reader of report 28 or of the chains table read whole, one campaign at a time (`cap_reading.py`,
-`budget_reading.py`, about 500 MB at 2,500 laws, so about 2 GB at a batch of 10,000), within the host's room.
+Then `fleet_reading.py`. Where the engine cannot be compiled, `uv sync --frozen --extra dev --no-install-package
+gsd-engine-rs` runs every reader. The readers that held every decision read them from a disk index since 842
+(`tools/decision_index.py`): about 150 to 300 MB at 2,500 laws, flat with the study's size. A bundle made with the numbered
+reports (before they left, `docs/agent/TOOLS_ARCHIVED.md`) is read by these the same; what only its reports hold is read with
+its own build's tree.
 
 A pilot's reading goes into the build's notes and its delivery's first lines, and nothing of it into `docs/readings/`.
 Say first, in one plain sentence, how the study stands against its criterion; then the choices, each with its numbers,

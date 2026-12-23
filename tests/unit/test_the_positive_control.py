@@ -4,7 +4,6 @@ import json
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import positive_control as PC  # noqa: E402
@@ -50,39 +49,15 @@ def test_the_judge_passes_what_the_criterion_expects_and_nothing_else():
     assert PC.judge(criterion, waiting)["overall"] == "incomplete"
 
 
-def test_the_check_reads_report_28_of_every_part_of_a_bundle(tmp_path):
-    rows = [{"candidate_id": cid, **value} for cid, value in
-            _chains(P1=(GLASS, TORUS, 2.0), P2=(GLASS, TORUS, 2.0), N1=(GLASS, GLASS, None),
-                    N2=(GLASS, GLASS, None)).items()]
-    part = tmp_path / "campaign_5_reports_x"
-    part.mkdir()
-    (part / "28-decision-engine.json").write_text(json.dumps(
-        {"body": {"the_record": {"structure_by_the_committed_rule": {"chains_by_law": rows}}}}))
-    result = PC.judge(PC.load_criterion(), PC.chains_from_bundle(tmp_path))
-    assert result["overall"] == "pass" and "PASS" in PC.render(result)
-
-
-def _census(n, gap, diameter):
-    component = {"size": n, "cycle_rank": n, "spectral_gap": {"value": gap}, "diameter": {"lower_bound": diameter}}
-    return {"degree_histogram": {"4": n}, "largest_component": component}
-
-
-def test_a_criterion_of_several_campaigns_is_judged_campaign_by_campaign(tmp_path):
-    from graph_scale_dynamics.research.control_verdict import load_criterion
-    from tests.support import criteria
-    criterion = load_criterion(criteria.written(tmp_path))
-    parts = PC.parts_of(criterion)
-    assert [part["campaign"] for part in parts] == list(criterion["campaigns"])
-    assert all(part["laws"] and "campaigns" not in part for part in parts)
-    assert PC.parts_of(parts[0]) == [parts[0]]
-
-
-def test_the_standing_controls_are_found_by_their_contract_s_campaign_in_a_study(tmp_path):
-    from graph_scale_dynamics.research.control_verdict import CRITERIA
-    criterion = PC.load_criterion(CRITERIA["campaign-standing-controls"])
-    assert criterion["campaign"] != "campaign-standing-controls", "its campaign field is a sentence, not the name"
-    (tmp_path / "campaign_6_reports_x").mkdir()
-    (tmp_path / "study.json").write_text(json.dumps({"campaigns": [
-        {"campaign_id": "6", "name": "campaign-standing-controls", "bundle": "campaign_6_reports_x"},
-        {"campaign_id": "7", "name": "campaign-cooling-controls", "bundle": "campaign_7_reports_x"}]}))
-    assert PC._parts(tmp_path, criterion) == [tmp_path / "campaign_6_reports_x"], "only the standing controls are judged"
+def test_the_check_says_what_the_folder_judged_and_a_bundle_without_known_answers_has_not_passed(tmp_path, capsys):
+    criterion = PC.load_criterion()
+    passed = PC.judge(criterion, _chains(P1=(GLASS, TORUS, 2.02), P2=(GLASS, TORUS, 1.98), N1=(GLASS, GLASS, None),
+                                         N2=(GLASS, "not decidable yet", None)))
+    file = tmp_path / "study.json"
+    file.write_text(json.dumps({"campaigns": [{"campaign_id": "1"}, {"campaign_id": "2", "known_answers": passed}]}))
+    assert PC.main(["check", str(tmp_path)]) == 0 and "PASS" in capsys.readouterr().out
+    unread = {"overall": "unreadable", "why": "KeyError: 'laws'"}
+    file.write_text(json.dumps({"campaigns": [{"campaign_id": "2", "known_answers": passed}, {"campaign_id": "3", "known_answers": unread}]}))
+    assert PC.main(["check", str(tmp_path)]) == 1 and "campaign 3: unreadable, KeyError" in capsys.readouterr().out
+    file.write_text(json.dumps({"campaigns": [{"campaign_id": "1"}]}))
+    assert PC.main(["check", str(tmp_path)]) == 1 and "no campaign of known answers" in capsys.readouterr().out

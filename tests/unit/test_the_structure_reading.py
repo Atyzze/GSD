@@ -142,5 +142,3 @@ def test_the_preview_artefacts_are_not_decidable():
     assert jump["finite_dimension"] is None and "structure changed" in jump["why"]
     grown = SR.verdict([rung(4096, 4.0 / 2048, 2048 ** 0.5, 0.5), rung(16384, 4.0 / 16384, 16384 ** 0.5, 1.0)])
     assert grown["finite_dimension"] is True and abs(grown["implied_spectral_dimension"] - 2.0) < 1e-6
-
-

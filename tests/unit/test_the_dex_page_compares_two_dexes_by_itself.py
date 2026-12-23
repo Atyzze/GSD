@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.operations import dex, dex3, dex_writer, focus, register
+from graph_scale_dynamics.operations import dex, dex3, focus, helper_program, register
 from graph_scale_dynamics.operations import landscape_page as P
 from graph_scale_dynamics.research import landscape
 from tests.unit.test_two_dexes_say_whether_the_landscape_changed import STARTS, _empty, _line, _row, _run, _world

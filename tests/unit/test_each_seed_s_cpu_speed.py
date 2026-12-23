@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 
 from graph_scale_dynamics.services.worker import cpu_speed as S
 
@@ -34,5 +33,3 @@ def test_the_cpu_it_ran_on_is_read_where_the_host_says():
         assert cpu >= 0
         speed = S.cpu_speed({"sampling_checkpoint": {}}, 0, 1.0)
         assert speed["cpu"] is not None and speed["cpus_allowed"] >= 1
-
-

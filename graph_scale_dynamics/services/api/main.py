@@ -53,8 +53,7 @@ from graph_scale_dynamics.services.api.host import (
     _HOST_SNAPSHOT, _note_swallowed, host_snapshot,
 )
 from graph_scale_dynamics.services.api.overview import (
-    _age_seconds, _candidate_stability, _ensemble_code_for, _published_channels, _stranded_work_alerts,
-    _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
+    _age_seconds, _candidate_stability, _ensemble_code_for, _published_channels, _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
     public_row,
 )
 
@@ -293,7 +292,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
     ledger_shelf = snapshots.Shelf("memory ledger", _build_ledger, slots=dashboard_db_slots, pool=dashboard_pool)
     capacity_view = capacity.View(dashboard_db_slots, dashboard_pool, overview_shelf, landscape_refreshing,
                                   heavy_refreshing, parts=parts_kept)
-    capacity_view.shelve(ledger_shelf)
+    capacity_view.shelve(ledger_shelf, readings_route.study_route.shelf(db_path, slots=dashboard_db_slots, pool=dashboard_pool))
 
     class Handler(BaseHTTPRequestHandler):
         dashboard_capacity = capacity_view
@@ -611,9 +610,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         "expected_path": str(target),
                     })
                     return
-                if len(parts) == 3 and parts[2] in ("cells", "table"):
-                    self._json(document if parts[2] == "table" else {
-                        "available": True, "path": str(target), "source": kind, "cells": document.get("cells") or {}})
+                if len(parts) == 3 and parts[2] == "cells":
+                    self._json({"available": True, "path": str(target), "source": kind, "cells": document.get("cells") or {}})
                     return
                 if len(parts) == 3:
                     self._json({"error": "unknown calibration resource"}, 404)
@@ -638,16 +636,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 self._json({"available": True, "path": str(target), "source": kind,
                             "cell_count": len(document.get("cells") or {}), **summary})
                 return
-            if parts[:2] == ["api", "performance"] and len(parts) == 3:
-                try:
-                    with Repo(db_path) as repo_for_evidence:
-                        from graph_scale_dynamics.observability import fleet_stalls
-                        self._json(dict(evidence_sources.performance_payload(repo_for_evidence, str(parts[2])),
-                                        fleet_stalls={"said": fleet_stalls.SAID,
-                                                      "moments": fleet_stalls.kept(calibration_root_path.parent)}))
-                except Exception as exc:
-                    self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-                return
             if parts[:2] == ["api", "schema"] and len(parts) == 2:
                 try:
                     with Repo(db_path) as repo_for_evidence:
@@ -659,23 +647,6 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 if not self._privileged():
                     return self._json({"error": "admin token required: the services' console is the admin's"}, 403)
                 return admin_view.supervisor_log(self, calibration_root_path.parent)
-            if parts[:2] == ["api", "stranded"] and len(parts) == 3:
-                try:
-                    with Repo(db_path) as repo_for_evidence:
-                        campaign = repo_for_evidence.campaign(str(parts[2]))
-                        if campaign is None:
-                            self._json({"error": "unknown campaign"}, 404)
-                            return
-                        version = (campaign.get("spec") or {}).get("analysis_version", ANALYSIS_VERSION)
-                        alerts = _stranded_work_alerts(repo_for_evidence, str(parts[2]), version)
-                        stranded = next((a for a in alerts if a.get("code") == "STRANDED_SCIENTIFIC_WORK"), None)
-                        ids = [c.get("candidate_id") for c in ((stranded or {}).get("candidates") or [])]
-                        payload = evidence_sources.stranded_payload(repo_for_evidence, str(parts[2]), ids)
-                        payload["alert"] = stranded
-                        self._json(payload)
-                except Exception as exc:
-                    self._json({"error": f"{type(exc).__name__}: {exc}"}, 500)
-                return
             if parts == ["api", "memory-ledger"]:
                 kept, _age, _refreshing, error = ledger_shelf.ask("ledger", LEDGER_SECONDS,
                                                                   wait=dashboard_limit.first_wait(self))

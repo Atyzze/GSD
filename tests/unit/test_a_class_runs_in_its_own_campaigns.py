@@ -111,5 +111,3 @@ def test_the_zone_search_s_campaigns_are_the_class_s_own(monkeypatch):
     focus.class_campaigns(repo, state, "aaaa1", "0")
     assert state["campaigns"]["E"] == "21", "the class's search goes on where it ran"
     assert "21" in focus.every_campaign(state)
-
-

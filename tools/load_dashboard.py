@@ -413,7 +413,7 @@ class Tab:
 def press(browser: Browser, every: float) -> None:
     while every > 0 and not browser.run.stop.wait(every):
         browser.ask("make-bundle", "/api/study-bundles/export", method="POST", admin=True,
-                    body={"campaign_id": "1", "action": "start"})
+                    body={"action": "start"})
 
 
 def summary(rows: list[dict], start: float, end: float = float("inf")) -> dict:

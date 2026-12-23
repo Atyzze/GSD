@@ -22,7 +22,7 @@ def five_chains():
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import study_design as SD
-    from tests.unit.test_a_designed_study_runs_its_starts import LAW, ROOT
+    from tests.unit.test_a_designed_study_runs_its_starts import LAW
     from tests.support import designs, starts
     design = designs.of_four_starts()
     design.pop("starts_reading")
@@ -153,5 +153,3 @@ def test_the_page_draws_every_chain_the_reader_writes(five_chains, tmp_path):
                             capture_output=True, text=True, timeout=180,
                             env={**os.environ, "GSD_TWO_CHAINS_PAYLOAD": str(path)})
     assert result.returncode == 0 and "two chains drawn from the reader's payload" in result.stdout, result.stdout
-
-

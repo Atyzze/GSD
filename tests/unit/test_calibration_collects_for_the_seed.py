@@ -99,5 +99,3 @@ def test_a_finished_table_becomes_the_seed_and_never_the_live_table(tool, tmp_pa
     assert seeded["contract"] == C.CONTRACT and len(seeded["cells"]) > 1550
     with pytest.raises(SystemExit, match="never probe_calibration.json"):
         tool.install_seed(packed, ROOT, target=tmp_path / C.DURABLE_NAME)
-
-

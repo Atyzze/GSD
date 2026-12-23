@@ -7,6 +7,8 @@ from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services.api import dashboard_limit
 
 REPORT_ROOT: Path | None = None
+SHELF, OPERATIONS, EXPORT = "study", "operations", "export"
+REREAD_SECONDS = {OPERATIONS: 60.0, EXPORT: 2.0}
 PATHS = "use GET /api/study-bundles, or POST /api/study-bundles/export or /api/study-bundles/delete"
 NO_FOLDER = "this runtime has no folder to write into, so no study bundles"
 
@@ -31,22 +33,16 @@ def delete(base: Path, filename: str) -> dict:
     return {"deleted": filename, "freed_bytes": freed, "left": len(index["bundles"])}
 
 
-def operations(db_path: str) -> dict:
-    from graph_scale_dynamics.observability import study_operations
-    with Repo(db_path) as repo:
-        return study_operations.reading(repo)
-
-
 def get(handler, db_path: str, parts: list[str]) -> None:
-    from graph_scale_dynamics.operations import study_export
     from graph_scale_dynamics.reporting.study_bundle import read_index
     if len(parts) != 2:
         return handler._json({"error": PATHS}, 404)
-    found = dashboard_limit.cached(handler, ("study-operations", db_path), lambda: operations(db_path))
-    with Repo(db_path) as repo:
-        export = study_export.state(repo)
-    return handler._json(dict(operations=found, export=export, bundles=read_index(REPORT_ROOT).get("bundles") if REPORT_ROOT else [],
-                              access=handler._access_payload()))
+    shelf_of, found = handler.dashboard_capacity.shelves[SHELF], {}
+    for key, seconds in REREAD_SECONDS.items():
+        found[key], _age, _refreshing, error = shelf_of.ask(key, seconds, wait=dashboard_limit.first_wait(handler))
+        if found[key] is None:
+            return handler._json({"error": error or "the study is being read", "retryable": True}, 503)
+    return handler._json(dict(found, bundles=read_index(REPORT_ROOT).get("bundles") if REPORT_ROOT else [], access=handler._access_payload()))
 
 
 def _body(handler, max_bytes: int) -> dict | None:
@@ -76,6 +72,8 @@ def post(handler, db_path: str, parts: list[str], max_bytes: int) -> None:
         with Repo(db_path) as repo:
             said, code = study_export.request(repo, str(body.get("action") or "start"), db=db_path,
                                               root=Path(REPORT_ROOT).parent.parent)
+        if code < 400:
+            handler.dashboard_capacity.shelves[SHELF].put(EXPORT, said)
         return handler._json(said, code)
     filename = str(body.get("filename") or "")
     try:

@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 
-from graph_scale_dynamics.observability import starts_reading as F
 from graph_scale_dynamics.observability import law_score as L
 
 HONEYCOMB, CUBIC, TESSERACT = "periodic_honeycomb_lattice", "periodic_cubic_quotient", "periodic_tesseract_quotient"

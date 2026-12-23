@@ -179,8 +179,7 @@ after it has had its longer run. The other way, from smaller sizes to larger, is
 size's floor"), which such a design arms from the same size or a smaller one (`study_design.lengths_agree`).
 A seed resumed from its last saved chunk counts the work before that save once, as its accounting is cumulative.
 Every decision records how much of its budget each seed used (`facts.budget_use`; `facts.budget_ended`, which seeds
-ended at it), and report 28 bands the seeds (under 1%, 1-10%, 10-50%, 50-100%, reached) by where the engine lands each
-law. **A seed that cannot start is not started** (`budget_gate`): before a decision buys the next size, its first chunk
+ended at it). **A seed that cannot start is not started** (`budget_gate`): before a decision buys the next size, its first chunk
 is predicted from the law's own seeds a size below (`first_chunk_prediction`, `facts.first_chunk`), and a law whose
 first chunk would not fit is stopped as `over_budget`, a price and not a verdict: no let-through, and the ledger does
 not count it, unless a design sets `ledger_counts_priced` (841, study 173): then the verdicts such a law carried
@@ -331,8 +330,7 @@ not compound, and no gate confirms; and park a law the dimension test reads only
 their shape (`kept_shape_park`, rule 11). **Since 790** the ledger also counts, at each gate and size, the laws it held
 back (`held`, each once) and, where the laws' scores are known, how many of those it let through score above zero
 and the best of them (`scored`, `best_score`, `best_law`): each batch's landscape scores its own laws and the study
-view adds them; a bundle's ledger lists each counter's let-through laws (`laws`), which `tools/study_baseline.py`
-scores law by law. Home shows it all in the gates box under the fleet ladder. **Since 794** a design may give a gate
+view adds them; a bundle's ledger lists each counter's let-through laws (`laws`). Home shows it all in the gates box under the fleet ladder. **Since 794** a design may give a gate
 its own share from `let_through_from` (`gate_shares`, pairs of a gate and a share, ahead of `ab_share`): 1 records
 the gate and holds no law back by it, 0 closes it; a gate's own share does not move when it confirms, so study 173's
 six acting gates let a tenth through at every size (the operator, 2026-11-21: the let-through stays a tenth through
@@ -473,7 +471,7 @@ says whether each buying rule's reason held at the next rung.
 
 **The dimension rule** (732; `Policy.dimension_extends`, off at its default and left out of the fingerprint there):
 the rule is the engine's, and a design turns it on by name in its own `engine` block. The decider reads each chain's dimension with the starts' reading (`research/dimension_rule.block`: the dimension test of 729 on
-the columns report 28 keeps for every chain; since 741 a chain counts only where its last usable size is the law's own,
+each chain's values by size; since 741 a chain counts only where its last usable size is the law's own,
 so a chain dense, in pieces or unread at the size decided extends nothing, and the block names it, `not_read_at`). Where
 the starts' rule would park a law (any of its four parks) or the bar would park it `not_promising`, and a chain reads
 dimensional, the law gets the next size instead (`dimension_shows`, before the park's let-through), its decision naming
@@ -510,9 +508,7 @@ let-through's share is never held.
 Every place the engine stops compute is a gate (`decisions/gates.py`), in the order a law meets them (the operator:
 "our entire selection mechanism should in effect be a tree of those gates"). A gate's let-through is a fair sample of
 what it sees and buys one rung, so it measures whether the gate's reading changes a rung later. Every study learns
-every gate from its own decisions ("784's one let-through rule"). Report 28's gate tree still follows each law let through to its end within its campaign (`salt_ledger` in it):
-missed if the committed rule read a finite dimension at a later rung, clean if it ended without one, open while it
-goes on.
+every gate from its own decisions ("784's one let-through rule").
 
 **The first gate on the base block** (782, `nothing_read`; the operator, 2026-11-14 18:37: "did any of the chains read
 anything at any of the first 4 base rungs? If no, then we can probably drop the law ... we're just gonna have to run a
@@ -523,11 +519,7 @@ until it confirms.
 
 No share goes past `failed` (nothing to let through), `deep_lane_full` (a queue, not a verdict), `not_promising` or `early_stage` (a label while its switch
 is off). `no_plateau` and the structure gate let a share through in the rules and none in practice, since they fire
-into 262,144 and from 65,536; nor do the starts' parks at 65,536. Report 28's `gate_tree` (`research/gate_tree.py`;
-side by side in the bundle's `gate_trees.html`) counts the tree: per gate, what it withheld and let through, and
-whether its let-through laws settled d_s later as often as those that went on by their own reading (the gate's cost);
-for the structure gate its own reading a rung later (`salt_next_rung_reading`), since a law with no structure settles
-d_s by construction.
+into 262,144 and from 65,536; nor do the starts' parks at 65,536.
 
 ### A law run on by word (`decisions/by_word.py`, 864)
 
@@ -549,7 +541,7 @@ The dimensional class, the control-family match, the anchors (entered by the ope
 3 standard errors, with where the plateau ran, the break and whether it went toward the gap exponent's dimension). The
 control-family match reads d_s against the giant component's mean degree (the operator, 2026-10-31 19:00). The law score and the family match only order a lane's waiters. The structure read
 three ways (the committed rule; the half-volume radius against the giant's size over 4,096 to 262,144; the local d_s
-against the gap's, within 0.4) and the predicted mean degree (report 28's `law_ledger`) decide nothing. The scores are
+against the gap's, within 0.4) and the predicted mean degree decide nothing. The scores are
 `docs/ARCHITECTURE.md`'s.
 
 ### Where the code's names and the readings' words disagree
@@ -557,12 +549,10 @@ against the gap's, within 0.4) and the predicted mean degree (report 28's `law_l
 * Three connectivity floors: the engine's `disconnected` stop (`engine.policy.connectivity_floor`, 0.5), the probe
   bucket at the campaign's limit (`limits.connectivity_floor`, 0.9 by default, 0.5 in the survey), and the
   landscape's own when a spec names none (`research/landscape_audit.CONNECTIVITY_FLOOR`, 0.9). The standing that
-  orders the lane waiters reads the spec's floor, as the reports do. The names stay (837): each is a recorded key,
+  orders the lane waiters reads the spec's floor. The names stay (837): each is a recorded key,
   a campaign's spec, an engine policy's fingerprint or every report's bucket counts, and a rename moves recorded data
   for no new reading.
 * `DEGRADED_WITH_N` means "the probe stopped reading at a larger N", not "drifting".
-* Report 28 names the stop losses' sample `audit_sample`, and its reading says a held law runs when nothing better
-  waits; each verdict's own let-through is the sample, and no unsettled law is held.
 
 ## The engine
 
@@ -582,7 +572,7 @@ rest) keeps every measurement, a finding about how far a law's geometry could be
 `no_diffusive_window` is unreachable and stays in `PARKING_RULES` so a decision recorded under it still reads as a
 park. A decision that raises is an `engine_decision_failed` event. The candidate page shows every decision a law
 received with the numbers it read; the Top 100 is ordered by the law score, the engine's last decision on every row. A
-held law owns no work by design: the System page, report 14 and the capacity verdict count holds beside the stranded
+held law owns no work by design: the System page and the capacity verdict count holds beside the stranded
 laws, never among them.
 
 ## How a rung is judged thermalized

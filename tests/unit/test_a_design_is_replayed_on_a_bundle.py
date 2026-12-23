@@ -37,7 +37,7 @@ def bundle(tmp_path_factory):
     (root / "tables").mkdir(parents=True)
     _, recorded = D.design_policy("172")
     policy = policy_from_inputs(recorded)
-    rows, seeds, number = [], [], 0
+    rows, chains, number = [], [], 0
     for law, (degree, cut_at) in LAWS.items():
         for sizes in ((64,), (64, 256), (64, 256, 1024)):
             number += 1
@@ -46,14 +46,12 @@ def bundle(tmp_path_factory):
             rows.append({"campaign_id": "1", "candidate_id": law, "decision_id": f"{number:020d}-d",
                          "at_n": sizes[-1], "action": made.action, "rule": made.rule, "next_n": made.next_n,
                          "inputs_json": json.dumps(decision_inputs(law, rungs, policy))})
-            seeds += [[list(LAWS).index(law), sizes[-1], i, SECONDS[sizes[-1]], 0.5, 0.25] for i in range(3)]
+            chains += [{"campaign_id": "1", "candidate_id": law, "n": sizes[-1], "seed": seed, "chain": chain, "seconds": SECONDS[sizes[-1]] / 2}
+                       for seed in range(3) for chain in ("empty", "given")]
     with gzip.open(root / "tables" / "decisions.ndjson.gz", "wt", encoding="utf-8") as out:
         out.write("\n".join(json.dumps(row) for row in rows) + "\n")
-    report = root / "campaign_1_reports_2026-11-21T00-00-00Z_x"
-    report.mkdir()
-    body = {"seeds": {"columns": ["law", "n", "seed", "simulation_seconds", "d_s_seconds", "d_V_seconds"],
-                      "laws": list(LAWS), "rows": seeds}, "every_chain": {"laws": {}}}
-    (report / "28-decision-engine.json").write_text(json.dumps({"body": body}), encoding="utf-8")
+    with gzip.open(root / "tables" / "chains.ndjson.gz", "wt", encoding="utf-8") as out:
+        out.write("\n".join(json.dumps(row) for row in chains) + "\n")
     return root
 
 
@@ -65,7 +63,7 @@ def test_a_design_on_its_own_bundle_ends_each_law_where_the_record_does(bundle):
     at = found["by_size"]
     assert at["256"]["recorded_only"] == {} and at["256"]["cut_seed"] == 1, "172 has no cut gate: nothing recorded"
     assert at["1024"]["stops"] == {"empty": 1} and at["1024"]["goes_on"] == 2
-    assert at["64"]["seconds_a_law"] == pytest.approx(3 * (2.0 + 0.75))
+    assert at["64"]["seconds_a_law"] == pytest.approx(3 * 2.0)
 
 
 def test_173_s_design_records_the_cut_and_holds_no_law_by_it(bundle):
@@ -94,6 +92,6 @@ def test_the_projection_carries_each_size_s_shares_to_the_design_s_laws(bundle):
     sizes = found["projected"]["sizes"]
     assert sizes["64"]["laws"] == 300 and sizes["1024"]["laws"] == 300
     assert sizes["1024"]["stopped"] == 100.0 and sizes["1024"]["stops"] == {"empty": 100.0}
-    assert sizes["64"]["core_hours"] == pytest.approx(round(300 * 3 * 2.75 / 3600, 1))
+    assert sizes["64"]["core_hours"] == pytest.approx(round(300 * 3 * 2.0 / 3600, 1))
     text = D.render(found)
     assert "projected on 300 laws" in text and "the gates that act: disconnected, empty, too_dense" in text

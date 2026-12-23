@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
-
-BASE_SIZES = [64, 256, 1024, 4096, 16384]
 
 
 def _real_rung_summary() -> dict:

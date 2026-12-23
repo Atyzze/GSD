@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 
 import pytest
 
@@ -100,5 +99,3 @@ class TestRustEngineIdentity:
         assert engines["rust"]["fingerprint"].startswith("rs:")
         assert len(engines["python"]["fingerprint"].split(":", 1)[1]) == 16
         assert "+" in engines["rust"]["fingerprint"]
-
-

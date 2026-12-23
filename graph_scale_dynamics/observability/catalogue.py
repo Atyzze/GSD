@@ -20,10 +20,6 @@ def rule() -> dict:
     return catalogue()["rule"]
 
 
-def kinds() -> list[str]:
-    return [entry["id"] for entry in catalogue()["categories"]]
-
-
 def names() -> dict[str, str]:
     return {entry["id"]: entry["name"] for entry in catalogue()["categories"]}
 

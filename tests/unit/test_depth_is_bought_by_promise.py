@@ -15,7 +15,6 @@ from graph_scale_dynamics.decisions.engine import (
     PARKING_RULES, RUN_NEXT, STOP, Decision, Policy, Rung, Seed, decide)
 from graph_scale_dynamics.decisions.every_chain import decide_every_chain
 from graph_scale_dynamics.decisions.replay import replay_matches
-from graph_scale_dynamics.research import gate_tree as T
 from graph_scale_dynamics.research.stability_score import score_block
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -318,18 +317,6 @@ def test_the_apart_look_reads_the_class_history():
     assert (selected.rule, selected.priority) == (FS.APART, 1)
     plain = FS.decide(LAW, chosen(), reading({1024: "remembers", 4096: "remembers"}), EVERY, BASE)
     assert (plain.rule, plain.priority) == (FS.APART, 2)
-
-
-def _row(law, at_n, next_n, rule, *, action=RUN_NEXT, classes=None, settled=None, salted_from=None, i=0):
-    facts = {}
-    if classes is not None:
-        facts["starts_reading"] = {"decided": True, "classes": {str(n): c for n, c in classes.items()}}
-    if settled is not None:
-        facts["d_s_settled"] = settled
-    if salted_from:
-        facts["salted_from"] = {"rule": salted_from}
-    return {"decision_id": f"{i:04d}", "law": law, "at_n": at_n, "next_n": next_n, "rule": rule, "action": action,
-            "facts": facts}
 
 
 def test_the_deep_salt_is_at_most_half_a_percent():

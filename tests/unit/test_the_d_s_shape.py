@@ -77,12 +77,3 @@ def test_the_estimator_closure_does_not_hold_it():
     from graph_scale_dynamics.calibration.fingerprint import measurement_closure
     assert not any(path.endswith("d_s_shape.py") for path in measurement_closure()), (
         "outside the estimator closure, so no calibration cell moves")
-
-
-def _m(law, n, seed, d_s, se=0.1, drift=None):
-    metrics = {"d_s": {"valid": True, "d_s": d_s, "se": se}}
-    if drift is not None:
-        metrics["d_s_shape"] = {"measured": True, "drift_in_window": drift}
-    return {"candidate_id": law, "n": n, "seed": seed, "metrics": metrics}
-
-

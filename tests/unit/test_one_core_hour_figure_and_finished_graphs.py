@@ -35,5 +35,3 @@ def test_a_finished_graph_is_one_start_s_seed_once_however_many_jobs_ran_it():
     assert "COUNT(DISTINCT (candidate_id,start,seed)) FILTER (WHERE status='done' AND result_artifact IS NOT NULL) " \
            "AS finished" in sql
     assert "COUNT(DISTINCT (candidate_id,start,seed)) AS bought" in sql
-
-

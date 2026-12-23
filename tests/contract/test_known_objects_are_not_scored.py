@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import ast
-import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,5 +53,3 @@ def test_the_score_does_not_reach_into_the_calibration_cells():
     assert offenders == [], (
         "a scoring path reached into the calibration cells: "
         f"{offenders}. Known objects are measured, never scored.")
-
-

@@ -66,5 +66,3 @@ def test_the_holders_of_shared_memory_are_named(tmp_path, monkeypatch):
     lines = S.summary_lines({"tmpfs_mounts": mounts, "processes": found})
     assert "tmpfs /data/old/var/scratch: 30.0 GiB in files" in lines
     assert "postgres cluster /data/old/pg: 8.0 GiB shared (2 process(es))" in lines
-
-

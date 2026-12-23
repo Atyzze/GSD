@@ -4,11 +4,8 @@ from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
-from pathlib import Path
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
@@ -19,7 +16,7 @@ def servers(tmp_path):
         "unused", str(tmp_path), "token", 8765, bind_host="127.0.0.1"))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-        allowed_hosts=(), base_path="", report_root=None))
+        allowed_hosts=(), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     yield api.server_address[1], web.server_address[1]
@@ -111,7 +108,7 @@ def test_a_500_names_its_exception_only_to_a_request_that_carries_the_admin_toke
     api = ThreadingHTTPServer(("127.0.0.1", 0), Failing)
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-        allowed_hosts=(), base_path="", report_root=None))
+        allowed_hosts=(), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

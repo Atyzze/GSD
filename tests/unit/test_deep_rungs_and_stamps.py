@@ -69,5 +69,3 @@ def test_a_pre_384_phenotype_still_scores_on_its_base_block():
             del stale[key]
     scored = score_phenotype(stale, floors=FLOORS)
     assert scored["valid_rungs"]["d_s"] == 7
-
-

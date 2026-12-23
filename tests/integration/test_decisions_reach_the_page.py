@@ -111,5 +111,3 @@ def test_the_ladder_counts_each_seed_that_ended_at_its_budget_once_at_its_rung(a
         rows = {int(r["n"]): r for r in rung_distribution_for(repo, campaign_id)}
     assert rows[4096]["budget_ended_seeds"] == 2, "two seeds counted once, however many decisions name them"
     assert rows[4096]["stopped_by_rule"] == {} and rows[4096]["stopped"] == 0, "a seed at its budget stops no law"
-
-
