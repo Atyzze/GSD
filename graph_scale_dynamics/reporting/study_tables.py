@@ -7,6 +7,7 @@ import math
 
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.domain.names import PROBES
+from graph_scale_dynamics.scheduling import fleet_engine
 
 TABLES_CONTRACT = "gsd-study-tables-1"
 START_ENDS = "start_ends"
@@ -230,7 +231,7 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
                 "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
                 "floor", "under_its_floor", "floor_asked", "floor_waited", "accepted_by_kind", "start_counts",
-                "largest_piece", "artifact", "probes", "census")
+                "largest_piece", "artifact", "probes", "census", "engine")
 SEED_PROBES = (("d_s", "d_s"), ("d_V", "d_V_window"), ("d_B", "d_B"), ("d_w", "d_w"))
 CENSUS_DROPPED = ("limits", "n", "seconds")
 BELOW_DROPPED = {"cliques": ("work",), "largest_component": ()}
@@ -499,7 +500,7 @@ def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
     among = f"AND j.candidate_id IN ({','.join('?' for _ in only)}) " if only else ""
     for cid in campaign_ids:
         cid, after = str(cid), ""
-        weights = work_weights_of(repo, cid)
+        weights, spans = work_weights_of(repo, cid), fleet_engine.spans(repo.conn)
         while True:
             rows = repo.conn.execute(
                 "SELECT j.job_id,j.candidate_id,j.n,j.seed,j.replicate,j.exec_sweeps_multiplier AS multiplier,"
@@ -522,7 +523,7 @@ def chain_rows(repo, campaign_ids, store, laws=None, kept=None):
                        "n": n, "seed": row["seed"], "replicate": row["replicate"],
                        "sweeps_multiplier": row["multiplier"], "audit": bool(row["audit"]),
                        "seed_peak_memory_bytes": row["memory"], "recorded_utc": row["done_utc"],
-                       "artifact": row["artifact"]}
+                       "artifact": row["artifact"], "engine": fleet_engine.at(spans, row["done_utc"])}
                 summed = summed_seconds(dict(row).get("chain_seconds") if seconds is None
                                         else seconds.get(str(row["job_id"])))
                 artifact = (f"{row['compact_artifact']}|{json.dumps(weights, sort_keys=True)}"

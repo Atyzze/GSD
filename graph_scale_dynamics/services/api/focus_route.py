@@ -170,6 +170,10 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
     if do == "dex_level":
         from graph_scale_dynamics.operations import dex_level
         return {"ok": True, "did": do, "dex_level": dex_level.press(repo, body.get("n"))}
+    if do in ("engine_bench", "engine_bench_stop"):
+        from graph_scale_dynamics.operations import engine_bench
+        return {"ok": True, "did": do, "bench": engine_bench.press(repo, body.get("n"), body.get("engines")) if do == "engine_bench"
+                else engine_bench.stop(repo)}
     if do == "bring_back":
         from graph_scale_dynamics.operations import retired
         return {"ok": True, "did": do, **retired.pressed(repo, body.get("laws"), import_folder())}
@@ -259,10 +263,11 @@ def film(handler, repo, query: dict) -> bool:
 def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
-                     ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"]):
+                     ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
+                     ["api", "focus", "engines"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -272,6 +277,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 since = (asked.get("since") or [None])[0]
                 return handler._json(pages.listing(repo, since) if parts[-1] == "classes" else
                                      pages.page(repo, (asked.get("number") or [""])[0], since))
+            if parts[-1] == "engines":
+                from graph_scale_dynamics.operations import engine_bench
+                number = (asked.get("bench") or [""])[0]
+                return handler._json(engine_bench.reading(repo, workers_of(repo), int(number) if number.isdigit() else None))
             if parts[-1] == "dex-progress":
                 return handler._json(dex_progress_of(repo))
             if parts[-1] == "class-films":

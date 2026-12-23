@@ -1,5 +1,5 @@
 # The C and assembly engines
 
-Status: not built; the plan is `docs/agent/APPEND_ONLY_PLAN.md` (the reference set is four implementations of the
-engine, Python and Rust today, C and x86-64 assembly to come, each admitted by the conformance vectors it reproduces
-to the bit). Named here at 1050 so the tree holds every idea not yet in the code.
+Status: built. C at 876 and the first assembly engine, of five terms, at 877; the vector engine, every term on AVX-512, beside them. Each reproduces the
+reference to the bit (`docs/ARCHITECTURE.md`, "The engines"), and the Engines page races them on one law of each class of the dex. What is left: the
+conformance vectors filed in the ledger (`docs/agent/APPEND_ONLY_PLAN.md`, R1 and R2), and energy beside time and memory.
