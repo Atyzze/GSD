@@ -2,9 +2,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 enum { EDGES, DEGREE_SQUARES, WEDGES, TRIANGLES, TRIANGLE_OVERLAP, SQUARES, SQUARE_OVERLAP, INDUCED_SQUARES,
        NEIGHBOUR_GRADIENT, ANCHOR, ANCHOR_ABS, DEGREE_CUBES, DEGREE_FOURTHS, TERMS };
+enum { ENDED_BY_SPAN, ENDED_BY_EVENTS, ENDED_BY_CAP, ENDED_BY_SECONDS, ENDED_AT_REST };
 enum { TIME, KEPT_EDGES, KEPT_DEGREE_SQUARES, KEPT_TRIANGLES, KEPT_SQUARES, KEPT_ENERGY, KEPT };
 
 #define LARGEST 1024
@@ -206,8 +208,9 @@ static void keep(double *out, int batches, double span, double from, double to, 
 }
 
 int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, int anchor, int anchor_abs, double beta,
-                      int zero_temperature, uint64_t seed, double burn, double span, int batches, int64_t most,
-                      double *out, int *edges_out, int *m_out, int64_t *events, int64_t *last_fall, double *rate_left) {
+                      int zero_temperature, uint64_t seed, double burn, double span, int batches, int64_t most, int most_edges,
+                      double seconds, double *out, int *edges_out, int *m_out, int64_t *events, int64_t *last_fall,
+                      double *rate_left, int *ended) {
     Graph *g = opened(n, m, edges, coupling, anchor, anchor_abs, beta, zero_temperature, seed);
     double *rates = calloc((size_t)n * n, sizeof *rates), *of_row = calloc(n, sizeof *of_row);
     if (!g || !rates || !of_row) {
@@ -216,7 +219,7 @@ int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, in
         free(of_row);
         return -1;
     }
-    double now[KEPT] = {0}, clock = -burn, total = 0;
+    double now[KEPT] = {0}, at = -burn, total = 0, stop = (double)clock() / CLOCKS_PER_SEC + seconds;
     now[KEPT_EDGES] = m;
     for (int a = 0; a < n; a++) {
         now[KEPT_DEGREE_SQUARES] += (double)g->degree[a] * g->degree[a];
@@ -233,10 +236,12 @@ int gsd_heat_bath_run(int n, int m, const int *edges, const double *coupling, in
     *events = *last_fall = 0;
     for (;;) {
         total = sum(of_row, 0, n);
-        double until = total > NOTHING_LEFT ? clock + 1 / total : INFINITY;
-        keep(out, batches, span, clock, until, now);
-        clock = until;
-        if (clock >= span || *events >= most) break;
+        double until = total > NOTHING_LEFT ? at + 1 / total : INFINITY;
+        keep(out, batches, span, at, until, now);
+        at = until;
+        *ended = total <= NOTHING_LEFT ? ENDED_AT_REST : at >= span ? ENDED_BY_SPAN : *events >= most ? ENDED_BY_EVENTS
+                 : now[KEPT_EDGES] > most_edges ? ENDED_BY_CAP : (double)clock() / CLOCKS_PER_SEC > stop ? ENDED_BY_SECONDS : -1;
+        if (*ended >= 0) break;
         double pick = uniform(g) * total;
         int a = 0, b;
         while (a < n - 2 && pick >= of_row[a]) pick -= of_row[a++];

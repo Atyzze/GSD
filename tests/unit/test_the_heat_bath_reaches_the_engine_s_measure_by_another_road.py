@@ -80,7 +80,7 @@ def test_the_two_mechanisms_settle_on_the_same_graphs_above_zero_temperature():
 def test_at_zero_temperature_it_knows_when_nothing_can_move():
     law = _law(("edge_count", -1.0, None), ("wedge_count", 0.7, None), zero_temperature=True)
     done = heat_bath.run(law, 40, [], 1, span=heat_bath.FOREVER)
-    assert done["rate_left"] == 0 and done["events"] >= len(done["edges"]) > 0
+    assert done["ended"] == "at_rest" and done["rate_left"] == 0 and done["events"] >= len(done["edges"]) > 0
     present = {tuple(edge) for edge in done["edges"]}
     pairs = [(a, b) for a in range(40) for b in range(a + 1, 40)]
     assert all((-change if pair in present else change) > 0 for pair, change in zip(pairs, heat_bath.changes(law, 40, done["edges"]), strict=True))
@@ -102,3 +102,10 @@ def test_what_it_cannot_run_is_refused():
         heat_bath.changes(_law(("ollivier_curvature", 1.0, None)), 8, [])
     with pytest.raises(ValueError, match="twice"):
         heat_bath.changes(MIXED, 8, [(0, 1), (1, 0)])
+
+
+def test_a_law_that_fills_the_graph_is_stopped_at_the_cap_and_a_long_run_at_its_seconds():
+    fills = heat_bath.run(_law(("edge_count", -1.0, None)), 40, [], 1, span=heat_bath.FOREVER, cap=8.0)
+    assert fills["ended"] == "mean_degree_cap" and len(fills["edges"]) == 161
+    assert heat_bath.run(MIXED, 40, [], 1, span=heat_bath.FOREVER, seconds=0.05)["ended"] == "seconds"
+    assert heat_bath.run(MIXED, 40, [], 1, span=heat_bath.FOREVER, most=500)["events"] == 500

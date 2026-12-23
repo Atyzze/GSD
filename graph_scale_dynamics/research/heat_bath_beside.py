@@ -19,8 +19,11 @@ ENGINES = ("rust", "c", "vector")
 CAP = 32.0
 BATCHES = 40
 APART = 4.0
-SETTLED = {"sweeps_first": 3000, "sweeps": 40000, "points": 20, "time_first": 60.0, "time": 1200.0, "events": 400_000}
-AT_REST = {"sweeps": 2000, "events_a_node": 60}
+SWEEPS = 16_000
+POINTS_A_SWEEP = 32
+SECONDS = 6.0
+RESOLVED = 1e-3
+AT_REST = {"mean_degree": 8.0, "sweeps": 2000, "events_a_node": 60, "seconds": 60.0}
 READ = ("edges", "degree_square_sum", "energy")
 
 
@@ -76,32 +79,44 @@ def _read(batches) -> dict:
 
 
 def _by_the_engine(runner, spec, n, edges, seed) -> dict:
-    rng = random.Random(seed)
-    held, seconds, taken, batches = chain(runner, spec, n, edges, rng, SETTLED["sweeps_first"] * n)["edges"], 0.0, 0, []
-    moves = SETTLED["sweeps"] * n // BATCHES
+    rng, moves = random.Random(seed), SWEEPS * n // BATCHES
+    first = chain(runner, spec, n, edges, rng, moves * BATCHES // 4, cap=CAP)
+    if first["capped"]:
+        return {"ended": "mean_degree_cap"}
+    held, taken, batches = first["edges"], 0, []
     for _batch in range(BATCHES):
-        done = chain(runner, spec, n, held, rng, moves, SETTLED["points"])
-        held, seconds, taken = done["edges"], seconds + done["seconds"], taken + done["taken"]
+        done = chain(runner, spec, n, held, rng, moves, moves // max(1, n // POINTS_A_SWEEP))
+        held, taken = done["edges"], taken + done["taken"]
         batches.append([statistics.fmean(point["edges"] for point in done["points"]), n * statistics.fmean(point["degree_second_moment"] for point in done["points"]),
                         statistics.fmean(point["energy"] for point in done["points"])])
-    return {**_read(batches), "seconds": seconds, "steps": moves * BATCHES, "taken": taken}
+    return {**_read(batches), "ended": "span", "moves": moves * BATCHES, "taken": taken, "held": held}
+
+
+def _seconds_a_move(runner, spec, n, edges, seed) -> tuple[float, dict]:
+    tried = chain(runner, spec, n, edges, random.Random(seed), 200 * n)
+    moves = max(200 * n, int(SECONDS / 4 * 200 * n / max(tried["seconds"], 1e-6)))
+    return chain(runner, spec, n, edges, random.Random(seed), moves)["seconds"] / moves, tried
 
 
 def _by_the_heat_bath(spec, n, edges, seed) -> dict:
+    first = heat_bath.run(spec, n, edges, seed, span=heat_bath.FOREVER, batches=1, cap=CAP, seconds=SECONDS / 4)
+    if first["ended"] == "mean_degree_cap":
+        return {"ended": first["ended"]}
+    span = heat_bath.FOREVER if first["ended"] == "at_rest" else float(first["time"][0])
+    tried = heat_bath.run(spec, n, first["edges"], seed + 1, span=heat_bath.FOREVER, batches=1, seconds=SECONDS / 8)
+    span = span if tried["ended"] == "at_rest" else float(tried["time"][0]) * 8
     began = time.process_time()
-    done = heat_bath.run(spec, n, edges, seed, burn=SETTLED["time_first"], span=SETTLED["time"], batches=BATCHES, most=SETTLED["events"])
-    seconds, begun = time.process_time() - began, E.configuration_energy(spec, n, edges)
-    means = done["means"]
-    if not len(means):
-        return {"mean": None, "error": None, "seconds": seconds, "steps": done["events"], "taken": done["events"]}
-    return {**_read(np.column_stack([means[:, 0], means[:, 1], means[:, 4] + begun])), "seconds": seconds, "steps": done["events"], "taken": done["events"]}
+    done = heat_bath.run(spec, n, first["edges"], seed + 2, span=span, batches=BATCHES, seconds=4 * SECONDS)
+    seconds, begun, means = time.process_time() - began, E.configuration_energy(spec, n, first["edges"]), done["means"]
+    return {**_read(np.column_stack([means[:, 0], means[:, 1], means[:, 4] + begun])), "ended": done["ended"], "seconds": seconds,
+            "events": done["events"]}
 
 
 def apart(one: dict, other: dict) -> float:
     found = []
     for a, b, error_a, error_b in zip(one["mean"], other["mean"], one["error"], other["error"], strict=True):
         error, gap = math.hypot(error_a, error_b), abs(a - b)
-        found.append(gap / error if error > 0 else (0.0 if gap <= 1e-9 * max(1.0, abs(a)) else math.inf))
+        found.append(0.0 if gap <= RESOLVED * max(1.0, abs(a)) and gap > APART * error else gap / error if error > 0 else 0.0 if gap == 0 else math.inf)
     return max(found)
 
 
@@ -113,39 +128,52 @@ def both(one: dict, other: dict) -> dict:
 def settled(spec: dict, n: int, seed: int, engines) -> dict:
     from graph_scale_dynamics.measurements import starts
     begun = [[], [(int(u), int(v)) for u, v in starts.named("square").edges(n)]]
-    by_engine = {name: [_by_the_engine(runner_of(name), spec, n, edges, seed) for edges in begun] for name in engines}
-    known, bath = by_engine[engines[0]], [_by_the_heat_bath(spec, n, edges, seed) for edges in begun]
-    row = {"terms": [term["op"] for term in spec["terms"]], "nodes": n, "engine": known, "heat_bath": bath,
-           "seconds": {name: sum(run["seconds"] for run in runs) for name, runs in by_engine.items()},
-           "engines_alike": all([run["mean"] for run in runs] == [run["mean"] for run in known] for runs in by_engine.values())}
-    if any(run["mean"] is None for run in bath) or apart(*known) > APART or apart(*bath) > APART:
+    known = [_by_the_engine(runner_of(engines[0]), spec, n, edges, seed) for edges in begun]
+    row = {"terms": [term["op"] for term in spec["terms"]], "beta": spec["dynamics"]["beta"], "nodes": n}
+    if any(run["ended"] == "mean_degree_cap" for run in known):
+        return {**row, "word": "fills"}
+    bath, held = [_by_the_heat_bath(spec, n, edges, seed) for edges in begun], known[0].pop("held")
+    known[1].pop("held")
+    timed = {name: _seconds_a_move(runner_of(name), spec, n, held, seed) for name in engines}
+    row |= {"engine": known, "heat_bath": bath, "seconds_a_move": {name: seconds for name, (seconds, _tried) in timed.items()},
+            "engines_alike": len({(tuple(sorted(tried["edges"])), tried["energy"], tried["taken"]) for _seconds, tried in timed.values()}) == 1}
+    if any(run["ended"] in ("mean_degree_cap", "seconds") for run in bath) or apart(*known) > APART or apart(*bath) > APART:
         return {**row, "word": "not settled"}
     pooled = both(*known), both(*bath)
-    if not any(pooled[0]["error"]) and not any(pooled[1]["error"]):
-        return {**row, "word": "one graph" if apart(*pooled) == 0 else "apart"}
-    cost = sum(run["seconds"] for run in bath) * pooled[1]["error"][0] ** 2
-    row["times_the_engine_s_cost"] = {name: cost / (seconds * pooled[0]["error"][0] ** 2) for name, seconds in row["seconds"].items()
-                                      if pooled[0]["error"][0] > 0 and cost > 0}
-    return {**row, "word": "alike" if apart(*pooled) <= APART else "apart", "errors_apart": apart(*pooled)}
+    row["errors_apart"] = apart(*pooled)
+    if row["errors_apart"] > APART:
+        return {**row, "word": "apart"}
+    if max(pooled[0]["error"][0], pooled[1]["error"][0]) <= RESOLVED / APART:
+        return {**row, "word": "hardly moves"}
+    worth = sum(run["seconds"] for run in bath) * pooled[1]["error"][0] ** 2
+    known_worth = sum(run["moves"] for run in known) * pooled[0]["error"][0] ** 2
+    if known_worth > 0:
+        row["times_the_engine_s_time"] = {name: worth / (known_worth * seconds) for name, seconds in row["seconds_a_move"].items()}
+    return {**row, "word": "alike"}
 
 
 def at_rest(spec: dict, n: int, seed: int, engines) -> dict:
+    from graph_scale_dynamics.measurements import random_starts
     row = {"terms": [term["op"] for term in spec["terms"]], "nodes": n, "seconds": {}}
-    first = chain(runner_of(engines[0]), spec, n, [], random.Random(seed), AT_REST["sweeps"] * n, cap=CAP)
+    begun = [(int(u), int(v)) for u, v in random_starts.build(n, AT_REST["mean_degree"], seed)]
+    moves, most = AT_REST["sweeps"] * n, AT_REST["events_a_node"] * n
+    first = chain(runner_of(engines[0]), spec, n, begun, random.Random(seed), moves, cap=CAP)
     if first["capped"]:
         return {**row, "word": "fills"}
-    if not first["edges"] and not first["taken"]:
-        return {**row, "word": "never moves"}
-    for name in engines:
-        again = chain(runner_of(name), spec, n, [], random.Random(seed), first["last_fall"] + 1, cap=CAP)
-        row["seconds"][name] = again["seconds"]
-    whole = heat_bath.run(spec, n, [], seed, span=heat_bath.FOREVER, batches=1, most=AT_REST["events_a_node"] * n)
-    began = time.process_time()
-    again = heat_bath.run(spec, n, [], seed, span=heat_bath.FOREVER, batches=1, most=whole["last_fall"])
-    row["seconds"]["heat_bath"] = time.process_time() - began
-    return {**row, "word": "rests", "moves": first["last_fall"] + 1, "events": again["events"], "known_to_rest": whole["rate_left"] == 0,
-            "mean_degree": [2 * len(first["edges"]) / n, 2 * len(whole["edges"]) / n],
+    whole = heat_bath.run(spec, n, begun, seed, span=heat_bath.FOREVER, batches=1, most=most, cap=CAP, seconds=AT_REST["seconds"])
+    if whole["ended"] == "mean_degree_cap":
+        return {**row, "word": "fills"}
+    row |= {"ended": whole["ended"], "moves": first["last_fall"] + 1, "taken": first["taken"], "events": whole["last_fall"], "seconds_of_the_budget": first["seconds"],
+            "mean_degree": [2 * len(ended["edges"]) / n for ended in (first, whole)],
             "energy_a_node": [E.configuration_energy(spec, n, ended["edges"]) / n for ended in (first, whole)]}
+    if first["last_fall"] > 0.9 * moves or whole["ended"] == "seconds" or whole["last_fall"] > 0.9 * most:
+        return {**row, "word": "still falling"}
+    for name in engines:
+        row["seconds"][name] = chain(runner_of(name), spec, n, begun, random.Random(seed), first["last_fall"] + 1, cap=CAP)["seconds"]
+    began = time.process_time()
+    heat_bath.run(spec, n, begun, seed, span=heat_bath.FOREVER, batches=1, most=whole["last_fall"])
+    row["seconds"]["heat_bath"] = time.process_time() - began
+    return {**row, "word": "rests"}
 
 
 def main() -> None:

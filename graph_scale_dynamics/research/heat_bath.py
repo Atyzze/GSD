@@ -22,6 +22,7 @@ TERMS = ("edge_count", "degree_square_sum", "wedge_count", "triangle_count", "tr
          "induced_square_count", "degree_neighbor_gradient", "degree_anchor", "degree_anchor_abs", "degree_cube_sum", "degree_fourth_sum")
 KEPT = ("time", "edges", "degree_square_sum", "triangles", "squares", "energy")
 NO_LIMIT, FOREVER = 2 ** 62, 1e300
+ENDED = ("span", "events", "mean_degree_cap", "seconds", "at_rest")
 _WHOLE = np.ctypeslib.ndpointer(np.int32, flags="C")
 _REAL = np.ctypeslib.ndpointer(np.float64, flags="C")
 
@@ -56,8 +57,8 @@ def _library() -> ctypes.CDLL:
     library, whole, real = ctypes.CDLL(str(library_path())), ctypes.c_int, ctypes.c_double
     graph = [whole, whole, _WHOLE, _REAL, whole, whole]
     library.gsd_heat_bath_changes.argtypes = [*graph, _REAL]
-    library.gsd_heat_bath_run.argtypes = [*graph, real, whole, ctypes.c_uint64, real, real, whole, ctypes.c_int64, _REAL, _WHOLE,
-                                          ctypes.POINTER(whole), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(real)]
+    library.gsd_heat_bath_run.argtypes = [*graph, real, whole, ctypes.c_uint64, real, real, whole, ctypes.c_int64, whole, real, _REAL, _WHOLE,
+                                          ctypes.POINTER(whole), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(real), ctypes.POINTER(whole)]
     return library
 
 
@@ -86,18 +87,20 @@ def changes(spec: dict, n: int, edges) -> np.ndarray:
     return out
 
 
-def run(spec: dict, n: int, edges, seed: int, *, span: float, burn: float = 0.0, batches: int = 20, most: int = NO_LIMIT) -> dict:
+def run(spec: dict, n: int, edges, seed: int, *, span: float, burn: float = 0.0, batches: int = 20, most: int = NO_LIMIT,
+        cap: float | None = None, seconds: float = FOREVER) -> dict:
     dynamics = spec["dynamics"]
     out, ended = np.empty((int(batches), len(KEPT))), np.empty(n * (n - 1), dtype=np.int32)
-    count, events, last_fall, left = ctypes.c_int(), ctypes.c_int64(), ctypes.c_int64(), ctypes.c_double()
+    count, events, last_fall, left, why = ctypes.c_int(), ctypes.c_int64(), ctypes.c_int64(), ctypes.c_double(), ctypes.c_int()
+    most_edges = n * (n - 1) // 2 if cap is None else int(float(cap) * n / 2)
     failed = _library().gsd_heat_bath_run(*_graph(spec, n, edges), float(dynamics["beta"]), int(bool(dynamics.get("zero_temperature"))), int(seed),
-                                          float(burn), float(span), int(batches), int(most), out, ended, ctypes.byref(count), ctypes.byref(events),
-                                          ctypes.byref(last_fall), ctypes.byref(left))
+                                          float(burn), float(span), int(batches), int(most), most_edges, float(seconds), out, ended, ctypes.byref(count),
+                                          ctypes.byref(events), ctypes.byref(last_fall), ctypes.byref(left), ctypes.byref(why))
     if failed:
         raise MemoryError("the heat bath found no room for a rate of every pair")
     covered = out[out[:, 0] > 0]
     return {"contract": CONTRACT, "edges": [tuple(pair) for pair in ended[:2 * count.value].reshape(-1, 2).tolist()], "events": events.value,
-            "last_fall": last_fall.value, "rate_left": left.value, "time": covered[:, 0], "means": covered[:, 1:] / covered[:, :1]}
+            "last_fall": last_fall.value, "ended": ENDED[why.value], "rate_left": left.value, "time": covered[:, 0], "means": covered[:, 1:] / covered[:, :1]}
 
 
-__all__ = ["CONTRACT", "FOREVER", "KEPT", "LARGEST", "TERMS", "changes", "covers", "library_path", "run"]
+__all__ = ["CONTRACT", "ENDED", "FOREVER", "KEPT", "LARGEST", "TERMS", "changes", "covers", "library_path", "run"]
