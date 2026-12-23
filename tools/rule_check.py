@@ -230,9 +230,16 @@ def of_law(cell: dict, law: dict) -> dict:
             key: law["dynamics"].get(key) for key in ("locality", "move_mix")}})
 
 
+def without_laws(cell: dict) -> dict:
+    return {key: {k: v for k, v in one.items() if k != "which"} if isinstance(one, dict) else one
+            for key, one in cell.items() if key != "wrong"}
+
+
 def judged(criterion: dict, cells: dict[str, dict]) -> dict:
     bars, out = criterion["bars"], {}
     for cell in criterion["cells"]:
+        if cell["name"] not in cells:
+            continue
         found, name, kind = cells[cell["name"]], cell["name"], cell["kind"]
         if kind == "known":
             out[name] = "holds" if found["runs_wrong"]["share"] <= bars["known_wrong"] else "fails"
@@ -248,7 +255,7 @@ def judged(criterion: dict, cells: dict[str, dict]) -> dict:
     return out
 
 
-def measure(path: Path, kept: Path, workers: int) -> dict:
+def measure(path: Path, kept: Path, workers: int, *, done_only: bool = False) -> dict:
     raw = path.read_bytes()
     criterion = json.loads(raw)
     kept.mkdir(parents=True, exist_ok=True)
@@ -256,24 +263,27 @@ def measure(path: Path, kept: Path, workers: int) -> dict:
     with ProcessPoolExecutor(max_workers=workers) as pool:
         for at, cell in enumerate(criterion["cells"]):
             held = kept / f"{at:02d}.json"
+            if not held.is_file() and done_only:
+                continue
             if not held.is_file():
                 rows = list(pool.map(functools.partial(of_law, cell), laws_of(cell), chunksize=2))
                 held.write_text(json.dumps(rows), encoding="utf-8")
             cells[cell["name"]] = READ[cell["kind"]](json.loads(held.read_text(encoding="utf-8")))
-            print(cell["name"], json.dumps({key: {k: v for k, v in one.items() if k != "which"} if isinstance(one, dict) else one
-                                            for key, one in cells[cell["name"]].items() if key != "wrong"}), flush=True)
+            cells[cell["name"]] = without_laws(cells[cell["name"]])
+            print(cell["name"], json.dumps(cells[cell["name"]]), flush=True)
     return {"contract": CONTRACT, "criterion": path.name, "criterion_sha256": hashlib.sha256(raw).hexdigest(), "cells": cells,
-            "judged": judged(criterion, cells)}
+            "not_run": [cell["name"] for cell in criterion["cells"] if cell["name"] not in cells], "judged": judged(criterion, cells)}
 
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="tools/rule_check.py")
     parser.add_argument("--criterion", default=str(ROOT / CRITERION))
-    parser.add_argument("--rows", required=True, help="a folder: every cell's rows, kept as each is done; a second call goes on from it")
+    parser.add_argument("--rows", required=True, help="a folder: every cell's rows with their laws, kept as each is done; a second call goes on from it")
     parser.add_argument("--json", required=True, help="the judged reading")
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--done-only", action="store_true", help="judge the cells already in the folder and run no other")
     args = parser.parse_args(argv)
-    found = measure(Path(args.criterion), Path(args.rows), args.workers)
+    found = measure(Path(args.criterion), Path(args.rows), args.workers, done_only=args.done_only)
     Path(args.json).write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(found["judged"], indent=1))
     return 0

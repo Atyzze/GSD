@@ -35,9 +35,10 @@ def test_a_share_is_judged_by_its_interval():
 
 
 def test_the_reading_is_judged_by_the_criterion_that_was_committed_before_it():
-    criterion, held = READINGS / "rule_check_criterion.json", READINGS / "rule_check_judged.json"
-    if not held.is_file():
-        return
-    found = json.loads(held.read_text(encoding="utf-8"))
-    assert found["criterion_sha256"] == hashlib.sha256(criterion.read_bytes()).hexdigest()
-    assert found["judged"] == R.judged(json.loads(criterion.read_text(encoding="utf-8")), found["cells"])
+    criterion = json.loads((READINGS / "rule_check_criterion.json").read_text(encoding="utf-8"))
+    sha = hashlib.sha256((READINGS / "rule_check_criterion.json").read_bytes()).hexdigest()
+    names = [cell["name"] for cell in criterion["cells"]]
+    for held in READINGS.glob("rule_check_judged*.json"):
+        found = json.loads(held.read_text(encoding="utf-8"))
+        assert found["criterion_sha256"] == sha and found["judged"] == R.judged(criterion, found["cells"])
+        assert sorted([*found["cells"], *found["not_run"]]) == sorted(names), "a cell not run is named"
