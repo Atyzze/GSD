@@ -29,6 +29,11 @@ Read back, every one of the 1,060 laws has the same class, the same score, the s
 
 The archive of dex 195 held 316 laws by this tree's reading and 318 in the table of its study: the two more have nothing left to read at 4,096 and were read by a space probe above it, so they are in the dex.
 
+## The frozen source that moved, and why
+
+`operations/retired.py`, which says what goes to the archive: a law whose starts hit the cap at 4,096 now needs a trial that says it only runs away. Asked for by the operator (16:08, "go with the advise"); ten
+laws come back, none goes in. `committed_readings.json` moved: `dex_195_notes.json` and `cap_trials.json` are new in it.
+
 ## Code
 
 - `operations/dex_small.py`, `operations/dex_leaves.py`, `operations/law_notes.py`, `operations/cap_trials.py` (new). `operations/dex3.py`: a table's layout is its contract's; `unpack(parsed=True)` gives rows, not
