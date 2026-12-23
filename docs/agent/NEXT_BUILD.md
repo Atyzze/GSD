@@ -1,4 +1,4 @@
-# The next build is 1140
+# The next build is 1143
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,13 +9,31 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
+**What the operator will send**: pictures of pages with what is wrong in them, and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1140: a law's end told before it runs, in shadow
+## 1143: a bundle's reading, or how far a start gets
 
-What 1138 worked out is the start: which starts are locked and whether empty stays empty are certain. The rest from the degree at which a node's energy is least (78% right with nothing fitted, `docs/ROADMAP.md`), then what
-else the couplings say, judged on laws not used to make it, the 13 late endings among them. On a class's page, the terms that make it and the ones never seen in it (the operator, 2026-12-22 20:03: "what terms are able to
-make this class and what terms have never been seen to make this"). Every told end stands beside each run (`operations/told_ahead.py`) and decides nothing.
+The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
+its law's page, which nothing does yet.
+
+**Asked on 2026-12-23, not made.** *A stop leaves nothing behind* (14:41: "i told you to shut down, so shut down dont just leave things hanging around like that"): a stopped fleet's scratch is kept in RAM for ten minutes
+before its holder parks it (`operations/scratch_namespace.py`, `release_when_empty`, `park`); it should be parked at the stop. *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
+1143's code and its criterion (`knots`) are on the branch `wip-1143-knots`; its test on fresh laws has no result there.
+
+**The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
+by run how much faster it is there, by size, beside whether every count came out the same (`tools/runs_side_by_side.py <196's log> <198's log>`).
+
+**The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
+not over a folder that runs.
+
+**What 1142 leaves open.** A finite temperature: there the random number sets each move's bound, so a run's range is narrow (13% of runs told, against half and more). The temperature, the locality and the share of swaps are still stepped.
+
+**What 1141 leaves open.** The regions where a law should empty by its degrees, or lock nothing and end as a web, hold many classes. What tells those apart is not the lock and not the least degree: look at the cheapest move from each start that can
+move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of them of one law), and at how far a start gets before it stops. A region with one class is where a law need not be run at all: `docs/roadmap/science/known_before_it_runs.md`.
+
+**What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
+If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
+which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
 
 ## 198's or 197's first bundle, whichever build is open when it comes
 
@@ -27,7 +45,9 @@ Answer 197's criterion on it ("Study 197", below), first the starts that hit the
 mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
 first, on known answers, and no wrong call.
 
-## When a bundle of 196 comes
+## What every log is read for
+
+Written for 196, whose log was read so at 1140; the same questions for 198's.
 
 Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
 

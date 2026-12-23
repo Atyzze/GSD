@@ -114,11 +114,58 @@ def test_a_changed_weight_keeps_the_others_and_the_moves_still_sum_to_one():
 
 def test_a_word_is_run_on_the_project_s_own_engine_and_ends_at_the_cap_where_the_degree_runs_away():
     from graph_scale_dynamics.engine import engine
-    word = LS.on_engine("a" * 64, engine.run_simulation, n=64, sweeps=400)
+    word = LS.OnEngine("a" * 64, engine.run_simulation, n=64, sweeps=400)
     empties = law(("degree_square_sum", None, 1.0))
     assert word(empties, "triangular", 0) == CL.EMPTIES and word(empties, "given", 1) == CL.EMPTIES
     assert word(law(("degree_square_sum", None, -1.0)), "empty", 0) == CL.AT_CAP
     assert word(law(("degree_anchor", 4, 1.0), swap=0.0), "square", 0) == LS.KEPT
+
+
+class Told:
+    def __init__(self, turns: dict[str, float], width: float):
+        self.turns, self.width, self.between, self.ran = turns, width, None, []
+
+    def __call__(self, spec, start, seed):
+        value = CL.weights(spec, LS.AT_N)[0]
+        self.ran.append((start, seed, value))
+        turn = self.turns.get(start, math.inf)
+        near = (turn, turn + self.width) if value >= turn else (max(value - self.width, 0.0), min(value + self.width, turn - 1e-9))
+        self.between = [near, (-math.inf, math.inf)]
+        return CL.WEB if value >= turn else CL.STRINGS
+
+
+def test_a_run_answers_for_every_value_between_which_it_is_the_same_and_closes_the_edge_in():
+    spec = law(("degree_anchor", 2, 1.0), ("triangle_count", None, 0.1))
+    word = Told({"given": 1.234, "bcc": 1.5}, 0.4)
+    sweep = LS.Sweep(spec, word)
+    found = sweep.weights()[0]["up"]
+    assert found["to"] == {"given": CL.WEB} and found["same_to"] == pytest.approx(1.234, abs=1e-6) and found["other_at"] == pytest.approx(1.234, abs=1e-6)
+    assert found["same_to"] < 1.234 <= found["other_at"], "the last value of the one run and the first of the other"
+    assert sweep.told > 0 and sweep.runs == len(sweep.said) - sweep.told and len(word.ran) <= sweep.runs, "a value inside a run's own range is not run"
+    blind = LS.Sweep(spec, lambda *asked: Told({"given": 1.234, "bcc": 1.5}, 0.4)(*asked))
+    halved = blind.weights()[0]["up"]
+    assert blind.told == 0 and halved["same_to"] <= found["same_to"] and found["other_at"] <= halved["other_at"], "without it the same edge, wider"
+
+
+def test_a_run_answers_for_its_own_weight_start_and_seed_alone():
+    spec = law(("degree_anchor", 2, 1.0), ("triangle_count", None, 0.1))
+    sweep = LS.Sweep(spec, Told({}, 0.4))
+    assert sweep.around("given", 0, 0, 1.3) and not sweep.around("given", 0, 0, 1.5) and not sweep.around("given", 7, 0, 1.0)
+    assert sweep.around("given", 0, LS.SWAP, 1.0) is None and sweep.around("given", 0, None, 1.0) is None
+
+
+def test_the_law_as_drawn_is_run_on_five_seeds():
+    sweep = LS.Sweep(ANCHORED, lambda spec, start, seed: CL.WEB if start == "bcc" and seed == 3 else CL.STRINGS)
+    seeds = sweep.reading()["seeds"]
+    assert seeds["bcc"] == {CL.STRINGS: 4, CL.WEB: 1} and all(sum(by.values()) == 5 for by in seeds.values())
+
+
+def test_the_tool_counts_the_starts_whose_seeds_disagree():
+    from tools import class_limits as tool
+    made = {"a" * 64: {"seeds": {"empty": {CL.EMPTIES: 5}, "bcc": {CL.STRINGS: 4, CL.WEB: 1}}}, "b" * 64: {"seeds": {"empty": {CL.EMPTIES: 5}}}, "c" * 64: {}}
+    said = tool.seeds(made)
+    assert "on 5 seeds: 1 of 3 starts end more than one way, on 1 of 2 laws" in said and f"bcc: {CL.STRINGS} 4, {CL.WEB} 1" in said
+    assert tool.seeds({"c" * 64: {}}) == "no law was run on more seeds"
 
 
 def test_the_largest_piece_is_counted_by_its_nodes():

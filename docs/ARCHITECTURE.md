@@ -387,7 +387,7 @@ its own and in the page's own order, empty, random, square, triangular, cubic, b
 (named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`)
+## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`, `engine_watch/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -565,6 +565,10 @@ an engine that is not Rust first makes 56 short runs beside Rust in a process of
 4,096); one run that comes out otherwise, a crash, or a processor without the instructions, and every run is made by Rust, with the reason in the start's own lines. The services get the engine in their environment, so runs and
 the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
 Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
+
+**The watching form of an engine** (1142, `engine_watch/watch.c`): the vector engine's own source, or the C engine's where the fleet runs on another, read in whole and unchanged, with two of its calls passed through a few lines
+that keep, for each weight of the law, between which values not one move taken so far would have been refused and not one refused would have been taken. It is no engine of the fleet: it is not in `ENGINES`, no run of the dex
+is made on it and no fingerprint moves with it (`engine_registry.WATCHES`, `library_of`). `research/watched_runs.py` calls it, at zero temperature alone; where it cannot be compiled the sweep runs as before.
 
 **The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
 its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
@@ -1821,6 +1825,21 @@ below, times the nodes, times the price of a move there, grown as other laws' gr
 in `resources/readings/price_of_a_move.json` until twenty have ended), and when its graph stops changing (`course.settled`, told only where a look
 at twice that length still agreed). Where it cannot: its first size, no smaller size certified, none timed.
 
+**How a law ends, told before it runs** (1140, `research/ends_told.py`; nothing is decided by it). At zero temperature a start every single move of which costs energy stays as it is: certain. For every other start a
+law is a row of numbers worked out from its terms (what one link more costs a node of degree 0, 1 and 2 and of the degree where its energy is least; that degree; the cheapest addition, removal and swap from that
+start; its temperature against those costs; which shapes its terms cost or pay for), and the nine classed laws nearest to it are looked up: the word most of them ended as is told, with their share. The locality and
+the share of swaps were tried among the numbers and told nothing more, so they are not in. Each time a folder writes its dex, `operations/ends_shadow.py` tells the laws classed since the last one by the laws that one
+held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told" under "on paper". A start that was not read
+tells nothing and is not judged.
+
+**A class as a region of the weights** (1141, `classes/regions.py`). At zero temperature two things of a law are known without a run: which starts no single move can leave, each of them a set of inequalities of the
+weights, and what the degree at which a node's energy is least comes to (nothing, pieces, strings, a web, the cap). The laws of which both are the same are a region. A class's page names the region most of its laws lie in,
+how many do, and which other classes lie there; the Dex page lists the regions. The lock itself is worked out in one place, `class_limits.locked`, for the regions, the limits and the told ends.
+
+**Which terms make a class** (1140, `classes/links.py`). A term is named with its side: it costs (weight above zero) or pays. What is counted is sets of such terms, not laws, since the laws of one set are often near
+copies. A term makes an end where the sets that reached it hold it more often than a blind draw of as many sets would (hypergeometric), and never makes it where none holds it though a blind draw would; the bar is one in
+twenty for the whole table at once. What a class's sets do not hold and chance may explain is listed apart. On each class's page, and for every term under the classes.
+
 **The shadow of both** (`operations/told_ahead.py`, `gsd-told-ahead-2` from 1130; the paper's alone at 1128): every finished run is read once from its own row
 (`seed_chains.chains_json`), two minutes after it was committed, a bounded number a pass, and set beside what the paper says of its start and beside
 the forecast made from the runs that had ended when it began. The tallies, every wrong call and the prices learned are one flag, `told_ahead`; the
@@ -2285,6 +2304,10 @@ gets the same rows back through `dex.files`.
   more a web, 32 the cap); that one is a rule of thumb, right for 78% of the laws of dex 195. The heat that takes a locked start apart: the temperature at which one move in 100 million is taken (`heat`).
 * **Run** (`research/limit_sweep.py`, `gsd-class-limits-run-1`): every start at N=1,024 for 1,000 sweeps with one parameter changed, each weight both ways, the temperature, the locality and the share of swaps;
   stepped out until a start's word is another, then halved, and both sides once more on another seed. A start that cannot move is not run.
+* **A run answers for the values beside its own** (1142, `research/watched_runs.py`): at zero temperature a run takes or refuses each move by the sign of what it changes in the energy, and the law enters nowhere else. So a run
+  says of each weight between which values it would be the same run to the bit. Every run of a sweep has the law's own random numbers; a value inside the range of an earlier run of that start and seed is not run, and an
+  edge is closed in from both sides to the last value of the one run and the first of the other. The range is drawn in by a billionth, so what lies on the bound itself is run.
+* **As drawn, on five seeds** (1142): the reading's `seeds` counts each start's words on two seeds and three more, and decides nothing.
 * **By the fleet** (`operations/limit_sweeps.py`): where a study's `limits.limit_sweeps_share` says so, no more than that share of the workers sweeps one law each, the centre of every class first, then every other law
   with a class that is not archived, each once. It is extra work (`auxiliary_attempts`, `work_kind` limits), never a run of the dex. A sweep that is stopped goes on from its words. A law's `limits` travel in the dex, and a
   folder that reads them in runs none again.
@@ -2633,7 +2656,7 @@ the register of zones; the list of the study's ten deepest laws (`push.deepest`)
 (929). Every time on the Dex, Top and law pages is drawn in the viewer's time zone (`GSD_SYSTEM.clockLocal`). From
 1109 what the machine writes for a person is on the host's own clock with its offset (`domain/clock.py`): every line
 of the supervisor's log and the console (`2026-12-19T19:32:40.697+01:00 [supervisor] ...`) and the names of the
-bundles, dexes and other exports (`study_195_2026-12-19T19-32-40+0100.zip`); a name of before, ending in `Z`,
+logs, dexes and other exports (`log_198_2026-12-23T19-32-40+0100.zip`; a folder's archive of every row was `study_...` before 1140); a name of before, ending in `Z`,
 reads as it did, and the dex keeps and prunes its files by the UTC moment either name gives. Every time stored in the
 database and inside a data file stays UTC. And
 the header's clock shows the server's time on its last answer (its `Date`) or pulse, every second, amber after twelve

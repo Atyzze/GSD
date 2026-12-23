@@ -16,7 +16,7 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 
 ## What they send
 
-* **A study bundle** (`study_<id>_<utc>.zip`, the System page's **export every row**), often with no words: read it by
+* **A log** (`log_<id>_<utc>.zip`, the System page's **make the log**; a study bundle, `study_<id>_<utc>`, before 1140), often with no words: read it by
   `docs/OPERATIONS.md`, "Reading what the operator sends" (what it holds: `docs/ARCHITECTURE.md`, "The study bundle"),
   answer in one plain sentence first, and build what the reading calls for.
 * **Never ask them to run a command or a query of your own.** Ask for a bundle: what the database holds belongs in it
