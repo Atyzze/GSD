@@ -26,7 +26,7 @@ RESULTS
 
 ## What the operator decides
 
-Nothing new. Merge 1135 to 1138, then this, and start 198 in a new, empty folder with the newest dex in its `import/`.
+Nothing new. Merge 1137 and 1138, then this, and start 198 in a new, empty folder with the newest dex in its `import/`.
 
 ## Verification
 
