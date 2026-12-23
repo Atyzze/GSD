@@ -1127,18 +1127,11 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
     from graph_scale_dynamics.observability import schemes as S
-<<<<<<< origin/main
-    from graph_scale_dynamics.operations import law_notes, names, retired
-    dex[names.KEY] = names.load(repo)
-    dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
-    dex["changes"]["words"] = [*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, parts))]
-=======
     from graph_scale_dynamics.operations import law_notes, limit_sweeps, names, retired
     dex[names.KEY] = names.load(repo)
     dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
     dex["changes"]["words"] = [*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, parts))]
     limit_sweeps.put(repo, dex, parts)
->>>>>>> release1138
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))

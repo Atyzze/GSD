@@ -1,8 +1,4 @@
-<<<<<<< origin/main
-# Handoff: the state of GSD at build 1137
-=======
 # Handoff: the state of GSD at build 1138
->>>>>>> release1138
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -19,20 +15,11 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-<<<<<<< origin/main
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
-- **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
-  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. Two more are
-  open, which the operator asked it for and which change files that are here (2026-12-22 20:35 and 21:51): 143 takes out what nothing uses, 144 moves the pages four times a second. No build of the ten
-  waits for them; whichever is merged second is put on the other.
-- **What waits on the operator**: to merge 1137 (1133 to 1136 are merged, 2026-12-23), and to start 197 from 1137 in a new, empty folder; 196's folder may be stopped and kept. To put the new
-=======
   the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150, all merged, 2026-12-22 and 23).
 - **What waits on the operator**: to merge 1137 to 1138 in that order (1133 to 1136 are merged, 2026-12-23), and to start 197 from the last of them in a new, empty folder; 196's folder may be stopped and kept. To put the new
->>>>>>> release1138
   `apply_build.py` in place of theirs once: 1137 comes as a zip.
 
 ## What a new context must know of the last ten builds

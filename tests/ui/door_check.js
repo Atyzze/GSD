@@ -47,11 +47,7 @@ function dexLaw(id) {
         { start: 'empty', reach: 4194304, sizes: [{ n: 65536, ran: true, seconds: [5.9, 6.3, 7.1], seeds: 3, told: null, edges: 65536, needs_bytes: null, held_bytes: null, fits: null }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 25.2, from_n: 65536, basis: 'study 195\'s runs' }, edges: 262144, needs_bytes: 300000000, fits: true }] },
         { start: 'given', reach: 262144, sizes: [{ n: 65536, ran: true, seconds: [18.0, 19.6, 22.0], seeds: 3, told: null, edges: 262144, needs_bytes: 650000000, held_bytes: 650000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 89.3, from_n: 65536, basis: 'study 195\'s runs' }, edges: 1048576, needs_bytes: 2600000000, fits: true }] },
         { start: 'fcc', reach: 65536, sizes: [{ n: 65536, ran: true, seconds: [24.0, 26.4, 30.0], seeds: 3, told: null, edges: 393216, needs_bytes: 900000000, held_bytes: 900000000, fits: true }, { n: 262144, ran: false, seconds: null, seeds: 0, told: { reason: 'told', seconds: 241.4, from_n: 65536, basis: 'study 195\'s runs' }, edges: 1572864, needs_bytes: 3500000000, fits: false }] }] };
-<<<<<<< origin/main
-    const place = Object.assign({}, dump.place, { notes: [{ kind: 'swings', seen: 'its square start swings between two states', status: 'open', by: 'the study of dex 195' }], control: CONTROL, starts: STARTS, start_costs: COSTS,
-=======
     const place = Object.assign({}, dump.place, { limits: { n: 4096, zero_temperature: true, locked: ['given'], rule: 'worked out', formulas: {}, weights: [{ term: 'degree_fourth_sum', value: 0.011365, down: [{ at: 0.01116, start: 'given', does: 'is taken apart', by: 'add' }], up: [] }] }, notes: [{ kind: 'swings', seen: 'its square start swings between two states', status: 'open', by: 'the study of dex 195' }], control: CONTROL, starts: STARTS, start_costs: COSTS,
->>>>>>> release1138
       runs: Object.assign({}, dump.place.runs, { sizes: dump.place.runs.sizes.filter((s) => s.n < 262144).map((s) => (s.n === 16384
         ? Object.assign({}, s, { seeds: [...s.seeds, { start: 'given', seed: 3, state: 'running', seconds: 4 }] }) : s)) }) });
     const sent = [];
@@ -201,12 +197,9 @@ function dexLaw(id) {
       `1122: N, the seeds, a column a start and nothing after them: ${JSON.stringify(laid)}`);
     expect(laid.every.length > 0 && new Set(laid.every).size === laid.every.length && laid.every.every((k) => /^(every|films):\d+$/.test(k)),
       `1135: the seeds' cell holds the size's two presses for every start, one seed or one film each, and no other: ${JSON.stringify(laid)}`);
-<<<<<<< origin/main
-=======
     const limits = await tab.evaluate(() => ({ head: (document.querySelector('#lawLimits h3') || {}).textContent || '', rows: [...document.querySelectorAll('#lawLimits tbody tr')].map((r) => [...r.children].map((c) => c.textContent).join('|')) }));
     expect(limits.head.startsWith('How far this law can go') && limits.rows.length === 1 && limits.rows[0] === 'degree_fourth_sum|0.01137|0.01116|random is taken apart by an add|no edge|',
       `1138: a law's page says how far each of its weights can go: ${JSON.stringify(limits)}`);
->>>>>>> release1138
     const noted = await tab.evaluate(() => [...document.querySelectorAll('.law-note')].map((d) => `${d.getAttribute('data-law-note')}|${d.textContent}|${d.getAttribute('title')}`));
     expect(noted.length === 1 && noted[0] === 'swings|noted: swings: its square start swings between two states · open|the study of dex 195',
       `1137: a law's note stands under its class, with who says so: ${JSON.stringify(noted)}`);

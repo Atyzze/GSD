@@ -1,8 +1,4 @@
-<<<<<<< origin/main
-# The next build is 1138
-=======
 # The next build is 1139
->>>>>>> release1138
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -15,17 +11,6 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-<<<<<<< origin/main
-## 1138: 197's first bundle; and if it is late, 1139 first
-
-**1138** answers 197's criterion on its first bundle ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
-mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
-first, on known answers, and no wrong call.
-
-**1139, the limits of a class in every parameter** (the operator, 2026-12-22 20:03): each weight, the temperature, the locality and the shares of the moves, stepped out from the central law of every class and
-halved until a start's word changes. About 40 core hours to N=1,024. The ends of the move mix and of the locality are run already for 190 laws (the study of dex 195, `moves_changed`): start from them. Then the
-edges by a formula of the couplings, tested on laws not used to fit it; the first to try is `docs/ROADMAP.md`'s, the degree at which a node's energy is least.
-=======
 ## 1139: study 198, every parameter of every classified law
 
 197's rules and one more: `limits.limit_sweeps_share`, a quarter of the workers (`operations/limit_sweeps.py`, 1138). With dex 195 or 197's last alone in its `import/`, the fleet sweeps the centre of every class,
@@ -38,7 +23,6 @@ hold on the other seed; and whether the 13 lock what they are said to. `--json` 
 Answer 197's criterion on it ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
 mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
 first, on known answers, and no wrong call.
->>>>>>> release1138
 
 ## When a bundle of 196 comes
 

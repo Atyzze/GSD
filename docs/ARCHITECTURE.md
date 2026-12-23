@@ -2271,8 +2271,6 @@ gets the same rows back through `dex.files`.
 * **A table is written by its leaves**: a column that holds a record is split into the record's parts, a list of records too, a value that repeats is written with its count, and a value the same row holds
   elsewhere is not written again (`SAME`). `work_parts` is not kept: a run again counts it.
 * Dex 195 written so is 16.9 MB against 34.8, 188,857 runs of 217,165, and every law's class, score, archive mark and note read back the same.
-<<<<<<< origin/main
-=======
 **How far a law can go in each parameter** (1138; the operator, 2026-12-22 20:03: "is the zoning/classing already scanning for where the boundaries are of the central law?").
 * **Worked out** (`research/class_limits.py`, `gsd-class-limits-1`): at zero temperature a start is locked where every single move from it raises the energy, and each move's rise is a sum of the law's weights times
   whole numbers that hang on the start alone. So the edge of a lock in one weight, the others held, is where the first of those sums is zero, and it is an inequality of the weights: fcc stays while
@@ -2284,7 +2282,6 @@ gets the same rows back through `dex.files`.
   with a class that is not archived, each once. It is extra work (`auxiliary_attempts`, `work_kind` limits), never a run of the dex. A sweep that is stopped goes on from its words. A law's `limits` travel in the dex, and a
   folder that reads them in runs none again.
 * A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together.
->>>>>>> release1138
 **A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
 with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.
 

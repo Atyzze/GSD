@@ -1,52 +1,30 @@
 {
 "contract": "gsd-build-files-1",
-<<<<<<< origin/main
-"build": 1137,
-"files": {
-".gitignore": "080fd87e266577e2d0e58f4785a1a248e1b992546893a2c5acf1062116a24982",
-"BUILD_NUMBER": "ba6f6ed0f5447e031222edb92999dfd16b4429d4a00419b300bbcdc843714ce8",
-=======
 "build": 1138,
 "files": {
 ".gitignore": "080fd87e266577e2d0e58f4785a1a248e1b992546893a2c5acf1062116a24982",
 "BUILD_NUMBER": "0c4f4dac4bc42aaf7247cc01332281d0a9a3e68d63618d35e34931e5bc97950b",
->>>>>>> release1138
 "CLAUDE.md": "3d6f98413669d39716857046e7c114545e0ba916eb675d403c3d4f8063912afb",
 "LICENSE": "a543215853f138166368b022b9ef276e4b58427c1d58efb7e2e2370399bb08d5",
 "README.md": "2a29481fdc030aa17c6c82700d73d284bf253a02eb0888a9a649feead252d477",
 "calibration/probe_windows.json": "806b672c658e1dc1466a20fbe90fd6ebf7d57160c3cd66e864283113c87c705d",
 "calibration/seed_table.json": "d09b4255e8f18284f0aeadeb7dade01ed7dabed6ef426268176a792ff10d480e",
-<<<<<<< origin/main
-"docs/ARCHITECTURE.md": "c68e066a95e4e89235cf07dc215420d7fd47bc3c6c850fe5ea30a91e06768135",
-=======
 "docs/ARCHITECTURE.md": "ebee509278ad7fc0482b9d9dc3d5f6e72656c31d47b9667986ede6712e5139fe",
->>>>>>> release1138
 "docs/DECISIONS.md": "ed708bde3e365d6d8192117bc929487cbe115b0946c080f8fda73c14f4184cae",
 "docs/HISTORY.md": "998782b5acd836fca9859eba5c63daea37431a0485753cd62721dc79c5ea941c",
 "docs/LESSONS.md": "1c16114120ce11b6869176c5bf8122ed541ed9857ee24ecaed645f962e2ddc11",
 "docs/MEASUREMENT_REGISTER.md": "34fb1c640a56a8ac3e40bdee7c5886790f3575dfe15224e5c0faafdc496687be",
 "docs/OPERATIONS.md": "d2b2a67eb58361f25c77e2cdd1ef74ae61f85e232735f206210e4d7d4827771f",
 "docs/RESEARCH_METHOD.md": "5a2850fed1ff20f1f9d7cbad7aae1e684a6fd1d3f759951381bea673becbafba",
-<<<<<<< origin/main
-"docs/ROADMAP.md": "4174eaddb26066e8317456b2d7556ef8932138b590eff664e8c39a54702349ba",
-"docs/TOOLS.md": "95adbe76798e4a54c8c497f49a66512afd1c462196f90bf4f9de584eeb75cc26",
-"docs/WHERE_WE_ARE.md": "4b00e5d461b06d3782ee09be629ff28feb1c379f55f16e0fc9570c511f29a29b",
-=======
 "docs/ROADMAP.md": "0ff8fb2d20978d5927c6d36a8c581aa75a67b8729c570f60aecec7b69fcfde90",
 "docs/TOOLS.md": "0edcb986e4fc9d63c100f8c3d799cc3b9ce77a812c2f57cd4528cb1f3e5378e7",
 "docs/WHERE_WE_ARE.md": "18322964546f448f47e6b8b5dafade4e2327c29dfd2eaa90baae6ff59823755c",
->>>>>>> release1138
 "docs/agent/APPEND_ONLY_PLAN.md": "9d07dc3518605e1f00deadb1cc8bb61aac2db720787b11625bd9a9d400bf3eb0",
 "docs/agent/CERTIFIED_READINGS.md": "92b95d0b07d8eeceb1b501702adcb433846f07c95c665a497e91456de93400d5",
 "docs/agent/DEX_PAGE.md": "6e802b280241fa7479808c3de60a1f818c19b666117ae96b1dcce7643285039a",
 "docs/agent/ENVIRONMENT.md": "15c78f09e0b4c8d47b59a12a245cd75018f63ac90cc7a04c4b9130e71e75737e",
-<<<<<<< origin/main
-"docs/agent/HANDOFF.md": "e700080c371dbcdc15b504d46c1184c640e6f05a5e575fc58936ba14d5cabebf",
-"docs/agent/NEXT_BUILD.md": "d3d1c931b321f12b18a5f4b42c7b9c28b6277b784b740d00105cf657848233af",
-=======
 "docs/agent/HANDOFF.md": "33791e2a22eee7fff2963e5361e580e6c5ef17dfcc3d413f185c1617a0c1d007",
 "docs/agent/NEXT_BUILD.md": "d7ecf069f82fb00950a6126ac73ace256a4eaa336a3ceff2715f2aecb5e70d49",
->>>>>>> release1138
 "docs/agent/OVERHAUL.md": "b7a0ac52b177afa884be3a887cfc27b917cecc77af4f64eeecbdd5ade747460a",
 "docs/agent/REVIEW.md": "65082bd633053c4f98cb6c6dfbc87460b9daea85031bbf4b8e1276579cf50346",
 "docs/agent/TARGET_ENVIRONMENT.md": "ee8ae6b44d1f098d5beda2ffb899e4706e9468d4713abc543ce74c4492a88e66",
@@ -111,10 +89,7 @@
 "docs/build_notes/BUILD1135_NOTES.md": "cb84870c10a96508da802fca2616cfbbcd6853e37db8cbb007982dcedfca069a",
 "docs/build_notes/BUILD1136_NOTES.md": "2040562bca3278eda9e83aa134dbf0af5d57ed1a51cb56a2a2daf54e4de05c0f",
 "docs/build_notes/BUILD1137_NOTES.md": "9b7999cdb5f6d6a50cf204280e1eb53fcdb76891e78a526cfd25d0d94396dfc7",
-<<<<<<< origin/main
-=======
 "docs/build_notes/BUILD1138_NOTES.md": "b384f9020f500b3ef4f4d65d8c9eedac23f364bcb96be1dc10aed86fc0627798",
->>>>>>> release1138
 "docs/diagrams/gates_and_streams.json": "cebb248ac947c262f073a3d1b566d19378be636702b3d9091e7cee2d82f9912d",
 "docs/diagrams/gates_and_streams.svg": "45c078d94c64216632e2b222115ff0246c1a6a824ec57c0ee5e60cc4499aebc7",
 "docs/diagrams/rung_flow.svg": "7b9f363562c069c04e0913f2e21c2f640dd8c1354e9ca2af6f901198a6eceef6",
@@ -149,11 +124,7 @@
 "docs/readings/score_known_answers_5_judged.md": "6acc96fb1d15d31f242ca90fac6cc7adca2396cb323ed98379c6c5fa1db5fafc",
 "docs/readings/start_admission_2_judged.md": "713d08ba0b31d96533c3ef3a2fd64c319955c711fed2beb7d400fce28566f2a0",
 "docs/readings/table_known_answers_judged.md": "7817c08449e92d5ed81794603bccff4169326bfb03e20cd52b08795d35128ef3",
-<<<<<<< origin/main
-"docs/roadmap/README.md": "4e73366a9f0903768ef0c58167643567a3bf1697a2cee653fe31a14f17e1531c",
-=======
 "docs/roadmap/README.md": "2cdb01a022cd1252292e8dd36fa383ed5f8aadb3caf4792ee96fdd7a9527bf98",
->>>>>>> release1138
 "docs/roadmap/cleaning/the_cleaning_road.md": "320f63792467647e4f60f8d64df088d1a0f3b3689672e86386ecfe42d9f902ae",
 "docs/roadmap/cleaning/the_running_list.md": "c54b079b1f7c909965e41f3ae573e785cb4efb3e5aa7e5c600c985f8dbae6ee8",
 "docs/roadmap/closed_with_reason.md": "4314f2ff972d9270a0c7309047a8eedd8b8a06f3fe03af74dd09340ac19cf82f",
@@ -177,11 +148,7 @@
 "docs/roadmap/measurements/the_quantum_walk_beside_a_reading.md": "4d82b88a5e4fb6572de002388b0b36bf3b0b2128325f6f952465cdd7f4aa47c1",
 "docs/roadmap/pictures/the_film_of_a_run.md": "939058f794846b07c6434a8b7a82fd7ed9ef31666a0d94ea41ce1303d552fb2f",
 "docs/roadmap/science/c8_random_start_across_sizes.md": "189739fdde96d00bc3c3caba026617a47b49e24ab83a8b344318a1cda8a53e44",
-<<<<<<< origin/main
-"docs/roadmap/science/known_before_it_runs.md": "9e03c75a19ddea4aa1c869d0b29a3c585df719e544a5d1fd5561d71cfe203b0c",
-=======
 "docs/roadmap/science/known_before_it_runs.md": "7580291630c004a07187edfb4e9112885a948f614f9f9895778bfb579eb5f5fa",
->>>>>>> release1138
 "docs/roadmap/science/laws_and_moves_designed_for_healing.md": "2ed858fb21568e567353724e8cfe13f629bb095b9a399929871cdef7bbbf8b1b",
 "docs/roadmap/science/open_questions_gated_on_data.md": "7e615f700d52216af4f34464f4d34a2da4bc0696171cc72ab59c0fc1442d1ef9",
 "docs/roadmap/science/the_fewest_edges_a_space_needs.md": "238ba32f3e2d721a267dd73c24b2570e1fe5e0220bacaa600196ac2eb8c8117c",
@@ -417,11 +384,7 @@
 "graph_scale_dynamics/operations/compressed_classes.py": "abbcf6e368305850896428c8a6ef995b86c883bda8cdf88f31991763012b5f6c",
 "graph_scale_dynamics/operations/compute_ecology.py": "3b77c53fece26b21dc045a1774143f01eed717f413f2dbe879bfd5144a6b8c1e",
 "graph_scale_dynamics/operations/dev_mode.py": "4a66bd6585ff619e3a33090e7341cbfc4e54678e59e9ad968d1f10d919291931",
-<<<<<<< origin/main
-"graph_scale_dynamics/operations/dex.py": "536ab89ae808844bebd938726518d7747c0f032c37cdf2f83a69969d9d80ffcb",
-=======
 "graph_scale_dynamics/operations/dex.py": "a33ca457469639869d33210542b809a135adfca8b40108f0c73c35cbc530677b",
->>>>>>> release1138
 "graph_scale_dynamics/operations/dex3.py": "aa9e1aa00b0d24f70f10cb6733593997f68c98da374fcd78c236807c75614cec",
 "graph_scale_dynamics/operations/dex_changes.py": "edae5f8105bb6a5147673f893426c8722c0314662482be8b0a04ec37c6a68017",
 "graph_scale_dynamics/operations/dex_check.py": "eae26b07d04d0d28640164fad6ce4dc0925f33fc4be253f1b0e1ad3416aa23b7",
@@ -434,11 +397,7 @@
 "graph_scale_dynamics/operations/dex_law.py": "d2eaaf5bc6da0dfbb357e16de81bc9ac6eaf1bddce84b3d193936a185967613f",
 "graph_scale_dynamics/operations/dex_leaves.py": "ec422b48a66dd7a77dfd41ce13763489bbc60f6594c56c0d57b939b8b744d5c6",
 "graph_scale_dynamics/operations/dex_level.py": "665d612df3b701e0fa6eeb96bc0df86a53483aca864da4f79fa41f13b48ad827",
-<<<<<<< origin/main
-"graph_scale_dynamics/operations/dex_press.py": "3a9b54e6c3619b37ef5ca280e4b164b83757bac07e135b44b6560205d922b01d",
-=======
 "graph_scale_dynamics/operations/dex_press.py": "e3ded63b7f5b94ca5e4de79e1e1bc699e3843fcd3a66e87440eedb36a35effd8",
->>>>>>> release1138
 "graph_scale_dynamics/operations/dex_progress.py": "01e7559ce415ff336f8aea98855c9b1df25399ad404c89693e1590426931ac0c",
 "graph_scale_dynamics/operations/dex_small.py": "6d47a5d93c1aa1c283605c3d37fd711c75fa01a03c9e09048f218bf4380ba7ff",
 "graph_scale_dynamics/operations/dex_strip.py": "f967c56c1c06952220c53793237495aa293bba6a865887422c2731785528dbe9",
@@ -470,11 +429,7 @@
 "graph_scale_dynamics/operations/law_code.py": "c6b1dddfb35efa539d4e87d05554f1126b548891cacc1003680df64e2af23f54",
 "graph_scale_dynamics/operations/law_notes.py": "3edaf377da498b2a290e3f8b89ba295ee7944807b02b3e8667c0e7ba5d7362bb",
 "graph_scale_dynamics/operations/law_now.py": "8450dced9f55e9c757af0b24f3028174233c43b4e8bb2529064884a16f0e91f7",
-<<<<<<< origin/main
-"graph_scale_dynamics/operations/law_place.py": "fd84b954bc3db9899915f5af9f1927668e5682b71d1d3196dd6e011520ce2094",
-=======
 "graph_scale_dynamics/operations/law_place.py": "e8dab97077bcc5d060a505881ce57e33e1ce1f1f57859b27fba5638e2e6a1be7",
->>>>>>> release1138
 "graph_scale_dynamics/operations/law_reading.py": "dcfcb2f6d6a04683ab46d33293dc74ebc8fbcd9983407d2b3a9845da9ceb791d",
 "graph_scale_dynamics/operations/leftovers.py": "301bb33a5562b90b8442d93cacf8b6b95d4e4be9089fbe4fb6947ee54e6ce70a",
 "graph_scale_dynamics/operations/lifecycle_recovery.py": "317fbd83980e5214b29d22d91c2d95b8af122370a35b772bb399e89b4ee2eb54",
@@ -830,25 +785,15 @@
 "graph_scale_dynamics/resources/readings/work_unit_fit.json": "ef9bc0f62a5758cce4b660dcc75bf834616e9026c94cc85c3050cc1d00db5822",
 "graph_scale_dynamics/resources/register/measurement_register.json": "9bdd67260da0556cc64cfd6b7caf2e70d99ef11cd4c46a00b0e5094eb8bd59f9",
 "graph_scale_dynamics/resources/schema/schema.sql": "c65d4d1db56d73f0863908da9e508aba3b5f8b33b9b2d647b4472ff5f944fb8b",
-<<<<<<< origin/main
-"graph_scale_dynamics/resources/ui/app.js": "444c4ebc35fff28fff668cdbf12d63a78e1e478399d5e3d8cbefc0c2e66e0ea8",
-"graph_scale_dynamics/resources/ui/candidate.html": "38e0f296f35cf6d6b4cf5ac19b47c1e28f02df727482dfa11b043fdc2560245c",
-"graph_scale_dynamics/resources/ui/classes.js": "8b39484034aa21505d33e1ec1f7b4661cffe054c96d03f48d4a7e9339a5a46c2",
-=======
 "graph_scale_dynamics/resources/ui/app.js": "ff99024b58cdf40bf8fe60d678ee98dce6eeceb455a1db3ee1f37cb244bd78d0",
 "graph_scale_dynamics/resources/ui/candidate.html": "906ecfe5c157679e5849e3c069036c4223f36e397ed85ef4956580c91d7c63d0",
 "graph_scale_dynamics/resources/ui/classes.js": "8b21f0cc6b66bab46473764c7e6388226dccbb84dae11accb08c8a6666d5105d",
->>>>>>> release1138
 "graph_scale_dynamics/resources/ui/engines.js": "55f9e796e37c1e96157d7c308bbed2871056c7df88cd031473b0c76a4fc486d6",
 "graph_scale_dynamics/resources/ui/index.html": "1cfa5d516fe96e299c0ef13d16a1b7bba612a0e166e2d60dc9380a555f060cf4",
 "graph_scale_dynamics/resources/ui/map.js": "f35b70db3858a3dc7b8afd8cc76ed55b4dd8fd1d46e068e0d072d57b8da3cdc1",
 "graph_scale_dynamics/resources/ui/selection.js": "3c53b79b328c49ccfdf8969d22f6500012f822f9438b1c5dae9f7dea3a3f31eb",
 "graph_scale_dynamics/resources/ui/system.css": "84d041b56131fde58a819a94fdbb04875eb4bb52ba2ea71adbbb4aac561cdb5e",
-<<<<<<< origin/main
-"graph_scale_dynamics/resources/ui/system.js": "0516dfa3e92df98dd6e300f24297fed2a1cdb5b9e6b7760da993591bc13df33a",
-=======
 "graph_scale_dynamics/resources/ui/system.js": "5be4361e098f49e7c4e68816c3f5ca9b9eb88acd0b66db13703e7eac6263cefe",
->>>>>>> release1138
 "graph_scale_dynamics/resources/ui/term_visual.js": "222066c04865985de2c3e9e925486b5c906c80d1d56b92bd3275fa85c8f447ae",
 "graph_scale_dynamics/scaleflow/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "graph_scale_dynamics/scaleflow/certified.py": "82753ac2f029a9aa999175edfb18325cbd08d336fb0c3366f3b193dee4e95567",
@@ -961,11 +906,7 @@
 "graph_scale_dynamics/services/worker/engine_rs.py": "4351c52e4f5a1418325caaf46ef50e2bab6a3dfaab0b4be64300a61c2943e77b",
 "graph_scale_dynamics/services/worker/main.py": "50a8451ff86e5130d2320b5a76e13af568dce2295ef32f3facec009992df1d75",
 "main.py": "b538d60e8f6377b3a3d89ea4f42d74991e8865c0b792d89683a06314fb87731f",
-<<<<<<< origin/main
-"pyproject.toml": "5be6ebdd503f9fa4988dbbc1f474878e52f21a8098ce5b015871b527140b087c",
-=======
 "pyproject.toml": "d1fa44a45bfbf31374e73f859d4bc84fee0a9f6851e1781467fecdbd4cea7405",
->>>>>>> release1138
 "runtime/THIRD_PARTY_NOTICES.md": "e1599f3157dec196dc87453a92d5eef631e72997f6d393a1cf4441c877447a6a",
 "runtime/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 "runtime/bootstrap/linux-amd64/ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0",
@@ -1011,11 +952,7 @@
 "tests/fixtures/planted_faults.json": "b9614e1ccddfb9b2359f2ce775a20429b9557628df2a87c3c0d073b7ba6fcc38",
 "tests/fixtures/register_columns.json": "5be44fc7105b3a907cad9ee95907d24a8536deecc87879bb8d39c1d64a6213b7",
 "tests/fixtures/report_snapshot.json.gz": "6c589eb1d6d569df0431b7b965655a0d91e10233a1ffcffa71605e180998d6bf",
-<<<<<<< origin/main
-"tests/fixtures/science_freeze.json": "5d72cc29cd7257dfddcaa41a86ce5e192db23daf3438bbc71c5a9d1a3a257d92",
-=======
 "tests/fixtures/science_freeze.json": "dd835611b28fda703e7087e256f03746cb76d8b4dab604cbe5fcb4a5223bd2d4",
->>>>>>> release1138
 "tests/fixtures/space_score_ladders.json": "556ac45ee3cd7a6e0a2d24840e30fe34915fb24249a9e221a2c88964d4879bb1",
 "tests/fixtures/study_196_trial_two_laws.json.gz": "e77af3e93e2179d1b8498abdbd67df6b69815e46c2456ed98139574986d86370",
 "tests/fixtures/zone_9_of_study_184_at_64.json": "378e47671f46545b040d86c3312ed0a922b3a25e02f173d3945baa7111382b87",
@@ -1217,13 +1154,8 @@
 "tests/support/split_sources.py": "be2a9ee27517027bee86afa8296c9fe8008b6c9f871e278932451dc3a6c576a8",
 "tests/support/starts.py": "dcc3072bd40da941dd5a9df1457faf9e1347dbc61ce013501ad2deb3c274e8f2",
 "tests/ui/candidate_smoke.js": "1b65b378f28ffc6cc81e0d07a952ee78f2fe9a9c07c3b9886d41ec1a92ddb54b",
-<<<<<<< origin/main
-"tests/ui/dashboard_smoke.js": "e7b68d030076a8822550cd2183fa8bd3985e9ad1ee528062fc16c09e5f3950f8",
-"tests/ui/door_check.js": "dd2c67a87fd3597199a78db13626a739af821114e43aa1db84a5a72b39bbe860",
-=======
 "tests/ui/dashboard_smoke.js": "e01bb26d034591921fe1ceda44afd76303dca472c1112fafbebf2d9d3c328d79",
 "tests/ui/door_check.js": "7fe5e45902c3190c33b966fa2381ec1a8fff66e04abb6cc526a4ffb77c485e13",
->>>>>>> release1138
 "tests/ui/explorer_follows_check.js": "cddf0a19a3b20ce76a6bd79962b8762520f9b7bcbc9cfcfabcb492e625624f3a",
 "tests/ui/hero_check.js": "c06a1cb18357957312ddd2fb8c8413d3a1da2c854759b04fc6ecad8bbf1265de",
 "tests/ui/layout_check.js": "972be45cbd3f6b07482174a85533c3786222a6d095a0f142c603f70c8b09af1b",
@@ -1957,10 +1889,6 @@
 "tools/verify_claims.py": "56947c7500686ede5cb134632c0ea61a816a2aae49423d833ba383045e199dbf",
 "tools/work_unit_fit.py": "5a398ca05d1ba6c5ccf8909c4cb1776504c7e523a226a965eae4d905bde94ee9",
 "tools/zone_benchmark.py": "138461e4ab983cf525f092c436d1b878d38b36098328d97927741e0e6e55211d",
-<<<<<<< origin/main
-"uv.lock": "3209e862e3cecb8a16932ed301d52ca3e85f5b7cd71f7d58d9a259ee981749b2"
-=======
 "uv.lock": "bb904826b08b04b2cdb7dfce50bc1a4ef02fd0c03ce24c450e6365c90904318f"
->>>>>>> release1138
 }
 }
