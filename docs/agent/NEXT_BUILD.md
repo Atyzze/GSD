@@ -1,4 +1,4 @@
-# The next build is 1143
+# The next build is 1144
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,14 +11,28 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1143: a bundle's reading, or how far a start gets
+## 1144: no budget, and study 199
+
+The operator, 2026-12-23 19:46: "all chains get unlimited time to settle, no exceptions, because our stopping condition doesnt depend on time but on observed metrics changing over time such as ...acceptance rate its trend varying over
+time, together with mean degree distribution , largest component, component count, edge count"; at 20:00: "this evidently should eventually make for study 199, with the budget cap just gone", "whether or not its still evolving,
+devolving, cycling between or idling/frozen", "lets use our donut law babe as the reference example to back test". A law read in from a dex runs again so, and the dex takes the longer run as its record.
+
+What is known: under 198's rules 5 of 60 blind laws had starts cut at N=64, some at 16% of their budget (a run ends where its next length would not fit). Let go on, those of two of the five came to rest within 15 times the budget. 1,000 sweeps
+with no move are no end by themselves: 17 of 17 chains of `a283415b` at N=64 were quiet that long before theirs, none for longer than 35% of its run. The certificate watches the energy, the pieces and the largest piece, not the
+share of moves taken, the edges or the degrees. It also asks for independent samples, which a chain standing on its lowest energy never gives.
+
+**An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). `a283415b` late
+in its run takes about 3 moves in a million. Two ways, to be measured before either is built: the same chain to the bit, with what each move would cost kept until a move is taken; or a chain that makes no refused move at all
+(`research/heat_bath.py` is one, with rates of its own), the same law of motion but other random numbers, which also says how long the next move is to be waited for instead of waiting for it.
+
+## A bundle's reading, or how far a start gets
 
 The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
 
 **Asked on 2026-12-23, not made.** *A stop leaves nothing behind* (14:41: "i told you to shut down, so shut down dont just leave things hanging around like that"): a stopped fleet's scratch is kept in RAM for ten minutes
 before its holder parks it (`operations/scratch_namespace.py`, `release_when_empty`, `park`); it should be parked at the stop. *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
-1143's code and its criterion (`knots`) are on the branch `wip-1143-knots`; its test on fresh laws has no result there.
+**The dashboard's passphrase login** (19:30, no rush): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
 
 **The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
 by run how much faster it is there, by size, beside whether every count came out the same (`tools/runs_side_by_side.py <196's log> <198's log>`).

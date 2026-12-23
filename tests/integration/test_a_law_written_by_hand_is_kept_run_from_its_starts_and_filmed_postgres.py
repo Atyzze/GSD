@@ -122,3 +122,16 @@ def test_the_command_line_writes_the_same_law_as_the_page(folder, capsys, monkey
     law = dsl.fingerprint(_cubic())
     assert law in capsys.readouterr().out and {(job["n"], job["start"]) for job in _jobs(repo, law)} == {(64, "empty"), (64, "given")}
     assert [one["law"] for one in H.document(repo)["laws"]] == [law]
+
+
+def test_two_laws_written_in_a_folder_that_pushed_nothing_yet_share_one_campaign(isolated_postgres_schema):
+    from graph_scale_dynamics.db.repo import Repo, init_db
+    from graph_scale_dynamics.operations import focus, hand_crafted as H, push_ladder
+    from graph_scale_dynamics.operations import study_design as SD
+    init_db(isolated_postgres_schema.dsn)
+    with Repo(isolated_postgres_schema.dsn) as repo:
+        SD.start(repo, SD.design_for(ROOT, "198"), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        assert push_ladder.PUSH not in focus.load(repo)["campaigns"]
+        made = {H.press(repo, {"spec": dict(H.BLANK, dynamics=dict(H.BLANK["dynamics"], beta=beta)), "sizes": [64], "starts": ["empty"]})["campaign"] for beta in (1.0, 2.0)}
+        assert len(made) == 1 and focus.load(repo)["campaigns"][push_ladder.PUSH] in made
+        assert set(H.reading(repo)["starts"]) == EVERY, "the page knows which starts it can run"

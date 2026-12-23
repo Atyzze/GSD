@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gsd"
-version = "1142"
+version = "1143"
 description = "Graph Scale Dynamics: operator-space finite-size flow in stochastic graph ensembles"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -44,6 +44,7 @@ include-package-data = true
                                       "gate_trees/*.css", "configs/*.json", "calibration/*.json",
                                       "memory/*.json", "explorer/*.js", "explorer/*.css", "readings/*.json",
                                       "catalogue/*.json", "hand_fed/*.json", "register/*.json"]
+"graph_scale_dynamics.research" = ["*.c"]
 "runtime" = ["bootstrap/linux-amd64/*", "licenses/*", "THIRD_PARTY_NOTICES.md"]
 
 [tool.setuptools.packages.find]

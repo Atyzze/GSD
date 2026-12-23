@@ -9,7 +9,7 @@ from graph_scale_dynamics.classes.reader import NOT_READ
 from graph_scale_dynamics.observability.central_held import by_law
 from graph_scale_dynamics.research import class_limits, limit_sweep
 
-CONTRACT = "gsd-class-pages-5"
+CONTRACT = "gsd-class-pages-6"
 LIST, PAGE = "class_list", "class_page"
 QUANTITIES = ("mean_degree", "giant_fraction", "d_s", "d_V", "d_B", "d_w")
 FAR, FROM_LAWS, ERRORS, NARROW, FROM_N = 3.0, 8, 3.0, 0.02, 1024

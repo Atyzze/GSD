@@ -3621,7 +3621,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                                terms: [{ term: 'degree_fourth_sum', laws: 32 }], apart: 3, tags: ['empty: flat'],
                                ends: { empty: { n: 65536, mean_degree: [1.9, 2.0, 2.7], d_s: [0.93, 1.01, 1.14] } } }],
                    waiting: [{ words, laws: ['a'.repeat(64), 'b'.repeat(64)], fits: [9], fits_in_all: 1 }], not_classed: 139,
-                   regions: [{ locked: ['triangular'], ends: 'ends as a web', laws: 74, classes: [[9, 73], [25, 1]], classes_in_all: 3 }, { locked: [], ends: 'ends in strings', laws: 6, classes: [[13, 6]], classes_in_all: 1 }],
+                   regions: [{ locked: ['triangular'], ends: 'ends as a web', laws: 74, classes: [[9, 73], [25, 1]], classes_in_all: 3 }, { locked: [], ends: 'ends in strings', laws: 6, classes: [[13, 6]], classes_in_all: 1 }, { locked: [], ends: 'empties', knot: true, near: true, laws: 5, classes: [[55, 4], [9, 1]], classes_in_all: 2 }],
                    links: [{ term: 'induced_square_count costs', sets: 68, laws: 111, classes: 25, more: [{ start: 'triangular', word: 'kept', sets: 52, blind: 9.8, of: 57 }], never: [{ start: 'bcc', word: 'kept', sets: 0, blind: 15.9, of: 93 }], seldom: [] },
                            { term: 'edge_count pays', sets: 39, laws: 68, classes: 24, more: [], never: [], seldom: [] }],
                    told: { said: 'told from the law alone', nearest: 9, sure: 0.9, tested: { laws: 10, all: 4, starts: { empty: { told: 10, right: 9, certain: 4, certain_right: 4, sure: 3, sure_right: 3 }, given: { told: 10, right: 7, certain: 0, certain_right: 0, sure: 5, sure_right: 4 } },
@@ -3640,7 +3640,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                  centre: 'c'.repeat(64), signatures: 2, regions: ['Z3'], tags: { 'empty: flat': 65, 'given: flat': 60, 'bcc: a web': 3 }, asked: [{ name: 'healing', sizes: [1024, 4096], seeds: 3, version: 'v' }],
                  held: { healing: { status: 'partial', sizes: { 1024: 'held' } } },
                  largest: { laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature', bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } },
-                 limits: { n: 4096, zero_temperature: true, locked: ['empty', 'fcc'], rule: 'worked out, not run', formulas: { fcc: ['7825 w(degree_fourth_sum) + 12 w(square_count) > 0'] },
+                 limits: { n: 4096, zero_temperature: true, locked: ['empty', 'fcc'], rule: 'worked out, not run', knot: { size: 'small', knot: 'a triangle', while: ['-6 w(degree_square_sum) - w(triangle_count) > 0'] }, knot_rule: 'a knot is a small graph', formulas: { fcc: ['7825 w(degree_fourth_sum) + 12 w(square_count) > 0'] },
                            weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: [{ at: 0.0111636, start: 'fcc', does: 'is taken apart', by: 'add' }, { at: 0, start: 'given', does: 'ends', from: 'empties', to: 'ends in pieces' }],
                                        up: [{ at: 0.0132893, start: 'bcc', does: 'is locked', by: 'add' }] }, { term: 'square_count', value: -7.28, down: [], up: [] }] },
                  region: { locked: ['triangular'], ends: 'ends as a web', inside: 73, laws: 77, regions: 3, others: [[25, 1]], others_in_all: 1 },
@@ -3657,7 +3657,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         'cls-w-a-line', 'laws that wait for a start to be read', '>C9</a>']) {
       if (!html.includes(want)) throw new Error(`1126: the class list lacks ${want}: ${html.slice(0, 1500)}`);
     }
-    for (const want of ['2 regions hold 80 laws; 79 are of the commonest class of theirs', '<td>triangular</td><td>ends as a web</td><td>74</td><td><a href="/class/9" data-gsd-page="classes">C9</a> 73', 'and 1 more</span>', '<span class=muted>none</span></td><td>ends in strings</td>']) {
+    for (const want of ['3 regions hold 85 laws; 83 are of the commonest class of theirs', '<td>empties <span class=muted>but a small knot stands</span> <span class=muted>moves near by</span></td>', '<td>triangular</td><td>ends as a web</td><td>74</td><td><a href="/class/9" data-gsd-page="classes">C9</a> 73', 'and 1 more</span>', '<span class=muted>none</span></td><td>ends in strings</td>']) {
       if (!html.includes(want)) throw new Error(`1141: the class list lacks ${want}: ${html.slice(html.indexOf('classesRegionsFold'), html.indexOf('classesRegionsFold') + 3000)}`);
     }
     for (const want of ['what each term makes and what it was never seen to make', 'triangular: kept <span class=muted>52 of 57, 9.8 by chance</span>', 'bcc: kept <span class=muted>15.9 by chance</span>', 'chance would have it: edge_count pays (39 sets).', '2 terms, each by its side',
@@ -3684,6 +3684,10 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         '<td>0.01329</td><td title="">bcc is locked</td>', '<td>square_count</td><td>-7.28</td><td class=muted>no edge</td>', '<b>fcc</b> stays while <code>7825 w(degree_fourth_sum) + 12 w(square_count) &gt; 0</code>']) {
       if (!html.includes(want)) throw new Error(`1138: the class's page lacks ${want}: ${html.slice(html.indexOf('How far'), html.indexOf('How far') + 2500)}`);
     }
+    for (const want of ['By its degrees it should empty. <b>A triangle</b> stands by itself while <code>-6 w(degree_square_sum) - w(triangle_count) &gt; 0</code>, so what is left of a start may hold together.']) {
+      if (!html.includes(want)) throw new Error(`1143: the class's page does not say which knot stands: ${html.slice(html.indexOf('How far'), html.indexOf('How far') + 2500)}`);
+    }
+    if (!SYS.limitsHtml(Object.assign({}, page.limits, { knot: null }), {}).includes('No small knot of links stands by itself, so every start that is not locked empties, given time.')) throw new Error('1143: a law with no standing knot is not said to empty');
     for (const want of ['By formulas alone', '<b>triangular</b> is locked and no other start is; by its degrees a node <b>ends as a web</b>. <b>73 of its 77</b> cold laws are so, the rest in 2 other regions; so is 1 law of another class: <a href="/class/25"']) {
       if (!html.includes(want)) throw new Error(`1141: the class's page lacks ${want}: ${html.slice(html.indexOf('By formulas'), html.indexOf('By formulas') + 1500)}`);
     }

@@ -1,0 +1,22 @@
+{
+ "contract": "gsd-knots-criterion-1",
+ "question": "A law at zero temperature whose energy a node is least at no link should empty. Is it told on paper which such laws do, by whether a small knot of links stands by itself?",
+ "rule": "a knot stands where taking away any one of its links costs energy, an inequality of the weights (research/knots.py). Laws are sorted on paper alone into three: no knot stands; one of up to four links does; only a larger one does (cliques, pairs of sides, stars and rings of up to twelve nodes)",
+ "committed_before": "any law of this search seed was drawn or run. The rule was found on dex 195's laws and on the laws study 196 drew blind, so neither tests it",
+ "committed_utc": "2026-12-23T12:20:00Z",
+ "search_seed": 2026122301,
+ "n": 1024,
+ "seed": 0,
+ "sweeps": 4000,
+ "laws": {"none": 120, "small": 120, "larger": 80},
+ "drawn_by": "the fleet's own blind draw on study 196's grid, each law with the moves it was drawn with; of the laws at zero temperature whose least degree is 0, the first of each sort in the order they are drawn",
+ "starts": ["given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract"],
+ "left_out": "a start that is locked: that is another proof",
+ "bars": {
+  "none_empties": 0.98,
+  "small_holds": 0.6,
+  "larger_holds_at_most": 0.3
+ },
+ "bars_from": "on 196's blind laws at N=1,024: 5,533 of 5,560 starts with no standing knot emptied (99.5%), 222 of 306 with a small one did not (73%), 14 of 230 with only a larger one did not (6%); on dex 195, whose laws are the ones that do something, 97%, 86% and 28%",
+ "reported": "which knot, and how often each holds; the starts with no standing knot that had not emptied, and whether they had come to rest"
+}
