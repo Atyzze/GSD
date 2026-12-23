@@ -25,7 +25,7 @@ No schema change; it goes over a running folder.
 ## What it does not do
 
 - **The fleet's own seeds still end at their budget.** Only films and laws written by hand run to their end here. That is 1144's, with study 199 (`docs/agent/NEXT_BUILD.md`).
-- 169 (their model of fixed links beside the lattice law) is not in it: two of the four files it names were not pushed yet when this was gated.
+- 169 (their model of fixed links beside the lattice law) is not in it: it is to be merged once the operator has run its race and the result is filed there.
 
 ## Before it goes over study 198's folder
 
