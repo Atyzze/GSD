@@ -57,16 +57,9 @@ batch's seed and its index.
     python3 tools/design_on_a_bundle.py <bundle> --design <next study> --json <scratch>/design.json   # the next design on it (841)
     python3 tools/two_runs.py <first> <second> --json <scratch>/two_runs.json        # a rerun against its first run (842)
 
-**A replication** (the operator, 2026-11-15 14:07: study A, then the same again) is a second folder of the same design,
-read against the first law by law, no record committed:
-
-    python3 tools/pilot_difference.py <the replication's bundle> --against <the first bundle> \
-        [--declared <law,law>] --md <scratch>/difference.md --json <the same>.json
-
-A law that moved is named by its id with both values; one a deep size's lane held and one named before the run
-(`--declared`) are listed and not judged. Since 806 no clock ends a seed, so a replication on another machine, or the
-same one at another speed, decides and reads every law alike or names the one that moved. The reading goes into that
-build's notes and its delivery's first lines; nothing of it enters `docs/readings/`.
+**A replication** (the operator, 2026-11-15 14:07: study A, then the same again) is a second folder of the same design, read
+against the first by `tools/two_runs.py`: every law's readings and decisions, each difference by the law's id. Its reading goes
+into that build's notes.
 
 ## The Campaigns page
 
