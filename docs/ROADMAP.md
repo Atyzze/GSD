@@ -59,8 +59,8 @@ ends in pieces, at 2 in strings, at 3 or more in a web. With nothing fitted that
 what sign for 52%, and a forest on everything for 79%, each on sets of terms it had not seen. Where it fails: laws least at 0 that a reward for triangles or squares holds together (70 of them webs). Never seen
 though expected: strings with a negative degree anchor (0 of 66 laws, 6 expected), the cap with a positive cube term (0 of 123, 6 expected). 162 of the 165 laws that lock the triangular lattice alone carry
 a penalty on induced squares. The dex holds only laws a probe read, so the blind draw's own rates are 197's to say.
-**1140 does it start by start** (`research/ends_told.py`): the nine nearest laws on paper tell 5,021 of 6,105 starts right, each from laws of other terms than its own; 5,401 where laws of its own terms may help. 697 of 697 where it is certain,
-2,907 of 3,114 where nine tenths of the nearest say one word. A forest on the same numbers gave two points more on the first form of the test and was left: it can name no law. The 13 late endings are told right at 17 of 19 starts; the
+**1140 does it start by start** (`research/ends_told.py`): the nine nearest laws on paper tell 5,026 of 6,105 starts right, each from laws of other terms than its own; 5,401 where laws of its own terms may help. 697 of 697 where it is certain,
+2,905 of 3,111 where nine tenths of the nearest say one word. A forest on the same numbers gave two points more on the first form of the test and was left: it can name no law. The 13 late endings are told right at 17 of 19 starts; the
 laws that never rest, at 39 of 75. **Which terms make which end** (`classes/links.py`), by sets of terms: the triangular lattice stays under a cost for induced squares (52 of the 57 sets that keep it, 11 by chance); bcc never does under one (0 of 93, 16 by chance),
 but where squares are paid for; the random start hits the cap under a cost for unequal neighbours (15 of 22, 4 by chance); a degree anchor that costs all but bars an empty end (2 of 134, 32 by chance).
 
