@@ -365,10 +365,10 @@ science, every law's eight words at its size and at the size above as letters, i
 and every zone's status, centre and edges. `--write` writes `study_<study>_record.json` into
 `graph_scale_dynamics/resources/readings/` (185's, from dex 185, is the reference 186 is read against);
 `--against` compares a dex with a committed record word by word and exits 1 on any difference. The dex is a
-`dex.json`, a dex folder or its `.tar.zst`, of any contract `operations/dex.py` reads (991: 187's record, from
+`dex.json`, a dex folder or its `.zip`, of any contract `operations/dex.py` reads (991: 187's record, from
 dex 187, is the base a study started on 991 or later is read against).
 
-    python3 tools/study_record.py <dex.json | dex folder | dex .tar.zst> --study <id> [--write] [--against <record.json>]
+    python3 tools/study_record.py <dex.json | dex folder | dex .zip> --study <id> [--write] [--against <record.json>]
 
 ## tools/blind_census.py
 
@@ -378,7 +378,7 @@ best on and the dimension a twin reads where a twin scores. Read from the bundle
 blind campaigns its `study.json` names; nothing is run again. 193's, from its bundle of 2026-12-15 09:26Z, is
 committed as `study_193_blind_census.json`.
 
-    python3 tools/blind_census.py <bundle folder | bundle .tar.zst> [--json <file>]
+    python3 tools/blind_census.py <bundle folder | bundle .zip> [--json <file>]
 
 ## tools/low_n_reading.py
 
@@ -389,8 +389,8 @@ and, with `--write`, writes `low_n_criterion_1.json` into the tree; `read` judge
 in the dex's own folder, each rule holding where it has no exception there, its exceptions counted and named, and the
 hours its dark starts' chains took at 4N said. 193's reading is committed as `study_193_low_n_reading.json`.
 
-    python3 tools/low_n_reading.py freeze <dex folder | dex .tar.zst> [--write]
-    python3 tools/low_n_reading.py read <dex folder | dex .tar.zst> [--criterion <file>] [--json <file>]
+    python3 tools/low_n_reading.py freeze <dex folder | dex .zip> [--write]
+    python3 tools/low_n_reading.py read <dex folder | dex .zip> [--criterion <file>] [--json <file>]
 
 ## tools/healing_scaling.py
 
@@ -401,7 +401,7 @@ the start holds in its law's class; and, once the healing ten times longer is re
 stopped or open by the counts of its cells that ease at 2,500 sweeps and restore at 25,000. 193's, from its dex of
 2026-12-15 09:20Z, is committed as `study_193_healing_scaling.json`.
 
-    python3 tools/healing_scaling.py <dex folder | dex .tar.zst> [--json <file>]
+    python3 tools/healing_scaling.py <dex folder | dex .zip> [--json <file>]
 
 ## tools/behaviour_reading.py
 
@@ -419,8 +419,8 @@ words lean on the table's references, so the bundle's own table (`calibration/pr
 table in force here it refuses too, since without one the words are read on nominal dimensions (they differed on 73 kept
 cells of dex 194 read so).
 
-    python3 tools/behaviour_reading.py read <bundle folder | .tar.zst> [--json <file>]
-    python3 tools/behaviour_reading.py read <dex folder | .tar.zst> --dex [--json <file>]
+    python3 tools/behaviour_reading.py read <bundle folder | .zip> [--json <file>]
+    python3 tools/behaviour_reading.py read <dex folder | .zip> --dex [--json <file>]
     python3 tools/behaviour_reading.py choose <bundle> <dex> --study <N> [--draw 200] [--each 3] [--write]
 
 ## tools/study_194_reading.py
@@ -436,7 +436,7 @@ one length, with the laws by the largest size that matched; **S7** at least 3 in
 calls by temperature, zero and finite (1099); and, scored, the degree predictor (`research/degree_prediction.py`) on every law of degrees alone at a
 finite temperature, read from empty from 1,024 (1099). Its reading of 194's last bundle is `study_194_reading.json`.
 
-    python3 tools/study_194_reading.py <bundle folder | .tar.zst> [--json <file>]
+    python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
 ## tools/study_197_reading.py
 
@@ -446,7 +446,7 @@ move moved; **V5** every chain's counts add up; **V6** the draw takes only what 
 at a dimension of 1.5 or more. Beside them how many laws have all eight starts to 4,096, and the words every start ended with. `--before` takes a bundle of 196 and compares the laws both hold.
 V7 and V8 are judged once the first 10,000 laws have ended.
 
-    python3 tools/study_197_reading.py <bundle folder | .tar.zst> [--before <a bundle of 196>] [--json <file>]
+    python3 tools/study_197_reading.py <bundle folder | .zip> [--before <a bundle of 196>] [--json <file>]
 
 ## tools/study_196_reading.py
 
@@ -457,7 +457,7 @@ order drawn; **Q1** no run's record holds more than one start; **Q2** the floor 
 the empty or the random start at a dimension of 1.5 or more. Beside them the draw's census (`research/blind_census.py`) and the degree predictor.
 Q7 and Q8 are judged once the first 10,000 laws have ended, the rest at any bundle.
 
-    python3 tools/study_196_reading.py <bundle folder | .tar.zst> [--json <file>]
+    python3 tools/study_196_reading.py <bundle folder | .zip> [--json <file>]
 
 ## tools/study_195_reading.py
 
@@ -488,7 +488,7 @@ whose seeds ran again during the bundle, and the 16 starts of 8e9f520af5e5 and 9
 is read or ended, nothing is set apart. Scored beside them: the shadow's classes (`research/behaviours.py`, 1105) and the degree predictor. Who leaves the dex and what
 moved is `tools/landscape.py` on dex 194 and the dex 195's folder writes.
 
-    python3 tools/study_195_reading.py <bundle folder | .tar.zst> [--json <file>]
+    python3 tools/study_195_reading.py <bundle folder | .zip> [--json <file>]
 
 ## tools/start_brackets.py
 
@@ -507,7 +507,7 @@ and sweeps; and for a start that reads a line or dark, seed by seed, whether its
 bound) or not (on a giant), a line's largest piece on a giant read as a path, a ring, a branched tree or neither from its leaves, largest degree and
 cycle rank. A bundle of before 1107 is refused (exit 2): no bracket is guessed from moves or degrees.
 
-    python3 tools/start_brackets.py <bundle folder | .tar.zst> [--json <file>]
+    python3 tools/start_brackets.py <bundle folder | .zip> [--json <file>]
 
 ## tools/floor_audit.py
 
@@ -521,7 +521,7 @@ recorded before it (a row of the same second was not there to ask). Up to 1109 t
 held it, so 4 seeds of 1152aac1244c and bebb8a381419 at N=4,096 read as missed on `study_195_2026-12-20T00-12-11+0100` though their floor of
 7,680 moves a node came from runs at 1,024 recorded 21 to 25 s after they ended; they ran before their floor was recorded.
 
-    python3 tools/floor_audit.py <bundle folder | .tar.zst> [--from N] [--json <file>]
+    python3 tools/floor_audit.py <bundle folder | .zip> [--from N] [--json <file>]
 
 ## tools/landscape.py
 
@@ -568,7 +568,7 @@ median moves, the median chain's mean degree at its end (twice its edges over N)
 `cells_of` a bundle's take. Read on 189's last bundle at 1006 (1 s, the blind batches 1 to 4; the focus's campaign 5 is
 not the blind draw's) and on 190's of 08:04:07Z at 1008.
 
-    python3 tools/start_table.py <bundle | bundle folder | bundle .tar.zst> [--measure <a measure or all>] [--json <table.json>]
+    python3 tools/start_table.py <bundle | bundle folder | bundle .zip> [--measure <a measure or all>] [--json <table.json>]
 
 ## tools/dex_history.py
 
@@ -578,7 +578,7 @@ refused seeds; for each law how many times it was verified, first and last, by w
 the order they became known. A run from before 994 carries no time of its own and is dated by the bundle or dex it came
 in (`dated_by_source`).
 
-    python3 tools/dex_history.py <dex.json | dex folder | dex .tar.zst> [--json <tree.json>] [--classes 20]
+    python3 tools/dex_history.py <dex.json | dex folder | dex .zip> [--json <tree.json>] [--classes 20]
 
 ## tools/starts_check.py
 
@@ -607,7 +607,7 @@ still falls (1126), at its record's end is carried on past it, marked as such. I
 read (`course`). The law C9 334e~03cad673~cdca from empty at N=256 on seed 15: 150 stages, 1,282 frames, its end its record's,
 in 86 s here.
 
-    python3 tools/film.py <dex folder or .tar.zst> --law "<name as the law page writes it, or its id>" --n <N> [--start empty]
+    python3 tools/film.py <dex folder or .zip> --law "<name as the law page writes it, or its id>" --n <N> [--start empty]
         [--seed <seed>] [--stages 220] [--out <file.mp4>]   # default: films/<short id>_N<N>_<start>_seed<seed>.mp4
 
 ## tools/film_covers.py
@@ -775,7 +775,7 @@ its score with the source and science that read it, its chains (what a run again
 regions; its score stands only where a part of the dex's science read it (this tree's science unless `--science-of`
 names a part). `show` prints a dex's or a bundle's laws best first, with their checks.
 
-    python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.tar.zst
+    python3 tools/dex.py make <dex or bundle>... --out <folder> [--label 174_176]   # writes dex_<label>_<utc>.zip
     python3 tools/dex.py make <dex 189> --heal <dex 187> <the dex of 191's folder> --out <folder> --label 189_191
     python3 tools/dex.py classes <dex or bundle> [--top 25] [--json <file>]
     python3 tools/dex.py heal <record dex> <the dex of the folder that read it again> [--workers 16] [--json <file>]
@@ -863,7 +863,7 @@ is held: each build is held to the record the build before it wrote (`--write` o
 
 ## tools/package_release.py
 
-Validate the tree and write the numbered source archive, `GSD<N>.tar.zst`.
+Validate the tree and write the numbered source archive, `GSD<N>.zip`.
 
     python3 tools/package_release.py --output <dir>          # the full lane, then the archive
     python3 tools/package_release.py --fast --output <dir>   # the fast lane (never two releases in a row)
@@ -873,16 +873,36 @@ test write its own fixture is set (`GSD_WRITE_REPORT_SNAPSHOT_FIXTURE`). Since 7
 while its lane ran (every shipped file but those the release writes, hashed before the lane and checked after); a
 moved `tests/fixtures/committed_readings.json` its notes do not name, against the last build's record of its
 files; and `--skip-tests`, `--skip-compile` or `--skip-wheel` without `--no-bump`, which then
-writes `GSD<N>_unverified.tar.zst` and spends no number.
+writes `GSD<N>_unverified.zip` and spends no number.
 
-Since 748 one tree packs to the same bytes: members in path order, owner 0:0 with no names, mode 644 or 755, and one
-time for the whole build (2026-01-01 00:00 UTC plus the build number in seconds, so a folder unpacked over another
-build keeps no stale bytecode). A link ships as a link, never as what it points at (a link to `.env.postgres` would
-have shipped the password); a link out of the tree, or a file reached through one, is refused. The archive is checked
+Since 748 one tree packs to the same bytes: members in path order, mode 644 or 755, and one time for the whole build
+(2026-01-01 00:00 UTC plus the build number in seconds, a zip's own clock counting in twos). Since 1136 the archive is a
+.zip and holds plain files only: a link, or a file reached through one, is refused. The archive is checked
 against the hashes taken before the lane (`tested_tree`), and only the files the release writes itself against the
 tree as it is, so a file that moved after the lane cannot ship. Since 837, in a git checkout it ships only the files
 git tracks, and names every file it left out (`left out, not tracked by git: ...`), so a host's or a tool's leftovers
 in the tree never reach an archive; an unpacked archive with no git ships what it holds.
+
+## tools/apply_build.py
+
+Puts a build into a folder (1136): the script the operator keeps on their host beside the archives. It takes a `GSD<N>.zip`, and an older
+`GSD<N>.tar.zst` where the host has `zstd`; it needs nothing of the tree and no package, so it can be copied anywhere.
+
+    python3 apply_build.py GSD<N>.zip [<folder>] [--yes] [--older]
+
+With no folder named it is the one it is started in where that holds a build, else a new `graph_scale_dynamics_build_<N>` beside the archive.
+It refuses an archive of any other shape, a folder that holds files and no build, and a build older than the folder's (`--older` allows it).
+It says how many files are new, changed and gone, names the ones changed in the folder since its last build, and asks before it writes. It
+writes only the build's files, `BUILD_NUMBER` last, and removes a file only where the folder's last build shipped it, the new one does not,
+and nobody changed it: the database, `var/`, `import/`, `export/` and `video/` stay. Where the folder is a git repository of its own it
+commits those files as "Build <N>" and tags `build-<N>`. It reads every file back before it says it is done.
+
+## tools/to_zip.py
+
+An older `.tar.zst` (a dex, a study bundle, a build) as a `.zip` of the same files (1136), each checked by its digest; the older file stays.
+Only a host with the `zstd` program can run it, and nothing else needs it: a dex or a bundle put into `import/` is read either way there.
+
+    python3 tools/to_zip.py <archive.tar.zst>... [--into <folder>]
 
 ## tools/partial_rows.py
 
@@ -1074,7 +1094,7 @@ the two bars 915 set (70% of its edges held, 95% of the laws read twice classed 
 part and scheme with what it does. Its readings of studies 181 and 182 are in
 915's notes. About two minutes on 181's bundle.
 
-    python3 tools/schemes_compared.py <bundle or its .tar.zst> [--scheme <name>]... [--json <out>]
+    python3 tools/schemes_compared.py <bundle or its .zip> [--scheme <name>]... [--json <out>]
     python3 tools/schemes_compared.py --list
 
 ## tools/science_freeze.py
@@ -1203,7 +1223,7 @@ The forecast: by size, the runs told, those that needed longer, those whose grap
 time typically was. Then the runs at zero temperature that could have ended sooner (1130), the hours that would have spared, and any whose graph changed
 after. 40 s on that bundle. `--prices` writes how the price of a move grows from size to size, the table a new folder begins from.
 
-    python3 tools/told_ahead.py <bundle or its .tar.zst> [--json <out>] [--prices <out>]
+    python3 tools/told_ahead.py <bundle or its .zip> [--json <out>] [--prices <out>]
 
 ## tools/two_runs.py
 

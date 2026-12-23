@@ -51,8 +51,8 @@ def test_a_release_that_skips_its_checks_spends_no_number():
         result = subprocess.run([sys.executable, str(TOOL), flag], cwd=ROOT, capture_output=True, text=True)
         assert result.returncode != 0 and "spends no build number" in (result.stdout + result.stderr), flag
     assert (ROOT / "BUILD_NUMBER").read_text() == before
-    assert P.release_output_path(Path("/tmp"), 7, unverified=True).name == "GSD7_unverified.tar.zst"
-    assert P.release_output_path(Path("/tmp"), 7).name == "GSD7.tar.zst"
+    assert P.release_output_path(Path("/tmp"), 7, unverified=True).name == "GSD7_unverified.zip"
+    assert P.release_output_path(Path("/tmp"), 7).name == "GSD7.zip"
 
 
 def _small_tree(root: Path) -> Path:
@@ -62,16 +62,13 @@ def _small_tree(root: Path) -> Path:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text)
     (root / "tools/run.sh").chmod(0o775)
-    (root / "docs/env").symlink_to("../.env.postgres")
     return root
 
 
-def _members(archive: Path, tmp: Path) -> tuple[bytes, list]:
-    import tarfile
-    tar = tmp / f"{archive.name}.tar"
-    subprocess.run(["zstd", "-d", "-q", "-f", str(archive), "-o", str(tar)], check=True)
-    with tarfile.open(tar) as tf:
-        return tar.read_bytes(), tf.getmembers()
+def _members(archive: Path) -> list:
+    import zipfile
+    with zipfile.ZipFile(archive) as packed:
+        return packed.infolist()
 
 
 @pytest.fixture
@@ -83,40 +80,33 @@ def small_tree(tmp_path, monkeypatch):
     return tree
 
 
-def test_one_tree_packs_to_the_same_bytes_and_a_link_ships_as_a_link(small_tree, tmp_path):
+def test_one_tree_packs_to_the_same_bytes_and_keeps_what_runs_runnable(small_tree, tmp_path):
     import os
-    first = P.archive(7, tmp_path / "one" / "GSD7.tar.zst")
+    first = P.archive(7, tmp_path / "one" / "GSD7.zip")
     for path in small_tree.rglob("*"):
-        os.utime(path, (1_000_000, 1_000_000), follow_symlinks=False)
-    second = P.archive(7, tmp_path / "two" / "GSD7.tar.zst")
+        os.utime(path, (1_000_000, 1_000_000))
+    second = P.archive(7, tmp_path / "two" / "GSD7.zip")
     assert first.read_bytes() == second.read_bytes(), "two archives of one tree differ"
-    raw, members = _members(first, tmp_path)
-    assert b"the-folder-secret" not in raw, "a link's target shipped as its content"
-    assert [m.name for m in members] == sorted(m.name for m in members)
-    link = next(m for m in members if m.name.endswith("/docs/env"))
-    assert link.issym() and link.linkname == "../.env.postgres"
-    assert {(m.mtime, m.uid, m.gid, m.uname, m.gname) for m in members} == {(P.member_mtime(7), 0, 0, "", "")}
-    assert next(m for m in members if m.name.endswith("tools/run.sh")).mode == 0o755
-    assert next(m for m in members if m.name.endswith("tools/a.py")).mode == 0o644
+    members = _members(first)
+    assert [m.filename for m in members] == sorted(m.filename for m in members)
+    assert len({m.date_time for m in members}) == 1
+    assert next(m for m in members if m.filename.endswith("tools/run.sh")).external_attr >> 16 == 0o100755
+    assert next(m for m in members if m.filename.endswith("tools/a.py")).external_attr >> 16 == 0o100644
     assert P.member_mtime(8) != P.member_mtime(7), "each build's files carry a time of their own"
     P.verify_archive(7, first, tested=P.tested_tree(7))
 
 
-def test_a_link_out_of_the_tree_is_refused(small_tree, tmp_path):
-    (tmp_path / "outside.txt").write_text("not the tree's\n")
-    (small_tree / "docs/out").symlink_to("../../outside.txt")
-    with pytest.raises(RuntimeError, match="outside the tree"):
-        P.archive(7, tmp_path / "GSD7.tar.zst")
-    (small_tree / "docs/out").unlink()
-    (small_tree / "docs/out").symlink_to(small_tree / "README.md")
-    with pytest.raises(RuntimeError, match="outside the tree"):
-        P.archive(7, tmp_path / "GSD7.tar.zst")
+def test_a_link_is_never_packed(small_tree, tmp_path):
+    (small_tree / "docs/env").symlink_to("../.env.postgres")
+    with pytest.raises(RuntimeError, match="a link; an archive holds plain files"):
+        P.archive(7, tmp_path / "GSD7.zip")
+    assert not (tmp_path / "GSD7.zip").exists()
 
 
 def test_the_archive_is_checked_against_what_the_lane_tested_not_the_tree_now(small_tree, tmp_path):
     tested = P.tested_tree(7)
     (small_tree / "tools/a.py").write_text("A = 2\n")
-    partial = P.archive(7, tmp_path / "GSD7.tar.zst")
+    partial = P.archive(7, tmp_path / "GSD7.zip")
     P.verify_archive(7, partial)
     with pytest.raises(RuntimeError, match=r"changed=\['graph_scale_dynamics_build_7/tools/a.py'\]"):
         P.verify_archive(7, partial, tested=tested)

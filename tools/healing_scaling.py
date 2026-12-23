@@ -17,26 +17,13 @@ MEMBERS = ("manifest.json", "laws.ndjson.gz")
 
 
 def members(path: Path) -> dict[str, bytes]:
-    import shutil
-    import subprocess
-    import tarfile
+    from graph_scale_dynamics.infrastructure import archives
     from graph_scale_dynamics.operations import dex as D
     path = Path(path)
     if path.is_dir():
         root = D._root_of(path)
         return {name: (root / name).read_bytes() for name in MEMBERS if (root / name).is_file()}
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise ValueError("reading a .tar.zst needs the zstd executable; give the unpacked folder instead")
-    found: dict[str, bytes] = {}
-    with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as unzip:
-        with tarfile.open(fileobj=unzip.stdout, mode="r|") as archive:
-            for member in archive:
-                name = member.name.split("/", 1)[-1]
-                if member.isfile() and name in MEMBERS and name not in found:
-                    handle = archive.extractfile(member)
-                    found[name] = handle.read() if handle is not None else b""
-    return found
+    return archives.read(path, MEMBERS)
 
 
 def opened(path: Path) -> tuple[dict, list[dict]]:
@@ -63,7 +50,7 @@ def words_of(laws: list[dict]) -> tuple[dict[tuple[str, str], str], dict[str, st
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/healing_scaling.py: see docs/TOOLS.md")
-    parser.add_argument("dex", help="a dex folder or its .tar.zst")
+    parser.add_argument("dex", help="a dex folder or its .zip")
     parser.add_argument("--json", help="write the reading as JSON here")
     args = parser.parse_args(argv)
     document, laws = opened(Path(args.dex))

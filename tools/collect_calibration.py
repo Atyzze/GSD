@@ -218,21 +218,13 @@ BUNDLE_TABLE_SUFFIX = "/calibration/probe_calibration.json"
 
 
 def _from_bundle(path: Path) -> dict:
-    import shutil
-    import subprocess
-    import tarfile
-    zstd = shutil.which("zstd")
-    if not zstd:
-        raise SystemExit("reading a .tar.zst bundle needs the zstd executable; extract "
-                         f"{BUNDLE_MEMBER_SUFFIX} from it and pass that file instead")
+    from graph_scale_dynamics.infrastructure import archives
     held = None
-    with subprocess.Popen([zstd, "-dc", str(path)], stdout=subprocess.PIPE) as unzstd:
-        with tarfile.open(fileobj=unzstd.stdout, mode="r|") as archive:
-            for member in archive:
-                if member.isfile() and member.name.endswith(BUNDLE_MEMBER_SUFFIX):
-                    return json.loads(archive.extractfile(member).read().decode("utf-8"))
-                if member.isfile() and member.name.endswith(BUNDLE_TABLE_SUFFIX) and held is None:
-                    held = archive.extractfile(member).read()
+    for name, _size, read in archives.entries(path):
+        if name.endswith(BUNDLE_MEMBER_SUFFIX):
+            return json.loads(read().decode("utf-8"))
+        if name.endswith(BUNDLE_TABLE_SUFFIX) and held is None:
+            held = read()
     if held is not None:
         return json.loads(held.decode("utf-8"))
     raise SystemExit(f"{path.name} carries no {BUNDLE_MEMBER_SUFFIX}: the "
@@ -240,10 +232,11 @@ def _from_bundle(path: Path) -> dict:
 
 
 def _load_collected(path: Path) -> tuple[dict, dict | None]:
-    if path.name.endswith(".tar.zst"):
-        return _from_bundle(path), None
     if path.suffix == ".json":
         return json.loads(path.read_text(encoding="utf-8")), None
+    from graph_scale_dynamics.infrastructure import archives
+    if archives.is_old(path) or TABLE_MEMBER not in zipfile.ZipFile(path).namelist():
+        return _from_bundle(path), None
     with zipfile.ZipFile(path) as bundle:
         document = json.load(io.TextIOWrapper(bundle.open(TABLE_MEMBER), encoding="utf-8"))
         manifest = json.loads(bundle.read(MANIFEST_MEMBER)) if MANIFEST_MEMBER in bundle.namelist() else None
@@ -305,7 +298,7 @@ def say_collected(target: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/collect_calibration.py: see docs/TOOLS.md")
     parser.add_argument("--install-seed", type=Path, metavar="ZIP",
-                        help="write calibration/seed_table.json from a collected zip, a report bundle (.tar.zst) "
+                        help="write calibration/seed_table.json from a collected zip, a report bundle (.zip) "
                              "or the table itself (the build sandbox's step)")
     parser.add_argument("--partial", action="store_true", help="with --install-seed: accept an incomplete table")
     parser.add_argument("--out", type=Path, default=None, help="where the zip goes (default: the tree)")

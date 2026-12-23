@@ -45,7 +45,7 @@ def test_a_file_still_being_copied_is_read_only_once_it_stands_unchanged_one_pas
 def test_a_bad_file_beside_a_good_one_is_said_and_holds_nothing_back(folder):
     from graph_scale_dynamics.operations import imports
     repo, _tmp, place, bundle, *_ = folder
-    (place / "study_999_broken.tar.zst").write_bytes(b"not a bundle at all")
+    (place / "study_999_broken.zip").write_bytes(b"not a bundle at all")
     done = imports.settle(repo, place, steady=imports.stamps_of(place))
     said = {one["bundle"]: one for one in done}
     assert said[bundle.name].get("refused") is None and _taken(repo) == {bundle.name: True}

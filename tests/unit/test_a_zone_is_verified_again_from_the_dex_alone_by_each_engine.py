@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import pytest
@@ -77,7 +76,6 @@ def test_a_chain_that_reads_otherwise_is_named_and_an_engine_that_does_not_cover
     assert B.spec_of(no_runs, zone=9)["without_execution"] == 2, "a dex written before 934 records no execution"
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_the_dex_carries_each_run_s_execution_through_its_file_and_a_merge(tmp_path):
     from graph_scale_dynamics.operations import dex as D
     from graph_scale_dynamics.operations import register as R

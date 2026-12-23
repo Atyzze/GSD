@@ -78,10 +78,10 @@ def test_the_history_is_a_tree_of_first_and_last_times_with_its_seeds_and_verifi
 
 def test_each_write_keeps_what_it_held_and_what_grew_since_the_one_before():
     first = DH.growth(None, {"laws": 10, "readings": 40, "zones": 2, "classes": 1, "chains": 300, "verified": 0},
-                      utc="2026-12-07T10:00:00Z", path="dex_188_a.tar.zst")
+                      utc="2026-12-07T10:00:00Z", path="dex_188_a.zip")
     assert DH.since(first) is None
     second = DH.growth(first, {"laws": 14, "readings": 52, "zones": 3, "classes": 1, "chains": 420, "verified": 2},
-                       utc="2026-12-07T11:00:00Z", path="dex_188_b.tar.zst")
+                       utc="2026-12-07T11:00:00Z", path="dex_188_b.zip")
     assert DH.since(second) == {"from_utc": "2026-12-07T10:00:00Z", "laws": 4, "readings": 12, "zones": 1,
                                 "classes": 0, "chains": 120, "verified": 2}
     many = first

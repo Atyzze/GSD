@@ -3667,9 +3667,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
 });
 
 const DEX_PROGRESS = { contract: 'gsd-dex-progress-1', folder: '/run/196/main/import', level: 4096, first: 4096, sizes: [4096, 16384, 65536], workers: 16, words: 'a larger size waits until it is pressed',
-  dexes: [{ name: 'dex_195_x.tar.zst', bundle: 'dex_195_x', in_folder: true, state: 'being checked', laws: 744, new: 744, shared: 12, checked: 0, compared: 312, share: 0.42, differ: 0, not_run: 316 },
-          { name: 'dex_194_y.tar.zst', bundle: 'dex_194_y', in_folder: false, state: 'checked', laws: 12, new: 0, shared: 12, checked: 12, compared: 12, share: 1, differ: 1, not_run: 0 },
-          { name: 'odd.tar.zst', bundle: 'odd', in_folder: true, state: 'not read', why: 'it is cut short' }],
+  dexes: [{ name: 'dex_195_x.zip', bundle: 'dex_195_x', in_folder: true, state: 'being checked', laws: 744, new: 744, shared: 12, checked: 0, compared: 312, share: 0.42, differ: 0, not_run: 316 },
+          { name: 'dex_194_y.zip', bundle: 'dex_194_y', in_folder: false, state: 'checked', laws: 12, new: 0, shared: 12, checked: 12, compared: 12, share: 1, differ: 1, not_run: 0 },
+          { name: 'odd.zip', bundle: 'odd', in_folder: true, state: 'not read', why: 'it is cut short' }],
   larger: [{ n: 16384, laws: 744, seeds: 17856, core_seconds: 277200, seconds: 17325, between_seconds: [10800, 27720] },
            { n: 65536, laws: 0, seeds: 0, core_seconds: 0, seconds: 0, between_seconds: [0, 0] }],
   check: { laws: 744, checked: 3, differ: ['d'.repeat(64)], matching: 310, ended: false, ended_utc: null, share: 0.2151, whole: { left_seconds: 7200, between_seconds: [4500, 11520], ends_utc: '2027-01-01T12:00:00Z' },
@@ -4118,22 +4118,22 @@ check('the Map page says how the zone is going: its workers, every law where it 
 check('the Map page lists the import folder\u2019s bundles to tick, and folds the focus\u2019s settings away (15:11, 15:13)', () => {
   const map = sandbox.GSD_MAP;
   const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-1', folder: '/data/projects/GSD/176/main/import', exists: true, bundles: [
-    { name: 'study_174_2026-11-25T13-04-19Z.tar.zst', kind: 'archive', bytes: 180621331, readable: true, bundle: 'study_174_2026-11-25T13-04-19Z',
+    { name: 'study_174_2026-11-25T13-04-19Z.zip', kind: 'archive', bytes: 180621331, readable: true, bundle: 'study_174_2026-11-25T13-04-19Z',
       study: '174', build: 865, built_utc: '2026-11-25T13:04:19Z', laws: 10058, scoring: 69, regions: 0, science_same: true, science_differ: [], in_folder: true,
       seeded: { at: '2026-11-25T14:14:02Z', selected: true, laws_recorded: true, laws_standing: 72, regions: ['GG#3'] } },
-    { name: 'study_174_copy.tar.zst', kind: 'archive', bytes: 180621331, readable: true, bundle: 'study_174_copy', study: '174', build: 865,
+    { name: 'study_174_copy.zip', kind: 'archive', bytes: 180621331, readable: true, bundle: 'study_174_copy', study: '174', build: 865,
       built_utc: '2026-11-25T13:04:19Z', laws: 10058, scoring: 69, regions: 0, science_same: true, science_differ: [], in_folder: true,
       seeded: null, identical_to: 'study_174_2026-11-25T13-04-19Z' },
     { name: 'study_175_b', bundle: 'study_175_b', readable: true, in_folder: false, kind: 'read', study: '175', scoring: 12, science_same: true,
       seeded: { at: '2026-11-25T15:00:00Z', selected: false, let_go_utc: '2026-11-25T16:40:00Z', laws_recorded: true, laws_standing: 12, regions: [] } },
-    { name: 'study_170_old.tar.zst', kind: 'archive', bytes: 1000, readable: true, bundle: 'study_170_old', study: '170', build: 790,
+    { name: 'study_170_old.zip', kind: 'archive', bytes: 1000, readable: true, bundle: 'study_170_old', study: '170', build: 790,
       built_utc: '2026-10-01T00:00:00Z', laws: 10, scoring: 1, regions: 0, science_same: false, science_differ: ['probes'], seeded: null },
-    { name: 'copying.tar.zst', kind: 'archive', bytes: 10, readable: false, why: 'ValueError: truncated' }],
+    { name: 'copying.zip', kind: 'archive', bytes: 10, readable: false, why: 'ValueError: truncated' }],
     reading: 'a dex or a study bundle put into this folder is read in by itself once it has stood unchanged one pass of the folder' } });
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
   for (const want of ['put a dex or a study bundle into <code id=mapImportFolder>/data/projects/GSD/176/main/import</code>',
-                      'study_174_2026-11-25T13-04-19Z.tar.zst', 'build 865', '172 MiB', '69 scoring laws of 10,058', '>taken</span>', '>waits a pass</span>', '>let go</span>',
+                      'study_174_2026-11-25T13-04-19Z.zip', 'build 865', '172 MiB', '69 scoring laws of 10,058', '>taken</span>', '>waits a pass</span>', '>let go</span>',
                       'another science: laws only', 'not readable yet', 'still being copied?', 'in the map since 2026-11-25 15:14', '72 laws, 1 zone',
                       'identical to study_174_2026-11-25T13-04-19Z: refused', 'let go 2026-11-25 17:40; its readings kept', '(not in the folder)',
                       'read in by itself once it has stood unchanged one pass of the folder']) {
@@ -4152,7 +4152,7 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
   if (/map-import-tick|type=checkbox|data-map-do=synchronize/.test(seedHtml)) throw new Error('1070: the import folder is read by itself, with no tick or button');
   const dexButton = { getAttribute: (k) => ({ 'data-map-do': 'dex' })[k] || null };
   if (JSON.stringify(map.bodyFor(dexButton)) !== JSON.stringify({ do: 'dex' })) throw new Error('the dex button sends nothing');
-  if (!/<b class=warn>refused<\/b><\/td><td><code>study_174_copy.tar.zst/.test(seedHtml)) throw new Error('a bundle identical to one in the map is not said refused');
+  if (!/<b class=warn>refused<\/b><\/td><td><code>study_174_copy.zip/.test(seedHtml)) throw new Error('a bundle identical to one in the map is not said refused');
   if (/seeded so far/.test(seedHtml)) throw new Error('a bundle is one row, not a row and a line of what was seeded');
   const controls = getElementById('mapControls').innerHTML;
   if (!/<details class=map-settings/.test(controls) || / open>/.test(controls.split('<summary>')[0])) throw new Error('the focus\u2019s settings are not folded away');
@@ -4163,10 +4163,10 @@ check('the Map page lists the import folder\u2019s bundles to tick, and folds th
 
 check('1026, 1109: the Dex page prices reading each dex again, short, and uploads nothing', () => {
   const map = sandbox.GSD_MAP;
-  const prior = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
+  const prior = { name: 'dex_187_2026-12-06T21-43-59Z.zip', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
     study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null,
     price: { seconds_by_n: { 64: 1152, 256: 2772, 1024: 9612, 4096: 75960, 16384: 165960, 65536: 232452, 262144: 76572, 1048576: 31572 }, said: "the record's own chain seconds" } };
-  const recorded = { name: 'dex_190_2026-12-09T07-20-07Z.tar.zst', kind: 'archive', bytes: 1410980, readable: true, bundle: 'dex_190_2026-12-09T07-20-07Z',
+  const recorded = { name: 'dex_190_2026-12-09T07-20-07Z.zip', kind: 'archive', bytes: 1410980, readable: true, bundle: 'dex_190_2026-12-09T07-20-07Z',
     study: '190', build: 1006, built_utc: '2026-12-09T07:20:07Z', laws: 106, scoring: 106, prior: 0, recorded: 0, part: 'dex', regions: 3, science_same: true, science_differ: [], in_folder: true, seeded: null,
     price: { seconds_by_n: { 64: 108, 256: 72, 1024: 504, 4096: 2052, 16384: 9324, 65536: 6660 }, said: "the record's own chain seconds" } };
   const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
@@ -4212,7 +4212,7 @@ check('1027, 1109: while a dex is in hand the register says so once, and a dex w
   const map = sandbox.GSD_MAP;
   const held = { bundle: 'dex_190_2026-12-09T07-20-07Z', judged: 40, laws: 106, left: 66,
                  why: 'dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; another dex is read in once the check of the one before it has ended' };
-  const waiting = { name: 'dex_187_2026-12-06T21-43-59Z.tar.zst', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
+  const waiting = { name: 'dex_187_2026-12-06T21-43-59Z.zip', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
     study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null };
   const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
     in_hand: held, bundles: [waiting] } });
@@ -4462,7 +4462,7 @@ check('the Map page shows the work law by law, each with its progress, and why a
     if (!working.includes(want)) throw new Error(`Working now by law lacks "${want}": ${working.slice(0, 700)}`);
   }
   const verifying = Object.assign({}, FOCUS_PAGE.focus, { current: null, dex_check: { laws: [], counts: { held: 193 }, zone: null, verify_to: 4096 } });
-  map.render(Object.assign({}, FOCUS_PAGE, { focus: verifying, imports: { contract: 'gsd-imports-2', folder: '/x/178/main/import', exists: true, bundles: [] }, dex: { path: '/x/export/dex_178_2026-11-27T00-20-51Z.tar.zst', utc: '2026-11-27T00:20:51Z',
+  map.render(Object.assign({}, FOCUS_PAGE, { focus: verifying, imports: { contract: 'gsd-imports-2', folder: '/x/178/main/import', exists: true, bundles: [] }, dex: { path: '/x/export/dex_178_2026-11-27T00-20-51Z.zip', utc: '2026-11-27T00:20:51Z',
                                                                       counts: { laws: 5, zones: 3, mapped: 1, not_mapped: 0, parked: 1, one_reading: 1, readings: 40, here: 12, imported: 28, verified_zones: 2, outcomes: 4, classes: 2 },
                                                                       kept: { hourly: 24, daily: 7, monthly: 1 }, pruned: 3, why: '3 laws of the dex verified here since the last dex' } }));
   if (!getElementById('mapCurrent').innerHTML.includes('no law is in focus while the dex is verified')) throw new Error('the focus panel does not say it waits for the dex');
@@ -4668,7 +4668,7 @@ check('1094: the Dex page says when the dex and the listed laws are done and how
   for (const want of ['6 laws match the dex so far, 5 of 710 through N=4,096, 1 differ:', '16 running']) {
     if (!plain.includes(want)) throw new Error(`the run again lacks "${want}": ${plain}`);
   }
-  const write = (spent, steps) => map.dexLine({ dex: { path: '/x/dex_194.tar.zst', counts: {}, steps, writing: { step: 'own', index: 1, of: 3, words: 'the dex', started: Date.now() / 1000 - spent } } }).replace(/<[^>]+>/g, '');
+  const write = (spent, steps) => map.dexLine({ dex: { path: '/x/dex_194.zip', counts: {}, steps, writing: { step: 'own', index: 1, of: 3, words: 'the dex', started: Date.now() / 1000 - spent } } }).replace(/<[^>]+>/g, '');
   if (!/so far, about 30 s left by the last one/.test(write(10, { own: 38, archive: 2 })) || !/so far, 5\.\d times as long as the last one \(40 s\)/.test(write(203, { own: 38, archive: 2 })) || /left by|times as long/.test(write(10, undefined))) {
     throw new Error(`a dex being written does not say how long it still takes: ${write(10, { own: 38, archive: 2 }).slice(0, 600)}`);
   }
@@ -5064,7 +5064,7 @@ check('914: a Dex row opens on the centre searched, and the focus panel says its
   page.focus.aside = [{ law: a(9), of: '8', label: 'S176-C11-G55', search_words: 'its search reads its 4 edges again at N=16,384, 1 read',
                         place: { zone: 7, class: 31, class_name: 'changes triangular and fcc', words: 'candidate zone 7 of the Dex page' } }];
   page.imports = { folder: '/x/import', bundles: [] };
-  page.dex = { path: '/x/export/dex_182.tar.zst', utc: '2026-11-29T12:00:00Z', counts: { laws: 249 },
+  page.dex = { path: '/x/export/dex_182.zip', utc: '2026-11-29T12:00:00Z', counts: { laws: 249 },
                changes: ['since dex_181: 249 laws then, 249 now (0 new, 0 gone)', '248 laws classed for the first time'] };
   map.render(page);
   const g = groupingHtml(), c = getElementById('mapCurrent').innerHTML;
@@ -5454,7 +5454,7 @@ check('1058: the register says what every class’s central law must hold, how m
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
   const need = { name: "healing of the law's own space", sizes: [1024, 4096, 16384], seeds: 3, version: 'gsd-own-space-healing-1+own_space_healing_criterion_3' };
-  const dex = { path: '/data/192/export/dex_192_2026-12-11T19-00-00Z.tar.zst', utc: '2026-12-11T19:00:00Z', counts: { laws: 331 }, kept: {}, folder: '/data/192/export',
+  const dex = { path: '/data/192/export/dex_192_2026-12-11T19-00-00Z.zip', utc: '2026-12-11T19:00:00Z', counts: { laws: 331 }, kept: {}, folder: '/data/192/export',
     class_table: { contract: 'gsd-class-table-2', rule: 'r', radius: 0.1, not_classed: 2, required: [need], held_said: 'what every class’s central law must hold',
       held_counts: { [need.name]: { held: 0, partial: 1, outdated: 0, missing: 62 } },
       classes: [{ number: 3, name: 'C3', laws: 7, regions: [], outcomes: [], centre, code: 'S192-Z1-G0', signatures: 1, words: { empty: 'dark' }, groups: [],
@@ -5473,13 +5473,13 @@ check('1058: the register says what every class’s central law must hold, how m
 check('1029: the page of the work is the register: what it is doing (1070: no merge ticks)', () => {
   const map = sandbox.GSD_MAP;
   const centre = 'c1'.repeat(32);
-  const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.tar.zst', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
+  const dex = { path: '/data/191/export/dex_191_2026-12-09T16-00-00Z.zip', utc: '2026-12-09T16:00:00Z', counts: { laws: 858 }, kept: {}, folder: '/data/191/export',
     class_table: { contract: 'gsd-class-table-2', rule: 'a class’s laws taken by their signature', radius: 0.1, not_classed: 49,
       classes: [{ number: 3, name: 'C3', laws: 7, regions: ['Z3'], outcomes: ['dark everywhere'], centre, code: 'S191-Z117-G0', signatures: 2,
         words: { empty: 'dark', given: 'dark', square: 'dark', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'kept' },
         groups: [{ centre, laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature',
                    bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } }] }] } };
-  const listed = { name: 'dex_190_2026-12-09T07-20-07Z.tar.zst', kind: 'archive', readable: true, part: 'dex', in_folder: true, study: '190', laws: 482, prior: 0 };
+  const listed = { name: 'dex_190_2026-12-09T07-20-07Z.zip', kind: 'archive', readable: true, part: 'dex', in_folder: true, study: '190', laws: 482, prior: 0 };
   const timeline = [{ key: 'read', name: 'read in', state: 'done', elapsed_seconds: 600, dexes: [{ bundle: 'dex_190_2026-12-09T07-20-07Z', mode: 'as recorded', judged: 482, laws: 482, state: 'done', ended_utc: '2026-12-09T13:10:00Z', since_utc: '2026-12-09T13:00:00Z' },
                                                           { bundle: 'dex_187_2026-12-06T21-43-59Z', mode: 'unverified prior', judged: 112, laws: 376, state: 'under way', ended_utc: null, since_utc: '2026-12-09T15:20:00Z' }] },
                     { key: 'class', state: 'under way', done: 118, of: 120 }];
@@ -5488,7 +5488,7 @@ check('1029: the page of the work is the register: what it is doing (1070: no me
   map.render(page);
   const html = registerHtml();
   for (const want of ['id=mapRegisterDoing', '<th>import</th>', 'dex_187_2026-12-06T21-43-59Z is being verified: 112 of 376', '<th>classing</th>', '118 of 120 laws read at N=16,384',
-                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.tar.zst']) {
+                      '<th>export</th>', 'the last dex written', 'dex_191_2026-12-09T16-00-00Z.zip']) {
     if (!html.includes(want)) throw new Error(`the register lacks "${want}": ${html.slice(0, 3000)}`);
   }
   if (/<th>merge<\/th>|data-merge-name|data-map-do=merge/.test(html)) throw new Error('1070: no merge ticks on the Dex page');
@@ -5540,7 +5540,7 @@ check('1061 and 1126: the page of the dex\u2019s work opens on nine boxes: the d
   const check = { contract: 'gsd-dex-check-1', campaign: '15', counts: { confirmed: 2, held: 2 }, zone: { radius: 0.1, chosen: null, why: 'none left' },
                   laws: [{ law: 'aa'.repeat(32), code: 'S190-C1-G1', verdict: 'confirmed', agree: 24, sizes: [64, 256] }, { law: 'ab'.repeat(32), code: 'S190-C1-G2', verdict: 'denied', agree: 3, differ: 1, sizes: [64] }],
                   zones: [{ region: 'Z1', centre: 'aa'.repeat(32), of: '15', label: 'S190-C1-G1', stage: 'mapped', kind: 'ring', members: 2, edges: 6, held_to: 16384 }] };
-  const dex = { path: '/data/192/export/dex_192_2026-12-11T23-16-56Z.tar.zst', utc: '2026-12-11T23:16:56Z', folder: '/data/192/export', kept: { hourly: 24, daily: 7, monthly: 1 },
+  const dex = { path: '/data/192/export/dex_192_2026-12-11T23-16-56Z.zip', utc: '2026-12-11T23:16:56Z', folder: '/data/192/export', kept: { hourly: 24, daily: 7, monthly: 1 },
                 counts: { laws: 582, zones: 375, mapped: 25, not_mapped: 4, parked: 84, one_reading: 262, readings: 7324, here: 2102, imported: 5222, verified_zones: 324, outcomes: 22, classes: 44 },
                 steps: { archive: 11.7, own: 66.7 }, parts: { 'the laws': 0.2 } };
   map.render(Object.assign({}, FOCUS_PAGE, { push, dex, focus: Object.assign({}, FOCUS_PAGE.focus, { dex_check: check }),
@@ -5549,7 +5549,7 @@ check('1061 and 1126: the page of the dex\u2019s work opens on nine boxes: the d
   const dexBox = html('mapDex');
   for (const want of ['id=mapDexTiles', '<b>375</b><span>zones</span><small>25 mapped, 4 not mapped, 84 parked, 262 of one reading</small>', '<b>582</b><span>laws</span>',
                       '<b>7,324</b><span>readings</span>', '2,102 run here</span>, 5,222 imported', '<b>324</b><span>zones verified here</span>', '<b>44</b><span>classes found</span><small>22 outcomes</small>',
-                      'the last dex, a register of zones: <code>dex_192_2026-12-11T23-16-56Z.tar.zst</code>', 'write the dex now', '<summary>how it is written and kept</summary>',
+                      'the last dex, a register of zones: <code>dex_192_2026-12-11T23-16-56Z.zip</code>', 'write the dex now', '<summary>how it is written and kept</summary>',
                       'kept: 24 of the last day, 7 daily, 1 monthly', 'it took archive', 'in <code>/data/192/export</code>', 'id=mapRegisterDoing']) {
     if (!dexBox.includes(want)) throw new Error(`1061: the dex's box lacks "${want}": ${dexBox.slice(0, 900)}`);
   }
@@ -5584,13 +5584,13 @@ check('1063: the record read again opens on the last doubling the dex counts, by
   const map = sandbox.GSD_MAP;
   const doubling = { contract: 'gsd-doubling-2', laws: 386, cells: { cells: 890, no_move: 180, count_unchanged: 230, rearranged: 31, same_way: 472, past_its_seeds: 455 },
                      by_size: { 4096: { cells: 533, frozen: 167, same_way: 256, past_its_seeds: 251 }, 65536: { cells: 92, frozen: 13, same_way: 63, past_its_seeds: 64 } } };
-  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_192.tar.zst', utc: 'now', counts: {}, kept: {}, doubling } }));
+  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_192.zip', utc: 'now', counts: {}, kept: {}, doubling } }));
   const html = getElementById('mapVerify').innerHTML;
   for (const want of ['id=mapDoubling', '<b>the last doubling</b> of 890 certified cells', '180 without a move', '230 of an unchanged count (31 of them rearranged)', '472 every seed moving the same way', '455 past their seeds',
                       'N=4,096: 256 of 533', 'N=65,536: 63 of 92']) {
     if (!html.includes(want)) throw new Error(`1063: the last doubling lacks "${want}": ${html.slice(0, 900)}`);
   }
-  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.tar.zst', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-2', cells: null, said: 'no chain of this dex carries its course' } } }));
+  map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.zip', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-2', cells: null, said: 'no chain of this dex carries its course' } } }));
   if (!getElementById('mapVerify').innerHTML.includes('no chain of this dex carries its course')) throw new Error('1063: an older dex says it carries no course');
   map.render(FOCUS_PAGE);
 });
@@ -5604,7 +5604,7 @@ const STUDY_ANSWER = {
                 readings: { queued: 4, leased: 1, failed: [{ ended: 'memory_hard_cap', words: 'memory hard cap', runs: 3, laws: 2 }] },
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
-  bundles: [{ filename: 'study_196_x.tar.zst', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
+  bundles: [{ filename: 'study_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
               campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
@@ -5623,7 +5623,7 @@ check('an export is started and stopped by the admin alone, says its step, and i
   const box = () => getElementById('studyExport').innerHTML;
   if (!/id=studyExportStart/.test(box())) throw new Error(`no export offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
-  for (const want of ['href="/reports/study/bundles/study_196_x.tar.zst"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="study_196_x.tar.zst"']) {
+  for (const want of ['href="/reports/study/bundles/study_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="study_196_x.zip"']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });

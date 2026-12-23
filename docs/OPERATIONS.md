@@ -40,7 +40,7 @@ their first line whether it may be started for one. Each run takes a folder that
     uv run python main.py run --study <id>       # a design the tree holds; how each past study was started: docs/agent/past/STUDIES_STARTED.md
 
 **When it is done** every batch reads **done**: press **export every row** on the System page and send
-`study_<id>_<utc>.tar.zst`; it carries the supervisor's log (`evidence/supervisor_tail.log`, its last 2,000 lines). If it has not ended when you want the host back, stop it and
+`study_<id>_<utc>.zip`; it carries the supervisor's log (`evidence/supervisor_tail.log`, its last 2,000 lines). If it has not ended when you want the host back, stop it and
 make the bundle anyway. Delete the folder once the build that read it is delivered.
 
 **More laws in a folder whose batches are done**: on the Campaigns page, in the column "laws · graphs", each batch's
@@ -226,12 +226,12 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
 runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
 the last 24 hours (`observability/study_operations.py`). **export every row** makes one archive of every row the folder
-holds, `var/reports/study/bundles/study_<study>_<utc>.tar.zst` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
+holds, `var/reports/study/bundles/study_<study>_<utc>.zip` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
 The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
 says its step of six; **stop** ends it and makes nothing; an export that fails says why there, with its log in
 `var/log/study_export.log`. Each archive is a row to download or delete. To read one:
 
-    uv run python tools/read_bundle.py study_<study>_<utc>.tar.zst
+    uv run python tools/read_bundle.py study_<study>_<utc>.zip
 
 `uv run python
 tools/gates_map.py` redraws `docs/diagrams/gates_and_streams.svg` from the code; a test fails until it is current.
@@ -498,7 +498,7 @@ an older dex or another science. "Verify again" on that page buys one reading of
 the campaign the zones' steps run in. A design that names no `search_seeds` draws one for each blind batch at the
 start and prints it; `--search-seed <n>` gives the first batch's, the rest counted up from it.
 
-**Seeding a study from the dex** (882). Put a dex (`dex_*.tar.zst`, from a folder's `export/` or `tools/dex.py
+**Seeding a study from the dex** (882). Put a dex (`dex_*.zip`, from a folder's `export/` or `tools/dex.py
 make`) into the new folder's `import/`, before or after its start: within a minute the controller reads it in, its
 scoring laws go into the seeded campaign and the focus takes the best of them at its next step on its score in the
 dex. Since 1070 a study bundle in `import/` is read in the same way, all its laws, with no tick or button; one of
@@ -526,8 +526,8 @@ nothing too, each run here again: one of a whole study is a second blind draw's 
 purpose. The Dex page shows each row as taken, waits a pass, let go or refused; its merge ticks are gone, the folder's
 dex being the merge of everything taken.
 
-**Putting a dex in** (1109: the page no longer uploads). The Dex page names the folder's `import/`; a `.tar.zst` as
-it was downloaded, or its unpacked folder, put there is read in at the controller's next pass, within a minute; a
+**Putting a dex in** (1109: the page no longer uploads). The Dex page names the folder's `import/`; a `.zip` as
+it was downloaded (an older `.tar.zst` too, where the host has `zstd`), or its unpacked folder, put there is read in at the controller's next pass, within a minute; a
 study bundle too, since 1070 (below). **One dex at a time** (1027): while a dex read in is being verified, classed or
 sampled, the register's row "import" says what is in hand, and a dex put into the folder then waits there, its row
 saying what it waits on. Each dex read in keeps its own read-in, said on the Dex page ("how each dex was
@@ -710,7 +710,7 @@ build that changes a file of the table's key makes a folder measure a table agai
 notes' first lines: the whole table is 189.6 core-hours, about 8 hours on the host's clock with 31 workers (its
 `runs`). The host's newest table reaches the seed through a bundle (`evidence/probe_calibration.json`): the
 build that reads it installs it when it is current (`python3 tools/collect_calibration.py --install-seed
-<bundle>.tar.zst`).
+<bundle>.zip`).
 
 **Measuring the table whole** (767, done on 2026-11-12 and 13, and again on 801 on 2026-11-18 and 19 after d_s's error
 changed and four families joined at 800; installed at 805, nothing owed). In a new folder, one command and nothing else:

@@ -98,17 +98,15 @@ def check_windows(ladders_path: Path, windows_path: Path = WINDOWS) -> dict:
 def step_environment(report: dict) -> bool:
     detail = {"python": sys.version.split()[0], "root": str(ROOT), "uid": os.getuid()}
     ok = True
-    for module in ("numpy", "scipy", "psutil", "psycopg", "zstandard"):
+    for module in ("numpy", "scipy", "psutil", "psycopg"):
         try:
             __import__(module)
             detail[module] = "ok"
         except ImportError:
             detail[module] = "missing"
-            ok = ok and module in ("zstandard",)
-    detail["zstd"] = shutil.which("zstd") or "missing"
+            ok = False
+    detail["zstd"] = shutil.which("zstd") or "missing (an older .tar.zst cannot be read here)"
     detail["node"] = shutil.which("node") or "missing (UI smoke will be skipped)"
-    if not detail["zstd"].startswith("/"):
-        ok = False
     sys.path.insert(0, str(ROOT))
     try:
         from tools import postgres_instance as PI

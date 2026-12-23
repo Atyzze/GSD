@@ -10,13 +10,13 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
 * **Files both ways go through the session.** Theirs arrive in its uploads (`/mnt/user-data/uploads/`, or
   `/root/.claude/uploads/<session>/`; each
   name prefixed with an id) or as an image in the conversation. A build goes to them with the session's file-sending
-  tool; they apply it with their own `apply_build.py` ("Apply build N to <folder> and commit/tag it? [y/N]") and
+  tool; they apply it with `apply_build.py` on their host ("Apply build N to <folder> and commit/tag it? [y/N]") and
   restart with `uv run python main.py run`.
 * They continue a conversation by typing, never by retrying (`docs/HISTORY.md`).
 
 ## What they send
 
-* **A study bundle** (`study_<id>_<utc>.tar.zst`, the System page's **export every row**), often with no words: read it by
+* **A study bundle** (`study_<id>_<utc>.zip`, the System page's **export every row**), often with no words: read it by
   `docs/OPERATIONS.md`, "Reading what the operator sends" (what it holds: `docs/ARCHITECTURE.md`, "The study bundle"),
   answer in one plain sentence first, and build what the reading calls for.
 * **Never ask them to run a command or a query of your own.** Ask for a bundle: what the database holds belongs in it
@@ -170,7 +170,7 @@ standing decisions"; their host is `docs/agent/TARGET_ENVIRONMENT.md`.
   then what it found. A build that changes what the fleet runs: what it changes there, what applying it gains in
   readings (by law, when few), and what not applying it costs. Then what they do (replace, restart, reset or not, any
   command) and which numbers to watch in the next bundle.
-* **A build is delivered only as the archive `tools/package_release.py` writes** (`GSD<N>.tar.zst`), after its gate
+* **A build is delivered only as the archive `tools/package_release.py` writes** (`GSD<N>.zip`), after its gate
   passed: never a patch or hand edits, never `BUILD_NUMBER` edited by hand.
 * **The sandbox is yours**: its git, branches, signing, permission checks, folders and processes are never theirs to
   decide or allow; mention them only when they change what they get.

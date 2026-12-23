@@ -21,11 +21,11 @@ Bring-up from a base install, idempotent:
     ./tools/setup_host.sh            # pacman deps, rust toolchain, uv sync, folder PostgreSQL
     ./tools/setup_host.sh --verify   # check only
 
-It installs whichever of `python uv zstd git base-devel` is missing via pacman, and `rustup` when there is no cargo,
+It installs whichever of `python uv git base-devel` is missing via pacman, and `rustup` when there is no cargo,
 sets the stable Rust toolchain, installs maturin as a uv tool, syncs the project with `uv sync --extra dev`, builds the
 Rust engine (`tools/build_engine.sh`), and brings up the folder-local PostgreSQL 17 (the pinned OCI payload in an
-unprivileged user namespace; no system PostgreSQL, no sudo for the database). A build arrives as `GSD<N>.tar.zst` and
-is deployed with the operator's own `apply_build.py`, which lives on the host. They run a tool as `uv run python
+unprivileged user namespace; no system PostgreSQL, no sudo for the database). A build arrives as `GSD<N>.zip` (to 1136 as
+`GSD<N>.tar.zst`) and is put in with `apply_build.py`, which lives on the host (since 1136 also `tools/apply_build.py`). They run a tool as `uv run python
 tools/<tool>.py`.
 
 Fish, not bash. Exports are `set -x NAME value`; globs that match nothing are an error; heredocs do not exist, so

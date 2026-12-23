@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 
 from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.observability import conditions as C
@@ -132,7 +130,6 @@ def test_each_class_has_its_centre_and_the_bounds_of_its_laws():
     assert alone[0]["centre"] == laws[2.0] and alone[0]["near"] == 1 and alone[0]["widest"] == 0.0
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_a_dex_s_register_is_read_back_and_the_tool_merges_a_healed_record_after_the_parts_named(tmp_path):
     made, laws = _classed((2.0, 2.1))
     written = D.write(made, tmp_path / "189", "189")
@@ -170,7 +167,6 @@ def test_the_heal_read_at_a_write_holds_back_the_law_that_differs_and_says_each_
                                   "read again")
 
 
-@pytest.mark.skipif(shutil.which("zstd") is None, reason="zstd is not installed")
 def test_the_press_keeps_a_prior_record_apart_as_a_folder_does_and_classes_none_of_it(tmp_path):
     made, laws = _classed((2.0, 2.1))
     for row in made["chains"]:

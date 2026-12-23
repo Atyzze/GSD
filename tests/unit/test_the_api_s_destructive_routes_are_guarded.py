@@ -95,9 +95,9 @@ def test_a_study_bundle_is_deleted_by_an_admin_only(server, monkeypatch):
 
     monkeypatch.setattr(readings_route, "post", post)
     assert readings_route.handles(["api", "study-bundles", "delete"])
-    status, _ = _post(server, "/api/study-bundles/delete", {"filename": "study_256_x.tar.zst"}, admin=False)
+    status, _ = _post(server, "/api/study-bundles/delete", {"filename": "study_256_x.zip"}, admin=False)
     assert status == 403 and seen == [], "without the admin capability nothing reaches the delete"
-    status, body = _post(server, "/api/study-bundles/delete", {"filename": "study_256_x.tar.zst"}, admin=True)
+    status, body = _post(server, "/api/study-bundles/delete", {"filename": "study_256_x.zip"}, admin=True)
     assert status == 200 and body == {"ok": True} and seen == [["api", "study-bundles", "delete"]]
 
 

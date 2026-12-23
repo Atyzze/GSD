@@ -32,7 +32,7 @@ MAXNS="$(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo 0)"
 if [ "$MAXNS" -gt 0 ] 2>/dev/null; then ok "unprivileged user namespaces available ($MAXNS)"; else bad "max_user_namespaces is 0; the folder-local PostgreSQL cannot start"; FAILED=1; fi
 
 step "1  Packages"
-for pkg in python uv zstd git base-devel; do
+for pkg in python uv git base-devel; do
   if pacman -Qi "$pkg" >/dev/null 2>&1; then ok "$pkg"; else warn "$pkg missing"; need_pkgs+=("$pkg"); fi
 done
 # Either the `rust` package or rustup provides cargo; they conflict, so ask
@@ -61,9 +61,7 @@ fi
 step "3  Python project"
 cd "$ROOT"
 if [ "$MODE" = "--verify" ]; then
-  # What the fleet runs, not the dev extra: `uv run` syncs the environment to the project's own dependencies, so the
-  # dev extra's zstandard (686) was removed by every `uv run` and this check failed after `uv sync` too (the
-  # operator's host, 2026-10-31).
+  # What the fleet runs, not the dev extra: `uv run` syncs the environment to the project's own dependencies.
   uv run python -c "import graph_scale_dynamics, psycopg" 2>/dev/null && ok "project importable" || { bad "project not importable: run ./tools/setup_host.sh"; FAILED=1; }
 else
   uv sync --extra dev >/dev/null 2>&1 && ok "uv sync --extra dev" || { bad "uv sync failed"; FAILED=1; }

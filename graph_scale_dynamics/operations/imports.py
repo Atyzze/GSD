@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 from graph_scale_dynamics.db.control_documents import study_mutation
-from graph_scale_dynamics.domain.names import ARCHIVE_ENDINGS
+from graph_scale_dynamics.infrastructure import archives
 
 CONTRACT = "gsd-imports-3"
 FOLDER = "import"
@@ -32,7 +32,7 @@ def is_bundle(path: Path) -> bool:
     if path.name.startswith("."):
         return False
     if path.is_file():
-        return path.name.endswith(ARCHIVE_ENDINGS) or hand_fed.is_file(path)
+        return archives.is_named(path) or hand_fed.is_file(path)
     from graph_scale_dynamics.operations import dex as D
     return path.is_dir() and (any((path / name).is_file() or len(list(path.glob(f"*/{name}"))) == 1
                                   for name in (STUDY, DEX)) or D.is_dex_path(path))
@@ -206,8 +206,8 @@ def seed(repo, folder: Path | None, names) -> dict:
 SEEN = "import_seen"
 STEADY: dict[str, list] = {}
 _SAID: dict[str, list] = {}
-READS = ("a dex or a study bundle put into this folder, its .tar.zst or its unpacked folder, is read in by itself "
-         "once it has stood unchanged one pass of the folder: all its laws are run again here, classified, bounded, "
+READS = ("a dex or a study bundle put into this folder, its .zip or its unpacked folder, is read in by itself "
+         "(an older .tar.zst too, where the host has zstd) once it has stood unchanged one pass of the folder: all its laws are run again here, classified, bounded, "
          "pushed, healed and written into this folder's dex; a file taken out lets go of what it brought, the readings "
          "already taken kept; put back, it is taken again; a file of the same name with other laws lets the old go and "
          "reads the new; a file that cannot be read is listed with why and holds nothing back; nothing in the folder "
