@@ -17,6 +17,7 @@ from urllib.parse import unquote, urlparse
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
 from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
+from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir
 from graph_scale_dynamics.services import door
 from graph_scale_dynamics.services.web import fanout, streaming
