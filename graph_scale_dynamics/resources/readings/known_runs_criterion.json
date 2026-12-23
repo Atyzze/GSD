@@ -1,0 +1,84 @@
+{
+ "contract": "gsd-known-runs-criterion-1",
+ "question": "Can the run of a blind law be known before it starts, with no wrong call, from the runs of the laws drawn before it?",
+ "rule": "a run takes or refuses each move by whether the law's couplings times the counts the move changes lies under a bound that the moves and the random numbers set and the law does not. So one run bounds every law that would have run it: the laws that take and refuse the same changes. A new law inside those bounds is told: it runs that run, to the bit. All laws of a cell share their moves and their random numbers",
+ "committed_before": "any law of this search seed was drawn or run; the rule was found and tried on other search seeds (1, 5, 99 and 777) at N=64, 256 and 1,024",
+ "committed_utc": "2026-12-23T02:34:00Z",
+ "search_seed": 20261223,
+ "stream": "known runs",
+ "mean_degree_cap": 32.0,
+ "cells": [
+  {
+   "name": "zero temperature, N=64",
+   "n": 64,
+   "seed": 31,
+   "sweeps": 480,
+   "laws": 400,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  },
+  {
+   "name": "zero temperature with local moves, N=64",
+   "n": 64,
+   "seed": 32,
+   "sweeps": 240,
+   "laws": 150,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.425,
+     "delete": 0.425,
+     "swap": 0.15
+    },
+    "locality": 0.5
+   }
+  },
+  {
+   "name": "zero temperature, N=256",
+   "n": 256,
+   "seed": 33,
+   "sweeps": 240,
+   "laws": 100,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  },
+  {
+   "name": "a finite temperature, N=64",
+   "n": 64,
+   "seed": 34,
+   "sweeps": 240,
+   "laws": 200,
+   "zero_temperature": false,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  }
+ ],
+ "bars": {
+  "wrong": 0,
+  "fleet_graph_differs_at_zero_temperature": 0,
+  "repeats_told": 0.98,
+  "late_laws_told_whole": {
+   "cell": "zero temperature, N=64",
+   "blocks": 2,
+   "share": 0.4
+  }
+ },
+ "not_predicted": "how many laws a finite temperature lets be told; how the share grows past 400 laws; anything at N above 256 or for a law with the curvature term"
+}

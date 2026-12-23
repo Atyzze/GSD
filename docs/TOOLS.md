@@ -252,6 +252,17 @@ best; 33 behaviours (11 of one, none read two ways), held out by zone 69% with 1
 
     python3 tools/class_rules.py <dex>... [--one-a-zone] [--no-starts] [--behaviours 12] [--most 48] [--json <file>]   # 13 s on dex 191
 
+## tools/known_runs.py
+
+Which laws one run stands for (`graph_scale_dynamics/research/run_range.py`, `gsd-run-range-1`; `docs/roadmap/science/known_before_it_runs.md`). A run takes or refuses each
+move by the law's couplings times the counts the move changes, so the changes it met bound every law that would have run it, to the bit. `edges` says, for each coupling of a law,
+between which values its run stays the same run. `measure` draws blind laws, tells each from the runs of the laws before it, runs every one all the same on the Rust engine and
+compares, by a criterion committed first: calls wrong, repeats missed, whether the fleet's own rules end both on one graph, and how the share told grows. The watched runs are on the
+Python engine, each checked against the Rust engine's. It keeps every start's rows as they are done, and a second call goes on from them. About two hours on two cores.
+
+    python3 tools/known_runs.py edges <law.json> [--n 64] [--seed 21] [--start empty] [--sweeps 480]
+    python3 tools/known_runs.py measure --rows <file> --json <reading> [--criterion <file>] [--workers 2]
+
 ## tools/measurement_register.py
 
 The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
