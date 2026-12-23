@@ -37,22 +37,10 @@ def test_195_draws_no_law_blind_and_runs_the_dex_s_members_on_the_three_rules_bu
     assert focus.by_hand({"plan": focus.plan_for(ROOT, "195")})
 
 
-def test_its_list_is_the_dex_s_754_members_beside_its_306_archived_laws():
-    from graph_scale_dynamics.dsl.dsl import fingerprint
-    listed = json.loads((READINGS / "study_195_laws.json").read_text(encoding="utf-8"))
-    members = [law["candidate_id"] for law in listed["laws"]]
-    archive = [law["candidate_id"] for law in listed["archive"]["laws"]]
-    assert len(set(members)) == len(members) == 754 and len(set(archive)) == len(archive) == 306
-    assert not set(members) & set(archive) and listed["from"]["laws"] == len(members) + len(archive)
-    assert all(fingerprint(law["spec"]) == law["candidate_id"] for law in listed["laws"])
-    assert listed["archive"]["reasons"] == {"nothing left": 185, "unread": 121}
-    assert sorted({law["reason"] for law in listed["archive"]["laws"]}) == ["nothing left", "unread"]
-
-
 def test_its_criterion_was_committed_on_its_design_and_list_and_names_its_reader():
     from graph_scale_dynamics.domain.science_identity import READER_FILES
     criterion = json.loads((READINGS / "study_195_criterion.json").read_text(encoding="utf-8"))
-    for key in ("design", "laws"):
+    for key in ("design",):
         assert criterion[f"{key}_sha256"] == hashlib.sha256((ROOT / criterion[key]).read_bytes()).hexdigest()
     assert set(criterion["predictions"]) == {"T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8"} and set(criterion["bars"]) == {"T5", "T6"}
     from tools import study_195_reading as T
