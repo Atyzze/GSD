@@ -17,7 +17,7 @@ The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read firs
 its law's page, which nothing does yet.
 
 **The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
-by run how much faster it is there, by size and by class, beside whether every count came out the same.
+by run how much faster it is there, by size, beside whether every count came out the same (`tools/runs_side_by_side.py <196's log> <198's log>`).
 
 **The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
 not over a folder that runs.

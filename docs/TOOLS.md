@@ -1117,6 +1117,14 @@ classical part, counted exactly where the paper counts and run as a chain where 
         --workers 8 --judge <criterion>
     python3 tools/replication_konopka.py --read <run.json> --judge <criterion>
 
+## tools/runs_side_by_side.py
+
+The runs two folders both made, set side by side (1142; `research/side_by_side.py`): the same law, start, size and seed in both logs. Where both ran as long, every count of the run must be the same (moves, accepted moves,
+edges at the end and at most, the largest degree, work, how it ended), and it says which are not; and how many times as fast the second folder's runs were, by size, on the seconds a unit of work took. Made to set the vector engine
+beside Rust: 196's log holds the dex's check on Rust, 198's makes the same runs again.
+
+    python3 tools/runs_side_by_side.py <log> <later log> [--json <file>]
+
 ## tools/schemes_compared.py
 
 A study bundle replayed under every scheme, with no run (915, contract `gsd-schemes-compared-1`, on
