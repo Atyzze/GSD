@@ -1165,6 +1165,13 @@ the rule gives; `--check` says whether the committed file is that, which
 
     python3 tools/table_rule.py [--write | --check]
 
+## tools/lane_parts.py
+
+One lane of `tools/test_suite.py --keep`, run in parts of about three minutes (1135); the suite starts it and nobody else has to. A part that passed leaves its report and a mark in `var/gate/<the tree's digest>/`, and
+the same part of the same tree is taken from there the next time. A part that failed, or was cut off, runs again. Another tree's folder is removed.
+
+    python3 tools/lane_parts.py <lane.json, as the suite wrote it>
+
 ## tools/test_suite.py
 
 The test lanes with consistent resource bounds; `tools/gate.py` and the release call it.
