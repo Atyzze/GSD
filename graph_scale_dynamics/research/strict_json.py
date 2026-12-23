@@ -4,7 +4,6 @@ from decimal import Decimal
 import datetime as dt
 import math
 from pathlib import Path
-import sys
 from typing import Any
 
 import numpy as np
@@ -119,88 +118,3 @@ def _totals(diagnostics: dict) -> dict:
     )
     return diagnostics
 
-
-def _path_of(chain) -> str:
-    keys = []
-    while type(chain) is tuple:
-        chain, key = chain
-        keys.append(key)
-    for key in reversed(keys):
-        chain = _json_path(chain, key)
-    return chain
-
-
-def _plain(value: Any) -> Any:
-    kind = type(value)
-    if kind is dict:
-        if any(type(key) is not str for key in value):
-            return {(key if type(key) is str else str.__str__(key)): _plain(item) for key, item in value.items()}
-        for key, item in value.items():
-            if type(item) not in _PLAIN:
-                value[key] = _plain(item)
-        return value
-    if kind is list:
-        for index, item in enumerate(value):
-            if type(item) not in _PLAIN:
-                value[index] = _plain(item)
-        return value
-    if kind in _PLAIN:
-        return value
-    if isinstance(value, str):
-        return str.__str__(value)
-    if isinstance(value, int):
-        return int.__int__(value)
-    if isinstance(value, float):
-        return float.__float__(value)
-    return value
-
-
-_PLAIN = frozenset({str, int, float, bool, type(None)})
-
-
-def _alone_in_dict_loop() -> int:
-    for _key, item in {"probe": []}.items():
-        return sys.getrefcount(item)
-    raise AssertionError("unreachable")
-
-
-def _alone_in_list_loop() -> int:
-    for _index, item in enumerate([[]]):
-        return sys.getrefcount(item)
-    raise AssertionError("unreachable")
-
-
-def sanitize_json_in_place(payload: Any, *, max_examples: int = 32) -> tuple[Any, dict]:
-    clean, diagnostics = _sanitizer(max_examples)
-    getrefcount, isfinite = sys.getrefcount, math.isfinite
-    alone_in_dict, alone_in_list = _alone_in_dict_loop(), _alone_in_list_loop()
-    plain = _PLAIN - {float}
-
-    def copied(item, chain):
-        return _plain(clean(item, _path_of(chain)))
-
-    def settle(value, chain):
-        if type(value) is dict:
-            for key, item in value.items():
-                if type(key) is not str:
-                    return copied(value, chain)
-                kind = type(item)
-                if kind in plain or kind is float and isfinite(item):
-                    continue
-                if (kind is dict or kind is list) and getrefcount(item) <= alone_in_dict:
-                    value[key] = settle(item, (chain, key))
-                else:
-                    value[key] = copied(item, (chain, key))
-            return value
-        for index, item in enumerate(value):
-            kind = type(item)
-            if kind in plain or kind is float and isfinite(item):
-                continue
-            if (kind is dict or kind is list) and getrefcount(item) <= alone_in_list:
-                value[index] = settle(item, (chain, index))
-            else:
-                value[index] = copied(item, (chain, index))
-        return value
-
-    converted = settle(payload, "$") if type(payload) in (dict, list) else copied(payload, "$")
-    return converted, _totals(diagnostics)

@@ -39,9 +39,8 @@ their first line whether it may be started for one. Each run takes a folder that
     ./tools/setup_host.sh --verify
     uv run python main.py run --study <id>       # a design the tree holds; how each past study was started: docs/agent/past/STUDIES_STARTED.md
 
-**When it is done** every batch reads **done**: press the Reports page's one button and send
-`study_<id>_<utc>.tar.zst`; it carries the supervisor's log (`evidence/supervisor_tail.log` in every batch, its
-last 2,000 lines). If it has not ended when you want the host back, stop it and
+**When it is done** every batch reads **done**: press **export every row** on the System page and send
+`study_<id>_<utc>.tar.zst`; it carries the supervisor's log (`evidence/supervisor_tail.log`, its last 2,000 lines). If it has not ended when you want the host back, stop it and
 make the bundle anyway. Delete the folder once the build that read it is delivered.
 
 **More laws in a folder whose batches are done**: on the Campaigns page, in the column "laws · graphs", each batch's
@@ -51,15 +50,9 @@ batch's seed and its index.
 **How its bundle is read**, by the build it reaches, against its criterion
 (`graph_scale_dynamics/resources/readings/study_<id>_criterion.json`) and the study before it, each item on every law:
 
-    python3 tools/pilot_reading.py <unpacked bundle> --md <scratch>/predictions.md --json <the same>.json   # kinds, K
-    python3 tools/study_baseline.py <unpacked bundle> --out <scratch>/study_<id>_reading    # law by law, one file
+    python3 tools/read_bundle.py <bundle>                                             # its campaigns, hours, tables
     python3 tools/replay_bundle.py <bundle> --json <scratch>/replay.json              # every decision replayed
-    python3 tools/read_bundle.py <bundle> --json <scratch>/study.json                 # every report built
     python3 tools/fleet_reading.py <bundle> --md <scratch>/fleet.md --json <the same>.json      # cost, memory, hours
-    python3 tools/starts_bundle.py <bundle> --md <scratch>/starts.md --json <the same>.json    # holds, scores
-    python3 tools/score_list.py <bundle> --md <scratch>/scores.md --json <the same>.json       # the score's list
-    python3 tools/budget_reading.py <bundle> --md <scratch>/budgets.md --json <the same>.json  # cuts, stops, more
-    python3 tools/cap_reading.py <bundle> --json <scratch>/cap.json                  # what a lower cap would cut (836)
     python3 tools/gate_variants.py <bundle> --json <scratch>/variants.json           # the gates on 1 and 4 sizes, one die (838)
     python3 tools/design_on_a_bundle.py <bundle> --design <next study> --json <scratch>/design.json   # the next design on it (841)
     python3 tools/two_runs.py <first> <second> --json <scratch>/two_runs.json        # a rerun against its first run (842)
@@ -114,8 +107,7 @@ operator shows it at snekpas.nl/research, over HTTPS only). A request without th
 5xx without its `detail`; the admin link sees them whole. Since 748 the token decides this, not the address: a proxy
 on this machine that names no client made every viewer look local (734 had decided by the address). Reads write
 nothing: `GET /api/runtime-imports` reads the API's import set live, and the admin's `POST /api/runtime-imports`
-stores it; the status read of the reports page no longer restarts the quiet report's runner, which the API starts at
-its own start and at each admin `POST /api/reports/trigger` while a quiet report is in progress. The services' console
+stores it. The services' console
 (`/api/supervisor-log`, every service's output) needs the token too, and a page opened without it shows each fault's
 summary (where, when, how often, its first line) but no traceback and no worker's stderr; the admin link shows them
 whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds.
@@ -236,28 +228,19 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 
     uv run python main.py campaign provenance <id>
 
-## Reports: only when asked, only on a quiet fleet, one bundle for every campaign
+## The study, as it ran, and its export
 
-The Reports page's **make the study bundle** (**pause everything and make the study bundle** on a busy fleet) pauses
-every running campaign, makes every campaign's cycle once no lease is live (logs in
-`var/reports/study/runs/<request>/`), gives back what a start gives back, resumes what it paused and writes
-`var/reports/study/bundles/study_<study>_<utc>.tar.zst` (its contents: `docs/ARCHITECTURE.md`, "The reports"). An API
-restart resumes from its stage; a failed cycle still resumes the fleet; **cancel the study bundle** stops one that
-holds the fleet, resumes what it paused and makes no bundle. Since 835 the button is disabled from the first click
-until the fleet shows the bundle under way (or two minutes, or the server's refusal), and a second ask while one is
-being made joins it rather than failing (the operator, 2026-11-21 02:32). While it bundles (988, the operator,
-2026-12-06 18:44: the stage ran minutes with no bar moving) the page names the step under way of ten (the parts,
-the readings, the explorer, the gate trees, the anchors, the costs, the finds, the tables, the map, the archive),
-how long it has run and the slowest so far; the finished bundle's row keeps "+ bundle" and each step's time on
-hover, and its index entry keeps `steps`. The compression is seconds: the time is in the members built before it.
-To read one, or two side by side:
+The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
+runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
+the last 24 hours (`observability/study_operations.py`). **export every row** makes one archive of every row the folder
+holds, `var/reports/study/bundles/study_<study>_<utc>.tar.zst` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
+The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
+says its step of six; **stop** ends it and makes nothing; an export that fails says why there, with its log in
+`var/log/study_export.log`. Each archive is a row to download or delete. To read one:
 
-    uv run python tools/read_bundle.py study_<study>_<utc>.tar.zst                   # the study, its reading, each part
-    uv run python tools/read_bundle.py <later bundle> --against <earlier bundle or reading .json>
-    uv run python tools/read_bundle.py <bundle> --json <where to save its reading>
+    uv run python tools/read_bundle.py study_<study>_<utc>.tar.zst
 
-Also on a bundle: `uv run python tools/report_audit.py --bundle <study bundle>` (what each report reads, who reads it,
-its cost). `uv run python
+`uv run python
 tools/gates_map.py` redraws `docs/diagrams/gates_and_streams.svg` from the code; a test fails until it is current.
 
 ## Reading what the operator sends
@@ -268,52 +251,24 @@ Unpack each in its own folder (while a lane runs in the tree, readers write to a
 `docs/readings/` after). Commit each reading as the tool wrote it, named in `docs/readings/README.md` and pinned by its
 hash in `tests/fixtures/committed_readings.json`; the numbers an answer states are pinned by a test. Until a study's
 ladder is empty its predictions are reported, never judged. A study on 784's rule is read with its own
-`gates_ledger.json` and against the baseline of the study it repeats (`tools/study_baseline.py`); no ledger is
-committed from it. Answer in one plain sentence first.
+`gates_ledger.json`; no ledger is committed from it. Answer in one plain sentence first.
 
 ### Reading a study's bundles
 
 For a study on any list of starts; a pilot's bundle is read by "The pilots", above. No reader here judges a study's
 predictions until study A's trial has its own.
 
-1. **The readers**, each against the last reading in the tree (`<id>` the study):
-
-       python3 tools/starts_bundle.py <bundle> --md docs/readings/study_<id>_starts_<utc>.md \
-           --json <the same>.json --laws docs/readings/study_<id>_starts_laws_<utc>.json \
-           --against docs/readings/study_<id>_starts_laws_<the last utc>.json
-       python3 tools/read_bundle.py <bundle> --json docs/readings/study_<id>_<utc>.json
-       python3 tools/fleet_reading.py <bundle> --json docs/readings/study_<id>_fleet_<utc>.json --md <the same>.md \
-           --against docs/readings/study_<id>_fleet_<the last utc>.json
-       python3 tools/neutral_moves_check.py mark --bundle <bundle> \
-           --laws docs/readings/study_<id>_starts_laws_<utc>.json \
-           --json docs/readings/study_<id>_holds_marked_<utc>.json --md <the same>.md
-       python3 tools/disordered_reading.py bundle <bundle> --rule 2 \
-           --json docs/readings/disordered_study_<id>_rule_2_<utc>.json --md <the same>.md
-       python3 tools/positive_control.py check <bundle> --json > <scratch>   # then docs/readings/study_<id>_controls_<utc>.*
-
-   **Say first**, in one sentence, what grew, what held and what the map predicts, as equals (the operator,
-   2026-10-13: "we want to equally map what laws/conditions sustain existing geometry"): whether a start without a
-   shape reached one that held (grows, one_space), every chain one piece; how many laws hold a lattice they were
-   given; how the predictions stand. Then:
-2. **The scores** (the starts' page, "The scores"): laws above zero by who built the geometry; the top laws by
-   name, and whether their terms read degrees alone or tell the lattice apart. A chain from empty or random *held* in
-   a disordered geometry two sizes in a row (`tools/disordered_reading.py`, rule 2) is said first of all and read by
-   hand; at one size it is a candidate, read again on the next bundle.
-3. **The halves** (`tools/fleet_reading.py`): extension's share of simulation time (a half short of its share is a
-   defect); the laws stopped `failed` for their own failures, by name; analysis failures still standing (report 14).
-4. **What each park cost** (the starts' page, "What the starts decided"): what its let-through laws read a
-   size later (`a_shape` a park overturned, `parked again` one confirmed).
-5. **The holds**: each by name, and its
-   mark (`tools/neutral_moves_check.py mark`, about three minutes): `blind` (90% or more of a thousand swaps at its
-   lattice change none of its terms: the hold is not the law's), `resists` (its swaps raise its energy; what sustains a
-   geometry is read from these), `drives` (they lower it), `between` (said apart). A hold at the top at a finite
-   temperature, which H1 cannot see, is said beside H1's verdict, never in its place.
-6. **The replays**: every decision of the bundle, from the inputs it carries (`tools/replay_bundle.py`, since 798;
-   report 28's `the_record.decision_record` is still the folder's own sample). A decision that does not replay as
-   made is a defect, and so is one with no inputs that is not a released hold.
-7. **The rest**: the controls ("The controls"), the bundle's pages, how each seed ended
-   (report 28 `seeds`), the laws given back (report 14's `pipeline_blockers`) and every gate's let-through.
-8. **Commit and pin**: a number a standing document states from a reading is held by a claim in
+1. **The readers**: the study's own first (`tools/study_<id>_reading.py`), then the list in `docs/agent/NEXT_BUILD.md`,
+   "Reading a study's bundle". **Say first**, in one sentence, what grew, what held and what the map predicts, as equals
+   (the operator, 2026-10-13: "we want to equally map what laws/conditions sustain existing geometry"): whether a start
+   without a shape reached one that held, every chain one piece; how many laws hold a lattice they were given; how the
+   predictions stand.
+2. **The halves** (`tools/fleet_reading.py`): extension's share of simulation time (a half short of its share is a
+   defect), what was given up and why, and what stands failed.
+3. **The replays**: every decision of the bundle, from the inputs it carries (`tools/replay_bundle.py`, since 798). A
+   decision that does not replay as made is a defect, and so is one with no inputs that is not a released hold.
+4. **The controls** ("The controls"), and every gate's let-through (`gates_ledger.json`).
+5. **Commit and pin**: a number a standing document states from a reading is held by a claim in
    `research/document_claims.py` (`tests/unit/test_the_documents_claims.py`), and those are the instrument's (the
    operator, 2026-11-15 14:07). A
    study's numbers are read from its own bundle in the conversation that reads it. What the known answers did not
@@ -368,8 +323,8 @@ What follows is how the controls ran before 1001, and how a bundle that holds th
 
 Each control is a campaign of its own (how the fleet makes them: `docs/ARCHITECTURE.md`, "Campaigns, the search, and
 the fleet"), hand-fed, judged by a criterion in `graph_scale_dynamics/resources/readings/` committed before its run
-and never revised. `tools/positive_control.py check <the study bundle, unpacked>` reads every kind and prints `PASS`,
-`FAIL` (law, chain) or `INCOMPLETE`; `sandbox` runs the job's path with no fleet.
+and never revised. The folder judges them itself, and `tools/positive_control.py check <the study bundle>` prints what it
+judged: `PASS`, `FAIL` (law, chain) or `INCOMPLETE`; `sandbox` runs the job's path with no fleet.
 
 **The positive control** (`positive_control_criterion.json`): P1 and P2 (the lattice law at beta 2 and 4, a chain
 started at the square torus) must read finite on that chain and not on the one from empty; N1 and N2 on neither. By
@@ -378,7 +333,7 @@ hand:
     uv run python tools/positive_control.py laws --output var/specs/positive_control_laws.json
     uv run python tools/benchmark_campaign.py start var/specs/positive_control_laws.json --kind control \
         --spec var/specs/positive_control_campaign.json --reason "positive control"
-    uv run python tools/positive_control.py check <the study bundle, unpacked>
+    uv run python tools/positive_control.py check <the study bundle>
     uv run python tools/positive_control.py sandbox --sizes 4096 16384 --seeds 1
 
 **The standing controls**: those four and C1 (the curvature action of Kelly, Trugenberger and Biancalana at degree 6,
@@ -460,17 +415,7 @@ every law and the same readings, and only takes longer or shorter. The unit is f
 (`tools/work_unit_fit.py`); the pages show each size's budget in units with its hours beside, the hours an estimate
 from that unit (`engine.policy.seconds_a_unit`), slower or faster on another machine. Nothing to do by hand: there is
 no window, observer or repick. A seed paused and resumed counts its work once and ends where the run never stopped
-would have. What the budgets did to a study (the seeds cut and the laws stopped by size, the connected laws
-and those passing every gate among them, the seeds past their budget, what a larger budget would buy) is
-`tools/budget_reading.py` on its bundle (821).
-
-## The study bundle's pages
-
-The front page, the study explorer and the gate trees open from the Reports page (`docs/ARCHITECTURE.md`, "The
-reports"). The front page's advice (`advice.json`) ranks each law's reasons (an anchor; the line's reason left at
-790) and leads (field pairs correlated given the degree at two successive N): a reading,
-not a verdict. In the explorer a drag selects laws on every panel and the view is kept after `#`; a click on a gate
-tree opens those laws in it.
+would have.
 
 ## The replication programme
 
@@ -845,9 +790,8 @@ the mean-degree cap, that start at that size has no point on the plots, no score
 Every reading made before 989 is unverified prior data, in every dex and bundle. Until 991 a refused rung is not run
 longer by itself: a press of more seeds or a longer chain on the law page is the way.
 
-Classify, Bundle and Anchors are in the study bundle. A campaign is picked on Home's **The study now** cards; with two
-or more batches (every campaign with a law budget), Home opens on **All batches**, every batch read together, and the
-Reports page reads the first batch. A click on a box's title folds it, and the browser remembers (792). The fleet
+A campaign is picked on Home's **The study now** cards; with two
+or more batches (every campaign with a law budget), Home opens on **All batches**, every batch read together. A click on a box's title folds it, and the browser remembers (792). The fleet
 ladder's stops are `empty`, `dense`, `discon` (the fact gates), `gated` (every gate that reads the probes, the starts
 or the structure, the structure gate's stops among them), `priced` (laws stopped `over_budget` before a run, their next
 run priced above its budget; `budget` on 839 and 840) and `total` (every law stopped, a failed one only here), with

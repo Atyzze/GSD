@@ -36,11 +36,6 @@ def for_campaign(criterion: dict, name: str) -> dict | None:
     return dict({k: v for k, v in criterion.items() if k != "campaigns"}, campaign=name, **part)
 
 
-def judged_by(design: dict | None) -> dict | None:
-    name = (design or {}).get("controls_criterion")
-    return load_criterion(READINGS / str(name)) if name and (READINGS / str(name)).is_file() else None
-
-
 def control_laws(criterion: dict) -> list[dict]:
     from graph_scale_dynamics.dsl.dsl import fingerprint
     return [dict(law, candidate_id=fingerprint(law["spec"])) for law in criterion["laws"]]

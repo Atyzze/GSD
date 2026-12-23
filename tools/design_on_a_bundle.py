@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import glob
 import json
 import math
 import sys
@@ -20,7 +19,6 @@ GOING = ("run_next", "hold")
 LEDGER_STATE = ("salt_shares", "known_results")
 PRICED = "over_budget"
 CUT = "cut"
-SECONDS = ("simulation_seconds", "d_s_seconds", "d_V_seconds", "d_B_seconds", "d_w_seconds", "kappa_seconds")
 LISTED = 40
 
 
@@ -109,27 +107,22 @@ def walk(rows: list, policy: dict) -> dict:
 
 
 def seed_costs(root: Path, campaigns: set[str] | None) -> dict:
+    from conditions_reading import _rows
     found: dict = {}
-    for path in sorted(glob.glob(str(Path(root) / "campaign_*_reports_*" / "28-decision-engine.json"))):
-        campaign = Path(path).parent.name.split("_reports_")[0].replace("campaign_", "")
-        if campaigns is not None and campaign not in campaigns:
+    for row in _rows(root, "chains.ndjson.gz"):
+        if campaigns is not None and str(row.get("campaign_id")) not in campaigns:
             continue
-        seeds = (json.loads(Path(path).read_text(encoding="utf-8")).get("body") or {}).get("seeds") or {}
-        columns, laws = list(seeds.get("columns") or []), list(seeds.get("laws") or [])
-        if not {"law", "n", "simulation_seconds"} <= set(columns):
-            continue
-        at = {name: columns.index(name) for name in columns}
-        for row in seeds.get("rows") or []:
-            key = (str(laws[row[at["law"]]]), int(row[at["n"]]))
-            entry = found.setdefault(key, {"seeds": 0, "seconds": 0.0})
-            entry["seeds"] += 1
-            entry["seconds"] += sum(float(row[at[name]] or 0.0) for name in SECONDS if name in at)
-    return found
+        entry = found.setdefault((str(row["candidate_id"]), int(row["n"])), {"seeds": set(), "seconds": 0.0})
+        entry["seeds"].add(row.get("seed"))
+        entry["seconds"] += float(row.get("seconds") or 0.0)
+    return {key: dict(entry, seeds=len(entry["seeds"])) for key, entry in found.items()}
 
 
 def scorers(root: Path) -> list[dict]:
-    import score_list
-    return [row for row in score_list.read_report_28(Path(root))["list"] if not row.get("control")]
+    from conditions_reading import _rows
+    held = [(row, row.get("law_score") or {}) for row in _rows(root, "laws.ndjson.gz")]
+    return sorted(({"law": str(row["candidate_id"]), "score": score["score"], "by": score.get("by"), "to_n": score.get("to_n") or row.get("top_n")}
+                   for row, score in held if (score.get("score") or 0) > 0), key=lambda one: -one["score"])
 
 
 def _range(count: float, share: float) -> list[int]:
@@ -306,7 +299,7 @@ def render(found: dict) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from disordered_reading import study_campaigns
+    from gate_variants import study_campaigns
     from read_bundle import scratch_dir, unpacked
     parser = argparse.ArgumentParser(description="tools/design_on_a_bundle.py: see docs/TOOLS.md")
     parser.add_argument("bundle", type=Path)

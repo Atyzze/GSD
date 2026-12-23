@@ -29,7 +29,6 @@ SEEDS = 3
 WALL = 3600
 POLL_SECONDS = 20
 QUIET_POLLS = 2
-REQUEST = "study-twice"
 HOST_KEY = re.compile(r"(^|_)(utc|seconds|elapsed|wall|pid|host|hostname|bytes|rss|pss|uss|memory|timing|timings|"
                       r"started|finished|written|built|cpu|io|cost|costs|load|path|folder|root|request_id)($|_)"
                       r"|_at$")
@@ -290,25 +289,9 @@ def run_fleet(var: Path, schema: str, campaign: str, *, workers: int, wall: int,
 def step_bundle(var: Path) -> int:
     from graph_scale_dynamics.db.repo import Repo
     from graph_scale_dynamics.reporting import study_bundle
-    database = f"folder-schema:{os.environ['GSD_TEST_SCHEMA']}"
-    base = var / "reports"
-    runs = base / "study" / "runs" / REQUEST
-    runs.mkdir(parents=True, exist_ok=True)
-    with Repo(database) as repo:
-        campaigns = sorted((str(row["campaign_id"]) for row in repo.all_campaigns()), key=lambda c: (len(c), c))
-    for campaign in campaigns:
-        done = subprocess.run([sys.executable, "-m", "graph_scale_dynamics.services.reporter.study_run", "--worker",
-                               "--campaign", campaign, "--db", database, "--base", str(base), "--progress-dir",
-                               str(runs), "--request-id", REQUEST, "--workers", "1", "--memory-budget",
-                               str(2 * 1024 ** 3)], cwd=ROOT, env=dict(os.environ), capture_output=True, text=True,
-                              timeout=3600)
-        if done.returncode != 0:
-            print(f"campaign {campaign}'s report cycle", (done.stdout or "")[-3000:], (done.stderr or "")[-3000:],
-                  sep="\n")
-            return done.returncode
-    with Repo(database) as repo:
-        entry = study_bundle.build(base, repo, campaigns, request_id=REQUEST, finished=campaigns)
-    print(f"BUNDLE {study_bundle.bundles_dir(base) / entry['filename']}")
+    with Repo(f"folder-schema:{os.environ['GSD_TEST_SCHEMA']}") as repo:
+        entry = study_bundle.build(var, repo)
+    print(f"BUNDLE {study_bundle.bundles_dir(var / 'reports') / entry['filename']}")
     return 0
 
 

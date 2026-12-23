@@ -26,7 +26,7 @@ def test_a_campaign_reads_the_samples_filed_under_the_home_that_followed_it(isol
     try:
         _sample(repo, "1", "2026-10-23T15:44:00Z")
         _sample(repo, "5", "2026-10-27T16:00:00Z")
-        found = performance_payload(repo, "1")
+        found = performance_payload(repo)
         assert "error" not in found, found.get("error")
         assert [row["utc"] for row in found["occupancy_series"]] == ["2026-10-23T15:44:00Z", "2026-10-27T16:00:00Z"]
     finally:

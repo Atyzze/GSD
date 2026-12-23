@@ -7,7 +7,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from graph_scale_dynamics.operations.report_home import root_for
 from graph_scale_dynamics.research import film as F
 from graph_scale_dynamics.services.web import main as web
 
@@ -36,11 +35,9 @@ class _Api(BaseHTTPRequestHandler):
 def port(tmp_path):
     api = ThreadingHTTPServer(("127.0.0.1", 0), _Api)
     api.daemon_threads = True
-    report_root = root_for(tmp_path / "reports", "1")
-    (report_root / "reports").mkdir(parents=True)
     server = web.BoundedThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(), base_path="",
-        report_root=report_root))
+        reports=None))
     for each in (api, server):
         threading.Thread(target=each.serve_forever, daemon=True).start()
     yield server.server_address[1]

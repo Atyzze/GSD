@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import subprocess
 import sys
 from pathlib import Path
@@ -11,72 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from graph_scale_dynamics.research.bundle_layout import read_report
 from graph_scale_dynamics.scheduling.ladder_spec import engine_ladder  # noqa: F401
 
-BANDS = [(0.0, 1.5), (1.5, 4.0), (4.0, 8.0), (8.0, 16.0), (16.0, 1e9)]
 DEFAULT_SPEC = ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json"
-
-
-def _mean_degree(specimen: dict) -> float | None:
-    per_n = (specimen.get("phenotype") or {}).get("per_n") or {}
-    for n in sorted((int(k) for k in per_n), reverse=True):
-        value = (per_n.get(str(n)) or {}).get("mean_degree")
-        if value is not None:
-            return float(value)
-    return None
-
-
-def cmd_laws(args) -> int:
-    from graph_scale_dynamics.db.connection import resolve_target
-    from graph_scale_dynamics.db.repo import Repo
-
-    bundle = Path(args.bundle)
-    sys.path.insert(0, str(ROOT / "tools"))
-    from law_rows import body as report_28
-    chains = (report_28(bundle).get("every_chain") or {}).get("laws") or {}
-    settled = sorted(cid for cid, chain in chains.items()
-                     if float(((chain or {}).get("score") or {}).get("score") or 0) > 0)
-    if getattr(args, "ids", None):
-        chosen = [line.strip() for line in Path(args.ids).read_text().splitlines() if line.strip()]
-        settled = []
-    else:
-        specimens = read_report(bundle, "05")["body"].get("specimens") or []
-        by_band: dict[int, list[str]] = {i: [] for i in range(len(BANDS))}
-        for sp in specimens:
-            cid = sp.get("candidate_id")
-            md = _mean_degree(sp)
-            if cid in settled or md is None:
-                continue
-            for i, (lo, hi) in enumerate(BANDS):
-                if lo <= md < hi:
-                    by_band[i].append(cid)
-                    break
-        rng = random.Random(int(args.seed))
-        per_band = max(1, int(args.stratified) // len(BANDS))
-        chosen = list(settled)
-        for i in range(len(BANDS)):
-            pool = sorted(by_band[i])
-            rng.shuffle(pool)
-            chosen.extend(pool[:per_band])
-    with Repo(resolve_target("folder")) as repo:
-        specs = {c["candidate_id"]: c for c in repo.candidates(str(args.campaign))}
-    laws = []
-    for cid in chosen:
-        row = specs.get(cid)
-        if row is None:
-            print(f"warning: {cid[:12]} not in campaign {args.campaign}; skipped", file=sys.stderr)
-            continue
-        laws.append({"candidate_id": cid, "settled": cid in settled,
-                     "spec": row["spec"] if isinstance(row["spec"], dict) else json.loads(row["spec"])})
-    payload = {"contract": "gsd-benchmark-laws-1", "source_campaign": str(args.campaign),
-               "source_bundle": str(bundle), "selection_seed": int(args.seed),
-               "bands": BANDS, "laws": laws}
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, indent=2))
-    print(f"{len(laws)} laws ({sum(1 for l in laws if l['settled'])} settled) -> {out}")
-    return 0
 
 
 def _default_budgets(base: dict):
@@ -293,14 +229,6 @@ def cmd_start(args) -> int:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="tools/benchmark_campaign.py: see docs/TOOLS.md")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    laws = sub.add_parser("laws")
-    laws.add_argument("campaign")
-    laws.add_argument("--bundle", required=True)
-    laws.add_argument("--output", default="var/specs/benchmark_laws.json")
-    laws.add_argument("--ids", help="a file of candidate ids, one per line, instead of the stratified draw")
-    laws.add_argument("--stratified", type=int, default=20)
-    laws.add_argument("--seed", type=int, default=320)
-    laws.set_defaults(func=cmd_laws)
     start = sub.add_parser("start")
     start.add_argument("laws")
     start.add_argument("--spec", default="var/specs/benchmark_campaign.json")

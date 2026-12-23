@@ -500,10 +500,6 @@ def reporting_focus(repo) -> str | None:
     return str(live[0]["campaign_id"])
 
 
-def set_reporting_focus(repo, campaign_id: str | None) -> None:
-    repo.set_flag(FOCUS_FLAG, str(campaign_id or ""))
-
-
 def clear_stale_focus(repo) -> str | None:
     stored = str(repo.get_flag(FOCUS_FLAG, "") or "").strip()
     if not stored:
@@ -514,13 +510,3 @@ def clear_stale_focus(repo) -> str | None:
     repo.set_flag(FOCUS_FLAG, "")
     return stored
 
-
-def focus_problem(repo, campaign: dict) -> str | None:
-    campaign_id = str(campaign.get("campaign_id") or "")
-    if campaign.get("status") != ACTIVE:
-        return f"campaign {campaign_id} is {campaign.get('status')}"
-    if (campaign.get("spec") or {}).get("mode") != "continuous":
-        return "reporting follows a continuous campaign"
-    if repo.campaign_link(campaign_id) is not None:
-        return "a linked confirmation campaign reports with the campaign it confirms"
-    return None

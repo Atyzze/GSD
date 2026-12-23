@@ -111,18 +111,3 @@ def test_the_zone_search_s_campaigns_are_the_class_s_own(monkeypatch):
     focus.class_campaigns(repo, state, "aaaa1", "0")
     assert state["campaigns"]["E"] == "21", "the class's search goes on where it ran"
     assert "21" in focus.every_campaign(state)
-
-
-def test_the_explorer_names_a_law_s_class_campaigns_beside_where_it_was_found():
-    from graph_scale_dynamics.reporting import study_explorer as E
-    state = {"class_campaigns": {focus.SHARED: {"campaigns": {"N": "11", "S": "12"}},
-                                 WORDS: {"campaigns": {"N": "13", "S": "14", "E": "21"}},
-                                 "C5": {"campaigns": {"N": "15", "S": "16"}}}}
-    register = {names.NUMBERED: {WORDS: 4}}
-    found = E.class_campaigns_of(state, {"aaaa1" * 4: 4, "cccc3" * 4: 5, "dddd4" * 4: 6}, register)
-    assert found == {"aaaa1" * 4: "E 21, N 13, S 14", "cccc3" * 4: "N 15, S 16"}
-    parts = [{"campaign": {"campaign_id": "0"}, "part": {"laws": [{"id": ("aaaa1" * 4)[:16]}, {"id": "ffff"}]}}]
-    E.with_class_campaigns(parts, found)
-    data = E.document(parts, title="t", study={"study_id": "9"})
-    assert data["laws"]["class_campaigns"] == ["E 21, N 13, S 14", None] and data["laws"]["campaign"] == [0, 0]
-    assert "class_campaigns" in [field["key"] for field in data["law_fields"]]

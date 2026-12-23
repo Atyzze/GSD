@@ -49,19 +49,15 @@ Carry a calibration table across an edit: re-measure a sample, re-stamp only if 
 
 ## tools/baseline.py
 
-Whether the science still holds: the freeze, the calibration, the estimators, the cost.
+Whether the science still holds: the freeze, the calibration, the estimators.
 
-    python3 tools/baseline.py                     # all four, against the stored baseline
+    python3 tools/baseline.py                     # all three
     python3 tools/baseline.py --skip estimators   # the slow one
-    python3 tools/baseline.py --candidate <16-efficiency.json or a report bundle>
-    python3 tools/baseline.py --adopt <bundle>
 
 ## tools/benchmark_campaign.py
 
 Hand-fed law sets and their campaigns: engine parity and speed, the lattice benchmark, depth, the controls.
 
-    python3 tools/benchmark_campaign.py laws <campaign> --bundle <campaign part> [--ids <file>] \
-        --output var/specs/<laws>.json
     python3 tools/benchmark_campaign.py lattice-laws --output var/specs/lattice_laws.json
     python3 tools/benchmark_campaign.py start var/specs/<laws>.json --kind engine|lattice|deep|control \
         --spec var/specs/<campaign>.json --reason "<why>"
@@ -78,20 +74,6 @@ beta 2), and is judged against the law's measure at beta 1. About twenty-five mi
 2`. It changes no engine; it is run again whenever one changes.
 
     python3 tools/boltzmann_known_answers.py run [--criterion <file>] [--workers 2] --json <out> --md <out>
-
-## tools/budget_reading.py
-
-What the budgets in work did to a study, from its bundle alone (821, the operator, 2026-11-20 02:54: "are these
-current budgets for 170 sound?"): each size's budget and budget a node, the seeds cut and the laws they belong to, the
-connected laws cut beside the rest, the laws that passed every gate and were then stopped `over_budget`, the seeds
-past their budget by law id and the part of the work that led, the host's seconds a unit by mean degree, and what 2,
-4 and 8 times a size's budget would buy. That last is an estimate: a cut seed's need is its law's most moves to the
-chain cap a size below, times the sizes' ratio, at its own units a move, so it holds only where cost a move does not
-climb further; a stopped law's is its own predicted first chunk. A gate's verdict is read from the decisions (a
-withholding rule, or the gates a let-through carried in `salted`), not from `gates_ledger.json`, which leaves out
-the verdicts on a law stopped `over_budget`. The controls are left out.
-
-    python3 tools/budget_reading.py <bundle or its folder> [--json <out>] [--md <out>]
 
 ## tools/build_engine.sh
 
@@ -133,19 +115,6 @@ Whether a standalone SVG draws the same outside a browser.
 
     python3 tools/check_svg.py docs/diagrams/rung_flow.svg
     python3 tools/check_svg.py docs/diagrams/rung_flow.svg --render rung_flow.png   # needs PySide6
-
-## tools/cap_reading.py
-
-The mean degree cap read on a study bundle (836, contract `gsd-cap-reading-1`; the operator, 2026-11-21 04:23): for
-each lower cap (`--caps`, 12, 16, 20 and 24 by default) the chains and laws that reach it at each size, the laws the
-too dense gate would hold back under it (every chain still going at the cap on every seed at the design's sizes in a
-row, before the let-through; a law goes on while one chain does), the scoring laws it touches (`finds.json`) and the
-memory a seed takes at each size by its densest chain, with the top size's memory scaled to 262,144 and 1,048,576. It
-reads every seed's peak degree from the bundle's chains table (836); on a bundle without one it reads each chain's
-final degree from report 28 and says that what a cap would touch is at least that. A chain that reaches a lower cap
-would have ended there, so its readings at that size are not what this reads. About 10 s on 171's progress bundle.
-
-    python3 tools/cap_reading.py <bundle or its .tar.zst> [--caps 16 24] [--json <out>]
 
 ## tools/collect_calibration.py
 
@@ -201,7 +170,7 @@ recorded. A law is followed until the design stops it; where the design lets it 
 (the record stopped it, bought another run, or the law was in flight) it counts as going on and is not followed.
 By size: the laws followed, the ones a gate that acts under the design would hold back, the ones of those that go on,
 the stops by rule, the verdicts of the gates that only record, the laws with a seed cut at its budget, and the seconds
-a law takes, evolving and probing, from report 28's seeds. It carries each size's shares to the design's number of
+a law takes in the engine, from the chains table. It carries each size's shares to the design's number of
 laws (`--laws` for another), with the core-hours, and lists the bundle's scoring laws the design would stop below the
 size they score at. A seed's ending is the record's: one the record cut on a budget the design doubles still counts
 as cut. On 172's progress bundle it gives back 172's recorded stops under 172's design (about 750 core-hours against
@@ -219,14 +188,6 @@ builds and reads one part of a criterion (by default 808's, `graph_scale_dynamic
 
     python3 tools/dimension_test.py measure --part training|held_out --out <file> [--workers 2]
     python3 tools/dimension_test.py judge --measured <file> [<file>] [--json <out>] [--md <out>]
-
-## tools/disordered_reading.py
-
-Whether any chain reached a disordered geometry: a reader beside the score. On a study bundle it reads the study's
-laws alone: a campaign its design does not name (the standing controls) is named and left out (837).
-
-    python3 tools/disordered_reading.py calibrate --run <detection run> --criterion <criterion> [--rule 2] --json <out>
-    python3 tools/disordered_reading.py bundle <unpacked study bundle> [--rule 2] --json <out> --md <out>
 
 ## tools/finite_size_tolerance.py
 
@@ -607,13 +568,6 @@ in (`dated_by_source`).
 
     python3 tools/dex_history.py <dex.json | dex folder | dex .tar.zst> [--json <tree.json>] [--classes 20]
 
-## tools/starts_bundle.py
-
-Every law's starts in a study bundle, read against what was decided for it.
-
-    python3 tools/starts_bundle.py <bundle> [--json <out>] [--md <out>] [--laws <laws out>]
-        [--against <an earlier bundle's laws file>]
-
 ## tools/starts_check.py
 
 The starts' reading checked on graphs whose answer is known, against the references the calibration table's cells
@@ -657,7 +611,9 @@ file it cannot read is named and left as it was (exit 1). The fleet does both fo
 
 ## tools/fleet_reading.py
 
-How a study's fleet spent its simulations, from a study bundle, and between two bundles. From 1109 it also lists the
+How a study's fleet spent its simulations, from a study bundle's table of runs, and between two bundles: each size's
+attempts and wall hours, the two halves, the runs begun by hour, the seeds queued, when the fleet stood (the supervisor's
+log) and how the folder ran (`evidence/operations.json`). From 1109 it also lists the
 stretches of 5 s or more in which 4 or more of the slots stood free while seeds were queued, from the telemetry's
 occupancy (runs and analyses together) and the runs' own times, with the fewest in flight and the lowest CPU of each;
 and, for a folder of 1109 or later, what held the claims then (`observability/fleet_stalls.py`, below in
@@ -724,15 +680,6 @@ exits 1 when the reading does not pass. It changes no start a campaign runs.
 
     python3 tools/lattice_starts_known_answers.py run --criterion <criterion> --workers 2 --json <out> --md <out>
 
-## tools/law_rows.py
-
-No command: every law of a study's campaigns as one compact row, from each campaign's report 28, for the readers. Its
-`LATTICES` are the one definition's (`measurements/starts.py`); a reader that lays out a column or a key a lattice
-(`tools/starts_bundle.py`) takes the lattices its bundle's laws were given
-(`lattices_given`), so a bundle of three lattices reads as it did and one of six shows six. Since 771 it also loads a
-bundle whole for a reader, as the judges' loader did: `study` gives each campaign with its report 28, its ledger, its
-chains and the sections that failed or are absent, and `drawn_laws` every blind law with its fate, regime and score.
-
 ## tools/ledger.py
 
 The calibration ledger (`docs/ARCHITECTURE.md`, "The calibration ledger"): the append-only record of every probe
@@ -761,17 +708,6 @@ What fleets have left running on this host, by folder, and ending them.
     python3 tools/leftovers.py --end-gone        # end those whose folder is gone (what every start does)
     python3 tools/leftovers.py --end <folder>    # end every process of a folder that will not start again
 
-## tools/neutral_moves_check.py
-
-Whether a hold is the law's or the rounding's (`run`, `judge`), and every hold of a bundle marked by what its law sees
-(`mark`).
-
-    python3 tools/neutral_moves_check.py run --criterion <criterion> --out <run.json> [--md <out>] [--workers 2]
-    python3 tools/neutral_moves_check.py judge <run.json> --criterion <criterion> [--json <out>] [--md <out>]
-    python3 tools/neutral_moves_check.py mark --bundle <study root> --laws <the starts' law file> --json <out> --md <out>
-    python3 tools/neutral_moves_check.py select --bundle <study root> --laws <law file> --out <file>
-    python3 tools/neutral_moves_check.py scorers <run.json> --bundle <study root> --laws <law file> --out <file>
-
 ## tools/operator_units.py
 
 Each operator's own unit: its typical energy change a move on a reference sparse graph.
@@ -798,34 +734,10 @@ exits 0 when criterion 3 passes; criteria 4 and 5, kept as they were judged, are
     python3 tools/score_known_answers.py --write             # the margins and their reach rule, three judged files and pages
     python3 tools/score_known_answers.py measure --workers 2 # build and read criterion 5's structures
 
-## tools/score_list.py
-
-The score's list, read on a pilot's record (the chain from empty, which a bundle's rung rows carry; a record is what
-`tools/pilot_difference.py --record` writes, and none is committed since 785) or on a study bundle, where every chain of every law is scored again from report 28's values and its starts' reading's fates, one
-campaign's report at a time. Each scored law with its points (of 15 since 784), the size it reached them at and why; a
-control's given start is named by its family (report 28's `given_family`). A bundle carries no seed's settle class,
-so on a bundle the score reads its floor, its scale and its next step, and counts every seed (848).
-
-    python3 tools/score_list.py <study bundle, or a record> --md <page> --json <file>
-
-## tools/catalogue_reading.py
-
-Every law of a bundle placed in the catalogue of behaviours (850; `docs/ARCHITECTURE.md`, "The catalogue of
-behaviours"), control campaigns left out: each law's kind at every size report 28 reads and at its deepest; for the
-laws read from 16,384, each kind called at 1,024 and at 4,096 against the kind at the deepest size (held: the early
-call was right; caught: the deepest kind was already called); the lattice chains still at 1,024 and 4,096 and whether
-they stayed still; and every scoring law under the score in force (gsd-law-score-9 since 856: a still lattice scores
-1), each beside what it scored with no chain read as still. Since 856 a chain is also read for the small-world kind
-(the catalogue's `rule.small_world`), which needs its reach and the size a quarter below it, and each law is scored
-with its chains' accepted moves an edge from `tables/chains.ndjson.gz`, so a bundle made before 856, whose report 28
-has no `moved` column, is scored as the fleet scores it now. Seconds on 175's bundle, under three minutes on 174's.
-
-    python3 tools/catalogue_reading.py <bundle> --md <page> --json <file> [--no-scores]
-
 ## tools/conditions_reading.py
 
 No command: what `tools/schemes_compared.py` reads of a bundle (913): its focus (`focus_of`), a campaign's laws with
-their chains rebuilt from report 28's values and the chains table (`campaign_laws`), and every step of every search
+their chains rebuilt from the rungs and the chains tables (`campaign_laws`), and every step of every search
 (`searches_of`).
 
 ## tools/dex_changes.py
@@ -935,8 +847,7 @@ is held: each build is held to the record the build before it wrote (`--write` o
     python3 tools/outputs_of_a_law.py --write <file.json or file.json.gz>
     python3 tools/outputs_of_a_law.py --against <file an earlier tree wrote>   # names every output that changed; exit 1 if any
 
-`--against` compares the two files key by key, every name as written: a renamed key is a change (822). `reports`
-builds every numbered report from a snapshot, as `tools/report_audit.py` does.
+`--against` compares the two files key by key, every name as written: a renamed key is a change (822).
 
 ## tools/package_release.py
 
@@ -982,15 +893,6 @@ is missing, or one moved that none of the three explains.
         [--declared <law,law>] [--md <out>] [--json <out>]
     python3 tools/pilot_difference.py <bundle> --record <out.json>      # write the bundle's record and stop
 
-## tools/pilot_reading.py
-
-A pilot's predictions read off its bundle (796): each scorer of the study's own campaigns by its kind (a ring, no
-edge changed, reshaped the same per node, thinning, irregular), and the criterion's predictions K1 to K5 and K8 on
-every law, each with the laws that break it; each study's criterion says which it is read for. The
-steady chain is `decisions/steady_chain.block`, the gate's own reading.
-
-    python3 tools/pilot_reading.py <study bundle, unpacked> [--json out.json] [--md out.md]
-
 ## tools/planted_faults.py
 
 Stable's first half, run right before study A (made at 838, contract `gsd-planted-faults-run-1`): each fault of `tests/fixtures/planted_faults.json`
@@ -1020,7 +922,7 @@ replay (`tests/unit/test_every_number_is_traced_to_a_check.py` holds every named
 The positive control and the other controls' check (`docs/OPERATIONS.md`, "The controls").
 
     python3 tools/positive_control.py laws --output var/specs/positive_control_laws.json
-    python3 tools/positive_control.py check <study bundle, or its campaign part> [--criterion <file>]   # a criterion of several campaigns is judged campaign by campaign
+    python3 tools/positive_control.py check <study bundle, or its folder> [--json]   # what the folder judged of each campaign of known answers
     python3 tools/positive_control.py sandbox --sizes 4096 16384 --seeds 1 [--criterion <file>]
 
 ## tools/postgres_instance.py
@@ -1093,11 +995,10 @@ behind, idle and held by nothing, since a worker of Python's process pool never 
 
 ## tools/read_bundle.py
 
-The first read of a study bundle (or one campaign's), on one screen.
+The first look at a study bundle: its build, its campaigns with their laws, simulations and known answers, how the
+folder ran (core hours by size, what was given up and why, what stands failed) and its tables with their rows.
 
     python3 tools/read_bundle.py <study bundle, or its folder>
-    python3 tools/read_bundle.py <study bundle> --against <an earlier study bundle, or its reading .json>
-    python3 tools/read_bundle.py <study bundle> --json <where to save its reading>
 
 ## tools/replay_bundle.py
 
@@ -1107,8 +1008,7 @@ context as the decider stored them; each is replayed through `decisions/replay.r
 action, rule, reason, sizes, priority and facts. It prints the counts by campaign and by rule, `same_rules` (whether
 the policy fingerprint the decision recorded is this build's), and every decision that differs or has no inputs. A
 released hold carries no inputs and is counted apart. Exit 0 when every decision with inputs replays and none lacks
-them, 1 otherwise, 2 for a bundle without the table. Report 28's `decision_record` still replays a sample inside the
-folder; this replays the whole from what the operator sends.
+them, 1 otherwise, 2 for a bundle without the table.
 
     python3 tools/replay_bundle.py <study bundle, or its folder>
     python3 tools/replay_bundle.py <study bundle> --json <where to save every count and mismatch>
@@ -1161,13 +1061,6 @@ classical part, counted exactly where the paper counts and run as a chain where 
     python3 tools/replication_konopka.py --chains=<r:NxK,...> --moves 30 --first-seed 11 --census 1000x200 \
         --workers 8 --judge <criterion>
     python3 tools/replication_konopka.py --read <run.json> --judge <criterion>
-
-## tools/report_audit.py
-
-Which reports are read, by what, and what they cost.
-
-    python3 tools/report_audit.py                                    # from the code and the snapshot fixture
-    python3 tools/report_audit.py --bundle <study bundle> [--json <out>]
 
 ## tools/schemes_compared.py
 
@@ -1225,14 +1118,6 @@ by an amount a node that does not shrink with N. About a minute. It changes no s
 
     python3 tools/start_admission.py run --json <out> --md <out>
 
-## tools/study_baseline.py
-
-A study's bundle read law by law into one baseline (784): each law's campaign, kind, terms, last decision, largest
-size, core-hours by size, lattice fates and score on this tree's rule, with the study's totals by size and by end.
-Nothing is committed from it since 799; a law's end is the folder's last word on it (the bundle's `tables/laws.ndjson.gz`), and its title names the bundle's own study.
-
-    python3 tools/study_baseline.py <study bundle folder> --out <path without .json>
-
 ## tools/study_twice.py
 
 Stable's second half, run right before study A (made at 838, contract `gsd-study-twice-1`): a short study run twice,
@@ -1240,11 +1125,10 @@ in two folders, and the two bundles compared. Each run is a folder inside the tr
 `main.py` keeps a folder in its tree) on a schema of its own in the tree's PostgreSQL: `init`, `benchmark`, study 172's
 design cut short (`--laws`, 4; `--sizes`, 64, 256 and 1,024; `--seeds`, 3; its search seed, gates and starts as
 committed) started as `run --study` starts a design, the fleet run until every campaign is done for two polls in a row
-and then stopped (SIGTERM, since a study's campaigns never complete), each campaign's report cycle and the study bundle
-made as the Reports button makes them. The bundles are compared member by member, a campaign's part by its campaign:
+and then stopped (SIGTERM, since a study's campaigns never complete), and the study exported as the System page exports it. The bundles are compared member by member:
 every table row and every JSON document, with what is the host's own left out (when a thing happened, how long it
 took, the memory it held, which process, core or folder did it, the database's row ids and revisions, the queue's
-depth, the host's reports 14 and 25: `HOST_FIELDS`, `HOST_KEY`, `HOST_MEMBERS`), a table's host columns with them and
+depth, how the folder ran: `HOST_FIELDS`, `HOST_KEY`, `HOST_MEMBERS`), a table's host columns with them and
 a list of laws compared as a set; the pages are counted, not compared, their data being the documents beside them.
 Exits 0 when the two are the same. Both folders and schemas are removed at the end unless `--keep`; with `--json`
 both bundles are copied beside the report. About 25 minutes on two cores (838: 11 minutes a folder).
@@ -1320,11 +1204,10 @@ after. 40 s on that bundle. `--prices` writes how the price of a move grows from
 Two runs of one design compared, the second against the first (842, contract `gsd-two-runs-1`: 173 run again on
 the same seed with 32 workers, to test the replay and what SMT gains). The same: the laws, rungs, draws and chains tables row by row with what is the host's own left out
 (`tools/study_twice.normal`), every law's decisions in order with the deep lane's holds and releases and what records
-when a decision was made (the lane, what the law learned from and waited for) left out and counted apart, and report
-28's seeds without their timing (a seed's die is timing); a recording gate's share of 1 is no share; each difference by
+when a decision was made (the lane, what the law learned from and waited for) left out and counted apart; a recording gate's share of 1 is no share; each difference by
 law id, and apart the laws whose readings differ by less than one part in 10^8 (the order of a sum, 843). The speed:
-each run's wall time from its campaign's creation to its last decision; the seed-hours of the seeds compared (every
-evolve and probe second); the slots busy from each bundle's occupancy series (its last samples, simulations and
+each run's wall time from its campaign's creation to its last decision; the seed-hours of the seeds compared (their
+seconds in the engine); the slots busy from each bundle's occupancy series (its last samples, simulations and
 analyses, and the host's CPU; 843); the hour at which each run had made half, nine tenths and all of the decisions
 both made, overall and by size, the same work in the same order (843); the gain, the first's wall time over the
 second's, only when both are done; and by size each seed's seconds in the second run over the first, matched seed by

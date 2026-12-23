@@ -40,6 +40,10 @@ class Shelf:
         age = None if not built else max(0.0, now - built)
         return kept, age, refreshing, error
 
+    def put(self, key, payload: dict) -> None:
+        with self._lock:
+            self._kept[key], self._built_at[key] = payload, self.clock()
+
     def took(self, key) -> float | None:
         with self._lock:
             return self._took.get(key)

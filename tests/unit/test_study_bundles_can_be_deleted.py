@@ -80,5 +80,5 @@ def test_the_route_is_the_admin_only_readings_dispatch(tmp_path, monkeypatch):
     from graph_scale_dynamics.services.api import main as api_main
     assert readings_route.handles(["api", "study-bundles", "delete"])
     monkeypatch.setattr(readings_route.study_route, "REPORT_ROOT", readings_route.study_route.REPORT_ROOT)
-    api_main.build_handler("unused", str(tmp_path), "t", 0, report_root=tmp_path / "var")
-    assert readings_route.study_route.REPORT_ROOT == (tmp_path / "var").resolve()
+    api_main.build_handler("unused", str(tmp_path / "var" / "blobs"), "t", 0)
+    assert readings_route.study_route.REPORT_ROOT == (tmp_path / "var" / "reports").resolve()
