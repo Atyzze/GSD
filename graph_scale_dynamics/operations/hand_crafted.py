@@ -289,7 +289,7 @@ def reading(repo, law: str | None = None) -> dict:
     from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.operations import films, focus, push_ladder
-    base = {"law": None, "spec": BLANK} if not law else dict(zip(("law", "spec"), _spec_held(repo, law)))
+    base = {"law": None, "spec": BLANK} if not law else dict(zip(("law", "spec"), _spec_held(repo, law), strict=True))
     state = focus.load(repo)
     campaign = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
     entries = document(repo)["laws"]
