@@ -6,6 +6,7 @@ import time
 
 from graph_scale_dynamics.artifact_store.chain_record import RECORD_CONTRACT
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
+from graph_scale_dynamics.scheduling.pressed import NOT_PRESSED_SQL, PRESSED_SQL
 from graph_scale_dynamics.domain.model import (
     ATTEMPT_CLASS_MEMORY_RUNAWAY, ATTEMPT_CLASS_WORKER_VANISHED, INTERRUPTED_ATTEMPT_CLASSES, TERMINAL_CANDIDATE_STATES,
     utc_now, vanished_wait_seconds,
@@ -24,7 +25,8 @@ from graph_scale_dynamics.db.repo_shared import (
 FLOOR_FROM_SQL = "(j.spec_json::jsonb #>> '{execution,one_shot,run_length_floor_from}')::int"
 SMALLER_SIZES_ENDED = (
     "NOT EXISTS (SELECT 1 FROM jobs s WHERE s.campaign_id=j.campaign_id AND s.candidate_id=j.candidate_id "
-    f"AND s.kind=j.kind AND s.n<j.n AND s.n>=COALESCE({FLOOR_FROM_SQL},j.n) AND s.status IN ('queued','leased'))"
+    f"AND s.kind=j.kind AND s.n<j.n AND s.n>=COALESCE({FLOOR_FROM_SQL},j.n) AND s.status IN ('queued','leased') "
+    f"AND (s.status='leased' OR {NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} OR {PRESSED_SQL.replace('requested_by', 's.requested_by')}))"
 )
 
 class JobStore(HeldWork):

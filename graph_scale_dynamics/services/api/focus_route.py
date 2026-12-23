@@ -172,7 +172,7 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         return {"ok": True, "did": do, "dex_level": dex_level.press(repo, body.get("n"))}
     if do in ("engine_bench", "engine_bench_stop"):
         from graph_scale_dynamics.operations import engine_bench
-        return {"ok": True, "did": do, "bench": engine_bench.press(repo, body.get("n"), body.get("engines")) if do == "engine_bench"
+        return {"ok": True, "did": do, "bench": engine_bench.press(repo, body.get("sizes"), body.get("engines")) if do == "engine_bench"
                 else engine_bench.stop(repo)}
     if do == "bring_back":
         from graph_scale_dynamics.operations import retired

@@ -10,6 +10,7 @@ from pathlib import Path
 CONTRACT = "gsd-engine-race-1"
 KEY = "engine_bench"
 LOOKS_EVERY_SECONDS = 0.02
+BEGUN = "race_begun"
 NOT_THE_CHAIN = frozenset({"seconds", "wall_seconds", "elapsed_seconds", "started_utc", "finished_utc", "timing", "engine",
                            "resource_usage"})
 
@@ -17,6 +18,10 @@ NOT_THE_CHAIN = frozenset({"seconds", "wall_seconds", "elapsed_seconds", "starte
 def asked_of(execution: dict | None) -> dict | None:
     found = (execution or {}).get(KEY)
     return found if isinstance(found, dict) and found.get("engines") else None
+
+
+def begun_file(job_file) -> Path:
+    return Path(job_file).with_name(BEGUN)
 
 
 def the_chain_alone(found):
@@ -113,7 +118,9 @@ def timed(name: str, run, stop_file: str | None) -> dict:
     return found
 
 
-def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = None) -> dict:
+def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = None, begun: Path | None = None) -> dict:
+    if begun is not None:
+        begun.touch()
     started, mine, found = time.monotonic(), digest_of(envelope), {}
     order = order_of(list(asked["engines"]), key)
     for name in order:
@@ -130,4 +137,4 @@ def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = 
             "seconds": round(time.monotonic() - started, 3)}
 
 
-__all__ = ["CONTRACT", "KEY", "Answers", "asked_of", "digest_of", "order_of", "race", "timed"]
+__all__ = ["CONTRACT", "KEY", "Answers", "asked_of", "begun_file", "digest_of", "order_of", "race", "timed"]
