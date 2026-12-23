@@ -71,6 +71,13 @@ def _update_peaks(peaks: dict[str, float | int], sample: dict[str, float | int])
     process_resources.update_peaks(peaks, sample, include_cpu=True)
 
 
+def _looked_at(pid: int, peaks: dict[str, float | int], race_begun: Path) -> dict[str, float | int]:
+    sample = _process_resources(pid)
+    if not race_begun.exists():
+        _update_peaks(peaks, sample)
+    return sample
+
+
 COMMITTING = "committing"
 
 
@@ -372,15 +379,15 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                               job=job["job_id"][:16], n=job["n"],
                               campaign=job["campaign_id"][:17], generation=generation)
                     return
-            sample = _process_resources(child.pid)
-            _update_peaks(resource_peaks, sample)
+            sample = _looked_at(child.pid, resource_peaks, engine_race.begun_file(job_file))
             peak_rss = int(resource_peaks["rss_bytes"])
             if (not early_reservation_checked
                     and now - started >= EARLY_RESERVATION_SETTLE_SECONDS):
                 early_reservation_checked = True
                 held_reservation = restate_reservation(repo, log, job, owner, generation, resource_peaks, peak_rss,
                                                        held_reservation, early=True)
-            if peak_rss >= hard_memory_limit:
+            if max(peak_rss, int(sample.get("rss_bytes") or 0)) >= hard_memory_limit:
+                peak_rss = max(peak_rss, int(sample.get("rss_bytes") or 0))
                 wall = time.monotonic() - started
                 error = (f"supervised RSS boundary reached ({stop_kind}): observed process-tree RSS "
                          f"{peak_rss} bytes >= {hard_memory_limit} bytes")

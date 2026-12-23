@@ -156,7 +156,7 @@ def _run(argv: list[str]) -> int:
             floor_now=None if answers is None else answers.again(resumed=resume is not None))
 
     race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
-                                                       stop_file=stop_file)
+                                                       stop_file=stop_file, begun=engine_race.begun_file(job_file))
     envelope["course"] = course.course_of(
         course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
