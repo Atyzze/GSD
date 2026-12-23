@@ -242,11 +242,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law),
-<<<<<<< ours
-            "starts": starts, "paper": told_ahead.of_law(spec), "told": ends_shadow.of_law(repo, law, spec) if hasattr(repo, "conn") else None,
-=======
-            "starts": starts, "given_start": given_family(asked, law, spec), "paper": told_ahead.of_law(spec),
->>>>>>> theirs
+            "starts": starts, "given_start": given_family(asked, law, spec), "paper": told_ahead.of_law(spec), "told": ends_shadow.of_law(repo, law, spec) if hasattr(repo, "conn") else None,
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 
