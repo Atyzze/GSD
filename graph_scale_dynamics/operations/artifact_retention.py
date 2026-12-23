@@ -128,13 +128,9 @@ def evict_analyzed_raw_body(repo: Repo, store: BlobStore, artifact_hash: str) ->
             return {"artifact": artifact_hash, "evicted": False,
                     "reason": "checkpoint_companion_verification_failed",
                     "companion": checkpoint}
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         _mark_evicted(repo, artifact_hash, reason="analysis_complete")
         repo.commit_durably()
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
     transient_removed = store.delete_transient(artifact_hash)
     durable_removed = store.delete(artifact_hash)
     removed = bool(transient_removed or durable_removed)
@@ -178,13 +174,9 @@ def evict_stale_checkpoints(repo: Repo, store: BlobStore, *, limit: int = 32) ->
     evicted = 0
     for row in rows:
         digest = str(row["artifact_hash"])
-        repo.begin_transaction(attempts=12)
-        try:
+        with repo.transaction():
             _mark_evicted(repo, digest, reason="terminal_or_superseded_checkpoint")
             repo.commit_durably()
-        except Exception:
-            repo.conn.rollback_if_open()
-            raise
         transient_removed = store.delete_transient(digest)
         durable_removed = store.delete(digest)
         if transient_removed or durable_removed:

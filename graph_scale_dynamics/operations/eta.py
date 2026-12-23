@@ -15,8 +15,10 @@ WORDS = ("the seeds still to run at each size, each at the mean time a seed took
 
 
 def timed(repo, campaign: str | None) -> dict[int, tuple[float, int]]:
+    from graph_scale_dynamics.scheduling import fleet_engine
     if campaign is None:
         return {}
+    same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
     probed = {int(row["n"]): float(row["each"] or 0.0) for row in repo.conn.execute(
         "SELECT n, AVG(wall_seconds) AS each FROM analysis_queue WHERE campaign_id=? AND status='done' AND wall_seconds IS NOT NULL "
         "GROUP BY n", (str(campaign),)).fetchall()}
@@ -24,7 +26,7 @@ def timed(repo, campaign: str | None) -> dict[int, tuple[float, int]]:
             for row in repo.conn.execute(
         "SELECT j.n AS n, SUM(a.wall_seconds) AS spent, COUNT(DISTINCT (j.candidate_id, j.seed, j.replicate, j.start)) AS seeds FROM attempts a "
         "JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' "
-        "AND a.wall_seconds IS NOT NULL GROUP BY j.n", (str(campaign),)).fetchall() if int(row["seeds"] or 0)}
+        f"AND a.wall_seconds IS NOT NULL{same} GROUP BY j.n", (str(campaign), *spans)).fetchall() if int(row["seeds"] or 0)}
 
 
 def of_record(recorded: dict[str, dict[str, float]]) -> dict[int, float]:

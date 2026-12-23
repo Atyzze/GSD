@@ -164,8 +164,7 @@ def reclassify_pause_fences(repo) -> int:
 
 
 def repair(repo) -> dict:
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         pauses_named = reclassify_pause_fences(repo)
         laws = _laws(repo)
         requeued_jobs = requeued_analyses = given_back = 0
@@ -188,10 +187,6 @@ def repair(repo) -> dict:
             requeued_analyses += done["analyses"]
             given_back += M.mark_given_back(repo, entry["analyses"])
             reinstated.append(_name(entry))
-        repo.conn.execute("COMMIT")
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
     return {"contract": FAILURE_REPAIR_CONTRACT, "pauses_named": pauses_named, "jobs_requeued": requeued_jobs,
             "analyses_requeued": requeued_analyses, "memory_given_back": given_back, "laws_reinstated": reinstated,
             "laws_again": [_name(e) for e in laws["again"]],

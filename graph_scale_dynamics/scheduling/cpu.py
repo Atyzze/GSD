@@ -51,11 +51,6 @@ def choose_auto_slots(*, physical: int, logical: int,
     return max(1, min(physical, int(physical_safety_cap)))
 
 
-def configured_monitor_ceiling(total_slots: int, logical_threads: int) -> float:
-    logical = max(1, int(logical_threads))
-    return min(100.0, 100.0 * max(0, int(total_slots)) / logical)
-
-
 def one_worker_a_core(physical: int, logical: int, say=print) -> int:
     logical = max(1, int(logical))
     physical = max(1, min(logical, int(physical)))

@@ -11,14 +11,13 @@ from graph_scale_dynamics.domain.model import (
     utc_now, vanished_wait_seconds,
 )
 from graph_scale_dynamics.observability.faults import hit as fault_hit
+from graph_scale_dynamics.db.held_work import RUNS, HeldWork
 from graph_scale_dynamics.db.repo_shared import (
-    release_deadline,
     ATTEMPT_CLASS_MEMORY_HARD_STOP, FENCE_OUTRANKS, TERMINAL_STATES, _validated_persisted_seed,
     candidate_may_run_job, retryable_db_error, runnable_candidate_sql,
 )
 
 
-RUNAWAY_REQUEUE_SECONDS = 30
 
 
 
@@ -28,7 +27,7 @@ SMALLER_SIZES_ENDED = (
     f"AND s.kind=j.kind AND s.n<j.n AND s.n>=COALESCE({FLOOR_FROM_SQL},j.n) AND s.status IN ('queued','leased'))"
 )
 
-class JobStore:
+class JobStore(HeldWork):
     def insert_job(self, **f) -> bool:
         now = utc_now()
         seed = _validated_persisted_seed(f["seed"])
@@ -134,22 +133,11 @@ class JobStore:
                 time.sleep((0.04 * (attempt + 1)) * (0.75 + random.random() * 0.5))
         return None
 
-    def renew_lease(self, job_id: str, owner: str, lease_generation: int,
-                    lease_seconds: int = 60) -> bool:
-        expires_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + lease_seconds))
-        return self._write(
-            "UPDATE jobs SET lease_expires_utc=? WHERE job_id=? AND lease_owner=? "
-            "AND lease_generation=? AND status='leased'",
-            (expires_utc, job_id, owner, int(lease_generation)),
-        )
+    def renew_lease(self, job_id: str, owner: str, lease_generation: int, lease_seconds: int = 60) -> bool:
+        return self._renew(RUNS, (job_id, owner, int(lease_generation)), lease_seconds)
 
-    def settle_memory_reservation(self, job_id: str, owner: str, lease_generation: int,
-                                  reservation_bytes: int) -> bool:
-        return self._write(
-            "UPDATE jobs SET memory_reservation_bytes=? WHERE job_id=? "
-            "AND lease_owner=? AND lease_generation=? AND status='leased'",
-            (max(1, int(reservation_bytes)), job_id, owner, int(lease_generation)),
-        )
+    def settle_memory_reservation(self, job_id: str, owner: str, lease_generation: int, reservation_bytes: int) -> bool:
+        return self._settle(RUNS, (job_id, owner, int(lease_generation)), reservation_bytes)
 
     def finish_job(self, job_id: str, owner: str, lease_generation: int, status: str,
                    result_artifact: str | None = None, error: str | None = None, *, spent: bool = True,
@@ -166,80 +154,33 @@ class JobStore:
              int(lease_generation)),
         )
 
-    def stop_job_at_resource_boundary(self, *, job_id: str, owner: str,
-                                      lease_generation: int, attempt_id: str,
-                                      peak_rss_bytes: int, wall_seconds: float,
-                                      hard_limit_bytes: int, error: str,
+    def stop_job_at_resource_boundary(self, *, job_id: str, owner: str, lease_generation: int, attempt_id: str,
+                                      peak_rss_bytes: int, wall_seconds: float, hard_limit_bytes: int, error: str,
                                       resource: dict | None = None, requeue: bool = False) -> bool:
-        resource = dict(resource or {})
-        resource["memory_hard_limit_bytes"] = int(hard_limit_bytes)
-        resource["resource_boundary"] = "memory_runaway" if requeue else "memory_hard_cap"
-        self.begin_transaction(attempts=12)
-        try:
-            held = self.conn.execute(
-                "SELECT campaign_id,candidate_id FROM jobs WHERE job_id=? "
-                "AND status='leased' AND lease_owner=? AND lease_generation=? FOR UPDATE",
-                (job_id, owner, int(lease_generation)),
-            ).fetchone()
-            if held is None:
-                self.conn.rollback_if_open()
-                return False
-            now = utc_now()
-            again = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + RUNAWAY_REQUEUE_SECONDS))
-            changed = self.conn.execute(
-                "UPDATE jobs SET status=?,result_artifact=NULL,error=?,next_attempt_utc=?,"
-                "attempts=CASE WHEN ? THEN GREATEST(0,attempts-1) ELSE attempts END,"
-                "lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,updated_utc=? WHERE job_id=? "
-                "AND status='leased' AND lease_owner=? AND lease_generation=?",
-                ("queued" if requeue else "failed", error[:4000], again if requeue else None, bool(requeue), now,
-                 job_id, owner, int(lease_generation)),
-            )
-            if changed.rowcount != 1:
-                self.conn.rollback_if_open()
-                return False
+        resource = {**(resource or {}), "memory_hard_limit_bytes": int(hard_limit_bytes),
+                    "resource_boundary": "memory_runaway" if requeue else "memory_hard_cap"}
+        kept = ("user_cpu_seconds", "system_cpu_seconds", "peak_uss_bytes", "peak_pss_bytes", "peak_vms_bytes",
+                "peak_edge_count", "final_edge_count", "final_mean_degree", "artifact_bytes")
+
+        def close(now: str) -> None:
             self.conn.execute(
-                "UPDATE attempts SET finished_utc=?,exit_code=-9,peak_rss_bytes=?,"
-                "wall_seconds=?,error=?,user_cpu_seconds=?,system_cpu_seconds=?,"
-                "peak_uss_bytes=?,peak_pss_bytes=?,peak_vms_bytes=?,peak_edge_count=?,"
-                "final_edge_count=?,final_mean_degree=?,artifact_bytes=?,resource_json=?,"
-                "error_class=? "
+                "UPDATE attempts SET finished_utc=?,exit_code=-9,peak_rss_bytes=?,wall_seconds=?,error=?,"
+                + ",".join(f"{name}=?" for name in kept) + ",resource_json=?,error_class=? "
                 "WHERE attempt_id=? AND job_id=? AND finished_utc IS NULL",
-                (now, max(0, int(peak_rss_bytes)), max(0.0, float(wall_seconds)),
-                 error[:4000], resource.get("user_cpu_seconds"),
-                 resource.get("system_cpu_seconds"), resource.get("peak_uss_bytes"),
-                 resource.get("peak_pss_bytes"), resource.get("peak_vms_bytes"),
-                 resource.get("peak_edge_count"), resource.get("final_edge_count"),
-                 resource.get("final_mean_degree"), resource.get("artifact_bytes"),
-                 json.dumps(resource), ATTEMPT_CLASS_MEMORY_RUNAWAY if requeue else ATTEMPT_CLASS_MEMORY_HARD_STOP,
-                 attempt_id, job_id),
-            )
-            if requeue:
-                self.conn.execute("COMMIT")
-                return True
-            self.conn.execute(
-                "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
-                ("analysis_ready", json.dumps({
-                    "campaign_id": held["campaign_id"],
-                    "candidate_id": held["candidate_id"],
-                    "resource_hard_stop": True,
-                    "phase": "simulation",
-                    "job_id": job_id,
-                    "observed_peak_rss_bytes": int(peak_rss_bytes),
-                    "hard_limit_bytes": int(hard_limit_bytes),
-                }), now),
-            )
-            self.conn.execute("COMMIT")
-            return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
+                (now, max(0, int(peak_rss_bytes)), max(0.0, float(wall_seconds)), error[:4000],
+                 *(resource.get(name) for name in kept), json.dumps(resource),
+                 ATTEMPT_CLASS_MEMORY_RUNAWAY if requeue else ATTEMPT_CLASS_MEMORY_HARD_STOP, attempt_id, job_id))
+        return self._stop(
+            RUNS, (job_id, owner, int(lease_generation)), requeue=requeue, error=error, close=close,
+            also={"result_artifact=NULL,attempts=CASE WHEN ? THEN GREATEST(0,attempts-1) ELSE attempts END": bool(requeue)},
+            told={"phase": "simulation", "job_id": job_id, "observed_peak_rss_bytes": int(peak_rss_bytes),
+                  "hard_limit_bytes": int(hard_limit_bytes)})
 
     def commit_job_result(self, *, job_id: str, owner: str, lease_generation: int,
                           digest: str, size: int, media_type: str, meta: dict,
                           analysis_version: str, attempt: dict | None = None,
                           retention: dict | None = None, chains: dict | None = None) -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             held = self.conn.execute(
                 "SELECT * FROM jobs WHERE job_id=? AND status='leased' AND lease_owner=? "
                 "AND lease_generation=? FOR UPDATE",
@@ -391,17 +332,12 @@ class JobStore:
                  int(held["n"]), int(held["seed"]), str(held["start"]), job_id, int(held["priority"]), now, now),
             )
             fault_hit("simulation.after_analysis_enqueue_before_commit")
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def keep_job(self, *, job_id: str, campaign_id: str, candidate_id: str, stage: str, n: int, seed: int,
                  replicate: int, spec: dict, priority: int, requested_by: str | None, twin_job: str,
                  analysis_version: str, start: str = "empty") -> bool:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             if not self.lock_candidate(campaign_id, candidate_id):
                 self.conn.rollback_if_open()
                 return False
@@ -487,11 +423,7 @@ class JobStore:
                 "next_attempt_utc=NULL,error=NULL,updated_utc=excluded.updated_utc",
                 (str(campaign_id), str(candidate_id), str(analysis_version), int(revision["c"]),
                  revision["newest"], now, now))
-            self.conn.execute("COMMIT")
             return True
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def wait_for_twin(self, job_id: str, until_utc: str) -> bool:
         return self._write(
@@ -507,27 +439,8 @@ class JobStore:
             (int(priority), utc_now(), str(job_id)),
         )
 
-    def release_job(self, job_id: str, owner: str, lease_generation: int,
-                    defer_seconds: int | None = None) -> bool:
-        now = utc_now()
-        next_attempt = release_deadline(defer_seconds)
-        return self._write(
-            "UPDATE jobs SET status=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
-            "JOIN campaign_candidates cc ON cc.campaign_id=jobs.campaign_id "
-            "AND cc.candidate_id=jobs.candidate_id "
-            "WHERE c.campaign_id=jobs.campaign_id AND c.status='active' "
-            "AND " + runnable_candidate_sql("cc.state") + ") THEN 'queued' ELSE 'cancelled' END,"
-            "lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
-            "next_attempt_utc=CASE WHEN EXISTS (SELECT 1 FROM campaigns c "
-            "JOIN campaign_candidates cc ON cc.campaign_id=jobs.campaign_id "
-            "AND cc.candidate_id=jobs.candidate_id WHERE c.campaign_id=jobs.campaign_id "
-            "AND c.status='active' "
-            "AND " + runnable_candidate_sql("cc.state") + ") THEN ? ELSE NULL END,"
-            "attempts=GREATEST(0,attempts-1),updated_utc=? "
-            "WHERE job_id=? AND lease_owner=? AND lease_generation=? AND status='leased'",
-            (*TERMINAL_STATES, *TERMINAL_STATES, next_attempt, now,
-             job_id, owner, int(lease_generation)),
-        )
+    def release_job(self, job_id: str, owner: str, lease_generation: int, defer_seconds: int | None = None) -> bool:
+        return self._release(RUNS, (job_id, owner, int(lease_generation)), defer_seconds)
 
     def leased_count(self, *, min_n: int | None = None, max_n: int | None = None) -> int:
         terminal_marks = ",".join("?" for _ in TERMINAL_STATES)
@@ -596,8 +509,7 @@ class JobStore:
         batch_size = max(1, min(5000, int(batch_size)))
         vanished_events: list[dict] = []
         changed_count = 0
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             expired = self.conn.execute(
                 "SELECT job_id,campaign_id,candidate_id,n,lease_owner,lease_generation,lease_expires_utc,"
                 "(SELECT COUNT(*) FROM attempts a WHERE a.job_id=jobs.job_id AND a.error_class=?) AS vanished "
@@ -727,11 +639,7 @@ class JobStore:
                     "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
                     ("worker_vanished", json.dumps(payload), utc_now()),
                 )
-            self.conn.execute("COMMIT")
             return changed_count
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def record_attempt(self, attempt_id: str, job_id: str, number: int, worker: str) -> None:
         from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint

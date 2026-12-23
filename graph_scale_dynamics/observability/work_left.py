@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from graph_scale_dynamics.domain.model import interrupted_sql
+from graph_scale_dynamics.scheduling import fleet_engine
 
 WORK_LEFT_CONTRACT = "gsd-work-left-1"
 RECENT_ATTEMPTS = 200
@@ -12,7 +13,7 @@ _DURATIONS = (
     "SELECT campaign_id,n,wall_seconds,exit_code FROM (SELECT j.campaign_id,j.n,a.wall_seconds,a.exit_code,"
     "ROW_NUMBER() OVER (PARTITION BY j.campaign_id,j.n ORDER BY a.finished_utc DESC) AS r FROM attempts a "
     "JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' AND a.finished_utc IS NOT NULL "
-    f"AND NOT {interrupted_sql('a')}) recent WHERE r<=?")
+    f"AND NOT {interrupted_sql('a')}{{same}}) recent WHERE r<=?")
 _OVERLAP = ("GREATEST(0,EXTRACT(EPOCH FROM (LEAST(COALESCE({a}.finished_utc,?)::timestamptz,?::timestamptz)"
             "-GREATEST({a}.started_utc::timestamptz,?::timestamptz))))")
 _SIMULATION_PACE = (
@@ -34,7 +35,8 @@ def scan(repo, *, now: datetime | None = None) -> dict:
     moment = now or datetime.now(timezone.utc)
     end, start = _utc(moment), _utc(moment - timedelta(seconds=PACE_WINDOW_SECONDS))
     durations: dict = {}
-    for row in repo.conn.execute(_DURATIONS, (RECENT_ATTEMPTS,)).fetchall():
+    same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
+    for row in repo.conn.execute(_DURATIONS.format(same=same), (*spans, RECENT_ATTEMPTS)).fetchall():
         durations.setdefault(str(row["campaign_id"]), {}).setdefault(int(row["n"]), []).append(
             {"wall_seconds": row["wall_seconds"], "exit_code": row["exit_code"]})
     pace: dict = {}

@@ -13,8 +13,7 @@ class CandidateStore:
         now = utc_now()
         spec_json = json.dumps(spec)
         from graph_scale_dynamics.db.law_columns import LAW_COLUMNS, law_columns
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             self.conn.execute(
                 f"INSERT INTO candidate_specs(candidate_id,spec_json,dynamics,complexity,created_utc,{LAW_COLUMNS}) "
                 "VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING",
@@ -35,10 +34,6 @@ class CandidateStore:
                 (campaign_id, candidate_id, lineage_parent, state, now, now, bool(unfiltered),
                  campaign_id),
             )
-            self.conn.execute("COMMIT")
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
         self.wake_completed(campaign_id)
 
     def _resolve_campaign_for_candidate(self, candidate_id: str, campaign_id: str | None) -> str | None:
@@ -94,27 +89,8 @@ class CandidateStore:
             ).rowcount
             final_state = state
         fault_hit("terminal.after_state_before_cancel")
-        jobs = self.conn.execute(
-            "UPDATE jobs SET status='cancelled',lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
-            "lease_generation=lease_generation+CASE WHEN status='leased' THEN 1 ELSE 0 END,"
-            "updated_utc=?,error=COALESCE(error,?) WHERE campaign_id=? AND candidate_id=? "
-            "AND status IN ('queued','leased')",
-            (utc_now(), reason, campaign_id, candidate_id),
-        ).rowcount
-        analyses = self.conn.execute(
-            "UPDATE analysis_queue SET status='cancelled',lease_owner=NULL,claim_token=NULL,"
-            "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=NULL,error=COALESCE(error,?),"
-            "error_class=COALESCE(error_class,'candidate_terminal'),updated_utc=? "
-            "WHERE campaign_id=? AND candidate_id=? AND status IN ('queued','leased')",
-            (reason, utc_now(), campaign_id, candidate_id),
-        ).rowcount
-        analyses += self.conn.execute(
-            "UPDATE candidate_evidence_rebuilds SET status='cancelled',lease_owner=NULL,"
-            "claim_token=NULL,lease_expires_utc=NULL,next_attempt_utc=NULL,"
-            "error=COALESCE(error,?),updated_utc=? WHERE campaign_id=? AND candidate_id=? "
-            "AND status IN ('queued','leased')",
-            (reason, utc_now(), campaign_id, candidate_id),
-        ).rowcount
+        jobs, analyses = self._cancel_work("campaign_id=? AND candidate_id=?", (campaign_id, candidate_id), reason=reason,
+                                           classed="candidate_terminal")
         fault_hit("terminal.after_cancel_before_commit")
         return {"found": True, "state_changed": int(changed),
                 "jobs_cancelled": int(jobs), "analysis_cancelled": int(analyses),
@@ -150,8 +126,7 @@ class CandidateStore:
             raise
 
     def quarantine_candidate_identity(self, candidate_id: str, reason: str) -> int:
-        self.begin_transaction(attempts=12)
-        try:
+        with self.transaction():
             memberships = self.conn.execute(
                 "SELECT campaign_id FROM campaign_candidates WHERE candidate_id=?",
                 (candidate_id,),
@@ -161,24 +136,7 @@ class CandidateStore:
                 "WHERE candidate_id=? AND state!='QUARANTINE'",
                 (reason, utc_now(), candidate_id),
             ).rowcount
-            self.conn.execute(
-                "UPDATE jobs SET status='cancelled',lease_owner=NULL,lease_expires_utc=NULL,memory_reservation_bytes=0,"
-                "lease_generation=lease_generation+CASE WHEN status='leased' THEN 1 ELSE 0 END,"
-                "updated_utc=?,error=? WHERE candidate_id=? AND status IN ('queued','leased')",
-                (utc_now(), reason, candidate_id),
-            )
-            self.conn.execute(
-                "UPDATE analysis_queue SET status='cancelled',lease_owner=NULL,claim_token=NULL,"
-                "lease_expires_utc=NULL,memory_reservation_bytes=0,next_attempt_utc=NULL,error=?,error_class='identity',"
-                "updated_utc=? WHERE candidate_id=? AND status IN ('queued','leased')",
-                (reason, utc_now(), candidate_id),
-            )
-            self.conn.execute(
-                "UPDATE candidate_evidence_rebuilds SET status='cancelled',lease_owner=NULL,"
-                "claim_token=NULL,lease_expires_utc=NULL,next_attempt_utc=NULL,error=?,"
-                "updated_utc=? WHERE candidate_id=? AND status IN ('queued','leased')",
-                (reason, utc_now(), candidate_id),
-            )
+            self._cancel_work("candidate_id=?", (candidate_id,), reason=reason, classed="identity", over=True)
             for row in memberships:
                 payload = {"campaign_id": row["campaign_id"], "candidate_id": candidate_id,
                            "error": reason, "retry": False}
@@ -186,11 +144,7 @@ class CandidateStore:
                     "INSERT INTO events(topic,payload_json,created_utc) VALUES(?,?,?)",
                     ("integrity_failure", json.dumps(payload), utc_now()),
                 )
-            self.conn.execute("COMMIT")
             return int(changed)
-        except Exception:
-            self.conn.rollback_if_open()
-            raise
 
     def candidate(self, candidate_id: str, campaign_id: str | None = None) -> dict | None:
         if campaign_id is None:

@@ -5,7 +5,7 @@ from graph_scale_dynamics.infrastructure.files import atomic_json
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
-from graph_scale_dynamics.services.api.overview import build_overview
+from graph_scale_dynamics.services.api.overview import build_exploration_map
 
 
 def main(argv=None) -> int:
@@ -13,26 +13,14 @@ def main(argv=None) -> int:
     parser.add_argument("--db", required=True)
     parser.add_argument("--campaign", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--exploration", action="store_true")
-    parser.add_argument("--past", action="store_true")
     args = parser.parse_args(argv)
     from graph_scale_dynamics.operations.subprocesses import yield_to_the_fleet
     yield_to_the_fleet()
     with Repo(args.db) as repo:
         repo.publish_runtime_imports("overview-worker")
-        full = build_overview(repo, args.campaign,
-                              include_exploration=args.exploration,
-                              include_past=args.past)
-    payload = {
-        "campaign_id": str(args.campaign),
-        "dashboard_response": {"heavy_pending": False, "contract": "gsd-dashboard-heavy-file-1"},
-        "dashboard_sections": full.get("dashboard_sections") or {},
-    }
-    if args.exploration:
-        payload["exploration_map"] = full.get("exploration_map") or {"included": False, "nodes": []}
-    if args.past:
-        payload["past"] = full.get("past") or []
-        payload["past_research"] = full.get("past_research") or {"included": False, "available_count": 0}
+        found = build_exploration_map(repo, args.campaign)
+    payload = {"campaign_id": str(args.campaign), "exploration_map": found,
+               "dashboard_response": {"heavy_pending": False, "contract": "gsd-dashboard-heavy-file-1"}}
     target = Path(args.output)
     atomic_json(target, payload, separators=(",", ":"), allow_nan=False)
     return 0

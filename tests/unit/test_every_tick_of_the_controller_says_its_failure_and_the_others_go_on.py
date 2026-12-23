@@ -71,7 +71,6 @@ def test_the_controller_s_pass_notes_each_failing_tick_and_runs_the_rest(monkeyp
     repo, log = Repo(), Log()
     ran = []
     monkeypatch.setattr(controller, "is_engine_campaign", lambda _spec: False)
-    monkeypatch.setattr(controller.auto_extend, "extend_if_all_finished", lambda _repo: None)
     monkeypatch.setattr(controller.study_map, "step", lambda _repo: None)
     monkeypatch.setattr(controller.focus, "step", lambda _repo: ran.append("focus") or None)
     monkeypatch.setattr(controller.push_ladder, "tick", lambda _repo: ran.append("push") or _broken())
