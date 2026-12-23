@@ -6,7 +6,7 @@ CONTRACT = "gsd-dex-small-1"
 NOTES = "notes"
 RUN = ("law", "n", "seed", "replicate", "chain", "init", "science")
 CHECKED = (*RUN, "ran", "moves", "accepted_moves", "final_edges", "peak_edges", "max_degree", "work_units", "termination", "ended_at_cap",
-           "certified", "refused", "seed_ended", "sweeps_multiplier", "run", "source", "folder", "campaign_id", "study", "host", "via", "zone",
+           "certified", "certified_under", "refused", "seed_ended", "sweeps_multiplier", "run", "source", "folder", "campaign_id", "study", "host", "via", "zone",
            "recorded_utc")
 LEFT_OUT = ("work_parts",)
 READING_LEFT_OUT = ("over_run",)

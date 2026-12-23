@@ -25,14 +25,15 @@ written by this build needs this build or a later one to read it.** An older dex
 | readings | 18,345 | 17,290 |
 | laws in the archive | 316 | 306 |
 
-Read back, every one of the 1,060 laws has the same class, the same score, the same archive mark and the same notes.
+Read back, every one of the 1,060 laws has the same class, the same score, the same archive mark and the same notes. What a study takes from it when it reads it in is the same too: the same 735 laws to run, the same 306 left alone, the
+same seeds, each for the same reason. The gate caught a first form in which it was not: an archived law's check numbers lacked the name of the rule its runs were proven under, and a study would have run all 306 again.
 
 The archive of dex 195 held 316 laws by this tree's reading and 318 in the table of its study: the two more have nothing left to read at 4,096 and were read by a space probe above it, so they are in the dex.
 
 ## The frozen source that moved, and why
 
 `operations/retired.py`, which says what goes to the archive: a law whose starts hit the cap at 4,096 now needs a trial that says it only runs away. Asked for by the operator (16:08, "go with the advise"); ten
-laws come back, none goes in.
+laws come back, none goes in. And a law in the archive keeps the reason it went there for until it is read again: without its shorter runs 14 of them would have had a poorer one.
 
 ## Code
 
