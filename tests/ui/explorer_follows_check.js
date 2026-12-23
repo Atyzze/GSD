@@ -115,6 +115,27 @@ function overview(more) {
     }));
     expect([31, 57, 83].every((percent, at) => bars[at].includes(`${percent}%`)),
            `a sensor's reading said on the stream is not drawn at once: ${JSON.stringify(bars.map((all) => all.slice(0, 6)))}`);
+    await page.setViewportSize({ width: 412, height: 900 });
+    const fold = () => page.evaluate(() => {
+      const box = (id) => document.getElementById(id).getBoundingClientRect(), select = document.getElementById('explorerEstimate');
+      return { shown: select.checkVisibility(), said: document.getElementById('explorerFoldSaid').textContent,
+               search: box('explorerQ').bottom, results: box('explorerBody').top, wide: document.documentElement.scrollWidth };
+    });
+    const closed = await fold();
+    expect(!closed.shown, 'the filters stand open when the page opens');
+    expect(closed.said === '', `with no filter set the button says "${closed.said}"`);
+    expect(closed.results - closed.search < 160, `on a phone the results begin ${Math.round(closed.results - closed.search)} px under the search box`);
+    expect(closed.wide <= 412, `on a phone the page is ${closed.wide} px wide`);
+    await page.click('#explorerFold > summary');
+    expect((await fold()).shown, 'a press on "filters" does not open them');
+    await page.selectOption('#explorerGroup', 'past');
+    await page.click('#explorerTerms button[data-op="edge_count"]');
+    await page.click('#explorerFold > summary');
+    const set = await fold();
+    expect(!set.shown && /^2 set: terminal \/ past, \S/.test(set.said), `folded away again, two filters set are said as "${set.said}"`);
+    expect(await rows() === 1, `${await rows()} rows are past, not the one law that settled`);
+    await page.click('#explorerClear');
+    expect((await fold()).said === '' && await page.evaluate(() => document.getElementById('explorerGroup').value) === '', 'clearing leaves a filter said or set');
   } catch (error) {
     failures.push(String(error && error.stack));
   } finally {
