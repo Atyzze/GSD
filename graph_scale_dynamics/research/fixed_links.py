@@ -10,11 +10,13 @@ import os
 import platform
 import random
 import shutil
+import signal
 import statistics
 import subprocess
 import tempfile
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 import numpy as np
@@ -235,8 +237,10 @@ def summed(rows: list[dict]) -> list[dict]:
         for arm in ARMS:
             here = [row for row in rows if row["arm"] == arm and row["n"] == n]
             if here:
-                out.append({"arm": arm, "n": n, "runs": len(here), "flat": sum(row["flat"] for row in here), "share": round(sum(row["flat"] for row in here) / len(here), 4),
-                            "whole": sum(row["flat"] and row["pieces"] == 1 for row in here), "middle": middle(here)})
+                ended = [row for row in here if row["flat"]]
+                whole = sum(row["pieces"] == 1 for row in ended)
+                out.append({"arm": arm, "n": n, "runs": len(here), "flat": len(ended), "share": round(len(ended) / len(here), 4),
+                            "whole": whole, "one_piece": round(whole / len(ended), 4) if ended else None, "middle": middle(here)})
     return out
 
 
@@ -263,6 +267,49 @@ def shown(cells: list[dict], verdicts: list[dict]) -> str:
     return "\n".join([*lines, *(f"{said['id']}  {words[said['held']]:8} {said['claim']}  (read {said['value']}, said {said['between'][0]} to {said['between'][1]})" for said in verdicts)])
 
 
+def stops_at_once():
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+
+def tasks_of(design: dict) -> list[dict]:
+    return [{"arm": arm, "n": size["n"], "seed": seed, "most": size["proposals_a_node"] * size["n"], "beta": design["beta"]}
+            for size in design["sizes"] for seed in range(design["first_seed"], design["first_seed"] + size["seeds"]) for arm in ARMS]
+
+
+def unfinished(folder: Path, criterion: dict) -> tuple[Path, dict] | None:
+    for path in sorted(folder.glob("fixed_links_*.json"), reverse=True):
+        held = json.loads(path.read_text(encoding="utf-8"))
+        if held.get("contract") == CONTRACT and held.get("criterion") == criterion["committed_utc"] and len(held["rows"]) < held["of"]:
+            return path, held
+    return None
+
+
+def run(criterion: dict, folder: Path, workers: int) -> tuple[Path, list[dict], bool]:
+    library_path()
+    folder.mkdir(parents=True, exist_ok=True)
+    tasks, before = tasks_of(criterion["design"]), unfinished(folder, criterion)
+    began = time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
+    out, held = before or (folder / f"fixed_links_{began}.json", {"contract": CONTRACT, "began_utc": began, "of": len(tasks), "criterion": criterion["committed_utc"], "rows": []})
+    rows = held["rows"]
+    done = {(row["arm"], row["n"], row["seed"]) for row in rows}
+    left = [task for task in tasks if (task["arm"], task["n"], task["seed"]) not in done]
+    print(f"{len(left)} runs to do, {len(rows)} already done, {workers} at a time", flush=True)
+    pool = ProcessPoolExecutor(max_workers=workers, initializer=stops_at_once)
+    try:
+        for ended in as_completed([pool.submit(one, task) for task in left]):
+            last = ended.result()
+            rows.append(last)
+            rows.sort(key=lambda row: (row["n"], row["arm"], row["seed"]))
+            out.with_suffix(".partial").write_text(json.dumps(held), encoding="utf-8")
+            out.with_suffix(".partial").replace(out)
+            print(f"{len(rows)} of {len(tasks)}: {last['arm']}, seed {last['seed']}: {'finished' if last['flat'] else 'not finished'} after {last['proposals'] / last['n']:,.0f} proposals a node, {last['seconds']:,.0f} s", flush=True)
+    except (KeyboardInterrupt, BrokenProcessPool):
+        pool.shutdown(wait=False, cancel_futures=True)
+        return out, rows, False
+    pool.shutdown()
+    return out, rows, True
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m graph_scale_dynamics.research.fixed_links")
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
@@ -272,21 +319,10 @@ def main(argv=None) -> int:
     if args.read:
         rows = json.loads(args.read.read_text(encoding="utf-8"))["rows"]
     else:
-        library_path()
-        design, began = criterion["design"], time.strftime("%Y-%m-%dT%H-%M-%SZ", time.gmtime())
-        tasks = [{"arm": arm, "n": size["n"], "seed": seed, "most": size["proposals_a_node"] * size["n"], "beta": design["beta"]}
-                 for size in design["sizes"] for seed in range(design["first_seed"], design["first_seed"] + size["seeds"]) for arm in ARMS]
-        out = ROOT / "var" / "readings" / f"fixed_links_{began}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        rows = []
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
-            for done in as_completed([pool.submit(one, task) for task in tasks]):
-                rows.append(done.result())
-                last = rows[-1]
-                print(f"{len(rows)} of {len(tasks)}: {last['arm']}, {last['n']} nodes, seed {last['seed']}: {'finished' if last['flat'] else 'not finished'} after {last['proposals'] / last['n']:,.0f} proposals a node, {last['seconds']:,.0f} s", flush=True)
-                held = {"contract": CONTRACT, "began_utc": began, "of": len(tasks), "criterion": criterion["committed_utc"], "rows": sorted(rows, key=lambda row: (row["n"], row["arm"], row["seed"]))}
-                out.with_suffix(".partial").write_text(json.dumps(held), encoding="utf-8")
-                out.with_suffix(".partial").replace(out)
+        out, rows, whole = run(criterion, ROOT / "var" / "readings", args.workers)
+        if not whole:
+            print(f"stopped with {len(rows)} runs kept; the same command does the rest")
+            return 130
         print(f"written: {out}")
     cells = summed(rows)
     print(shown(cells, judged(cells, criterion)))
