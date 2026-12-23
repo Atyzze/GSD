@@ -2306,7 +2306,7 @@ check('no page calls d_V a Hausdorff dimension: each mention says it is not one'
 check('the explorer caps rendered rows and debounces the search box', () => {
   const app = fs.readFileSync(path.join(uiDir, 'app.js'), 'utf8');
   if (!/EXPLORER_ROW_CAP\s*=\s*1000/.test(app)) throw new Error('the row cap is not 1000');
-  if (!/EXPLORER_TYPING_DELAY_MS\s*=\s*500/.test(app)) throw new Error('no typing delay');
+  if (!/EXPLORER_TYPING_DELAY_MS\s*=\s*150/.test(app)) throw new Error('no typing delay');
   if (!/id==='explorerQ'\?drawExplorerSoon:drawExplorer/.test(app)) {
     throw new Error('the debounce is not scoped to the search box');
   }
@@ -3319,17 +3319,11 @@ check('a searched code finds its one law: C1-G917, G-917 and G917 alike', () => 
     const codes = shownCodes();
     if (codes.join(',') !== 'C1-G917') throw new Error(`"${q}" found ${codes.join(', ') || 'nothing'}`);
   }
-  for (const q of ['C1', 'c1', 'B855-C1-G917']) {
+  for (const [q, wanted] of [['B855-C1-G917', 'C1-G917'], ['S1-C1', 'C1-G917,C1-G9170,C1-G1917']]) {
     query.value = q;
     sandbox.GSD_APP.drawExplorer();
     const codes = shownCodes();
-    const wanted = q.endsWith('G917') ? 'C1-G917' : 'C1-G917,C1-G9170,C1-G1917';
     if (codes.slice().sort().join(',') !== wanted.split(',').sort().join(',')) throw new Error(`"${q}" found ${codes.join(', ') || 'nothing'}`);
-  }
-  query.value = 'C2';
-  sandbox.GSD_APP.drawExplorer();
-  if (!/its laws are of campaign 2/.test(String(getElementById('explorerFilterSummary').textContent || ''))) {
-    throw new Error('a campaign code of another campaign does not say whose laws they are');
   }
   query.value = 'C2-G917';
   sandbox.GSD_APP.drawExplorer();
@@ -3339,6 +3333,56 @@ check('a searched code finds its one law: C1-G917, G-917 and G917 alike', () => 
   }
   query.value = '';
 });
+check('the Explorer finds laws by the number of their class, by part of their hash, and by both', () => {
+  const app = sandbox.GSD_APP, sys = sandbox.GSD_SYSTEM, query = getElementById('explorerQ');
+  const laws = { nine: `9${'a'.repeat(63)}`, ninety: `${'b'.repeat(30)}77${'b'.repeat(32)}`, other: `${'d'.repeat(20)}c9${'d'.repeat(42)}`, none: 'e'.repeat(64) };
+  const held = { rows: app.explorerRows, sort: app.explorerSort, classOf: sys.classOf, campaign: app.campaign };
+  const classes = { [laws.nine]: 4, [laws.ninety]: 9, [laws.other]: 90 };
+  const found = (q) => {
+    query.value = q;
+    app.drawExplorer();
+    return [...getElementById('explorerBody').innerHTML.matchAll(/candidate=([0-9a-f]{64})/g)].map((m) => m[1])
+      .filter((law, at, all) => all.indexOf(law) === at).map((law) => Object.keys(laws).find((name) => laws[name] === law)).join(',');
+  };
+  try {
+    app.campaign = '1';
+    sys.classOf = (law) => classes[law] ?? null;
+    app.explorerRows = Object.values(laws).map((law, at) => ({ ...EXPLORER_ROWS[0], candidate_id: law, function_hash: 'f'.repeat(24),
+      ensemble_code: `G-${at + 1}`, created_utc: `2026-12-0${at + 1}T09:09:09Z` }));
+    app.explorerSort = { key: 'created', dir: 1 };
+    for (const [q, want] of [['9', 'ninety,nine,other'], ['C9', 'ninety,other'], ['c9', 'ninety,other'], ['c90', 'other'], ['77', 'ninety'],
+                             ['C9 bb77', 'ninety'], ['c4 bb77', ''], ['C0', 'none'], ['aaaa', 'nine'], ['dc9d', 'other'], ['c12', '']]) {
+      const names = found(q);
+      if (names !== want) throw new Error(`"${q}" found ${names || 'nothing'}, not ${want || 'nothing'}`);
+    }
+    found('9');
+    const said = String(getElementById('explorerFilterSummary').innerHTML || '').replace(/<[^>]*>/g, '');
+    if (!/1 of class C9 first, 2 with \u201c9\u201d in the hash/.test(said)) throw new Error(`the page does not say which rows are the class: ${said}`);
+    if (!/href="[^"]*\/class\/9"/.test(getElementById('explorerFilterSummary').innerHTML)) throw new Error('the class does not link its page');
+  } finally {
+    query.value = '';
+    app.explorerRows = held.rows; app.explorerSort = held.sort; app.campaign = held.campaign; sys.classOf = held.classOf;
+  }
+});
+
+check('the Explorer\u2019s estimate and sample filters keep the rows they name', () => {
+  const app = sandbox.GSD_APP, rows = app.explorerRows, estimate = getElementById('explorerEstimate'), sample = getElementById('explorerSample');
+  const row = (name, more) => ({ ...EXPLORER_ROWS[0], candidate_id: name.repeat(64), measured_rungs: 2, probes_valid: 0, limit_hits: [], unfiltered: false, ...more });
+  app.explorerRows = [row('a', { probes_valid: 3 }), row('b', {}), row('c', { limit_hits: [256], unfiltered: true }), row('d', { measured_rungs: 0 })];
+  try {
+    for (const [box, value, want] of [[estimate, 'measured', 'a'], [estimate, 'refused', 'bc'], [estimate, 'limit', 'c'],
+                                      [sample, 'unfiltered', 'c'], [sample, 'filtered', 'abd']]) {
+      box.value = value;
+      app.drawExplorer();
+      const found = 'abcd'.split('').filter((name) => getElementById('explorerBody').innerHTML.includes(name.repeat(64))).join('');
+      box.value = '';
+      if (found !== want) throw new Error(`"${value}" kept ${found || 'nothing'}, not ${want}`);
+    }
+  } finally {
+    estimate.value = ''; sample.value = ''; app.explorerRows = rows;
+  }
+});
+
 check('1122: the Explorer opens on every campaign, one of them a choice', () => {
   const scope = /<select id="explorerScope">([\s\S]*?)<\/select>/.exec(fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8'))[1];
   const options = [...scope.matchAll(/<option value="([^"]*)"([^>]*)>/g)].map((m) => `${m[1]}${/\bselected\b/.test(m[2]) ? ' selected' : ''}`);

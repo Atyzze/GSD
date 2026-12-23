@@ -688,7 +688,8 @@ def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
     campaign = repo.campaign(campaign_id)
     if not campaign:
         return {"error": "unknown campaign"}
-    spec, since = campaign["spec"], explorer_rows.newest_event(repo)
+    spec, since, read = campaign["spec"], explorer_rows.newest_event(repo), explorer_rows.newest_reading(repo)
+    limits, unfiltered = spec.get("limits") or {}, repo.unfiltered_candidate_ids(campaign_id)
     jobs_by_candidate = repo.dashboard_job_snapshot(campaign_id)["current_by_candidate"]
     candidates = repo.candidates(campaign_id)
     rung_rows = repo.campaign_rung_summaries(campaign_id, spec.get("analysis_version", ANALYSIS_VERSION))
@@ -710,6 +711,7 @@ def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
                                                             "state_reason": candidate.get("state_reason")}),
             law=law_label(law), code=codes.get(cid), number=numbers.get(cid), largest_n=largest, measured_rungs=len(rungs),
             event_utc=max((s for s in (candidate.get("updated_utc"), candidate.get("created_utc"), decided) if s), default=None),
-            estimate=point.get("d_s_estimate"), source=point.get("d_s_source")))
-    return _build_exploration_map(nodes) | {"included": True, "since": since, "available_count": len(candidates),
+            unfiltered=cid in unfiltered, estimate=point.get("d_s_estimate"), source=point.get("d_s_source"),
+            **explorer_rows.probed(rungs, limits)))
+    return _build_exploration_map(nodes) | {"included": True, "since": since, "read_utc": read, "available_count": len(candidates),
                                             "filter_options": _filter_options(spec, candidates)}
