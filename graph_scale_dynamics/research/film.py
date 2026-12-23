@@ -20,6 +20,7 @@ NOISE = 2.0
 STEADY = 1.5
 FEWEST_STAGES = 6
 LIMIT = "the limit"
+STOPPED = "the run was stopped here, before its end"
 ENDS = {"empty": "the end: no edge is left", "lowest": "the end: no graph has a lower energy under this law",
         "quiet": "the end: no move taken for the last {quiet:,} sweeps", "settled": "the end: it only shakes about one level now",
         LIMIT: "cut here, still changing: the film's own limit"}
@@ -530,8 +531,9 @@ class Screen:
             ended = math.log10(head["ran_to"])
             strip.axvspan(ended, last, color=CARRIED, alpha=0.10, linewidth=0)
             strip.axvline(ended, color=CARRIED, linewidth=1.2, linestyle=(0, (4, 3)))
-            self._write(EDGE + (WIDTH - 2 * EDGE) * (ended - first) / (last - first), HEIGHT - 7, "the run ended here", color=CARRIED,
-                        fontsize=8.5, ha="center")
+            half = wide(STOPPED, 8.5) / 2
+            self._write(min(WIDTH - EDGE - half, max(EDGE + half, EDGE + (WIDTH - 2 * EDGE) * (ended - first) / (last - first))), HEIGHT - 7, STOPPED,
+                        color=CARRIED, fontsize=8.5, ha="center")
         self.now = strip.axvline(0.0, color="#e6e6f2", linewidth=1.2, animated=True)
         strip.set_xlim(first, last)
         strip.set_ylim(-0.03, 1.05)

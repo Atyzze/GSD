@@ -89,3 +89,7 @@ def test_the_last_frame_says_how_the_chain_ended_and_no_frame_before_it_does():
         screen.draw(laid[2], laid[2]["place"], pairs, 100)
         box, beside = (text.get_window_extent(screen.canvas.get_renderer()) for text in (screen.after, screen.wiring))
         assert screen.after.get_text() == said and box.x0 > beside.x1 and box.x1 <= F.WIDTH
+    for ran_to in (2, 10, 99):
+        screen = F.Screen(dict(head, ran_to=ran_to), laid)
+        box = next(text for text in screen.figure.texts if text.get_text() == F.STOPPED).get_window_extent(screen.canvas.get_renderer())
+        assert box.x0 >= 0 and box.x1 <= F.WIDTH, "where the run was stopped is said inside the picture, however near an edge"

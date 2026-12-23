@@ -911,7 +911,7 @@ says how (`ENDS`):
 - `the limit`: none of these by eight times the run's sweeps and 5 x 10^13 units of work (`CARRIED_WORK`, about 40 minutes of the vector engine). The frame says it is cut there, still changing.
 
 To `gsd-film-4` the energy of the last doubling alone was asked, and eight times the run's sweeps was the limit: of those 17 chains none was filmed to its end. The look back
-of five doublings was chosen on them; on the two held back it holds too. The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot and said
+of five doublings was chosen on them; on the two held back it holds too. The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot, from "the run was stopped here, before its end", and said
 on the frame, kept as `carried_on`, `ends` and `end_said` in the film's JSON and row, and read by nothing: no run of the fleet, no score and no decision asks how a film ended. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
 frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line. **Colours**: a
