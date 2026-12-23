@@ -28,7 +28,7 @@ HELD_STATE = "DONE"
 CENTRE, CENTRAL, MEMBER = "centre", "central", "member"
 GROUPED, CARRIED_ZONE, REGION, ALONE = "this folder's grouping", "the register read in", "its mapped region", "alone"
 LAW_KEPT = ("spec", "codes", "seen", "verified", "claim", "fingerprint", "conditions", "scores", "score", "rank",
-            "sizes", "trail", "classes", "retired", "brought_back")
+            "sizes", "trail", "classes", "retired", "brought_back", "notes")
 READING_ADDED = ("zone", "here", "hosts", "seed_list", "starts", "chains", "summary", "cut_short")
 
 

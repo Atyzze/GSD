@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import shutil
 import stat
 import subprocess
@@ -140,3 +141,10 @@ def test_every_archive_is_opened_and_written_in_one_place():
     offenders = [path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "graph_scale_dynamics").rglob("*.py")) + sorted((ROOT / "tools").glob("*.py"))
                  if 'which("zstd")' in (text := path.read_text(encoding="utf-8")) or '"--zstd"' in text or ".extractall(" in text]
     assert set(offenders) - allowed == {"tools/postgres_instance.py", "tools/selftest.py"}
+
+
+def test_a_tar_is_only_ever_read():
+    opens = {str(path.relative_to(ROOT)) for part in ("graph_scale_dynamics", "tools") for path in (ROOT / part).rglob("*.py") if "import tarfile" in path.read_text(encoding="utf-8")}
+    assert opens == {"graph_scale_dynamics/infrastructure/archives.py", "tools/apply_build.py", "tools/postgres_instance.py"}, (
+        "an older archive, an older build and the database's image are read as tars; what the program writes goes through infrastructure/archives.py")
+    assert not [name for name in opens if re.search(r"tarfile\.open\([^)]*[\"']w", (ROOT / name).read_text(encoding="utf-8"))]

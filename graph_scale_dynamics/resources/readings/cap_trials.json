@@ -1,0 +1,2403 @@
+{
+ "by": "the study of dex 195 (its trials with the cap lifted), one seed a start on a fast copy of the moves checked against the engine, and law 323f by tools/cap_trial.py on the engine itself; its starts that hit the cap of 32 run again to a cap of 96",
+ "caps": [
+  32,
+  96
+ ],
+ "contract": "gsd-cap-trials-1",
+ "laws": {
+  "043b5f14c5cb1077c3175840391a09deab9b07e657e13f9cc7a76bdb63368a53": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 127,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "0882accb13d8618ee8aae98717eeeae5f53255fb979ab1b1f6277730c51a9f61": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 183,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 250,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "093da18862aa7379fca4136419ebe1ea35a115d1eb09a039478b9e20d37289db": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 146,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "09f0358100c1677737c85bbf733b41655019deea716c2c23c8f103f00173a331": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 112,
+     "mean_degree": 85.65
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 108,
+     "mean_degree": 85.51
+    },
+    "empty": {
+     "at_96": false,
+     "largest_degree": 108,
+     "mean_degree": 85.56
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 103,
+     "mean_degree": 85.64
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 106,
+     "mean_degree": 85.52
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 107,
+     "mean_degree": 85.22
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 104,
+     "mean_degree": 85.57
+    },
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 104,
+     "mean_degree": 85.46
+    }
+   }
+  },
+  "0cae8ca30caf09f4e8ff87bb11c350abf0ccaa2731ea02097ae6552c4f03a991": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 163,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "0ece1c1bd03d90696ff060c97df2f69bb6b59ed424ab6dd5fac6879457e95b57": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 182,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "0f6fa89275fef640aa3d901fa6d347ea9fc969f70fa9a135245af659d4266825": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 182,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "0f74a528441fe633aabd6610ae72c4e5c3377e0f881a43f41a49e687d7cafdf4": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 143,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "10ab7155ae945d063b46b4b7798353d6b2d98a076f4ef23d5a56e4a79a120851": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "11b992711d5c8953c2163f72bf26673430a9de42c55d87f45f4b976ca6adf181": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 481,
+     "mean_degree": 51.24
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 441,
+     "mean_degree": 39.94
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 505,
+     "mean_degree": 68.6
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 515,
+     "mean_degree": 75.38
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 464,
+     "mean_degree": 50.67
+    },
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 481,
+     "mean_degree": 39.96
+    }
+   }
+  },
+  "1564e095e13cb45a13335381c5730ab743762797e311fa87d02a254fe98f7664": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 38,
+     "mean_degree": 36.13
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 38,
+     "mean_degree": 36.05
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 37,
+     "mean_degree": 35.79
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 39,
+     "mean_degree": 37.14
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 37,
+     "mean_degree": 35.4
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 38,
+     "mean_degree": 36.28
+    },
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 37,
+     "mean_degree": 35.4
+    }
+   }
+  },
+  "16cb148b8c292a8f689e2e5501ff6776e3288ee175b4d655def30764ef8bd0d3": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 138,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "17ad2e62bfad6f1f5c24bbb9650cdf4aa93203fc1b815078c84a16a9e876e258": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 197,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "1cc93f88f8908566521a8101ead09342934f36a33143ff1f4466c8919339b9cf": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 130,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "1d94ae4f798c3d9747f0db9705fcbf7ade8ba98f04e61c09d69e5280cea20b31": {
+   "same": false,
+   "starts": {
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 195,
+     "mean_degree": 76.22
+    },
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 322,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 207,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "1f1131baf1479e3643d55ace74b66e1eae622542e4775deb7028e82eef33f4e6": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 211,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 242,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 210,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "2035e6212f2aa4cb6d9b3ce574f91f80f73617763ddccfa08b14c6dac4e57e97": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 32,
+     "mean_degree": 32.0
+    }
+   }
+  },
+  "20a104bf3513197f66bb932eb04ab90afa0c45675d3a31ae3ab85b88fed6ae42": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 144,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "21bcd65e3fdbd2d99799ffd30686cd1d74743f353116bea26a7f7c70f9a788f5": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 428,
+     "mean_degree": 65.29
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 394,
+     "mean_degree": 56.77
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 457,
+     "mean_degree": 87.09
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 379,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 371,
+     "mean_degree": 38.56
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 446,
+     "mean_degree": 70.06
+    },
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 417,
+     "mean_degree": 54.89
+    }
+   }
+  },
+  "227a5011b8fe1d9e9daaa5ae37cf068739c6b09e63fb1be1420157017fe0ed44": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 197,
+     "mean_degree": 96.0
+    },
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 250,
+     "mean_degree": 96.0
+    },
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 180,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 246,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 246,
+     "mean_degree": 96.0
+    },
+    "tesseract": {
+     "at_96": true,
+     "largest_degree": 209,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 181,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "22ad443e0fecb5facd2143fd98bd4db992506e637a86779f7247dd474b3c8bdf": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 518,
+     "mean_degree": 58.27
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 465,
+     "mean_degree": 47.66
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 538,
+     "mean_degree": 74.58
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 461,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 438,
+     "mean_degree": 34.12
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 487,
+     "mean_degree": 60.89
+    }
+   }
+  },
+  "2415353d298bc3ebe8874afd3940311924a7c466fffd2bab93b1e40d87614de9": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 147,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "25ba80313b9cec5b6d6a7020e59627e4a765836be1bbcc69b8e141c721745914": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 150,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "262fda692168c0ef54ca12b91f57e0cce34c202dd0106f73878199e6a02641ed": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 170,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "269deb7d845aae6c8fbd99ed1c31f37eb9f50f9e87a0444ddf4d0094618643ad": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 159,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "27707b901e0d1f6ee35e3c267689b6fb3fca8ec4761eb3b6f08f542a0b81d703": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "285b54414b37d441e36f16b40c2e322c2fe3241d969da85fef9995ea5db7c83d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 122,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "2a8dbdf2738319858a3595860ac19ab3c4b7be7af67c8b47409f2861ee90193f": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 176,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "2ab35ae7ce41539b0893b7f55d8debbc24ec6c8cbf2b0c547e3bd30e92b46d14": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 159,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 206,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "2b544fa856702c8212c533c9db29457526c70744d9f98a1886d3feb5f6924d74": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 136,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "2d87fd916fbd38d653205083aa4e2f84d428fa97c7b4003bf7d6f02d4ac06724": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 88,
+     "mean_degree": 32.01
+    }
+   }
+  },
+  "2de2b17734348147acbad7f546ee2268c94b1035821dc286b526c8efff4efb0d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 143,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 156,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "310cf12ac1f7942112c7e24aab506cf84e059e8dda72e6f2b14d0ef2f16fc08c": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 153,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "323f62ac541cf8ab842e25f3f730056dd62ff4da875c5eea6b42f1aa45b48fbb": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 1023,
+     "mean_degree": 2.0
+    }
+   }
+  },
+  "325cfbd951a2c3cd6e28572700d69d306cc4e84e33338d858ea42cae87d39b92": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 63,
+     "mean_degree": 46.25
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 59,
+     "mean_degree": 46.5
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 59,
+     "mean_degree": 46.34
+    }
+   }
+  },
+  "3f7c2e9e5ffdb65ca4016a5899802410aff1bf0361c933c3f5e1342eab65c93e": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 145,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "3f93eb7869ed419341f9aa1be176d00b97c0e1d433cc63dcaf74745521954f28": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 200,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 151,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 166,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "408dbde107b96e35548b72894fd8be5f353d133875d7e5c268541ef20e38e213": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 141,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "40bab41a911a586fc86ecdcda62a5ab26fbcc27fb37598e2632c1027a263b15c": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 41,
+     "mean_degree": 40.02
+    }
+   }
+  },
+  "4598617a56e693ab5c7e8f618dae79fe98184b212edb25d9d47bf11fca1954ff": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 38,
+     "mean_degree": 38.0
+    }
+   }
+  },
+  "46bb130e2a872de6ebfa4639ce990cd3460e183059abb61c3536ce5c67b75706": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 33,
+     "mean_degree": 33.0
+    }
+   }
+  },
+  "4877770006cfe30b946150c0c555d4e38fce06adff43adec7e96b093c945f62a": {
+   "same": true,
+   "starts": {
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 250,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 255,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "48b2f216c0eaafeea4dd124adc96bb15688ca0c3b768e6b3bfadcaf709854850": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 157,
+     "mean_degree": 96.0
+    },
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 155,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 222,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "4b7c2515831ca134d14faed3187c457f061cf979bc6d8e33720f44a0e2b687f8": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 34,
+     "mean_degree": 33.99
+    }
+   }
+  },
+  "4cb9122a8e836fafa67430dc5ce43a3bb29b7ef2e7da3ddc33231be5e7f753f3": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 1015,
+     "mean_degree": 94.02
+    }
+   }
+  },
+  "4ddb835cd3be0d40ba2e818f30d262d74b491dbe99717e8294ad374a08017d64": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 682,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "4e141843731f1912178d92e9bde30086c17cdca78de41910ac1e0f693bd3c60f": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 177,
+     "mean_degree": 96.0
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 199,
+     "mean_degree": 93.7
+    }
+   }
+  },
+  "5370ae8aecc83fbc968e88fb3525a380bae761f3efde9df46460cc9e3f5dfcc9": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 361,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 206,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 237,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "53d4aa43bc726d2e098a80bf7cdeccd395e183fa12c9a16d90ca0e365ddd4d41": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 149,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "54a12c01b8fe41ff9d468662f578afb77f525e3c6ad98ec7467c89a2de4e3987": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 152,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 150,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "5500f6119e94eb72b245424345678f62dba397120eddf8d0378e203ed1880c0c": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 152,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "57de73a101ad85060cfe8884b0cbbc26eaf3aa3d8f8058f7f57caa5d30786465": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 272,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "58cffe774c8698dd59eae0e984547c58d7925d45c3f8e8bc2a0e0e8ef0d93e4d": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 430,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 347,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 464,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "5a79aba530394c4f6251e99984f019576c806c8ae248dedf5db50410c0f6149f": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 173,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 197,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "5b286950a7ee3956284846f949291dbb10334600afb22dc9e017cf56528a5899": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 118,
+     "mean_degree": 96.0
+    },
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 114,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 111,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "5d627b6c8915652322ce457196c5187ed35073aed4c8d01071bf22f710c84be5": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 193,
+     "mean_degree": 44.91
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 202,
+     "mean_degree": 39.98
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 203,
+     "mean_degree": 38.54
+    }
+   }
+  },
+  "61e86ef4842841f89313fd440937b96a65e300223d310c8da030c3b801e7f41e": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 148,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "62af338fc8bbbc297e094fb0f280333c9810c790a4694baff54a294286167a21": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 166,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 175,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "62ca1365cfacda2942012771edc9881398b1e2bffbdd0bb59ff0abb2c82e9dbc": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 154,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "644e9d867248651764a6f5f23080feeb635015c116ff3bdcfbd0b96310516161": {
+   "same": true,
+   "starts": {
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 250,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 191,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "64efbff393047ed3f3e2c5133343f65cf5fa6f1522cb79727821191ae8851180": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 171,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 201,
+     "mean_degree": 36.56
+    }
+   }
+  },
+  "655287a324135241b3889cea736ec7bc013bf6f7ff46cfd43bb8ff703430df0d": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 41,
+     "mean_degree": 39.7
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 40,
+     "mean_degree": 38.41
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 41,
+     "mean_degree": 40.07
+    }
+   }
+  },
+  "6827253fdc1fee16cc8b7a6a65d67e66ea5999466f44c2318a2e1d765453f250": {
+   "same": true,
+   "starts": {
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 250,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 238,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6829e991ce84f8ebc4054282812baa2e47d047e0f3152e9c7839c4090e14c566": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 148,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 149,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 171,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "68ee9355241482cb1c5cb09bc083de2167c2cd78d11f74bb7a3a5919e3c9cf99": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 94,
+     "mean_degree": 43.02
+    }
+   }
+  },
+  "6aefd116d535428a6773df12d6e81ae5b0420ddaf785c9ca86491b544e926088": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 162,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6caf378e439179590a4f1934707155d134dd923a87a4205121a7bc85cbcd6df1": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 159,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6d0a84a4d793e604ed5e40b12698d2778d20c12181fc0686872491339e3cdcbb": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 526,
+     "mean_degree": 37.28
+    },
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 529,
+     "mean_degree": 74.75
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 342,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6d7573486f96aa69263df9a93fa5b3d0e5490207dfe3f2f09dac987cd587ee93": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 452,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 378,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 232,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6ea0ad3421abeff2e7b433a4bf773278669865c2721e1bc9776d25a5a538acda": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 26,
+     "mean_degree": 22.3
+    }
+   }
+  },
+  "6f6fe32a499d86b62cd08265e4c4852859f517d85381463345ae469b44de9c2f": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 199,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 145,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "6f9e3d3601e91ca4a604819baedfe5b8e486ceb7778f30dce9c975926dd9e8c8": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 307,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "70c1b05e1e28912ceda569752948fe6f95ae6763c5a0c6901c5e16591ec5b8b7": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 284,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 236,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 199,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "719f2d737108e599ad7e5df493e319534bd1e59e67246b39923f4ad61588dcc0": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 123,
+     "mean_degree": 96.0
+    },
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 123,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 123,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "72ae45e43c4b0c59ac64096e967c8e923fd53ecfe64627223d9635a739d2cdbf": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 136,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "73e120eac4f5b13e9dfba5539ea63eaccac9671d75f46b9d704b3637761f9b58": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 141,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "76d0bce50b63f71e74369d3c6fb04c2c38baa9b3af5b6afe4efe32e29e60c400": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 185,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7775cf27b2049a83f590cd06b31fa8e552c4072a8603914e9774b2edf8460e4f": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 475,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 448,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 441,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "77c7b243a301008b05bf888c8f687037e372de967035ce094aa9c3c9308d577b": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 209,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 215,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7873231831e9be84560dc3601bebb652c7cdd1631b69c8e369a6e7501a1a02d8": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 176,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7a863b9bf6f2e11e4694a0538205c4fdd02e38f84cc3dfe8528ef41a0aee59fb": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 393,
+     "mean_degree": 63.41
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 205,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 401,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7aefce7e3af7380e9b2a9d4b25ef60d2724bf3f9a4064775e2807795debb94bb": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 185,
+     "mean_degree": 96.0
+    },
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 180,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7d7ee3879f8ffd628cbf05cb44115776c2b1c5cb35b92244664cf156c797539d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 188,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 169,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7db5a5bf70712cd4c5fa013e9a03f0ad3ccea49e17ad6897d5b4771d5d000a88": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 179,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 183,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "7ed4110d58f05875cfb9367479e0ca850dc26e1b71e704ce34a7607c72dbef1d": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 177,
+     "mean_degree": 96.0
+    },
+    "tesseract": {
+     "at_96": false,
+     "largest_degree": 82,
+     "mean_degree": 34.28
+    }
+   }
+  },
+  "7f849e21f1a7b1136e6257d63eb2aacae01af73ade4faed8d4d61a428d7907e4": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 34,
+     "mean_degree": 33.99
+    }
+   }
+  },
+  "80c957ca0bb4d25c1a1ac4456b78c487590a495bd3aff189d5868a0d18a5d070": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 354,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 425,
+     "mean_degree": 78.32
+    }
+   }
+  },
+  "80f5e97829a0b81f4252f8487af75258d774663a48566f91837d0d1e995d290d": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 111,
+     "mean_degree": 92.79
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 112,
+     "mean_degree": 93.05
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 118,
+     "mean_degree": 93.03
+    }
+   }
+  },
+  "8196634ad7f81215212a16c7ae9cab5a6721d529a1a7f295218501ff85c48b55": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 104,
+     "mean_degree": 69.63
+    }
+   }
+  },
+  "82a72bda532e4279fefe0bf25a86cade1aa8f9f62f6a69be7e2a3cad6bbb30e3": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 102,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "83bcd014b783bc2b998791fe455a0c0d752523f2f79315e623c44f482e3ea207": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 87,
+     "mean_degree": 33.63
+    }
+   }
+  },
+  "83f51d569e8bae087fa772dbae3626ec36f8f92813e26bb56f70b03a217bfdef": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 234,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 199,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 192,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "85b93776786243e5c971f2ea8f002492508cd96822d86837c7383e0f39cb61de": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 187,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "87b7b685558d6b1da15ec0138ca43c12775847f146cb76e61437c6d07ee066b3": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 186,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8a7750335e1ec543e358cfb3ebac1a1362cb316672ab15bd2f457b7c67385761": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 169,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8aa737a6a1530167436af5d00acae546da467ddf37078a0787dc38718b4cb01f": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 149,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 155,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8ae856e04c908d91b9092a370ae4d5e6b02c7d1676a579173741ca3330e7e6f9": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 166,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8c96c56d42d1ef5bb0889fe1cf7945789a624346beb10f0c836f2c302bac485a": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 95,
+     "mean_degree": 43.06
+    }
+   }
+  },
+  "8d74b983f33780aea5637359f27d3d4e74a14b5ae6a0c3a2210ecec1e2763ee0": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 248,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 202,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 180,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8dd03436568dc48e864a588846bc00baa083b5e0e673428bfa2f75ba39a67f1d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 157,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8f83d37fa7abc45d141484bbe9d5bdc6717930b1dc56724793b26159e8f0de8c": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 136,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "8ff3bc3e1c03099448b0d3d058688043f6a4e5cfd3960ea02c7052e7ed987783": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 150,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "92f3648dfa8bf54d2b8b8199ab5a2e18d19e7299d5e2c47679628f683ca6160d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 206,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 186,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "93caa976479c6b1c26f12d128134712b6f9ff4849841d6754880bf6163bfd0e8": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 142,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "93fb8559d15613cb753c4d8b03403f8bba07563a5df6fdb5854dea2b27b8fcc3": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 209,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "94b9382658efb8290e32622fa44d7f3a350f1aec7daf225ffbe1d764d544f14d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 156,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "94da504bd6ecb84f93ed12b45cedb4e56d54dac7f399825338294d1c642ecc28": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 178,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 231,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 197,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "94f5359f94708baf99dc1b2c0dfc350320adc2ecc70ff30d50098b4edac7cf86": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 193,
+     "mean_degree": 96.0
+    },
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 188,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 154,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "95a442a11abf7c81f7c4815256999f4f7a24db808f7e37c2ac08f470e3227e55": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 67,
+     "mean_degree": 35.06
+    }
+   }
+  },
+  "9634291184706e4ea28e9e53d9a077f97782ce0789e707b48c0e906d0a71863b": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 139,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "98199ddbc9ba0ea7cf7d818e0ad4c91ca6ab2fd027f89ed6a03e00091c01102d": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 38,
+     "mean_degree": 34.34
+    }
+   }
+  },
+  "99a8b7421e171e6ea62d6deff72587fc11a7fc87248912a0f6e2d233c20b27df": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 131,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "99e25674e37a2d364a37f786b67f1897594bbe6fa80269c6aecb8d9e254e2d45": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 57,
+     "mean_degree": 33.9
+    }
+   }
+  },
+  "9a24a8a45f09535b1df709430600ef8d48472fc11b08fdc97abe279b7bc460ad": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 157,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 166,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 154,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "9a53ce240b579bfff57a83239665c1b99f20cfbab1f28ab7c361bdad4519382b": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 165,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "9aefa25591b9b9c8fbaa6c5027ea7d18b228e292aae8ce9c205749a4617c6807": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 31,
+     "mean_degree": 30.99
+    }
+   }
+  },
+  "9b39c4d30054055a4c7c9a205f8d58ea4997445ac9d2798740535b20f3d99ff8": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 141,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "9d628cdf2e184c63f8589f14842f63c626023e3381c6afa21428c2fb03d64fb0": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 154,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "9d69d011c85ef227f606b36e2be11242a31bc39d90152187b2ed16012e9fcc92": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 20,
+     "mean_degree": 18.79
+    }
+   }
+  },
+  "9e0cec26377e8df310c29491e455b6f5c38145c0b22a0c4dcad3f6d14900823a": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 182,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "a3d5bd316ced5aec302cdec4c16614d8e6b776e08c23e5dc7c6a9b02b66bfb0b": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 101,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "a9de7644ade8e858a10faf992a88f3f4750c32168cd5230e5d38f4358e92ee0e": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 138,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ab962f94f7b2fe2fa0f7acdd3d816b77c178429daf0c1b9a669a53c584956520": {
+   "same": false,
+   "starts": {
+    "bcc": {
+     "at_96": false,
+     "largest_degree": 48,
+     "mean_degree": 45.68
+    },
+    "cubic": {
+     "at_96": false,
+     "largest_degree": 44,
+     "mean_degree": 39.62
+    },
+    "square": {
+     "at_96": false,
+     "largest_degree": 47,
+     "mean_degree": 43.63
+    }
+   }
+  },
+  "acb36575fb6c0c01a9c8c1336d4ea5b1d4175b3c605da53cacb768560725d7e9": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 177,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 172,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ad633ed27e5b4f4026ec998327302248a465bb5516b69945fee92a62f1e452dd": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 166,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 172,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "b0cd2b8b5d0de3322b4c407542349eea685b3ad87f0580650844431c81088609": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 189,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "b20bfe8ffa7ff3d1cde5906e5273e9c2fde937f8908e72ba69e725e6a8d0e9c2": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 139,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "b3d0a37ef074439e36a619718d55c09ce431323df25a4ad7196f8b07c577dac7": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 152,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "b5d2458816fe7f13100cb56438d06a6f111e34f27586a9d4122bcbf9d1a75bbc": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 58,
+     "mean_degree": 33.77
+    }
+   }
+  },
+  "b8dbe08f56cfcb7f8fad80fcbece6dadbea1d3d251c4725d19ed9e9de7100016": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 9,
+     "mean_degree": 9.0
+    }
+   }
+  },
+  "b9605e3081c69c0685e344e7e68c5c1bacc171e109439bac7796ea20e945a6ab": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 126,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "bad9a423b7604a9fb3ff73c930bb37415b98059af031d5af69f57c159448a7da": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 146,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "bb0a336b39552096ba8538bd17a9594eb5df49e68aa8f71775105bba9ae91e5a": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 152,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "bdb8042c5fa81ff9a4182aa16b44f468311295f6a614d2b3cfbd2f94707dea1d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 129,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "c2b96e4e3c349c22ef7c3c6f8a99f3c7657cf3e4108bf19422bb34ae7812332c": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 170,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 213,
+     "mean_degree": 46.71
+    }
+   }
+  },
+  "c3f9ce1d2b4a0ab5e8b60f1eed5893f5708ab5180db003930e97a2d0adc6faf0": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 103,
+     "mean_degree": 72.67
+    }
+   }
+  },
+  "c5d848d18f61d51645b20acdda1a002e97455f063ab23b9133aafc0bb604e7bd": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 131,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 143,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "c7d356c671a06b8fad1dfe6480acb115350efd259c7967e373f6663562e4c695": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 162,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "c9fc818278e046f9ae8ec801677fbf75bc595721a34818cb5e9312ebd4ec3a83": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 167,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ce7207db9a12381163fe73240ad8f25d4185eb08725de77bd68001ee6d47a297": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 152,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 143,
+     "mean_degree": 84.8
+    }
+   }
+  },
+  "ceede8a07f90bb5b44aa5f8b127dfceca77330dfdcbeaaeb12519e48161487a2": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 161,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": false,
+     "largest_degree": 203,
+     "mean_degree": 38.34
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 177,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d0ab4e4269e24d8d3e53a21d4dec6a276949c8cd9c549acc01edd89690292815": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 157,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d0d1a79739df03c3e9f6e2f960da77a286358d8f2d2c4a78b8905583d1553279": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 350,
+     "mean_degree": 42.52
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 420,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 440,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d1b35d06099c8931396630cfaf7e9d3a2fda7f9245893458cd7cde7e9ccbfe26": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 92,
+     "mean_degree": 42.93
+    }
+   }
+  },
+  "d1e544dc587df8975d9c8b326a0ada6932fd9c502a1d1bc3ced7f55ae475a9ec": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 146,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d4b055ddfdb61fcc1ccdd348c7b84279145b5c35cda952bb51a97ba0aaee93ee": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 256,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d5d70df06e629311564f3047a65bde7d3feec555d31c203b23c0b12c396655bc": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 486,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d6649df101e98f662e266e1a705d0e25499b9944917e6d5f792a47a0dae43d34": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 34,
+     "mean_degree": 33.03
+    }
+   }
+  },
+  "d8aa7ab44fa6ab34de5ddacf5b150937a7a4d0cfca454169e740abfb231ca4b2": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 353,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "d90669ae1857b4b1d173322d40b2874397c620bf4092ef2f73320255f8912746": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 37,
+     "mean_degree": 37.0
+    }
+   }
+  },
+  "da9716a9e7e36de4d0e8071950d0b1b1e70bd00c937e5dcf986dc6b5ba850baf": {
+   "same": false,
+   "starts": {
+    "given": {
+     "at_96": false,
+     "largest_degree": 33,
+     "mean_degree": 32.99
+    }
+   }
+  },
+  "de63922252d263c7246992fe0a9561735e62f878b9959af3b37e3167d1c49444": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 142,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 140,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 131,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e03a660f057400e8d788597f54fb8f2eb78b6673a28fce0f8ae7cf113c93cace": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 146,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e09d3f943bd611ff021c81c56d7ee103be61b32bff16ec3955256536cdb28a8d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 139,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e104201f3e0202f839e3bc9d2f0db7db1cfd42ebaaf3fb386b28baa36464d1c6": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 178,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e20a66d9a1d6dd8c410b2d1461ca6afd7575a5a66a7636925078cdb0029efb98": {
+   "same": false,
+   "starts": {
+    "empty": {
+     "at_96": false,
+     "largest_degree": 417,
+     "mean_degree": 37.03
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 324,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 431,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e36bdc5c223498d4b003c9604db95100ee8f2a8b36a0f892d773134c5fae57e6": {
+   "same": true,
+   "starts": {
+    "empty": {
+     "at_96": true,
+     "largest_degree": 131,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 133,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 129,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "e61a7e06c1088b4d7afa68b08c42a7fcf97393fbbc4d12eca87b9976d12201fd": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 155,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "eacebc7b67152f3f15fcbb1202875d573eba3ca6eec4a6dc1bacc68fd436a618": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 142,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "eae86d6b3a87fc2963812f7cfaf63cb499d62eb8cc29a464cb66eed63e68785c": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 102,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "eb082bac2c813ef06962edda52d7f0f27d559f7b0c80ad56a03ed079de1a1512": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 217,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 208,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "edad20ee6fe44d32d98d5f0fcddf7fc206b1dc1546d18d03afb021822689f3d1": {
+   "same": false,
+   "starts": {
+    "fcc": {
+     "at_96": false,
+     "largest_degree": 70,
+     "mean_degree": 45.17
+    }
+   }
+  },
+  "eddc16a68b0a4abed4bfb775194b28ab045e3965fe43546d56901e3532d0d522": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 195,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 216,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 186,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ef260be83fba3122e158d75d075a5ffadde005567b277b6e6b72597c77f227f2": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 146,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "efd9828c2d904aef5c35b1d16d3ce53472e8db2d098c21e1cd45edeaf8cf9c52": {
+   "same": true,
+   "starts": {
+    "bcc": {
+     "at_96": true,
+     "largest_degree": 178,
+     "mean_degree": 96.0
+    },
+    "cubic": {
+     "at_96": true,
+     "largest_degree": 196,
+     "mean_degree": 96.0
+    },
+    "square": {
+     "at_96": true,
+     "largest_degree": 225,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "f1a2c7b4999458530c7e875a16179888dacae8b5046421fc97717696e8dd3bd6": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 100,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 109,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "f4e1c0a6e26bbb1db9368df6aaf472d7bedbcd8e40f92412d4e1a605301a4a52": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 163,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 202,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "f5e90f05a1566cec18f1f6b1437542748a47e4dfa86c5788acfb7f080f133b53": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 180,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "f99fdacf107ead41a9dfe5f347e64aa66e6b5ffec112eca078aa9794ee2ca1e8": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 184,
+     "mean_degree": 96.0
+    },
+    "given": {
+     "at_96": true,
+     "largest_degree": 168,
+     "mean_degree": 96.0
+    },
+    "triangular": {
+     "at_96": true,
+     "largest_degree": 189,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "fd988b8dc9a63ddd55e53eee9304a6d815abae21e7d69f93dc425357d902e36e": {
+   "same": true,
+   "starts": {
+    "given": {
+     "at_96": true,
+     "largest_degree": 102,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "fda16a0ef9a84b7b5d983395b2dc37263e870423d8de51d8d3dc39bb42923833": {
+   "same": false,
+   "starts": {
+    "triangular": {
+     "at_96": false,
+     "largest_degree": 61,
+     "mean_degree": 32.41
+    }
+   }
+  },
+  "fee5b5cc2350e42c8ff574987865e520c68064014d8e09d5d8b0da52767b1ac9": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 148,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ff0e7ad807870c979a72cea3d6c6da09ebd7419b63d78407e0320363cbcbf598": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 141,
+     "mean_degree": 96.0
+    }
+   }
+  },
+  "ff50cec93ae00c67fd9c42338d2b68115ba2fed1353e0c2598fd4157a1c3351d": {
+   "same": true,
+   "starts": {
+    "fcc": {
+     "at_96": true,
+     "largest_degree": 148,
+     "mean_degree": 96.0
+    }
+   }
+  }
+ },
+ "made": "2026-12-22",
+ "n": 1024,
+ "reading": "same: every start of the law that hits the cap of 32 hits the cap of 96 too, none on a node joined to two fifths of the graph, so it only runs away; else some start settles, thins out or climbs slowly above 32 and the cap hid its ending"
+}
