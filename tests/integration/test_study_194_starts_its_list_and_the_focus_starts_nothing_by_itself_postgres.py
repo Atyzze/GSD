@@ -5,12 +5,24 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.drawn_laws import LAWS, listed_design
 from tests.support.starts import EVERY
 
 pytestmark = pytest.mark.usefixtures("isolated_postgres_schema")
 
 ROOT = Path(__file__).resolve().parents[2]
 SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def a_list_drawn_for_this_test(monkeypatch, tmp_path_factory):
+    from graph_scale_dynamics.operations import study_design as SD
+    committed, folder = SD.design_for, tmp_path_factory.mktemp("list")
+
+    def design_for(tree, study):
+        found = committed(tree, study)
+        return listed_design(found, folder) if str(study) == "194" else found
+    monkeypatch.setattr(SD, "design_for", design_for)
 
 
 def _started(dsn, design):
@@ -39,7 +51,7 @@ def test_a_design_that_draws_no_law_blind_starts_its_blind_campaign_paused(isola
         repo.close()
 
 
-def test_194_holds_its_350_laws_and_the_focus_takes_pushes_and_asks_for_nothing(isolated_postgres_schema, tmp_path):
+def test_194_holds_its_listed_laws_and_the_focus_takes_pushes_and_asks_for_nothing(isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.operations import behaviour_list, central_work, focus, modes, push, scouts
     from graph_scale_dynamics.operations import study_design as SD
     from graph_scale_dynamics.services.api import focus_route
@@ -48,7 +60,7 @@ def test_194_holds_its_350_laws_and_the_focus_takes_pushes_and_asks_for_nothing(
         listed = [cid for cid, kind in kinds.items() if kind == SD.LISTED]
         assert len(listed) == 1 and SD.BLIND not in kinds.values()
         assert repo.conn.execute("SELECT COUNT(*) AS c FROM campaign_candidates WHERE campaign_id=?",
-                                 (listed[0],)).fetchone()["c"] == 350
+                                 (listed[0],)).fetchone()["c"] == LAWS
         for _ in range(2):
             focus.step(repo, force=True)
         state = focus.load(repo)
@@ -57,10 +69,10 @@ def test_194_holds_its_350_laws_and_the_focus_takes_pushes_and_asks_for_nothing(
         assert modes.here(repo)["mode"] == modes.BLIND and listed[0] in modes.here(repo)["campaigns"]
         assert focus.reading(repo) is not None
         found = behaviour_list.tick(repo, force=True)
-        assert found["laws"] == 350 and [s["of"] for s in found["steps"]] == [350] * 6
+        assert found["laws"] == LAWS and [s["of"] for s in found["steps"]] == [LAWS] * 6
         assert {s["state"] for s in found["steps"]} == {"not begun"} and found["main"]["starts"] == 0
         page = focus_route.answer(repo)
-        assert [(s["step"], s["of"], s["state"]) for s in page["strip"]["steps"]] == [("the listed laws", 350, "not begun")] and page["behaviours"]["laws"] == 350
+        assert [(s["step"], s["of"], s["state"]) for s in page["strip"]["steps"]] == [("the listed laws", LAWS, "not begun")] and page["behaviours"]["laws"] == LAWS
     finally:
         repo.close()
 
@@ -132,8 +144,8 @@ def test_194_runs_every_law_of_the_dex_again_compares_it_and_takes_no_zone_from_
         assert mode["mode"] == modes.ZONE and home in mode["first"] and listed not in mode["first"] \
             and listed in mode["campaigns"], "the dex first, the list beside it"
         found = behaviour_list.tick(repo, force=True)
-        assert [(part["part"], part["laws"]) for part in found["parts"]] == [("the list", 350), ("the dex", 3)]
-        assert found["laws"] == 353 and found["judged_on"] == 350, "a law of another dex is in no committed list: not judged"
+        assert [(part["part"], part["laws"]) for part in found["parts"]] == [("the list", LAWS), ("the dex", 3)]
+        assert found["laws"] == LAWS + 3 and found["judged_on"] == LAWS, "a law of another dex is in no committed list: not judged"
         page = focus_route.answer(repo)
         assert [step["step"] for step in page["strip"]["steps"]] == ["re-run", "the listed laws"]
         assert [phase["key"] for phase in page["sync"]["timeline"]] == ["read", "verify"] and len(page["sync"]["phases"]) == 1

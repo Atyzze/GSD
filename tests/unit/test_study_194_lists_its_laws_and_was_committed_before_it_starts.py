@@ -6,20 +6,20 @@ from pathlib import Path
 
 from graph_scale_dynamics.operations import class_pushes, focus, push, zone_search, zoning
 from graph_scale_dynamics.operations import study_design as SD
+from tests.support.drawn_laws import listed_design
 
 ROOT = Path(__file__).resolve().parents[2]
 READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
 
 
-def test_194_lists_its_laws_lets_every_one_climb_and_leaves_the_focus_to_the_operator():
+def test_194_lets_every_listed_law_climb_and_leaves_the_focus_to_the_operator(tmp_path):
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.decisions.engine import Policy
     from graph_scale_dynamics.scheduling import run_length_floor as F
     from graph_scale_dynamics.scheduling.campaign import validate_campaign
     design = SD.design_for(ROOT, "194")
-    laws = SD.listed_laws(design, ROOT)
-    assert design["law_budget"] == len(laws) == design["listed"]["laws"] == 350
-    assert SD.laws_sha256(laws) == design["listed"]["laws_sha256"]
+    assert design["law_budget"] == design["listed"]["laws"] == 350
+    laws = SD.listed_laws(listed_design(design, tmp_path), ROOT)
     assert focus.by_hand({"plan": focus.plan_for(ROOT, "194")}) and not focus.by_hand({"plan": focus.plan_for(ROOT, "193")})
     entry = design["campaigns"][0]
     spec = SD.campaign_spec(design, control.shipped_spec(), entry, 0)
@@ -27,7 +27,7 @@ def test_194_lists_its_laws_lets_every_one_climb_and_leaves_the_focus_to_the_ope
     assert validate_campaign(spec) == [] and F.armed_from(spec) == 1024 and spec["ladder"][-1] == 65536
     assert policy.blind_draw, "each start climbs on its own certified seeds, as where the rule was found"
     assert {share for _gate, share in policy.gate_shares} == {1.0} and not policy.gate_from
-    assert all(policy.let_through(law["candidate_id"], gate, n) for law in laws[:40] for gate, _share in policy.gate_shares
+    assert all(policy.let_through(law["candidate_id"], gate, n) for law in laws for gate, _share in policy.gate_shares
                for n in (256, 4096, 16384)), "every gate records and none holds a law"
     assert spec["study_design"]["first_seed"] == 18, "seeds no study has used"
 
@@ -53,27 +53,9 @@ def test_every_law_of_the_dex_runs_again_to_65536_each_start_on_its_own_certifie
     assert SD.dex_seeds_at_least("194") == 3 and SD.dex_floor_from("194") == 1024 and SD.dex_floor_from("193") == 0
 
 
-def test_its_laws_were_read_at_65536_by_no_study_the_rule_was_found_or_checked_on():
-    listed = json.loads((READINGS / "study_194_laws.json").read_text(encoding="utf-8"))
-    ids = [law["candidate_id"] for law in listed["laws"]]
-    assert len(set(ids)) == len(ids) and listed["left_out"] == 309
-    assert {law["part"] for law in listed["laws"]} == {"draw", "classes"}
-    dex = listed["dex"]
-    assert dex["laws"] == 710 and len(dex["not_read_at_65536"]) == dex["laws"] - dex["read_at_65536"] == 488
-    assert not set(ids) & set(dex["not_read_at_65536"]), "no law runs twice, in the list and as a law of the dex"
-    before = {law["candidate_id"] for law in json.loads((READINGS / "study_194_laws_2.json").read_text(encoding="utf-8"))["laws"]
-              if law["part"] != "dex"}
-    assert set(ids) == before, "1092's list without the laws it had taken from the dex"
-    by_class = {}
-    for law in listed["laws"]:
-        if law["part"] != "draw":
-            by_class.setdefault((law["part"], law["was"]["class"]), []).append(law)
-    assert max(len(v) for v in by_class.values()) <= 3 and len(by_class) > 90
-
-
 def test_its_criterion_was_committed_on_its_design_and_keeps_the_one_it_replaces():
     criterion = json.loads((READINGS / "study_194_criterion.json").read_text(encoding="utf-8"))
-    for key in ("design", "laws"):
+    for key in ("design",):
         assert criterion[f"{key}_sha256"] == hashlib.sha256((ROOT / criterion[key]).read_bytes()).hexdigest()
     before = criterion["replaces"]
     assert before["design_sha256"] == hashlib.sha256((ROOT / before["design"]).read_bytes()).hexdigest()

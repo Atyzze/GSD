@@ -261,7 +261,7 @@ compares, by a criterion committed first: calls wrong, repeats missed, whether t
 Python engine, each checked against the Rust engine's. It keeps every start's rows as they are done, and a second call goes on from them. About two hours on two cores.
 
     python3 tools/known_runs.py edges <law.json> [--n 64] [--seed 21] [--start empty] [--sweeps 480]
-    python3 tools/known_runs.py condense [--laws <list.json>] [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
+    python3 tools/known_runs.py condense --laws <list.json> [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
     python3 tools/known_runs.py measure --rows <file> --json <reading> [--criterion <file>] [--workers 2]
 
 ## tools/measurement_register.py
@@ -465,7 +465,7 @@ Study 195's eight bars (`study_195_criterion.json`, committed at 1106 and again 
 From 1109 each line names its bar beside the letter (`NAMES`: T1 no member differs from its record, T2 no archived law runs, T3 the run-length
 floor holds, T4 no seventh word, T5 as many members read at 65,536 as in 194, T6 as many read again by a space probe as in 194, T7 every chain
 carries its counts and they add up, T8 every stored mean is its seeds' mean), and the JSON gives each bar its `name`
-(`study_195_laws.json`): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
+(a list kept until 1138): how many are read at 65,536, ended below it and why, or still going (a progress reading while any is); **T1** no member
 differing from its record on a chain of one seed and one length (as 194's S6); **T2** no chain of any of the 306 archived laws; **T3** the floor
 audited seed by seed from 256 (`tools/floor_audit.py`), none missed; **T4** no word outside the six; **T5** at least 619 members read at 65,536
 from some start and 402 from all eight, as many as 194 read, every member not read there named with how it ended; **T6** at least 616 members read

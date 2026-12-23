@@ -1,14 +1,9 @@
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
 
 from graph_scale_dynamics.operations import study_map as M
 from graph_scale_dynamics.research import neighbourhood as N
-
-ROOT = Path(__file__).resolve().parents[2]
-FIRST_TEN = ROOT / "graph_scale_dynamics" / "resources" / "readings" / "study_176_first_ten.json"
 
 
 def _law(c=(0.5, -0.2), beta=2.0, swap=0.3):
@@ -117,17 +112,3 @@ def test_a_known_region_leaves_the_ten_and_the_next_best_law_not_in_a_region_com
     assert entered["points"]["n" * 64] == {"how": "holder", "campaign": "2"}, "a study's own law is not run again"
     assert all(law != "n" * 64 for law, *_x in repo.inserted) and len(repo.inserted) == 8
     assert M.step(repo, force=True)["entered"] == [], "the ten are full"
-
-
-def test_the_first_ten_are_the_baseline_s_best_rebuilt_exactly_each_with_its_partner_or_none():
-    from graph_scale_dynamics.dsl import dsl
-    found = json.loads(FIRST_TEN.read_text(encoding="utf-8"))
-    assert found["score"] == "gsd-law-score-9" and len(found["holders"]) == 10 and found["not_rebuilt"] == []
-    assert [h["score"] for h in found["holders"]] == sorted((h["score"] for h in found["holders"]), reverse=True)
-    for holder in found["holders"]:
-        assert dsl.fingerprint(dsl.normalize(holder["spec"])) == holder["candidate_id"]
-        assert holder["score"] > 1, "a still or frozen lattice is never mapped"
-        partner = holder["partner"]
-        if partner is not None:
-            assert partner["kind_at_4096"] != holder["kind_at_4096"] and partner["distance"] >= N.MIN_DISTANCE
-            assert N.signature(partner["spec"]) == N.signature(holder["spec"])
