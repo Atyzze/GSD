@@ -924,8 +924,8 @@ since an older dex by the laws that one holds, which is what a folder does by it
 ## tools/class_limits.py
 
 How far a law can go in each of its parameters (1138): for the centre of every class of a dex, or for the laws named with `--law`. `--paper` prints what is worked out of each weight and runs nothing
-(`research/class_limits.py`). Without it each law is swept on the project's engine (`research/limit_sweep.py`: about 450 runs of one start at N=1,024, some ten minutes of one core), and `--json` keeps what was run
-in the form of `class_limits_run.json`. A folder whose study asks for it does the same by itself (`operations/limit_sweeps.py`).
+(`research/class_limits.py`). Without it each law is swept on the project's engine (`research/limit_sweep.py`: about 450 runs of one start at N=1,024, some ten minutes of one core, fewer at zero temperature, where one run
+answers for the weights beside its own), and `--json` keeps what was run in the form of `class_limits_run.json`. The last lines count the starts that end more than one way on five seeds of the law as drawn. A folder whose study asks for it does the same by itself (`operations/limit_sweeps.py`).
 
     python3 tools/class_limits.py <dex folder | .zip> [--law <id>]... [--paper] [--workers N] [--json <file>]
     python3 tools/class_limits.py <dex folder | .zip> --read <file --json wrote>   # its edges beside the ones worked out, and beside chance

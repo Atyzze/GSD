@@ -247,6 +247,11 @@ made; a time without a Z is the operator's local time.
   seen to make this? ... basically, sweep all parameters of all the laws that are currently classified and tried to find universality behavior"; of the zones: "scanning for where the boundaries are of the
   central law? so that eventually we may fold all laws into the central candidate + some math formulas around that describe its edges"; of the draw: "did we also already improve our blind draw to not
   waste time running sweeps beyond what the math says can guarantee is needed?" (197 asks for the proof, `limits.proved_starts_run_short`).
+* **198 in 197's place, the export in the report's, the new engine later** (2026-12-23 11:25: "I did not start study 197 yet ...should I? what build to use for it?"; 11:35, with a picture of 1134's Reports page at
+  "bundling": "I do remember in one of the other recent builds asking to move that to system instead as its more so about system operation since the report kinda ... is the dex", and "ill test the new engine, and then
+  in a later study we can/should adopt the new engine as the default no?"). Answered: 198 on 1139 and not 197; the move to System is 1135's, with one export of every row while the fleet runs on; the vector engine becomes
+  the default for the study after 198 if the bench on their machine finds every run the same and it is faster at the sizes used. Found: on 1134 a folder's first bundle shows no step, since the list that draws it is hidden
+  while it is empty; the page is gone since 1135.
 * **Nothing comes as a tar any more** (2026-12-23 08:39, on 1136 sent as a `.tar.zst`: "it's a bit funny to still get tars for the project code when we have decided to adopt zip instead as the main format to use and
   export data as"). 1136 was sent so once more only because their own `apply_build.py` opened nothing else; it was sent as a zip too the same morning. From 1137 a build is a zip, and so is the export of the final graphs, the one tar 1136 had left.
 * **The handover of the study of dex 195 taken into the ten builds, each of its four questions as advised** (2026-12-22 16:08: "fold it in our build plan also regarding the questions for the

@@ -61,6 +61,8 @@ empty. The mended tool never turns a count on.
 ## The plan for 1139 and 1140
 
 Asked for on 2026-12-23 at 08:50, to be read by the build that makes them. Nothing here is decided beyond the first line of each.
+**Made at 1142**: 1 (with the C engine's own source, not Rust's, so no frozen source moved; the numbers are in `docs/build_notes/BUILD1142_NOTES.md`) and 4 (three more seeds of every swept law as drawn, at N=1,024). 2 is
+1138's and 1139's. 3 waits for a bundle and 5 is open.
 
 1. **Edges from one run** (1139). For the central law of each class at zero temperature: its own moves, its own random numbers, one watched run a start and seed. The run says between which values each
    weight can be without one move changing. The next run is made just past that edge, and so on until the start's word changes: no step is guessed and none is run twice. *First measured* on the central

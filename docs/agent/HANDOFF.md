@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1141
+# Handoff: the state of GSD at build 1142
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -16,12 +16,12 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1139 is made: study 198 asks the fleet for it, of every law with a class. 1140 is made: how a law ends told from its terms, in shadow, and which terms make each end. 1141 is made: the classes as regions of the weights, by formulas alone. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1139 is made: study 198 asks the fleet for it, of every law with a class. 1140 is made: how a law ends told from its terms, in shadow, and which terms make each end. 1141 is made: the classes as regions of the weights, by formulas alone. 1142 is made: one run of a sweep answers for the weights beside its own, and each law as drawn is run on five seeds. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150), and shown that
   one run says exactly for which other laws it stands (152 and 153, `docs/roadmap/science/known_before_it_runs.md`); all merged, 2026-12-22 and 23. What the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1138 to 1141 in that order (1133 to 1137 are merged, 2026-12-23), and to start 198 from 1139 or later, with the newest dex in its `import/`, in a new, empty folder; 196's folder may be stopped and kept. To put the new
+- **What waits on the operator**: to merge 1138 to 1142 in that order (1133 to 1137 are merged, 2026-12-23), and to start 198 from 1139 or later, with the newest dex in its `import/`, in a new, empty folder; 196's folder may be stopped and kept. To put the new
   `apply_build.py` in place of theirs once: 1137 comes as a zip.
 
 ## What a new context must know of the last ten builds
@@ -55,6 +55,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A run's time is told within 1.13 times, typically, at N=65,536**, nine in ten within 1.49, from the runs that had ended before it (1129); 0.8% needed longer than told.
 - **Some classes are a region of the weights and nothing else** (1141, `classes/regions.py`): 73 of the 77 laws of C3 are the laws that lock the triangular lattice alone and end by their degrees as a web, with one law of another
   class; all 54 of C9 lock nothing and end in strings, with 6 others; all 32 of C26 lock empty and end as a web, with 3 others. Where the graph should empty by its degrees it does not fold so: there 26 classes share one region.
+- **A run at zero temperature says exactly for which weights it stands** (1142, `research/watched_runs.py`): on 34 central laws at N=256 more than half of the values a sweep asks for were told so, each was run all the same, and none was wrong.
 - **A class's edges in its weights are formulas at zero temperature** (1138, `research/class_limits.py`): a locked start stays while a few sums of weights times whole numbers are above zero. Checked at 889 edges
   of 165 laws: the proof turns at each. What a free start comes to turns where the least degree does; the rest has to be run.
 - **How much of a lattice survives depends on the moves as much as on the law** (another session's trials at 1,024, counted again here): of 416 lattices held, 171 are lost without local moves and 39
@@ -82,7 +83,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | A law not classed yet | C0 (2026-12-22 12:09), from 1134; a campaign is named by its work and no longer C and a number |
 | Archives | zip, from 1136 (its own archive the last `.tar.zst`); an older one reads where the host has zstd (2026-12-22 12:09, 13:39) |
 | A start still moving at the end of its budget | a word of its own, so its law gets a class; no dimension and no score from it (2026-12-22 13:39), from 1135 |
-| "Full" | "hit d32 cap" where it is shown (2026-12-22 15:38), from 1133; the stored word goes at 1142 |
+| "Full" | "hit d32 cap" where it is shown (2026-12-22 15:38), from 1133; the stored word goes with the first new study after 198, since its class numbers go with it |
 | A law whose starts hit the cap | archived only where a trial at 1,024 with the cap at 96 ends the same, from 1137; the fleet's own cap stays 32 (2026-12-22 16:08) |
 | The draw's complexity limit | stays 7; a law worth trying above it is hand fed (2026-12-22 16:08) |
 | Outliers | never thrown away, each with its note, kept whole in the dex (2026-12-22, `docs/HISTORY.md`; 1137) |

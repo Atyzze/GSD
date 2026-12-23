@@ -387,7 +387,7 @@ its own and in the page's own order, empty, random, triangular, square, cubic, b
 (named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`)
+## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`, `engine_watch/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -559,6 +559,10 @@ the parity lane and the contract hold it to that. The default engine stays Rust 
 `GSD_ASM`. An engine that covers part of the terms declares which (`Engine.covers`, `engine_asm/engine.toml`), refuses
 the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
 covers (the plan's R2, coverage by declaration).
+
+**The watching form of the C engine** (1142, `engine_watch/watch.c`): the C engine's own source, read in whole and unchanged, with two of its calls passed through a few lines that keep, for each weight of the
+law, between which values not one move taken so far would have been refused and not one refused would have been taken. It is no engine of the fleet: it is not in `ENGINES`, no run of the dex is made on it and no fingerprint
+moves with it (`engine_registry.WATCH`, `library_of`). `research/watched_runs.py` calls it, at zero temperature alone; where it cannot be compiled the sweep runs as before.
 
 **The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
 its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
@@ -2293,6 +2297,10 @@ gets the same rows back through `dex.files`.
   more a web, 32 the cap); that one is a rule of thumb, right for 78% of the laws of dex 195. The heat that takes a locked start apart: the temperature at which one move in 100 million is taken (`heat`).
 * **Run** (`research/limit_sweep.py`, `gsd-class-limits-run-1`): every start at N=1,024 for 1,000 sweeps with one parameter changed, each weight both ways, the temperature, the locality and the share of swaps;
   stepped out until a start's word is another, then halved, and both sides once more on another seed. A start that cannot move is not run.
+* **A run answers for the values beside its own** (1142, `research/watched_runs.py`): at zero temperature a run takes or refuses each move by the sign of what it changes in the energy, and the law enters nowhere else. So a run
+  says of each weight between which values it would be the same run to the bit. Every run of a sweep has the law's own random numbers; a value inside the range of an earlier run of that start and seed is not run, and an
+  edge is closed in from both sides to the last value of the one run and the first of the other. The range is drawn in by a billionth, so what lies on the bound itself is run.
+* **As drawn, on five seeds** (1142): the reading's `seeds` counts each start's words on two seeds and three more, and decides nothing.
 * **By the fleet** (`operations/limit_sweeps.py`): where a study's `limits.limit_sweeps_share` says so, no more than that share of the workers sweeps one law each, the centre of every class first, then every other law
   with a class that is not archived, each once. It is extra work (`auxiliary_attempts`, `work_kind` limits), never a run of the dex. A sweep that is stopped goes on from its words. A law's `limits` travel in the dex, and a
   folder that reads them in runs none again.

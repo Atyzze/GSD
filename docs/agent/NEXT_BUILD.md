@@ -1,4 +1,4 @@
-# The next build is 1142
+# The next build is 1143
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,10 +11,18 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1142: a bundle's reading, or the clean-up that is left
+## 1143: a bundle's reading, or how far a start gets
 
-If a bundle of 197 or 198 has come, it is read first (below). If none has: what needs no bundle. The stored word "full" becomes what the pages already say; "kept" is split into locked and the share left; both with the class
-numbers they carry, by one migration a 197 folder comes through whole. And half of it is folding, as every build's.
+The ten builds of 2026-12-22 are made. If a bundle of 196, 197 or 198 has come, it is read first (below). The operator meant to export 196's folder on 2026-12-23. **One count to make on whichever comes**: how many classed laws have
+a start whose seeds end in different words, which decides whether a class asks for seeds that agree (`docs/roadmap/science/known_before_it_runs.md`, the plan's third line).
+
+**The vector engine as the default**, once the operator's bench says it is the same on every run and faster at the sizes used (2026-12-23 11:35), for the study after 198 and in a new folder: a half-made run is not carried on by another
+engine. `engine_registry.DEFAULT_ENGINE`, with Rust where the processor lacks AVX-512; `scheduling/fleet_engine.py` keeps the times apart by itself.
+
+**The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
+not over a folder that runs.
+
+**What 1142 leaves open.** A finite temperature: there the random number sets each move's bound, so a run's range is narrow (13% of runs told, against half and more). The temperature, the locality and the share of swaps are still stepped.
 
 **What 1141 leaves open.** The regions where a law should empty by its degrees, or lock nothing and end as a web, hold many classes. What tells those apart is not the lock and not the least degree: look at the cheapest move from each start that can
 move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of them of one law), and at how far a start gets before it stops. A region with one class is where a law need not be run at all: `docs/roadmap/science/known_before_it_runs.md`.

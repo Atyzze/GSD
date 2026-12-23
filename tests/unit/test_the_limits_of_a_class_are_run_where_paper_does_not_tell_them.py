@@ -160,5 +160,13 @@ def test_the_law_as_drawn_is_run_on_five_seeds():
     assert seeds["bcc"] == {CL.STRINGS: 4, CL.WEB: 1} and all(sum(by.values()) == 5 for by in seeds.values())
 
 
+def test_the_tool_counts_the_starts_whose_seeds_disagree():
+    from tools import class_limits as tool
+    made = {"a" * 64: {"seeds": {"empty": {CL.EMPTIES: 5}, "bcc": {CL.STRINGS: 4, CL.WEB: 1}}}, "b" * 64: {"seeds": {"empty": {CL.EMPTIES: 5}}}, "c" * 64: {}}
+    said = tool.seeds(made)
+    assert "on 5 seeds: 1 of 3 starts end more than one way, on 1 of 2 laws" in said and f"bcc: {CL.STRINGS} 4, {CL.WEB} 1" in said
+    assert tool.seeds({"c" * 64: {}}) == "no law was run on more seeds"
+
+
 def test_the_largest_piece_is_counted_by_its_nodes():
     assert LS.largest_piece(6, [(0, 1), (1, 2), (3, 4)]) == 3 and LS.largest_piece(3, []) == 1
