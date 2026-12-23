@@ -9,7 +9,9 @@ FLAG, EVER_FLAG = "controller_ticks_failing", "controller_ticks_failed"
 PUSH, PAPER, SCOUTS, DEX = "the push's ladder", "the paper's shadow", "the scouts", "the dex pass"
 KEPT, GRAPHS, CENTRAL = "the kept runs", "the graph archive's laws", "the central laws' readings"
 LIST = "the list of behaviours"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST)
+CRAFTED = "the hand-crafted laws' films"
+FILMS = "the films deleted from video/"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, FILMS)
 OWN_FILE = "ticks.py"
 
 
@@ -76,5 +78,5 @@ def for_the_bundle(repo) -> dict:
     return {"contract": CONTRACT, "failing": failing(repo), "ever": ever(repo)}
 
 
-__all__ = ["CONTRACT", "DEX", "EVER_FLAG", "FLAG", "GRAPHS", "KEPT", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "ever", "failing",
+__all__ = ["CONTRACT", "CRAFTED", "DEX", "EVER_FLAG", "FILMS", "FLAG", "GRAPHS", "KEPT", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "ever", "failing",
            "for_the_bundle", "note", "passed", "place_of", "run", "words"]

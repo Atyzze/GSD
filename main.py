@@ -2033,6 +2033,37 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
     return cmd_status(args)
 
 
+def cmd_craft(args):
+    from graph_scale_dynamics.operations import hand_crafted
+    db, _, _ = paths(args)
+    repo = Repo(db)
+    try:
+        if args.stop:
+            print(hand_crafted.stop(repo, args.stop)["said"])
+            return 0
+        if args.list or not (args.base or args.file):
+            print(hand_crafted.words(hand_crafted.reading(repo)))
+            return 0
+        spec = hand_crafted.edited(read_config_file(args.file) if args.file else hand_crafted.reading(repo, args.base)["base"]["spec"],
+                                   weights=args.set, drop=args.drop, beta=args.beta if args.temperature is None else 1.0 / args.temperature,
+                                   swap=args.swap, locality=args.locality)
+        found = hand_crafted.checked(repo, spec)
+        if found["problems"]:
+            raise ValueError("; ".join(found["problems"]))
+        if args.show:
+            print(json.dumps(found, indent=2, sort_keys=True))
+            return 0
+        done = hand_crafted.press(repo, {
+            "from": args.base, "spec": spec, "seeds": args.seeds, "films": not args.no_films, "note": args.note,
+            "sizes": None if args.sizes is None else [int(n) for n in args.sizes.split(",")],
+            "starts": None if args.starts is None else args.starts.split(",")})
+    except (ValueError, ZeroDivisionError) as exc:
+        print(f"refused: {exc}")
+        return 2
+    print(f"{done['law']}\n{', '.join(done['changed']) or 'unchanged'}\n{done['said']}")
+    return 0
+
+
 def cmd_candidate_show(args):
     db, _, _ = paths(args)
     repo = Repo(db)
@@ -2343,6 +2374,23 @@ def build_parser() -> argparse.ArgumentParser:
     focus.add_argument("--study", required=True)
     focus.add_argument("--law", default=None)
     focus.add_argument("--show", action="store_true")
+    craft = sub.add_parser("craft", help="write a law by hand from another, run it from its starts and film each run to its end")
+    craft.add_argument("--from", dest="base", default=None, help="the law to start from, by the first characters of its id")
+    craft.add_argument("--file", default=None, help="a law's spec in a file, in place of --from")
+    craft.add_argument("--set", action="append", default=[], metavar="TERM=WEIGHT", help="a term's weight, added if the law has no such term; TERM:k=4=WEIGHT gives its k")
+    craft.add_argument("--drop", action="append", default=[], metavar="TERM", help="take a term out")
+    craft.add_argument("--temperature", type=float, default=None, help="T, which is 1/beta")
+    craft.add_argument("--beta", type=float, default=None)
+    craft.add_argument("--swap", type=float, default=None, help="the share of the moves that swap two edges' ends")
+    craft.add_argument("--locality", type=float, default=None)
+    craft.add_argument("--sizes", default=None, help="e.g. 64,256,1024")
+    craft.add_argument("--starts", default=None, help="e.g. empty,random; every start without it")
+    craft.add_argument("--seeds", type=int, default=1)
+    craft.add_argument("--no-films", action="store_true")
+    craft.add_argument("--note", default="")
+    craft.add_argument("--show", action="store_true", help="print the law and what is known of it before any run; nothing is saved")
+    craft.add_argument("--list", action="store_true", help="every hand-crafted law of this folder, its runs and films")
+    craft.add_argument("--stop", default=None, metavar="LAW", help="let a hand-crafted law's queued runs go")
     extend = sub.add_parser("extend-only",
                             help="close a campaign to new candidates, or reopen it")
     extend.add_argument("campaign")
@@ -2460,7 +2508,7 @@ def main(argv=None) -> int:
             "reset": cmd_reset,
             "hardware": cmd_hardware, "selftest": cmd_selftest, "sweep": cmd_sweep, "audit": cmd_audit, "backup": cmd_backup, "restore": cmd_restore,
             "pause": cmd_compute_control, "resume": cmd_compute_control,
-            "extend-only": cmd_extend_only, "workload": cmd_workload, "focus": cmd_focus,
+            "extend-only": cmd_extend_only, "workload": cmd_workload, "focus": cmd_focus, "craft": cmd_craft,
             "rebuild-phenotypes": cmd_rebuild_phenotypes,
             "calibration-rekey": cmd_calibration_rekey,
             "campaign": cmd_campaign, "artifacts": cmd_artifacts, "proposal": cmd_proposal,

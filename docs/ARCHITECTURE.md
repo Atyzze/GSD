@@ -923,7 +923,21 @@ edge (`k` edges a shape, 4 or 3), since every shape is counted once on each of i
 on each, and -4 a node, where the square lattice stands. No floor is named where a term pays and nothing holds it, or for the curvature term, which has either sign; until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122)
+## Laws written by hand (`operations/hand_crafted.py`, `gsd-hand-crafted-1`, the Custom page, `main.py craft`; after 1139)
+
+The operator, 2026-12-23 17:43: "a 'customize' button on the specific law page that when you click on it brings you to a new page that starts with the same hamiltonian but is now aimed at
+letting you change all its couplings/remove/add terms do w/e you want with it, then save it, its stored as hand-crafted, simmed to its end, and then video taped as well". `/custom?law=<id>` opens a
+law of the folder as it stands (`hand_crafted.reading`); every weight, its scale with N, k, the terms, T or beta, the share of swaps and the locality can be changed, and what is written is checked as it is
+typed (`GET /api/focus/craft-check?spec=`: `hand_crafted.checked`: the problems of `dsl.validate`, else the law's fingerprint, whether the folder has it, and the energy a node no graph can go below).
+**Saved** (`POST /api/focus {"do": "craft", "from", "spec", "sizes", "starts", "seeds", "films", "note"}`: `hand_crafted.press`), the law is held in the push's campaign under its own fingerprint and a
+run of every start chosen is queued at every size chosen (64 and 256 unless said, to 4,096), as a pressed seed is, so before the fleet's other work. The document `hand_crafted` in `study_state` keeps which law
+it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **To its end**: each run is given the work a film may
+spend (`film.CARRIED_WORK`, by `budget_scale`), in place of the campaign's first budget, which cut a283~d3182851~babe before it had settled; when it ends inside that is still the certificate's to say,
+and nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which runs the chain on until it has ended
+(`film.carried_on`) and says how. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
+folder like any other from then on: its readings go into the dex this folder writes.
+
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
@@ -949,17 +963,20 @@ pressed seed has waited 3 s with no slot free, the newest film goes back to the 
 or that has said nothing for an hour goes back too (`films.recover`). **The making** (`films.make`): `film.film` on the fleet's engine
 (`services/worker/engine_rs`, the same chain to the bit as the Python engine that made the record in the test), in the slot's own
 process, saying its phase and stage every second (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
-at the fleet's stop and given back whole; the film and its JSON are committed to the blob store, their digests in the row, and no graph
+at the fleet's stop and given back whole; its JSON and its last frame are committed to the blob store, their digests in the row, the film itself goes to `video/` (below), and no graph
 is written. A film runs no job and writes no chain, reading or attempt, so a study's tables and its reader are as they were. **The
 film as a file** (1121, the operator's word of 2026-12-21 13:13): the slot that made it also writes it into the folder's `video/`, beside
 `var/` (`films.video_of(var)`), as `C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4` (`film.file_name`: the law's name as the film's own title has it, its class
-first, `C0` where it had none when the film was made; then the start as the page names it, `random` for `given`), copied from the blob store under a name of its own and renamed into place, so a half-written file is
+first, `C0` where it had none when the film was made; then the start as the page names it, `random` for `given`), written under a name of its own and renamed into place, so a half-written file is
 never seen; the row keeps `film.video` (`video/<name>`), or `film.video_error` where the folder could not be written. Every slot, as it
 starts, puts each made film that is not in `video/` yet there and gives one kept under an older name today's (`films.keep_every_film`,
 `films.called_as_now`, `executor._films_kept`): 1121's long name, the law's short id with no class before it, `4D` for the tesseract start. What the
-operator wrote before a film's name stays before it. So the films made before
-1121 land there once the folder runs 1121. `video/` is the folder's own (ignored by git, skipped by the size ratchet); `main.py reset`
-leaves it, and the blob store, which a backup carries, holds every film it lists.
+operator wrote before a film's name stays before it. `video/` is the folder's own (ignored by git, skipped by the size ratchet) and `main.py reset` leaves it.
+**That file is the film** (`gsd-films-4`; the operator, 2026-12-23 17:43: "we want to directly reference the video/data in the /video folder so that we can remove old/stale videos just by
+deleting the video in that /video folder without needing to worry about cache somewhere"): the pages play and download it from there (`films.served`), no copy is kept in the blob store, and one that
+an earlier build left there is deleted once the film is in `video/`. A film whose file is gone is noticed by the controller's next pass (`films.removed`): its row reads `removed`, its JSON and last
+frame are deleted with it, no page lists it, nothing makes it again by itself, and its cell offers the film anew. A film renamed after its own name (`knot_C0_a283~...`) is still found. A `video/` that is not there at all
+says nothing of its films. Only where the folder cannot be written does the film stay in the blob store, with `film.video_error`. A backup carries the blob store and so carries no film: copy `video/` beside it.
 
 **A film's picture in a file manager** (1126, 1132). The film carries its last frame as its cover (`film.cover`, an attached picture in the MP4), and `operations/film_thumbnails.py` writes the
 same frame as the thumbnail the desktop keeps for that file, which a file manager shows before it makes one: a PNG at each of the store's four sizes in `$XDG_CACHE_HOME/thumbnails` (else
