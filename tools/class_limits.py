@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from graph_scale_dynamics.research import class_limits as CL  # noqa: E402
+from graph_scale_dynamics.research import limit_sweep as LS  # noqa: E402
+
+
+def one(law: str, spec: dict) -> tuple[str, dict, float]:
+    from graph_scale_dynamics.services.worker import engine_rs
+    began = time.monotonic()
+    return law, LS.Sweep(spec, LS.on_engine(law, engine_rs.run_simulation)).reading(), time.monotonic() - began
+
+
+def chosen(document: dict, asked: list[str]) -> dict[str, dict]:
+    laws = {str(entry["law"]): entry["spec"] for entry in (document["laws"].values() if isinstance(document["laws"], dict) else document["laws"])}
+    if not asked:
+        centres = {str(row["centre"]) for row in ((document.get("classes") or {}).get("table") or {}).get("classes") or [] if row.get("centre")}
+        return {law: laws[law] for law in sorted(centres) if law in laws}
+    found = {law: spec for law, spec in laws.items() if any(law.startswith(one) for one in asked)}
+    if not found:
+        raise SystemExit(f"no law of this dex begins with {' or '.join(asked)}")
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="tools/class_limits.py: see docs/TOOLS.md")
+    parser.add_argument("dex", help="a dex: its .zip or its folder")
+    parser.add_argument("--law", action="append", default=[], help="a law's id or its first characters; without one, the centre of every class")
+    parser.add_argument("--paper", action="store_true", help="only what is worked out, nothing run")
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    parser.add_argument("--json", type=Path, help=f"write what was run here, in the form of {LS.NAME}")
+    args = parser.parse_args(argv)
+    from graph_scale_dynamics.operations import dex as D
+    laws = chosen(D.read_part(args.dex), args.law)
+    if args.paper:
+        for law, spec in laws.items():
+            print(json.dumps({"law": law, **CL.page(spec)}, sort_keys=True))
+        return 0
+    made: dict[str, dict] = {}
+    with ProcessPoolExecutor(args.workers) as pool:
+        for done in as_completed([pool.submit(one, law, spec) for law, spec in laws.items()]):
+            law, reading, seconds = done.result()
+            made[law] = reading
+            print(f"{law[:12]}: {reading['runs']:,} runs, {seconds / 60.0:.1f} min; {len(made)} of {len(laws)} laws", flush=True)
+            if args.json:
+                args.json.write_text(json.dumps({"contract": LS.CONTRACT, "n": LS.AT_N, "sweeps": LS.SWEEPS, "laws": made}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

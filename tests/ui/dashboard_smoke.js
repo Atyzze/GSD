@@ -3633,6 +3633,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                  centre: 'c'.repeat(64), signatures: 2, regions: ['Z3'], tags: { 'empty: flat': 65, 'given: flat': 60, 'bcc: a web': 3 }, asked: [{ name: 'healing', sizes: [1024, 4096], seeds: 3, version: 'v' }],
                  held: { healing: { status: 'partial', sizes: { 1024: 'held' } } },
                  largest: { laws: 5, near: 4, widest: 0.083, terms: ['edge_count', 'degree_anchor k=4'], dynamics: 'zero temperature', bounds: { beta: [2.0, 3.0], swap: [0.5, 0.5] } },
+                 limits: { n: 4096, zero_temperature: true, locked: ['empty', 'fcc'], rule: 'worked out, not run', formulas: { fcc: ['7825 w(degree_fourth_sum) + 12 w(square_count) > 0'] },
+                           weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: [{ at: 0.0111636, start: 'fcc', does: 'is taken apart', by: 'add' }, { at: 0, start: 'given', does: 'ends', from: 'empties', to: 'ends in pieces' }],
+                                       up: [{ at: 0.0132893, start: 'bcc', does: 'is locked', by: 'add' }] }, { term: 'square_count', value: -7.28, down: [], up: [] }] },
                  said: { far: 'far from the rest' } };
   const asked = [];
   SYS.getJson = async (url) => { if (url.startsWith('/api/focus/class')) asked.push(url); return url.startsWith('/api/focus/class-films?') ? { films: [{ attempt: 'film-c', law: 'c'.repeat(64), start: 'bcc', n: 1024, seed: 9, cover: true }] } : url.startsWith('/api/focus/class?') ? page : (asked.length > 1 ? { unchanged: true, digest: 'd1' } : listed); };
@@ -3659,6 +3662,10 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         'Films of its laws', 'attempt=film-c&amp;part=cover"', 'bcc, N=1,024, seed 9',
                         'healing: <b>partial</b> 1,024 held, 4,096 missing', 'Zones: Z3.', 'by start: flat: empty 65, random 60; a web: bcc 3.']) {
       if (!html.includes(want)) throw new Error(`1127: the class's page lacks ${want}: ${html.slice(0, 2000)}`);
+    }
+    for (const want of ['How far its centre can go', 'at N=4,096; nothing was run for it', '<td>0.01116</td><td title="0: random ends in pieces, not empties">fcc is taken apart by an add <span class=muted>and 1 beyond</span></td>',
+                        '<td>0.01329</td><td title="">bcc is locked</td>', '<td>square_count</td><td>-7.28</td><td class=muted>no edge</td>', '<b>fcc</b> stays while <code>7825 w(degree_fourth_sum) + 12 w(square_count) &gt; 0</code>']) {
+      if (!html.includes(want)) throw new Error(`1139: the class's page lacks ${want}: ${html.slice(html.indexOf('How far'), html.indexOf('How far') + 2500)}`);
     }
     if (asked[2] !== '/api/focus/class?number=9') throw new Error(`the class is asked by its number: ${asked}`);
   } finally {

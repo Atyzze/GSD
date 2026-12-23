@@ -7,8 +7,9 @@ import statistics
 from graph_scale_dynamics.classes import nearest
 from graph_scale_dynamics.classes.reader import NOT_READ
 from graph_scale_dynamics.observability.central_held import by_law
+from graph_scale_dynamics.research import class_limits
 
-CONTRACT = "gsd-class-pages-2"
+CONTRACT = "gsd-class-pages-3"
 LIST, PAGE = "class_list", "class_page"
 QUANTITIES = ("mean_degree", "giant_fraction", "d_s", "d_V", "d_B", "d_w")
 FAR, FROM_LAWS, ERRORS, NARROW, FROM_N = 3.0, 8, 3.0, 0.02, 1024
@@ -141,6 +142,8 @@ def made(dex: dict) -> tuple[dict, dict[int, dict]]:
                 "shared": [one["term"] for one in terms if one["weights"]["laws"] >= len(specs) > 0], "dynamics": dynamics_of(specs),
                 "sizes": sizes, "starts": starts, "apart": apart, "members": named, "near": nearest.nearest(number, rows, specs_of), "said": SAID,
                 "asked": asked, **of_the_table(row, held)}
+        if (specs.get(str(row.get("centre"))) or {}).get("terms"):
+            page["limits"] = class_limits.page(specs[str(row["centre"])])
         pages[number] = page
         listed.append({"number": number, "words": row["words"], "laws": len(laws), "best": named[0]["score"] if named else 0,
                        "zero_temperature": page["dynamics"]["zero_temperature"], "shared": page["shared"],
