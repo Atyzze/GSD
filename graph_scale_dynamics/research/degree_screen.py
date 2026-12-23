@@ -21,6 +21,7 @@ PER_NODE = {
 SHAPE_TERMS = ("triangle_count", "triangle_edge_overlap", "square_count", "square_edge_overlap",
                "induced_square_count", "ollivier_curvature")
 NEVER_BELOW_ZERO = SHAPE_TERMS[:-1] + ("degree_neighbor_gradient",)
+HELD_BY_OVERLAP = ((("triangle_count",), "triangle_edge_overlap", 3), (("square_count", "induced_square_count"), "square_edge_overlap", 4))
 
 EMPTY, PAIRS, RINGS, OPEN, DENSE = "empty", "pairs", "rings", "open", "dense"
 FORCED, SET_BY_DEGREE, SHAPED, LOOSE, TIED, NO_DEGREE = (
@@ -56,11 +57,27 @@ def node_terms(spec: dict) -> list[int]:
     return [i for i, t in enumerate((spec or {}).get("terms") or []) if t.get("op") in PER_NODE]
 
 
+def floor_per_edge(spec: dict, n: int) -> float | None:
+    held: dict[str, float] = {}
+    for term in (spec or {}).get("terms") or []:
+        if term.get("op") not in PER_NODE:
+            held[str(term.get("op"))] = held.get(str(term.get("op")), 0.0) + _coefficient(term, n)
+    floor = 0.0
+    for shapes, overlap, edges in HELD_BY_OVERLAP:
+        gain, cost = sum(min(0.0, held.pop(shape, 0.0)) for shape in shapes) / edges, held.pop(overlap, 0.0)
+        if cost < 0 or (gain < 0 and cost <= 0):
+            return None
+        if gain < 0:
+            most = math.floor(0.5 - gain / cost)
+            floor += min(gain * share + cost * share * (share - 1) / 2.0 for share in (most, most + 1))
+    return None if any(op not in NEVER_BELOW_ZERO or value < 0 for op, value in held.items()) else floor
+
+
 def floor_per_node(spec: dict, n: int) -> float | None:
-    others = [term for term in (spec or {}).get("terms") or [] if term.get("op") not in PER_NODE]
-    if not node_terms(spec) or any(term.get("op") not in NEVER_BELOW_ZERO or _coefficient(term, n) < 0 for term in others):
+    an_edge = floor_per_edge(spec, n)
+    if not node_terms(spec) or an_edge is None:
         return None
-    return min(per_node(spec, n, degree) for degree in range(int(n)))
+    return min(per_node(spec, n, degree) + an_edge * degree / 2.0 for degree in range(int(n)))
 
 
 def _class_of(degree: int, cap: float) -> str:
@@ -163,4 +180,4 @@ def edges_words(found: dict) -> list[str]:
 
 __all__ = ["CONTRACT", "DENSE", "EMPTY", "FORCED", "LOOSE", "NO_DEGREE", "ON_PAPER", "OPEN", "PAIRS", "PER_NODE",
            "RANKS", "RINGS", "SET_BY_DEGREE", "SHAPED", "SHAPE_COMPETES", "SHAPE_TERMS", "TIED", "edges_words",
-           "floor_per_node", "node_terms", "per_node", "screen", "term_label"]
+           "floor_per_edge", "floor_per_node", "node_terms", "per_node", "screen", "term_label"]

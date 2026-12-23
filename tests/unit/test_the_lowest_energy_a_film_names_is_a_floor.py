@@ -17,7 +17,7 @@ def test_a_term_that_can_lower_the_energy_takes_the_floor_away():
     alone = D.floor_per_node(_spec(*degrees), 64)
     assert alone == pytest.approx(min((d - 5) ** 2 - 0.25 * d for d in range(64)))
     assert D.floor_per_node(_spec(*degrees, ("square_count", {}, 0.3)), 64) == pytest.approx(alone)
-    assert D.floor_per_node(_spec(*degrees, ("square_count", {}, -0.3)), 64) is None, "squares lower this one"
+    assert D.floor_per_node(_spec(*degrees, ("square_count", {}, -0.3)), 64) is None, "squares lower this one, and nothing holds them"
     assert D.floor_per_node(_spec(*degrees, ("ollivier_curvature", {}, 0.3)), 64) is None, "a curvature has either sign"
     assert D.floor_per_node(_spec(("triangle_count", {}, 1.0)), 64) is None, "no degree term, nothing to name"
 
@@ -35,3 +35,35 @@ def test_no_graph_lies_below_the_floor():
         for density in (0.05, 0.2, 0.7, 1.0):
             pairs = np.array([(i, j) for i in range(24) for j in range(i + 1, 24) if draw.rand() < density], dtype=np.int64).reshape(-1, 2)
             assert configuration_energy(spec, 24, pairs) / 24 >= floor - 1e-9, spec
+
+
+LATTICE_LAW = (("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0))
+
+
+def _torus(side):
+    at = lambda x, y: side * (x % side) + y % side
+    return np.array([sorted(pair) for x in range(side) for y in range(side) for pair in ((at(x, y), at(x + 1, y)), (at(x, y), at(x, y + 1)))], dtype=np.int64)
+
+
+def test_the_square_lattice_stands_on_the_floor_of_the_lattice_law():
+    assert D.floor_per_edge(_spec(*LATTICE_LAW), 64) == -2.0 and D.floor_per_node(_spec(*LATTICE_LAW), 64) == -4.0
+    for side in (5, 8):
+        assert configuration_energy(_spec(*LATTICE_LAW), side * side, _torus(side)) == -4.0 * side * side
+    assert configuration_energy(_spec(*LATTICE_LAW), 64, _torus(8)[1:]) > -256.0
+
+
+def test_no_graph_lies_below_the_floor_of_a_law_whose_squares_and_triangles_pay_and_are_held_by_their_overlap():
+    draw, pairs = np.random.RandomState(8), [(i, j) for i in range(12) for j in range(i + 1, 12)]
+    for _ in range(12):
+        pays = [(op, {}, -3.0 * abs(draw.normal())) for op in ("induced_square_count", "square_count", "triangle_count")]
+        spec = _spec(("degree_anchor", {"k": int(draw.randint(2, 7))}, 0.1 + abs(draw.normal())), *pays,
+                     *[(op, {}, 0.05 + abs(draw.normal())) for op in ("square_edge_overlap", "triangle_edge_overlap")])
+        floor = D.floor_per_node(spec, 12)
+        for density in (0.2, 0.5):
+            graph = {pair for pair in pairs if draw.rand() < density}
+            energy = configuration_energy(spec, 12, sorted(graph))
+            for at in draw.permutation(len(pairs)):
+                tried = graph ^ {pairs[at]}
+                lower = configuration_energy(spec, 12, sorted(tried))
+                graph, energy = (tried, lower) if lower <= energy else (graph, energy)
+            assert energy / 12 >= floor - 1e-9, spec

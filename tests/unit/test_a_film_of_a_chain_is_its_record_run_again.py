@@ -127,7 +127,7 @@ def _course(**more):
 
 def _stage(sweeps, edges, proposed=100, accepted=10):
     pairs = np.array([[i, i + 1] for i in range(edges)], dtype=np.int64).reshape(-1, 2)
-    return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted}
+    return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted, "work": sweeps * F.CARRIED_WORK // 100_000}
 
 
 class _Shrinking:
@@ -137,24 +137,24 @@ class _Shrinking:
 
     def to(self, sweeps):
         self.asked.append(sweeps)
-        return _stage(sweeps, self.edges_at(sweeps))
+        return _stage(sweeps, self.edges_at(sweeps), 100 * sweeps, 10 * sweeps)
 
 
 def test_a_chain_still_changing_at_its_end_is_carried_on_until_it_is_empty_settles_or_reaches_the_limit():
-    ran = [_stage(sweeps, 900 - 5 * sweeps) for sweeps in F.marks(100, 40)]
-    assert F.still_changing(ran) and not F.still_changing([_stage(50, 400), _stage(100, 420)]), "twenty edges of four hundred is noise"
+    ran = [_stage(sweeps, 900 - 5 * sweeps, 100 * sweeps, 10 * sweeps) for sweeps in F.marks(100, 40)]
+    assert F.still_changing(ran) and not F.edges_changing([_stage(50, 400), _stage(100, 420)]), "twenty edges of four hundred is noise"
     empties = _Shrinking(lambda sweeps: max(0, 600 - 2 * sweeps))
     run = list(ran)
     assert F.carried_on(empties, run) == {"from": 100, "to": run[-1]["sweeps"], "ended": "empty", "edges": 0} and run[-1]["sweeps"] >= 300
     settles = _Shrinking(lambda sweeps: 300)
     run = list(ran)
     found = F.carried_on(settles, run)
-    assert found["ended"] == "settled" and 200 <= found["to"] < 800 and [one["sweeps"] for one in run] == sorted({one["sweeps"] for one in run})
+    assert found["ended"] == "settled" and 2 * F.QUIET <= found["to"] < 3 * F.QUIET and [one["sweeps"] for one in run] == sorted({one["sweeps"] for one in run})
     grows = _Shrinking(lambda sweeps: 400 + 10 * sweeps)
     run = list(ran)
-    assert F.carried_on(grows, run)["ended"] == "the limit" and run[-1]["sweeps"] == F.CARRIED_TIMES * 100
-    rests = _Shrinking(lambda sweeps: 400)
-    assert F.carried_on(rests, [_stage(50, 400), _stage(100, 400)]) is None and rests.asked == [], "a chain at rest ends where its run did"
+    assert F.carried_on(grows, run)["ended"] == F.LIMIT and run[-1]["work"] >= F.CARRIED_WORK > run[-2]["work"], "the limit is a count of work, not of sweeps"
+    rests, ended = _Shrinking(lambda sweeps: 400), [_stage(sweeps, 400) for sweeps in F.marks(4000, 40)]
+    assert F.carried_on(rests, ended) is None and rests.asked == [] and F.how_it_ends(ended, None, 64) == "quiet", "a chain at rest ends where its run did"
 
 
 def test_the_share_of_moves_accepted_is_that_of_the_moves_since_the_stage_before():
