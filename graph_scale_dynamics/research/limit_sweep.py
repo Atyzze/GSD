@@ -8,7 +8,7 @@ from graph_scale_dynamics.research import frozen_paper as FP
 
 CONTRACT = "gsd-class-limits-run-1"
 NAME = "class_limits_run.json"
-AT_N, SWEEPS, SEEDS = 1024, 1000, (0, 1)
+AT_N, SWEEPS, STAGES, SEEDS = 1024, 1000, 8, (0, 1)
 STARTS = ("empty", "given", "square", "triangular", "cubic", "bcc", "fcc", "tesseract")
 KEPT, KEPT_AT, IN_PIECES, NONE_LEFT, STRING_DEGREES = "keeps its lattice", 0.5, 0.5, 0.1, (1.5, 2.1)
 OUT, OFF = (0.1, 0.3, 0.7, 1.5, 3.0), (0.1, 0.3, 0.6, 0.85, 1.0)
@@ -143,5 +143,51 @@ class Sweep:
         return dict(out, runs=self.runs)
 
 
+def largest_piece(n: int, edges) -> int:
+    parent = list(range(n))
+
+    def root(node: int) -> int:
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    for u, v in edges:
+        one, two = root(u), root(v)
+        if one != two:
+            parent[one] = two
+    sizes: dict[int, int] = {}
+    for node in range(n):
+        at = root(node)
+        sizes[at] = sizes.get(at, 0) + 1
+    return max(sizes.values())
+
+
+def on_engine(law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
+    from graph_scale_dynamics.measurements import random_starts, starts
+    from graph_scale_dynamics.research import film
+    drawn = random_starts.drawn_family(law, "random", float(CL.CAP))
+
+    def word(spec: dict, start: str, seed: int) -> str:
+        label = None if start == FP.EMPTY else drawn if start == FP.RANDOM else starts.named(start).family
+        given = {**film.starts_for(start, label, n, seed), **film.work_of(n), "only": start, "mean_degree_cap": float(CL.CAP)}
+        checkpoint, moves, to = None, None, sweeps // STAGES
+        while True:
+            made = run_simulation(spec, n, seed, target_sweeps=min(to, sweeps), resume_checkpoint=checkpoint, **given)
+            checkpoint = made["sampling_checkpoint"]
+            chain = next(chain for chain in checkpoint["chains"] if chain.get("start") == start)
+            at_cap = made["termination"].get("reason") == "mean_degree_cap"
+            taken = sum(int(count) for count in (chain.get("accepted") or {}).values())
+            if at_cap or to >= sweeps or taken == moves:
+                break
+            moves, to = taken, to * 2
+        edges = [(int(u), int(v)) for u, v in chain["edge_list"]]
+        begun = set() if start in (FP.EMPTY, FP.RANDOM) else {(min(u, v), max(u, v)) for u, v in FP.edges_of(start, n)}
+        left = None if not begun else sum((min(u, v), max(u, v)) in begun for u, v in edges) / len(begun)
+        return ended(2.0 * len(edges) / n, largest_piece(n, edges) / n, left, at_cap)
+
+    return word
+
+
 __all__ = ["AT_N", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "ended",
-           "with_parameter"]
+           "largest_piece", "on_engine", "with_parameter"]

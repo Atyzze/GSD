@@ -10,7 +10,7 @@ from graph_scale_dynamics.research import limit_sweep as LS
 def law(*terms, swap=0.3, zero=True, beta=1.0, locality=0.5):
     rest = (1.0 - swap) / 2.0
     return {"terms": [{"op": op, "params": {} if k is None else {"k": k}, "coeff": {"c0": c, "scale": "one"}} for op, k, c in terms],
-            "dynamics": {"zero_temperature": zero, "beta": beta, "locality": locality, "move_mix": {"add": rest, "delete": rest, "swap": swap}, "sweeps": 30}}
+            "dsl_version": 1, "init": "empty", "dynamics": {"kind": "equilibrium", "zero_temperature": zero, "beta": beta, "locality": locality, "move_mix": {"add": rest, "delete": rest, "swap": swap}, "sweeps": 30}}
 
 
 ANCHORED = law(("degree_anchor_abs", 32, 3.809), ("degree_fourth_sum", None, 0.09606))
@@ -87,3 +87,16 @@ def test_a_changed_weight_keeps_the_others_and_the_moves_still_sum_to_one():
     assert LS.with_parameter(ANCHORED, LS.TEMPERATURE, 0.5)["dynamics"]["beta"] == 2.0
     with pytest.raises(ValueError):
         LS.with_parameter(ANCHORED, "sweeps", 1)
+
+
+def test_a_word_is_run_on_the_project_s_own_engine_and_ends_at_the_cap_where_the_degree_runs_away():
+    from graph_scale_dynamics.engine import engine
+    word = LS.on_engine("a" * 64, engine.run_simulation, n=64, sweeps=400)
+    empties = law(("degree_square_sum", None, 1.0))
+    assert word(empties, "triangular", 0) == CL.EMPTIES and word(empties, "given", 1) == CL.EMPTIES
+    assert word(law(("degree_square_sum", None, -1.0)), "empty", 0) == CL.AT_CAP
+    assert word(law(("degree_anchor", 4, 1.0), swap=0.0), "square", 0) == LS.KEPT
+
+
+def test_the_largest_piece_is_counted_by_its_nodes():
+    assert LS.largest_piece(6, [(0, 1), (1, 2), (3, 4)]) == 3 and LS.largest_piece(3, []) == 1
