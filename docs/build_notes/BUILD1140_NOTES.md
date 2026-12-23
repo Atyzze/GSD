@@ -19,14 +19,14 @@ Every law with a class (921) was told from the laws of **other terms** than its 
 
 | | right |
 |---|---|
-| all starts | 5,021 of 6,105, 82% |
+| all starts | 5,026 of 6,105, 82% |
 | always saying each start's commonest word | about 46% |
 | where it is certain | 697 of 697 |
-| where nine tenths of the nearest laws say one word | 2,907 of 3,114, 93% |
-| all of a law's starts | 477 of 921 |
+| where nine tenths of the nearest laws say one word | 2,905 of 3,111, 93% |
+| all of a law's starts | 481 of 921 |
 | all starts, laws of the same terms allowed | 5,401 of 6,105, 88% |
 
-By start it goes from 71% (fcc) to 95% (empty). The outliers of the study of dex 195 are told worse, as they should be: the laws that never rest at 39 of 75 starts, the ones far from every other law at 144 of 249; the 13 late endings at 17 of 19.
+By start it goes from 72% (fcc) to 95% (empty). The outliers of the study of dex 195 are told worse, as they should be: the laws that never rest at 39 of 75 starts, the ones far from every other law at 144 of 249; the 13 late endings at 17 of 19.
 How near two laws are was set on these same laws, so the count a folder keeps on new ones is the test that matters.
 
 **The terms and the ends**, by sets of terms (397 of them; laws of one set are near copies):
