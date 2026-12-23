@@ -4,8 +4,6 @@ from graph_scale_dynamics.domain.numeric import finite_number as _number
 
 import math
 
-LABEL = "PLATEAU_THEN_BREAK"
-CONTRACT = "plateau-break-1"
 FROM_N = 1024
 MIN_SETTLED_STEPS = 2
 SETTLE_SIGMAS = 2.0
@@ -41,9 +39,4 @@ def breaks(sizes, values, errors, mean_degrees=None) -> list[dict]:
                           "mean_degree_plateau_step_max": (round(max(moved), 5) if moved else None)})
         run = []
     return found
-
-
-def reading(sizes, values, errors, mean_degrees=None) -> dict:
-    found = breaks(sizes, values, errors, mean_degrees)
-    return {"contract": CONTRACT, "label": LABEL if found else None, "breaks": found}
 

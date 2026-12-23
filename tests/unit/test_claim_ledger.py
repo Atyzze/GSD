@@ -15,7 +15,7 @@ def tree():
 def test_the_tree_lane_checks_something(tree):
     assert len(tree["claims"]) >= 12
     assert {claim["claim_id"] for claim in tree["claims"]} >= {
-        "ds_noise_floor", "aicc_threshold", "depth_is_bought_on_ds_alone",
+        "aicc_threshold", "depth_is_bought_on_ds_alone",
         "degree_anchor_identity", "deep_lane_widths"}
 
 

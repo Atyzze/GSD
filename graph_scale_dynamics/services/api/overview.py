@@ -130,17 +130,6 @@ def _ensemble_codes(repo, campaign_id: str) -> dict:
     return {cid: ensemble_code(by_n) for cid, by_n in ordinals.items()}
 
 
-def _candidate_stability(phenotype, spec, rung_rows=None) -> dict | None:
-    from graph_scale_dynamics.scheduling.base_block import (
-        BASE_BLOCK_CONTRACT, base_sizes, extension_sizes)
-    from graph_scale_dynamics.scheduling.limits import connectivity_floor
-    declared = set(base_sizes(spec or {})) | set(extension_sizes(spec or {}))
-    measured = any(int(r["n"]) in declared for r in rung_rows or [])
-    if not (isinstance(phenotype, dict) and phenotype.get("contract") == BASE_BLOCK_CONTRACT) and not measured:
-        return None
-    return {"connectivity_floor": connectivity_floor(spec or {})}
-
-
 def _ensemble_code_for(repo, campaign_id: str, candidate_id: str) -> str | None:
     by_n = {
         int(row["n"]): int(row["ordinal"])
@@ -688,7 +677,8 @@ def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
     campaign = repo.campaign(campaign_id)
     if not campaign:
         return {"error": "unknown campaign"}
-    spec, since = campaign["spec"], explorer_rows.newest_event(repo)
+    spec, since, read = campaign["spec"], explorer_rows.newest_event(repo), explorer_rows.newest_reading(repo)
+    limits, unfiltered = spec.get("limits") or {}, repo.unfiltered_candidate_ids(campaign_id)
     jobs_by_candidate = repo.dashboard_job_snapshot(campaign_id)["current_by_candidate"]
     candidates = repo.candidates(campaign_id)
     rung_rows = repo.campaign_rung_summaries(campaign_id, spec.get("analysis_version", ANALYSIS_VERSION))
@@ -710,6 +700,7 @@ def build_exploration_map(repo: Repo, campaign_id: str) -> dict:
                                                             "state_reason": candidate.get("state_reason")}),
             law=law_label(law), code=codes.get(cid), number=numbers.get(cid), largest_n=largest, measured_rungs=len(rungs),
             event_utc=max((s for s in (candidate.get("updated_utc"), candidate.get("created_utc"), decided) if s), default=None),
-            estimate=point.get("d_s_estimate"), source=point.get("d_s_source")))
-    return _build_exploration_map(nodes) | {"included": True, "since": since, "available_count": len(candidates),
+            unfiltered=cid in unfiltered, estimate=point.get("d_s_estimate"), source=point.get("d_s_source"),
+            **explorer_rows.probed(rungs, limits)))
+    return _build_exploration_map(nodes) | {"included": True, "since": since, "read_utc": read, "available_count": len(candidates),
                                             "filter_options": _filter_options(spec, candidates)}

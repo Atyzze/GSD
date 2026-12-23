@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 def command(lane: str, *, allow_skips: bool = False, since: str | None = None) -> list[str]:
     if lane == "full":
-        argv = ["--lane", "all", "--require-postgres", "--shards", "auto"]
+        argv = ["--lane", "all", "--require-postgres", "--shards", "auto", "--keep"]
     elif lane == "fast":
         argv = ["--lane", "fast", "--require-postgres", *(["--changed-since", since] if since else [])]
     else:

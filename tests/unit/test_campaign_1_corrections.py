@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 
-from graph_scale_dynamics.research.stability_score import (CONTROL_FAMILY_MEAN_DEGREE, CONTROL_MATCH_AMBIGUITY_MARGIN)
+from graph_scale_dynamics.research.control_family import CONTROL_FAMILY_MEAN_DEGREE, CONTROL_MATCH_AMBIGUITY_MARGIN
 
 
 def _match(candidates: dict) -> dict:
-    from graph_scale_dynamics.research import stability_score as S
+    from graph_scale_dynamics.research import control_family as S
 
     result = {"candidates": candidates, "family": None, "rungs_matched": 0}
     survivors = [(name, c) for name, c in candidates.items()

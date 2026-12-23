@@ -23,7 +23,7 @@ from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services import dashboard_record, door
 from graph_scale_dynamics.services.api.answer_cache import ANSWERS
-from graph_scale_dynamics.services.api import deltas, kept_parts, overview_route, pulse, revisions
+from graph_scale_dynamics.services.api import deltas, explorer_rows, kept_parts, overview_route, pulse, revisions
 from graph_scale_dynamics.domain.cadence import PAGE_SECONDS, ticks
 from graph_scale_dynamics.domain.model import POLICY_RULE_VERSION as RULE_VERSION, candidate_number_for
 from graph_scale_dynamics.infrastructure import request_policy
@@ -41,6 +41,7 @@ from graph_scale_dynamics.operations import power_sidecar as _power_sidecar, cam
 from graph_scale_dynamics.operations.volatile_storage import choose_volatile_dir
 from graph_scale_dynamics.research.law_identity import identity_for
 from graph_scale_dynamics.research.proposal_intelligence import SEARCH_SPACE_VERSION
+from graph_scale_dynamics.scheduling.limits import connectivity_floor
 from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_lease_reservations
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
@@ -53,7 +54,7 @@ from graph_scale_dynamics.services.api.host import (
     _HOST_SNAPSHOT, _note_swallowed, host_snapshot,
 )
 from graph_scale_dynamics.services.api.overview import (
-    _age_seconds, _candidate_stability, _ensemble_code_for, _published_channels, _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
+    _age_seconds, _ensemble_code_for, _published_channels, _transitions_from_rungs, build_fast_overview, equilibration_rows, json_bytes, law_label, normalize_base_path,
     public_row,
 )
 
@@ -241,7 +242,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
 
     def _heavy_cache_path(campaign_id: str) -> Path:
         safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", campaign_id)[:48] or "campaign"
-        return snapshot_tmp_path / f"dashboard-heavy-{safe}-explorer.json"
+        return snapshot_tmp_path / f"dashboard-heavy-{safe}-{explorer_rows.LIST}.json"
 
     def _heavy_status(campaign_id: str) -> tuple[Path, float | None, bool, str | None]:
         path = _heavy_cache_path(campaign_id)
@@ -806,9 +807,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                 "source_ensemble_code": _ensemble_code_for(repo, source_id, candidate_id),
                                 "source_ladder": (source_campaign["spec"].get("ladder") or []),
                                 "score_scope": (
-                                    "the stability score on this page is computed from this "
-                                    "campaign's rungs only; the rungs below were measured under "
-                                    "the source campaign's frozen spec and do not enter it"),
+                                    "the readings on this page are this campaign's own; the rungs below were measured "
+                                    "under the source campaign's frozen spec and do not enter them"),
                                 "rungs": [public_row(row, "summary_json") |
                                           {"channels": _published_channels(row["summary"])}
                                           for row in source_rows],
@@ -917,8 +917,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                                      "role": campaign_row.get("campaign_role") or campaign_row["spec"].get("campaign_role", "discovery"),
                                      "link": repo.campaign_link(campaign_id)},
                         "reproduction": reproduction,
-                        "stability": _candidate_stability(
-                            (phenotype_row or {}).get("phenotype"), campaign_row["spec"], rung_rows=rung_rows),
+                        "connectivity_floor": connectivity_floor(campaign_row["spec"]),
                         "active_work": active_work,
                         "equilibration": equilibration_rows(measurement_rows, campaign_policy),
                         "candidate": {k: candidate[k] for k in

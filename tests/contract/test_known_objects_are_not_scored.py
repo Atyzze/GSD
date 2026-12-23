@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CALIBRATION_PACKAGE = ROOT / "graph_scale_dynamics" / "calibration"
 
-SCORE_MODULE_MARKERS = ("stability_score", "discovery_score", "score")
+SCORE_MODULE_MARKERS = ("score",)
 
 
 def _imported_modules(path: Path) -> set[str]:
@@ -33,23 +33,3 @@ def test_the_instrument_does_not_import_the_score():
     assert offenders == {}, (
         "the calibration package imported the score. The instrument says how far a "
         f"reading can be trusted and never how interesting it is: {offenders}")
-
-
-def test_the_score_does_not_reach_into_the_calibration_cells():
-    path = ROOT / "graph_scale_dynamics" / "research" / "stability_score.py"
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    scorers = {"score_law", "score_block", "score_phenotype"}
-    offenders = []
-    for node in ast.walk(tree):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        body = ast.dump(node)
-        calls_a_scorer = any(
-            isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name)
-            and inner.func.id in scorers for inner in ast.walk(node))
-        reads_cells = ("'cells'" in body or '"cells"' in body or "cell_key" in body)
-        if calls_a_scorer and reads_cells and node.name not in scorers:
-            offenders.append(node.name)
-    assert offenders == [], (
-        "a scoring path reached into the calibration cells: "
-        f"{offenders}. Known objects are measured, never scored.")

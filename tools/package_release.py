@@ -85,7 +85,7 @@ REQUIRED_RELEASE_PATHS = {
     "graph_scale_dynamics/scaleflow/one_shot.py",
     "graph_scale_dynamics/scaleflow/equilibration.py",
     "graph_scale_dynamics/research/probe_atlas.py",
-    "graph_scale_dynamics/research/stability_score.py",
+    "graph_scale_dynamics/research/control_family.py",
     "docs/ARCHITECTURE.md",
     "docs/RESEARCH_METHOD.md",
     "docs/ROADMAP.md",
@@ -864,7 +864,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.skip_tests:
             test_command = (fast_lane_command(number) if args.fast else
                             [sys.executable, "tools/test_suite.py", "--lane", "all", "--require-postgres",
-                             "--shards", "auto"])
+                             "--shards", "auto", "--keep"])
             summary = run_gate_and_capture_summary(test_command)
             capacity = run_gate_and_capture_summary([sys.executable, "tools/test_suite.py", "--lane", "capacity"])
             stamp_gate_result(number, f"{summary}; the capacity lane, alone after it: {capacity}")
