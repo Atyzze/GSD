@@ -68,7 +68,7 @@ def test_the_centre_of_a_class_is_swept_first_then_the_rest_each_once(folder, mo
     dex()
     _armed(repo, blind, monkeypatch)
     assert limit_sweeps.owed(repo) == [two, one]
-    assert limit_sweeps.one_if_owed(repo, "w1", slots=8, build=1140)["status"] == "done"
+    assert limit_sweeps.one_if_owed(repo, "w1", slots=8, build=1138)["status"] == "done"
     found = limit_sweeps.readings(repo)
     assert list(found) == [two] and found[two]["weights"][0]["up"]["other_at"] == pytest.approx(65 * 0.09606, rel=0.02)
     assert limit_sweeps.shown(repo, two, _law(4.0))["run"] == found[two] and "run" not in limit_sweeps.shown(repo, one, _law(3.809))

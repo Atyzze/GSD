@@ -1,4 +1,4 @@
-# Where we are, at build 1137
+# Where we are, at build 1138
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -64,22 +64,22 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## What comes next
 
-**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 to 1137 are made:
-
+**Your ten builds of 2026-12-22, 1133 to 1142** (`docs/ROADMAP.md`), all seven choices as recommended. 1133 to 1138 are made:
 - **The Dex page opens on how far the check is**, with its time left and every dex in the watched folder. The dex is checked to 4,096; a button for each larger size says first what it costs. Several dexes are one pool.
 - **Home opens on Workers**: every run, probe and film under way, whatever asked for it.
 - **A law not classed yet is C0**, and its page says which starts it lacks and, once, why it scores.
 - **Every start gets its sizes to 4,096**, whatever a smaller size did: that mends what you saw on law 60c6, whose seeds were stopped while still moving at a hundredth of their budget. Beside each size one press starts a seed of every start, another films every start.
 - **Every archive is a zip**: bundles, dexes and builds. Your older files still read.
 - **The dex is under half its size**, with your 220 outliers kept whole, each with its note on its page. Ten laws are out of the archive: only the degree cap hid how they end.
+- **How far a law can go in each parameter** stands on its page and its class's: at zero temperature each weight's edges are a formula, worked out in milliseconds; the rest the fleet can run.
 
-**Next, 1139**: every parameter swept, from the central law of every class; and 197's first bundle when you send it (1138).
+**Next, 1139**: study 198, in which the fleet sweeps every parameter of every classified law; and 197's first bundle when you send it.
 
 Before these, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1135, 1136 and 1137, in that order, and start study 197 from 1137 in a new, empty folder**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1135 to 1138, in that order, and start study 197 from 1138 in a new, empty folder**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

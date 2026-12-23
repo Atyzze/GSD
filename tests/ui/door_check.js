@@ -199,7 +199,7 @@ function dexLaw(id) {
       `1135: the seeds' cell holds the size's two presses for every start, one seed or one film each, and no other: ${JSON.stringify(laid)}`);
     const limits = await tab.evaluate(() => ({ head: (document.querySelector('#lawLimits h3') || {}).textContent || '', rows: [...document.querySelectorAll('#lawLimits tbody tr')].map((r) => [...r.children].map((c) => c.textContent).join('|')) }));
     expect(limits.head.startsWith('How far this law can go') && limits.rows.length === 1 && limits.rows[0] === 'degree_fourth_sum|0.01137|0.01116|random is taken apart by an add|no edge|',
-      `1140: a law's page says how far each of its weights can go: ${JSON.stringify(limits)}`);
+      `1138: a law's page says how far each of its weights can go: ${JSON.stringify(limits)}`);
     const noted = await tab.evaluate(() => [...document.querySelectorAll('.law-note')].map((d) => `${d.getAttribute('data-law-note')}|${d.textContent}|${d.getAttribute('title')}`));
     expect(noted.length === 1 && noted[0] === 'swings|noted: swings: its square start swings between two states · open|the study of dex 195',
       `1137: a law's note stands under its class, with who says so: ${JSON.stringify(noted)}`);
