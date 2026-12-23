@@ -50,10 +50,35 @@
       <div class=cls-tools><input id=classesFind class="gsd-control" placeholder="C9, a term, a word, a tag" value="${esc(find)}"></div>`;
     const table=rows.length?`<table class=cls-table><thead><tr>${heads('classes',CLASS_COLS)}</tr></thead><tbody>${rows.map(r=>`<tr data-key="c${esc(r.number)}"><td><a href="${esc(classHref(r.number))}" data-gsd-page="classes" class=cls-link>C${esc(r.number)}</a></td><td>${num(r.laws)}<small class=muted title="laws at zero temperature">${r.zero_temperature?` ${num(r.zero_temperature)} cold`:''}</small></td>${ORDER.map(s=>wordCell((r.words||{})[s],(r.ends||{})[s])).join('')}<td class=cls-terms>${termsText(r)}</td><td>${num(r.best||0)}</td><td>${r.apart?num(r.apart):''}</td></tr>`).join('')}</tbody></table>`:`<div class=empty>${(d.classes||[]).length?'no class matches':'no class yet: classes are made each time the dex is written'}</div>`;
     const wait=(d.waiting||[]).length?`<details class=dex-fold id=classesWaitingFold><summary title="a law with a start that was not read has no class of its own yet: it stands beside the classes whose words agree with every start it read">laws that wait for a start to be read <span class=muted>${num(waiting)}</span></summary><table class=cls-table><thead><tr><th>its words so far</th><th>laws</th><th>fits</th></tr></thead><tbody>${d.waiting.map((w,i)=>`<tr data-key="w${i}"><td>${words(w.words)}</td><td>${num(w.laws.length)}</td><td>${w.fits.length?w.fits.map(n=>`<a href="${esc(classHref(n))}" data-gsd-page="classes">C${esc(n)}</a>`).join(', ')+(w.fits_in_all>w.fits.length?` and ${num(w.fits_in_all-w.fits.length)} more`:''):'<span class=warn>no class yet: something not seen whole</span>'}</td></tr>`).join('')}</tbody></table></details>`:'';
-    SYS.patchHtml(host,head+table+wait);
+    SYS.patchHtml(host,head+table+termLinks(d)+toldHtml(d.told)+wait);
     const input=document.getElementById('classesFind');
     if(input)input.oninput=()=>{find=input.value;renderList();const again=document.getElementById('classesFind');if(again){again.focus();again.selectionStart=again.selectionEnd=again.value.length}};
     wireSorts(host,renderList)}
+  const count=t=>`<b>${esc(t.term)}</b> in ${num(t.sets)}, ${num(t.blind)} by chance`;
+  function makesHtml(p){
+    const l=p.links;
+    if(!l)return '';
+    const head=`<h3 title="${esc((p.said||{}).links||'')}">What makes it <span class=muted>of its ${num(l.sets)} set${l.sets===1?'':'s'} of terms, among the ${num(l.of)} that have a class</span></h3>`,lines=[];
+    if((l.always||[]).length)lines.push(`In every one: ${l.always.map(t=>`<b>${esc(t)}</b>`).join(', ')}.`);
+    const more=(l.more||[]).filter(t=>!(l.always||[]).includes(t.term));
+    if(more.length)lines.push(`Oftener than chance: ${more.map(count).join('; ')}.`);
+    if((l.never||[]).length)lines.push(`<b class=bad>Never seen to make it</b>: ${l.never.map(t=>`<b>${esc(t.term)}</b>, ${num(t.blind)} by chance`).join('; ')}.`);
+    if((l.seldom||[]).length)lines.push(`Seldom: ${l.seldom.map(count).join('; ')}.`);
+    if(!lines.length)lines.push(l.sets<5?'Too few sets of terms to say what makes it.':'No term is held more or less often than chance would have it.');
+    if((l.absent||[]).length)lines.push(`<span class=muted>Not seen in it either, which chance alone may explain: ${l.absent.map(esc).join(', ')}.</span>`);
+    return head+lines.map(t=>`<div>${t}</div>`).join('')}
+  function termLinks(d){
+    const all=d.links||[],rows=all.filter(r=>(r.more||[]).length||(r.never||[]).length||(r.seldom||[]).length),rest=all.filter(r=>!rows.includes(r));
+    if(!all.length)return '';
+    const ends=(list,seen)=>list.map(e=>`${esc(START_NAME[e.start]||e.start)}: ${esc(SYS.endWord(e.word))} <span class=muted>${seen?`${num(e.sets)} of ${num(e.of)}, `:''}${num(e.blind)} by chance</span>`).join('<br>');
+    return `<details class=dex-fold id=classesTermsFold><summary title="${esc((d.said||{}).links||'')}">what each term makes and what it was never seen to make <span class=muted>${num(all.length)} terms, each by its side</span></summary><table class=cls-table><thead><tr><th>term</th><th title="sets of terms, among those of every law with a class, that hold it">sets</th><th>laws</th><th>classes</th><th>makes, oftener than chance</th><th>never seen to make</th><th>seldom makes</th></tr></thead><tbody>${rows.map(r=>`<tr data-key="t${esc(r.term)}"><td>${esc(r.term)}</td><td>${num(r.sets)}</td><td>${num(r.laws)}</td><td>${num(r.classes)}</td><td>${ends(r.more||[],true)}</td><td>${ends(r.never||[],false)}</td><td>${ends(r.seldom||[],true)}</td></tr>`).join('')}</tbody></table>${rest.length?`<div class=muted>With no end reached more or less often than chance would have it: ${rest.map(r=>`${esc(r.term)} (${num(r.sets)} sets)`).join(', ')}.</div>`:''}</details>`}
+  function toldHtml(t){
+    const tested=t&&t.tested;
+    if(!tested)return '';
+    const since=t.since||{starts:{}},sum=(held,key)=>Object.values(held.starts||{}).reduce((s,c)=>s+c[key],0),part=(right,told)=>told?`${num(right)} of ${num(told)} <span class=muted>${Math.round(100*right/told)}%</span>`:'';
+    const row=(name,a,b,common)=>`<tr data-key="s${esc(name)}"><td>${esc(name)}</td><td>${part(a.right,a.told)}</td><td>${common?`${esc(SYS.endWord(common.word))} <span class=muted>${Math.round(100*common.share)}%</span>`:''}</td><td>${part(a.certain_right,a.certain)}</td><td>${part(a.sure_right,a.sure)}</td><td>${b?part(b.right,b.told):''}</td></tr>`;
+    const whole=held=>Object.fromEntries(['right','told','certain','certain_right','sure','sure_right'].map(k=>[k,sum(held,k)]));
+    return `<details class=dex-fold id=classesToldFold><summary title="${esc(t.said||'')}">how a law ends, told before it runs <span class=muted>right for ${num(sum(tested,'right'))} of ${num(sum(tested,'told'))} starts of laws with other terms; decides nothing</span></summary><table class=cls-table><thead><tr><th>start</th><th title="each classed law told from those of other terms than its own">right</th><th title="what one would be right in by always saying the commonest word">the commonest word</th><th title="at zero temperature, where every single move costs energy">where certain</th><th title="where ${Math.round(100*(t.sure||.9))}% or more of the nearest laws' weight says one word">where sure</th><th title="laws classed after they were told, since this folder's first dex">told before, since</th></tr></thead><tbody>${ORDER.filter(s=>tested.starts[s]).map(s=>row(START_NAME[s],tested.starts[s],(since.starts||{})[s],(tested.commonest||{})[s])).join('')}${row('all',whole(tested),since.laws?whole(since):null,null)}</tbody></table>${(t.wrong||[]).length?`<div class=muted>The last told wrong: ${t.wrong.slice(-5).map(w=>`${lawLink(w.law)} from ${esc(START_NAME[w.start]||w.start)}, told ${esc(SYS.endWord(w.told))}, came ${esc(SYS.endWord(w.came))}`).join('; ')}.</div>`:''}</details>`}
   function spreadText(c,d=2){return c?`${fix(c.middle,d)} <span class=muted>${fix(c.least,d)} to ${fix(c.most,d)}</span>`:''}
   function renderPage(){
     const host=document.getElementById('classesBody');
@@ -81,7 +106,7 @@
     const limits=SYS.limitsHtml(p.limits,{of:'its centre',startName:start});
     const members=`<h3>Its laws <span class=muted>${num((p.members||[]).length)}</span></h3><table class=cls-table><thead><tr>${heads('members',LAW_COLS)}</tr></thead><tbody>${sorted(p.members||[],'members',LAW_COLS).map(m=>`<tr data-key="m${esc(m.law)}"><td>${lawLink(m.law)}</td><td class=muted>${esc(m.code||'')}</td><td>${num(m.score)}</td><td>${(m.terms||[]).map(esc).join(', ')}</td><td>${m.to_n?num(m.to_n):''}</td><td>${m.zero_temperature?'cold':''}${m.apart?` <span class=warn>apart ${num(m.apart)}</span>`:''}</td></tr>`).join('')}</tbody></table>`;
     const terms=`<h3>Terms <span class=muted>${num((p.terms||[]).length)}; the weight is the middle law's, then the least to the most</span></h3><table class=cls-table><thead><tr><th>term</th><th>laws</th><th>weight</th></tr></thead><tbody>${(p.terms||[]).map((t,i)=>`<tr data-key="t${i}"><td>${esc(t.term)}</td><td>${num(t.weights.laws)}</td><td>${spreadText(t.weights,3)}</td></tr>`).join('')}</tbody></table>`;
-    SYS.patchHtml(host,`<div class=cls-back><a href="${esc(SYS.route('/dex'))}" data-gsd-page="classes">every class</a></div>`+facts+more+filmsOf(p)+starts+limits+nearest+small+apart+members+terms);
+    SYS.patchHtml(host,`<div class=cls-back><a href="${esc(SYS.route('/dex'))}" data-gsd-page="classes">every class</a></div>`+facts+more+filmsOf(p)+makesHtml(p)+starts+limits+nearest+small+apart+members+terms);
     wireSorts(host,renderPage)}
   const long=s=>SYS.duration(s,'long'),hours=s=>SYS.duration(s,'dex-hours'),spanOf=b=>b?`${long(b[0])} to ${long(b[1])}`:'';
   function timeRow(name,left,between,ends){return `<tr><td>${name}</td><td>${esc(long(left))}</td><td class=muted>${esc(spanOf(between))}</td><td>${ends?esc(window.GSD_MAP.dayClock(ends)):''}</td></tr>`}

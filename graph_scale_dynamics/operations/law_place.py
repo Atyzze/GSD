@@ -207,7 +207,7 @@ def least_of(repo, campaign: str | None, law_spec: dict | None):
 
 def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> dict:
     from graph_scale_dynamics.domain.campaign import start_names
-    from graph_scale_dynamics.operations import (dex_groups, films, focus, kept_runs, law_notes, limit_sweeps, told_ahead, push, push_reach, standing_controls,
+    from graph_scale_dynamics.operations import (dex_groups, ends_shadow, films, focus, kept_runs, law_notes, limit_sweeps, told_ahead, push, push_reach, standing_controls,
                                                  start_costs)
     law = str(law)
     spec = focus._spec_of(repo, str(campaign), law) if campaign else None
@@ -240,7 +240,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law),
-            "starts": starts, "paper": told_ahead.of_law(spec),
+            "starts": starts, "paper": told_ahead.of_law(spec), "told": ends_shadow.of_law(repo, law, spec) if hasattr(repo, "conn") else None,
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 

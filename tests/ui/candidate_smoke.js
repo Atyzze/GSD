@@ -1720,6 +1720,10 @@ async function pageChecks() {
   posted.length = 0;
   placePayload.paper = { empty: { reason: 'a move is taken', why: 'an add does not raise the energy (-1): it is taken', untouched: false },
     bcc: { reason: 'cannot move', why: 'every single move raises the energy, the least by 2 (a delete)', untouched: true } };
+  placePayload.told = { said: 'told from the law alone', nearest: 9, starts: { empty: { word: 'dark', share: 0.7, certain: false, laws: [['e'.repeat(64), 'dark'], ['f'.repeat(64), 'dark'], ['9'.repeat(64), 'full']] },
+    bcc: { word: 'kept', share: 1, certain: true } } };
+  const settledWas = placePayload.settled;
+  placePayload.settled = Object.assign({ words: {} }, settledWas, { words: Object.assign({}, (settledWas || {}).words, { empty: 'a line', bcc: 'kept' }) });
   const unified = await draw();
   const uPlace = nodesWhere(unified, (n) => hasClass(n, 'candidate-place'))[0];
   const ladders = nodesWhere(uPlace, (n) => n.tagName === 'TABLE' && hasClass(n, 'push-rungs'));
@@ -1760,6 +1764,11 @@ async function pageChecks() {
   if (paperCells.map((n) => String(n.textContent)).join('|') !== 'a move is taken|—|cannot move' || !String(paperCells[2].attributes.title).startsWith('every single move raises')) {
     throw new Error(`1128: a start the paper can call before it runs says so in its column: ${paperCells.map((n) => String(n.textContent)).join('|')}`);
   }
+  const toldCells = nodesWhere(nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizeToldRow')[0], (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
+  if (toldCells.map((n) => String(n.textContent)).join('|') !== 'dark 2 of 3, came a line|—|kept certain, as it came' || !hasClass(toldCells[0], 'warn') || !String(toldCells[2].attributes.title).includes('certain')) {
+    throw new Error(`1140: how each start ends is told before it runs, beside how it came: ${toldCells.map((n) => String(n.textContent)).join('|')}`);
+  }
+  placePayload.settled = settledWas; delete placePayload.told;
   const plus = nodesWhere(uPlace, (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']);
   const offered = plus.map((n) => n.attributes['data-start-more']).join(' ');
   const UNIFIED_OFFERED = [64, 256, 1024, 4096, 16384].map((n) => `empty:${n} given:${n} bcc:${n}`).join(' ');
