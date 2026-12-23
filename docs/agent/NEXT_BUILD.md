@@ -1,4 +1,4 @@
-# The next build is 1139
+# The next build is 1140
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,14 +11,17 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1139: study 198, every parameter of every classified law
+## 1140: a law's end told before it runs, in shadow
 
-197's rules and one more: `limits.limit_sweeps_share`, a quarter of the workers (`operations/limit_sweeps.py`, 1138). With dex 195 or 197's last alone in its `import/`, the fleet sweeps the centre of every class,
-then every law with a class that is not archived. About 450 runs a law, ten minutes of one core: 750 laws are about 125 core hours, 8 hours on 16 workers. And the 13 laws of
-`resources/hand_fed/lattice_lock_laws.json`, hand fed. Its criterion, committed first: of the edges that are run, how many fall where the formulas say, for locked starts (all of them must) and for free ones; how many
-hold on the other seed; and whether the 13 lock what they are said to. `--json` of `tools/class_limits.py` holds the laws swept here.
+What 1138 worked out is the start: which starts are locked and whether empty stays empty are certain. The rest from the degree at which a node's energy is least (78% right with nothing fitted, `docs/ROADMAP.md`), then what
+else the couplings say, judged on laws not used to make it, the 13 late endings among them. On a class's page, the terms that make it and the ones never seen in it (the operator, 2026-12-22 20:03: "what terms are able to
+make this class and what terms have never been seen to make this"). Every told end stands beside each run (`operations/told_ahead.py`) and decides nothing.
 
-## 197's first bundle, whichever build is open when it comes
+## 198's or 197's first bundle, whichever build is open when it comes
+
+198: `tools/study_198_reading.py`, W1 to W7; then which classes have formulas for every edge, and what the edges that lie on none have in common ("At no edge worked out": in the sandbox mostly lattices that can move,
+leaving the half that counts as kept).
+
 
 Answer 197's criterion on it ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
 mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
@@ -39,6 +42,14 @@ temperature; capping a run at two to four times its told length (it spares 1 to 
 enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
 
 **One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
+
+## Study 198, committed at 1139
+
+| part | where |
+|---|---|
+| design | `study_198_design.json`: 197 with `limits.limit_sweeps_share` a quarter, `focus_plan.search.hand_fed`, a search seed of its own, a dex read in |
+| criterion | `study_198_criterion.json`: W1 to W7; W4 to W6 once 100 laws were swept in the folder |
+| reader | `tools/study_198_reading.py <bundle>`, held by the freeze |
 
 ## Study 197, committed at 1135
 
@@ -90,6 +101,7 @@ as the dex of 189 of 2026-12-08 did). A campaign that is
 not **done** or **at its law budget** is said first: the reading is then a progress reading, its predictions reported
 and not judged (`docs/OPERATIONS.md`, "Reading what the operator sends"). No bundle is in the tree.
 
+    python3 tools/study_198_reading.py <bundle> --json <file>              # 198's criterion, W1 to W7
     python3 tools/study_197_reading.py <bundle> --json <file>              # 197's criterion, V1 to V8; --before <a bundle of 196>
     python3 tools/study_196_reading.py <bundle> --json <file>              # 196's criterion, Q1 to Q8
     python3 tools/told_ahead.py <bundle> --json <file>                     # what was told of each run before it ran, beside what it did
