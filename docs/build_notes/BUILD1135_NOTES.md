@@ -71,6 +71,9 @@ But for the last line of `one_shot.py` and of `run_length_floor.py`, none of the
   `test_a_start_still_moving_when_its_budget_ends_has_a_word_of_its_own.py`, `test_study_197_draws_196_s_laws_again_with_every_start_to_4096.py`,
   `test_a_start_lost_at_64_still_gets_its_next_size_postgres.py`, `test_a_start_that_never_rests_does_not_spend_each_size_s_budget.py`, page checks named 1135.
 
+- `tools/lane_parts.py` (new), `tools/test_suite.py --keep`: the gate runs in parts of about three minutes, and a part that passed is kept for as long as the tree is the same to the byte. The host this build was made on
+  restarted twice inside its gate, which takes about 45 minutes; it now goes on where it was. Every test still runs once on the tree that ships, and the line says how many parts came from before a restart.
+
 ## The pages
 
 The ten builds are widened as the operator asked at 20:03 (`docs/ROADMAP.md`, 1139 to 1141): every parameter of every class's central law, then of every classified law; and what the terms say of the ending.
@@ -81,9 +84,9 @@ Nothing new. 1133 and 1134 are merged; merge this. Start 197 from this build in 
 
 ## What it lies on
 
-Main as it stood on 2026-12-23, with five pull requests of the other session in it: 143, which takes out what nothing used; 144, by which the pages follow the folder four times a second; 145, the vector engine
+Main as it stood on 2026-12-23, with seven pull requests of the other session in it: 143, which takes out what nothing used; 144, by which the pages follow the folder four times a second; 145, the vector engine
 and the Engines page; 147, one reader of the machine and one of each queue; 148, the
-study on the System page, one export of every row and no numbered reports. Two files had to be joined by hand: `candidate.html` (the style of the two buttons) and `scheduling/proved_starts.py` (its texts nobody read are gone here too). 143 took out
+study on the System page, one export of every row and no numbered reports; 146, the Explorer's search; 149, no score but the law's. Two files had to be joined by hand: `candidate.html` (the style of the two buttons) and `scheduling/proved_starts.py` (its texts nobody read are gone here too). 143 took out
 `tools/laws_of_a_bundle.py` and left its test, which failed on main: `test_every_law_of_a_bundle_is_had_whole.py` goes with it. That a study's laws are its seed's is held by
 `test_a_campaign_s_laws_are_its_seed_s.py`.
 

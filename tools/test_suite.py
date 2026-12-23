@@ -384,6 +384,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--changed-since", default=None,
                         help="the fast lane (670) against this git revision instead of the build's record of its "
                              "files (706, tests/fixtures/build_files.json)")
+    parser.add_argument("--keep", action="store_true",
+                        help="run each lane in parts and keep a part that passed for as long as the tree is the same (1135): a gate "
+                             "its host cut off goes on where it was")
     args = parser.parse_args(argv)
 
     env = dict(os.environ, GSD_MEMBW_SOURCE="off", PYTHONDONTWRITEBYTECODE="1")
@@ -436,6 +439,9 @@ def main(argv: list[str] | None = None) -> int:
                        f"--junitxml={junit}", "-o", "junit_family=xunit2", *targets]
             if args.marker:
                 command.extend(["-m", args.marker])
+            if args.keep:
+                command = in_parts(Path(scratch) / f"lane{index}.json", junit, targets,
+                                   [sys.executable, "-m", "pytest", "-vv" if args.verbose else "-q", "-rs", *(["-m", args.marker] if args.marker else [])])
             log = (Path(scratch) / f"lane{index}.log").open("w") if len(groups) > 1 else None
             lanes.append((start_lane(command, env, log), junit))
             logs.append(log)
@@ -490,6 +496,17 @@ def main(argv: list[str] | None = None) -> int:
         skips = [s for _proc, junit in lanes
                  for s in undeclared_skips(junit, postgres_may_skip=not args.require_postgres)]
         return _judge_skips(status, skips, allow=args.allow_skips)
+
+
+def in_parts(lane: Path, junit: Path, targets: list[str], pytest: list[str]) -> list[str]:
+    from tools import lane_parts
+    try:
+        durations = json.loads(DURATIONS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        durations = {}
+    lane.write_text(json.dumps({"folder": str(lane_parts.folder_of(release_files())), "junit": str(junit), "targets": targets, "durations": durations,
+                                "pytest": pytest}), encoding="utf-8")
+    return [sys.executable, str(ROOT / "tools" / "lane_parts.py"), str(lane)]
 
 
 def signals_as_a_terminal_gives_them() -> None:

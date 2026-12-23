@@ -1169,9 +1169,13 @@ the rule gives; `--check` says whether the committed file is that, which
 
 The test lanes with consistent resource bounds; `tools/gate.py` and the release call it.
 
-    python3 tools/test_suite.py --lane all --require-postgres --shards auto
+    python3 tools/test_suite.py --lane all --require-postgres --shards auto [--keep]
     python3 tools/test_suite.py --lane fast --require-postgres [--changed-since <rev>]
     python3 tools/test_suite.py --lane capacity        # the dashboard against its target, alone (1039, 3 minutes)
+
+With `--keep` (1135, `tools/lane_parts.py`) each lane runs in parts of about three minutes and a part that passed is kept in `var/gate/` under the tree's
+own digest: a gate whose host restarted goes on where it was, a file changed anywhere starts it from the beginning, and each lane says how many of its
+parts had passed before. The release runs it so.
 
 The capacity lane (`tests/capacity`, outside `testpaths`, so no other lane collects it) drives
 `tools/load_dashboard.py` at the target of `docs/agent/past/PLAN_DASHBOARD.md`; the release runs it alone after the full
