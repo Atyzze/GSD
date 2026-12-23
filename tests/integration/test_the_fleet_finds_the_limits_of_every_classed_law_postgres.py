@@ -75,6 +75,9 @@ def test_the_centre_of_a_class_is_swept_first_then_the_rest_each_once(folder, mo
     assert limit_sweeps.one_if_owed(repo, "w1", slots=8)["status"] == "done" and limit_sweeps.owed(repo) == [] and limit_sweeps.one_if_owed(repo, "w1", slots=8) is None
     said = limit_sweeps.standing(repo)
     assert (said["done"], said["owed"], said["running"], said["share"]) == (2, 0, 0, 0.5)
+    from graph_scale_dynamics.reporting.study_tables import row_tables
+    rows = list(row_tables()["limits.ndjson.gz"][0](repo, []))
+    assert {row["law"] for row in rows} == {one, two} and all(row["reading"]["weights"] and row["status"] == "done" and not row["carried"] for row in rows)
 
 
 def test_no_more_workers_than_the_share_and_one_that_died_is_taken_up(folder, monkeypatch):

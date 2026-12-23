@@ -242,6 +242,13 @@ def making(repo) -> list[dict]:
     return out
 
 
+def table_rows(repo):
+    for row in _rows(repo):
+        meta = _meta(row)
+        yield {"law": str(row["candidate_id"]), "campaign_id": str(row["campaign_id"]), "status": str(row["status"]), "started_utc": row["started_utc"], "finished_utc": row["finished_utc"],
+               "wall_seconds": row["wall_seconds"], "process_cpu_seconds": row["process_cpu_seconds"], "carried": bool(meta.get("carried")), "error": meta.get("error"), "reading": meta.get("reading")}
+
+
 def standing(repo) -> dict:
     counts = {str(row["status"]): int(row["c"]) for row in repo.conn.execute("SELECT status, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? GROUP BY status", (WORK_KIND,)).fetchall()}
     spent = repo.conn.execute("SELECT COALESCE(SUM(wall_seconds),0) AS s, COUNT(*) AS c FROM auxiliary_attempts WHERE work_kind=? AND status=?", (WORK_KIND, DONE)).fetchone()
@@ -252,4 +259,4 @@ def standing(repo) -> dict:
 
 
 __all__ = ["CONTRACT", "ENTRY", "KEY", "SAID", "WORK_KIND", "archived", "attempt_id", "centres", "claim", "leases", "make", "making", "of_parts", "one_if_owed", "owed", "problems", "put", "reading_of", "readings",
-           "recover", "room", "share_of", "shown", "standing", "take_in"]
+           "recover", "room", "share_of", "shown", "standing", "table_rows", "take_in"]
