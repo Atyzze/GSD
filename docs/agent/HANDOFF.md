@@ -21,7 +21,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150), and shown that
   one run says exactly for which other laws it stands (152 and 153, `docs/roadmap/science/known_before_it_runs.md`); all merged, 2026-12-22 and 23. What the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1135 to 1141 in that order (1133 and 1134 are merged), and to start 198 from 1139 or later, with the newest dex in its `import/`, in a new, empty folder; 196's folder may be stopped and kept. To put the new
+- **What waits on the operator**: to merge 1137 to 1141 in that order (1133 to 1136 are merged, 2026-12-23), and to start 198 from 1139 or later, with the newest dex in its `import/`, in a new, empty folder; 196's folder may be stopped and kept. To put the new
   `apply_build.py` in place of theirs once: 1137 comes as a zip.
 
 ## What a new context must know of the last ten builds

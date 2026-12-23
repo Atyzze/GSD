@@ -79,7 +79,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## The decision in front of you
 
-**Merge 1135 to 1141, in that order, and start study 198 from the last of them in a new, empty folder, with your newest dex in its `import/`**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1137 to 1141, in that order (1133 to 1136 are merged), and start study 198 from the last of them in a new, empty folder, with your newest dex in its `import/`**; 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
