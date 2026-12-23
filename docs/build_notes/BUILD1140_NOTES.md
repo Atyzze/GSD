@@ -47,7 +47,7 @@ How near two laws are was set on these same laws, so the count a folder keeps on
 
 ## What the operator decides
 
-Nothing new. Merge 1135 to 1139, then this. Study 198 may be started from 1139 or from this one.
+Nothing new. Merge 1137 to 1139, then this. Study 198 may be started from 1139 or from this one.
 
 ## Verification
 

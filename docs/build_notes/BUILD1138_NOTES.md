@@ -39,7 +39,7 @@ The sixth of ten builds approved at 13:39 and 16:08 (`docs/ROADMAP.md`); 197's b
 
 ## What the operator decides
 
-Nothing new. Merge 1135, 1136, 1137, then this.
+Nothing new. Merge 1137, then this.
 
 ## Verification
 
