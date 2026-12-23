@@ -270,6 +270,17 @@ def seconds_of(rows_by_law: dict[str, list[dict]], engine: str = fleet_engine.FI
     return out
 
 
+def seconds_expected(rows_by_law: dict[str, list[dict]], engine: str) -> dict[str, dict[str, float]]:
+    out = seconds_of(rows_by_law, engine)
+    if engine != fleet_engine.FIRST_ENGINE:
+        from graph_scale_dynamics.operations.engine_bench import times_before_any
+        for law, sizes in seconds_of(rows_by_law).items():
+            own = out.setdefault(law, {})
+            for n, seconds in sizes.items():
+                own.setdefault(n, round(seconds * times_before_any(engine, int(n)), 4))
+    return out
+
+
 def note_seconds(repo, state: dict, folder: Path | None) -> bool:
     names, engine = [str(record["bundle"]) for record in records(state)], fleet_engine.in_use(getattr(repo, "conn", None))
     try:
@@ -286,7 +297,7 @@ def note_seconds(repo, state: dict, folder: Path | None) -> bool:
             continue
         for law, found in recorded(path).items():
             rows.setdefault(law, []).extend(found)
-    repo.set_flag(SECONDS_FLAG, json.dumps({"contract": SECONDS_CONTRACT, "bundles": names, "engine": engine, "laws": seconds_of(rows, engine)},
+    repo.set_flag(SECONDS_FLAG, json.dumps({"contract": SECONDS_CONTRACT, "bundles": names, "engine": engine, "laws": seconds_expected(rows, engine)},
                                            sort_keys=True, separators=(",", ":")))
     return True
 

@@ -354,7 +354,7 @@ def reading(repo, workers: int | None, number: int | None = None) -> dict:
                      going=going, without=bench["without"], runs={"done": sum(done.values()), "of": sum(done.values()) + sum(left.values())},
                      share=round(spent / (spent + owed), 4) if spent + owed else 0.0, left_seconds=seconds_left(bench, rows, left, each, at_once, makes) if going else None,
                      running=[{"law": str(row["candidate_id"]), "n": int(row["n"]), "start": str(row["start"])} for row in rows if row["status"] == "leased"])
-    return {"contract": CONTRACT, "said": SAID, "sizes": offered, "first": FIRST, "engines": engines_here(), "workers": at_once,
+    return {"contract": CONTRACT, "said": SAID, "sizes": offered, "first": FIRST, "engines": [dict(row, default=row["engine"] == makes) for row in engines_here()], "workers": at_once,
             "classes": len(laws[:TOP]), "of_classes": len(laws), "stand_ins": sum(1 for one in laws[:TOP] if not one["centre"]), "without": without, "starts": starts,
             "costs": {str(n): cost(each, {n: starts * len(laws[:TOP])}, list(TIMES_BEFORE_ANY), at_once, makes) for n in offered},
             "bench": shown, "kept": [dict({key: one[key] for key in ("number", "asked_utc", "engines", "stopped_utc")}, sizes=sizes_of(one)) for one in benches[::-1]]}

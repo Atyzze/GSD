@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1138
+# Handoff: the state of GSD at build 1139
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -8,18 +8,19 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
   00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
-- **Study 197 is what runs next, in a new folder** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
+- **Study 198 is what runs next, in a new folder** (1139): 197's rules, a dex read in, and every law with a class swept in every parameter by half of the workers. It takes 197's place where 197 was not started.
+- **Study 197** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
   rests or its budget ends (`docs/agent/NEXT_BUILD.md`, "Study 197"). It takes 196's place; a study's number costs nothing (the operator, 2026-12-22 20:03).
 - **Study 196 came before it**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
   reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
   (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. No bundle of the operator's has been read yet. **It runs on the host**, a dex read in (their note of 2026-12-22 12:09).
 - **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
 - **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1139 is made: study 198 asks the fleet for it, of every law with a class. 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150, all merged, 2026-12-22 and 23).
-- **What waits on the operator**: to merge 1137 to 1138 in that order (1133 to 1136 are merged, 2026-12-23), and to start 197 from the last of them in a new, empty folder; 196's folder may be stopped and kept. To put the new
+- **What waits on the operator**: to merge 1138 to 1139 in that order (1133 to 1137 are merged, 2026-12-23), and to start 198 from 1139, with the newest dex in its `import/`, in a new, empty folder; 196's folder may be stopped and kept. To put the new
   `apply_build.py` in place of theirs once: 1137 comes as a zip.
 
 ## What a new context must know of the last ten builds
@@ -84,6 +85,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Outliers | never thrown away, each with its note, kept whole in the dex (2026-12-22, `docs/HISTORY.md`; 1137) |
 | What of an older run the dex keeps | nothing where a longer run of the same seed is held; of the archived laws, check numbers and their word (2026-12-22 13:39), from 1137 |
 | Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
+| Which engine runs a study | the one its design names, from 198 on the vector engine, from the folder's first run (2026-12-23 11:46); a folder begun before keeps Rust |
 | Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
 | When a gate is added | only where it saves about a quarter of the compute; no guessed bar, a count of exceptions (2026-12-13 10:47, 11:08, 13:44) |
 | Blind draw or dex | a dex read in first (2026-12-12 22:09; 2026-12-17 19:10); the blind draw whenever nothing else waits, campaign 0 (2026-12-21 15:45) |
