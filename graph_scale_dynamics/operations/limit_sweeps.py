@@ -196,21 +196,21 @@ def make(repo, owner: str, row: dict, *, stop_requested=lambda: False, run_simul
         stopped = stop_requested() or (now - told[0] >= TOLD_EVERY_SECONDS and bool(pressed.waiting(repo, older_than=pressed.WAIT_SECONDS)))
         if stopped or now - told[0] >= TOLD_EVERY_SECONDS:
             told[0] = now
-            _merged(repo, attempt, owner, {"words": sweep.words(), "progress": {"phase": sweep.at, "done": sweep.runs, "of": TYPICAL_RUNS, "at": utc_now()}})
+            _merged(repo, attempt, owner, {"words": sweep.words(), "numbers": LS.NUMBERS, "progress": {"phase": sweep.at, "done": sweep.runs, "of": TYPICAL_RUNS, "at": utc_now()}})
             if heartbeat is not None:
                 heartbeat({"limits": attempt, "runs": sweep.runs})
         if stopped:
             raise Stopped(attempt)
 
     def ended(status: str, more: dict) -> dict:
-        _merged(repo, attempt, owner, dict(more, progress=None, words=None), status=status, finished_utc=utc_now(),
+        _merged(repo, attempt, owner, dict(more, progress=None, words=None, numbers=None), status=status, finished_utc=utc_now(),
                 wall_seconds=round(float(row.get("wall_seconds") or 0.0) + time.monotonic() - began, 3), process_cpu_seconds=round(float(row.get("process_cpu_seconds") or 0.0) + time.process_time() - cpu, 3))
         return {"status": status, "attempt": attempt}
 
     try:
         if candidate is None:
             raise ValueError("the law is not in this folder")
-        reading = LS.Sweep(candidate["spec"], LS.on_engine(law, run_simulation), said=meta.get("words"), tell=tell).reading()
+        reading = LS.Sweep(candidate["spec"], LS.OnEngine(law, run_simulation), said=meta.get("words") if meta.get("numbers") == LS.NUMBERS else None, tell=tell).reading()
     except Stopped:
         _merged(repo, attempt, owner, {"progress": None}, status=SUBMITTED, wall_seconds=round(float(row.get("wall_seconds") or 0.0) + time.monotonic() - began, 3),
                 process_cpu_seconds=round(float(row.get("process_cpu_seconds") or 0.0) + time.process_time() - cpu, 3))

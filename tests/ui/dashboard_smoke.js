@@ -3690,12 +3690,12 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         'Never seen to make it</b>: <b>degree_fourth_sum costs</b>, 7.3 by chance.', 'which chance alone may explain: edge_count pays.']) {
       if (!html.includes(want)) throw new Error(`1140: the class's page lacks ${want}: ${html.slice(html.indexOf('What makes'), html.indexOf('What makes') + 1500)}`);
     }
-    const run = { runs: 577, base: { empty: 'empties' }, weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: { same_to: 0.01117, other_at: 0.01116, to: { fcc: 'ends in pieces' }, again: { fcc: 'ends in pieces' }, same_again: true }, up: { same_to: 0.034, other_at: null } },
+    const run = { runs: 577, told: 240, seeds: { empty: { empties: 5 }, given: { 'ends as a web': 4, empties: 1 } }, base: { empty: 'empties' }, weights: [{ term: 'degree_fourth_sum', value: 0.0113654, down: { same_to: 0.01117, other_at: 0.01116, to: { fcc: 'ends in pieces' }, again: { fcc: 'ends in pieces' }, same_again: true }, up: { same_to: 0.034, other_at: null } },
       { term: 'square_count', value: -7.28, down: { same_to: -7.4, other_at: -7.41, to: { fcc: 'ends in pieces', given: 'hits the cap' }, again: { fcc: 'ends in pieces' } }, up: { same_to: 0, other_at: null } }],
       temperature: { value: 0, up: { same_to: 0.006, other_at: 0.0075, to: { empty: 'ends in pieces' }, again: {} } }, locality: { value: 0.65, down: { same_to: 0, other_at: null, to: {} }, up: { same_to: 0.65, other_at: 0.98, to: { given: 'empties' } } },
       swap: { value: 0.29, down: { same_to: 0, other_at: null, to: {} }, up: { same_to: 0.97, other_at: null, to: {} } } };
     const both = SYS.limitsHtml(Object.assign({}, page.limits, { run, run_rule: 'run once' }), { of: 'its centre', startName: (s) => (s === 'given' ? 'random' : s) });
-    for (const want of ['every start run at N=1,024 (577 runs)', 'title="the same to 0.01117, otherwise at 0.01116">0.01116</td><td title="the same on another seed">fcc ends in pieces <span class=muted title="">as worked out: fcc is taken apart by an add</span>',
+    for (const want of ['every start run at N=1,024 (577 runs, 240 more told by them)', 'on 5 seeds at N=1,024: random ends as a web 4, empties 1; every other start ends the same on all', 'title="the same to 0.01117, otherwise at 0.01116">0.01116</td><td title="the same on another seed">fcc ends in pieces <span class=muted title="">as worked out: fcc is taken apart by an add</span>',
                         '>no edge to 0.034</td>', 'title="1 of 2 the same on another seed">fcc ends in pieces; random hits the cap</td>', '<td>temperature</td><td>0</td><td></td><td></td><td title=', '<td>share of swaps</td><td>0.29</td>', '<td title="one seed">random empties</td>']) {
       if (!both.includes(want)) throw new Error(`1138: a class's limits as run lack ${want}: ${both}`);
     }

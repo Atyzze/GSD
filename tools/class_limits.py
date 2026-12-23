@@ -20,7 +20,7 @@ from graph_scale_dynamics.research import limit_sweep as LS  # noqa: E402
 def one(law: str, spec: dict) -> tuple[str, dict, float]:
     from graph_scale_dynamics.services.worker import engine_rs
     began = time.monotonic()
-    return law, LS.Sweep(spec, LS.on_engine(law, engine_rs.run_simulation)).reading(), time.monotonic() - began
+    return law, LS.Sweep(spec, LS.OnEngine(law, engine_rs.run_simulation)).reading(), time.monotonic() - began
 
 
 def chosen(document: dict, asked: list[str]) -> dict[str, dict]:
