@@ -264,6 +264,14 @@ Python engine, each checked against the Rust engine's. It keeps every start's ro
     python3 tools/known_runs.py condense --laws <list.json> [--n 256]   # how many different laws a list holds on shared moves; 4 min on the dex
     python3 tools/known_runs.py measure --rows <file> --json <reading> [--criterion <file>] [--workers 2]
 
+## tools/rule_check.py
+
+Whether a rule turns away what it has no reason to (`gsd-rule-check-1`; `docs/roadmap/science/what_the_rules_turn_away.md`). It draws random laws among those one rule of the blind draw refuses and runs them all the
+same; runs laws of degree terms beside the formula that tells their end (`research/degree_prediction.py`); and runs on what was called at rest, stopped at the cap or proved never to move. The parts and the bars are in
+`rule_check_criterion.json`, committed before any of its laws was drawn. Every finished part stays in the folder of rows, and a second call goes on from it; `--done-only` judges what is there.
+
+    python3 tools/rule_check.py --rows <folder> --json <reading> [--criterion <file>] [--workers 2] [--done-only]
+
 ## tools/measurement_register.py
 
 The measurement register (1050; `graph_scale_dynamics/observability/measurement_register.py`, contract
