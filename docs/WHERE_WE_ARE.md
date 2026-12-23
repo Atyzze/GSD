@@ -71,7 +71,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 - **Every start gets its sizes to 4,096**, whatever a smaller size did: that mends what you saw on law 60c6, whose seeds were stopped while still moving at a hundredth of their budget. Beside each size one press starts a seed of every start, another films every start.
 - **Every archive is a zip**: bundles, dexes and builds. Your older files still read.
 - **The dex is under half its size**, with your 220 outliers kept whole, each with its note on its page. Ten laws are out of the archive: only the degree cap hid how they end.
-- **How far a law can go in each parameter** stands on its page and its class's: at zero temperature each weight's edges are a formula, worked out in milliseconds; the rest the fleet runs in **study 198** (1139), for every law with a class.
+- **How far a law can go in each parameter** stands on its page and its class's: at zero temperature each weight's edges are a formula, worked out in milliseconds; the rest the fleet runs in **study 198** (1139), for every law with a class, on the new engine.
 
 **Next, 1140**: a law's end told before it runs, in shadow; and the first bundle of 198 (or 197) when you send it.
 

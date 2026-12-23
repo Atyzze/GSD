@@ -560,6 +560,12 @@ the parity lane and the contract hold it to that. The default engine stays Rust 
 the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
 covers (the plan's R2, coverage by declaration).
 
+**Which engine a fleet runs on** (1139, `scheduling/fleet_engine.py`): the one a study's design names in `limits.runs_on_engine`, Rust where it names none, and one given on the start (`GSD_ENGINE`) before either. At every start
+an engine that is not Rust first makes 56 short runs beside Rust in a process of its own (`services/worker/engine_trial.py`: every term, at zero temperature and above it, moves over the whole graph and near by, N=64 to
+4,096); one run that comes out otherwise, a crash, or a processor without the instructions, and every run is made by Rust, with the reason in the start's own lines. The services get the engine in their environment, so runs and
+the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
+Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
+
 **The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
 its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
 (`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
