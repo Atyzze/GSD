@@ -81,8 +81,9 @@ Nothing new. 1133 and 1134 are merged; merge this. Start 197 from this build in 
 
 ## What it lies on
 
-Main as it stood on 2026-12-23, with four pull requests of the other session in it: 143, which takes out what nothing used; 144, by which the pages follow the folder four times a second; 145, the vector engine
-and the Engines page; 147, one reader of the machine and one of each queue. Two files had to be joined by hand: `candidate.html` (the style of the two buttons) and `scheduling/proved_starts.py` (its texts nobody read are gone here too). 143 took out
+Main as it stood on 2026-12-23, with five pull requests of the other session in it: 143, which takes out what nothing used; 144, by which the pages follow the folder four times a second; 145, the vector engine
+and the Engines page; 147, one reader of the machine and one of each queue; 148, the
+study on the System page, one export of every row and no numbered reports. Two files had to be joined by hand: `candidate.html` (the style of the two buttons) and `scheduling/proved_starts.py` (its texts nobody read are gone here too). 143 took out
 `tools/laws_of_a_bundle.py` and left its test, which failed on main: `test_every_law_of_a_bundle_is_had_whole.py` goes with it. That a study's laws are its seed's is held by
 `test_a_campaign_s_laws_are_its_seed_s.py`.
 
