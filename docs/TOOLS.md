@@ -913,6 +913,14 @@ it only runs away, and writes the trials in the form of `cap_trials.json`, which
 
     python3 tools/cap_trial.py <dex folder | .zip> [--json <file>]
 
+## tools/ends_told.py
+
+How a law ends told from the law alone (`research/ends_told.py`), and which terms make which end (`classes/links.py`), both on a dex. It prints, for each start, how many ends are told right when every law with
+a class is told from the ones of **other terms** than its own, beside always saying the commonest word; how many of those said to be certain, and of those said to be sure. With `--before` it tells the laws classed
+since an older dex by the laws that one holds, which is what a folder does by itself each time it writes its dex. Then each term with its side: the ends its sets of terms reach more often than chance, seldom, and never.
+
+    python3 tools/ends_told.py <dex folder | .zip> [--before <an older dex>] [--json <file>]
+
 ## tools/class_limits.py
 
 How far a law can go in each of its parameters (1138): for the centre of every class of a dex, or for the laws named with `--law`. `--paper` prints what is worked out of each weight and runs nothing

@@ -1,4 +1,4 @@
-# The next build is 1140
+# The next build is 1141
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,11 +11,14 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 196's bundles. 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1140: a law's end told before it runs, in shadow
+## 1141: a bundle's reading, or the clean-up that is left
 
-What 1138 worked out is the start: which starts are locked and whether empty stays empty are certain. The rest from the degree at which a node's energy is least (78% right with nothing fitted, `docs/ROADMAP.md`), then what
-else the couplings say, judged on laws not used to make it, the 13 late endings among them. On a class's page, the terms that make it and the ones never seen in it (the operator, 2026-12-22 20:03: "what terms are able to
-make this class and what terms have never been seen to make this"). Every told end stands beside each run (`operations/told_ahead.py`) and decides nothing.
+If a bundle of 197 or 198 has come, it is read first (below). If none has: what 1142 was kept for and needs no bundle. The stored word "full" becomes what the pages already say; "kept" is split into locked and the share left; both with the class
+numbers they carry, by one migration a 197 folder comes through whole. And half of it is folding, as every build's.
+
+**What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
+If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
+which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
 
 ## 198's or 197's first bundle, whichever build is open when it comes
 

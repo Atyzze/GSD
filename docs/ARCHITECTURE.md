@@ -1808,6 +1808,17 @@ below, times the nodes, times the price of a move there, grown as other laws' gr
 in `resources/readings/price_of_a_move.json` until twenty have ended), and when its graph stops changing (`course.settled`, told only where a look
 at twice that length still agreed). Where it cannot: its first size, no smaller size certified, none timed.
 
+**How a law ends, told before it runs** (1140, `research/ends_told.py`; nothing is decided by it). At zero temperature a start every single move of which costs energy stays as it is: certain. For every other start a
+law is a row of numbers worked out from its terms (what one link more costs a node of degree 0, 1 and 2 and of the degree where its energy is least; that degree; the cheapest addition, removal and swap from that
+start; its temperature against those costs; which shapes its terms cost or pay for), and the nine classed laws nearest to it are looked up: the word most of them ended as is told, with their share. The locality and
+the share of swaps were tried among the numbers and told nothing more, so they are not in. Each time a folder writes its dex, `operations/ends_shadow.py` tells the laws classed since the last one by the laws that one
+held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told" under "on paper". A start that was not read
+tells nothing and is not judged.
+
+**Which terms make a class** (1140, `classes/links.py`). A term is named with its side: it costs (weight above zero) or pays. What is counted is sets of such terms, not laws, since the laws of one set are often near
+copies. A term makes an end where the sets that reached it hold it more often than a blind draw of as many sets would (hypergeometric), and never makes it where none holds it though a blind draw would; the bar is one in
+twenty for the whole table at once. What a class's sets do not hold and chance may explain is listed apart. On each class's page, and for every term under the classes.
+
 **The shadow of both** (`operations/told_ahead.py`, `gsd-told-ahead-2` from 1130; the paper's alone at 1128): every finished run is read once from its own row
 (`seed_chains.chains_json`), two minutes after it was committed, a bounded number a pass, and set beside what the paper says of its start and beside
 the forecast made from the runs that had ended when it began. The tallies, every wrong call and the prices learned are one flag, `told_ahead`; the
