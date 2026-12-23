@@ -20,7 +20,7 @@ from graph_scale_dynamics.research import limit_sweep as LS  # noqa: E402
 def one(law: str, spec: dict) -> tuple[str, dict, float]:
     from graph_scale_dynamics.services.worker import engine_rs
     began = time.monotonic()
-    return law, LS.Sweep(spec, LS.on_engine(law, engine_rs.run_simulation)).reading(), time.monotonic() - began
+    return law, LS.Sweep(spec, LS.OnEngine(law, engine_rs.run_simulation)).reading(), time.monotonic() - began
 
 
 def chosen(document: dict, asked: list[str]) -> dict[str, dict]:
@@ -44,6 +44,15 @@ def summed(laws: dict[str, dict], made: dict[str, dict]) -> str:
             f"{sum(edge['kind'] == LS.LOCK for edge in first)} of {len(first)} on its edge. {sum(edge['again'] for edge in edges)} of {len(edges)} the same on another seed")
 
 
+def seeds(made: dict[str, dict]) -> str:
+    found = [(law, start, by) for law, reading in made.items() for start, by in (reading.get("seeds") or {}).items()]
+    if not found:
+        return "no law was run on more seeds"
+    split = [(law, start, by) for law, start, by in found if len(by) > 1]
+    return (f"as drawn, on {sum(found[0][2].values())} seeds: {len(split)} of {len(found)} starts end more than one way, on {len({law for law, _start, _by in split})} of {len({law for law, _start, _by in found})} laws"
+            + "".join(f"\n  {law[:12]} {start}: " + ", ".join(f"{word} {count}" for word, count in sorted(by.items(), key=lambda one: -one[1])) for law, start, by in split))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="tools/class_limits.py: see docs/TOOLS.md")
     parser.add_argument("dex", help="a dex: its .zip or its folder")
@@ -63,16 +72,18 @@ def main(argv: list[str] | None = None) -> int:
         held = json.loads(args.read.read_text(encoding="utf-8"))["laws"]
         every = chosen(D.read_part(args.dex), list(held))
         print(summed(every, {law: reading for law, reading in held.items() if law in every}))
+        print(seeds(held))
         return 0
     made: dict[str, dict] = {}
     with ProcessPoolExecutor(args.workers) as pool:
         for done in as_completed([pool.submit(one, law, spec) for law, spec in laws.items()]):
             law, reading, seconds = done.result()
             made[law] = reading
-            print(f"{law[:12]}: {reading['runs']:,} runs, {seconds / 60.0:.1f} min; {len(made)} of {len(laws)} laws", flush=True)
+            print(f"{law[:12]}: {reading['runs']:,} runs, {reading['told']:,} more told by them, {seconds / 60.0:.1f} min; {len(made)} of {len(laws)} laws", flush=True)
             if args.json:
                 args.json.write_text(json.dumps({"contract": LS.CONTRACT, "n": LS.AT_N, "sweeps": LS.SWEEPS, "laws": made}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
     print(summed(laws, made))
+    print(seeds(made))
     return 0
 
 

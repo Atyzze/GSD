@@ -47,6 +47,19 @@ def weights(spec: dict, n: int = AT_N) -> list[float]:
     return [float(coefficient(term, int(n))) for term in spec["terms"]]
 
 
+def worth(held: list[float], counts) -> float:
+    return math.fsum(c * count for c, count in zip(held, counts, strict=True))
+
+
+def locked(held: list[float], table: dict) -> list[str]:
+    return [name for name in starts() if not isinstance(table[name], str) and all(worth(held, counts) > 0 for _kind, counts in table[name])]
+
+
+def end_told(spec: dict, n: int = AT_N) -> str:
+    least = least_degree(spec, n)
+    return DS.NO_DEGREE if least is None else ends_at(least)
+
+
 def between(rows, held: list[float], i: int) -> tuple | None:
     low, high = (-math.inf, None), (math.inf, None)
     for row in rows:
@@ -113,8 +126,8 @@ def limits(spec: dict, n: int = AT_N) -> dict:
     held, zero = weights(spec, n), FP.zero_temperature(spec)
     table = {name: rows_of(spec, name, n) for name in starts()}
     unread = {name: found for name, found in table.items() if isinstance(found, str)}
-    locked = [name for name in starts() if name not in unread and all(math.fsum(c * r for c, r in zip(held, counts, strict=True)) > 0 for _kind, counts in table[name])]
-    out = {"contract": CONTRACT, "n": int(n), "zero_temperature": zero, "locked": locked, "least_degree": least_degree(spec, n), "parameters": []}
+    stay = locked(held, table)
+    out = {"contract": CONTRACT, "n": int(n), "zero_temperature": zero, "locked": stay, "least_degree": least_degree(spec, n), "parameters": []}
     if unread:
         out["unread"] = unread
     if not zero:
@@ -128,7 +141,7 @@ def limits(spec: dict, n: int = AT_N) -> dict:
             if found is None:
                 continue
             (low, by_low), (high, by_high) = found
-            if name in locked:
+            if name in stay:
                 sides = (("down", low, by_low, LEAVES), ("up", high, by_high, LEAVES))
             else:
                 sides = (("up", low, by_low, ENTERS),) if low >= held[i] else (("down", high, by_high, ENTERS),)
@@ -196,5 +209,5 @@ def page(spec: dict, n: int = AT_N) -> dict:
     return out
 
 
-__all__ = ["AT_CAP", "AT_N", "CAP", "CONTRACT", "EMPTIES", "ENTERS", "LEAVES", "MOVES", "PIECES", "RULE", "STRINGS", "WEB", "between", "ends_at", "heat", "in_words",
-           "least_degree", "limits", "name_of", "page", "rows_of", "starts", "weights"]
+__all__ = ["AT_CAP", "AT_N", "CAP", "CONTRACT", "EMPTIES", "ENTERS", "LEAVES", "MOVES", "PIECES", "RULE", "STRINGS", "WEB", "between", "end_told", "ends_at", "heat", "in_words",
+           "least_degree", "limits", "locked", "name_of", "page", "rows_of", "starts", "weights", "worth"]

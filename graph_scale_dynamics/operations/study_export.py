@@ -11,7 +11,7 @@ from graph_scale_dynamics.operations import helper_program
 CONTRACT = "gsd-study-export-1"
 MODULE = "graph_scale_dynamics.operations.study_export"
 FLAG, LOG = "study_export", "study_export.log"
-SAID = ("every row of this folder in one archive: its laws, runs, readings, decisions and draws, and how it ran; read in one "
+SAID = ("the log, every row of this folder in one archive: its laws, runs, readings, decisions and draws, and how it ran; read in one "
         "snapshot while the fleet runs on")
 STOPPED, LOST = "stopped here", "its program ended without a word: see var/log/study_export.log"
 

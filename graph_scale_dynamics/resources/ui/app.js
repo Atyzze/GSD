@@ -1513,7 +1513,7 @@ function studyExportHtml(x,admin){
   const s=(x||{}).step,making=(x||{}).state==='making';
   const said=making?`making it${s&&s.of?`: step ${esc(s.index)} of ${esc(s.of)}, ${esc(s.words||'')}`:''}${x.started?` \u00b7 ${liveClock(new Date(1000*x.started).toISOString())}`:''}`
     :(x||{}).state==='failed'?`<span class=warn>not made: ${esc(x.why||'')}</span>`:(x||{}).state==='made'?`made in ${esc(durationText(x.took))}`:'';
-  const button=!admin?'':making?'<button type=button class=gsd-control id=studyExportStop data-admin-write>stop</button>':'<button type=button class=gsd-control id=studyExportStart data-admin-write>export every row</button>';
+  const button=!admin?'':making?'<button type=button class=gsd-control id=studyExportStop data-admin-write>stop</button>':'<button type=button class=gsd-control id=studyExportStart data-admin-write>make the log</button>';
   return `<span class=muted>${said}</span> ${button}`;}
 function studySizesHtml(o){
   const rows=(o.sizes||[]).map(z=>`<tr><td class=num>${esc(studyCount(z.n))}</td><td class=num>${studyCount(z.done)}</td><td class=num>${studyCount(z.leased)}</td><td class=num>${studyCount(z.queued)}</td><td class=num>${studyCount(z.failed)}</td><td class=num>${studyHours(z.hours)}</td><td class=num>${studyHours(z.given_up_hours)}</td></tr>`).join('');
@@ -1532,7 +1532,7 @@ async function pressStudyExport(action){try{await SYS.postJson('/api/study-bundl
 function renderStudyBundles(list,admin){const box=document.getElementById('studyBundles');if(!box)return;
   const rows=list.map(b=>{const laws=(b.campaigns||[]).reduce((s,c)=>s+(+c.laws||0),0),runs=(b.campaigns||[]).reduce((s,c)=>s+(+c.graphs||0),0);
     return `<tr><td>${localTimeHtml(b.built_utc)}</td><td><a href="${esc(SYS.route('/reports/study/bundles/'+encodeURIComponent(b.filename)))}" download>${esc(b.filename)}</a></td><td class=num>${esc(fmtBytes(b.bytes))}</td><td class=num>${esc(b.build_number??'')}</td><td class=num>${studyCount(laws)}</td><td class=num>${studyCount(runs)}</td><td>${admin?`<button type=button class="gsd-control study-delete" data-study-delete="${esc(b.filename)}">delete</button>`:''}</td></tr>`}).join('');
-  box.innerHTML=(studyNote?`<div>${studyNote}</div>`:'')+(rows?`<table class="bundle-table study-table"><thead><tr><th>made</th><th>archive</th><th class=num>size</th><th class=num>build</th><th class=num>laws</th><th class=num>runs</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class=muted>no archive made yet</div>');
+  box.innerHTML=(studyNote?`<div>${studyNote}</div>`:'')+(rows?`<table class="bundle-table study-table"><thead><tr><th>made</th><th>log</th><th class=num>size</th><th class=num>build</th><th class=num>laws</th><th class=num>runs</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class=muted>no log made yet</div>');
   box.onclick=e=>{const b=e.target&&e.target.closest?e.target.closest('[data-study-delete]'):null;if(b)deleteStudyBundle(b.getAttribute('data-study-delete'))}}
 async function deleteStudyBundle(filename){
   if(!filename||!window.confirm(`Delete ${filename} from disk? It cannot be undone.`))return;
