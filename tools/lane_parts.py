@@ -54,8 +54,8 @@ def name_of(part: list[str]) -> str:
     return hashlib.sha256("\n".join(part).encode("utf-8")).hexdigest()[:24]
 
 
-def passed(folder: Path, part: list[str]) -> bool:
-    return (folder / f"{name_of(part)}.passed").is_file() and (folder / f"{name_of(part)}.xml").is_file()
+def passed(folder: Path) -> dict[Path, list[str]]:
+    return {mark.with_suffix(".xml"): mark.read_text(encoding="utf-8").split() for mark in sorted(folder.glob("*.passed")) if mark.with_suffix(".xml").is_file()}
 
 
 def joined(junits: list[Path], target: Path) -> Path:
@@ -68,22 +68,21 @@ def joined(junits: list[Path], target: Path) -> Path:
 
 
 def run(folder: Path, junit: Path, files: list[str], durations: dict, pytest: list[str], *, call=subprocess.call) -> int:
-    status, made, taken = 0, [], 0
-    for part in parts(files, durations):
+    before = passed(folder)
+    done = {name for names in before.values() for name in names}
+    status, made = 0, [mine for mine, names in before.items() if names and names[0] in files]
+    for part in parts([name for name in files if name not in done], durations):
         mine = folder / f"{name_of(part)}.xml"
-        if passed(folder, part):
-            taken += 1
-        else:
-            mine.unlink(missing_ok=True)
-            code = call([*pytest, f"--junitxml={mine}", "-o", "junit_family=xunit2", *part], cwd=ROOT, env=owned_env())
-            if code == 0 and mine.is_file():
-                (folder / f"{name_of(part)}.passed").touch()
-            status = status or code
-            if not mine.is_file():
-                return status or 1
+        mine.unlink(missing_ok=True)
+        code = call([*pytest, f"--junitxml={mine}", "-o", "junit_family=xunit2", *part], cwd=ROOT, env=owned_env())
+        if code == 0 and mine.is_file():
+            mine.with_suffix(".passed").write_text("\n".join(part) + "\n", encoding="utf-8")
+        status = status or code
+        if not mine.is_file():
+            return status or 1
         made.append(mine)
     joined(made, junit)
-    print(f"{taken} of {len(made)} parts had passed on this same tree before", flush=True)
+    print(f"{len(done & set(files))} of {len(files)} files had passed on this same tree before", flush=True)
     return status
 
 

@@ -42,4 +42,4 @@ Nothing new. Merge 1135, then this. Put `apply_build.py`, sent beside this build
 
 ## Verification
 
-GATE_RESULT
+5148 passed, 41 skipped in 241.79s (3 lanes at once); the capacity lane, alone after it: 6 passed in 184.04s (0:03:04)
