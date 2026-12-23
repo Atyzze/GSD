@@ -39,7 +39,7 @@ their first line whether it may be started for one. Each run takes a folder that
     ./tools/setup_host.sh --verify
     uv run python main.py run --study <id>       # a design the tree holds; how each past study was started: docs/agent/past/STUDIES_STARTED.md
 
-**When it is done** every batch reads **done**: press **export every row** on the System page and send
+**When it is done** every batch reads **done**: press **make the log** on the System page and send
 `study_<id>_<utc>.zip`; it carries the supervisor's log (`evidence/supervisor_tail.log`, its last 2,000 lines). If it has not ended when you want the host back, stop it and
 make the bundle anyway. Delete the folder once the build that read it is delivered.
 
@@ -225,7 +225,7 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 
 The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
 runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
-the last 24 hours (`observability/study_operations.py`). **export every row** makes one archive of every row the folder
+the last 24 hours (`observability/study_operations.py`). **make the log**, under **Log**, makes one archive (`log_<study>_<time>.zip`; `study_...` before 1140) of every row the folder
 holds, `var/reports/study/bundles/study_<study>_<utc>.zip` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
 The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
 says its step of six; **stop** ends it and makes nothing; an export that fails says why there, with its log in
