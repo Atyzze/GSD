@@ -1,0 +1,108 @@
+{
+ "contract": "gsd-known-runs-criterion-1",
+ "question": "Can the run of a blind law be known before it starts, with no wrong call, from the runs of the laws drawn before it?",
+ "rule": "a run takes or refuses each move by whether the law's couplings times the counts the move changes lies under a bound that the moves and the random numbers set and the law does not. So one run bounds every law that would have run it: the laws that take and refuse the same changes. A new law inside those bounds is told: it runs that run, to the bit. All laws of a cell share their moves and their random numbers",
+ "committed_before": "any law of these search seeds was drawn or run; the mended tool was tried on the first test's three failing cells alone",
+ "committed_utc": "2026-12-23T03:57:00Z",
+ "stream": "known runs",
+ "mean_degree_cap": 32.0,
+ "cells": [
+  {
+   "name": "zero temperature, N=64",
+   "search_seed": 20261224,
+   "n": 64,
+   "seed": 41,
+   "sweeps": 480,
+   "laws": 800,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  },
+  {
+   "name": "zero temperature with local moves, N=64",
+   "search_seed": 20261225,
+   "n": 64,
+   "seed": 42,
+   "sweeps": 480,
+   "laws": 300,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.425,
+     "delete": 0.425,
+     "swap": 0.15
+    },
+    "locality": 0.5
+   }
+  },
+  {
+   "name": "zero temperature, N=256",
+   "search_seed": 20261226,
+   "n": 256,
+   "seed": 43,
+   "sweeps": 240,
+   "laws": 200,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  },
+  {
+   "name": "zero temperature, N=1,024",
+   "search_seed": 20261227,
+   "n": 1024,
+   "seed": 44,
+   "sweeps": 120,
+   "laws": 60,
+   "zero_temperature": true,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  },
+  {
+   "name": "a finite temperature, N=64",
+   "search_seed": 20261228,
+   "n": 64,
+   "seed": 45,
+   "sweeps": 240,
+   "laws": 300,
+   "zero_temperature": false,
+   "moves": {
+    "move_mix": {
+     "add": 0.35,
+     "delete": 0.35,
+     "swap": 0.3
+    }
+   }
+  }
+ ],
+ "bars": {
+  "wrong": 0,
+  "fleet_graph_differs_at_zero_temperature": 0,
+  "repeats_told": 0.99,
+  "late_laws_told_whole": {
+   "cell": "zero temperature, N=64",
+   "blocks": 4,
+   "share": 0.45
+  }
+ },
+ "not_predicted": "how many laws a finite temperature lets be told, and past the length the earlier run went none is; how the share grows past 800 laws; anything above N=1,024 or for a law with the curvature term",
+ "supersedes": [
+  "graph_scale_dynamics/resources/readings/known_runs_criterion.json"
+ ],
+ "why_again": "the first test failed: 12 wrong calls (known_runs_judged_1.json), a fault of the tool's counting and not of the rule. The tool now writes down only the counts the run's own law weighs, so a law with another such term is not told by it",
+ "how_the_bars_are_read": "wrong: a law told to run an earlier run and that ran another, over every cell. repeats_told: of the runs that repeat an earlier one whose counts cover the law, the share told before they ran. fleet_graph_differs: under the fleet's own rules for when a run ends, a told law that ends on another graph than the law that told it, at zero temperature. late_laws_told_whole: of the last 200 laws of the first cell, the share told from all eight starts"
+}
