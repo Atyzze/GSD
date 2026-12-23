@@ -12,10 +12,7 @@ import math
 from pathlib import Path
 
 from graph_scale_dynamics.db.repo import Repo
-from graph_scale_dynamics.research.landscape_audit import CONNECTIVITY_FLOOR
-from graph_scale_dynamics.research.stability_score import (
-    STABILITY_SCORE_CONTRACT, contracting_probes, metric_class_diagnostic,
-)
+from graph_scale_dynamics.research.numeric import finite as _finite
 from graph_scale_dynamics.scaleflow.probes import PROBES
 from graph_scale_dynamics.scheduling.base_block import (
     BASE_BLOCK_CONTRACT,
@@ -24,6 +21,7 @@ from graph_scale_dynamics.scheduling.base_block import (
 from graph_scale_dynamics.domain.model import content_hash
 from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 
+CONNECTIVITY_FLOOR = 0.90
 OP_SHORT = {"edge_count": "E", "degree_anchor": "(d-{k})²", "degree_anchor_abs": "|d-{k}|",
             "degree_square_sum": "Σd²", "degree_cube_sum": "Σd³", "degree_fourth_sum": "Σd⁴",
             "degree_neighbor_gradient": "Σₑ(Δd)²", "wedge_count": "Λ",
@@ -80,61 +78,17 @@ def reading_support(entry: dict, metric: str, n) -> dict | None:
             "of": of or None, "refused_above": above}
 
 
-def _score_candidate(entry: dict, *, floors: dict, phenotype: dict | None = None,
-                     base_rungs: frozenset[int] | None = None,
-                     floors_by_n: dict | None = None,
-                     connectivity_floor: float | None = None,
-                     control_reference: dict | None = None) -> dict:
-    from graph_scale_dynamics.research.score_door import score_evidence
+def named(entry: dict, *, reference: dict | None, phenotype: dict | None = None, base_rungs: frozenset[int] | None = None,
+          connectivity_floor: float = CONNECTIVITY_FLOOR) -> dict:
+    from graph_scale_dynamics.research import control_family as C
+    rungs = [int(r["n"]) for r in entry.get("rungs") or [] if r.get("n") is not None]
     if phenotype and phenotype.get("contract") == BASE_BLOCK_CONTRACT:
-        scored = score_evidence(phenotype=phenotype, floors=floors, floors_by_n=floors_by_n,
-                                 connectivity_floor=connectivity_floor,
-                                 control_reference=control_reference)
-        return {"score_status": "base", "score_model": STABILITY_SCORE_CONTRACT,
-                "source": "phenotype", "blocks": scored["blocks"], "buckets": scored["buckets"],
-                "control_family": scored.get("control_family") or {},
-                "plateau_break": scored.get("plateau_break") or {},
-                "valid_rungs": scored["valid_rungs"], "evidence": {"measured_base_rungs": len(phenotype.get("base_sizes") or []),
-                                                             "top_rung": _top_rung(
-                                                                 list(phenotype.get("per_n") or phenotype.get("base_sizes") or [])
-                                                                 + list(phenotype.get("extension_sizes") or [])
-                                                                 + [r.get("n") for r in entry.get("rungs") or []])}}
-    base_rungs = base_rungs or frozenset(DEFAULT_BASE_SIZES)
-    rows = sorted((r for r in entry.get("rungs") or [] if r.get("n") in base_rungs),
-                  key=lambda r: int(r["n"]))
-    scored = score_evidence(
-        rows=[{"n": r["n"], "summary": r.get("summary") or {},
-          "terminal_classification": r.get("terminal_classification")} for r in rows],
-        floors=floors, connectivity_floor=(CONNECTIVITY_FLOOR if connectivity_floor is None else connectivity_floor),
-        floors_by_n=floors_by_n, control_reference=control_reference,
-    )
-    depth = len(rows)
-    return {
-        "score_status": "base" if depth >= len(base_rungs) else "partial",
-        "score_model": STABILITY_SCORE_CONTRACT,
-        "source": "rung_summaries",
-        "blocks": scored["blocks"],
-        "buckets": scored["buckets"],
-        "valid_rungs": scored["valid_rungs"],
-        "control_family": scored.get("control_family") or {},
-        "plateau_break": scored.get("plateau_break") or {},
-        "evidence": {"measured_base_rungs": depth,
-                     "top_rung": _top_rung([r.get("n") for r in entry.get("rungs") or []])},
-    }
-
-def stability_fields(score: dict) -> dict:
-    return {
-        "stability_valid_rungs": score["valid_rungs"],
-        "stability_control_family": (score.get("control_family") or {}).get("family"),
-        "stability_plateau_break": ((score.get("plateau_break") or {}).get("breaks") or [None])[-1],
-        "stability_top_rung": (score.get("evidence") or {}).get("top_rung"),
-        "stability_contracting_probes": contracting_probes(score.get("buckets")),
-        "stability_contracting_tier": len(contracting_probes(score.get("buckets"))),
-    }
-
-
-def in_contracting_band(point: dict) -> bool:
-    return bool(point.get("stability_contracting_probes"))
+        vectors = C.vectors_of_phenotype(phenotype)
+        rungs += [int(n) for n in phenotype.get("per_n") or ()] + vectors["sizes"]
+    else:
+        rows = [r for r in entry.get("rungs") or [] if r.get("n") in (base_rungs or frozenset(DEFAULT_BASE_SIZES))]
+        vectors = C.vectors_of_rungs(sorted(rows, key=lambda r: int(r["n"])), connectivity_floor)
+    return {"control_family": C.family_of(vectors, reference), "plateau_break": C.broken_plateau(vectors), "top_rung": max(rungs, default=None)}
 
 
 ENGINE_CLASSES = ("priority_1", "running", "held", "undecided", "finished")
@@ -178,25 +132,7 @@ def withheld_readings(entry: dict, point: dict) -> dict:
     return out
 
 
-TOP_BAND_MIN_TIER = 3
 ALL_PROBES_TIER = 4
-
-
-def contracting_tier(point: dict) -> int:
-    return len(point.get("stability_contracting_probes") or ())
-
-
-def einstein_reading(point: dict) -> dict | None:
-    from graph_scale_dynamics.observability import law_score as _law_score
-    values = {"d_s": point.get("d_s_estimate"), "d_V": point.get("d_v_estimate"),
-              "d_B": point.get("d_b_estimate"), "d_w": point.get("d_w_estimate")}
-    if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)) for v in values.values()):
-        return None
-    off = _law_score.residual({k: float(v) for k, v in values.items()})
-    if off is None:
-        return None
-    allowed = _law_score.tau()
-    return {"residual": round(off, 4), "tau": allowed, "agree": off <= allowed}
 
 
 def band_of_items(items: dict | None) -> str:
@@ -222,25 +158,6 @@ def score_bands(point: dict) -> None:
     point["landscape_band_with_lattices"] = band_of_items(every)
     point["settled_probes"] = settled_probes(twins)
     point["settled_probes_with_lattices"] = settled_probes(every)
-    point["contracting_band"] = point["landscape_band"] in SETTLED_BANDS
-
-
-def landscape_band(point: dict) -> str:
-    if (point.get("law_score") or {}).get("parts") is not None:
-        score_bands(point)
-        return point["landscape_band"]
-    tier = contracting_tier(point)
-    if tier >= ALL_PROBES_TIER:
-        found = einstein_reading(point)
-        point["einstein"] = found
-        return BAND_EINSTEIN if found and found["agree"] else BAND_TIER4
-    if tier >= TOP_BAND_MIN_TIER:
-        return BAND_TIER3
-    if tier == 2:
-        return BAND_TIER2
-    if in_contracting_band(point):
-        return BAND_CONTRACTING
-    return BAND_FLOWING
 
 
 def gates_ledger(repo, spec: dict, *, campaign_id: str | None = None, top: list | None = None) -> dict | None:
@@ -309,8 +226,7 @@ def scored_refusal(row: dict) -> dict:
             "d_v_source": None, "d_b_estimate": None, "d_b_source": None, "d_w_estimate": None, "d_w_source": None,
             "unfiltered": bool(row.get("unfiltered")), "mean_degree": row.get("mean_degree"),
             "limit_hits": row.get("limit_hits") or [], "small_world_fraction": None, "known_type": row.get("known_type"),
-            "stability_contracting_probes": [], "stability_contracting_tier": 0,
-            "contracting_band": False, "landscape_band": NO_READING_FROM_EMPTY,
+            "settled_probes": [], "landscape_band": NO_READING_FROM_EMPTY,
             "law_score": row.get("law_score"), **({"recorded": row["recorded"]} if row.get("recorded") else {})}
 
 
@@ -323,7 +239,7 @@ def reading_lost_at(entry: dict) -> int | None:
     return top if read_at is not None and top > read_at else None
 
 
-SMALL_WORLD_FROM = 1024
+SMALL_WORLD_FROM, SMALL_WORLD_RUNGS = 1024, 3
 
 
 def _mean(summary: dict, key: str):
@@ -332,16 +248,20 @@ def _mean(summary: dict, key: str):
 
 
 def small_world(entry: dict, connectivity_floor: float | None = None) -> dict | None:
-    rows = [r for r in entry.get("rungs") or []
-            if r.get("n") is not None and int(r["n"]) >= SMALL_WORLD_FROM]
-    summaries = [r.get("summary") or {} for r in rows]
-    found = metric_class_diagnostic([_mean(x, "half_volume_radius") for x in summaries],
-                                    [_mean(x, "connected_fraction") for x in summaries],
-                                    [int(r["n"]) for r in rows], connectivity_floor=connectivity_floor)
+    from graph_scale_dynamics.scaleflow.ladder import radius_scaling_dimension
+    rungs = []
+    for row in entry.get("rungs") or []:
+        summary = row.get("summary") or {}
+        radius, connected = _finite(_mean(summary, "half_volume_radius")), _finite(_mean(summary, "connected_fraction"))
+        if row.get("n") is None or int(row["n"]) < SMALL_WORLD_FROM or not radius or radius < 0 or not connected or connected < 0:
+            continue
+        if connectivity_floor is None or connected >= float(connectivity_floor):
+            rungs.append({"n": int(row["n"]), "component_size": max(1.0, connected * int(row["n"])), "half_volume_radius": radius})
+    found = radius_scaling_dimension(rungs) if len(rungs) >= SMALL_WORLD_RUNGS else {}
     if found.get("verdict") != "no_metric_structure":
         return None
-    return {"sizes": found.get("sizes"), "radius_growth": found.get("radius_growth"),
-            "volume_growth": found.get("volume_growth"),
+    short = lambda key: round(found[key], 4) if isinstance(found.get(key), float) else found.get(key)  # noqa: E731
+    return {"sizes": [row["n"] for row in rungs], "radius_growth": short("radius_growth"), "volume_growth": short("volume_growth"),
             "reading": "its radius grows like ln N on the rungs its readings come from: a small world, no "
                        "dimension to read, so no probe counts as settled"}
 
@@ -350,19 +270,7 @@ def apply_small_world(point: dict, entry: dict, connectivity_floor: float | None
     found = small_world(entry, connectivity_floor)
     if found is not None:
         point["small_world"] = found
-        point["stability_contracting_probes"] = []
-        point["stability_contracting_tier"] = 0
     return point
-
-
-def _top_rung(ns) -> int | None:
-    values = []
-    for value in (ns or []):
-        try:
-            values.append(int(value))
-        except (TypeError, ValueError):
-            continue
-    return max(values) if values else None
 
 
 def _classification(summary, limits) -> str | None:
@@ -371,7 +279,7 @@ def _classification(summary, limits) -> str | None:
     return stored or classification_from_summary(summary or {}, limits)
 
 
-def chain_point(cid: str, entry: dict, score: dict, meta: dict, law_score: dict | None,
+def chain_point(cid: str, entry: dict, found: dict, meta: dict, law_score: dict | None,
                 connectivity_floor: float | None) -> dict:
     point = {"candidate_id": cid, "state": meta.get("state"), "law": meta.get("law"),
              "ensemble_code": meta.get("ensemble_code"), "terms": meta.get("terms") or [],
@@ -383,16 +291,15 @@ def chain_point(cid: str, entry: dict, score: dict, meta: dict, law_score: dict 
     top = ((entry.get("rungs") or [{}])[-1].get("summary")) or {}
     point["mean_degree"] = (top.get("mean_degree") or {}).get("mean") if isinstance(top.get("mean_degree"), dict) else None
     point["small_world_fraction"] = top.get("small_world_fraction")
-    point.update(stability_fields(score))
+    point.update(found)
     apply_small_world(point, entry, connectivity_floor)
     point["law_score"] = law_score
-    point["contracting_band"] = in_contracting_band(point)
-    point["landscape_band"] = landscape_band(point)
+    score_bands(point)
     return point
 
 
-def chain_landscape(rows, spec: dict, by_id: dict, candidate_meta: dict, *, board, floors, base_rungs,
-                    floors_by_n, connectivity_floor, control_reference) -> dict:
+def chain_landscape(rows, spec: dict, by_id: dict, candidate_meta: dict, *, board, base_rungs,
+                    connectivity_floor, control_reference) -> dict:
     from graph_scale_dynamics.domain import chain_list as CL
     from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.observability import law_score as _law_score, score_board as _score_board
@@ -410,12 +317,11 @@ def chain_landscape(rows, spec: dict, by_id: dict, candidate_meta: dict, *, boar
             entry = {"rungs": rungs}
             if not any(row.get(probe) is not None for row in rungs for probe in PROBES):
                 continue
-            score = _score_candidate(entry, floors=floors, base_rungs=base_rungs, floors_by_n=floors_by_n,
-                                     connectivity_floor=connectivity_floor, control_reference=control_reference)
+            found = named(entry, reference=control_reference, base_rungs=base_rungs, connectivity_floor=connectivity_floor)
             top_n = max((int(r["n"]) for r in by_id[cid].get("rungs") or []), default=None)
             law = (_score_board.of(board, cid, top_n) if top_n is not None and top_n >= _law_score.LADDER[0]
                    else _law_score.zero(top_n))
-            drawn.append(chain_point(cid, entry, score, candidate_meta.get(cid) or {}, law, connectivity_floor))
+            drawn.append(chain_point(cid, entry, found, candidate_meta.get(cid) or {}, law, connectivity_floor))
         points[shown] = drawn
         counts[shown] = {"measured_candidates": len(drawn),
                          "band_candidates": {band: sum(1 for p in drawn if p["landscape_band"] == band)
@@ -491,15 +397,11 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
             "unfiltered": cid in unfiltered_ids,
         }
 
-    from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
-    from graph_scale_dynamics.research.stability_score import TOLERANCE_MULTIPLIER
     from graph_scale_dynamics.calibration import durable_artifact_path, load_table
     from graph_scale_dynamics.scheduling.limits import connectivity_floor as _limits_conn_floor
     _spec_conn_floor = _limits_conn_floor(campaign["spec"])
     _table = load_table(durable_artifact_path())
-    floors = noise_floors(_table)
-    floors_by_n = noise_floors_by_n(_table)
-    from graph_scale_dynamics.research.stability_score import control_family_reference
+    from graph_scale_dynamics.research.control_family import control_family_reference
     _control_reference = control_family_reference(_table) if by_id else None
     phenotype_by_id: dict[str, dict] = {}
     for row in repo.conn.execute(
@@ -550,10 +452,8 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
                 "top_classification": _classification(top_summary, _spec_limits),
             })
             continue
-        score = _score_candidate(entry, floors=floors, phenotype=phenotype_by_id.get(cid),
-                                 base_rungs=base_rungs, floors_by_n=floors_by_n,
-                                 connectivity_floor=_spec_conn_floor,
-                                 control_reference=_control_reference)
+        found = named(entry, reference=_control_reference, phenotype=phenotype_by_id.get(cid), base_rungs=base_rungs,
+                      connectivity_floor=_spec_conn_floor)
         point = {
             "candidate_id": cid,
             "state": (candidate_meta.get(cid) or {}).get("state"),
@@ -580,19 +480,16 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
             "readings_from": {probe: reading_support(entry, metric, n) for probe, metric, n in (
                 ("d_s", "d_s", ds_n), ("d_V", "d_V", dh_n), ("d_B", "d_B", db_n), ("d_w", "d_w", dw_n))
                 if n is not None},
-            **stability_fields(score),
+            **found,
         }
         lost_at = reading_lost_at(entry)
         if lost_at is not None:
             point["d_s_reading_lost_at"] = lost_at
-            point["stability_contracting_probes"] = [p for p in point["stability_contracting_probes"] if p != "d_s"]
-            point["stability_contracting_tier"] = len(point["stability_contracting_probes"])
         apply_small_world(point, entry, _spec_conn_floor)
         top_n = max((int(r["n"]) for r in entry.get("rungs") or []), default=None)
         point["law_score"] = (_score_board.of(board, cid, top_n) if top_n is not None and top_n >= _law_score.LADDER[0]
                               else _law_score.zero(top_n))
-        point["contracting_band"] = in_contracting_band(point)
-        point["landscape_band"] = landscape_band(point)
+        score_bands(point)
         if point["landscape_band"] in SETTLED_BANDS and not point.get("small_world"):
             withheld = withheld_readings(entry, point)
             if withheld:
@@ -601,8 +498,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
         scored.append(point)
     every_chain = chain_landscape(
         repo.conn.execute(_chains.ROWS_SQL, (str(campaign_id), version)).fetchall(), campaign["spec"], by_id,
-        candidate_meta, board=board, floors=floors, base_rungs=base_rungs, floors_by_n=floors_by_n,
-        connectivity_floor=_spec_conn_floor, control_reference=_control_reference)
+        candidate_meta, board=board, base_rungs=base_rungs, connectivity_floor=_spec_conn_floor, control_reference=_control_reference)
     deepest = {cid: max((int(r["n"]) for r in entry.get("rungs") or []), default=0) for cid, entry in by_id.items()}
     for point in [*points, *refused, *(p for drawn in every_chain["points"].values() for p in drawn)]:
         marked(point, marks)
@@ -624,13 +520,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
         "d_V_estimates": sum(1 for p in points if p["d_v_estimate"] is not None),
         "d_B_estimates": sum(1 for p in points if p["d_b_estimate"] is not None),
         "d_w_estimates": sum(1 for p in points if p["d_w_estimate"] is not None),
-        "score_contracting_candidates": sum(1 for p in points if p["stability_contracting_probes"]),
         "small_world_candidates": sum(1 for p in points if p.get("small_world")),
-        "contracting_band_candidates": sum(1 for p in points if p["contracting_band"]),
-        "tier_candidates": {
-            str(tier): sum(1 for p in points if contracting_tier(p) == tier)
-            for tier in range(len(PROBES) + 1)
-        },
         "band_candidates": {
             band: sum(1 for p in points if p["landscape_band"] == band)
             for band in LANDSCAPE_BANDS
@@ -659,19 +549,7 @@ def build_landscape(repo: Repo, campaign_id: str) -> dict:
         "gates_ledger": gates_ledger(repo, campaign["spec"] or {}, campaign_id=str(campaign_id), top=top_candidates),
         "top_candidates": top_candidates,
         "lattice_who": list(LATTICE_WHO),
-        "score_model": {
-            "id": STABILITY_SCORE_CONTRACT,
-            "reporting_only": True,
-            "search_policy_reads_score": False,
-            "definition": ("each probe's and the mean degree's settling over the law's valid rungs and its bucket; "
-                           "a gate (metric class, control family, density) relabels a settled "
-                           "block"),
-            "noise_floors": floors,
-            "noise_floors_by_n": floors_by_n,
-            "tolerance_multiplier": TOLERANCE_MULTIPLIER,
-            "note": "Insight/ranking only. Evaluator, proposer, promoter and scheduler never consult this score.",
-        },
-        "contract": "gsd-authoritative-landscape-3",
+        "contract": "gsd-authoritative-landscape-4",
     }
 
 
@@ -697,7 +575,6 @@ def main(argv=None) -> int:
         "revision": payload["revision"],
         "generated_utc": payload["generated_utc"],
         "counts": payload["counts"],
-        "score_model": payload["score_model"]["id"],
         "contract": payload["contract"],
         **({"inputs": args.inputs} if args.inputs else {}),
     }

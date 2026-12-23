@@ -58,9 +58,9 @@ def test_a_listed_law_without_a_reading_carries_every_field_the_card_reads():
     row = scored_refusal(_refused("c" * 64, 17))
     for key in ("candidate_id", "state", "law", "ensemble_code", "terms", "regime", "law_dynamics", "mean_degree",
                 "limit_hits", "law_score", "d_s_estimate", "d_v_estimate", "d_b_estimate", "d_w_estimate",
-                "stability_contracting_probes", "stability_contracting_tier"):
+                "settled_probes"):
         assert key in row, key
-    assert row["d_s_estimate"] is None and row["stability_contracting_probes"] == []
+    assert row["d_s_estimate"] is None and row["settled_probes"] == []
 
 
 def test_equal_scores_keep_one_order_by_campaign_then_graph_number():

@@ -37,7 +37,7 @@ def test_the_fast_lane_reads_a_change_against_the_build_s_files(tmp_path):
 
 def test_the_two_commands_are_the_release_s_lanes():
     full = gate.command("full")
-    assert full[-5:] == ["--lane", "all", "--require-postgres", "--shards", "auto"], "the release's full lane"
+    assert full[-6:] == ["--lane", "all", "--require-postgres", "--shards", "auto", "--keep"], "the release's full lane"
     assert gate.command("fast")[-3:] == ["--lane", "fast", "--require-postgres"], "against the build's record"
     assert gate.command("fast", since="abc")[-2:] == ["--changed-since", "abc"]
     assert gate.command("full", allow_skips=True)[-1] == "--allow-skips", "a host without a browser"

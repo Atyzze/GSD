@@ -12,10 +12,9 @@ from graph_scale_dynamics.calibration.table import write as write_table
 
 __all__ = ["AUTHORITATIVE_SEEDS", "cell_is_current", "CONTRACT", "SUITE_FAMILIES", "SUITE_VERSION",
            "durable_artifact_path", "non_authoritative_artifact_path", "CalibrationGateError", "ensure_calibration",
-           "resolve_table", "load_table", "write_table", "science_fingerprint", "structure_limits", "gate_cells",
-           "extension_cells", "d_s_margin_bands", "CHANNEL_VALUE_KEYS", "graph_of_a_cell",
-           "readings_judged_as_the_gate_judges", "table_in_force", "cells_of_the_lattice_starts",
-           "counted_on_a_start", "finite_size_fit", "ladder_trend"]
+           "resolve_table", "load_table", "write_table", "science_fingerprint", "structure_limits",
+           "d_s_margin_bands", "CHANNEL_VALUE_KEYS", "graph_of_a_cell", "readings_judged_as_the_gate_judges",
+           "table_in_force", "cells_of_the_lattice_starts", "counted_on_a_start", "finite_size_fit", "ladder_trend"]
 
 
 def science_fingerprint() -> str:
@@ -28,19 +27,6 @@ def structure_limits() -> dict:
         CLIQUE_MAX_N, GAP_MAX_N, LIMITS_BEFORE_531, SQUARE_MAX_N)
     return {"gap_max_n": GAP_MAX_N, "clique_max_n": CLIQUE_MAX_N, "square_max_n": SQUARE_MAX_N,
             "before_531": dict(LIMITS_BEFORE_531)}
-
-
-def gate_cells(table: dict | None) -> dict:
-    from graph_scale_dynamics.calibration.contract import LADDER_EXTENSIONS
-    past = {(family, str(parameter)) for family, parameters in LADDER_EXTENSIONS.items() for parameter in parameters}
-    cells = (table or {}).get("cells") or {}
-    return {key: cell for key, cell in cells.items()
-            if (str((cell or {}).get("family") or ""), str((cell or {}).get("parameter"))) not in past}
-
-
-def extension_cells(table: dict | None) -> dict:
-    gate = gate_cells(table)
-    return {key: cell for key, cell in ((table or {}).get("cells") or {}).items() if key not in gate}
 
 
 def d_s_margin_bands(table: dict | None) -> dict:

@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.operations import dev_mode
-from graph_scale_dynamics.research.stability_score import score_rung_rows
 from graph_scale_dynamics.scheduling.campaign import validate_campaign
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,21 +70,3 @@ def test_default_spec_is_clean_either_way(certified, spec):
         assert validate_campaign(spec) == []
     finally:
         del os.environ[dev_mode.ENV_VAR]
-
-
-def test_score_rung_rows_on_no_rungs_returns_zero_not_indexerror():
-    scored = score_rung_rows([], floors={"d_s": 0.3, "d_V": 0.03, "d_B": 0.12, "d_w": 0.07})
-    assert all(block["score"] == 0.0 for block in scored["blocks"].values())
-    assert set(scored["buckets"].values()) == {"NOT_ATTEMPTED"}
-
-
-def _law(candidate_id: str, family: int, values: list[float], top_n: int,
-         stability_score: float = 25.0) -> dict:
-    sizes = [64, 256, 1024, 4096, 16384][:len(values)]
-    points = [{"n": n, "value": v, "se": 0.1} for n, v in zip(sizes, values, strict=True)]
-    return {"candidate_id": candidate_id, "family_id": family,
-            "family_label": f"fam-{family}", "family_structure": (),
-            "coefficient_vector": [0.1 * len(candidate_id), 0.2], "spec": {},
-            "trajectory": points, "top_n": top_n, "latest_value": points[-1]["value"],
-            "latest_se": 0.1, "flow_slope_per_log_n": 0.05, "latest_drift": 0.01,
-            "stability_score": stability_score}
