@@ -171,6 +171,41 @@ class Sweep:
         return dict(out, runs=self.runs)
 
 
+LOCK, UNLOCKED, TURNS, NEITHER = "a locked start goes at the edge worked out", "a free start is locked at the edge worked out", "at the turn of the least degree", "at no edge worked out"
+ROOM = 0.04
+
+
+def _kind(told: list[dict], locked: set[str], changed, low: float, high: float) -> str:
+    here = [edge for edge in told if low <= edge["at"] <= high]
+    if any(edge["does"] == CL.LEAVES and edge["start"] in locked and edge["start"] in changed for edge in here):
+        return LOCK
+    if any(edge["does"] == CL.ENTERS and edge["start"] in changed for edge in here):
+        return UNLOCKED
+    return TURNS if any(edge["does"] == "ends" for edge in here) else NEITHER
+
+
+def beside_paper(spec: dict, reading: dict, n: int = AT_N, *, tries: int = 40) -> list[dict]:
+    if not FP.zero_temperature(spec):
+        return []
+    told, out = CL.limits(spec, n), []
+    locked = set(told["locked"])
+    for i, row in enumerate(reading.get("weights") or []):
+        for side in ("down", "up"):
+            edge = row[side]
+            if edge.get("other_at") is None:
+                continue
+            value, low, high = float(row["value"]), *sorted((float(edge["same_to"]), float(edge["other_at"])))
+            room, half, edges, changed = ROOM * abs(edge["other_at"] - value), (high - low) / 2.0, told["parameters"][i][side], set(edge["to"])
+            chance: dict[str, float] = {}
+            for t in range(tries):
+                at = value + (edge["other_at"] - value) * (0.4 + 1.2 * (t + 0.5) / tries)
+                kind = _kind(edges, locked, changed, at - half - room, at + half + room)
+                chance[kind] = chance.get(kind, 0.0) + 1.0 / tries
+            out.append({"term": row["term"], "side": side, "kind": _kind(edges, locked, changed, low - room, high + room), "locked_first": bool(locked & changed), "chance": chance,
+                        "again": all((edge.get("again") or {}).get(start) == word for start, word in edge["to"].items())})
+    return out
+
+
 def committed() -> dict[str, dict]:
     import json
 
@@ -226,5 +261,5 @@ def on_engine(law: str, run_simulation, n: int = AT_N, sweeps: int = SWEEPS):
     return word
 
 
-__all__ = ["AT_N", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "committed", "ended",
+__all__ = ["AT_N", "LOCK", "NEITHER", "TURNS", "UNLOCKED", "beside_paper", "CONTRACT", "KEPT", "LOCALITIES", "LOCALITY", "NAME", "RULE", "SEEDS", "STARTS", "SWAP", "SWAPS", "SWEEPS", "Sweep", "TEMPERATURE", "committed", "ended",
            "largest_piece", "on_engine", "with_parameter"]

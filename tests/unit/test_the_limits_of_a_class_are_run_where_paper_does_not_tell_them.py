@@ -63,6 +63,17 @@ def test_a_start_that_two_seeds_end_otherwise_is_left_out():
     assert not sweep.others(LS.SWAP, 0.9, every=True)
 
 
+def test_an_edge_that_is_run_is_set_beside_the_ones_worked_out_and_beside_chance():
+    sweep = LS.Sweep(ANCHORED, by_least_degree)
+    kinds = {(edge["term"], edge["side"]): edge["kind"] for edge in LS.beside_paper(ANCHORED, {"weights": sweep.weights()})}
+    assert kinds[("degree_anchor_abs 32", "up")] == LS.TURNS and kinds[("degree_anchor_abs 32", "down")] == LS.TURNS
+    spec = law(("degree_fourth_sum", None, 0.0113654), ("square_count", None, -7.27957475))
+    lock = LS.beside_paper(spec, {"weights": LS.Sweep(spec, lambda spec, start, seed: CL.PIECES).weights()})
+    assert {edge["kind"] for edge in lock} == {LS.LOCK} and all(edge["locked_first"] and edge["again"] for edge in lock)
+    assert all(abs(sum(edge["chance"].values()) - 1.0) < 1e-9 and edge["chance"].get(LS.LOCK, 0.0) < 0.5 for edge in lock)
+    assert LS.beside_paper(law(("degree_anchor", 4, 1.0), zero=False), {"weights": []}) == []
+
+
 def test_the_shares_of_the_moves_say_from_where_to_where_nothing_changes():
     def word(spec, start, seed):
         return CL.WEB if start == "square" and spec["dynamics"]["locality"] >= 0.75 else CL.EMPTIES if FP.swap_share(spec) == 0 else CL.STRINGS
