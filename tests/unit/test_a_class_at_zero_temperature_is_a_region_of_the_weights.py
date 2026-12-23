@@ -9,7 +9,7 @@ WEB = law(("degree_anchor", 6, 1.0))
 
 
 def test_a_region_is_what_is_locked_and_where_a_node_s_energy_is_least():
-    assert regions.region_of(LOCKS_FCC) == (("empty", "fcc"), CL.EMPTIES, True, False)
+    assert regions.region_of(LOCKS_FCC) == (("fcc",), CL.EMPTIES, True, False), "the empty start stays empty where a node's energy is least at none, locked or not"
     assert regions.region_of(law(("degree_square_sum", None, 1.0)))[1:] == (CL.EMPTIES, False, False), "nothing small stands by itself"
     near = law(("degree_anchor", 2, 1.0))
     near["dynamics"]["locality"] = 0.98

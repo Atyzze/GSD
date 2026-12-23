@@ -10,7 +10,7 @@ from graph_scale_dynamics.research import knots
 CONTRACT = "gsd-class-regions-2"
 NAMED, NEAR = 8, 0.95
 SAID = (f"a region is the laws at zero temperature of which the same is so on paper: which starts no single move can leave, each a set of inequalities of the weights; what the degree at which a node's energy "
-        f"is least comes to; where that is nothing, whether a knot of up to {knots.LINKS} links stands by itself, another inequality; and whether {NEAR:.0%} of the moves or more stay near by. Nothing is run and nothing is "
+        f"is least comes to; where that is nothing, so that the empty start stays empty either way, whether a knot of up to {knots.LINKS} links stands by itself, another inequality; and whether {NEAR:.0%} of the moves or more stay near by. Nothing is run and nothing is "
         "fitted. Only laws whose eight starts were all read are counted")
 
 
@@ -21,7 +21,8 @@ def region_of(spec: dict | None) -> tuple[tuple[str, ...], str, bool, bool] | No
     if any(isinstance(rows, str) for rows in table.values()):
         return None
     ends = CL.end_told(spec)
-    return tuple(CL.locked(CL.weights(spec), table)), ends, ends == CL.EMPTIES and knots.size_of(spec) == knots.SMALL, float((spec.get("dynamics") or {}).get("locality") or 0.0) >= NEAR
+    locked = tuple(name for name in CL.locked(CL.weights(spec), table) if ends != CL.EMPTIES or name != FP.EMPTY)
+    return locked, ends, ends == CL.EMPTIES and knots.size_of(spec) == knots.SMALL, float((spec.get("dynamics") or {}).get("locality") or 0.0) >= NEAR
 
 
 def shown(region: tuple[tuple[str, ...], str, bool, bool]) -> dict:
