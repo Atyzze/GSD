@@ -713,6 +713,29 @@
     return `C${n ?? 0} ${shortName(law)}`;
   }
   const HIT_CAP = 'hit d32 cap';
+  function limitsHtml(lim,{of='its centre',startName=s=>s}={}) {
+    if(!lim)return '';
+    const run=lim.run||null,rounded=v=>v==null?'':String(Number(Number(v).toPrecision(4))),where=s=>esc(startName(s));
+    const paper=e=>e.does==='ends'?`${where(e.start)} ${esc(e.to)}, not ${esc(e.from)}`:`${where(e.start)} ${esc(e.does)}${e.does==='is taken apart'?` by ${e.by==='add'?'an add':'a '+esc(e.by)}`:''}`;
+    const ends=to=>{const by=new Map();for(const [s,w] of Object.entries(to||{})){if(!by.has(w))by.set(w,[]);by.get(w).push(where(s))}return [...by.entries()].map(([w,ss])=>`${ss.join(', ')} ${esc(w)}`).join('; ')};
+    const told=(value,side,all)=>{const lo=Math.min(side.same_to,side.other_at),hi=Math.max(side.same_to,side.other_at),room=0.04*Math.abs(side.other_at-value);return all.find(e=>e.at>=lo-room&&e.at<=hi+room)};
+    const cells=(value,side,all)=>{
+      if(!side)return all.length?`<td>${rounded(all[0].at)}</td><td title="${all.slice(1).map(e=>`${rounded(e.at)}: ${paper(e)}`).join('; ')}">${paper(all[0])}${all.length>1?` <span class=muted>and ${all.length-1} beyond</span>`:''}</td>`:'<td class=muted>no edge</td><td></td>';
+      if(side.other_at==null)return `<td class=muted title="nothing changed as far as it was run">${rounded(side.same_to)} and on</td><td></td>`;
+      const e=told(value,side,all),held=side.again?Object.keys(side.to||{}).filter(s=>(side.again||{})[s]===side.to[s]).length:null,of=Object.keys(side.to||{}).length;
+      return `<td title="the same to ${rounded(side.same_to)}, otherwise at ${rounded(side.other_at)}">${rounded(e?e.at:side.other_at)}</td><td title="${esc(held==null?'one seed':held===of?'the same on another seed':`${held} of ${of} the same on another seed`)}">${ends(side.to)}${e?` <span class=muted title="${esc(e.held_while||'')}">as worked out: ${paper(e)}</span>`:''}</td>`};
+    const row=(key,name,value,down,up,dp=[],upp=[])=>`<tr data-key="l${esc(key)}"><td>${esc(name)}</td><td>${rounded(value)}</td>${cells(value,down,dp)}${cells(value,up,upp)}</tr>`;
+    const weights=(lim.weights||[]).length?lim.weights:((run||{}).weights||[]).map(w=>({term:w.term,value:w.value,down:[],up:[]}));
+    if(!weights.length)return lim.why?`<h3>How far ${of} can go</h3><div class=muted>Not told on paper: ${esc(lim.why)}. Not run yet.</div>`:'';
+    const ran=i=>((run||{}).weights||[])[i]||{},nowhere=v=>({same_to:v,other_at:null});
+    const rows=weights.map((w,i)=>row(i,w.term,w.value,run?ran(i).down:null,run?ran(i).up:null,w.down,w.up));
+    if(run){const t=run.temperature||{},shares=[['locality','locality'],['swap','share of swaps']];
+      rows.push(row('t','temperature',t.value,t.down||nowhere(0),t.up||nowhere(t.value)));
+      for(const [key,name] of shares)if(run[key])rows.push(row(key,name,run[key].value,run[key].down,run[key].up))}
+    const formulas=Object.entries(lim.formulas||{}).map(([s,all])=>`<div><b>${where(s)}</b> stays while ${all.map(f=>`<code>${esc(f)}</code>`).join(' and ')}</div>`).join('');
+    const how=run?`one parameter at a time, every start run at N=1,024 (${Number(run.runs||0).toLocaleString('en-US')} runs), beside what is worked out from single moves`:`one weight at a time, worked out from what each single move costs at N=${Number(lim.n).toLocaleString('en-US')}; nothing was run for it`;
+    return `<h3>How far ${of} can go <span class=muted title="${esc([lim.rule,run?lim.run_rule:''].filter(Boolean).join('. '))}">${how}</span></h3><table class="cls-table cls-limits"><thead><tr><th>parameter</th><th>its own</th><th>down to</th><th>there</th><th>up to</th><th>there</th></tr></thead><tbody>${rows.join('')}</tbody></table>${formulas?`<details class=dex-fold data-key=lf><summary>As formulas, w() a term's weight</summary>${formulas}</details>`:''}`;
+  }
   function endWord(word) { return word === 'full' ? HIT_CAP : String(word || 'unread'); }
   function endsNamed(name) { return String(name || '').replace(/\bfull(?=:)/g, HIT_CAP); }
   function lawNameTitle(law, history) {
@@ -1139,5 +1162,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={limitsHtml,signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

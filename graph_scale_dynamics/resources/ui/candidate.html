@@ -468,6 +468,7 @@ function placeBlock(law,campaign,again=false){
     const charts=sizesCharts(p), fitSaid=sizesSaid(p.start_costs);
     if(charts||fitSaid) controls.append(el('div',{class:'candidate-place-line law-controls-body start-costs-line',id:'sizesBelow'},...(charts?[charts]:[]),...(fitSaid&&startCols.length?[fitSaid]:[])));
     outer.append(controls);
+    const limits=window.GSD_SYSTEM.limitsHtml&&window.GSD_SYSTEM.limitsHtml(p.limits,{of:'this law',startName:sizeName}); if(limits) outer.append(el('div',{class:'law-limits',id:'lawLimits',html:limits}));
   };
   const load=()=>j(`/api/focus/law?law=${encodeURIComponent(law)}${campaign?`&campaign=${encodeURIComponent(campaign)}`:''}`).then(draw).catch(e=>{ box.textContent=''; box.append(el('span',{class:'muted'},'its class and zone could not be read: '+String(e.message||e))); });
   LAW_NOW.place={load,films:now=>{ if(!last||!last.films) return; const by=new Map(now.map(f=>[f.attempt,f]));
