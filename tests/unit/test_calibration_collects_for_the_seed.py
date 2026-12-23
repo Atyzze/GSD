@@ -99,22 +99,3 @@ def test_a_finished_table_becomes_the_seed_and_never_the_live_table(tool, tmp_pa
     assert seeded["contract"] == C.CONTRACT and len(seeded["cells"]) > 1550
     with pytest.raises(SystemExit, match="never probe_calibration.json"):
         tool.install_seed(packed, ROOT, target=tmp_path / C.DURABLE_NAME)
-
-
-def test_a_report_bundle_carries_the_table_back_to_the_seed(tool, tmp_path):
-    from tests.support.calibration_table import skip_if_recalibration_owed
-    skip_if_recalibration_owed()
-    from graph_scale_dynamics.infrastructure import archives
-    from graph_scale_dynamics.reporting.evidence import EVIDENCE_ITEMS
-    assert ("probe_calibration", "/api/calibration/table", "json") in EVIDENCE_ITEMS
-    document = _with_the_extension(json.loads(SEED.read_text()))
-    payload = json.dumps(document, indent=1, sort_keys=True).encode("utf-8")
-    bundle = archives.write(tmp_path / "campaign_1_reports_2026-09-26T09-20-02Z_4a1ea8fc.zip",
-                            [("campaign_1_reports_2026-09-26T09-20-02Z_4a1ea8fc/evidence/probe_calibration.json", payload)])
-    target, summary = tool.install_seed(bundle, ROOT, target=tmp_path / "seed_table.json")
-    assert json.loads(target.read_text())["cells"] == document["cells"]
-    assert summary["gate_complete"] and summary["extension_complete"]
-    assert json.loads(target.read_text())["origin"]["seeded_from"]["source"] == bundle.name
-    empty = archives.write(tmp_path / "campaign_1_reports_old.zip", [("campaign_1_reports_old/manifest.json", b"{}")])
-    with pytest.raises(SystemExit, match="carries no evidence/probe_calibration.json"):
-        tool.install_seed(empty, ROOT, target=tmp_path / "seed_table.json")

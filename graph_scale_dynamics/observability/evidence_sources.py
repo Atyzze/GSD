@@ -97,14 +97,13 @@ def _percentiles(values: list[float]) -> dict:
     }
 
 
-def performance_payload(repo, campaign_id: str, *, window_hours: float = 24.0) -> dict:
+def performance_payload(repo, *, window_hours: float = 24.0) -> dict:
     try:
         sim_rows = repo.conn.execute(
             "SELECT j.n n, a.wall_seconds wall, a.user_cpu_seconds ucpu, a.system_cpu_seconds scpu, "
             "a.peak_pss_bytes pss, a.peak_rss_bytes rss, a.finished_utc finished "
             "FROM attempts a JOIN jobs j ON j.job_id=a.job_id "
-            "WHERE j.campaign_id=? AND j.kind='simulate' AND a.exit_code=0 AND a.finished_utc IS NOT NULL",
-            (str(campaign_id),),
+            "WHERE j.kind='simulate' AND a.exit_code=0 AND a.finished_utc IS NOT NULL",
         ).fetchall()
         ana_rows = repo.conn.execute(
             "SELECT q.n n, a.wall_seconds wall, a.peak_pss_bytes pss, a.peak_rss_bytes rss, "
@@ -112,8 +111,7 @@ def performance_payload(repo, campaign_id: str, *, window_hours: float = 24.0) -
             "FROM analysis_attempts a JOIN analysis_queue q "
             "ON q.campaign_id=a.campaign_id AND q.input_artifact=a.input_artifact "
             "AND q.analysis_version=a.analysis_version "
-            "WHERE a.campaign_id=? AND a.exit_code=0 AND a.finished_utc IS NOT NULL",
-            (str(campaign_id),),
+            "WHERE a.exit_code=0 AND a.finished_utc IS NOT NULL",
         ).fetchall()
         telemetry = repo.conn.execute(
             "SELECT sampled_utc, cpu_percent, memory_used_bytes, active_simulations, active_analyses "
@@ -180,12 +178,11 @@ def performance_payload(repo, campaign_id: str, *, window_hours: float = 24.0) -
     ]
     return {
         "contract": EVIDENCE_SOURCES_CONTRACT,
-        "campaign_id": str(campaign_id),
         "window_hours": window_hours,
         "work_span_hours": span_hours,
         "effective_window_hours": round(effective_window_hours, 2),
         "window_note": (
-            "effective_window_hours is the span of completed work when the campaign "
+            "effective_window_hours is the span of completed work when the folder "
             "is younger than window_hours; per-hour rates and any comparison to a "
             "baseline must use it"
         ),
@@ -249,44 +246,6 @@ def schema_payload(repo) -> dict:
         "tables": tables,
         "migrations_applied": migrations,
     }
-
-
-def stranded_payload(repo, campaign_id: str, candidate_ids, *, limit: int = 40) -> dict:
-    out = {"contract": EVIDENCE_SOURCES_CONTRACT, "campaign_id": str(campaign_id), "candidates": []}
-    try:
-        out["deferred_analyses"] = [dict(r) for r in repo.conn.execute(
-            "SELECT candidate_id,n,status,attempts,next_attempt_utc,error_class,error,"
-            "memory_reservation_bytes,updated_utc FROM analysis_queue "
-            "WHERE campaign_id=? AND status='queued' AND next_attempt_utc IS NOT NULL "
-            "ORDER BY next_attempt_utc LIMIT 200", (str(campaign_id),)).fetchall()]
-        out["memory_admission_refusals_recent"] = [dict(r) for r in repo.conn.execute(
-            "SELECT event_id,created_utc,payload_json FROM events WHERE topic='memory_admission_refused' "
-            "ORDER BY event_id DESC LIMIT 100").fetchall()]
-    except Exception as exc:
-        out["analysis_lane_error"] = f"{type(exc).__name__}: {exc}"
-    for candidate_id in list(candidate_ids)[:limit]:
-        entry = {"candidate_id": str(candidate_id)}
-        try:
-            entry["engine_decisions"] = repo.engine_decisions(str(campaign_id), str(candidate_id))
-        except Exception as exc:
-            entry["decisions_error"] = f"{type(exc).__name__}: {exc}"
-        try:
-            entry["state_history"] = [dict(r) for r in repo.candidate_state_history(str(campaign_id), str(candidate_id))]
-        except Exception as exc:
-            entry["state_history_error"] = f"{type(exc).__name__}: {exc}"
-        try:
-            entry["jobs"] = [dict(r) for r in repo.conn.execute(
-                "SELECT job_id,kind,stage,n,seed,status,attempts,lease_owner,lease_expires_utc,"
-                "requested_by,created_utc,updated_utc,error FROM jobs "
-                "WHERE campaign_id=? AND candidate_id=? ORDER BY created_utc",
-                (str(campaign_id), str(candidate_id))).fetchall()]
-            entry["analysis_queue"] = [dict(r) for r in repo.conn.execute(
-                "SELECT * FROM analysis_queue WHERE campaign_id=? AND candidate_id=? ORDER BY 1",
-                (str(campaign_id), str(candidate_id))).fetchall()]
-        except Exception as exc:
-            entry["jobs_error"] = f"{type(exc).__name__}: {exc}"
-        out["candidates"].append(entry)
-    return out
 
 
 def supervisor_log_path(var: Path) -> Path:

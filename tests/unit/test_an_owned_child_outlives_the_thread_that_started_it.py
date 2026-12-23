@@ -61,7 +61,7 @@ def test_the_kernel_follows_the_thread_which_is_why():
 
 def test_every_owned_child_a_thread_can_start_goes_through_it():
     for path in ("graph_scale_dynamics/observability/membw_dashboard.py",
-                 "graph_scale_dynamics/operations/quiet_report.py",
+                 "graph_scale_dynamics/operations/helper_program.py",
                  "graph_scale_dynamics/operations/power_sidecar.py"):
         text = (ROOT / path).read_text()
         assert "popen_owned(" in text, path

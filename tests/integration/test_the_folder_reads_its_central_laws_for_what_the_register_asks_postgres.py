@@ -106,13 +106,19 @@ def test_a_reading_held_owes_nothing_and_a_new_version_owes_it_again(folder, mon
     assert all(j["spec"]["execution"][W.KEY]["version"] == "test-2" for j in _central_jobs(repo, camp))
 
 
-def test_the_study_bundle_leaves_the_central_readings_out_and_says_why(folder):
+def test_the_study_bundle_leaves_the_central_readings_out_and_says_why(folder, monkeypatch, tmp_path):
     from graph_scale_dynamics.operations import central_work as W
     from graph_scale_dynamics.operations import focus
     from graph_scale_dynamics.reporting import study_bundle
+    from tools import read_bundle
     repo, blind, law, blobs = folder
     _ran(repo, blind, law, 64)
     W.tick(repo, blobs, force=True)
     camp = str(focus.load(repo)["campaigns"][W.PART])
-    absent = {row["campaign_id"]: row["why"] for row in study_bundle._absent(repo, [blind])}
-    assert absent[camp].startswith("not in this request: the central laws' readings")
+    monkeypatch.setattr(study_bundle, "_tables", lambda *a, **k: {})
+    var = tmp_path / "var"
+    entry = study_bundle.build(var, repo)
+    said = json.loads((read_bundle.unpacked(study_bundle.bundles_dir(var / "reports") / entry["filename"], tmp_path / "x") / "study.json").read_text())
+    held = [row["campaign_id"] for row in said["campaigns"]]
+    assert blind in held and camp not in held
+    assert [(row["campaign_id"], row["why"][:26]) for row in said["left_out"]] == [(camp, "the central laws' readings")]

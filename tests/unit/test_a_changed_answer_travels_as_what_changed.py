@@ -159,7 +159,7 @@ def through_the_web():
 
     api = ThreadingHTTPServer(("127.0.0.1", 0), Api)
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
-        api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(), base_path="", report_root=None))
+        api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
 

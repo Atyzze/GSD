@@ -225,28 +225,6 @@ def test_the_idle_in_transaction_timeout_is_classified_as_transient():
     assert "25P03" in PostgresConnection.TRANSIENT_STATES
 
 
-def test_the_snapshot_worker_sizes_its_session_from_its_own_deadline():
-    from graph_scale_dynamics.operations.report_session import apply_snapshot_session_policy
-
-    default: dict[str, str] = {}
-    apply_snapshot_session_policy(default)
-    assert int(default["GSD_DATABASE_IDLE_TX_TIMEOUT_MS"]) > 3_600_000, (
-        "the default bound must outlast the default snapshot deadline"
-    )
-
-    short = {"GSD_REPORT_SNAPSHOT_TIMEOUT": "900"}
-    apply_snapshot_session_policy(short)
-    assert int(short["GSD_DATABASE_IDLE_TX_TIMEOUT_MS"]) == 1_200_000
-
-    operator = {"GSD_DATABASE_IDLE_TX_TIMEOUT_MS": "5000"}
-    apply_snapshot_session_policy(operator)
-    assert operator["GSD_DATABASE_IDLE_TX_TIMEOUT_MS"] == "5000", "an explicit setting is not overridden"
-
-    unreadable = {"GSD_REPORT_SNAPSHOT_TIMEOUT": "not-a-number"}
-    apply_snapshot_session_policy(unreadable)
-    assert int(unreadable["GSD_DATABASE_IDLE_TX_TIMEOUT_MS"]) > 3_600_000
-
-
 def test_no_rollback_in_this_tree_can_raise_over_the_error_it_is_handling():
     offenders = []
     for path in sorted((ROOT / "graph_scale_dynamics").rglob("*.py")):

@@ -10,19 +10,12 @@ from graph_scale_dynamics.calibration.table import cell_is_current
 from graph_scale_dynamics.calibration.table import load as load_table
 from graph_scale_dynamics.calibration.table import write as write_table
 
-__all__ = ["AUTHORITATIVE_SEEDS", "cell_is_current", "CONTRACT", "SUITE_FAMILIES", "SUITE_VERSION", "durable_artifact_path",
-           "non_authoritative_artifact_path", "CalibrationGateError", "ensure_calibration", "resolve_table",
-           "load_table", "write_table", "current_suite_fingerprint", "science_fingerprint", "structure_limits",
-           "gate_cells", "extension_cells", "d_s_margin_bands", "committed_d_s_margin_bands", "place_d_s_margin",
-           "CHANNEL_VALUE_KEYS", "graph_of_a_cell", "readings_judged_as_the_gate_judges", "table_in_force",
-           "cells_of_the_lattice_starts", "counted_on_a_start", "finite_size_fit", "ladder_trend"]
-
-
-def current_suite_fingerprint(seeds: int | None = None, families=None) -> str:
-    from graph_scale_dynamics.calibration.cells import suite_families
-    from graph_scale_dynamics.calibration.table import suite_fingerprint
-    return suite_fingerprint(suite_families(families),
-                             seeds=AUTHORITATIVE_SEEDS if seeds is None else int(seeds))
+__all__ = ["AUTHORITATIVE_SEEDS", "cell_is_current", "CONTRACT", "SUITE_FAMILIES", "SUITE_VERSION",
+           "durable_artifact_path", "non_authoritative_artifact_path", "CalibrationGateError", "ensure_calibration",
+           "resolve_table", "load_table", "write_table", "science_fingerprint", "structure_limits", "gate_cells",
+           "extension_cells", "d_s_margin_bands", "CHANNEL_VALUE_KEYS", "graph_of_a_cell",
+           "readings_judged_as_the_gate_judges", "table_in_force", "cells_of_the_lattice_starts",
+           "counted_on_a_start", "finite_size_fit", "ladder_trend"]
 
 
 def science_fingerprint() -> str:
@@ -59,16 +52,6 @@ def d_s_margin_bands(table: dict | None) -> dict:
             "committed_with_the_build": (None if committed is None else {
                 k: committed.get(k) for k in ("bands", "computed_utc", "max_n", "seeds")}),
             "threshold": 2.0}
-
-
-def committed_d_s_margin_bands() -> dict | None:
-    from graph_scale_dynamics.calibration.margins import committed_bands
-    return committed_bands()
-
-
-def place_d_s_margin(delta, n: int, table: dict | None) -> str:
-    from graph_scale_dynamics.calibration.margins import place
-    return place(delta, n, table)
 
 
 def graph_of_a_cell(family: str, parameter, seed: int = 0) -> tuple:

@@ -226,11 +226,10 @@ def test_the_curves_are_served_a_size_at_a_time_and_computed_once(monkeypatch, t
                         lambda repo, c, law, n: asked.append((c, law, n)) or ({"n": n} if law != "nobody" else None))
     api = ThreadingHTTPServer(("127.0.0.1", 0), api_main.build_handler(
         f"folder-schema:{tmp_path.name}", str(tmp_path / "blobs"), "token", 0, snapshot_tmp=tmp_path / "tmp",
-        calibration_root=tmp_path / "cal", repository_root=tmp_path, report_root=tmp_path / "reports",
-        report_campaign_id="c1"))
+        calibration_root=tmp_path / "cal", repository_root=tmp_path))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1", allowed_hosts=(),
-        base_path="", report_root=None))
+        base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

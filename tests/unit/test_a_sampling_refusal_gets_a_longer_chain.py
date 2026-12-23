@@ -7,7 +7,6 @@ from graph_scale_dynamics.decisions.decider import QUEUE_ORDER, decide_pass, dec
 from graph_scale_dynamics.decisions.engine import RUN_NEXT, STOP, Policy, Rung, decide
 from graph_scale_dynamics.decisions.replay import replay_matches
 from graph_scale_dynamics.decisions.rungs import rung_from_entry
-from graph_scale_dynamics.reporting import study_reading
 from tests.unit.test_decider import FakeStore, entry
 
 POLICY = Policy()
@@ -77,9 +76,3 @@ def test_the_decider_asks_the_store_for_the_longer_chain():
     assert store.states[LAW][:2] == ("BASE_BLOCK_RUNNING", "longer_chain")
     assert [(d["priority"], d["queue_order"]) for d in store.decisions] == [(2, QUEUE_ORDER["base"])], \
         "the decision itself is unchanged; only where its rung waits"
-
-
-def test_the_study_reading_counts_refusals_by_the_gates_own_groups():
-    assert study_reading.SAMPLING == G.REFUSAL_SAMPLING and study_reading.GEOMETRY == G.REFUSAL_GEOMETRY
-    assert study_reading.LIMITS == G.REFUSAL_LIMITS
-    assert all(study_reading.kind_of(b) == G.refusal_kind(b) for b in sorted(G.REFUSAL_SAMPLING | G.REFUSAL_LIMITS))

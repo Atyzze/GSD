@@ -32,11 +32,11 @@ def test_viewers_read_snapshots_and_the_database_work_is_the_producers_alone(tmp
     assert database["in_requests_per_minute"] == 0.0, (
         f"a viewer's request read the database itself: {database}")
     routes = found["routes"]
-    for route in ("overview", "reports-status", "landscape-meta", "catalog"):
+    for route in ("overview", "study", "landscape-meta"):
         assert routes[route]["asked"] > 0 and not _refused(routes[route]), (route, routes[route])
-    assert routes["reports-status"]["p50_s"] < 0.1, routes["reports-status"]
+    assert routes["study"]["p50_s"] < 0.1, routes["study"]
     capacity = found["capacity"]
-    assert capacity["snapshots"]["reports status"]["kept"] == 1 and capacity["slots"]["dashboard"]["refused"] == 0
+    assert capacity["snapshots"]["study"]["kept"] == 2 and capacity["slots"]["dashboard"]["refused"] == 0
 
 
 def test_the_operator_s_press_is_answered_beside_the_viewers(tmp_path):
@@ -70,10 +70,10 @@ def test_a_kept_alive_connection_is_not_held_back_by_the_wait_for_an_acknowledge
     assert statistics.median(took[2:]) < 0.025, f"each answer on a kept-alive connection waited: {took}"
 
 
-def test_a_study_of_many_slow_batches_leaves_the_reports_page_answered(tmp_path):
+def test_a_study_of_many_slow_batches_leaves_the_system_page_answered(tmp_path):
     found = _measure(tmp_path, 3, "--press-every", "6", "--batches", "12", "--overview-seconds", "2")
     routes, capacity = found["routes"], found["capacity"]
-    assert routes["reports-status"]["asked"] > 0 and not _refused(routes["reports-status"]), routes["reports-status"]
+    assert routes["study"]["asked"] > 0 and not _refused(routes["study"]), routes["study"]
     assert not _refused(routes["make-bundle"]) and not _refused(routes["overview"]), routes
     overview = capacity["snapshots"]["overview"]
     assert overview["turns"] == 3 and overview["failing"] == [], overview

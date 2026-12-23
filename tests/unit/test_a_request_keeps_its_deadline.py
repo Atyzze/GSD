@@ -38,9 +38,8 @@ def test_the_time_given_shrinks_from_the_proxy_to_the_database(served, monkeypat
         return {"lines": []}
 
     monkeypatch.setattr(dashboard_limit, "slot_wait", slot_wait)
-    monkeypatch.setattr(api_main.evidence_sources, "performance_payload", payload)
     monkeypatch.setattr(api_main.evidence_sources, "schema_payload", payload)
-    for route in ("/api/performance/c1", "/api/schema"):
+    for route in ("/api/schema",):
         status, _body, _ = D.ask(served.web, route)
         assert status == 200, route
         given = _proxy_seconds(route)

@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 import io
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _web(path: str):
     from graph_scale_dynamics.services.web import main as web
     Handler = web.build_handler(api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(),
-                                base_path="", report_root=None, access_counter=web.AccessCounter())
+                                base_path="", reports=None)
     handler = Handler.__new__(Handler)
     handler.path, handler.command = path, "GET"
     handler.headers = {"Host": "127.0.0.1:8765"}

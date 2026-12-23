@@ -17,12 +17,9 @@ from urllib.parse import unquote, urlparse
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
 from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
-from graph_scale_dynamics.operations.report_home import base_of, current_root
-from graph_scale_dynamics.infrastructure import archives
-from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir, read_index as read_study_index
+from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir
 from graph_scale_dynamics.services import door
 from graph_scale_dynamics.services.web import fanout, streaming
-from graph_scale_dynamics.services.web.bundle_keeper import AccessCounter, BundleKeeper
 
 CLIENT_DISCONNECTS = (BrokenPipeError, ConnectionResetError, ConnectionAbortedError)
 ADMIN_TOKEN_HEADER = request_policy.ADMIN_TOKEN_HEADER
@@ -97,7 +94,7 @@ class RuntimeImportHeartbeat:
 
 SLOW_ROUTES = (("/api/memory-ledger", 20.0), ("/api/runtime-imports", 10.0),
                ("/api/campaign/", 10.0), ("/api/candidate/", 10.0),
-               ("/api/structure/", 10.0), ("/api/curves/", 10.0), ("/api/reports/", 10.0),
+               ("/api/structure/", 10.0), ("/api/curves/", 10.0), ("/api/study-bundles", 10.0),
                ("/api/focus", 10.0), ("/api/campaigns/overview", 30.0))
 
 WRITE_TIMEOUT_SECONDS = 300.0
@@ -125,28 +122,9 @@ def normalize_base_path(value: str) -> str:
 
 def build_handler(*, api_host: str, api_port: int, bind_host: str,
                   allowed_hosts: tuple[str, ...], base_path: str,
-                  report_root: Path | None, access_counter: AccessCounter | None = None):
+                  reports: Path | None):
     base_path = normalize_base_path(base_path)
-    launch_root = report_root.resolve() if report_root else None
-    access_counter = access_counter or AccessCounter()
-
-    class _FollowingRoot:
-        def __truediv__(self, other):
-            return current_root(launch_root) / other
-
-        def __bool__(self):
-            return launch_root is not None
-
-        def resolve(self):
-            return current_root(launch_root)
-
-        def __fspath__(self):
-            return str(current_root(launch_root))
-
-        def __str__(self):
-            return str(current_root(launch_root))
-
-    report_root = _FollowingRoot() if launch_root is not None else None
+    base = Path(reports).resolve() if reports else None
     large = streaming.LargeBodies()
     followers = fanout.Fanout(lambda: http.client.HTTPConnection(
         api_host, api_port, timeout=streaming.EVENTS_TIMEOUT_SECONDS), {"Host": f"{api_host}:{api_port}"})
@@ -318,33 +296,9 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 return
             self._send(body, content_type, 200, cache_control="no-store")
 
-        def _serve_report(self, path: str) -> None:
-            if report_root is None:
-                self._send(b'{"error":"reports unavailable"}', "application/json", 404)
-                return
-            relative = unquote(path[len("/reports"):]).lstrip("/") or "index.html"
-            served_root = report_root.resolve()
-            target = (served_root / relative).resolve()
-            try:
-                target.relative_to(served_root)
-            except ValueError:
-                self._send(b'{"error":"not found"}', "application/json", 404)
-                return
-            if not target.is_file():
-                self._send(b'{"error":"report file not ready"}', "application/json", 404)
-                return
-            content_type = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
-            streaming.serve_file(self, large, target, content_type)
-
         def _serve_study(self, path: str) -> None:
-            if launch_root is None:
-                self._send(b'{"error":"reports unavailable"}', "application/json", 404)
-                return
-            base = base_of(launch_root)
-            if path in ("/api/reports/study", "/reports/study", "/reports/study/"):
-                index = read_study_index(base)
-                index["download_prefix"] = f"/reports/{STUDY_DIR}/bundles/"
-                self._send(json.dumps(index, sort_keys=True).encode(), "application/json; charset=utf-8")
+            if base is None:
+                self._send(b'{"error":"no study bundles here"}', "application/json", 404)
                 return
             served_root = (base / STUDY_DIR).resolve()
             target = (served_root / unquote(path[len(f"/reports/{STUDY_DIR}/"):])).resolve()
@@ -386,7 +340,6 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             elif path in ("/assets/map.js", "/assets/selection.js", "/assets/classes.js", "/assets/engines.js"):
                 self._serve_ui_asset(path.rsplit("/", 1)[1], "text/javascript; charset=utf-8")
             elif path.startswith("/candidate-data/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 parts = [p for p in path.split("/") if p]
                 if len(parts) == 3 and parts[0] == "candidate-data":
                     self._proxy(f"/api/campaign/{parts[1]}/candidate/{parts[2]}")
@@ -395,31 +348,24 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 else:
                     self._send(b'{"error":"not found"}', "application/json", 404)
             elif path.startswith("/structure-data/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 parts = [p for p in path.split("/") if p]
                 if len(parts) == 3:
                     self._proxy(f"/api/structure/{parts[1]}/{parts[2]}")
                 else:
                     self._send(b'{"error":"not found"}', "application/json", 404)
             elif path.startswith("/curves-data/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 parts = [p for p in path.split("/") if p]
                 if len(parts) == 4 and parts[3].isdigit():
                     self._proxy(f"/api/curves/{parts[1]}/{parts[2]}/{parts[3]}")
                 else:
                     self._send(b'{"error":"not found"}', "application/json", 404)
-            elif path in ("/api/reports/study", "/reports/study") or path.startswith("/reports/study/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
+            elif path.startswith(f"/reports/{STUDY_DIR}/"):
                 self._serve_study(path)
-            elif path == "/reports" or path.startswith("/reports/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
-                self._serve_report(path)
             elif path == CAPACITY_PATH:
                 self._capacity()
             elif path == "/api/events":
                 followers.follow(self)
             elif path == "/api" or path.startswith("/api/"):
-                access_counter.record(path, self.headers.get("Referer"), self.headers.get("X-GSD-Page"))
                 self._proxy()
             else:
                 self._send(b'{"error":"not found"}', "application/json", 404)
@@ -498,17 +444,11 @@ def main(argv=None) -> int:
     parser.add_argument("--internal-token-file", default=None,
                         help="loopback capability for handing this process's import set to the API")
     args = parser.parse_args(argv)
-    counter = AccessCounter()
-    keeper = None
-    if args.reports:
-        keeper = BundleKeeper(Path(args.reports), counter)
-        keeper.start()
     server = BoundedThreadingHTTPServer(
         (args.bind, args.port),
         build_handler(api_host=args.api_host, api_port=args.api_port, bind_host=args.bind,
                       allowed_hosts=tuple(args.allow_host), base_path=args.base_path,
-                      report_root=Path(args.reports) if args.reports else None,
-                      access_counter=counter),
+                      reports=Path(args.reports) if args.reports else None),
     )
     server.start_record()
     heartbeat = RuntimeImportHeartbeat(args.api_host, args.api_port, args.internal_token_file, record=server.record)
@@ -520,8 +460,6 @@ def main(argv=None) -> int:
         pass
     finally:
         heartbeat.stop()
-        if keeper is not None:
-            keeper.stop()
         server.server_close()
     return 0
 

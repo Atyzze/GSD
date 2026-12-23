@@ -3,9 +3,10 @@ from pathlib import Path
 
 import pytest
 
+from graph_scale_dynamics.research.noise_floors import noise_floors, noise_floors_by_n
 from graph_scale_dynamics.research.stability_score import (
     WITHHELD_SETTLED_BUCKETS,
-    control_family_match, control_family_reference, noise_floors, noise_floors_by_n, score_law,
+    control_family_match, control_family_reference, score_law,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
