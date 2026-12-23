@@ -88,7 +88,7 @@ function openTab(clock, browser, answer) {
     parseFloat, parseInt, encodeURIComponent, decodeURIComponent, URLSearchParams, URL, Promise, AbortController,
     TextEncoder, TextDecoder, structuredClone, Date: FakeDate, document,
     setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout, setInterval: clock.setInterval, clearInterval: clock.clearInterval,
-    location: { href: 'http://127.0.0.1:8765/reports', pathname: '/reports', search: '', hash: '' },
+    location: { href: 'http://127.0.0.1:8765/system', pathname: '/system', search: '', hash: '' },
     history: { pushState() {}, replaceState() {} },
     localStorage: browser.localStorage, BroadcastChannel: browser.BroadcastChannel, EventSource: browser.EventSource,
     navigator: browser.locks ? { locks: browser.locks } : {},

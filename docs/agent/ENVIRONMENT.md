@@ -21,8 +21,7 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   is derived from it. `instance/`, `var/` and `.env.postgres` are made again when deleted (a new identity);
   `calibration/` is not disposable. `python3 main.py sweep --dry-run` before `sweep`, with the fleet down.
 * **Acceptance of an environment** is `python3 main.py selftest --quick` (every lane, without the 300-second vertical
-  slice). A sandbox cannot run the pinned image (say which major you used), a day of real dashboard use, or the cost
-  check against the certified baseline (`tools/baseline.py --candidate` on a bundle's report 16). The science gates
+  slice). A sandbox cannot run the pinned image (say which major you used) or a day of real dashboard use. The science gates
   run here in full, fixed-seed.
 
 ## 9 Habits and traps
@@ -184,8 +183,7 @@ PyPI and crates.io must answer, and root needs a Rust toolchain and `uv`: the en
 `engine_rs/Cargo.lock` names, which are not vendored, and without it neither the lanes nor the release run. A step that
 is refused (the Ubuntu archives, rustup, a registry) is named in the log and the script stops; say so to the operator
 plainly, since the release has no other route. A study bundle can still be read: a venv synced without the engine
-(`uv sync --frozen --extra dev --no-install-package gsd-engine-rs`) should run every reader but
-`tools/neutral_moves_check.py mark`.
+(`uv sync --frozen --extra dev --no-install-package gsd-engine-rs`) runs every reader.
 
 The script's steps, numbered as it numbers them:
 

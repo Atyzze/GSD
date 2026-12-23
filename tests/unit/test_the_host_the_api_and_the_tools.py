@@ -1,20 +1,16 @@
 from __future__ import annotations
 
-from http.server import ThreadingHTTPServer
-import http.client
 import json
 import os
 import stat
 import subprocess
 import sys
-import threading
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SURVEY = json.loads((ROOT / "graph_scale_dynamics/resources/configs/campaign_engine_survey.json").read_text())
 
 
 def test_serve_stops_the_postgresql_it_started(monkeypatch):
@@ -71,26 +67,6 @@ def test_the_backup_s_tools_are_the_folder_s_and_its_password_is_not_on_a_comman
     target, env = backup._without_password("postgresql://gsd:sekrit@/gsd?host=/tmp/socket")
     assert "sekrit" not in target and env == {"PGPASSWORD": "sekrit"}
     assert backup._without_password("dbname=gsd host=/tmp/socket") == ("dbname=gsd host=/tmp/socket", {})
-
-
-def test_a_study_bundle_link_carries_the_base_path_once(tmp_path):
-    from graph_scale_dynamics.services.web import main as web
-    root = tmp_path / "reports" / "live_campaign_1"
-    root.mkdir(parents=True)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(
-        api_host="127.0.0.1", api_port=9, bind_host="127.0.0.1", allowed_hosts=(), base_path="/research",
-        report_root=root))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    try:
-        conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
-        conn.request("GET", "/research/api/reports/study")
-        response = conn.getresponse()
-        body = json.loads(response.read())
-        assert response.status == 200
-        assert body["download_prefix"] == "/reports/study/bundles/"
-    finally:
-        server.shutdown()
-        server.server_close()
 
 
 def test_an_unpacked_bundle_is_removed_when_its_reader_ends(tmp_path):

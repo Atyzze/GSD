@@ -4,23 +4,8 @@ from http.server import ThreadingHTTPServer
 import http.client
 import json
 import threading
-from pathlib import Path
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
-
-
-def test_the_access_file_keeps_only_the_dashboard_s_words_and_so_many_keys():
-    from graph_scale_dynamics.services.web import bundle_keeper as B
-    assert B.route_pattern("/api/landscape/5") == "/api/landscape/{id}"
-    assert B.route_pattern("/api/hello-from-a-stranger") == "/api/{x}"
-    for word in ("api", "landscape", "overview", "reports"):
-        assert word in B._known()
-    counter = B.AccessCounter()
-    counter._counts.update({f"/r{i}": {"direct": 1} for i in range(B.MAX_ROUTES)})
-    counter.record("/api/overview/9", None, None)
-    assert B.OTHER in counter.payload()["routes"], "the keys are bounded"
 
 
 @pytest.fixture
@@ -31,7 +16,7 @@ def servers(tmp_path):
         "unused", str(tmp_path), "token", 8765, bind_host="127.0.0.1"))
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-        allowed_hosts=(), base_path="", report_root=None))
+        allowed_hosts=(), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     yield api.server_address[1], web.server_address[1]
@@ -123,7 +108,7 @@ def test_a_500_names_its_exception_only_to_a_request_that_carries_the_admin_toke
     api = ThreadingHTTPServer(("127.0.0.1", 0), Failing)
     web = ThreadingHTTPServer(("127.0.0.1", 0), web_main.build_handler(
         api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-        allowed_hosts=(), base_path="", report_root=None))
+        allowed_hosts=(), base_path="", reports=None))
     for server in (api, web):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

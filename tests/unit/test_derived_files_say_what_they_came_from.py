@@ -90,11 +90,6 @@ def _seed_table(path: Path) -> None:
         assert table.get(key), key
 
 
-def _host_measured(path: Path) -> None:
-    document = _json(path)
-    assert document.get("source") and document.get("contract"), document.keys()
-
-
 CHECKS = {
     RESOURCES / "d_s_margin_bands.json": _margin_bands,
     RESOURCES / "finite_size_tolerance.json": _finite_size,
@@ -105,7 +100,6 @@ CHECKS = {
     RESOURCES / "operator_units.json": _operator_units,
     ROOT / "calibration" / "probe_windows.json": _probe_windows,
     ROOT / "calibration" / "seed_table.json": _seed_table,
-    ROOT / "calibration" / "baselines" / "276-certified.json": _host_measured,
     **({ROOT / "calibration" / "recalibration_owed.json": _recalibration_owed}
        if (ROOT / "calibration" / "recalibration_owed.json").is_file() else {}),
 }

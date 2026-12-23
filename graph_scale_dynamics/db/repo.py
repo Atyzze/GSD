@@ -176,6 +176,14 @@ class Repo(CampaignStore, CandidateStore, JobStore, AnalysisStore, RecordStore):
             self.conn.rollback_if_open()
             raise
 
+    @contextmanager
+    def one_snapshot(self):
+        self.conn.execute("BEGIN ISOLATION LEVEL REPEATABLE READ")
+        try:
+            yield
+        finally:
+            self.conn.rollback_if_open()
+
     def _next_graph_ordinal(self, campaign_id: str) -> int:
         row = self.conn.execute(
             "UPDATE campaign_graph_counter SET next_ordinal = next_ordinal + 1 "

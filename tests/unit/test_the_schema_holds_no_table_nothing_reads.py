@@ -5,7 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = ROOT / "graph_scale_dynamics" / "resources" / "schema" / "schema.sql"
-KEPT_UNREAD = {"resource_calibration_runs": "no code writes or reads it, but the governor's events keep a key into it"}
+NO_READER_LEFT = "no code writes or reads it; it goes with the schema's next change, which every folder has to take"
+KEPT_UNREAD = {"resource_calibration_runs": "no code writes or reads it, but the governor's events keep a key into it",
+               "resource_governor_events": NO_READER_LEFT, "report_cycles": NO_READER_LEFT, "infinite_temperature_nulls": NO_READER_LEFT}
 
 
 def _tables() -> list[str]:

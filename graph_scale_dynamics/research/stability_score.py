@@ -3,15 +3,13 @@ from __future__ import annotations
 from collections import Counter
 
 from graph_scale_dynamics.scaleflow.probes import (
-    Bucket, PROBES, bucket_for_rung, empty_bucket_counts,
+    Bucket, PROBES, bucket_for_rung,
 )
 from graph_scale_dynamics.research.numeric import finite as _finite
-from graph_scale_dynamics.research.every_law import every_law_table
 from graph_scale_dynamics.research import giant_degree as GD
-from graph_scale_dynamics.research.noise_floors import floor_at, noise_floors, noise_floors_by_n
-from graph_scale_dynamics.research.plateau_break import population as plateau_population
-from graph_scale_dynamics.research.plateau_break import masked, reading as plateau_reading
-from graph_scale_dynamics.scheduling.base_block import BASE_BLOCK_CONTRACT
+from graph_scale_dynamics.research.noise_floors import floor_at
+from graph_scale_dynamics.research.plateau_break import reading as plateau_reading
+from graph_scale_dynamics.research.refused_rungs import masked
 
 STABILITY_SCORE_CONTRACT = "gsd-stability-score-14"
 
@@ -763,154 +761,3 @@ def score_rung_rows(rows: list[dict], *, floors: dict[str, float | None],
                      connectivity_vector=connectivity, connectivity_floor=connectivity_floor,
                      half_volume_radius_vector=radii)
 
-
-def metric_class_population(scored: list[dict]) -> dict:
-    classed = [r.get("metric_class") or {} for r in scored]
-    have = [m for m in classed if m.get("verdict") in
-            ("metric", "no_metric_structure", "undetermined")]
-    growth = sorted(float(m["radius_growth"]) for m in classed
-                    if m.get("radius_growth") is not None)
-
-    def _at(fraction: float):
-        return round(growth[min(len(growth) - 1, int(fraction * len(growth)))], 3) if growth else None
-
-    return {
-        "laws_scored": len(scored),
-        "laws_with_a_verdict": len(have),
-        "logarithmic_radius": sum(1 for m in have if m["verdict"] == "no_metric_structure"),
-        "power_law_radius": sum(1 for m in have if m["verdict"] == "metric"),
-        "undetermined": sum(1 for m in have if m["verdict"] == "undetermined"),
-        "residual_comparison_disagrees": sum(
-            1 for m in have if m.get("logarithmic_wins") is not None
-            and m["logarithmic_wins"] != (m["verdict"] == "no_metric_structure")),
-        "untested": len(classed) - len(have),
-        "laws_gated": sum(1 for m in classed if m.get("gate_applied")),
-        "points_withheld_total": round(sum(float(m.get("withheld_points") or 0.0)
-                                           for m in classed), 1),
-        "radius_growth": {"count": len(growth), "min": _at(0.0), "p10": _at(0.10),
-                          "median": _at(0.5), "p90": _at(0.90), "max": _at(1.0)},
-        "reading": (
-            "logarithmic_radius is the count of laws with bounded diameter: the "
-            "half-volume radius is fitted better by a logarithm of component size "
-            "than by any power of it, so there is no metric dimension to measure "
-            "whatever the spectral probe returns. Read radius_growth beside it: "
-            "across a 256x increase in volume a plane grows 16x and a small-world "
-            "graph grows two to three. This is the verdict the lattice benchmark "
-            "turns on"),
-    }
-
-
-def gate_bucket_names() -> tuple[str, ...]:
-    families = sorted(CONTROL_FAMILY_BUCKET_PREFIX + name.upper()
-                      for name in CONTROL_FAMILY_MEAN_DEGREE)
-    return (NO_METRIC_STRUCTURE_BUCKET, DENSITY_FLOWING_BUCKET, *families)
-
-
-def population_summary(scored: list[dict]) -> dict:
-    per_probe = {probe: {**empty_bucket_counts(),
-                         **{name: 0 for name in gate_bucket_names()}}
-                 for probe in PROBES}
-    unaccounted: dict[str, int] = {}
-    for s in scored:
-        for probe in PROBES:
-            bucket = (s.get("buckets") or {}).get(probe)
-            if bucket in per_probe[probe]:
-                per_probe[probe][bucket] += 1
-            elif bucket is not None:
-                unaccounted[f"{probe}:{bucket}"] = unaccounted.get(f"{probe}:{bucket}", 0) + 1
-    return {
-        "laws": len(scored),
-        "bucket_counts_by_probe": per_probe,
-        "bucket_counts_reconcile": {
-            probe: {"counted": sum(counts.values()), "laws": len(scored),
-                    "balanced": sum(counts.values()) == len(scored)}
-            for probe, counts in per_probe.items()
-        },
-        "bucket_counts_unaccounted": unaccounted,
-        "settled_then_withheld_by_probe": {
-            probe: sum(counts.get(name, 0) for name in gate_bucket_names())
-            for probe, counts in per_probe.items()
-        },
-        "settled_then_withheld_reading": (
-            "blocks that reached CONVERGED and had their points withheld by the "
-            "branching-line, metric-class or control-family gate, so a campaign whose every "
-            "settled probe was gated does not read as a campaign in which nothing settled"),
-    }
-
-
-def build_stability_report(phenotypes: list[dict], calibration_table: dict | None,
-                           *, connectivity_floor: float | None = None) -> dict:
-    floors = noise_floors(calibration_table)
-    floors_by_n = noise_floors_by_n(calibration_table)
-    reference = control_family_reference(calibration_table)
-    rows = []
-    for item in phenotypes:
-        phenotype = item.get("phenotype") or {}
-        if phenotype.get("contract") != BASE_BLOCK_CONTRACT:
-            continue
-        scored = score_phenotype(phenotype, floors=floors, floors_by_n=floors_by_n,
-                                 connectivity_floor=connectivity_floor, control_reference=reference)
-        measured_sizes = [int(n) for n in (phenotype.get("base_sizes") or [])
-                          if str(n) in (phenotype.get("per_n") or {})]
-        measured_sizes += [int(n) for n in (phenotype.get("extension_sizes") or [])
-                           if str(n) in (phenotype.get("extension_per_n") or {})]
-        rows.append({"candidate_id": str(item.get("candidate_id") or ""),
-                     "top_measured_rung": (max(measured_sizes) if measured_sizes else None),
-                     **scored})
-    rows.sort(key=lambda r: r["candidate_id"])
-    skipped = len(phenotypes) - len(rows)
-    from graph_scale_dynamics.research import stability_report_parts as parts
-    return {
-        "contract": STABILITY_SCORE_CONTRACT,
-        "definition": parts.definition(),
-        "noise_floors": floors,
-        "noise_floors_by_n": floors_by_n,
-        "tolerance_multiplier": TOLERANCE_MULTIPLIER,
-        "population": population_summary(rows),
-        "density": {
-            "laws_flowing": sum(1 for r in rows if (r.get("density") or {}).get("flowing")),
-            "laws_evaluable": sum(1 for r in rows if (r.get("density") or {}).get("evaluable")),
-            "points_withheld_total": round(sum(float((r.get("density") or {}).get("withheld_points") or 0.0)
-                                               for r in rows), 1),
-            "tolerance": MEAN_DEGREE_DRIFT_TOLERANCE,
-            "strict_tolerance": MEAN_DEGREE_STRICT_TOLERANCE,
-            "criteria": {
-                name: sum(1 for r in rows
-                          if ((r.get("density") or {}).get("criteria") or {}).get(name))
-                for name in sorted({
-                    key
-                    for r in rows
-                    for key in ((r.get("density") or {}).get("criteria") or {})
-                })
-            },
-            "laws_settled": sum(1 for r in rows if (r.get("density") or {}).get("settled")),
-            "laws_settled_strict": sum(1 for r in rows
-                                       if (r.get("density") or {}).get("settled_strict")),
-            "measured_precision_at_the_next_rung": parts.next_rung_precision(phenotypes),
-            "reading": ("laws whose mean degree still moves by more than the tolerance between "
-                        "their top two rungs have not reached the ensemble limit in which a "
-                        "dimension is defined; whatever their probes read there is withheld. "
-                        "This is a precondition on the four probes, not a fifth one. "
-                        "`laws_flowing` is what the withholding acts on today and it is the "
-                        "weakest of the four criteria: it admits four fifths of the population "
-                        "at nine points above chance. Nothing here changes the gate; the counts "
-                        "and the precisions are published so a change can be argued from them"),
-        },
-        "plateau_then_break": plateau_population(rows),
-        "metric_class": metric_class_population(rows),
-        "control_families": {
-            "matched": dict(sorted(Counter(str(r["control_family"]["family"]) for r in rows
-                                           if (r.get("control_family") or {}).get("family")).items())),
-            "points_withheld_total": round(sum(float((r.get("control_family") or {}).get("withheld_points") or 0.0)
-                                               for r in rows), 1),
-            "reading": "laws that reproduce a calibration family rung for rung; the instrument "
-                       "finding a known answer is validation, not discovery",
-        },
-        "every_law": every_law_table(rows),
-        "laws_scored": len(rows),
-        "laws_on_pre_253_phenotype_contract": skipped,
-        "note": (
-            "Laws whose stored phenotype predates rung-phenotype-3 are not "
-            "scored; rebuild them (`main.py rebuild-phenotypes --apply`) rather than reading two probes."
-        ) if skipped else None,
-    }

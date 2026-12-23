@@ -74,62 +74,6 @@ def test_the_backfill_plan_is_every_ok_cell_without_margins_smallest_first():
     assert M.margins_plan(document, suite_families(["periodic_ring"]), max_n=512) == todo[:1]
 
 
-def test_the_bands_say_where_each_kind_sits_and_a_margin_is_placed_against_them():
-    rows = [{"family": "periodic_square_lattice", "expectation": "MEASURE", "n": 4096, "valid": True,
-             "plateau": 93.0, "whole_range": 208.0},
-            {"family": "periodic_hypercubic_lattice_4d", "expectation": "MEASURE", "n": 4096, "valid": True,
-             "plateau": 56.6, "whole_range": 70.5},
-            {"family": "random_3_regular", "expectation": "REFUSE", "n": 4096, "valid": True,
-             "plateau": 9.7, "whole_range": -8.2},
-            {"family": "balanced_binary_tree", "expectation": "REFUSE", "n": 4095, "valid": True,
-             "plateau": 40.4, "whole_range": 76.1},
-            {"family": "random_4_regular", "expectation": "REFUSE", "n": 4096, "valid": False,
-             "plateau": 0.2, "whole_range": -19.4}]
-    band = M.bands(rows)["4096"]
-    assert band["plateau"]["geometry"] == [56.6, 93.0] and band["plateau"]["no_finite_dimension"] == [0.2, 40.4]
-    assert band["plateau"]["separated"] is True, "on the plateau margin every geometry cell scored above every null"
-    assert band["whole_range"]["separated"] is False, "the whole range does not: the tree passes it at +76"
-    assert band["null_families_reported"] == {"balanced_binary_tree": [40.4, 40.4], "random_3_regular": [9.7, 9.7]}
-    table = {"bands": M.bands(rows)}
-    assert M.place(9.0, 4096, table) == "reported, where only families with no finite dimension sit"
-    assert M.place(48.0, 4096, table) == "reported, between the two kinds"
-    assert M.place(80.0, 4096, table) == "reported, where only geometry families sit"
-    assert M.place(1.5, 4096, table) == "not reported (2 or less)" and M.place(None, 4096, table) == "no comparison"
-    assert M.place(30.0, 1048576, table) == "reported, no band at this rung"
-    assert M.survey_rung(4095) == M.survey_rung(3282) == 4096 and M.survey_rung(15625) == 16384
-
-
-def test_the_committed_bands_are_the_seed_s_and_carry_the_finding():
-    from tests.support.calibration_table import skip_if_recalibration_owed
-    skip_if_recalibration_owed()
-    from graph_scale_dynamics.calibration import owed
-    from graph_scale_dynamics.scaleflow.probes import A_VERDICT_IS_RELIED_ON_FROM_NODES
-    table = M.committed_bands()
-    assert table is not None and table["contract"] == M.BANDS_CONTRACT
-    assert table == M.seed_bands(ROOT), "the seed moved: python3 tools/calibrate_margins.py --write"
-    seed = json.loads((ROOT / "calibration" / "seed_table.json").read_text())
-    assert table["source"]["estimator_fingerprint"] == seed["estimator_fingerprint"]
-    assert owed.recalibration_owed() is None and table["cells_with_margins"] == len(seed["cells"])
-    assert set(table["bands"]) == {str(rung) for rung in M.SURVEY_RUNGS}, "a band at every size a law runs"
-    for rung, entry in table["bands"].items():
-        plateau = entry["plateau"]
-        assert plateau["geometry"] and plateau["geometry"][0] > 2.0, "every geometry cell is a plateau, and reported"
-        if int(rung) >= A_VERDICT_IS_RELIED_ON_FROM_NODES:
-            assert plateau["cells"]["no_finite_dimension"] == 0 and plateau["no_finite_dimension"] is None, (
-                rung, "from the size a verdict is relied on, no family without a dimension reaches the comparison")
-            assert plateau["separated"] is None and entry["null_families_reported"] == {}
-            assert M.place(plateau["geometry"][0], int(rung), table) == "reported, no band at this rung"
-    small = table["bands"]["1024"]
-    assert sorted(small["null_families_reported"]) == ["hyperbolic_geometric_graph", "hyperbolic_triangle_tiling"], (
-        "under that size the two hyperbolic families are read on some seeds, kept and not relied on")
-    low, high = small["plateau"]["no_finite_dimension"]
-    assert small["plateau"]["geometry"][0] < low and high < small["plateau"]["geometry"][1], (
-        "and their plateaus lie inside the geometries' band: the margin does not part them")
-    assert small["plateau"]["separated"] is False
-    assert all(entry["whole_range"]["cells"]["no_finite_dimension"] > 0 for entry in table["bands"].values()), (
-        "the whole-range margin is compared on every graph, refused or not")
-
-
 def test_the_backfill_gives_old_cells_their_margins_without_touching_a_probe(tmp_path):
     from graph_scale_dynamics.calibration import table as T
     from graph_scale_dynamics.calibration.cells import cell_key, measure_cell, suite_families

@@ -42,7 +42,7 @@ def _handler(length: str):
 
     from graph_scale_dynamics.services.web import main as web
     Handler = web.build_handler(api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(),
-                                base_path="", report_root=None, access_counter=web.AccessCounter())
+                                base_path="", reports=None)
     sent = []
     handler = Handler.__new__(Handler)
     handler.headers = HTTPMessage()
@@ -80,7 +80,7 @@ def test_the_release_keeps_the_host_s_state_out():
 def test_a_kept_alive_connection_frees_its_slot_when_idle():
     from graph_scale_dynamics.services.web import main as web
     Handler = web.build_handler(api_host="127.0.0.1", api_port=1, bind_host="127.0.0.1", allowed_hosts=(),
-                                base_path="", report_root=None, access_counter=web.AccessCounter())
+                                base_path="", reports=None)
     handler = Handler.__new__(Handler)
     timeouts = []
 

@@ -1003,7 +1003,6 @@ check('specimen layout scales with canvas height', () => {
   getElementById('land').rectHeight = 400;
 });
 
-
 const cssText = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 function parseRules(text, maxWidth) {
@@ -1216,7 +1215,7 @@ check('575: a card in The study now switches the campaign, and each panel that r
     throw new Error(`a click on campaign 2's card did not switch: still ${sandbox.GSD_SYSTEM.campaign}`);
   }
   if (sandbox.GSD_APP.campaign !== '2') throw new Error('app.js did not hear the switch');
-  for (const id of ['landScope', 'topScope', 'ladderScope', 'reportScope', 'gateScope', 'workScope']) {
+  for (const id of ['landScope', 'topScope', 'ladderScope', 'gateScope', 'workScope']) {
     const label = getElementById(id);
     if (label.textContent !== 'the push') throw new Error(`1134: ${id} names its campaign ${JSON.stringify(label.textContent)}, not by its work, the push`);
     if (!/campaign 2/.test(label.title)) throw new Error(`${id} does not say what it names: ${label.title}`);
@@ -1399,87 +1398,6 @@ check('neither hero column can be sized by what is inside it', () => {
     throw new Error('.top100-scroll does not scroll, so the list will push the row taller');
   }
 });
-
-check('the study bundles have their own panel on the reports page', () => {
-  const page = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
-  if (!/class="panel study-bundles-panel"><h2>Study bundles<\/h2><div id="studyBundles"/.test(page)) {
-    throw new Error('the study bundles have no panel of their own');
-  }
-});
-
-check('the cycle panel is the campaign\'s own last cycle', () => {
-  sandbox.GSD_APP.renderReports({
-    manifest: { cycle_state: 'COMPLETE',
-      analysis_phase: { state: 'complete', diagnostics: { cycle: { total_seconds: 10.7, snapshot_seconds: 1.1,
-                                                                   snapshot_compressed_bytes: 1468006 } } }, generation_finished_utc: '2026-09-30T09:33:24Z',
-      reports: [{ number: 1, slug: 'integrity', seconds: 0.279, status: 'ready' }],
-      cycle: { total_seconds: 103.563, snapshot_seconds: 43.228, snapshot_resident_bytes: 6700000000,
-               snapshot_peak_bytes: 6900000000, report_pool: { workers: 7, why: '7 children' },
-               snapshot_stages: [{ stage: 'measurements', seconds: 21.6 }, { stage: 'peer_landscape', seconds: 5.2 },
-                                 { stage: 'types', seconds: 5.0 }],
-               snapshot_parts: [{ campaign_id: '1', part: 'measurements', json_bytes: 1005000000 }] } },
-    access: {},
-  });
-  const panel = getElementById('reportCycle').innerHTML;
-  if (/10\.7s|compressed/.test(panel)) throw new Error(`the cycle panel still shows the slot's old cycle: ${panel}`);
-  if (!/1m43/.test(panel) || !/report processes <b>7/.test(panel)) {
-    throw new Error(`the cycle panel is not the manifest's: ${panel}`);
-  }
-  if (!/measurements 22s/.test(panel)) throw new Error(`the snapshot line does not say where its seconds went: ${panel}`);
-});
-
-const QUIET_STATUS = (extra) => Object.assign({
-  manifest: { reports: {}, cycle: { total_seconds: 454.1 } },
-  access: { local_admin: true },
-  in_flight: { total: 0, by_campaign: {}, reading: 'nothing is in flight' },
-  quiet_report: null,
-  reporting_campaign_id: '1',
-}, extra || {});
-
-check('a busy fleet offers the study bundle, pausing first, and says what is in flight', () => {
-  sandbox.GSD_APP.campaign = '1';
-  sandbox.GSD_APP.renderReports(QUIET_STATUS({
-    in_flight: { total: 3, by_campaign: { 2: { simulate: 3 } },
-                 reading: '3 unit(s) of work in flight (campaign 2: 3 simulate)' },
-  }));
-  const btn = getElementById('reportsManual');
-  if (btn.disabled) throw new Error('the study bundle is refused while work is in flight; it pauses first');
-  if (!/pause everything and make the study bundle/.test(btn.textContent)) {
-    throw new Error(`the button does not say it pauses first: ${btn.textContent}`);
-  }
-  const note = getElementById('reportQuiet').innerHTML;
-  if (!/3 unit\(s\) of work in flight/.test(note)) throw new Error(`the panel does not say what is in flight: ${note}`);
-});
-
-check('a quiet fleet offers the study bundle with nothing to pause', () => {
-  sandbox.GSD_APP.campaign = '1';
-  sandbox.GSD_APP.renderReports(QUIET_STATUS());
-  const btn = getElementById('reportsManual');
-  if (btn.disabled) throw new Error('a quiet fleet refused a report');
-  if (btn.textContent !== 'make the study bundle') throw new Error(`unexpected button text: ${btn.textContent}`);
-});
-
-check('a study bundle in progress shows which campaign of how many, and holds the button', () => {
-  sandbox.GSD_APP.campaign = '1';
-  sandbox.GSD_APP.renderReports(QUIET_STATUS({
-    in_flight: { total: 0, by_campaign: {}, reading: 'nothing is in flight' },
-    quiet_report: { stage: 'reporting', campaign_id: '2', index: 1, campaigns: ['1', '2', '3', '4'] },
-  }));
-  const note = getElementById('reportQuiet').innerHTML;
-  if (!/reporting/.test(note) || !/campaign <b>2<\/b> \(2 of 4\)/.test(note)) {
-    throw new Error(`the stage is not shown: ${note}`);
-  }
-  if (!getElementById('reportsManual').disabled) throw new Error('a second report can be started while one runs');
-  sandbox.GSD_APP.renderReports(QUIET_STATUS({ quiet_report: { stage: 'bundling', campaigns: ['1', '2'] } }));
-  if (!getElementById('reportsManual').disabled) throw new Error('the button is free while the bundle is written');
-  sandbox.GSD_APP.renderReports(QUIET_STATUS({ quiet_report: {
-    stage: 'done', resumed: ['1'], campaigns: ['1', '2'],
-    study_bundle: { filename: 'study_GSD533_x.zip', campaigns: [{ campaign_id: '1' }, { campaign_id: '2' }],
-                    missing: [] } } }));
-  const done = getElementById('reportQuiet').innerHTML;
-  if (!/study_GSD533_x\.zip<\/b>, 2 campaigns/.test(done)) throw new Error(`the finished bundle is not named: ${done}`);
-});
-
 
 check('the calibration page renders a full calibration table', () => {
   if (typeof sandbox.GSD_APP.renderCalibration !== 'function') {
@@ -1796,9 +1714,6 @@ check('a longer chain of the same seed is said apart from a run resumed after a 
   const css = fs.readFileSync(path.join(uiDir, 'system.css'), 'utf8');
   if (!/\.lease-phase \{ white-space: nowrap; \}/.test(css)) throw new Error('the phase cell may break its committing word over two lines');
 });
-
-
-
 
 check('the active count and the split are on two different surfaces, and neither elides', () => {
   sandbox.GSD_SYSTEM.updateHeader({
@@ -2551,7 +2466,6 @@ check('legend labels carry each channel count exactly once', () => {
   }
 });
 
-
 const EXPLORER_ROWS = [
   { candidate_id: 'a'.padEnd(64, '0'), ensemble_code: 'G-31', law: '+1.0*edge_count', terms: [],
     state: 'PARKED', status_group: 'past', coupling_stratum: 'weak',
@@ -2658,7 +2572,7 @@ check('the Explorer renders before the landscape has arrived', () => {
 
 check('every render entry point is exported and callable', () => {
   const required = ['drawLandscape', 'drawExplorer', 'explorerSortBy', 'renderHome',
-                    'renderSystem', 'renderReports', 'renderCalibration',
+                    'renderSystem', 'renderStudy', 'renderCalibration',
                     'renderGate', 'renderProbeAtlas', 'renderCampaigns',
                   'renderCampaignPanel', 'renderCampaignAuthor',
                     'renderTop', 'rungLadderRow'];
@@ -2668,7 +2582,6 @@ check('every render entry point is exported and callable', () => {
     throw new Error('hitPoints is not readable as an array');
   }
 });
-
 
 const GROWS = ['G-1', 'G-2', 'G-9', 'G-10', 'G-100', 'G-10000', 'G-100000'].map((code, i) => ({
   candidate_id: String(i).padEnd(64, 'f'), ensemble_code: code,
@@ -2740,7 +2653,6 @@ check('ties break on the candidate code rather than on load order', () => {
   }
   if (first[0] !== 'G-1') throw new Error(`tie-break is not the code: ${first.join(',')}`);
 });
-
 
 check('an empty research panel says whether analysis is still running', () => {
   sandbox.GSD_APP.renderHome({
@@ -2932,7 +2844,6 @@ check('a row that is folding away does not keep its size from the row still runn
   }
   if (!/N=16384/.test(rung(evolving))) throw new Error('the folding row no longer says its size');
 });
-
 
 check('the score column reads every scored law, not only the top hundred', () => {
   const id = 's'.padEnd(64, '0');
@@ -3233,100 +3144,16 @@ check('the RAM scratch alerts are a banner on the System page', () => {
   if (el.innerHTML.includes('scratch-alert')) throw new Error('a resolved alert is still drawn');
 });
 
-const STUDY_RUNNING = { stage: 'reporting', campaigns: ['1', '2', '6'], index: 1, campaign_id: '2',
-  study_process: { started_utc: '2026-09-30T00:18:18Z' },
-  study_layout: { at_once: 1, report_workers_each: 32, why: '1 campaign(s) at once of 3: 32 cores, 32 report children each, 1 17.4 GiB, 2 18.0 GiB, 6 3.0 GiB (3 measured) in 28.0 GiB (70% of 40.0 available)' },
-  study_progress: { '1': { state: 'complete', seconds: 231.1 },
-                    '2': { state: 'running', stage: 'report 16 \u00b7 9 of 25 \u00b7 Scientific Compute Efficiency', started_utc: '2026-09-30T00:22:10Z' },
-                    '6': { state: 'queued' } } };
-check('the quiet panel points at the table while the study reports', () => {
-  const html = sandbox.GSD_APP.reportQuietHtml({ quiet_report: STUDY_RUNNING, reporting_campaign_id: '1' });
-  if (!html.includes('1 campaign at a time') || !html.includes('first row of the table below')) throw new Error(`not said: ${html}`);
-});
-check('an admin can cancel a study bundle while it holds the fleet, and nobody else sees the button', () => {
-  sandbox.GSD_APP.reportAdmin = true;
-  const held = sandbox.GSD_APP.reportQuietHtml({ quiet_report: Object.assign({}, STUDY_RUNNING, { runner_error: 'OperationalError: gone' }) });
-  if (!held.includes('id=reportQuietCancel') || !held.includes('OperationalError: gone')) throw new Error(`no cancel: ${held}`);
-  const resuming = sandbox.GSD_APP.reportQuietHtml({ quiet_report: Object.assign({}, STUDY_RUNNING, { stage: 'resuming' }) });
-  if (resuming.includes('reportQuietCancel')) throw new Error('a bundle that is resuming offers a cancel');
-  sandbox.GSD_APP.reportAdmin = false;
-  if (sandbox.GSD_APP.reportQuietHtml({ quiet_report: STUDY_RUNNING }).includes('reportQuietCancel')) {
-    throw new Error('a viewer without the token sees the cancel');
-  }
-});
-check('the study bundle being made is the first row, each campaign in number order with a bar', () => {
-  sandbox.GSD_APP.reportStatusForTest = { quiet_report: STUDY_RUNNING };
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_252_old.zip', built_utc: '2026-09-26T23:19:00Z', bytes: 3100000, missing: [],
-    campaigns: [{ campaign_id: '1' }, { campaign_id: '2' }, { campaign_id: '3' }, { campaign_id: '4' }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  const live = html.split('<tr class="bundle-live study-live">')[1];
-  if (!live) throw new Error('the study bundle in flight is not a row of the table');
-  const first = live.split('</tr>')[0];
-  const order = [...first.matchAll(/study-live-camp"><b>([^<]+)<\/b>/g)].map((m) => m[1]);
-  if (order.join(',') !== '1,2,6') throw new Error(`the campaigns are not in number order: ${order}`);
-  if (!/study-bar complete[^>]*><i style="width:100%"/.test(first)) throw new Error('a finished campaign is not a full bar');
-  if (!/report 9 of 25: Scientific Compute Efficiency/.test(first)) throw new Error(`the running report is not said: ${first}`);
-  if (!/width:59%/.test(first)) throw new Error('the bar does not stand at report 9 of 25: eight done');
-  const whyRow = (html.split('study-why-row">')[1] || '').split('</tr>')[0];
-  if (!/queued: one campaign at a time/.test(first) || !/28\.0 GiB \(70% of 40\.0 available\)/.test(whyRow)) {
-    throw new Error('why the campaigns wait is not said');
-  }
-  if (!/<td colspan=5 class="study-camps study-live-camps">/.test(first)) {
-    throw new Error(`the campaigns of the bundle being made do not take the empty columns: ${first}`);
-  }
-  if ((first.match(/<td/g) || []).length !== 3) throw new Error(`the row being made has cells with nothing in them: ${first}`);
-  if (!/making it<br>reporting/.test(first)) throw new Error('the stage is not said under "making it"');
-  if (html.indexOf('study-live') > html.indexOf('study_252_old')) throw new Error('the running row is not first');
-  if (!/campaigns <b>1, 2, 3, 4<\/b>/.test(html)) throw new Error('an old bundle without detail does not keep its campaigns on one line');
-  if (!/data-study-delete="study_252_old.zip"/.test(html)) throw new Error('an old bundle cannot be deleted from its row');
-  sandbox.GSD_APP.reportStatusForTest = {};
-});
-
-check('a study bundle row links its gate trees and its Classify maps', () => {
-  sandbox.GSD_APP.reportStatusForTest = {};
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_252_new.zip', svg: 'study_252_new.gate_trees.svg', maps: 'study_252_new.classify_maps.svg',
-    built_utc: '2026-10-01T00:20:17Z', bytes: 65679825, missing: [], campaigns: [{ campaign_id: '1', laws: 10000 }] },
-    { filename: 'study_252_old.zip', svg: 'study_252_old.gate_trees.svg', built_utc: '2026-09-26T23:19:00Z',
-      bytes: 3100000, missing: [], campaigns: [{ campaign_id: '1' }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  const [, newRow, oldRow] = html.split('<tr class=study-row><td>');
-  if (!/href="[^"]*study_252_new\.gate_trees\.svg"[^>]*>gate trees</.test(newRow || '')) throw new Error(`no gate trees link: ${newRow}`);
-  if (!/href="[^"]*study_252_new\.classify_maps\.svg"[^>]*>maps</.test(newRow || '')) throw new Error(`no maps link: ${newRow}`);
-  if (/>maps</.test(oldRow || '')) throw new Error('a bundle made before 559 has no maps, and none is linked');
-  if (!/>pages</.test(html)) throw new Error('the column is not called pages');
-});
-
-check('577: a study bundle row links its front page first', () => {
-  sandbox.GSD_APP.reportStatusForTest = {};
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_253_new.zip', svg: 'study_253_new.gate_trees.svg', maps: 'study_253_new.classify_maps.svg',
-    explorer: 'study_253_new.explorer.html', front: 'study_253_new.index.html', advice: 'study_253_new.advice.json',
-    built_utc: '2026-10-03T20:20:17Z', bytes: 65679825, missing: [], campaigns: [{ campaign_id: '1', laws: 984 }] },
-    { filename: 'study_253_old.zip', svg: 'study_253_old.gate_trees.svg', explorer: 'study_253_old.explorer.html',
-      built_utc: '2026-10-03T07:32:15Z', bytes: 3100000, missing: [], campaigns: [{ campaign_id: '1' }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  const [, newRow, oldRow] = html.split('<tr class=study-row><td>');
-  const front = /href="[^"]*study_253_new\.index\.html"[^>]*>front page</.exec(newRow || '');
-  if (!front) throw new Error(`no front page link: ${newRow}`);
-  if (front.index > (newRow || '').indexOf('>gate trees<')) throw new Error('the front page is not the first page of the row');
-  if (/front page</.test(oldRow || '')) throw new Error('a bundle made before 577 has no front page, and none is linked');
-});
-
 check('945: the header names the project before its build, GSD B209', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const mark = (/<span class="gsd-build-dot"><\/span><span title="[^"]*">([^<]*)<\/span>/.exec(html) || [])[1];
   if (mark !== 'GSD B209') throw new Error(`the header's build mark reads ${mark}`);
 });
 
-check('577, 862 and 889: the nav reads Home, Dex, Top, Engines, Campaigns, Explorer, Reports, Calibration, System', () => {
+check('577, 862 and 889: the nav reads Home, Dex, Top, Engines, Campaigns, Explorer, Calibration, System', () => {
   const html = String(getElementById('gsdSystemHeader').innerHTML);
   const order = [...html.matchAll(/class="gsd-nav-link" data-gsd-page="([a-z]+)"/g)].map((m) => m[1]);
-  if (order.join(',') !== 'home,classes,top,engines,campaigns,explorer,reports,calibration,system') {
+  if (order.join(',') !== 'home,classes,top,engines,campaigns,explorer,calibration,system') {
     throw new Error(`the nav reads ${order.join(', ')}`);
   }
 });
@@ -3336,44 +3163,6 @@ check("a page's address lands on that page, any other on home", () => {
     const lands = sandbox.GSD_APP.landingPage(asked);
     if (lands !== page) throw new Error(`${asked} lands on ${lands}, not ${page}`);
   }
-});
-
-check('572: a study bundle row links its explorer', () => {
-  sandbox.GSD_APP.reportStatusForTest = {};
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_253_new.zip', svg: 'study_253_new.gate_trees.svg', maps: 'study_253_new.classify_maps.svg',
-    explorer: 'study_253_new.explorer.html', built_utc: '2026-10-03T00:20:17Z', bytes: 65679825, missing: [],
-    campaigns: [{ campaign_id: '1', laws: 1000 }] },
-    { filename: 'study_252_old.zip', svg: 'study_252_old.gate_trees.svg', maps: 'study_252_old.classify_maps.svg',
-      built_utc: '2026-10-02T14:03:00Z', bytes: 3100000, missing: [], campaigns: [{ campaign_id: '1' }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  const [, newRow, oldRow] = html.split('<tr class=study-row><td>');
-  if (!/href="[^"]*study_253_new\.explorer\.html"[^>]*>study explorer</.test(newRow || '')) throw new Error(`no explorer link: ${newRow}`);
-  if (/explorer</.test(oldRow || '')) throw new Error('a bundle made before 572 has no explorer, and none is linked');
-});
-
-check("578: a study bundle row links the gate trees' page, and no maps beside an explorer", () => {
-  sandbox.GSD_APP.reportStatusForTest = {};
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_252_new.zip', gates: 'study_252_new.gate_trees.html', explorer: 'study_252_new.explorer.html',
-    front: 'study_252_new.index.html', advice: 'study_252_new.advice.json', built_utc: '2026-10-03T12:40:00Z',
-    bytes: 66700000, missing: [], campaigns: [{ campaign_id: '1', laws: 10000 }] },
-    { filename: 'study_252_old.zip', svg: 'study_252_old.gate_trees.svg', maps: 'study_252_old.classify_maps.svg',
-      explorer: 'study_252_old.explorer.html', front: 'study_252_old.index.html', built_utc: '2026-10-03T10:12:00Z',
-      bytes: 65700000, missing: [], campaigns: [{ campaign_id: '1' }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  const [, newRow, oldRow] = html.split('<tr class=study-row><td>');
-  const page = /<a class=chip href="([^"]*)"[^>]*title="([^"]*)">gate trees</.exec(newRow || '');
-  if (!page || !/study_252_new\.gate_trees\.html$/.test(page[1])) throw new Error(`no gate trees page link: ${newRow}`);
-  if (!/explorer/.test(page[2]) || /picture|\b5\d\d\b/.test(page[2])) throw new Error(`the gate trees' page is titled as a picture or by a build: ${page[2]}`);
-  if (/\.svg"/.test(newRow || '') || />maps</.test(newRow || '')) throw new Error(`a bundle since 578 links a picture: ${newRow}`);
-  const order = ['>front page<', '>gate trees<', '>study explorer<'].map((s) => (newRow || '').indexOf(s));
-  if (order.some((i) => i < 0) || order.join() !== [...order].sort((a, b) => a - b).join()) throw new Error(`the pages are not front page, gate trees, explorer: ${newRow}`);
-  const picture = /<a class=chip href="([^"]*)"[^>]*title="([^"]*)">gate trees</.exec(oldRow || '');
-  if (!picture || !/study_252_old\.gate_trees\.svg$/.test(picture[1]) || !/picture/.test(picture[2])) throw new Error(`an older bundle lost its gate trees' picture: ${oldRow}`);
-  if (/>maps</.test(oldRow || '')) throw new Error('a bundle with an explorer links its Classify maps as well');
 });
 
 check('a budget is written without zero units', () => {
@@ -3436,24 +3225,6 @@ check('a running campaign still lists its candidates', () => {
     throw new Error('a live candidate rendered the empty state');
   }
   if (!/(C\d+-G7|G-7)\b/.test(html)) throw new Error('the candidate is missing from the table');
-});
-
-check('the Reports page lists study bundles only, each campaign on its line with its time', () => {
-  sandbox.GSD_APP.campaign = '1';
-  sandbox.GSD_APP.studyBundles = { download_prefix: '/reports/study/bundles/', bundles: [{
-    filename: 'study_252_x.zip', built_utc: '2026-09-29T17:57:56Z', bytes: 73400000, reporting_seconds: 512,
-    missing: [], campaigns: [
-      { campaign_id: '1', label: 'T0/16', laws: 10000, graphs: 78691, seconds: 447.5 },
-      { campaign_id: '6', label: 'controls', laws: 5, graphs: 93, seconds: 10.7 }] }] };
-  sandbox.GSD_APP.renderStudyBundles();
-  const html = getElementById('studyBundles').innerHTML;
-  if (!/reports took/.test(html)) throw new Error('the study table must say how long the reports took');
-  if (!/8m32/.test(html)) throw new Error('the report phase time is missing');
-  if ((html.match(/class=study-camp /g) || []).length !== 2) throw new Error('each campaign its own entry');
-  if (!/<tr class=study-camps-row><td colspan=7 class=study-camps[^>]*><div class=study-camps-list><div class=study-camp /.test(html)) {
-    throw new Error('the campaigns are not laid out side by side on the line under their bundle');
-  }
-  if (!/7m27/.test(html) || !/10,000 laws/.test(html)) throw new Error("a campaign's laws and time are missing");
 });
 
 check('Home says which campaign it is loading and stops saying so when it has landed', () => {
@@ -3653,7 +3424,6 @@ check('the candidate column sorts by its first graph, smallest first, every law 
     throw new Error('a law with no G-code is not marked as not having one');
   }
 });
-
 
 check('575: a score and its badge never split a word', () => {
   const id = 'e'.repeat(64);
@@ -4145,61 +3915,6 @@ checkAsync('the System page sets the worker count and hands it back to the ramp'
     if (!/choose between 1 and 16 workers/.test(getElementById('workerCount').innerHTML)) throw new Error('a refused count is not said');
   } finally {
     sys.postJson = originalPost;
-  }
-});
-
-checkAsync('the reports page says late, not offline, while the API is busy, and offline once it stays silent', async () => {
-  const app = sandbox.GSD_APP, original = sandbox.fetch;
-  let status = 200;
-  const answer = (code, body) => Promise.resolve({ ok: code === 200, status: code, json: () => Promise.resolve(body),
-                                                   text: () => Promise.resolve(JSON.stringify(body)) });
-  sandbox.fetch = (url) => (/\/api\/reports\/status\//.test(String(url)) && status !== 200
-    ? answer(status, status === 503 ? { error: 'api temporarily unavailable', detail: 'TimeoutError' } : { error: 'boom' })
-    : answer(200, /\/api\/reports\/status\//.test(String(url)) ? QUIET_STATUS() : {}));
-  const badge = () => getElementById('reportsBadge').textContent;
-  const failure = () => getElementById('reportFailure').innerHTML;
-  try {
-    app.campaign = '1';
-    await app.refreshReports(true);
-    if (!(app.reportsAnsweredAt > 0)) throw new Error('an answered status is not remembered');
-    status = 503;
-    await app.refreshReports(true);
-    if (badge() !== 'reports late') throw new Error(`a busy API reads "${badge()}"`);
-    if (/report-error-box/.test(failure()) || !/report-late-line/.test(failure())) {
-      throw new Error(`a busy API shows: ${failure()}`);
-    }
-    app.reportsAnsweredAt = Date.now() - 61000;
-    await app.refreshReports(true);
-    if (badge() !== 'reports offline' || !/report-error-box/.test(failure())) {
-      throw new Error(`a minute of silence reads "${badge()}": ${failure()}`);
-    }
-    status = 200;
-    await app.refreshReports(true);
-    status = 500;
-    await app.refreshReports(true);
-    if (badge() !== 'reports offline') throw new Error(`a failing status (HTTP 500) reads "${badge()}"`);
-  } finally {
-    sandbox.fetch = original;
-    app.reportsAnsweredAt = 0;
-  }
-});
-
-checkAsync('1035: a busy database before the first answer reads "reports busy", never offline', async () => {
-  const app = sandbox.GSD_APP, original = sandbox.fetch;
-  sandbox.fetch = (url) => Promise.resolve(/\/api\/reports\/status\//.test(String(url))
-    ? { ok: false, status: 503, json: () => Promise.resolve({ error: 'dashboard database capacity busy', retryable: true }),
-        text: () => Promise.resolve('') }
-    : { ok: true, status: 200, json: () => Promise.resolve({}), text: () => Promise.resolve('{}') });
-  try {
-    app.campaign = '1';
-    app.reportsAnsweredAt = 0;
-    await app.refreshReports(true);
-    const badge = getElementById('reportsBadge').textContent, said = getElementById('reportFailure').innerHTML;
-    if (badge !== 'reports busy') throw new Error(`a busy database before any answer reads "${badge}"`);
-    if (!/capacity busy/.test(said) || /report-error-box/.test(said)) throw new Error(`it shows: ${said}`);
-  } finally {
-    sandbox.fetch = original;
-    app.reportsAnsweredAt = 0;
   }
 });
 
@@ -5489,7 +5204,6 @@ check('a reading one seed of three gave is drawn faint and says what the larger 
   sandbox.GSD_APP.drawLandscape([point]);
 });
 
-
 check('the selection\u2019s ladder counts the laws read at each size and the fleet\u2019s work stays whole (872)', () => {
   const app = sandbox.GSD_APP;
   const id = (c) => c.padEnd(64, '0');
@@ -5881,6 +5595,47 @@ check('1063: the record read again opens on the last doubling the dex counts, by
   map.render(Object.assign({}, FOCUS_PAGE, { dex: { path: '/x/dex_191.zip', utc: 'now', counts: {}, kept: {}, doubling: { contract: 'gsd-doubling-2', cells: null, said: 'no chain of this dex carries its course' } } }));
   if (!getElementById('mapVerify').innerHTML.includes('no chain of this dex carries its course')) throw new Error('1063: an older dex says it carries no course');
   map.render(FOCUS_PAGE);
+});
+
+const STUDY_ANSWER = {
+  operations: { hours: 1204.2, probe_hours: 30.5, given_up_hours: 95.75, given_up_share: 0.0737,
+                sizes: [{ n: 64, done: 1200, leased: 0, queued: 0, failed: 0, hours: 2.25, given_up_hours: 0 },
+                        { n: 65536, done: 40, leased: 3, queued: 1690, failed: 2, hours: 1201.95, given_up_hours: 95.75 }],
+                given_up: [{ ended: 'fleet_paused', words: 'stopped by a pause', runs: 12, hours: 95.75 }],
+                failed: [{ ended: 'timeout', words: 'timeout', runs: 2, laws: 1 }],
+                readings: { queued: 4, leased: 1, failed: [{ ended: 'memory_hard_cap', words: 'memory hard cap', runs: 3, laws: 2 }] },
+                by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
+  export: { state: 'none' }, access: { local_admin: true },
+  bundles: [{ filename: 'study_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
+              campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
+
+check('the System page says how the study ran, and nothing of what it found', () => {
+  const app = sandbox.GSD_APP;
+  app.studyForTest = STUDY_ANSWER;
+  app.renderStudy();
+  const html = getElementById('studyOperations').innerHTML;
+  for (const want of ['<b>1,204</b> core hours in runs', '(7.4%)', '65,536', '1,690', 'stopped by a pause: 12 runs', 'timeout: 2 runs of 1 laws', 'memory hard cap: 3 readings of 2 laws']) {
+    if (!html.includes(want)) throw new Error(`the study's section lacks "${want}": ${html.slice(0, 1200)}`);
+  }
+  if (/score|geometry|verdict/i.test(html)) throw new Error('the study passes a verdict; that is the Dex');
+});
+
+check('an export is started and stopped by the admin alone, says its step, and its archive is a row to download or delete', () => {
+  const app = sandbox.GSD_APP;
+  const box = () => getElementById('studyExport').innerHTML;
+  if (!/id=studyExportStart/.test(box())) throw new Error(`no export offered: ${box()}`);
+  const row = getElementById('studyBundles').innerHTML;
+  for (const want of ['href="/reports/study/bundles/study_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="study_196_x.zip"']) {
+    if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
+  }
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });
+  app.renderStudy();
+  if (!/step 5 of 6, the tables/.test(box()) || !/id=studyExportStop/.test(box()) || /studyExportStart/.test(box())) throw new Error(`an export being made: ${box()}`);
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'failed', why: 'the disk filled' }, access: {} });
+  app.renderStudy();
+  if (!/not made: the disk filled/.test(box()) || /<button/.test(box())) throw new Error(`a viewer is offered the export: ${box()}`);
+  if (/data-study-delete/.test(getElementById('studyBundles').innerHTML)) throw new Error('a viewer is offered to delete an archive');
+  app.studyForTest = null;
 });
 
 checkAsync('1008: every region a redraw writes a dropdown into is patched in place, so the tick never closes an open one', async () => {

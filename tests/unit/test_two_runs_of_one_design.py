@@ -12,8 +12,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 import two_runs as TR  # noqa: E402
 
 LAWS = ["a" * 64, "b" * 64]
-COLUMNS = ["law", "n", "seed", "attempts", "simulation_seconds", "d_s_seconds", "final_edges", "work_units",
-           "interrupted", "die"]
 
 
 def _table(root: Path, name: str, rows: list) -> None:
@@ -27,8 +25,6 @@ def _run(tmp_path: Path, tag: str, *, slower: float = 1.0, hours: float = 10.0, 
          gap: float = 0.0020971503853179) -> Path:
     root = tmp_path / f"study_173_{tag}"
     (root / "tables").mkdir(parents=True)
-    part = root / "campaign_1_reports_x"
-    part.mkdir()
     (root / "study.json").write_text(json.dumps({"study_id": "173", "campaigns": [
         {"campaign_id": "1", "study_design": {"study": "173"}, "created_utc": "2026-11-22T00:00:00Z",
          "state": state}]}))
@@ -38,6 +34,7 @@ def _run(tmp_path: Path, tag: str, *, slower: float = 1.0, hours: float = 10.0, 
     _table(root, "chains.ndjson.gz", [
         {"campaign_id": "1", "candidate_id": law, "n": 64, "seed": s, "replicate": 0, "chain": "cubic",
          "audit": False, "final_edges": edges if (law, s) == (LAWS[0], 0) else 40, "job_id": f"{tag}{s}",
+         "seconds": 120.0 * slower, "work_units": 5000,
          "seed_peak_memory_bytes": 10 * s + len(tag)} for law in LAWS for s in range(3)])
     decisions = []
     for i, law in enumerate(laws):
@@ -52,15 +49,11 @@ def _run(tmp_path: Path, tag: str, *, slower: float = 1.0, hours: float = 10.0, 
             decisions.append({"campaign_id": "1", "candidate_id": law, "decision_id": f"{tag}{i}1", "at_n": 64,
                               "action": "hold", "rule": "deep_lane_full", "next_n": 256, "created_utc": end})
     _table(root, "decisions.ndjson.gz", decisions)
-    rows = [[i, 64, s, 1 + int(slower > 1), 100.0 * slower, 20.0 * slower, 40, 5000, 0, (s + len(tag)) % 2]
-            for i in range(2) for s in range(3)]
-    (part / "evidence").mkdir()
+    (root / "evidence").mkdir()
     busy = 16 if len(tag) == 1 else 23
-    (part / "evidence" / "performance.json").write_text(json.dumps({"occupancy_series": [
+    (root / "evidence" / "performance.json").write_text(json.dumps({"occupancy_series": [
         {"utc": f"2026-11-22T0{i}:00:00Z", "active_simulations": busy - 2 - i % 2, "active_analyses": 2 + i % 2,
          "cpu_percent": 57.0 if busy == 16 else 76.0} for i in range(4)]}))
-    (part / "28-decision-engine.json").write_text(json.dumps({"body": {"seeds": {"columns": COLUMNS, "laws": LAWS,
-                                                                                 "rows": rows}}}))
     return root
 
 
@@ -87,7 +80,7 @@ def test_a_chain_that_ended_otherwise_is_named(tmp_path):
     found = TR.read(_run(tmp_path, "a"), _run(tmp_path, "b", edges=41))
     assert not found["same"] and found["tables"]["chains.ndjson.gz"]["counts"]["differ"] == 1
     assert LAWS[0] in found["tables"]["chains.ndjson.gz"]["differ"][0]
-    assert found["decisions"]["same"] and found["seeds"]["same"]
+    assert found["decisions"]["same"]
 
 
 def test_a_reading_apart_by_less_than_one_part_in_10_to_the_8_is_named_and_is_not_a_difference(tmp_path):
@@ -100,7 +93,7 @@ def test_a_reading_apart_by_less_than_one_part_in_10_to_the_8_is_named_and_is_no
 
 def test_a_share_that_acts_differently_is_a_difference(tmp_path):
     found = TR.read(_run(tmp_path, "a"), _run(tmp_path, "bb", acting=0.01))
-    assert not found["same"] and not found["decisions"]["same"] and found["seeds"]["same"]
+    assert not found["same"] and not found["decisions"]["same"]
 
 
 def test_a_run_stopped_part_way_is_compared_on_what_both_finished_and_its_work_in_the_same_hours(tmp_path):

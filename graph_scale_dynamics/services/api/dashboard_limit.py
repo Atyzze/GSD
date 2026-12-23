@@ -22,7 +22,7 @@ CONTROL_BUSY = {"error": "the control lane is busy with another action; try agai
 LATE = {"error": "not started: the page that asked had stopped waiting", "retryable": True}
 
 LIMITED_ROUTES = (
-    ("api", "performance"), ("api", "stranded"), ("api", "schema"), ("api", "calibration"),
+    ("api", "schema"), ("api", "calibration"),
     ("api", "supervisor-log"), ("api", "runtime-imports"),
 )
 

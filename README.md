@@ -45,7 +45,7 @@ Then as needed:
     docs/readings/README.md      every reading in the tree and what it is
     docs/OPERATIONS.md           campaign recipes, and how to read what the operator sends
     docs/DECISIONS.md            how the decision engine decides which laws get compute
-    docs/ARCHITECTURE.md         the loop, the score, the fingerprints, the reports; where the tree has no room
+    docs/ARCHITECTURE.md         the loop, the score, the fingerprints, the study bundle; where the tree has no room
     docs/TOOLS.md                what each tool in tools/ and main.py is for and how it is run
     docs/LESSONS.md              the rules learned by shipping their opposite; where defects cluster
     docs/HISTORY.md              the programme's aim, its eras, and the operator's standing decisions
@@ -70,7 +70,7 @@ The research host's is `./tools/setup_host.sh` (`docs/agent/TARGET_ENVIRONMENT.m
 
     uv run python main.py init
     uv run python main.py run          # fleet, database and dashboard on :8765
-    uv run python main.py serve        # dashboard and reports, no fleet
+    uv run python main.py serve        # the dashboard, no fleet
     uv run python main.py pause / resume
     uv run python main.py campaign list | start | close | delete | archive | provenance | use | reopen
     uv run python tools/probe_calibration.py --whole   # the calibration table measured whole, collected; then it stops
@@ -128,14 +128,14 @@ says whether you moved it; the lane runs its freeze and calibration checks
     graph_scale_dynamics/engine/         the Metropolis engine (Rust in engine_rs/)
     graph_scale_dynamics/measurements/   the four probes; estimators.py is the fingerprint
     graph_scale_dynamics/scheduling/     spec validation, limits, admission, continuation
-    graph_scale_dynamics/services/       proposer, controller, executor, worker, analyzer, maintenance, reporter,
+    graph_scale_dynamics/services/       proposer, controller, executor, worker, analyzer, maintenance,
                                          api, web, telemetry
     graph_scale_dynamics/operations/     the study, campaign control, the RAM scratch
-    graph_scale_dynamics/reporting/      the study bundle and the study reading
+    graph_scale_dynamics/reporting/      the study bundle and its tables
     graph_scale_dynamics/decisions/      the decision engine, the evidence it reads, the decider
     graph_scale_dynamics/observability/  the readings the dashboard panels are views of
-    graph_scale_dynamics/research/       the numbered reports, the stability score, the atlas
-    calibration/                         probe windows, the seed table, the cost baseline
+    graph_scale_dynamics/research/       the stability score, the atlas
+    calibration/                         probe windows, the seed table
     tools/                               bring-up, release, audits, benchmarks
 
 A render function of `resources/ui/app.js` (one long IIFE) needs a case in `tests/ui/dashboard_smoke.js` that executes

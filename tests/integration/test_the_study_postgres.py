@@ -6,7 +6,6 @@ import pytest
 
 from graph_scale_dynamics.db.repo import Repo, init_db
 from graph_scale_dynamics.operations import campaign_control as control
-from graph_scale_dynamics.operations import quiet_report
 from graph_scale_dynamics.operations import study as S
 
 pytestmark = [pytest.mark.integration, pytest.mark.postgres]
@@ -27,7 +26,6 @@ def test_a_new_folder_starts_four_quadrants_each_with_its_budget(isolated_postgr
             "finite temperature, mean degree to 16", "finite temperature, mean degree to 32"]
         assert [int(rows[c]["search_seed"]) for c in "1234"] == [7, 8, 9, 10]
         assert all(S.law_budget(repo, c) == S.DEFAULT_LAW_BUDGET for c in "1234")
-        assert quiet_report.reportable(repo) == ["1", "2", "3", "4"], "the study bundle reports all four"
         events = repo.conn.execute("SELECT COUNT(*) AS c FROM campaign_events WHERE "
                                    "event_type='campaign_law_budget_changed'").fetchone()["c"]
         assert events == 4

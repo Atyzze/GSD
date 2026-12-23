@@ -66,28 +66,6 @@ def test_an_extension_cell_is_charted_and_moves_nothing_the_gate_reads():
     assert not after.get("extension_rows")
 
 
-def test_the_cells_past_the_ladders_never_move_a_ladder_s_floor():
-    from tests.support.calibration_table import skip_if_recalibration_owed
-    skip_if_recalibration_owed()
-    import json
-    from pathlib import Path
-
-    from graph_scale_dynamics.calibration import extension_cells, gate_cells
-    from graph_scale_dynamics.research.stability_score import floor_at, noise_floors, noise_floors_by_n
-
-    seed = json.loads((Path(__file__).resolve().parents[2] / "calibration" / "seed_table.json").read_text())
-    from graph_scale_dynamics.calibration.cells import plan_cells, plan_extension_cells, suite_families
-    gate = gate_cells(seed)
-    assert len(gate) == len(plan_cells(suite_families(), seeds=C.AUTHORITATIVE_SEEDS)) == 2560
-    assert len(extension_cells(seed)) == len(plan_extension_cells(suite_families(), seeds=C.EXTENSION_SEEDS)) == 24
-    own = {key: value for key, value in seed.items() if key != "estimator_fingerprint"}
-    assert noise_floors(own) == noise_floors({"cells": gate})
-    with_extension, ladders_only = noise_floors_by_n(own)["d_s"], noise_floors_by_n({"cells": gate})["d_s"]
-    assert with_extension == ladders_only, "the ladders decide alone"
-    assert max(with_extension) <= C.MAX_NODES
-    assert floor_at(ladders_only, 4_194_304, fallback=None) is None
-
-
 def test_the_ring_census_reads_its_theory_and_the_slopes_read_one_dimension():
     rows = []
     for size in (256, 1024, 4096):

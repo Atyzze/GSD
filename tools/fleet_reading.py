@@ -7,17 +7,17 @@ import re
 import sys
 import tempfile
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
 
 from graph_scale_dynamics.scheduling.fleet_halves import EXTENSION_FROM_N  # noqa: E402
+from tools.read_bundle import evidence_of, operations_lines, unpacked  # noqa: E402
 
-CONTRACT = "gsd-fleet-reading-1"
+CONTRACT = "gsd-fleet-reading-2"
 
 STOPS = ("interrupt: stopping fleet", "deployment provenance fence:")
 STARTED = "coordinator backend:"
@@ -26,27 +26,33 @@ LEFT_FAILED = re.compile(r"repair: (\d+) law\(s\) stay stopped `failed` for fail
 A_LAW = re.compile(r"([0-9a-f]{6,}) \(campaign (\w+), N=(\d+)\)")
 
 
-def _body(root: Path, campaign: str, name: str) -> dict:
-    found = sorted(root.glob(f"campaign_{campaign}_reports_*/{name}"))
-    if not found:
-        return {}
-    data = json.loads(found[0].read_text(encoding="utf-8"))
-    return data.get("body", data) if isinstance(data, dict) else {}
+def ladder_of(runs: list[dict]) -> list[dict]:
+    hours: dict[str, dict] = {}
+    for run in runs:
+        begun = str(run.get("started_utc") or "")[:13]
+        if begun:
+            hours.setdefault(begun, Counter())[str(int(run["n"]))] += 1
+    return [{"hour": f"{hour}:00Z", "rungs": dict(rungs)} for hour, rungs in sorted(hours.items())]
 
 
-def _ladder(hours: list[dict]) -> list[dict]:
-    rows, before = [], {}
-    for hour in hours:
-        rungs = {}
-        for rung in hour.get("rungs") or []:
-            n = str(int(rung["n"]))
-            total = int(rung.get("attempts") or 0)
-            rungs[n] = {"attempts": total - before.get(n, 0), "queued": int(rung.get("queued") or 0),
-                        "running": int(rung.get("running") or 0),
-                        "queued_analyses": int(rung.get("queued_analyses") or 0)}
-            before[n] = total
-        rows.append({"hour": hour.get("hour"), "rungs": rungs})
-    return rows
+def spent_of(runs: list[dict]) -> tuple[dict, dict, dict]:
+    attempts, wall, queued = {}, {}, {}
+    for run in runs:
+        campaign, n = str(run.get("campaign_id")), str(int(run["n"]))
+        if run.get("started_utc"):
+            attempts.setdefault(campaign, Counter())[n] += 1
+            wall.setdefault(campaign, Counter())[n] += float(run.get("wall_seconds") or 0.0)
+        if run.get("status") == "queued":
+            queued.setdefault(n, set()).add(run["job_id"])
+    return attempts, wall, {n: len(jobs) for n, jobs in queued.items()}
+
+
+def runs_of(root: Path) -> list[dict]:
+    table = root / "tables" / "runs.ndjson.gz"
+    if not table.is_file():
+        return []
+    import gzip
+    return [json.loads(line) for line in gzip.decompress(table.read_bytes()).splitlines() if line.strip()]
 
 
 def _halves(by_n: dict) -> dict:
@@ -127,7 +133,7 @@ def idle_stretches(occupancy: list[dict], runs: list[dict]) -> dict | None:
 
 def occupancy_of(root: Path) -> list[dict]:
     longest: list[dict] = []
-    for path in sorted(root.glob("campaign_*_reports_*/evidence/performance.json")):
+    for path in evidence_of(root, "performance.json"):
         held = json.loads(path.read_text(encoding="utf-8")).get("occupancy_series") or []
         if len(held) > len(longest):
             longest = held
@@ -136,7 +142,7 @@ def occupancy_of(root: Path) -> list[dict]:
 
 def stall_record(root: Path) -> dict | None:
     from graph_scale_dynamics.observability import fleet_stalls
-    for path in sorted(root.glob("campaign_*_reports_*/evidence/performance.json")):
+    for path in evidence_of(root, "performance.json"):
         held = (json.loads(path.read_text(encoding="utf-8")).get("fleet_stalls") or {}).get("moments")
         if isinstance(held, list):
             return fleet_stalls.summary(held)
@@ -144,7 +150,7 @@ def stall_record(root: Path) -> dict | None:
 
 
 def supervisor(root: Path) -> dict | None:
-    logs = sorted(root.glob("campaign_*_reports_*/evidence/supervisor_tail.log"))
+    logs = evidence_of(root, "supervisor_tail.log")
     if not logs:
         return None
     lines = max(logs, key=lambda p: (p.stat().st_size, p.name)).read_text(encoding="utf-8", errors="replace")
@@ -174,61 +180,25 @@ def supervisor(root: Path) -> dict | None:
 
 def read(root: Path) -> dict:
     study = json.loads((root / "study.json").read_text(encoding="utf-8"))
-    campaigns = [str(c["campaign_id"]) for c in study.get("campaigns") or []]
-    attempts, wall, analyses, queued, ladder, home = {}, {}, {}, Counter(), [], None
-    standing, census = {}, {}
-    for campaign in campaigns:
-        rows = _body(root, campaign, "16-efficiency.json").get("cost_by_n") or []
-        attempts[campaign] = {str(int(r["n"])): int(r.get("attempts") or 0) for r in rows}
-        wall[campaign] = {str(int(r["n"])): round(float(r.get("wall_seconds") or 0.0), 1) for r in rows}
-        now = _body(root, campaign, "14-compute.json").get("analysis_queue_now") or {}
-        queue = now.get("raw_counts") or {}
-        analyses[campaign] = int(queue.get("queued") or 0)
-        if now.get("standing_failures"):
-            standing[campaign] = now["standing_failures"]
-        cost = _body(root, campaign, "14-compute.json").get("census_cost")
-        if cost:
-            census[campaign] = cost
-        fleet = _body(root, campaign, "25-fleet-and-host.json")
-        if not queued:
-            for row in fleet.get("live_compute_by_campaign") or []:
-                queued.update({str(int(n)): int(v) for n, v in (row.get("queued_by_n") or {}).items()})
-        hours = (fleet.get("fleet_ladder_by_hour") or {}).get("hours") or []
-        if hours and not ladder:
-            ladder, home = _ladder(hours), campaign
+    runs = runs_of(root)
+    if not runs:
+        raise ValueError(f"{root.name} has no table of its runs (a bundle of before 1005): read it with its own build's tree")
+    attempts, wall, queued = spent_of(runs)
     fleet_attempts, fleet_wall = _fleet(attempts, wall)
     halves = {"attempts": _halves(fleet_attempts), "wall_seconds": _halves(fleet_wall)}
     result = {"contract": CONTRACT, "bundle": root.name, "built_utc": study.get("built_utc"),
               "build_number": study.get("build_number"), "extension_from_n": EXTENSION_FROM_N,
               "laws": sum(int(c.get("laws") or 0) for c in study.get("campaigns") or []),
-              "attempts": attempts, "wall_seconds": wall, "fleet_attempts": fleet_attempts,
-              "fleet_wall_seconds": fleet_wall,
+              "attempts": attempts, "wall_seconds": {c: {n: round(v, 1) for n, v in sizes.items()} for c, sizes in wall.items()},
+              "fleet_attempts": fleet_attempts, "fleet_wall_seconds": fleet_wall,
               "halves": dict(halves, extension_share_of_wall=_share(halves["wall_seconds"])),
-              "queued_seeds": dict(sorted(queued.items(), key=lambda kv: int(kv[0]))),
-              "queued_analyses": analyses, "ladder_campaign": home, "ladder": ladder,
-              "campaigns": campaigns,
-              "missing": [str((m or {}).get("campaign_id") if isinstance(m, dict) else m)
-                          for m in study.get("missing") or []]}
-    log = supervisor(root)
-    if log:
-        result["supervisor"] = log
-    runs_table = root / "tables" / "runs.ndjson.gz"
-    occupancy = occupancy_of(root)
-    if runs_table.is_file() and occupancy:
-        import gzip
-        stretches = idle_stretches(occupancy, [json.loads(line) for line in gzip.decompress(runs_table.read_bytes()).splitlines()
-                                               if line.strip()])
-        if stretches:
-            result["idle_stretches"] = stretches
-    stalls = stall_record(root)
-    if stalls is not None:
-        result["stalls"] = stalls
-    if standing:
-        result["standing_failures"] = standing
-        result["raw_lost"] = raw_lost(standing, result.get("supervisor"))
-    if census:
-        result["census_cost"] = census
-    return result
+              "queued_seeds": dict(sorted(queued.items(), key=lambda kv: int(kv[0]))), "ladder": ladder_of(runs),
+              "campaigns": [str(c["campaign_id"]) for c in study.get("campaigns") or []]}
+    log, stalls = supervisor(root), stall_record(root)
+    stretches = idle_stretches(occupancy_of(root), runs)
+    operations = next((json.loads(path.read_text(encoding="utf-8")) for path in evidence_of(root, "operations.json")), None)
+    return result | {key: found for key, found in (("supervisor", log), ("idle_stretches", stretches), ("stalls", stalls),
+                                                   ("operations", operations)) if found is not None}
 
 
 def _parse(utc: str) -> datetime:
@@ -256,37 +226,10 @@ def stood(log: dict | None, start: str, end: str) -> dict | None:
             "log_from_utc": log.get("log_from_utc"), "whole": log.get("log_from_utc", end) <= start}
 
 
-RAW_LOST = "TRANSIENT_RAW_LOST"
-NEAR_A_STOP_MINUTES = 30
-
-
-def raw_lost(standing: dict | None, log: dict | None) -> dict | None:
-    lost = [dict(f, campaign=c) for c, fs in (standing or {}).items() for f in fs
-            if str(f.get("error") or "").startswith(RAW_LOST)]
-    if not lost:
-        return None
-    timed = [f for f in lost if f.get("failed_utc")]
-    out = {"lost": len(lost), "laws": len({f["law"] for f in lost}), "timed": len(timed),
-           "by_size": {str(n): sum(1 for f in lost if f["n"] == n) for n in sorted({f["n"] for f in lost})}}
-    if not timed or not log:
-        return out
-    spans = [(s["stopped_utc"], s["resumed_utc"]) for s in log.get("stops") or []]
-    pad = timedelta(minutes=NEAR_A_STOP_MINUTES)
-    at_stop = 0
-    hours: dict = {}
-    for f in timed:
-        t = _parse(str(f["failed_utc"])[:19] + "Z")
-        if any(_parse(a) - pad <= t <= _parse(b) + pad for a, b in spans):
-            at_stop += 1
-        hours[t.strftime("%Y-%m-%dT%H")] = hours.get(t.strftime("%Y-%m-%dT%H"), 0) + 1
-    return out | {"at_a_stop": at_stop, "while_running": len(timed) - at_stop, "by_hour": dict(sorted(hours.items()))}
-
-
 def between(first: dict, second: dict) -> dict:
     if "campaigns" in first and "campaigns" in second and sorted(first["campaigns"]) != sorted(second["campaigns"]):
         raise ValueError(f"the readings cover different campaigns ({sorted(first['campaigns'])} against "
-                         f"{sorted(second['campaigns'])}; missing {first.get('missing') or []} and "
-                         f"{second.get('missing') or []}): read them over the same campaigns")
+                         f"{sorted(second['campaigns'])}): read them over the same campaigns")
     hours = _hours(first["built_utc"], second["built_utc"])
     sizes = sorted(set(first["fleet_attempts"]) | set(second["fleet_attempts"]), key=int)
     attempts = {n: second["fleet_attempts"].get(n, 0) - first["fleet_attempts"].get(n, 0) for n in sizes}
@@ -320,31 +263,7 @@ def _by_size(counts: dict) -> list:
     return sorted(counts.items(), key=lambda kv: int(kv[0]))
 
 
-def _render_census(census: dict | None) -> list[str]:
-    if not census:
-        return []
-    lines = ["## The census's gap at the deep sizes (report 14, 614)", "",
-             "| campaign | size | gap by | reads | median, s | 90%, s | most, s |",
-             "|---|---:|---|---:|---:|---:|---:|"]
-    for campaign, cost in _by_size(census):
-        for n, methods in _by_size(cost.get("by_size_and_method") or {}):
-            for method, v in sorted(methods.items()):
-                lines.append(f"| {campaign} | {_n(n)} | {method} | {_n(v['reads'])} | {v['median_seconds']} | "
-                             f"{v['p90_seconds']} | {v['max_seconds']} |")
-    slow = sorted((dict(r, campaign=c) for c, cost in census.items() for r in cost.get("slowest") or []),
-                  key=lambda r: (-(r.get("seconds") or 0), r["law"], r["n"], str(r["seed"]), r["chain"]))[:12]
-    before = [dict(r, campaign=c) for c, cost in _by_size(census) for r in cost.get("failed_laws_before") or []]
-    for title, rows in (("The slowest reads", slow), ("The laws whose analysis failure stands, at the size before",
-                                                      before)):
-        if rows:
-            lines += ["", f"{title}:", "", "| campaign | law | size | seed | chain | gap by | s | giant | diameter, "
-                      "bound |", "|---|---|---:|---:|---|---|---:|---:|---:|"]
-            lines += [f"| {r['campaign']} | `{r['law']}` | {_n(r['n'])} | {r['seed']} | {r['chain']} | {r['method']} | "
-                      f"{r.get('seconds')} | {r.get('giant')} | {r.get('diameter_lower_bound')} |" for r in rows]
-    return lines + [""]
-
-
-def _render_supervisor(log: dict | None, standing: dict | None, lost: dict | None = None) -> list[str]:
+def _render_supervisor(log: dict | None) -> list[str]:
     lines = []
     if log:
         lines += ["## The supervisor's starts", "",
@@ -365,31 +284,6 @@ def _render_supervisor(log: dict | None, standing: dict | None, lost: dict | Non
             lines += [f"Left stopped `failed` for failures of their own by the start of {left['utc']}: {left['laws']} "
                       f"laws ({left['classes']}): " + ", ".join(f"`{x['law']}` (campaign {x['campaign']}, "
                                                                 f"{_n(x['n'])})" for x in left["named"]) + ".", ""]
-    if lost:
-        lines += ["## Simulations whose raw output was lost (621)", "",
-                  f"{lost['lost']} analyses on {lost['laws']} laws stand because their simulation's raw output was lost "
-                  "before it was read, the simulation queued again (" + ", ".join(
-                      f"{_n(int(n))}: {c}" for n, c in lost["by_size"].items()) + ")."]
-        if not lost["timed"]:
-            lines.append("The bundle carries no time on them, so they cannot be set beside the "
-                         "fleet's stops.")
-        elif "at_a_stop" in lost:
-            lines.append(f"Of the {lost['timed']} timed, {lost['at_a_stop']} at a stop of the fleet (within "
-                         f"{NEAR_A_STOP_MINUTES} minutes of it, or while it stood) and {lost['while_running']} while "
-                         "it ran; by hour: " + ", ".join(f"{h}Z {c}" for h, c in lost["by_hour"].items()) + ".")
-        lines.append("")
-    if standing:
-        lines += ["## Analyses that failed and still stand (report 14, 612)", "",
-                  "| campaign | law | size | seed | class | attempt started | wall, s | peak, GiB | ceiling, GiB |",
-                  "|---|---|---:|---:|---|---|---:|---:|---:|"]
-        for campaign, failures in _by_size(standing):
-            for f in failures:
-                for t in f["tries"] or [{}]:
-                    lines.append(f"| {campaign} | `{f['law']}` | {_n(f['n'])} | {f['seed']} | "
-                                 f"{t.get('class') or f['class']} | {t.get('started_utc') or ''} | "
-                                 f"{t.get('wall_seconds', '')} | {t.get('peak_rss_gib') or ''} | "
-                                 f"{t.get('ceiling_gib') or ''} |")
-        lines.append("")
     return lines
 
 
@@ -477,22 +371,16 @@ def render(result: dict) -> str:
         elif still:
             lines += ["The supervisor's log records no stop between the two.", ""]
     lines += ["## Queued at the bundle", "",
-              "Seeds: " + "; ".join(f"{_n(n)}: {_n(v)}" for n, v in _by_size(result["queued_seeds"])) + ". Analyses, by "
-              "campaign: " + "; ".join(f"{c}: {_n(v)}" for c, v in _by_size(result["queued_analyses"])) + ".", ""]
+              "Seeds: " + ("; ".join(f"{_n(n)}: {_n(v)}" for n, v in _by_size(result["queued_seeds"])) or "none") + ".", ""]
     lines += _render_idle(result.get("idle_stretches"), result.get("stalls"))
-    lines += _render_supervisor(result.get("supervisor"), result.get("standing_failures"), result.get("raw_lost"))
-    lines += _render_census(result.get("census_cost"))
+    lines += _render_supervisor(result.get("supervisor"))
+    said = operations_lines(result.get("operations") or {})
+    if said:
+        lines += ["## How the folder ran", "", "```", *said, "```", ""]
     if result["ladder"]:
         sizes = sorted({n for hour in result["ladder"] for n in hour["rungs"]}, key=int)
-        lines += [f"## Campaign {result['ladder_campaign']}'s ladder by hour", "",
-                  "Each size: attempts that hour / queued / analyses waiting, at the hour's snapshot.", "",
-                  "| hour | " + " | ".join(_n(n) for n in sizes) + " |", "|---|" + "---:|" * len(sizes)]
-        for hour in result["ladder"]:
-            cells = []
-            for n in sizes:
-                rung = hour["rungs"].get(n)
-                cells.append(f"{rung['attempts']} / {rung['queued']} / {rung['queued_analyses']}" if rung else "-")
-            lines.append(f"| {hour['hour']} | " + " | ".join(cells) + " |")
+        lines += ["## Runs begun, by hour", "", "| hour | " + " | ".join(_n(n) for n in sizes) + " |", "|---|" + "---:|" * len(sizes)]
+        lines += [f"| {hour['hour']} | " + " | ".join(str(hour["rungs"].get(n, "-")) for n in sizes) + " |" for hour in result["ladder"]]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -503,7 +391,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", help="where to write the reading")
     parser.add_argument("--md", help="where to write it as a page")
     args = parser.parse_args(argv)
-    from read_bundle import unpacked
 
     def reading_of(path: Path) -> dict:
         if path.suffix == ".json":
