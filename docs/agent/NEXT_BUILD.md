@@ -13,11 +13,11 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 ## 1143: a bundle's reading, or how far a start gets
 
-The ten builds of 2026-12-22 are made. If a bundle of 196, 197 or 198 has come, it is read first (below). The operator meant to export 196's folder on 2026-12-23. **One count to make on whichever comes**: how many classed laws have
-a start whose seeds end in different words, which decides whether a class asks for seeds that agree (`docs/roadmap/science/known_before_it_runs.md`, the plan's third line).
+The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
+its law's page, which nothing does yet.
 
-**The vector engine as the default**, once the operator's bench says it is the same on every run and faster at the sizes used (2026-12-23 11:35), for the study after 198 and in a new folder: a half-made run is not carried on by another
-engine. `engine_registry.DEFAULT_ENGINE`, with Rust where the processor lacks AVX-512; `scheduling/fleet_engine.py` keeps the times apart by itself.
+**The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
+by run how much faster it is there, by size and by class, beside whether every count came out the same.
 
 **The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
 not over a folder that runs.

@@ -30,9 +30,12 @@ def _edges(made: dict) -> list:
     return sorted(tuple(sorted(edge)) for edge in made["sampling_checkpoint"]["chains"][0]["edge_list"])
 
 
-@pytest.fixture(autouse=True)
-def _compiled():
-    assert watched_runs.available(), "the watching form of the C engine is built where there is a C compiler"
+@pytest.fixture(autouse=True, params=["c", "vector"])
+def _compiled(request, monkeypatch):
+    if not engine_registry.cpu_runs(request.param):
+        pytest.skip(f"this CPU lacks {engine_registry.ENGINES[request.param].needs}")
+    monkeypatch.setenv(engine_registry.ENGINE_ENV, request.param)
+    assert watched_runs.form() == request.param and watched_runs.available(), "the watching form of an engine is built where there is a C compiler"
 
 
 @pytest.mark.parametrize("name", LAWS)
@@ -74,7 +77,8 @@ def test_nothing_is_said_of_a_run_it_cannot_speak_for():
 
 
 def test_the_watching_form_is_no_engine_of_the_fleet_and_moves_no_fingerprint():
-    assert engine_registry.WATCH.name not in engine_registry.ENGINES and engine_registry.WATCH.appended
-    built = engine_registry.library_of(engine_registry.WATCH)
-    assert built.is_file() and built.name.startswith("libgsd_engine_watch-") and built != engine_registry.library_path("c")
+    form = engine_registry.WATCHES[watched_runs.form()]
+    assert not {watch.name for watch in engine_registry.WATCHES.values()} & set(engine_registry.ENGINES) and form.appended
+    built = engine_registry.library_of(form)
+    assert built.is_file() and built.name.startswith(f"{form.library}-") and built != engine_registry.library_path(watched_runs.form())
     assert frozen_paper.zero_temperature(_law(LAWS["squares"]))

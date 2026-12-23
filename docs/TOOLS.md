@@ -930,6 +930,13 @@ answers for the weights beside its own), and `--json` keeps what was run in the 
     python3 tools/class_limits.py <dex folder | .zip> [--law <id>]... [--paper] [--workers N] [--json <file>]
     python3 tools/class_limits.py <dex folder | .zip> --read <file --json wrote>   # its edges beside the ones worked out, and beside chance
 
+## tools/seeds_agree.py
+
+How often the seeds of one start end in different words, by campaign and size, and how many laws hold such a start (1142; `research/seeds_agree.py`). First read on 196's log: 6.2% of the blind draw's starts at N=64,
+0.4% at 4,096, none at 65,536 (`docs/agent/past/STUDY_196_READING.md`). `--named <N>` names the split starts of a size.
+
+    python3 tools/seeds_agree.py <log> [--named 4096] [--json <file>]
+
 ## tools/to_zip.py
 
 An older `.tar.zst` (a dex, a study bundle, a build) as a `.zip` of the same files (1136), each checked by its digest; the older file stays.

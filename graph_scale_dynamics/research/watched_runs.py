@@ -15,11 +15,16 @@ SAID = ("at zero temperature a run takes or refuses each move by whether it rais
         "not one of its moves would have gone otherwise, and there the run is the same to the bit")
 
 
-@functools.lru_cache(maxsize=1)
-def _library():
+def form() -> str:
+    from graph_scale_dynamics.services.worker import engine_registry
+    return "vector" if engine_registry.requested_engine(None) == "vector" and engine_registry.cpu_runs("vector") else "c"
+
+
+@functools.lru_cache(maxsize=2)
+def _library(name: str):
     from graph_scale_dynamics.engine import boundary
     from graph_scale_dynamics.services.worker import engine_registry, engine_rs
-    built = engine_registry.library_of(engine_registry.WATCH)
+    built = engine_registry.library_of(engine_registry.WATCHES[name])
     if built is None:
         return None
     library = ctypes.CDLL(str(built))
@@ -31,7 +36,7 @@ def _library():
 
 def available() -> bool:
     try:
-        return _library() is not None
+        return _library(form()) is not None
     except (OSError, RuntimeError):
         return False
 
@@ -45,7 +50,7 @@ def can_watch(spec: dict) -> bool:
 class Watched:
     def __init__(self, spec: dict, n: int):
         self.spec, self.n = spec, int(n)
-        self.library, self.simulate = _library()
+        self.library, self.simulate = _library(form())
 
     def __enter__(self):
         self.library.gsd_watch_begin()
@@ -62,4 +67,4 @@ class Watched:
         return False
 
 
-__all__ = ["CONTRACT", "SAID", "TERMS", "Watched", "available", "can_watch"]
+__all__ = ["CONTRACT", "SAID", "TERMS", "Watched", "available", "can_watch", "form"]

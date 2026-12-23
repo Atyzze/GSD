@@ -3,7 +3,11 @@
 #include <string.h>
 
 #include "../engine_c/accounting.h"
+#ifdef WATCH_VECTOR
+#include "../engine_vector/graph.h"
+#else
 #include "../engine_c/graph.h"
+#endif
 
 #define WATCH_TERMS 16
 #define WATCH_HELD 8
@@ -39,7 +43,11 @@ static int watch_op_deltas(Graph *g, uint32_t u, uint32_t v, int adding, Deltas 
 #define accounting_tally(acc, mv, kind, scope, dh, took) \
     (watch_decided(r->model, (kind), (took)), accounting_tally((acc), (mv), (kind), (scope), (dh), (took)))
 
+#ifdef WATCH_VECTOR
+#include "../engine_vector/engine.c"
+#else
 #include "../engine_c/engine.c"
+#endif
 
 static void watch_bound(size_t i, double count, double rest, double magnitude, int took) {
     double at = -rest / count, room = WATCH_ROOM * magnitude / fabs(count);

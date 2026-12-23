@@ -43,8 +43,13 @@ ENGINES = {
                      version_file="engine_vector/engine.toml", doors=("c_abi",), library="libgsd_engine_vector",
                      needs=("avx512f", "bmi1", "bmi2", "abm"), appended=True),
 }
-WATCH = Engine(name="watch", reference=False, sources=("engine_watch/*.c", "engine_c/*.c", "engine_c/*.h"), version_file="engine_watch/engine.toml",
-               doors=("c_abi",), library="libgsd_engine_watch", appended=True, included=("engine_c/engine.c",))
+WATCHES = {
+    "c": Engine(name="watch", reference=False, sources=("engine_watch/*.c", "engine_c/*.c", "engine_c/*.h"), version_file="engine_watch/engine.toml",
+                doors=("c_abi",), library="libgsd_engine_watch", appended=True, included=("engine_c/engine.c",)),
+    "vector": Engine(name="watch_vector", reference=False, sources=("engine_watch/*.c", *ENGINES["vector"].sources), version_file="engine_watch/engine.toml",
+                     doors=("c_abi",), library="libgsd_engine_watch_vector", defines=("WATCH_VECTOR",), appended=True, included=("engine_vector/engine.c",),
+                     needs=ENGINES["vector"].needs),
+}
 REFERENCE = next(name for name, engine in ENGINES.items() if engine.reference)
 DEFAULT_ENGINE = "rust"
 ENGINE_PYTHON = REFERENCE
