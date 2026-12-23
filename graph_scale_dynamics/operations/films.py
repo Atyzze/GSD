@@ -309,7 +309,7 @@ def shown(row: dict) -> dict:
             "stages": meta.get("stages_made"), "frames": meta.get("frames"), "seconds": meta.get("seconds"),
             "phases": meta.get("phases"), "build": row.get("build_number"), "peak_bytes": meta.get("peak_bytes"),
             "child_pid": row.get("child_pid"),
-            "end": meta.get("end"), "carried_on": meta.get("carried_on"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
+            "end": meta.get("end"), "carried_on": meta.get("carried_on"), "ends": meta.get("ends"), "end_said": meta.get("end_said"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
 
 
 def films_of(repo, law: str | None = None) -> list[dict]:
@@ -601,7 +601,8 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed, "film": {"artifact": film_hash}})
     more = {"film": {"artifact": film_hash, "bytes": film_bytes, "drawn_as": F.CONTRACT, **kept},
             "json": {"artifact": json_hash, "bytes": json_bytes}, "cover": {"artifact": cover_hash, "bytes": cover_bytes}, "name": said["name"], "stages_made": said["stages"],
-            "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "peak_bytes": most[0]}
+            "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "carried_on": said["carried_on"], "ends": said["ends"],
+            "end_said": said["end_said"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
     return {"status": DONE, "film": film_hash, "json": json_hash}
 

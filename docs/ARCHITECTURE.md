@@ -877,7 +877,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -894,18 +894,33 @@ none on another (`beside`); the smaller ones stand on a ring round them and are 
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
-**After the run's end** (`film.carried_on`, 1122, the operator's word of 2026-12-21 16:55): where the edges changed over the last doubling of the
-sweeps by more than twice the square root of their number (`edges_changing`), or, from 1126, the energy still fell over it (`energy_falling`: a straight line
-through the energy of the last doubling's stages against log2 of the sweeps drops by more than twice the scatter about it; six stages at the least), the same chain runs on by the same engine and random numbers, in the
-same spacing, until no edge is left (`empty`), until a doubling changes no more than that noise (`settled`), or to eight times the run's sweeps
-(`the limit`). The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot and said
-on the frame, kept as `carried_on` in the film's JSON and row, and read by nothing. **The bottom plot** draws the mean degree to its own highest value, the
+**After the run's end** (`film.carried_on`, 1122, the operator's word of 2026-12-21 16:55; the rule below from `gsd-film-5`, their word of 2026-12-23 15:27): a
+chain that had not ended where its record did runs on by the same engine and random numbers, in the same spacing, until it has (`how_it_ends`), and the last frame
+says how (`ENDS`):
+
+- `empty`: no edge is left.
+- `lowest`: its energy has stood for a fifth of the run, and 1,000 sweeps at the least, on the lowest any graph can have under its law
+  (`degree_screen.floor_per_node`). Nothing lies lower; at a finite temperature that is not a proof that the chain stays there.
+- `quiet`: no move was taken for as long as the chain had run before, and 1,000 sweeps at the least. A thousand quiet sweeps alone are no end: of 17 chains of law
+  a283~d3182851~babe at N=64 (beta 4) every one had 93 to 1,072 such spells before it reached its lattice, the first after 7,508 to 70,514 sweeps, and
+  none of its spells was longer than 0.35 of the run before it.
+- `settled`: from 2,000 sweeps on, its edges changed over the last doubling by no more than twice the square root of their number (`edges_changing`), a straight line
+  through its energy against log2 of the sweeps does not fall by more than twice its error over the last doubling or the last five (`energy_falling`), and the
+  share of its moves taken in each of the last five doublings lies within a factor of 1.5 (`moves_unsteady`). The last is what tells a plateau from an end: a chain
+  that takes fewer and fewer moves is still on its way, however level its energy looks.
+- `the limit`: none of these by eight times the run's sweeps and 5 x 10^13 units of work (`CARRIED_WORK`, about 40 minutes of the vector engine). The frame says it is cut there, still changing.
+
+To `gsd-film-4` the energy of the last doubling alone was asked, and eight times the run's sweeps was the limit: of those 17 chains none was filmed to its end. The look back
+of five doublings was chosen on them; on the two held back it holds too. The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot and said
+on the frame, kept as `carried_on`, `ends` and `end_said` in the film's JSON and row, and read by nothing: no run of the fleet, no score and no decision asks how a film ended. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
 frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line. **Colours**: a
 dot's colour is its node's degree (`colour_of`): 0 to 4 as before, from 5 on four more in turn, so any four neighbouring degrees differ; a line above the plot
 counts the nodes of each degree in its colour, 14 degrees at the most and "and N more" (`key_of`). **The lowest H per node** (`degree_screen.floor_per_node`) is named only where it
-is a floor: the least of the degree terms over every degree, where no other term of the law can fall below zero (a negative coefficient, or the curvature
-term, which has either sign); until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
+is a floor: the least over every degree of its degree terms and half its edges' own floor (`floor_per_edge`). An edge's floor is zero where no other term of the
+law can fall below zero; where squares or triangles pay and their overlap costs, it is the least of `gain s / k + cost s (s - 1) / 2` over whole `s`, the shapes on one
+edge (`k` edges a shape, 4 or 3), since every shape is counted once on each of its edges. For `5 (d-4)^2 - 6 induced squares + 1 square overlap` that is -2 an edge, at two squares
+on each, and -4 a node, where the square lattice stands. No floor is named where a term pays and nothing holds it, or for the curvature term, which has either sign; until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
 
 ## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122)

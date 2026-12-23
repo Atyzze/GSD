@@ -610,7 +610,7 @@ runs (`measurements/starts.run()`), and its criterion by default
 
 ## tools/film.py
 
-A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-4`; the operator's films of 2026-12-20). It
+A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-5`; the operator's films of 2026-12-20). It
 runs the chain's seed again by the engine from its start (empty, the random start as `given`, or a lattice start by its name), building
 the start as the fleet builds it from the family the record names, to the moves the record ran; reads the graph at stages spaced evenly
 in the logarithm of the sweeps (220 asked, fewer where they round to the same sweep) and drops each once drawn; refuses (exit 2,
