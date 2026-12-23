@@ -53,15 +53,17 @@ def test_the_repository_reads_a_laws_trail_and_its_latest_decision(a_law_the_eng
     assert [row["rule"] for row in grouped[LAW]] == ["start", "settled"]
 
 
-def test_the_overview_carries_each_laws_latest_decision(a_law_the_engine_decided):
+def test_the_explorer_s_list_carries_each_law_with_its_sizes_its_group_and_its_stratum(a_law_the_engine_decided):
     from graph_scale_dynamics.db.repo import Repo
-    from graph_scale_dynamics.services.api.overview import build_overview
+    from graph_scale_dynamics.services.api.overview import build_exploration_map
     dsn, campaign_id = a_law_the_engine_decided
     with Repo(dsn) as repo:
-        overview = build_overview(repo, campaign_id)
-    entry = next(row for row in overview["active"] if row["candidate_id"] == LAW)
-    assert entry["engine_decision"]["rule"] == "settled"
-    assert entry["engine_decision"]["next_n"] == 16384
+        found = build_exploration_map(repo, campaign_id)
+        assert build_exploration_map(repo, "none") == {"error": "unknown campaign"}
+    node = next(row for row in found["nodes"] if row["candidate_id"] == LAW)
+    assert found["included"] and found["available_count"] == len(found["nodes"]) == 1
+    assert node["status_group"] == "active" and node["state"] and node["term_operators"] and node["law"]
+    assert {"coupling_stratum", "scaling_profile", "largest_n", "measured_rungs", "status"} <= set(node)
 
 
 def test_the_proposers_admission_read_sees_each_live_laws_latest_decision(a_law_the_engine_decided):

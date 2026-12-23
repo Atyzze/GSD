@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from operator import itemgetter
 
 from graph_scale_dynamics.engine import engine as _engine
 from graph_scale_dynamics.engine.engine import GraphState, _Fenwick
+
+
+FIRST_END, OTHER_END = itemgetter(0), itemgetter(1)
 
 
 def _terms_for_rust(ctx) -> list[dict]:
@@ -23,8 +27,8 @@ def _terms_for_rust(ctx) -> list[dict]:
 def _pairs(raw, n: int) -> list:
     if raw and type(raw[0]) is tuple:
         return raw
-    ids = list(range(int(n)))
-    return [(ids[u], ids[v]) for u, v in raw]
+    one = list(range(int(n))).__getitem__
+    return list(zip(map(one, map(FIRST_END, raw)), map(one, map(OTHER_END, raw)), strict=True))
 
 
 def _whole_state(n: int, spec_ops, rows, edge_list) -> GraphState:

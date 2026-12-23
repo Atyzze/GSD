@@ -113,6 +113,7 @@ class _Result:
 
 class _Repo(CandidateStore, JobStore):
     begin_transaction = Repo.begin_transaction
+    transaction = Repo.transaction
     _write = Repo._write
     _next_graph_ordinal = Repo._next_graph_ordinal
     jobs = RecordStore.jobs

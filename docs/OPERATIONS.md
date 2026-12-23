@@ -212,11 +212,9 @@ in similar numbers; the negative two-star ERGM is `degree_anchor` (`Σd² − 4k
 Pause it, press **delete** in its state cell, type its id; refused while running or saving, or while a clone exists.
 Blobs stay until a garbage collection on a paused, drained fleet, which keeps every chain record an archived run
 names: `uv run python main.py artifacts gc` lists, `uv run python main.py artifacts gc --apply --confirm GC` removes.
-The command line also deletes a running campaign (typed id or `--yes`; `--cascade` for clones) and is the only way to
-archive:
+The command line also deletes a running campaign (typed id or `--yes`; `--cascade` for clones):
 
     uv run python main.py campaign delete <id>
-    uv run python main.py campaign archive <id>
 
 ## Adding a campaign to a folder that already has some
 

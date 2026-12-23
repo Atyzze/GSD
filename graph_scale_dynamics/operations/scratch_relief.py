@@ -103,15 +103,11 @@ def _mark_spilled(repo, digest: str) -> bool:
         detail = {}
     detail = dict(detail if isinstance(detail, dict) else {}, storage_tier="durable",
                   spilled_from_ram_utc=utc_now(), spilled_by=SCRATCH_RELIEF_CONTRACT)
-    repo.begin_transaction(attempts=12)
-    try:
+    with repo.transaction():
         moved = repo._write("UPDATE artifact_retention SET body_state='present',detail_json=?,updated_utc=? "
                             "WHERE artifact_hash=? AND body_state='transient'",
                             (json.dumps(detail, sort_keys=True), utc_now(), digest))
         repo.commit_durably()
-    except Exception:
-        repo.conn.rollback_if_open()
-        raise
     return moved
 
 

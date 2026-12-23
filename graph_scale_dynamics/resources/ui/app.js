@@ -5,8 +5,8 @@ const {localTime,localTimeHtml,relativeTime,LOCAL_ZONE,registerLiveRegion,deferr
 const LIVE_HOSTS=['landMeta','best','rungLadder','gatesBox','live','liveGroups','mapSync','mapWorking','mapGroups','mapControls','mapCurrent','mapRegions','mapPush','mapSeed','mapFocusList','mapPushEnded','mapQueue','mapDone','mapRunOn','topRegister','campaignsBody','campaignPanel','campaignAuthor','gateBody','workAccounting','memoryLedger','bottleneck','services'];
 SYS.liveHosts?.(LIVE_HOSTS);
 const esc=SYS.esc,fmt=SYS.fmt,TERMS=window.GSD_TERMS||{html:()=>'',summary:()=>'',version:'unavailable'};let campaign=null,last=null,landscape=null,landscapeRevision=null,landBusy=false,hitPoints=[];let landscapeFailure=null,landPending={campaign:null,polls:0};let explorerRows=[],explorerMeta={},explorerLoaded=false,explorerSelectedTerms=new Set(),explorerSort={key:'created',dir:-1},currentPage='home';
-const pageMap={home:'gsdHome',classes:'gsdClasses',map:'gsdMap',top:'gsdTop',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
-const pagePath={home:'/',classes:'/dex',map:'/dex/work',top:'/top',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
+const pageMap={home:'gsdHome',classes:'gsdClasses',map:'gsdMap',top:'gsdTop',engines:'gsdEngines',campaigns:'gsdCampaigns',explorer:'gsdExplorer',reports:'gsdReports',calibration:'gsdCalibration',system:'gsdSystem'};
+const pagePath={home:'/',classes:'/dex',map:'/dex/work',top:'/top',engines:'/engines',campaigns:'/campaigns',explorer:'/explorer',reports:'/reports',calibration:'/calibration',system:'/system'};
 let REPORT_CATALOG=[];
 let REPORT_BY_CODE=Object.fromEntries(REPORT_CATALOG.map(r=>[r.code,r]));
 let reportCatalogLoaded=false;
@@ -43,10 +43,10 @@ function graphOrdinal(row){
 function candidateHref(id,camp){return SYS.lawHref(id,camp??campaign)}
 const oldPagePath={map:'/map'};
 function atClass(){return /\/class\/\d+\/?$/.test(location.pathname)}
-function normalizePage(){const p=location.pathname;if(atClass())return'classes';for(const page of ['classes','map','top','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
+function normalizePage(){const p=location.pathname;if(atClass())return'classes';for(const page of ['classes','map','top','engines','campaigns','explorer','reports','calibration','system'])if(p===routePath(page))return page;for(const [page,path] of Object.entries(oldPagePath))if(p===routePathOf(path))return page;return'home'}
 function routePathOf(path){try{return new URL(SYS.route(path),location.href).pathname}catch(_){return path}}
 function landingPage(page){return pageMap[page]?page:'home'}
-function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)&&!(page==='classes'&&atClass())){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page==='map'||page==='classes'?'Dex':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page)&&!(href&&page==='classes'))history.pushState({page},'',href||SYS.route(pagePath[page]));else if(push&&href&&page==='classes'&&location.pathname!==new URL(href,location.href).pathname)history.pushState({page},'',href);window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='classes')window.GSD_CLASSES?.refresh(true);if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last);if(page==='home'&&last)renderHome(last)}
+function navigate(page,href,push=true){page=landingPage(page);if(!push&&page!=='home'&&location.pathname!==routePath(page)&&!(page==='classes'&&atClass())){try{history.replaceState?.({page},'',SYS.route(pagePath[page]))}catch(_){}}currentPage=page;window.GSD_ACTIVE_PAGE=page;Object.entries(pageMap).forEach(([k,id])=>{const e=document.getElementById(id);if(e)e.hidden=k!==page});window.GSD_SET_ACTIVE_PAGE?.(page);document.title=`${page==='home'?'Research Runtime':page==='map'||page==='classes'?'Dex':page[0].toUpperCase()+page.slice(1)} · Build ${cfg.buildNumber}`;if(push&&location.pathname!==routePath(page)&&!(href&&page==='classes'))history.pushState({page},'',href||SYS.route(pagePath[page]));else if(push&&href&&page==='classes'&&location.pathname!==new URL(href,location.href).pathname)history.pushState({page},'',href);window.scrollTo({top:0,behavior:'instant'});if(page==='explorer'&&!explorerLoaded)loadExplorer();if(page==='reports')refreshReports(true);if(page==='calibration')refreshCalibration(true);if(page==='campaigns')refreshCampaigns(true);if(page==='map')window.GSD_MAP?.refresh(true);if(page==='classes')window.GSD_CLASSES?.refresh(true);if(page==='engines')window.GSD_ENGINES?.refresh();if(page==='top')window.GSD_TOP?.refresh(true);if(page==='system'&&last)renderSystem(last);if(page==='home'&&last)renderHome(last)}
 let reportStatus={},reportBusy=false,reportAdmin=false,reportTriggerError=null,bundleBusy=false,quietAskedAt=0;
 const QUIET_ASK_WAIT_MS=120000;
 let calibBusy=false,calibData=null,calibRefreshTimer=null;
@@ -1875,11 +1875,6 @@ function campaignLawsCell(row){
 function campaignActionButton(row,action,label,title){
   if(!(row.controls||{})[action])return '';
   return `<button type="button" class="gsd-control" data-admin-write data-campaign="${esc(row.campaign_id)}" data-action="${esc(action)}" title="${esc(title)}">${esc(label)}</button>`;}
-function autoExtendControl(a){
-  if(!a)return '';
-  const laws=Number(a.laws||50),last=a.last,moved=last&&last.campaigns?Object.keys(last.campaigns).length:0;
-  const when=last&&last.at?(SYS.localTimeHtml?SYS.localTimeHtml(last.at):esc(last.at)):'';
-  return `<label class="muted" title="${esc(`Off unless ticked. When on: once every campaign with a law budget is finished (every law drawn and decided, nothing in flight), each of them gets ${laws} more laws and the fleet runs on; again each time they finish, until this is unticked or the fleet is stopped. The new laws are drawn the way the first ones were, from each campaign's own seed.`)}"><input type="checkbox" id="autoExtend"${a.on?' checked':''}> auto extend: ${laws} more laws a campaign each time all are finished</label>${moved?`<span class="muted"> &middot; last extended ${when}: ${moved} campaign${moved===1?'':'s'}</span>`:''}`;}
 function renderCampaigns(d){
   const host=document.getElementById('campaignsBody');if(!host)return;
   registerLiveRegion(host);if(deferrableRedraw(host,()=>renderCampaigns(d)))return;
@@ -1913,16 +1908,12 @@ function renderCampaigns(d){
   </tr></thead><tbody>${rows}</tbody></table></div>
   <div class="toolbar"><button type="button" class="gsd-control" data-admin-write data-fleet="${d.fleet_paused?'fleet_resume':'fleet_pause'}">${d.fleet_paused?'resume the fleet':'stop the fleet'}</button>
     <label class="muted"><input type="checkbox" id="campaignFence"${campaignFenceNext?' checked':''}> pause fast, discarding the rungs in flight</label>
-    ${autoExtendControl(d.auto_extend)}
     <span class="muted">${d.fleet_paused?'every campaign is stopped and every leased job is back in its queue':'stopping the fleet returns every leased job to its queue at once, so those rungs start again from the beginning. A campaign pause instead saves each rung where it is, which is why it takes a few seconds per chain.'}</span></div>
   <div class="muted">${esc(d.reading||'')}</div></section>`;
   host.querySelectorAll('[data-action]').forEach(b=>{b.onclick=()=>campaignAction(b.dataset.campaign,b.dataset.action)});
   host.querySelectorAll('[data-fleet]').forEach(b=>{b.onclick=()=>fleetAction(b.dataset.fleet)});
   const fence=document.getElementById('campaignFence');
   if(fence)fence.onchange=()=>{campaignFenceNext=!!fence.checked};
-  const extend=document.getElementById('autoExtend');
-  if(extend)extend.onchange=async()=>{const on=!!extend.checked;
-    try{await manageCampaign({action:'auto_extend',on});await refreshCampaigns(true)}catch(_){extend.checked=!on}};
   host.querySelectorAll('[data-share]').forEach(input=>{input.onchange=async()=>{
     const raw=String(input.value).trim();
     try{await manageCampaign({action:'workers',campaign_id:input.dataset.share,

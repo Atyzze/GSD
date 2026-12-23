@@ -73,8 +73,7 @@ def repair_missing_derived_blobs(repo, blobs_root: str | Path) -> dict:
         if not detail["repairable_missing_derived_curve"]:
             skipped.append({"artifact": digest, "reason": "not derived-curve-only", **detail})
             continue
-        repo.begin_transaction(attempts=12)
-        try:
+        with repo.transaction():
             changed = repo.conn.execute(
                 "UPDATE measurements SET curves_artifact=NULL WHERE curves_artifact=?",
                 (digest,),
@@ -86,10 +85,6 @@ def repair_missing_derived_blobs(repo, blobs_root: str | Path) -> dict:
             deleted = repo.conn.execute(
                 "DELETE FROM artifacts WHERE artifact_hash=?", (digest,)
             ).rowcount
-            repo.conn.execute("COMMIT")
-        except Exception:
-            repo.conn.rollback_if_open()
-            raise
         repaired.append({"artifact": digest, "size_bytes": int(row["size_bytes"] or 0),
                          "measurement_curve_references_cleared": int(changed),
                          "artifact_rows_deleted": int(deleted)})

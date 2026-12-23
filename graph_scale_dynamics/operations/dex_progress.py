@@ -56,7 +56,7 @@ def larger(level: int, sizes: list[int], ends: dict, laws: int) -> list[dict]:
 
 def _whole(in_turn: dict | None) -> dict | None:
     rows = [row for row in (in_turn or {}).get("sizes") or [] if row["state"] != "done"]
-    if not rows:
+    if not any(row["left_seconds"] for row in rows):
         return None
     between = [row.get("between_seconds") or [row["left_seconds"]] * 2 for row in rows]
     return {"left_seconds": round(sum(row["left_seconds"] for row in rows), 1), "ends_utc": rows[-1]["ends_utc"],
