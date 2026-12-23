@@ -1,0 +1,497 @@
+{
+ "contract": "gsd-rule-check-criterion-1",
+ "question": "Which rules turn a law away, stop a run or call it done where the reason for the rule does not hold?",
+ "asked": "the operator, 2026-12-23 09:44: \"makes me worried there might be other similar 'bugs' hiding that were simply not aware of, how would we most effectively make sure that there arent any such left in the code?\"; go-ahead at 11:51",
+ "committed_before": "any law of these search seeds was drawn; the tool was tried on search seeds 501 to 509, and the rule no_sparse_phase was looked at that morning on others",
+ "committed_utc": "2026-12-23T11:02:00Z",
+ "how_the_bars_are_read": "known: a law of degree terms alone whose energy a node bends one way has one end, and research/degree_prediction.py says which; wrong is a run off it by more than 0.15 or 3% (or under the cap where it says the cap), and laws it puts between 16 and 32 are left out, the formula being for sparse graphs; the share wrong is to be at most known_wrong. paper: the share of refused laws of degree terms whose end the formula puts between empty and the cap, at the largest size. run: the share of laws with a start that ends between empty and the cap at N=1,024 after 120 sweeps, after 960, and at 4,096, its mean degree within 10%. A rule loses laws where the share's 95% interval lies above rule_loses, and holds where it lies below. rest, cap, proof, facts: the share of runs that do what the rule assumes they do not; wrong too often where the interval lies above assumed_wrong. Moved on is a mean degree changed by more than 0.25 and 10%",
+ "bars": {
+  "known_wrong": 0.01,
+  "rule_loses": 0.05,
+  "assumed_wrong": 0.01
+ },
+ "not_tested_here": [
+  "nothing_read at N=4,096, which needs the space probes at a larger size",
+  "the complexity limit as a choice",
+  "whether the laws a rule loses make a class the dex lacks"
+ ],
+ "cells": [
+  {
+   "name": "known laws, zero temperature, N=1,024",
+   "kind": "known",
+   "rule": "any",
+   "zero_temperature": true,
+   "laws": 400,
+   "search_seed": 20261230,
+   "n": 1024,
+   "sweeps": 480,
+   "starts": [
+    "empty",
+    "square"
+   ]
+  },
+  {
+   "name": "known laws, a finite temperature, N=1,024",
+   "kind": "known",
+   "rule": "any",
+   "zero_temperature": false,
+   "laws": 400,
+   "search_seed": 20261231,
+   "n": 1024,
+   "sweeps": 480,
+   "starts": [
+    "empty",
+    "square"
+   ]
+  },
+  {
+   "name": "known laws, zero temperature, N=4,096",
+   "kind": "known",
+   "rule": "any",
+   "zero_temperature": true,
+   "laws": 120,
+   "search_seed": 20261232,
+   "n": 4096,
+   "sweeps": 240,
+   "starts": [
+    "empty",
+    "square"
+   ]
+  },
+  {
+   "name": "known laws, a finite temperature, N=4,096",
+   "kind": "known",
+   "rule": "any",
+   "zero_temperature": false,
+   "laws": 120,
+   "search_seed": 20261233,
+   "n": 4096,
+   "sweeps": 240,
+   "starts": [
+    "empty",
+    "square"
+   ]
+  },
+  {
+   "name": "on paper: no_sparse_phase, zero temperature",
+   "kind": "paper",
+   "rule": "no_sparse_phase",
+   "zero_temperature": true,
+   "laws": 1000,
+   "search_seed": 20261234,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "on paper: no_sparse_phase, a finite temperature",
+   "kind": "paper",
+   "rule": "no_sparse_phase",
+   "zero_temperature": false,
+   "laws": 400,
+   "search_seed": 20261235,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "on paper: unbounded_below, zero temperature",
+   "kind": "paper",
+   "rule": "unbounded_below",
+   "zero_temperature": true,
+   "laws": 1000,
+   "search_seed": 20261236,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "on paper: unbounded_below, a finite temperature",
+   "kind": "paper",
+   "rule": "unbounded_below",
+   "zero_temperature": false,
+   "laws": 400,
+   "search_seed": 20261237,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "on paper: forced_sign, zero temperature",
+   "kind": "paper",
+   "rule": "forced_sign",
+   "zero_temperature": true,
+   "laws": 1000,
+   "search_seed": 20261238,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "on paper: forced_sign, a finite temperature",
+   "kind": "paper",
+   "rule": "forced_sign",
+   "zero_temperature": false,
+   "laws": 400,
+   "search_seed": 20261239,
+   "sizes": [
+    64,
+    4096,
+    65536
+   ]
+  },
+  {
+   "name": "run: kept, zero temperature",
+   "kind": "refused",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 100,
+   "search_seed": 20261240,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: kept, a finite temperature",
+   "kind": "refused",
+   "rule": "kept",
+   "zero_temperature": false,
+   "laws": 100,
+   "search_seed": 20261241,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: no_sparse_phase, zero temperature",
+   "kind": "refused",
+   "rule": "no_sparse_phase",
+   "zero_temperature": true,
+   "laws": 100,
+   "search_seed": 20261242,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: no_sparse_phase, a finite temperature",
+   "kind": "refused",
+   "rule": "no_sparse_phase",
+   "zero_temperature": false,
+   "laws": 100,
+   "search_seed": 20261243,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: unbounded_below, zero temperature",
+   "kind": "refused",
+   "rule": "unbounded_below",
+   "zero_temperature": true,
+   "laws": 100,
+   "search_seed": 20261244,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: unbounded_below, a finite temperature",
+   "kind": "refused",
+   "rule": "unbounded_below",
+   "zero_temperature": false,
+   "laws": 100,
+   "search_seed": 20261245,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: over_budget, zero temperature",
+   "kind": "refused",
+   "rule": "over_budget",
+   "zero_temperature": true,
+   "laws": 100,
+   "search_seed": 20261246,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: over_budget, a finite temperature",
+   "kind": "refused",
+   "rule": "over_budget",
+   "zero_temperature": false,
+   "laws": 100,
+   "search_seed": 20261247,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: forced_sign, zero temperature",
+   "kind": "refused",
+   "rule": "forced_sign",
+   "zero_temperature": true,
+   "laws": 100,
+   "search_seed": 20261248,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "run: forced_sign, a finite temperature",
+   "kind": "refused",
+   "rule": "forced_sign",
+   "zero_temperature": false,
+   "laws": 100,
+   "search_seed": 20261249,
+   "sizes": [
+    1024,
+    4096
+   ],
+   "sweeps": 120,
+   "longer": 960,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "called at rest, zero temperature, N=256",
+   "kind": "rest",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 200,
+   "search_seed": 20261250,
+   "n": 256,
+   "times": 16,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "called at rest, zero temperature, N=1,024",
+   "kind": "rest",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 80,
+   "search_seed": 20261251,
+   "n": 1024,
+   "times": 8,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "called at rest, a finite temperature, N=256",
+   "kind": "rest",
+   "rule": "kept",
+   "zero_temperature": false,
+   "laws": 150,
+   "search_seed": 20261252,
+   "n": 256,
+   "times": 8,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "stopped at the degree cap, zero temperature",
+   "kind": "cap",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 300,
+   "search_seed": 20261253,
+   "n": 1024,
+   "sweeps": 120,
+   "longer": 480,
+   "cap": 96,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "stopped at the degree cap, a finite temperature",
+   "kind": "cap",
+   "rule": "kept",
+   "zero_temperature": false,
+   "laws": 200,
+   "search_seed": 20261254,
+   "n": 1024,
+   "sweeps": 120,
+   "longer": 480,
+   "cap": 96,
+   "starts": [
+    "empty",
+    "given",
+    "square",
+    "cubic"
+   ]
+  },
+  {
+   "name": "said on paper to stay untouched",
+   "kind": "proof",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 4000,
+   "search_seed": 20261255,
+   "n": 256,
+   "sweeps": 240,
+   "one_in": 100,
+   "starts": [
+    "square",
+    "triangular",
+    "cubic",
+    "bcc",
+    "fcc",
+    "tesseract"
+   ]
+  },
+  {
+   "name": "the same at three sizes, zero temperature",
+   "kind": "facts",
+   "rule": "kept",
+   "zero_temperature": true,
+   "laws": 150,
+   "search_seed": 20261256,
+   "sizes": [
+    64,
+    256,
+    1024,
+    4096
+   ],
+   "sweeps": 240,
+   "starts": [
+    "empty",
+    "given",
+    "square"
+   ]
+  },
+  {
+   "name": "the same at three sizes, a finite temperature",
+   "kind": "facts",
+   "rule": "kept",
+   "zero_temperature": false,
+   "laws": 120,
+   "search_seed": 20261257,
+   "sizes": [
+    64,
+    256,
+    1024,
+    4096
+   ],
+   "sweeps": 240,
+   "starts": [
+    "empty",
+    "given",
+    "square"
+   ]
+  }
+ ]
+}

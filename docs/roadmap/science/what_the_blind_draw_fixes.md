@@ -1,6 +1,6 @@
 # What the blind draw fixes, and what could be drawn instead
 
-Status: measured on 2026-12-23, nothing changed. Two changes are proposed at the end and wait for the operator's word.
+Status: measured on 2026-12-23, nothing changed. The operator agreed in principle to changing them in one new study (09:44), with a drawn curve in place of the seven degree terms.
 
 **What they asked** (2026-12-23 08:50): "are there other presets that we're selecting from that we should instead randomize fully? ... is there anything else where we could embrace more, better randomness
 than we currently are?"
@@ -13,8 +13,8 @@ than we currently are?"
 Of 62,168 laws drawn, 32% were kept. 12% were over the complexity limit, 10% held a term twice, 3% had no lowest energy, and **43% were refused as having "no sparse phase"**: no term that is sure to hold the
 number of edges down.
 
-**That rule is right at a finite temperature and wrong at zero.** At a finite temperature a graph can gain disorder by adding edges, and more of it the larger it is, so a cost that grows only in
-proportion loses in the end. At zero temperature disorder counts for nothing. The simplest case is one term, every node wanting six neighbours, written as `|d - 6|`:
+**That rule is wrong at zero temperature, and mostly right at a finite one** (corrected the same day: `what_the_rules_turn_away.md`; strong weights hold at a finite temperature too, 7 laws in 100 at N=65,536 by the
+formula). At a finite temperature a graph can gain disorder by adding edges, and more of it the larger it is, so a cost that grows only in proportion loses in the end. At zero temperature disorder counts for nothing. The simplest case is one term, every node wanting six neighbours, written as `|d - 6|`:
 
 | | N=256 | N=1,024 | N=4,096 | the draw |
 |---|---|---|---|---|
@@ -56,5 +56,5 @@ of terms is itself a preset. It needs every engine, the paper's proofs and the l
 
 ## Proposed
 
-1. **The sparse-phase rule at a finite temperature only**, as a setting of the draw that a new study turns on: 197 draws 196's laws again and must not change. Advised.
+1. **The sparse-phase rule off**, as a setting of the draw that a new study turns on: 197 draws 196's laws again and must not change. Advised, with two more of its rules (`what_the_rules_turn_away.md`).
 2. **The share of adding drawn as the swap share is.** Advised, in the same study.

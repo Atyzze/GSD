@@ -1,0 +1,294 @@
+{
+ "contract": "gsd-rule-check-1",
+ "criterion": "rule_check_criterion.json",
+ "criterion_sha256": "d128b20dd494f49cdb037e092ee77ffca80651e133270ed29639e2f3ae712766",
+ "cells": {
+  "known laws, zero temperature, N=1,024": {
+   "laws": 400,
+   "judged": 187,
+   "runs_wrong": {
+    "count": 4,
+    "of": 374,
+    "share": 0.0107,
+    "low": 0.0029,
+    "high": 0.0272
+   },
+   "end_between_and_refused": {
+    "forced_sign": 5,
+    "no_sparse_phase": 8,
+    "unbounded_below": 1
+   },
+   "end_between_and_kept": 36
+  },
+  "known laws, a finite temperature, N=1,024": {
+   "laws": 400,
+   "judged": 168,
+   "runs_wrong": {
+    "count": 5,
+    "of": 336,
+    "share": 0.0149,
+    "low": 0.0048,
+    "high": 0.0344
+   },
+   "end_between_and_refused": {
+    "forced_sign": 7,
+    "unbounded_below": 1,
+    "no_sparse_phase": 1
+   },
+   "end_between_and_kept": 85
+  },
+  "known laws, zero temperature, N=4,096": {
+   "laws": 120,
+   "judged": 52,
+   "runs_wrong": {
+    "count": 1,
+    "of": 104,
+    "share": 0.0096,
+    "low": 0.0002,
+    "high": 0.0524
+   },
+   "end_between_and_refused": {
+    "forced_sign": 2
+   },
+   "end_between_and_kept": 10
+  },
+  "known laws, a finite temperature, N=4,096": {
+   "laws": 120,
+   "judged": 50,
+   "runs_wrong": {
+    "count": 8,
+    "of": 100,
+    "share": 0.08,
+    "low": 0.0352,
+    "high": 0.1516
+   },
+   "end_between_and_refused": {
+    "forced_sign": 7,
+    "no_sparse_phase": 2
+   },
+   "end_between_and_kept": 22
+  },
+  "on paper: no_sparse_phase, zero temperature": {
+   "64": {
+    "count": 195,
+    "of": 1000,
+    "share": 0.195,
+    "low": 0.1709,
+    "high": 0.2209
+   },
+   "4096": {
+    "count": 195,
+    "of": 1000,
+    "share": 0.195,
+    "low": 0.1709,
+    "high": 0.2209
+   },
+   "65536": {
+    "count": 195,
+    "of": 1000,
+    "share": 0.195,
+    "low": 0.1709,
+    "high": 0.2209
+   }
+  },
+  "on paper: no_sparse_phase, a finite temperature": {
+   "64": {
+    "count": 99,
+    "of": 400,
+    "share": 0.2475,
+    "low": 0.206,
+    "high": 0.2928
+   },
+   "4096": {
+    "count": 33,
+    "of": 400,
+    "share": 0.0825,
+    "low": 0.0575,
+    "high": 0.1139
+   },
+   "65536": {
+    "count": 28,
+    "of": 400,
+    "share": 0.07,
+    "low": 0.047,
+    "high": 0.0996
+   }
+  },
+  "on paper: unbounded_below, zero temperature": {
+   "64": {
+    "count": 121,
+    "of": 1000,
+    "share": 0.121,
+    "low": 0.1014,
+    "high": 0.1428
+   },
+   "4096": {
+    "count": 121,
+    "of": 1000,
+    "share": 0.121,
+    "low": 0.1014,
+    "high": 0.1428
+   },
+   "65536": {
+    "count": 121,
+    "of": 1000,
+    "share": 0.121,
+    "low": 0.1014,
+    "high": 0.1428
+   }
+  },
+  "on paper: unbounded_below, a finite temperature": {
+   "64": {
+    "count": 102,
+    "of": 400,
+    "share": 0.255,
+    "low": 0.213,
+    "high": 0.3007
+   },
+   "4096": {
+    "count": 109,
+    "of": 400,
+    "share": 0.2725,
+    "low": 0.2294,
+    "high": 0.319
+   },
+   "65536": {
+    "count": 111,
+    "of": 400,
+    "share": 0.2775,
+    "low": 0.2342,
+    "high": 0.3242
+   }
+  },
+  "on paper: forced_sign, zero temperature": {
+   "64": {
+    "count": 181,
+    "of": 1000,
+    "share": 0.181,
+    "low": 0.1576,
+    "high": 0.2063
+   },
+   "4096": {
+    "count": 181,
+    "of": 1000,
+    "share": 0.181,
+    "low": 0.1576,
+    "high": 0.2063
+   },
+   "65536": {
+    "count": 181,
+    "of": 1000,
+    "share": 0.181,
+    "low": 0.1576,
+    "high": 0.2063
+   }
+  },
+  "on paper: forced_sign, a finite temperature": {
+   "64": {
+    "count": 116,
+    "of": 400,
+    "share": 0.29,
+    "low": 0.246,
+    "high": 0.3372
+   },
+   "4096": {
+    "count": 111,
+    "of": 400,
+    "share": 0.2775,
+    "low": 0.2342,
+    "high": 0.3242
+   },
+   "65536": {
+    "count": 113,
+    "of": 400,
+    "share": 0.2825,
+    "low": 0.2389,
+    "high": 0.3294
+   }
+  },
+  "run: kept, zero temperature": {
+   "holds": {
+    "count": 27,
+    "of": 100,
+    "share": 0.27,
+    "low": 0.1861,
+    "high": 0.368
+   }
+  },
+  "run: kept, a finite temperature": {
+   "holds": {
+    "count": 41,
+    "of": 100,
+    "share": 0.41,
+    "low": 0.3126,
+    "high": 0.5129
+   }
+  },
+  "run: no_sparse_phase, zero temperature": {
+   "holds": {
+    "count": 17,
+    "of": 100,
+    "share": 0.17,
+    "low": 0.1023,
+    "high": 0.2582
+   }
+  },
+  "run: no_sparse_phase, a finite temperature": {
+   "holds": {
+    "count": 7,
+    "of": 100,
+    "share": 0.07,
+    "low": 0.0286,
+    "high": 0.1389
+   }
+  },
+  "run: unbounded_below, zero temperature": {
+   "holds": {
+    "count": 6,
+    "of": 100,
+    "share": 0.06,
+    "low": 0.0223,
+    "high": 0.126
+   }
+  },
+  "run: unbounded_below, a finite temperature": {
+   "holds": {
+    "count": 13,
+    "of": 100,
+    "share": 0.13,
+    "low": 0.0711,
+    "high": 0.212
+   }
+  }
+ },
+ "not_run": [
+  "run: over_budget, zero temperature",
+  "run: over_budget, a finite temperature",
+  "run: forced_sign, zero temperature",
+  "run: forced_sign, a finite temperature",
+  "called at rest, zero temperature, N=256",
+  "called at rest, zero temperature, N=1,024",
+  "called at rest, a finite temperature, N=256",
+  "stopped at the degree cap, zero temperature",
+  "stopped at the degree cap, a finite temperature",
+  "said on paper to stay untouched",
+  "the same at three sizes, zero temperature",
+  "the same at three sizes, a finite temperature"
+ ],
+ "judged": {
+  "known laws, zero temperature, N=1,024": "fails",
+  "known laws, a finite temperature, N=1,024": "fails",
+  "known laws, zero temperature, N=4,096": "holds",
+  "known laws, a finite temperature, N=4,096": "fails",
+  "on paper: no_sparse_phase, zero temperature": "the rule loses laws here",
+  "on paper: no_sparse_phase, a finite temperature": "not settled",
+  "on paper: unbounded_below, zero temperature": "the rule loses laws here",
+  "on paper: unbounded_below, a finite temperature": "the rule loses laws here",
+  "on paper: forced_sign, zero temperature": "the rule loses laws here",
+  "on paper: forced_sign, a finite temperature": "the rule loses laws here",
+  "run: no_sparse_phase, zero temperature": "the rule loses laws here",
+  "run: no_sparse_phase, a finite temperature": "not settled",
+  "run: unbounded_below, zero temperature": "not settled",
+  "run: unbounded_below, a finite temperature": "the rule loses laws here"
+ }
+}
