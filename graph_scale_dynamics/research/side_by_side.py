@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import math
 
+from graph_scale_dynamics.operations.dex import RUN_AGAIN
+
 CONTRACT = "gsd-side-by-side-1"
-COUNTS = ("moves", "accepted_moves", "final_edges", "peak_edges", "max_degree", "work_units", "termination")
 TIMED_FROM = 0.05
 SAID = ("the runs two folders both made: the same law, start, size and seed. A run as long in both must have the same counts. How many times as fast is the seconds a unit of work took in the first over the second, "
         "summed over the runs of a size, and the middle one of them run by run")
@@ -16,7 +17,7 @@ def runs(chains) -> dict[tuple, dict]:
             continue
         key = (str(chain["candidate_id"]), str(chain["chain"]), int(chain["n"]), int(chain["seed"]))
         if key not in out or int(chain["moves"]) > int(out[key]["moves"]):
-            out[key] = {**{name: chain.get(name) for name in COUNTS}, "seconds": float(chain.get("seconds") or 0.0), "engine": str(chain.get("engine") or "rust")}
+            out[key] = {**{name: chain.get(name) for name in RUN_AGAIN}, "seconds": float(chain.get("seconds") or 0.0), "engine": str(chain.get("engine") or "rust")}
     return out
 
 
@@ -27,8 +28,8 @@ def _middle(values: list[float]) -> float | None:
 
 def compared(first: dict[tuple, dict], second: dict[tuple, dict]) -> dict:
     both = sorted(set(first) & set(second), key=lambda key: (key[2], *key))
-    apart = [[*key, {name: [first[key][name], second[key][name]] for name in COUNTS if first[key][name] != second[key][name]}] for key in both
-             if first[key]["moves"] == second[key]["moves"] and any(first[key][name] != second[key][name] for name in COUNTS)]
+    apart = [[*key, {name: [first[key][name], second[key][name]] for name in RUN_AGAIN if first[key][name] != second[key][name]}] for key in both
+             if first[key]["moves"] == second[key]["moves"] and any(first[key][name] != second[key][name] for name in RUN_AGAIN)]
     sizes = []
     for n in sorted({key[2] for key in both}):
         here = [(first[key], second[key]) for key in both if key[2] == n]
@@ -40,4 +41,4 @@ def compared(first: dict[tuple, dict], second: dict[tuple, dict]) -> dict:
     return {"contract": CONTRACT, "runs": len(both), "engines": [sorted({side[key]["engine"] for key in both}) for side in (first, second)], "apart": apart, "sizes": sizes}
 
 
-__all__ = ["CONTRACT", "COUNTS", "SAID", "TIMED_FROM", "compared", "runs"]
+__all__ = ["CONTRACT", "SAID", "TIMED_FROM", "compared", "runs"]
