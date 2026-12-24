@@ -1,0 +1,1476 @@
+{
+ "contract": "gsd-study-design-1",
+ "study": "202",
+ "name": "study 202, one law alone and many seeds of it: law a283415b, which folds itself into closed sheets of squares, read in from the import folder and run from every start on 64 seeds at N=64 and 256, its first 3 seeds on to N=1,024, each seed one run to its own end by 201's rules; no law is drawn blind",
+ "question": "What share of the seeds of law a283415b ends as a closed sheet of squares, by when, and how unlike are its seeds in the time they need? Every run says in its own record what it ended as, told from its links, and what it cost, by engine and build, so that a faster engine is seen in the log.",
+ "decided": {
+  "why_now": "the operator, 2026-12-24 15:45: \"focusing on the babe law for the coming study, instead of relying on the dex [...] mainly interested in gathering way more seeds of babe-law\"; and 17:49: \"for the next study/build [...] we are going to only import the babe law and let the dex automatically map that one, see what happens, and meanwhile we do optimization rounds on speeding up that process as best as possible, which the logs should be able to fully report back on\"",
+  "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe, +5 (d-4)^2 -6 induced squares +1 square overlap at beta 4, moves 42.5% in, 42.5% out, 15% swaps, no locality. The file its page saves lies in the import folder, and nothing else does. The batches take it from there (listed.source import, listed.candidate_ids): without it the study refuses to start and says so, and the tree holds no law. A second law put there later is run as a law of a dex is, to N=1,024; none is put there by the program",
+  "blind": "none: a law budget of 0 pauses the blind campaign at its start, so no worker is taken by a law that was drawn. It stays there to be resumed by hand",
+  "seeds": "64 from every start at N=64 and 256, numbered 20,200 to 20,263, none of them tried before, as 8 batches of 8 (a campaign takes no more than 8 a size: scheduling/base_block.py), each at N=256 as soon as its own runs at 64 have ended, so one slow seed keeps no other batch waiting. The first 3 go on to N=1,024 from every start, in the dex's own campaign: the law read in from the import folder, mapped as any law of a dex is. A run that both ask for is made once, and the law's page shows all of them together. An entry may name a ladder of its own (campaigns[].ladder and dex.ladder: sizes, seeds, first_seed, and bought_to, the last size the study buys by itself); no older design does, and what is not named there is the design's own",
+  "starts": "all eight, each a run of its own. The square start is the closed 8 by 8 sheet itself at N=64 (16 by 16 at 256, 32 by 32 at 1,024): it is run, and counted apart",
+  "lengths": "201's to the letter: three looks that pass where it shakes about one level, a fifth of its run on the lowest energy of its law, or no move open; to N=1,024 none ends for standing still above that energy (limits.settles_by, one_run, quiet_phase, ladder.passes)",
+  "report": "limits.run_report: the worker that holds the last graph writes into the run's record which closed sheet it is, told from its links (research/closed_sheets.py): its faces, name, steps round and length, the Betti numbers of its faces, and for one that is none how many links and nodes are off; how far its energy stands above the lowest; from which sweep on it stood there; and the seconds and changes of the quiet engine by its contract and build. It has no vote in a gate, a score or a class",
+  "lowest": "limits.lowest_by: the lowest energy of a law that pays for squares with a chord (ad81c988, the operator's law of triangles: -11 a node) is counted too, which no older study does, so that a run of it here ends once it stands there. Law a283415b's is -4 a node either way",
+  "gates": "none stops this law: each only records, as for the dex of 201",
+  "sizes": "N=1,024 is the last: above it the refused moves are made one by one (quiet_phase.LARGEST), and a run there would take months. Laws made on the Custom page and runs pressed for take the design's own ladder, 201's",
+  "budgets": "none ends a run, as in 201. The work a size names only says from when a run counts as long and may be asked to give its place up for an hour's turn (scheduling/longer_runs.py): three times that work, and ten minutes at the least. At N=256 it is named here at some 17 minutes of a worker, what a run took in the pilots, so a run there goes through in one turn; at 1,024 it stays 201's, so a run of days gives way after ten minutes while anything else can be taken, and no more than a quarter of the workers carry such runs until then",
+  "engine": "201's: the vector engine, and the quiet engine while nearly every move is refused",
+  "by_hand": "a press on the law's page runs before everything else, as in 201",
+  "films": "as in 201: a video replays a seed's run to its last move and adds none. The folder makes one of each start by itself at each size, on an eighth of the workers at most; at N=256 one takes as long as its run. The share is set on the page of the videos, to nothing where the workers are wanted for seeds"
+ },
+ "axes": {
+  "zero_temperature": "drawn",
+  "dense_cap": 32.0
+ },
+ "ladder": {
+  "base": [
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "deep": [
+   16384,
+   65536
+  ],
+  "seeds": 3,
+  "budgets": [
+   [
+    64,
+    100000000000
+   ],
+   [
+    256,
+    180000000000
+   ],
+   [
+    1024,
+    900000000000
+   ],
+   [
+    4096,
+    1800000000000
+   ],
+   [
+    16384,
+    13000000000000
+   ],
+   [
+    65536,
+    24000000000000
+   ]
+  ],
+  "first_seed": 21,
+  "longest": 1048576,
+  "passes": 3
+ },
+ "law_budget": 0,
+ "first_campaign": 0,
+ "starts": [
+  {
+   "name": "random",
+   "family": "random_at_drawn_degree"
+  },
+  {
+   "name": "square",
+   "family": "periodic_square_lattice"
+  },
+  {
+   "name": "triangular",
+   "family": "periodic_triangular_lattice"
+  },
+  {
+   "name": "cubic",
+   "family": "periodic_cubic_quotient"
+  },
+  {
+   "name": "bcc",
+   "family": "periodic_body_centred_cubic_lattice"
+  },
+  {
+   "name": "fcc",
+   "family": "periodic_face_centred_cubic_lattice"
+  },
+  {
+   "name": "tesseract",
+   "family": "periodic_tesseract_quotient"
+  }
+ ],
+ "engine": {
+  "every_chain": true,
+  "dimension_extends": true,
+  "let_through_rule": "gsd-let-through-1",
+  "let_through_from": 256,
+  "fact_sizes_in_a_row": 3,
+  "one_die": true,
+  "confirm_after": 100,
+  "known_result_after": 100,
+  "known_result_from": 256,
+  "kept_shape_park": true,
+  "steady_chain_gate": true,
+  "gate_shares": [
+   [
+    "cut",
+    1.0
+   ],
+   [
+    "disconnected",
+    1.0
+   ],
+   [
+    "empty",
+    1.0
+   ],
+   [
+    "kept_shape",
+    1.0
+   ],
+   [
+    "no_finite_dimension",
+    1.0
+   ],
+   [
+    "no_giant_component",
+    1.0
+   ],
+   [
+    "no_plateau",
+    1.0
+   ],
+   [
+    "no_reading",
+    1.0
+   ],
+   [
+    "no_second_rung",
+    1.0
+   ],
+   [
+    "no_steady_chain",
+    1.0
+   ],
+   [
+    "not_promising",
+    1.0
+   ],
+   [
+    "nothing_read",
+    1.0
+   ],
+   [
+    "reading_lost",
+    1.0
+   ],
+   [
+    "repeats_a_known_result",
+    1.0
+   ],
+   [
+    "starts_alike",
+    1.0
+   ],
+   [
+    "starts_apart_by_history",
+    1.0
+   ],
+   [
+    "starts_apart_twice",
+    1.0
+   ],
+   [
+    "starts_shape_unread",
+    1.0
+   ],
+   [
+    "too_dense",
+    1.0
+   ],
+   [
+    "unsettled",
+    1.0
+   ],
+   [
+    "unsettled_twice",
+    1.0
+   ]
+  ],
+  "cut_gate": true,
+  "nothing_read_piece_share": 0.9,
+  "longer_chain_budget_scale": 2.0,
+  "ledger_counts_priced": true,
+  "gate_from": [],
+  "any_start_climbs": true,
+  "one_length_from": 1024,
+  "no_longer_past_budget": true,
+  "every_start_to": 4096
+ },
+ "limits": {
+  "mean_degree_cap_armed_from_n": 64,
+  "run_length_floor_from": 256,
+  "unmoved_starts_run_to": 4096,
+  "run_length_floor_of": "rested",
+  "proved_starts_run_short": true,
+  "runs_on_engine": "vector",
+  "settles_by": "gsd-settled-1",
+  "one_run": "gsd-one-run-1",
+  "quiet_phase": "gsd-quiet-phase-1",
+  "run_report": "gsd-run-report-1",
+  "lowest_by": "gsd-floor-with-chords-1"
+ },
+ "starts_reading": {
+  "hold_structure": true
+ },
+ "finds": true,
+ "terms_left_out": [
+  "ollivier_curvature"
+ ],
+ "search_seeds": [
+  2501002405840925571,
+  3632345639973577867,
+  3834906399558112866,
+  1503049982356252221,
+  2177660894825113834,
+  4165609806077849838,
+  701258436634624446,
+  730005863894625415,
+  1287880639711122177
+ ],
+ "focus": true,
+ "campaigns": [
+  {
+   "label": "campaign 0, the blind draw, paused at its start: no law is drawn",
+   "kind": "blind",
+   "grid": {
+    "local_moves": [
+     "toggle"
+    ],
+    "scales": [
+     "one"
+    ],
+    "magnitudes": {
+     "min": 0.005,
+     "max": 20.0,
+     "spacing": "log"
+    }
+   },
+   "draw_engine": {
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      0.1
+     ],
+     [
+      "empty",
+      0.1
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      0.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      0.1
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "gate_from": [
+     [
+      "nothing_read",
+      4096
+     ]
+    ],
+    "let_through_once": true
+   }
+  },
+  {
+   "label": "batch 1 of 8: law a283415b on seeds 20,200 to 20,207, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20200,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 2 of 8: law a283415b on seeds 20,208 to 20,215, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20208,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 3 of 8: law a283415b on seeds 20,216 to 20,223, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20216,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 4 of 8: law a283415b on seeds 20,224 to 20,231, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20224,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 5 of 8: law a283415b on seeds 20,232 to 20,239, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20232,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 6 of 8: law a283415b on seeds 20,240 to 20,247, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20240,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 7 of 8: law a283415b on seeds 20,248 to 20,255, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20248,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  },
+  {
+   "label": "batch 8 of 8: law a283415b on seeds 20,256 to 20,263, from every start at N=64 and 256",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024
+    ],
+    "deep": [],
+    "bought_to": 256,
+    "seeds": 8,
+    "first_seed": 20256,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ]
+    ]
+   }
+  }
+ ],
+ "dex_readings": {
+  "seeds_at_least": 3,
+  "floor_from": 256
+ },
+ "focus_plan": {
+  "search": {
+   "scheme": "916",
+   "by_hand": true,
+   "edges": false,
+   "second_n": 16384,
+   "second_seeds": 3,
+   "known_first": [],
+   "check": "every law"
+  }
+ },
+ "dex": {
+  "label": "a law put in the import folder, 3 seeds from every start at N=64, 256 and 1,024",
+  "kind": "seed",
+  "draw_engine": {
+   "gate_from": [],
+   "gate_shares": [
+    [
+     "cut",
+     1.0
+    ],
+    [
+     "disconnected",
+     1.0
+    ],
+    [
+     "empty",
+     1.0
+    ],
+    [
+     "kept_shape",
+     1.0
+    ],
+    [
+     "no_finite_dimension",
+     1.0
+    ],
+    [
+     "no_giant_component",
+     1.0
+    ],
+    [
+     "no_plateau",
+     1.0
+    ],
+    [
+     "no_reading",
+     1.0
+    ],
+    [
+     "no_second_rung",
+     1.0
+    ],
+    [
+     "no_steady_chain",
+     1.0
+    ],
+    [
+     "not_promising",
+     1.0
+    ],
+    [
+     "nothing_read",
+     1.0
+    ],
+    [
+     "reading_lost",
+     1.0
+    ],
+    [
+     "repeats_a_known_result",
+     1.0
+    ],
+    [
+     "starts_alike",
+     1.0
+    ],
+    [
+     "starts_apart_by_history",
+     1.0
+    ],
+    [
+     "starts_apart_twice",
+     1.0
+    ],
+    [
+     "starts_shape_unread",
+     1.0
+    ],
+    [
+     "too_dense",
+     1.0
+    ],
+    [
+     "unsettled",
+     1.0
+    ],
+    [
+     "unsettled_twice",
+     1.0
+    ]
+   ],
+   "let_through_once": false
+  },
+  "verified_first": true,
+  "verify_to": 1024,
+  "limits": {
+   "proved_starts_run_short": false
+  },
+  "ladder": {
+   "base": [
+    64,
+    256,
+    1024
+   ],
+   "deep": [],
+   "seeds": 3,
+   "first_seed": 20200,
+   "budgets": [
+    [
+     64,
+     100000000000
+    ],
+    [
+     256,
+     7000000000000
+    ],
+    [
+     1024,
+     900000000000
+    ]
+   ]
+  }
+ },
+ "listed": {
+  "source": "import",
+  "candidate_ids": [
+   "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe"
+  ],
+  "laws_sha256": "dac75e3628b3a89f56475048603c90cea69f0a4fce1501367a5e3260824192f4",
+  "laws": 1
+ }
+}

@@ -12,7 +12,7 @@ DESIGN_CONTRACT = "gsd-study-design-1"
 STARTS_READING_KEYS = ("hold_structure",)
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
-LISTED = "listed"
+LISTED, PUT_IN = "listed", "import"
 DEX = "dex"
 DRAW_ENGINE = "draw_engine"
 DEX_READINGS = "dex_readings"
@@ -139,6 +139,8 @@ def around_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
 
 def given_laws(source: str, tree: Path) -> dict:
     from graph_scale_dynamics.resources import committed
+    if source == PUT_IN:
+        return {"laws": []}
     path = committed.resolve(source, tree)
     if not path.is_file():
         raise ValueError(f"this study starts from a list of laws, {Path(str(source)).name}, and the project holds no laws: "
@@ -167,9 +169,27 @@ def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return laws
 
 
-def listed_laws(design: dict, tree: Path) -> list[dict]:
+def laws_put_in(design: dict, folder: Path) -> dict:
+    from graph_scale_dynamics.operations import hand_fed
+    held: dict[str, dict] = {}
+    for path in sorted(Path(folder).iterdir()) if Path(folder).is_dir() else ():
+        if not hand_fed.is_file(path):
+            continue
+        try:
+            for found in map(hand_fed.law_of, hand_fed.specs_of(json.loads(path.read_text(encoding="utf-8")))):
+                held.setdefault(str(found["law"]), found["spec"])
+        except (OSError, ValueError):
+            continue
+    wanted = [str(law) for law in design[LISTED]["candidate_ids"]]
+    if missing := [law for law in wanted if law not in held]:
+        raise ValueError(f"study {design['study']} runs {'law' if len(wanted) == 1 else 'laws'} {', '.join(law[:8] for law in wanted)}, and {folder} holds no file of {', '.join(law[:8] for law in missing)}: "
+                         "put the file the law's page saves there and start again; nothing was made")
+    return {"laws": [{"label": law[:8], "candidate_id": law, "spec": held[law]} for law in wanted]}
+
+
+def listed_laws(design: dict, tree: Path, folder: Path | None = None) -> list[dict]:
     from graph_scale_dynamics.dsl.dsl import fingerprint
-    source = given_laws(design[LISTED]["source"], tree)
+    source = (laws_put_in(design, Path(folder) if folder is not None else Path(tree) / PUT_IN) if design[LISTED]["source"] == PUT_IN else given_laws(design[LISTED]["source"], tree))
     laws = [dict(law) for law in source["laws"]]
     wrong = next((law for law in laws if fingerprint(law["spec"]) != law["candidate_id"]), None)
     if wrong is not None:
@@ -187,7 +207,7 @@ def map_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return study_map.designed_points(design["map"], map_holders(design, tree), survey)
 
 
-def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict]:
+def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path, folder: Path | None = None) -> list[dict]:
     if entry["kind"] == AROUND:
         return around_laws(design, survey, tree)
     if entry["kind"] == PERTURB:
@@ -195,7 +215,7 @@ def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict
     if entry["kind"] == MAP:
         return map_laws(design, survey, tree)
     if entry["kind"] == LISTED:
-        return listed_laws(design, tree)
+        return listed_laws(design, tree, folder)
     return []
 
 
@@ -424,7 +444,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import campaign_laws
-    from graph_scale_dynamics.operations.study import budget_once
+    from graph_scale_dynamics.operations.study import budget_once, import_folder_of
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     if not fresh(design):
         raise ValueError(f"study {design['study']}'s design does not run on the let-through rule: every "
@@ -434,7 +454,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     planned = []
     for index, entry in enumerate(design["campaigns"]):
         campaign = campaign_spec(design, spec, entry, index)
-        laws = fixed_laws(design, entry, campaign, tree)
+        laws = fixed_laws(design, entry, campaign, tree, import_folder_of(var))
         if laws and laws_sha256(laws) != design[entry["kind"]]["laws_sha256"]:
             raise ValueError("the laws around the holders are not the ones the design committed: this tree draws "
                              "them differently, so the study would not be the one it describes")

@@ -90,18 +90,18 @@ def middle_and_tail(values: list[float]) -> dict | None:
     return {"of": len(held), "middle": at(0.5), "nine_in_ten": at(0.9), "slowest_tenth": round(sum(tail) / len(tail), 3), "longest": held[-1]}
 
 
-def asked_of(jobs: dict[tuple, str], bar: dict, law: str, n: int) -> dict[tuple, str]:
-    return {key: state for key, state in jobs.items() if key[0] == law and key[1] == n and key[2] not in bar["left_out"]}
-
-
-def jobs_of(tables: dict) -> dict[tuple, str]:
-    out: dict[tuple, str] = {}
-    for row in tables["runs"]:
-        if str(row.get("kind") or "simulate") != "simulate" or row.get("status") == "cancelled":
-            continue
-        key = (str(row["candidate_id"]), int(row["n"]), str(row.get("start_name") or row.get("start")), int(row.get("seed") or 0))
-        out[key] = "done" if "done" in (out.get(key), row.get("status")) else str(row.get("status"))
+def seeds_asked(runs_table: list[dict]) -> dict[tuple, bool]:
+    out: dict[tuple, bool] = {}
+    for row in runs_table:
+        if row.get("status") != "cancelled" and row.get("n") is not None:
+            key = (str(row["candidate_id"]), int(row["n"]), int(row.get("seed") or 0))
+            out[key] = out.get(key, True) and row.get("status") == "done"
     return out
+
+
+def not_ended(rows: dict[tuple, dict], asked: dict[tuple, bool], bar: dict, law: str, n: int) -> int:
+    starts = [start for start in bar["starts"] if start not in bar["left_out"]]
+    return sum(1 for own, size, seed in asked if own == law and size == n for start in starts if (law, n, start, seed) not in rows)
 
 
 def judged(share: dict, bar: float, waiting: int) -> bool | None:
@@ -126,32 +126,32 @@ def at_a_size(runs: dict[tuple, dict], bar: dict, law: str, n: int) -> dict[tupl
     return {key: row for key, row in runs.items() if key[0] == law and key[1] == n and key[2] not in bar["left_out"]}
 
 
-def b2(runs: dict[tuple, dict], jobs: dict[tuple, str], law: str) -> dict:
-    others = sorted({key[0] for key in [*runs, *jobs]} - {law})
+def b2(runs: dict[tuple, dict], asked: dict[tuple, bool], law: str) -> dict:
+    others = sorted({key[0] for key in [*runs, *asked]} - {law})
     unsaid = [[*key[1:], (row.get(REPORT) or {}).get("error")] for key, row in runs.items() if key[0] == law and (row.get(REPORT) or {}).get("closed") is None]
     return {"holds": False if others or unsaid else True if runs else None, "others": others, "unsaid": unsaid[:20],
             "read": f"{len(runs):,} runs of {len({key[0] for key in runs}):,} law{'' if len({key[0] for key in runs}) == 1 else 's'}; {len(others):,} other laws ran or wait; {len(unsaid):,} runs do not say what they ended as"}
 
 
-def b3(runs: dict[tuple, dict], jobs: dict[tuple, str], bar: dict, law: str) -> dict:
+def b3(runs: dict[tuple, dict], asked: dict[tuple, bool], bar: dict, law: str) -> dict:
     rows = at_a_size(runs, bar, law, bar["n"])
-    waiting = len(set(asked_of(jobs, bar, law, bar["n"])) - set(rows))
+    waiting = not_ended(rows, asked, bar, law, bar["n"])
     share = the_shares(rows, one_sheet)
     other = [[*key[1:], (row.get(REPORT) or {}).get("words"), (row.get(REPORT) or {}).get("above_the_lowest")] for key, row in rows.items() if not one_sheet(row)]
     return {"holds": judged(share, float(bar["share"]), waiting) if rows else None, "share": share, "waiting": waiting, "other": other[:40],
             "read": f"{percent(share)} ended as one closed sheet of squares, {sum(1 for row in rows.values() if closed(row) and not one_sheet(row)):,} as more sheets apart, {sum(1 for row in rows.values() if not closed(row)):,} as none; {waiting:,} have not ended"}
 
 
-def by_the_sweep(runs: dict[tuple, dict], jobs: dict[tuple, str], bar: dict, law: str, sweep: float, wanted: float) -> dict:
+def by_the_sweep(runs: dict[tuple, dict], asked: dict[tuple, bool], bar: dict, law: str, sweep: float, wanted: float) -> dict:
     rows = at_a_size(runs, bar, law, bar["n"])
-    waiting = len(set(asked_of(jobs, bar, law, bar["n"])) - set(rows))
+    waiting = not_ended(rows, asked, bar, law, bar["n"])
     share = the_shares(rows, lambda row: there_at(row) is not None and there_at(row) <= sweep)
     return {"holds": judged(share, wanted, waiting) if rows else None, "share": share, "waiting": waiting, "sweep": sweep, "bar": wanted,
             "read": f"{percent(share)} stood there by sweep {sweep:,.0f}, {100 * wanted:.0f}% asked for" + (f"; {waiting:,} have not ended" if waiting else "")}
 
 
-def b4(runs: dict[tuple, dict], jobs: dict[tuple, str], bar: dict, law: str) -> dict:
-    parts = [by_the_sweep(runs, jobs, bar, law, float(sweep), float(share)) for sweep, share in bar["by"]]
+def b4(runs: dict[tuple, dict], asked: dict[tuple, bool], bar: dict, law: str) -> dict:
+    parts = [by_the_sweep(runs, asked, bar, law, float(sweep), float(share)) for sweep, share in bar["by"]]
     held = [part["holds"] for part in parts]
     return {"holds": False if False in held else None if None in held else True, "parts": parts, "read": "; ".join(part["read"] for part in parts)}
 
@@ -203,15 +203,15 @@ def sheets(runs: dict[tuple, dict], law: str, left_out) -> dict[str, dict]:
 
 
 def reading(bundle: Path) -> dict:
-    bundle, asked = Path(bundle), criterion()
-    bars, law = asked["bars"], asked["law"]
+    bundle, committed_bars = Path(bundle), criterion()
+    law, starts = committed_bars["law"], {key: committed_bars[key] for key in ("starts", "left_out")}
+    bars = {bar: dict(starts, **found) for bar, found in committed_bars["bars"].items()}
     tables = {name: list(S194.table(bundle, name)) for name in ("chains", "runs")}
-    runs, jobs = runs_of(tables["chains"]), jobs_of(tables)
-    left_out = bars["B3"]["left_out"]
-    out = {"study": STUDY, "bundle": bundle.name, "B1": S200.y1(tables["chains"]), "B2": b2(runs, jobs, law), "B3": b3(runs, jobs, bars["B3"], law), "B4": b4(runs, jobs, bars["B4"], law),
-           "B5": b4(runs, jobs, bars["B5"], law),
+    runs, asked, left_out = runs_of(tables["chains"]), seeds_asked(tables["runs"]), starts["left_out"]
+    out = {"study": STUDY, "bundle": bundle.name, "B1": S200.y1(tables["chains"]), "B2": b2(runs, asked, law), "B3": b3(runs, asked, bars["B3"], law), "B4": b4(runs, asked, bars["B4"], law),
+           "B5": b4(runs, asked, bars["B5"], law),
            "reported": {"there": {str(n): middle_and_tail([there_at(row) for row in at_a_size(runs, bars["B3"], law, n).values()]) for n in sorted({key[1] for key in runs})},
-                        "waiting": dict(sorted(collections.Counter(key[1] for key, state in jobs.items() if state != "done").items())), "sheets": sheets(runs, law, left_out), "race": race(runs, law, left_out),
+                        "waiting": {str(n): not_ended(runs, asked, starts, law, n) for n in sorted({key[1] for key in asked if key[0] == law})}, "sheets": sheets(runs, law, left_out), "race": race(runs, law, left_out),
                         "left_out": {start: sum(1 for key in runs if key[2] == start) for start in left_out}, "ended": dict(collections.Counter(S199.ends_as([row]) for row in runs.values()))}}
     for bar in BARS:
         out[bar] = dict(out[bar], name=NAMES[bar])
@@ -232,7 +232,7 @@ def lines(found: dict) -> list[str]:
     out.append("the starts counted apart, as they are closed sheets already: " + ", ".join(f"{start} ({count:,} runs)" for start, count in more["left_out"].items()))
     for n, there in more["there"].items():
         here = more["sheets"].get(n)
-        waiting = int(more["waiting"].get(int(n), 0))
+        waiting = int(more["waiting"].get(n, 0))
         if here is None:
             continue
         out.append(f"N={int(n):,}: {here['runs']:,} runs ended, {waiting:,} have not; on its sheet from sweep: {spread(there, 'sweeps')}")
