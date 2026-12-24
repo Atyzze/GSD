@@ -19,6 +19,8 @@ SOURCE = Path(__file__).with_suffix(".c")
 SIZES = (64, 128, 256)
 LARGEST = SIZES[-1]
 NEEDS = ("avx512f", "avx512bw", "avx512dq", "avx512vl", "bmi1", "popcnt")
+QUICKER = ("avx512_vbmi2",)
+PLAIN = "GSD_SHEET_PLAIN"
 FLAGS = (*Q.FLAGS, "-mavx512f", "-mavx512bw", "-mavx512dq", "-mavx512vl", "-mbmi", "-mpopcnt")
 LEFT_OUT, LOGGED, KINDS, ENDED = Q.LEFT_OUT, Q.LOGGED, Q.KINDS, Q.ENDED
 SAID = ("the quiet engine's runs to the last bit, for graphs small enough that a node's links to all the others are one register: the price of every exchange of two links is a sum of rows looked up, thirty-two at a time, "
@@ -27,12 +29,12 @@ _WHOLE, _REAL, _LONG = (np.ctypeslib.ndpointer(kind, flags="C") for kind in (np.
 
 
 @functools.lru_cache(maxsize=None)
-def lacking(cpuinfo: str = "/proc/cpuinfo") -> tuple[str, ...]:
+def lacking(cpuinfo: str = "/proc/cpuinfo", needs: tuple[str, ...] = NEEDS) -> tuple[str, ...]:
     try:
         said = next((line for line in Path(cpuinfo).read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("flags")), "")
     except OSError:
         said = ""
-    return tuple(name for name in NEEDS if name not in said.split())
+    return tuple(name for name in needs if name not in said.split())
 
 
 def covers(spec: dict, n: int) -> bool:
@@ -40,10 +42,10 @@ def covers(spec: dict, n: int) -> bool:
 
 
 @functools.lru_cache(maxsize=None)
-def _library(nodes: int) -> ctypes.CDLL:
+def _library(nodes: int, quicker: bool) -> ctypes.CDLL:
     if lacking():
         raise RuntimeError(f"the sheet engine needs a processor with {', '.join(lacking())}, which this one has not")
-    flags = (*FLAGS, f"-DNODES={nodes}")
+    flags = (*FLAGS, *(["-mavx512vbmi2"] if quicker else []), f"-DNODES={nodes}")
     built = heat_bath.BUILT / f"libgsd_sheet_moves-{hashlib.sha256(SOURCE.read_bytes() + Q.SOURCE.read_bytes() + ' '.join(flags).encode()).hexdigest()[:16]}.so"
     if not built.is_file():
         compiler = shutil.which(os.environ.get("CC") or "cc") or shutil.which("gcc")
@@ -68,7 +70,7 @@ def _library(nodes: int) -> ctypes.CDLL:
 
 
 def _held_by(n: int) -> ctypes.CDLL:
-    return _library(next(size for size in SIZES if n <= size))
+    return _library(next(size for size in SIZES if n <= size), not lacking(needs=QUICKER) and not os.environ.get(PLAIN))
 
 
 def _given(spec: dict, n: int, edges) -> list:
@@ -103,7 +105,7 @@ def told(n: int) -> dict:
 def let_go() -> None:
     for size in SIZES:
         if not lacking():
-            _library(size).gsd_sheet_let_go()
+            _held_by(size).gsd_sheet_let_go()
 
 
 def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0.0, most: int = heat_bath.NO_LIMIT, cap: float | None = None, most_edges: int | None = None, seconds: float = heat_bath.FOREVER,
@@ -127,4 +129,4 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
             "seen": [{"moves": mark, "edges": int(m), "energy_change": e} for mark, (m, e) in zip(asked.tolist(), seen.reshape(-1, 2).tolist(), strict=True) if len(marks) and m == m]}
 
 
-__all__ = ["CONTRACT", "ENDED", "KINDS", "LARGEST", "LEFT_OUT", "LOGGED", "NEEDS", "SAID", "SIZES", "chance", "covers", "lacking", "let_go", "moves", "run", "told"]
+__all__ = ["CONTRACT", "ENDED", "KINDS", "LARGEST", "LEFT_OUT", "LOGGED", "NEEDS", "PLAIN", "QUICKER", "SAID", "SIZES", "chance", "covers", "lacking", "let_go", "moves", "run", "told"]
