@@ -3727,7 +3727,7 @@ checkAsync('1133: the Dex page opens on how far the check is, each dex of the fo
   if (shell.indexOf('id="dexProgressBox"') < 0 || shell.indexOf('id="dexProgressBox"') > shell.indexOf('id="classesBody"')) throw new Error('1133: the progress box is not the first of the Dex page');
   if (/how the dex is made/.test(shell) || !/dexProgressBox[\s\S]*?data-gsd-route="\/dex\/work"[^>]*>details</.test(shell)) throw new Error('1133: the box links to its details and nothing else names the work page');
   let answer = DEX_PROGRESS; const posted = [];
-  SYS.getJson = async (url) => { if (url !== '/api/focus/dex-progress') throw new Error(`1133: the box asks ${url}`); return answer; };
+  SYS.getJson = async (url) => { if (url === '/api/focus/own-films') return null; if (url !== '/api/focus/dex-progress') throw new Error(`1133: the box asks ${url}`); return answer; };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { dex_level: { n: body.n, before: 4096, laws: 700, let_go: 0 } }; };
   const said = () => String(getElementById('dexProgress').innerHTML);
   try {
@@ -3750,6 +3750,28 @@ checkAsync('1133: the Dex page opens on how far the check is, each dex of the fo
     answer = Object.assign({}, DEX_PROGRESS, { check: null, dexes: [], larger: [] });
     await C.refreshProgress();
     if (!said().includes('put one in the watched folder')) throw new Error(`1133: an empty folder says where a dex goes: ${said().slice(0, 900)}`);
+  } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
+checkAsync('1145: the Dex page lists the even laws, plays the videos the folder made of them, and sets the share that makes them', async () => {
+  const SYS = sandbox.GSD_SYSTEM, C = sandbox.GSD_CLASSES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, law = 'b'.repeat(64);
+  const film = (start, seed) => ({ attempt: `film-b-${start}-n64-s${seed}`, law, start, n: 64, seed, ends: 'lowest', cover: true });
+  const answer = { contract: 'gsd-own-films-1', said: 'a law is even', share: 0.125, shares: [0, 0.125, 0.25, 0.5], at_once: 2, running: 1, queued: 4, made: 3, count: 1, refused: 0,
+    laws: [{ law, n: 64, links: 4, starts: ['fcc', 'given', 'square'], settled: ['empty', 'fcc', 'given', 'square'], videos: 2, on_the_way: 2, name: 'C1 bbbb', films: [film('square', 0), film('given', 1)] }] };
+  const posted = [], html = () => String(getElementById('dexEven').innerHTML);
+  SYS.getJson = async (url) => { if (url !== '/api/focus/own-films') throw new Error(`1145: the box asks ${url}`); return answer; };
+  SYS.postJson = async (url, body) => { posted.push([url, body]); return { own_films: Object.assign({}, answer, { share: body.share, let_go: 4 }) }; };
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'classes';
+    await C.refreshEven(true);
+    for (const want of ['data-even-share="0.125" aria-pressed="true">1 in 8<', '>off<', '3 made by themselves, 1 being made, 4 waiting', '<td>64</td><td>4</td>', '>3</td>', 'title="empty">1</td>', 'show 2</button>', '2 on the way']) {
+      if (!html().includes(want)) throw new Error(`1145: the even laws lack ${want}: ${html().slice(0, 2500)}`);
+    }
+    if (html().includes('<video')) throw new Error('1145: the videos wait until they are asked for');
+    C.openEven(`${law}:64`);
+    if (!html().includes('hide 2</button>') || (html().match(/<video/g) || []).length !== 2 || !html().includes('film-b-given-n64-s1')) throw new Error(`1145: a press shows its videos: ${html().slice(0, 2500)}`);
+    await C.pressEven(0);
+    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'own_films', share: 0 }]]) || !html().includes('data-even-share="0" aria-pressed="true">off<')) throw new Error(`1145: the share is not sent or not shown: ${JSON.stringify(posted)}`);
   } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
@@ -5698,7 +5720,8 @@ const STUDY_ANSWER = {
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
   bundles: [{ filename: 'log_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
-              campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
+              folder: 'export', seconds: 12.7, there: true, campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] },
+            { filename: 'log_196_gone.zip', built_utc: '2026-12-21T21:10:00Z', bytes: 1024, build_number: 1134, seconds: null, there: false, campaigns: [] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
   const app = sandbox.GSD_APP;
@@ -5716,11 +5739,14 @@ check('an export is started and stopped by the admin alone, says its step, and i
   const box = () => getElementById('studyExport').innerHTML;
   if (!/id=studyExportStart[^>]*>make the log</.test(box())) throw new Error(`no log offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
-  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
+  if (/href="[^"]*log_196_gone/.test(row) || !row.includes('log_196_gone.zip, no longer there')) throw new Error('1145: a log whose file is gone is offered for download');
+  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '<th class=num>took</th>', '>12.7s</td>', 'export/', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
-  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' }, left_seconds: 9, last_seconds: 12.7 } });
   app.renderStudy();
+  const making = getElementById('studyBundles').innerHTML;
+  if (!/about 9(\.0)? ?s left/.test(box()) || !/study-making.*being made: step 5 of 6, the tables.*about 9(\.0)? ?s left/.test(making)) throw new Error(`1145: a log being made has its row and its time left: ${making}`);
   if (!/step 5 of 6, the tables/.test(box()) || !/id=studyExportStop/.test(box()) || /studyExportStart/.test(box())) throw new Error(`an export being made: ${box()}`);
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'failed', why: 'the disk filled' }, access: {} });
   app.renderStudy();

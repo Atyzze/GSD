@@ -18,7 +18,7 @@ from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
 from graph_scale_dynamics.infrastructure import request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
 from graph_scale_dynamics.infrastructure import archives
-from graph_scale_dynamics.reporting.study_bundle import STUDY_DIR, bundles_dir
+from graph_scale_dynamics.reporting.study_bundle import BUNDLES_DIR, STUDY_DIR, bundles_dir, found as log_found
 from graph_scale_dynamics.services import door
 from graph_scale_dynamics.services.web import fanout, streaming
 
@@ -302,13 +302,17 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._send(b'{"error":"no study bundles here"}', "application/json", 404)
                 return
             served_root = (base / STUDY_DIR).resolve()
-            target = (served_root / unquote(path[len(f"/reports/{STUDY_DIR}/"):])).resolve()
+            asked = unquote(path[len(f"/reports/{STUDY_DIR}/"):])
+            target = (served_root / asked).resolve()
             try:
                 target.relative_to(served_root)
             except ValueError:
                 self._send(b'{"error":"not found"}', "application/json", 404)
                 return
-            if not target.is_file() or target.parent != bundles_dir(base).resolve():
+            log = log_found(base, asked[len(BUNDLES_DIR) + 1:]) if asked.startswith(f"{BUNDLES_DIR}/") else None
+            if log is not None:
+                target = log
+            elif not target.is_file() or target.parent != bundles_dir(base).resolve():
                 self._send(b'{"error":"not found"}', "application/json", 404)
                 return
             content_type, extra = mimetypes.guess_type(str(target))[0] or "application/octet-stream", None

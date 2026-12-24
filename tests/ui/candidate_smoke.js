@@ -1836,6 +1836,15 @@ async function pageChecks() {
       || String(seedAt(filmed, 'film:given:4096:9').attributes.title) !== 'seed 9 of random at N=4,096: visualizing, placing its nodes: 75 of 150, about 42 s left') {
     throw new Error('1145: a seed\u2019s button says what a press does, why it cannot, or how far it is');
   }
+  const offs = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel']);
+  if (offs.length !== 1 || offs[0].attributes['data-film-cancel'] !== 'film-a-given-n4096-s9' || String(offs[0].textContent) !== '\u00d7') throw new Error('1145: a video on its way has a cross beside it, and no other seed has one');
+  await offs[0].onclick(); await settle();
+  if (JSON.stringify(posted[posted.length - 1]) !== '{"do":"film","cancel":"film-a-given-n4096-s9"}') throw new Error(`1145: the cross cancels that video: ${JSON.stringify(posted[posted.length - 1])}`);
+  const allOff = nodesWhere(filmed, (n) => (n.attributes || {})['data-every-start'] === 'stop:4096')[0];
+  if (!allOff || nodesWhere(filmed, (n) => (n.attributes || {})['data-every-start'] === 'stop:16384').length) throw new Error('1145: a size with videos on their way can cancel them all, one with none cannot');
+  await allOff.onclick(); await settle();
+  const offAll = posted[posted.length - 1];
+  if (offAll.do !== 'film' || offAll.cancel !== true || offAll.n !== 4096 || offAll.law !== id) throw new Error(`1145: every video of a size is cancelled at once: ${JSON.stringify(offAll)}`);
   await seedAt(filmed, 'film:bcc:4096:8').onclick();
   await settle();
   const seedAsked = posted[posted.length - 1];

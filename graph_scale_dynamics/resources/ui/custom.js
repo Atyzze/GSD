@@ -54,7 +54,7 @@
     const f=run.film,where=`${START_NAME[run.start]||run.start}, N=${num(run.n)}, seed ${run.seed}`;
     if(f&&f.status==='done'){const at=`/api/focus/film?attempt=${encodeURIComponent(f.attempt)}&part=`;
       return `<figure class=cls-film data-key="f${esc(f.attempt)}"><video controls loop muted playsinline preload=none${f.cover?` poster="${esc(SYS.api(at+'cover'))}"`:''} src="${esc(SYS.api(at+'film'))}" title="${esc(where)}, shown by its last frame"></video><figcaption>${esc(where)}<br><span class=muted>${esc(f.end_said||'')}</span><br><a href="${esc(SYS.api(at+'film'))}" download="${esc(f.file||'')}">download</a></figcaption></figure>`}
-    const left=f&&((f.left||{}).said||(f.waits||{}).said),state=run.refused?`not visualized: ${run.refused}`:f&&f.status==='removed'?'its video was deleted from the video folder':f&&f.error?`not visualized: ${f.error}`:f?`visualizing: ${left||f.status}`:run.status==='done'?(law.films?'run; it is visualized next':'run'):run.status==='leased'?'running now':run.status==='queued'?'waits for a free worker':run.status;
+    const left=f&&((f.left||{}).said||(f.waits||{}).said),state=run.refused?`not visualized: ${run.refused}`:f&&f.status==='removed'?'its video was deleted from the video folder':f&&f.status==='cancelled'?'its video was cancelled':f&&f.error?`not visualized: ${f.error}`:f?`visualizing: ${left||f.status}`:run.status==='done'?(law.films?'run; it is visualized next':'run'):run.status==='leased'?'running now':run.status==='queued'?'waits for a free worker':run.status;
     return `<div class=cst-wait data-key="r${esc(run.n)}${esc(run.start)}${esc(run.seed)}"><b>${esc(where)}</b><br><span class=muted>${esc(state)}</span></div>`}
 
   function lawHtml(law){

@@ -172,6 +172,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     filmed = ticks.run(repo, log, ticks.CRAFTED, lambda: hand_crafted.keep(repo), event="hand_crafted_failed")
     if filmed:
         log.write("hand_crafted", films_asked=filmed)
+    from graph_scale_dynamics.operations import own_films
+    alike = ticks.run(repo, log, ticks.OWN_FILMS, lambda: own_films.tick(repo, None if blobs is None else BlobStore.reader(blobs)), event="own_films_failed")
+    if alike and alike.get("asked"):
+        log.write("own_films", asked=alike["asked"], laws=alike["laws"])
     from graph_scale_dynamics.operations import to_the_end
     carried = ticks.run(repo, log, ticks.TO_THE_END, lambda: to_the_end.tick(repo), event="to_the_end_failed")
     if carried:

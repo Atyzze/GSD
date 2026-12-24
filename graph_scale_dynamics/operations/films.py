@@ -8,16 +8,18 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-films-5"
+CONTRACT = "gsd-films-6"
 WORK_KIND = "film"
 PASSED_BY_SECONDS = 600.0
 UNFIT_SECONDS = 60.0
 LAYOUT_BYTES_PER_NODE_PAIR = 40
 EDGE_BYTES = 16
-SUBMITTED, RUNNING, DONE, REFUSED, FAILED, REMOVED = "submitted", "running", "done", "refused", "failed", "removed"
+SUBMITTED, RUNNING, DONE, REFUSED, FAILED, REMOVED, CANCELLED = "submitted", "running", "done", "refused", "failed", "removed", "cancelled"
 OPEN = (SUBMITTED, RUNNING)
 FIRST_ENDS = "its_run_ends_first"
 DUE_SQL = f"COALESCE((metadata_json::jsonb ->> '{FIRST_ENDS}')::boolean, FALSE) IS NOT TRUE"
+OWN, GAVE, LOST, LOST_AT_MOST = "own", "gave_way", "lost", 3
+OWN_SQL = f"COALESCE((metadata_json::jsonb ->> '{OWN}')::boolean, FALSE)"
 RECORD_KEPT = ("moves", "init", "final_edges", "peak_edges", "max_degree", "ended_at_cap", "certified")
 STALE_SECONDS = 3600.0
 TOLD_EVERY_SECONDS = 1.0
@@ -31,14 +33,20 @@ SAID = ("a film is a chain's seed run again by the fleet's engine, the graph rea
         "that seed's own record (its memory and its chains' seconds) and the layout's arrays (40 bytes a pair of nodes); it adds no sweep to that run, and where the run has not "
         "ended the run goes on to its end first, before any other work, and the film waits for it; refused "
         "where it would not fit the host's room or its record cannot be filmed; every free slot takes one while its memory fits beside "
-        "what runs, after the seeds pressed for and before any other work, and the blind draw starts nothing while a film waits; where a seed is "
-        "pressed for and no slot is free the newest film goes back to the queue; each film's "
+        "what runs, after the seeds pressed for and before any other work, and the blind draw starts nothing while a film asked for waits; where a seed is "
+        "pressed for that a worker could take now and no slot is free the newest film gives its place while it runs the seed again, goes on from the same "
+        "sweep later, and gives it again only once a seed pressed for has started; a film can be cancelled; those the folder makes by itself "
+        "(`operations/own_films.py`) take no more than their own share of the slots; each film's "
         "time, phase by phase, its size, its frames and the most memory its slot held are kept with the build that made it, and time "
         "the next; the film is one file, in the folder's video/ under the law's class and short id, N, the start and the seed, and the pages play and "
         "download that file: deleted there it is gone everywhere, and can be asked for again; its JSON and its last frame are in the blob store, never a graph")
 
 
 class Stopped(Exception):
+    pass
+
+
+class Cancelled(Exception):
     pass
 
 
@@ -361,7 +369,7 @@ def shown(row: dict) -> dict:
             "finished_utc": row.get("finished_utc"), "worker": row.get("worker"), "price": meta.get("price"),
             "progress": meta.get("progress"), "film": film, "json": meta.get("json"), "cover": meta.get("cover"),
             "stages": meta.get("stages_made"), "frames": meta.get("frames"), "seconds": meta.get("seconds"),
-            "phases": meta.get("phases"), FIRST_ENDS: bool(meta.get(FIRST_ENDS)), "build": row.get("build_number"), "peak_bytes": meta.get("peak_bytes"),
+            "phases": meta.get("phases"), FIRST_ENDS: bool(meta.get(FIRST_ENDS)), OWN: bool(meta.get(OWN)), GAVE: meta.get(GAVE), "build": row.get("build_number"), "peak_bytes": meta.get("peak_bytes"),
             "child_pid": row.get("child_pid"),
             "end": meta.get("end"), "ends": meta.get("ends"), "end_said": meta.get("end_said"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
 
@@ -384,7 +392,7 @@ def of_laws(repo, laws) -> list[dict]:
             for film in films_of(repo) if film["law"] in wanted and film["status"] == DONE]
 
 
-def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: int | None = None) -> dict:
+def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: int | None = None, own: bool = False) -> dict:
     from graph_scale_dynamics.operations import law_code, names, to_the_end
     from graph_scale_dynamics.research import film as F
     record = record_of(repo, law, n, start, seed)
@@ -401,11 +409,16 @@ def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: 
     attempt = attempt_id(law, n, start, int(record["seed"]))
     before = row_of(repo, attempt)
     if before is not None and before["status"] in OPEN + (DONE,) and drawn_as_now(before):
+        if before["status"] == SUBMITTED and before[OWN] and not own:
+            repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb - ?)::text WHERE auxiliary_attempt_id=? AND status=?", (OWN, attempt, SUBMITTED))
+            return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": before.get("price")}
         return {"asked": False, "attempt": attempt, "status": before["status"], "price": before.get("price")}
     meta = {"contract": CONTRACT, "law": str(law), "n": int(n), "start": str(start), "seed": int(record["seed"]),
             "name": law_code.name(str(law), names.law_numbers(repo).get(str(law))), "stages": int(stages or F.STAGES),
             "job_id": str(record["job_id"]), "price": found,
             "record": {key: record.get(key) for key in RECORD_KEPT}}
+    if own:
+        meta[OWN] = True
     if not record["certified"]:
         meta[FIRST_ENDS] = True
     now = utc_now()
@@ -481,7 +494,20 @@ def of_every_start(repo, law: str, n: int) -> dict:
             "said": f"{len(asked)} seed{'' if len(asked) == 1 else 's'} queued to be visualized at N={n:,}" + (f"; {len(refused)} refused" if refused else "")}
 
 
+def cancel(repo, *, attempt: str | None = None, law: str | None = None, n: int | None = None) -> int:
+    which, values = ("auxiliary_attempt_id=?", (str(attempt),)) if attempt else ("candidate_id=? AND (metadata_json::jsonb ->> 'n')::bigint=?", (str(law or ""), int(n or 0)))
+    changed = repo.conn.execute(
+        f"UPDATE auxiliary_attempts SET status=?,finished_utc=?,worker=NULL,child_pid=NULL,metadata_json=(COALESCE(metadata_json,'{{}}')::jsonb - 'progress')::text "
+        f"WHERE work_kind=? AND status IN (?,?) AND {which}", (CANCELLED, utc_now(), WORK_KIND, *OPEN, *values))
+    return int(getattr(changed, "rowcount", 0) or 0)
+
+
 def pressed(repo, body: dict) -> dict:
+    if body.get("cancel") is not None:
+        gone = cancel(repo, law=body.get("law"), n=body.get("n")) if body["cancel"] is True else cancel(repo, attempt=str(body["cancel"]))
+        if not gone:
+            raise ValueError("no such video is on its way: it is made already, or was cancelled")
+        return {"cancelled": gone, "said": f"{gone} video{'' if gone == 1 else 's'} cancelled"}
     if body.get("every_start") is True:
         return of_every_start(repo, body.get("law"), body.get("n"))
     seed = body.get("seed")
@@ -524,9 +550,15 @@ def recover(repo, *, alive=_alive) -> list[str]:
         quiet = _age((meta.get("progress") or {}).get("at") or row["started_utc"])
         if alive(row["child_pid"]) and (quiet is None or quiet < STALE_SECONDS):
             continue
+        progress, before = meta.get("progress") or {}, meta.get(LOST) or {}
+        phase = str(progress.get("phase") or PHASES[0])
+        got = [PHASES.index(phase) if phase in PHASES else 0, int(progress.get("done") or 0)]
+        lost = {"times": 1 if before.get("got") is None or got > before["got"] else int(before["times"]) + 1, "got": got}
+        for_good = {"error": f"its program ended {lost['times']} times without a word at the same place, {phase}"} if lost["times"] >= LOST_AT_MOST else {}
         changed = repo.conn.execute(
-            "UPDATE auxiliary_attempts SET status=?,worker=NULL,child_pid=NULL,started_utc=NULL WHERE auxiliary_attempt_id=? "
-            "AND status=? AND worker IS NOT DISTINCT FROM ?", (SUBMITTED, row["auxiliary_attempt_id"], RUNNING, row["worker"]))
+            "UPDATE auxiliary_attempts SET status=?,worker=NULL,child_pid=NULL,started_utc=NULL,metadata_json=(COALESCE(metadata_json,'{}')::jsonb || ?::jsonb)::text "
+            "WHERE auxiliary_attempt_id=? AND status=? AND worker IS NOT DISTINCT FROM ?",
+            (FAILED if for_good else SUBMITTED, json.dumps({LOST: lost, "progress": None, **for_good}), row["auxiliary_attempt_id"], RUNNING, row["worker"]))
         if getattr(changed, "rowcount", 1):
             given.append(str(row["auxiliary_attempt_id"]))
     return given
@@ -566,8 +598,18 @@ def next_that_fits(waiting: list[dict], free: int, more_to_come: bool, now: floa
 
 def waiting(repo) -> bool:
     conn = getattr(repo, "conn", None)
-    return conn is not None and conn.execute(f"SELECT 1 FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL} LIMIT 1",
+    return conn is not None and conn.execute(f"SELECT 1 FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL} AND NOT {OWN_SQL} LIMIT 1",
                                              (WORK_KIND, SUBMITTED)).fetchone() is not None
+
+
+def own_may_start(repo) -> bool:
+    from graph_scale_dynamics.operations import own_films
+    conn = getattr(repo, "conn", None)
+    if conn is None:
+        return False
+    row = conn.execute(f"SELECT COUNT(*) FILTER (WHERE status=? AND {DUE_SQL}) AS waits, COUNT(*) FILTER (WHERE status=?) AS runs FROM auxiliary_attempts "
+                       f"WHERE work_kind=? AND status IN (?,?) AND {OWN_SQL}", (SUBMITTED, RUNNING, WORK_KIND, *OPEN)).fetchone()
+    return int(row["waits"] or 0) > 0 and int(row["runs"] or 0) < own_films.at_once(repo)
 
 
 def _set_aside(repo, queue: list[dict], free: int) -> None:
@@ -582,15 +624,17 @@ def _set_aside(repo, queue: list[dict], free: int) -> None:
 
 def claim(repo, owner: str, *, build: int | None = None, alive=_alive, free=free_bytes) -> dict | None:
     from graph_scale_dynamics.scheduling.memory import MEMORY_CLAIM_LOCK
-    if not waiting(repo):
+    asked, own = waiting(repo), own_may_start(repo)
+    if not asked and not own:
         return None
     repo.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
     try:
         recover(repo, alive=alive)
+        own = own_may_start(repo)
         queue = [{"attempt": row["auxiliary_attempt_id"], "asked_utc": row["submitted_utc"], "bytes": row["bytes"]}
                  for row in repo.conn.execute(
                        "SELECT auxiliary_attempt_id, submitted_utc, (metadata_json::jsonb #>> '{price,bytes}')::bigint AS bytes "
-                       f"FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL} ORDER BY submitted_utc, auxiliary_attempt_id",
+                       f"FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL}{'' if own else f' AND NOT {OWN_SQL}'} ORDER BY {OWN_SQL}, submitted_utc, auxiliary_attempt_id",
                        (WORK_KIND, SUBMITTED)).fetchall()]
         room, more_to_come = free(repo)
         chosen = next_that_fits(queue, room, more_to_come)
@@ -614,17 +658,26 @@ def _merged(repo, attempt: str, owner: str, more: dict, **columns) -> bool:
     return bool(getattr(changed, "rowcount", 1))
 
 
-def tell(repo, attempt: str, owner: str, phase: str, done: int, of: int, *, phases: dict | None = None) -> bool:
-    more = {"progress": {"phase": str(phase), "done": int(done), "of": int(of), "at": utc_now()}}
+def tell(repo, attempt: str, owner: str, phase: str, done: int, of: int, *, phases: dict | None = None, since: int = 0) -> bool:
+    more = {"progress": {"phase": str(phase), "done": int(done), "of": int(of), "at": utc_now(), **({"since": int(since)} if since else {})}}
     if phases is not None:
         more["phases"] = dict(phases)
     return _merged(repo, attempt, owner, more)
+
+
+def pressed_since(repo, since: str) -> bool:
+    from graph_scale_dynamics.scheduling import pressed
+    return repo.conn.execute("SELECT 1 FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' AND a.started_utc>=? "
+                             f"AND {pressed.PRESSED_SQL.replace('requested_by', 'j.requested_by')} LIMIT 1", (str(since),)).fetchone() is not None
 
 
 def gives_way(repo, attempt: str) -> bool:
     from graph_scale_dynamics.scheduling import pressed
     asked = len(pressed.waiting(repo, older_than=pressed.WAIT_SECONDS))
     if not asked:
+        return False
+    before = (row_of(repo, attempt) or {}).get(GAVE)
+    if before and not pressed_since(repo, before["utc"]):
         return False
     films = [str(row["auxiliary_attempt_id"]) for row in repo.conn.execute(
         "SELECT auxiliary_attempt_id FROM auxiliary_attempts WHERE work_kind=? AND status=? ORDER BY started_utc DESC, "
@@ -634,11 +687,13 @@ def gives_way(repo, attempt: str) -> bool:
     return str(attempt) in films[:max(0, asked - free)]
 
 
-def give_back(repo, attempt: str, owner: str) -> bool:
+def give_back(repo, attempt: str, owner: str, *, way: bool = False) -> bool:
+    before = ((row_of(repo, attempt) or {}).get(GAVE) or {}) if way else {}
+    more = {GAVE: {"times": int(before.get("times") or 0) + 1, "utc": utc_now()}} if way else {}
     changed = repo.conn.execute(
         "UPDATE auxiliary_attempts SET status=?,worker=NULL,child_pid=NULL,started_utc=NULL,"
-        "metadata_json=(COALESCE(metadata_json,'{}')::jsonb - 'progress')::text WHERE auxiliary_attempt_id=? AND worker=? AND status=?",
-        (SUBMITTED, str(attempt), str(owner), RUNNING))
+        "metadata_json=((COALESCE(metadata_json,'{}')::jsonb - 'progress') || ?::jsonb)::text WHERE auxiliary_attempt_id=? AND worker=? AND status=?",
+        (SUBMITTED, json.dumps(more), str(attempt), str(owner), RUNNING))
     return bool(getattr(changed, "rowcount", 1))
 
 
@@ -663,20 +718,22 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     meta = json.loads(row.get("metadata_json") or "{}")
     law, n, start, seed = str(row["candidate_id"]), int(meta["n"]), str(meta["start"]), int(meta["seed"])
     began, cpu = time.monotonic(), time.process_time()
-    last, phases, most = [0.0], {}, [0]
+    last, phases, most, since, way = [0.0], {}, [0], [0], [False]
 
     def told(phase: str, done: int, of: int) -> None:
         if stop_requested():
             raise Stopped(phase)
         now = time.monotonic()
-        if now - last[0] >= TOLD_EVERY_SECONDS and gives_way(repo, attempt):
+        if phase == PHASES[0] and now - last[0] >= TOLD_EVERY_SECONDS and gives_way(repo, attempt):
+            way[0] = True
             raise Stopped(phase)
         if phase not in phases:
-            phases[phase] = utc_now()
+            phases[phase], since[0] = utc_now(), int(done)
         if now - last[0] >= TOLD_EVERY_SECONDS or done == 0:
             last[0] = now
             most[0] = max(most[0], resident_bytes(os.getpid()))
-            tell(repo, attempt, owner, phase, done, of, phases=phases)
+            if not tell(repo, attempt, owner, phase, done, of, phases=phases, since=since[0]):
+                raise Cancelled(phase)
             if heartbeat is not None:
                 heartbeat({"film": attempt, "phase": phase, "done": int(done), "of": int(of)})
 
@@ -686,16 +743,24 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         return {"status": FAILED}
     engine = engine or made_on(repo, seed)
     staging = Path(blobs.staging_dir(attempt))
-    out = staging / f"{attempt}.mp4"
+    out, kept_at = staging / f"{attempt}.mp4", staging / f"{attempt}.npz"
+
+    def cleared(*more) -> None:
+        for leftover in (out, out.with_suffix(".json"), out.with_suffix(".jpg"), *more):
+            leftover.unlink(missing_ok=True)
     try:
         said = F.film(law=law, class_number=names.law_numbers(repo).get(law), spec=candidate["spec"], start=start, n=n, seed=seed,
                       record=meta.get("record") or {}, out=out, stages=int(meta.get("stages") or F.STAGES), engine=engine,
-                      progress=told)
+                      progress=told, kept=kept_at, key=f"{attempt} {(meta.get('record') or {}).get('moves')} {row.get('build_number')}")
+        if not tell(repo, attempt, owner, PHASES[-1], said["frames"], said["frames"], phases=phases):
+            raise Cancelled(PHASES[-1])
     except Stopped:
-        give_back(repo, attempt, owner)
-        for leftover in (out, out.with_suffix(".json"), out.with_suffix(".jpg")):
-            leftover.unlink(missing_ok=True)
+        give_back(repo, attempt, owner, way=way[0])
+        cleared()
         return {"status": SUBMITTED, "given_back": True}
+    except Cancelled:
+        cleared(kept_at)
+        return {"status": CANCELLED}
     except ValueError as refused:
         finish(repo, attempt, owner, REFUSED, {"error": str(refused)[:500]}, wall=time.monotonic() - began,
                cpu=time.process_time() - cpu)
@@ -712,6 +777,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
             "frames": said["frames"], "seconds": said["seconds"], "end": said["end"], "ends": said["ends"],
             "end_said": said["end_said"], "peak_bytes": most[0]}
     finish(repo, attempt, owner, DONE, more, wall=time.monotonic() - began, cpu=time.process_time() - cpu)
+    kept_at.unlink(missing_ok=True)
     return {"status": DONE, "film": kept["video"] or kept["artifact"], "json": json_hash}
 
 
@@ -792,7 +858,8 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
     phase, done, of = str(progress.get("phase") or PHASES[0]), int(progress.get("done") or 0), int(progress.get("of") or 0)
     place = PHASES.index(phase) if phase in PHASES else 0
     spent = _seconds_since((film.get("phases") or {}).get(phase), now)
-    this = spent / done * max(0, of - done) if done and of and spent is not None else None
+    gone = done - int(progress.get("since") or 0)
+    this = spent / gone * max(0, of - done) if gone > 0 and of and spent else None
     if this is None and plan is not None:
         this = max(0.0, float(plan[PHASES[place]]) - (spent or 0.0))
     after = 0.0 if place == len(PHASES) - 1 else None if plan is None else sum(float(plan[later]) for later in PHASES[place + 1:])
@@ -802,7 +869,7 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
     if left is not None and elapsed is not None and elapsed + left > 0:
         fraction = elapsed / (elapsed + left)
     return {"phase": phase, "done": done, "of": of, "share": round(min(1.0, max(0.0, fraction)), 4), "elapsed_seconds": elapsed,
-            "left_seconds": left, "said": f"{phase}: {done:,} of {of:,}" + ("" if left is not None else "; " + NOT_TIMED)}
+            "left_seconds": left, "said": ("starting" if not of else f"{phase}: {done:,} of {of:,}" + (" sweeps" if phase == PHASES[0] else "")) + ("" if left is not None else "; " + NOT_TIMED)}
 
 
 NOT_TIMED = "no film of this folder has timed it yet"
@@ -887,7 +954,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
-__all__ = ["called_as_now", "CONTRACT", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+__all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "own_may_start", "pressed_since", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",

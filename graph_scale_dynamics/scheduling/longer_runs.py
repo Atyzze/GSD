@@ -86,10 +86,12 @@ def makes_way(repo, job: dict) -> str | None:
         return None
     from datetime import datetime, timezone
     from graph_scale_dynamics.operations.zone_live import seconds_since
+    if not long_from(repo):
+        return None
     own = repo.conn.execute(f"SELECT {BEFORE_SQL} AS before, (SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS since "
                             "FROM jobs j WHERE j.job_id=?", (str(job["job_id"]),)).fetchone()
     turn = (seconds_since(own["since"], datetime.now(timezone.utc)) if own is not None else None) or 0.0
-    if turn < LEAST_TURN_SECONDS or turn + float(own["before"] or 0.0) < LONG_SECONDS or not long_from(repo):
+    if turn < LEAST_TURN_SECONDS or turn + float(own["before"] or 0.0) < LONG_SECONDS:
         return None
     now = sorted(running(repo), key=lambda row: (-row["seconds"], row["job"]))
     at = next((at for at, row in enumerate(now) if row["job"] == str(job["job_id"])), None)

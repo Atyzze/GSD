@@ -159,8 +159,35 @@
     catch(err){said=String(err&&err.message||err)}
     finally{pressing=false;renderProgress()}}
   async function refreshProgress(){
+    refreshEven().catch(()=>{});
     if(window.GSD_ACTIVE_PAGE!=='classes'||numberAsked()!=null||pressing)return renderProgress();
     progress=await SYS.getJson('/api/focus/dex-progress');renderProgress()}
+  let even=null,evenAt=0,evenOpen=null,evenSaid='';
+  const shareWords=s=>s===0?'off':s===1?'all':`1 in ${Math.round(1/s)}`;
+  function renderEven(){
+    const box=document.getElementById('dexEvenBox'),host=document.getElementById('dexEven'),count=document.getElementById('dexEvenCount');
+    if(!box||!host)return;
+    box.hidden=numberAsked()!=null||!even;
+    if(!even)return;
+    if(count)count.textContent=even.count?num(even.count):'';
+    const laws=even.laws||[],shares=(even.shares||[]).includes(even.share)?even.shares:[...(even.shares||[]),even.share],key=l=>`${l.law}:${l.n}`;
+    const buttons=shares.map(s=>`<button type=button class="gsd-control${s===even.share?' active':''}" data-admin-write data-even-share="${esc(s)}" aria-pressed="${s===even.share}">${esc(shareWords(s))}</button>`).join('');
+    const going=`${num(even.made)} made by themselves${even.running||even.queued?`, ${num(even.running)} being made, ${num(even.queued)} waiting`:''}`;
+    const row=l=>{const so=(l.starts||[]).map(s=>START_NAME[s]||s),other=(l.settled||[]).filter(s=>!(l.starts||[]).includes(s)).map(s=>START_NAME[s]||s),open=evenOpen===key(l);
+      return `<tr data-key="e${esc(key(l))}"><td>${lawLink(l.law)}</td><td>${num(l.n)}</td><td>${num(l.links)}</td><td title="${esc(so.join(', '))}">${num(so.length)}</td><td title="${esc(other.join(', '))}">${num(other.length)}</td><td>${l.videos?`<button type=button class=gsd-control data-even-open="${esc(key(l))}" aria-expanded="${open}">${open?'hide':'show'} ${num(l.videos)}</button>`:'\u2014'}${l.on_the_way?` <span class=muted>${num(l.on_the_way)} on the way</span>`:''}</td></tr>`
+        +(open?`<tr data-key="o${esc(key(l))}"><td colspan=6><div class=cls-films>${(l.films||[]).slice().sort((a,b)=>ORDER.indexOf(a.start)-ORDER.indexOf(b.start)||a.seed-b.seed).map(filmCell).join('')}</div></td></tr>`:'')};
+    SYS.patchHtml(host,`<div class=toolbar title="${esc(even.said||'')}"><span class=muted>a video of every start, made by itself, on this share of the workers</span>${buttons} <span class=muted>${going}</span></div>${evenSaid?`<div class="warn">${esc(evenSaid)}</div>`:''}`
+      +(laws.length?`<table class=cls-table><thead><tr><th>law</th><th>N</th><th title="the links of every node of the graph it ends on">links a node</th><th title="the starts that ended so">starts so</th><th title="the starts that settled on something else">otherwise</th><th>videos</th></tr></thead><tbody>${laws.map(row).join('')}</tbody></table>`:'<div class=empty>no law of the dex has ended so from two starts yet</div>'));
+    host.querySelectorAll('[data-even-share]').forEach(b=>{b.onclick=()=>pressEven(Number(b.dataset.evenShare))});
+    host.querySelectorAll('[data-even-open]').forEach(b=>{b.onclick=()=>openEven(b.dataset.evenOpen)})}
+  function openEven(which){evenOpen=evenOpen===which?null:which;renderEven()}
+  async function pressEven(share){
+    evenSaid='';
+    try{even=(await SYS.postJson('/api/focus',{do:'own_films',share})).own_films;evenAt=Date.now()}catch(err){evenSaid=String(err&&err.message||err)}
+    renderEven()}
+  async function refreshEven(now=false){
+    if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&(now||Date.now()-evenAt>=15000)){evenAt=Date.now();even=await SYS.getJson('/api/focus/own-films')}
+    renderEven()}
   function filmCell(f){
     const where=`${START_NAME[f.start]||f.start}, N=${num(f.n)}, seed ${f.seed}`,at=`/api/focus/film?attempt=${encodeURIComponent(f.attempt)}&part=`;
     return `<figure class=cls-film data-key="f${esc(f.attempt)}"><video controls loop muted playsinline preload=none${f.cover?` poster="${esc(SYS.api(at+'cover'))}"`:''} src="${esc(SYS.api(at+'film'))}" title="the video of ${esc(SYS.lawName(f.law))} from ${esc(where)}, shown by its last frame"></video><figcaption>${lawLink(f.law)}<br>${esc(where)}</figcaption></figure>`}
@@ -184,5 +211,5 @@
     if(asked==null)renderList();else renderPage()}
   SYS.every('classes',refresh);
   SYS.every('dex-progress',refreshProgress);
-  window.GSD_CLASSES={refresh,refreshProgress,renderProgress,sortBy,press,matches,render:()=>numberAsked()==null?renderList():renderPage(),ORDER,START_NAME};
+  window.GSD_CLASSES={refresh,refreshProgress,refreshEven,renderEven,openEven,pressEven,renderProgress,sortBy,press,matches,render:()=>numberAsked()==null?renderList():renderPage(),ORDER,START_NAME};
 })();

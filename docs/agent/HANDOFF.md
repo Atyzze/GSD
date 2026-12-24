@@ -3,7 +3,7 @@
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
 
-## Where things stand (2026-12-22, evening)
+## Where things stand (2026-12-24)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
@@ -12,15 +12,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (`docs/ARCHITECTURE.md`, "One run a seed"). A film adds no sweep to a run.
 - **Study 199 runs since 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
   first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "Study 199").
-- **Study 198 is stopped** (2026-12-24 01:48; its log was read at 1145: `docs/build_notes/BUILD1145_NOTES.md`) (1139; the operator started it on 2026-12-23): 197's rules, a dex read in, and every law with a class swept in every parameter by half of the workers. It takes 197's place where 197 was not started.
-- **Study 197** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
-  rests or its budget ends (`docs/agent/NEXT_BUILD.md`, "Study 197"). It takes 196's place; a study's number costs nothing (the operator, 2026-12-22 20:03).
-- **Study 196 came before it**: campaign 0, the blind draw with no limit of laws, each start a run of its own, on 1125 or later in a fresh folder. Its design, criterion (Q1 to Q8) and
-  reader are committed (`docs/agent/NEXT_BUILD.md`, "Study 196"). A trial of it here ran four hours, each newer build unpacked over the one before
-  (1125 to 1129): 4,826 runs at N=64 to 1,024, 216 proved unable to move and none that did. **Closed on 2026-12-23 on its only bundle**: Q1 to Q6 hold, Q7 and Q8 were not reached (`docs/agent/past/STUDY_196_READING.md`). It holds the dex's check on Rust, 19,713 runs, to set the vector engine beside.
-- **Study 195 has ended** and holds its eight bars (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Its folder stays on 1122; 1123 and later refuse it.
-- **Ten builds are under way, 1133 to 1142**, all seven decisions taken on 2026-12-22 at 13:39 (`docs/ROADMAP.md`, `docs/HISTORY.md`). 1133 is made: the Dex page opens on how far the check is, and
-  the dex goes to N=4,096 unless a larger size is pressed. 1134 is made: Home opens on Workers, one row a busy worker, and a law with no class is C0 and says which starts it lacks. 1135 is made: every start gets its sizes to 4,096. 1136 is made: every archive is a zip. 1137 is made: the dex is under half its size and carries the outliers' notes. 1138 is made: how far a law can go in every parameter, worked out and run. 1139 is made: study 198 asks the fleet for it, of every law with a class. 1140 is made: how a law ends told from its terms, in shadow, and which terms make each end. 1141 is made: the classes as regions of the weights, by formulas alone. 1142 is made: one run of a sweep answers for the weights beside its own, and each law as drawn is run on five seeds. 1143 is made: what stood open on 2026-12-23 in one build, with films to their chain's end and laws written by hand (`operations/hand_crafted.py`). 1144 is made: no budget, and study 199. 1145 is made: where 198's hours went. **Next, 1145: the random source in every record, and the base assembly engine for every term** (`docs/agent/NEXT_BUILD.md`). 1122 to 1132 are made (`docs/agent/past/ROADMAP_MADE.md`, each one's notes).
+- **Before it**: 198 (1139) is stopped, its log read at 1145 (`docs/build_notes/BUILD1145_NOTES.md`); 197 was never started; 196 closed on 2026-12-23 on its only bundle (`docs/agent/past/STUDY_196_READING.md`); 195 ended and holds its eight bars
+  (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150), and shown that
@@ -35,8 +28,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
 - **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
   the dex's work is `/dex/work`.
-- **A film** (`research/film.py`, `gsd-film-3`) is a seed run again, refused where its end is not its record's; its cover is its last frame, and so is the thumbnail the desktop keeps for it
-  (`operations/film_thumbnails.py`, 1132; why the operator's Dolphin passes a film's own cover by is not known); any name in `video/` that ends as it was named counts.
+- **A film** (`research/film.py`, `gsd-film-6`) is a seed run again on the fleet's engine, no sweep past its run, refused where its end is not its record's. It stops and goes on, can be cancelled, and gives its place only to a seed that can start now; the
+  folder makes those of the dex's even laws by itself (`operations/own_films.py`, 1145). Any name in `video/` that ends as it was named counts.
 - **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
   finished run is set beside it. **It is in shadow but for one**: 197 asks for `proved_starts_run_short`, so a start that cannot move ends after two shortest lengths (about 2% of the hours of 195).
   `runs_end_as_told` is asked by none.

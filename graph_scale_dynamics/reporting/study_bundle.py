@@ -14,6 +14,7 @@ from graph_scale_dynamics.reporting import science_contract
 
 STUDY_BUNDLE_CONTRACT = "gsd-study-bundle-2"
 STUDY_DIR, BUNDLES_DIR, INDEX_NAME = "study", "bundles", "index.json"
+KEPT_IN = "export"
 BUNDLE_LEVEL = 9
 _SAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
@@ -77,6 +78,31 @@ def _study_note(base: Path) -> str | None:
 
 def bundles_dir(base: Path) -> Path:
     return Path(base) / STUDY_DIR / BUNDLES_DIR
+
+
+def export_dir(base: Path) -> Path:
+    return Path(base).resolve().parent.parent / KEPT_IN
+
+
+def seconds_of(entry: dict) -> float | None:
+    if entry.get("seconds") is not None:
+        return float(entry["seconds"])
+    spent = [float(step["seconds"]) for step in entry.get("steps") or [] if step.get("seconds") is not None]
+    return round(sum(spent), 1) if spent else None
+
+
+def file_of(base: Path, entry: dict) -> Path:
+    return (export_dir(base) if entry.get("folder") == KEPT_IN else bundles_dir(base)) / str(entry.get("filename") or "")
+
+
+def found(base: Path, filename: str) -> Path | None:
+    entry = next((one for one in read_index(base).get("bundles") or [] if one.get("filename") == filename), None)
+    path = None if entry is None or Path(filename).name != filename else file_of(base, entry)
+    return path if path is not None and path.is_file() else None
+
+
+def listed(base: Path) -> list[dict]:
+    return [dict(entry, seconds=seconds_of(entry), there=file_of(base, entry).is_file()) for entry in read_index(base).get("bundles") or []]
 
 
 def read_index(base: Path) -> dict:
@@ -224,7 +250,7 @@ def _evidence(repo, var: Path) -> dict[str, bytes]:
     from graph_scale_dynamics.observability import fleet_stalls, study_operations
     out = {}
     for name, read in (
-            ("operations.json", lambda: study_operations.reading(repo)),
+            ("operations.json", lambda: dict(study_operations.reading(repo), videos=study_operations.videos(repo))),
             ("performance.json", lambda: dict(E.performance_payload(repo), fleet_stalls={
                 "said": fleet_stalls.SAID, "moments": fleet_stalls.kept(var)})),
             ("schema.json", lambda: E.schema_payload(repo)),
@@ -299,14 +325,14 @@ def build(var: Path, repo, *, on_step=None) -> dict:
     repo.conn.execute("SELECT 1")
     clock.step("archive")
     folder = bundles_dir(base)
-    target = folder / f"{stem}{archives.ENDING}"
+    target = export_dir(base) / f"{stem}{archives.ENDING}"
     archives.write(target, members(), level=BUNDLE_LEVEL)
     clock.step(None)
     digest = hashlib.sha256()
     with open(target, "rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    entry = {"filename": target.name, "study_id": sid, "built_utc": built, "bytes": target.stat().st_size,
+    entry = {"filename": target.name, "folder": KEPT_IN, "seconds": round(sum(clock.seconds.values()), 1), "study_id": sid, "built_utc": built, "bytes": target.stat().st_size,
              "sha256": digest.hexdigest(), "build_number": BUILD_NUMBER,
              "campaigns": [{key: record.get(key) for key in ("campaign_id", "name", "state", "laws", "graphs")} for record in records],
              "steps": [{"step": key, "words": words, "seconds": clock.seconds.get(key)} for key, words in STEPS]}

@@ -42,6 +42,8 @@ The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at
 its law's page, which nothing does yet.
 
 **Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
+**What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
+Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
 **The dashboard's passphrase login** (19:30, no rush, 1146's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
 
 **The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
@@ -58,16 +60,6 @@ move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of t
 **What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
 If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
 which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
-
-## 198's or 197's first bundle, whichever build is open when it comes
-
-198: `tools/study_198_reading.py`, W1 to W7; then which classes have formulas for every edge, and what the edges that lie on none have in common ("At no edge worked out": in the sandbox mostly lattices that can move,
-leaving the half that counts as kept).
-
-
-Answer 197's criterion on it ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
-mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
-first, on known answers, and no wrong call.
 
 ## What every log is read for
 
@@ -87,45 +79,15 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 **One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
 
-## Study 199, committed at 1144
+## The studies committed, newest first
 
-| part | where |
-|---|---|
-| design | `study_199_design.json`: 198 with `limits.settles_by` `gsd-settled-1`, without `limit_sweeps_share` and `moving_starts_run_to`, a search seed of its own, a dex read in |
-| criterion | `study_199_criterion.json`: X1 to X4; X2 is `a283415b` at N=64, the closed square lattice from all eight starts |
-| reader | `tools/study_199_reading.py <log>`, held by the freeze |
-
-## Study 198, committed at 1139
-
-| part | where |
-|---|---|
-| design | `study_198_design.json`: 197 with `limits.limit_sweeps_share` a half, `limits.runs_on_engine` vector, `focus_plan.search.hand_fed`, a search seed of its own, a dex read in |
-| criterion | `study_198_criterion.json`: W1 to W7; W4 to W6 once 100 laws were swept in the folder |
-| reader | `tools/study_198_reading.py <bundle>`, held by the freeze |
-
-## Study 197, committed at 1135
-
-| part | where |
-|---|---|
-| design | `study_197_design.json`: 196 with `engine.every_start_to` 4,096, `ladder.longest` 1,048,576, `limits.unmoved_starts_run_to` 4,096, `run_length_floor_of` rested, `proved_starts_run_short` |
-| criterion | `study_197_criterion.json`: V1 to V8; V7 and V8 on the first 10,000 laws |
-| reader | `tools/study_197_reading.py <bundle> [--before <a bundle of 196>]`, held by the freeze |
-
-**When its bundle comes**: its bars first, then the four things below for 196, which hold for it too. With a bundle of 196 beside it, law by law (the same laws, the same seeds): which starts 196 lost, how
-they ended when let go on, and whether any law's class changed.
-
-## Study 196, committed at 1125
-
-| part | where |
-|---|---|
-| design | `study_196_design.json`: campaign 0, 193's draw with no limit of laws on 195's rules of length, `starts_alike` recording only, the focus by hand, no dex |
-| criterion | `study_196_criterion.json`: Q1 to Q8, Q7 and Q8 on the first 10,000 laws |
-| reader | `tools/study_196_reading.py`, held by the freeze |
-
-## Study 195, read and closed
-
-`study_195_design.json`, `study_195_criterion.json`, `tools/study_195_reading.py`, `study_195_reading.json`: T1 to T8 hold (1124). Its bundle of 2026-12-21 15:33 is what 1128 to
-1130 were measured on; it is the operator's and not in the tree.
+| study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
+|---|---|---|
+| 200 (1145) | 199 with `limits.one_run`, `ladder.passes` 3, a search seed of its own, a dex read in | Y1 to Y4; Y2 is `a283415b` at N=64, the closed square lattice from all eight starts |
+| 199 (1144) | 198 with `limits.settles_by`, without `limit_sweeps_share` and `moving_starts_run_to` | X1 to X4 |
+| 198 (1139) | 197 with `limits.limit_sweeps_share` a half and `limits.runs_on_engine` vector | W1 to W7; stopped, read at 1145 |
+| 197 (1135) | 196 with `engine.every_start_to` 4,096, `ladder.longest` 1,048,576, `limits.unmoved_starts_run_to` 4,096, `proved_starts_run_short` | V1 to V8; never started, V1 and V3 to V5 are asked of the later ones |
+| 196 (1125) | campaign 0, 193's draw with no limit of laws on 195's rules of length, no dex | Q1 to Q8; closed (`docs/agent/past/STUDY_196_READING.md`) |
 
 ## What every build keeps
 

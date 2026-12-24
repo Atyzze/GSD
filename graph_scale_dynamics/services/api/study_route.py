@@ -14,15 +14,18 @@ NO_FOLDER = "this runtime has no folder to write into, so no study bundles"
 
 
 def delete(base: Path, filename: str) -> dict:
-    from graph_scale_dynamics.reporting.study_bundle import INDEX_NAME, _atomic_write, bundles_dir, read_index
+    from graph_scale_dynamics.reporting.study_bundle import INDEX_NAME, _atomic_write, bundles_dir, file_of, read_index
     folder = bundles_dir(base)
     index = read_index(base)
     entries = index.get("bundles") or []
     entry = next((b for b in entries if b.get("filename") == filename), None)
     if entry is None or Path(filename).name != filename:
         raise KeyError(filename)
-    freed = 0
-    for name in (entry.get("filename"), entry.get("svg"), entry.get("maps"), entry.get("explorer"), entry.get("gates"),
+    freed, own = 0, file_of(base, entry)
+    if own.is_file():
+        freed += own.stat().st_size
+        own.unlink()
+    for name in (entry.get("svg"), entry.get("maps"), entry.get("explorer"), entry.get("gates"),
                  entry.get("front"), entry.get("advice")):
         target = folder / str(name or "")
         if name and target.parent == folder and target.is_file():
@@ -45,7 +48,8 @@ def shelf(db_path: str, *, slots, pool=None) -> snapshots.Shelf:
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
-    from graph_scale_dynamics.reporting.study_bundle import read_index
+    from graph_scale_dynamics.operations import study_export
+    from graph_scale_dynamics.reporting.study_bundle import listed
     if len(parts) != 2:
         return handler._json({"error": PATHS}, 404)
     shelf_of, found = handler.dashboard_capacity.shelves[SHELF], {}
@@ -53,7 +57,8 @@ def get(handler, db_path: str, parts: list[str]) -> None:
         found[key], _age, _refreshing, error = shelf_of.ask(key, seconds, wait=dashboard_limit.first_wait(handler))
         if found[key] is None:
             return handler._json({"error": error or "the study is being read", "retryable": True}, 503)
-    return handler._json(dict(found, bundles=read_index(REPORT_ROOT).get("bundles") if REPORT_ROOT else [], access=handler._access_payload()))
+    logs = listed(REPORT_ROOT) if REPORT_ROOT else []
+    return handler._json(dict(found, **{EXPORT: study_export.timed(found[EXPORT], logs)}, bundles=logs, access=handler._access_payload()))
 
 
 def _body(handler, max_bytes: int) -> dict | None:

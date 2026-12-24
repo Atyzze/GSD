@@ -5,6 +5,7 @@ import math
 import os
 import subprocess
 import time
+import zipfile
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,6 +28,7 @@ FADE = 3
 HOLD = 90
 ENCODER_THREADS = 2
 FPS = 30
+PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
 MORPH_KEPT = 0.5
 SETTLE = 40
 LAID_FROM = 12
@@ -100,12 +102,23 @@ class Chain:
         from graph_scale_dynamics.engine import engine as default_engine
         self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
         self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
-        self.checkpoint = None
+        self.checkpoint, self.at, self.pace = None, 0, None
 
-    def to(self, sweeps: int) -> dict:
+    def to(self, sweeps: int, told=None) -> dict:
+        while told is not None and self.pace is not None and self.at + max(1, int(PIECE_SECONDS * self.pace)) < int(sweeps):
+            self._on(self.at + max(1, int(PIECE_SECONDS * self.pace)))
+            told(self.at)
+        stage = self._on(int(sweeps))
+        if told is not None:
+            told(self.at)
+        return stage
+
+    def _on(self, sweeps: int) -> dict:
         from graph_scale_dynamics.engine.engine import units_of_an_accounting
+        began, before = time.monotonic(), self.at
         envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
-        self.checkpoint = envelope["sampling_checkpoint"]
+        self.checkpoint, self.at = envelope["sampling_checkpoint"], int(sweeps)
+        self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
         block = next((c for c in self.checkpoint["chains"] if c.get("start") == self.start), None)
         if block is None:
             raise ValueError(f"the run has no chain from the {self.start} start")
@@ -114,12 +127,51 @@ class Chain:
                 **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
 
 
-def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None) -> list[dict]:
-    out, targets = [], marks(sweeps, stages)
-    for done, target in enumerate(targets):
-        _told(progress, "replay", done, len(targets))
-        out.append(chain.to(target))
+def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None, kept: Path | None = None, key: str = "") -> list[dict]:
+    targets = marks(sweeps, stages)
+    out = [] if kept is None else taken_up(kept, chain, targets, key)
+    saved, cost = [time.monotonic()], [0.0]
+    _told(progress, "replay", chain.at, targets[-1])
+
+    def told(at: int) -> None:
+        now = time.monotonic()
+        if kept is not None and now - saved[0] >= max(KEPT_EVERY_SECONDS, cost[0] / KEPT_SHARE):
+            keep(kept, chain, out, key)
+            saved[0] = time.monotonic()
+            cost[0] = saved[0] - now
+        try:
+            _told(progress, "replay", at, targets[-1])
+        except Exception:
+            if kept is not None:
+                keep(kept, chain, out, key)
+            raise
+    for target in targets[len(out):]:
+        out.append(chain.to(target, told if progress is not None or kept is not None else None))
     return out
+
+
+def keep(path: Path, chain: Chain, run: list[dict], key: str) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ends = np.cumsum([0, *(len(stage["edges"]) for stage in run)])
+    held = {"contract": CONTRACT, "key": key, "at": chain.at, "checkpoint": chain.checkpoint, "stages": [{name: value for name, value in stage.items() if name != "edges"} for stage in run]}
+    partial = path.with_name(path.name + ".partial")
+    with open(partial, "wb") as out:
+        np.savez(out, ends=ends, edges=np.concatenate([stage["edges"] for stage in run] or [np.empty((0, 2), dtype=np.int64)]), held=np.frombuffer(json.dumps(held).encode(), dtype=np.uint8))
+    os.replace(partial, path)
+
+
+def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dict]:
+    try:
+        with np.load(path, allow_pickle=False) as found:
+            held, ends, edges = json.loads(found["held"].tobytes()), found["ends"], found["edges"]
+        if (held["contract"], held["key"]) != (CONTRACT, key) or [stage["sweeps"] for stage in held["stages"]] != targets[:len(held["stages"])] or not 0 < int(held["at"]) <= targets[-1]:
+            return []
+        run = [dict(stage, edges=edges[a:b]) for stage, a, b in zip(held["stages"], ends, ends[1:], strict=False)]
+    except (OSError, ValueError, KeyError, TypeError, EOFError, zipfile.BadZipFile):
+        return []
+    chain.checkpoint, chain.at = held["checkpoint"], int(held["at"])
+    return run
 
 
 def before_a_doubling(run: list[dict]) -> dict:
@@ -666,7 +718,7 @@ def refusal(record: dict, n: int) -> str | None:
 
 
 def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, seed: int, record: dict, out: Path,
-         stages: int = STAGES, engine=None, progress=None) -> dict:
+         stages: int = STAGES, engine=None, progress=None, kept: Path | None = None, key: str = "") -> dict:
     from graph_scale_dynamics.dsl import dsl
     spec = dsl.normalize(spec)
     refused = refusal(record, n)
@@ -675,7 +727,9 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     moves = int(record.get("moves") or 0)
     clock = {"began": time.monotonic()}
     chain = Chain(spec, n, seed, start, record.get("init"), engine)
-    run = replay(chain, moves // int(n), stages, progress=progress)
+    run = replay(chain, moves // int(n), stages, progress=progress, kept=kept, key=key)
+    if kept is not None:
+        keep(kept, chain, run, key)
     made = end_of(run[-1]["edges"], n)
     wrong = differs(made, record)
     if wrong:
@@ -703,5 +757,5 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
 
 __all__ = ["CONTRACT", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
            "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "how_it_ends", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
-           "still_changing", "wide", "wrapped"]
+           "frames_of", "has_cover", "header", "how_it_ends", "keep", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
+           "still_changing", "taken_up", "wide", "wrapped"]

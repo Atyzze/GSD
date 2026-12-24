@@ -13,7 +13,8 @@ CRAFTED = "the hand-crafted laws' films"
 FILMS = "the films deleted from video/"
 DUE = "the films whose run goes on first"
 TO_THE_END = "the runs carried on to their end"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, FILMS, DUE, TO_THE_END)
+OWN_FILMS = "the films the folder makes by itself"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, FILMS, DUE, TO_THE_END, OWN_FILMS)
 OWN_FILE = "ticks.py"
 
 
