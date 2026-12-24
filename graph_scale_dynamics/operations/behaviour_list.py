@@ -32,6 +32,10 @@ def campaigns(repo) -> dict[str, dict]:
     return out
 
 
+def reads_to_the_largest(repo, campaign_id: str) -> bool:
+    return TO_N in (((repo.campaign(campaign_id) or {}).get("spec") or {}).get("ladder") or ())
+
+
 def laws_of(design: dict, tree=None) -> list[dict]:
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.operations import study_design as SD
@@ -93,7 +97,7 @@ def compute(repo, *, tree=None) -> dict | None:
     specs: dict[str, dict] = {}
     home: dict[str, str] = {}
     ended: dict[str, str] = {}
-    found = campaigns(repo)
+    found = {campaign_id: design for campaign_id, design in campaigns(repo).items() if reads_to_the_largest(repo, campaign_id)}
     read = list(found)
     for campaign_id, design in found.items():
         for law in laws_of(design, tree):

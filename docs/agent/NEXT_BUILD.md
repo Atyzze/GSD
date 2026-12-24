@@ -1,4 +1,4 @@
-# The next build is 1148
+# The next build is 1149
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,9 +11,9 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1148 and on: the laws that fold sheets, first faster, then mapped whole
+## 1149 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The five builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. What follows is why.
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone. A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
 
 The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
 first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
@@ -25,7 +25,7 @@ first, and for that, it seems like we should dedicate a few days researching how
 - **Copies at several temperatures that trade places** (tempering): the warm ones cross, the cold one is the law as drawn, its ends as often as before. At N=64 beta 3.5 with half the moves swaps was some 7 times faster in the middle and 45 times for the slowest tenth.
 - **A run that shuttles among a few graphs**: work out where it leaves them and when, in one step, from their chances. That is exact in law, the way there included.
 
-**Then the map**, study 202:
+**Then the map**, study 203 (202 is its first point, many seeds of one law):
 
 - **Many seeds** of both laws: from all eight starts at N=64 and 256, and what a few cores can carry at 1,024. `a283415b` in 1146's trial: 3 to 33 s a run at N=64, 13 to 15 minutes at 256 (one seed), some six days at 1,024 (told from the growth, not run).
 - **Every part moved, one at a time, until it stops making a sheet** (15:45: "sweep all its ingredients to find its boundaries"): the weights, the degree it is anchored to, temperature, share of swaps, locality; then a term taken out, and one put in. What a sandbox found so far: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
@@ -87,6 +87,7 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 | study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
 |---|---|---|
+| 202 (1148) | 201 with one law from `import/`, no draw, 64 seeds in eight batches to N=256 and three to 1,024, `limits.run_report` and `limits.lowest_by` | B1 to B5: a closed sheet of squares, one a seed, by the sweep named |
 | 201 (1146) | 200 with `limits.quiet_phase`, no hand-fed laws, a search seed of its own | Q1 to Q4: as Y1 to Y4, Q3 only of runs that never went quiet |
 | 200 (1145) | 199 with `limits.one_run`, `ladder.passes` 3, a search seed of its own, a dex read in | Y1 to Y4; Y2 is `a283415b` at N=64, the closed square lattice from all eight starts |
 | 199 (1144) | 198 with `limits.settles_by`, without `limit_sweeps_share` and `moving_starts_run_to` | X1 to X4 |
@@ -250,13 +251,13 @@ runs it (a file owned by another user fails at `stamp_gate_result`, after the wh
 
 **Then open a pull request with what the gate passed** (from 1081 to 1097 and 1107 to 1115 none was, the repository not being attached to the session: attach it first, with push access; 1116's carried 1107 to 1116, `main` standing at 1106) against `main` of `github.com/Atyzze/GSD`, which is public
 (the operator, 2026-11-24 19:22: "create a pull request, and test it too, and when all approved, let me click the
-final merge button myself"; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
+final merge button myself"; from 2026-12-24 20:10 the session that makes the build merges it, after its gate; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
 own, one commit `Build <N>`, its description the notes' opening, what moved and what the operator decides. Fetch
 `main` first and rebase onto it: other workers deliver to the same repository and the operator edits on GitHub too
 (the README's opening, 2026-11-24), so anything of theirs since the last build is taken into the tree before the gate
 runs. From this sandbox the pull request is opened by the REST call, `gh pr create` being refused
 (`docs/agent/ENVIRONMENT.md`, section 10, step 14). If `main` has moved past your number before the merge, renumber and run the gate again. Nothing is pushed to
-`main` and nothing is force-pushed; the operator's merge is the release.
+`main` and nothing is force-pushed; the merge is the release.
 
 The tests that read a build's number (`tests/unit/test_next_build_is_named.py`, `test_build_identity.py`,
 `test_where_we_are_is_current.py`, `test_claim_ledger.py`, `test_build_cadence.py`) accept the documents naming either
