@@ -1,14 +1,13 @@
-# Handover for build 1147
+# Handover from build 1147
 
 Written 2026-12-24, 15:25 the operator's time, for a context that starts with this repository and nothing else. It holds what the session that made 1145 and 1146 knows and no other page says. Where it and the code disagree, the code is right.
-It is deleted, or moved to `docs/agent/past/`, by the build that finishes what it lists.
+It is deleted, or moved to `docs/agent/past/`, by the build that finishes what it lists. **1147 is made** (`docs/build_notes/BUILD1147_NOTES.md`): it carries what "What the branch holds" lists and none of "Next steps", which stand open; the order they come in is `docs/agent/NEXT_BUILD.md`'s since the operator's word of 15:45.
 
 ## Where things stand
 
 | what | state |
 |---|---|
-| `main` | build 1146, merged by the operator on 2026-12-24 (pull request 173) |
-| Branch `build-1147`, **draft pull request 174** | the first part of 1147, below. Its own tests pass; **the full gate has not been run on it** and `BUILD_NUMBER` still says 1146 |
+| Build 1147 | pull request 174, the whole gate run on it |
 | Pull request 169 (another session, draft, four new files) | their fixed-link model raced against the lattice law, about four core hours. **The operator has been asked twice whether to run it here and has not said yes: do not run it without that** |
 | Study 200 | started by the operator at 07:40 on 1145, 16 workers. No log of it has come |
 | Study 201 | committed in 1146. They were told to start it in a new, empty folder with the dex that 199 and 200 were given. Whether they have is not known |
@@ -37,9 +36,6 @@ They were promised this order: the classing first, then the sweep with N=256, th
 | `research/film.py`, `gsd-film-8` | The words at the end stand still, the counters stand under the graph, one line a row, 1080 by 1350 | `test_a_film_of_a_chain_is_its_record_run_again.py` |
 
 `gsd-film-8` offers every video made before again; the old one stays until its new one is made.
-
-**Not written yet for 1147**: its notes under `docs/build_notes/` (they need a section "## Verification" with `GATE_RESULT`), the sections of `docs/ARCHITECTURE.md` ("The quiet phase": the cost table and what is remembered; the film's layout; the two new readers), `docs/OPERATIONS.md`, `docs/ROADMAP.md`'s row,
-`docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`.
 
 ## How a run ends today
 
@@ -120,7 +116,6 @@ What it means for larger sizes, from one seed at N=256 (563,000 changes, 4.2 bil
 
 - A seed pressed for on a law's page cannot be taken back, and has no end. On the Custom page "stop" ends runs under way since 1146.
 - A law's page could say which sheet each start ended as; the reader now exists (asked on 2026-12-24, 03:11).
-- `/law/<hash>` as an address, the old one still read (asked on 2026-12-23, 14:58).
 - The passphrase login whose presses answered "not found" could not be shown again; a refusal names its address since 1146. Ask for that line if it comes back.
 - The line at which a run goes over (`quiet_phase.tries_a_change`) is off by up to ten times for some laws. It costs time, not correctness.
 

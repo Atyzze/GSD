@@ -889,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146, `gsd-film-8` from 1147)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -937,6 +937,7 @@ law can fall below zero; where squares or triangles pay and their overlap costs,
 edge (`k` edges a shape, 4 or 3), since every shape is counted once on each of its edges. For `5 (d-4)^2 - 6 induced squares + 1 square overlap` that is -2 an edge, at two squares
 on each, and -4 a node, where the square lattice stands. No floor is named where a term pays and nothing holds it, or for the curvature term, which has either sign; until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
+**Its layout** (`gsd-film-8`, 1147): 1080 by 1350, the law and its three rows (temperature, locality, global moves, a line each, set smaller where one is long) above the graph and the counters under it (`COUNTERS`). The words at the end stand still while the drawing settles: `between` gives the sweep itself where two stages share one.
 
 ## Laws written by hand (`operations/hand_crafted.py`, `gsd-hand-crafted-1`, the Custom page, `main.py craft`; after 1139)
 
@@ -945,7 +946,7 @@ letting you change all its couplings/remove/add terms do w/e you want with it, t
 law of the folder as it stands (`hand_crafted.reading`); every weight, its scale with N, k, the terms, T or beta, the share of swaps and the locality can be changed, and what is written is checked as it is
 typed (`GET /api/focus/craft-check?spec=`: `hand_crafted.checked`: the problems of `dsl.validate`, else the law's fingerprint, whether the folder has it, and the energy a node no graph can go below).
 **Saved** (`POST /api/focus {"do": "craft", "from", "spec", "sizes", "starts", "seeds", "films", "note"}`: `hand_crafted.press`), the law is held in the push's campaign under its own fingerprint and a
-run of every start chosen is queued at every size chosen (64 and 256 unless said, to 4,096), as a pressed seed is, so before the fleet's other work. The document `hand_crafted` in `study_state` keeps which law
+run of every start chosen, 1 to 32 seeds each (`SEEDS_AT_ONCE`, 4 before 1147), is queued at every size chosen (64 and 256 unless said, to 4,096), as a pressed seed is, so before the fleet's other work. The document `hand_crafted` in `study_state` keeps which law
 it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **As a file** (1146; the operator, 2026-12-24 08:12): "save" gives the law on the page as a `.json`, "save all" every law written here, in the shape the import folder reads (`hand_crafted.saved`, `hand_fed.file_of`); "upload" takes such a
 file, a bare spec, or the file a law's page saves, and opens its laws on the page. The search field finds a law of the folder or of its dexes by any part of its name (`hand_crafted.laws_named`, `/api/focus/craft?find=`). **It joins the dex by itself** (08:15: "if it's unique enough, it should automatically join our dex
 list"; `hand_crafted.join`, in the controller's pass): once all its starts have settled at N=1,024, what its eight starts ended as is set against the same reading of every law of the dexes read in and of every law run here for the dex; where no law ends so, it is written to `import/` as `hand_crafted_<its short id>.json`, by which it is read in
@@ -964,7 +965,7 @@ workers on the System page while anything else can be taken; with nothing else t
 minutes; and once a turn has lasted an hour a long run gives its place to one that has run less (`makes_way`, asked every two seconds by the worker that holds the run, as the other reasons to give way are). Its state is saved and it goes on from that very move; of
 those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this.
 
-## The quiet phase (`services/worker/quiet_phase.py`, `gsd-quiet-phase-1`; `research/quiet_moves.py`, `gsd-quiet-moves-2`; 1146)
+## The quiet phase (`services/worker/quiet_phase.py`, `gsd-quiet-phase-1`; `research/quiet_moves.py`, `gsd-quiet-moves-2`; 1146, cheaper from 1147)
 
 The operator, 2026-12-23 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"; 2026-12-24 07:45: "test whether or not we can switch engines mid-run to
 adapt based on the current observed regime?". A design asks for it by `limits.quiet_phase` (201 is the first); it is written into each run's policy (`one_shot.quiet_phase`, `job_creation`).
@@ -988,9 +989,12 @@ trial that take 1 to 5 s now took 8 to 54 s, nearly all of it weighing the same 
 | N | one change (`a283415b`, one core of the sandbox) | the same time on the vector engine |
 |---|---|---|
 | 64 | 1 to 4 ms | 1,000 to 4,400 tries |
-| 256 | 5 to 13 ms | 6,000 to 17,000 |
-| 1,024 | 32 to 86 ms | 50,000 to 130,000 |
+| 256 | 5 to 13 ms, from 1147 4 to 10 | 6,000 to 17,000 |
+| 1,024 | 32 to 86 ms, from 1147 15 to 28 | 50,000 to 130,000 |
 | 4,096 | 700 to 850 ms | not used |
+
+**What a change keeps** (1147, `quiet_moves.c`; the runs are 1146's to the bit). The sums are changed by what the change moved and not added up again (`hold`, `drop_move`, `settle`). Two links far from each other are swapped at a price that is the sum of their two losses, so such swaps are weighed by the likeness of their links' losses and
+not one by one (`liken`). What was weighed at a place is remembered under what stands round it, and taken again where the same stands there again (`place_of`, `beside_swaps`). `check` compares the moves held with those of the graph weighed afresh, bucket by bucket: a sum that agrees is not a set that agrees.
 
 **What it draws from.** The stretch without refused moves is keyed by the state the run's own source stood in when it began; that source does not move meanwhile. So a run that went quiet is another run of its seed than one made without the switch, from that sweep on, and is not compared with an older record to the
 bit: `rung_terminal.quiet` names the contract and the sweep it began at, the chain's row carries it (`quiet_from_sweep`), and the dex's check passes such a chain by where it compares move by move and still compares how it ends. A refused try is counted by its share, not drawn: what a record says it proposed and
@@ -999,6 +1003,10 @@ refused in that stretch is the expected number, what it took is exact.
 **No run ends for standing still.** Under 199 and 200 a run ends once it took no move for as long as it had run before (`settled`, "quiet"). On `a283415b` at N=64 that ended 4 of 57 seeds, and 4 of 80 fresh ones, above the lowest energy its law allows, their next change due within about as many sweeps as they had waited. Under
 `limits.quiet_phase` such a run goes on, twice as far each time (`to_its_end`), while its graph has a move it can take and stands above that energy, to 7 x 10^13 tries: a wait costs nothing now. 48 of 48 fresh seeds from four starts then ended on it, in 3 to 28 s each, where the vector engine takes up to about half an hour (33 million sweeps).
 A graph with no move left ends at once, as before. The rule itself (`scaleflow/settled.py`) is frozen and unchanged: what goes on is decided in the layer around it.
+
+**Two readers that nothing asks yet** (1147). `research/closed_sheets.py` (`gsd-closed-sheets-1`) tells a closed sheet from its links alone, at any size: every link lies in exactly two squares (or two triangles) and the faces round each node close into one ring. Nodes less links plus faces, and whether left stays left all the way round,
+name it (torus, Klein bottle, sphere); a flat one of squares also has its steps round and its length; `pieces` reads each piece of a graph. `research/level_shapes.py` (`gsd-level-shapes-1`) tells at zero temperature whether a run that still takes moves only goes round: every graph of the same energy it can reach is made and counted once for
+its shape, and where all are seen and none has a move down the run is over. A shape is told by links and by ways of two and three steps, which is no proof that two graphs are one. Either enters a study only by a design and a criterion committed first (`docs/agent/HANDOVER_1147.md`).
 
 ## Chains carried on until they have settled (`operations/to_the_end.py`, `gsd-to-the-end-2`; `scaleflow/settled.py`, `gsd-settled-1`; 1144)
 
@@ -1078,6 +1086,12 @@ piece from its compact record). For every even law that is a member of the dex t
 the most even starts first, and no more than 24 waiting at once. They are the last films taken, by no more than their share of the workers (an eighth; `own_films.at_once`), and hold neither the blind draw nor a film asked for. A film takes as long as its run did, so the
 shortest goes first, and one that has gone on for ten minutes gives its place to one a third as long or shorter (`films.shorter_waits`). One cancelled or deleted is not made again by itself. The Dex
 page's box **Even laws** lists them, plays them and sets the share (`/api/focus/own-films`, `{do: 'own_films', share}`).
+
+**The videos of one law play together** (1147; the operator, 2026-12-24 15:45: "auto start looping them all at the same time"; `system.js`, `playTogether`, `playOn`). Videos that stand side by side (`.cls-films`: a law's row on the Dex page, a class's page, a law on the Custom page) are one group. "show" starts the group, and so does play on any
+one of it while none of it plays. Only those in sight run, told by an `IntersectionObserver`; one that comes in while the group plays joins it, one paused by hand stays so until it has left the view.
+
+**A law's address** (1147; asked on 2026-12-23, 14:58) is `/law/<hash>`, with `campaign`, `tab` and `dex` after it as before (`system.js`, `lawHref`; `services/web/main.py`, `LAW_PAGE`; `LAW_ASKED` in `candidate.html`). `/candidate?candidate=<hash>` still opens it. A file saved from a law's page or the Custom page is named by
+`lawFile`: the name the page shows without the class, since a class can change and a law cannot.
 
 **One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▷ all" visualizes one of every start (`data-every-start`, `withEvery` in
 `candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
@@ -3308,7 +3322,7 @@ host and start, so one that died is known), at the lowest priority, while the fl
 REPEATABLE READ snapshot (`Repo.one_snapshot`), so every table is of the same moment, and says its step of six in the flag
 `study_export`. A read that fails there fails the export and says why; an archive half made is never listed. From 1145 the
 archive is written into the folder's `export/`, beside its dexes, with the seconds it took in the list (`var/reports/study/bundles/index.json`, `study_bundle.listed`);
-while one is made the page tells the time left from the last one's steps and this one's pace (`study_export.timed`). The web process serves the files the list names, from
+while one is made the page tells the time left from the last one's steps and this one's pace (`study_export.timed`). **From 1147 the folder makes one by itself** (`study_export.keep`, a tick of the controller's pass, `ticks.OWN_LOG`): an hour after the last one of any kind, or twenty times what that one took where that is longer, and only once a run has ended since. Its row in the list says `by_itself`, and once it is in, the one made so before it is deleted (`study_bundle.drop_those_before`); one made by a press is left alone. A viewer sees the button greyed, with why. The web process serves the files the list names, from
 `export/` or, for an earlier build's, from `var/reports/study/bundles/`, and nothing else under `/reports` (`study_bundle.found`). Its `evidence/operations.json` lists every video asked for, with how often it gave way (`study_operations.videos`).
 
 **`study_<id>_<utc>.zip`** (`reporting/study_bundle.py`, contract `gsd-study-bundle-2`), every member a plain file:

@@ -1397,5 +1397,6 @@ file from Mermaid (`docs/diagrams/rung_flow.svg`).
 * **Read the list of frozen trees before the first edit, not the import closure one has in mind** (1145: the whole `engine/` package is frozen, not only what the calibration imports; an edit to it was taken back before it was committed). What a study needs changed there can
   usually be chosen in the layer around it.
 * **Whoever takes a thing out must follow it to everything it started** (1146: a file taken out of `import/` let its laws go and left 312 of their runs in the line). A test of taking out counts what still waits, not what the list says.
+* **What a viewer may not press is shown greyed, with why, and not left out** (1147: "make the log" was drawn for an admin alone, and in a tab that had lost its link the operator read it as removed).
 * **A press is told what will happen, and a label is read by someone who did not write it** (1146: "▷ 3" was seed number 3 and was read as three seeds; "+" asked for seed 3 while 0 to 2 waited). A number on a button says of what.
 * **Where a run may be cut it must be cut everywhere** (1146): the quiet engine's draws are keyed by the state and not by a stream, and its sums do not depend on their order, so that a stop, a save, a film and a run whole are one run. Sums of floating numbers did depend on it, and one test of cuts at random places found it.

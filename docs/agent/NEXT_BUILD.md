@@ -1,4 +1,4 @@
-# The next build is 1147
+# The next build is 1148
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,15 +11,31 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1147: a sheet is classed by itself, and a run that goes round ends
+## 1148: a study of `a283415b` alone
 
-**`docs/agent/HANDOVER_1147.md` has all of it**: what the operator asked, what the branch `build-1147` (draft pull request 174) holds, what was measured, how a run ends today, what went wrong, and the scripts. In short, by what it is worth:
+The operator, 2026-12-24 15:45: "we might benefit hugely from focusing on the babe law for the coming study, instead of relying on the dex which is taking forever to re-verify now, whereas Im mainly interested in gathering way more seeds of babe-law ...and to also sweep all its ingredients to find its boundaries and see how it changes". So study 202 has **no dex to check**, and one law:
 
-- **End a run that goes round.** At zero temperature a run that still takes moves often only trades its nodes' names: `research/level_shapes.py` sees all of its one to four shapes in 0.3 s and proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own (202).
-- **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let `research/closed_sheets.py` say that a graph is a closed sheet, which the probes cannot under 256 nodes or of a long thin one.
-- **Its sweep**: beta 3.5 with half its moves swaps brings its slow seeds to the sheet 45 times sooner at N=64; at N=256 that is not shown.
+- **Many seeds**: from all eight starts at N=64 and 256, and what a few cores can carry at 1,024. From 1146's trial: 3 to 33 s a run at N=64, 13 to 15 minutes at 256 (one seed), some six days at 1,024 (told from the growth, not run).
+- **Every part of it moved, one at a time, until it stops making a sheet**: the three weights (5, -6, 1), the degree it is anchored to (4), temperature, share of swaps, locality; then a term taken out, and one put in. What a sandbox found of beta, swaps and the weights at N=64: `docs/agent/HANDOVER_1147.md`, "The sweep of `a283415b`".
+  1138's sweep (`research/limit_sweep.py`, `limits.limit_sweeps_share`) moves one parameter at a time at zero temperature and N=1,024; this wants a finite temperature and N=64 and 256, so it is made general, not made twice.
+- **What each run ended as, said by `research/closed_sheets.py`** (torus or Klein bottle, steps round, length, or no sheet): the probes refuse everything under 256 nodes and long thin sheets above it. It reads the last graph in the worker that holds it, since none is stored.
+- **First its criterion**: which share of seeds makes a sheet and by when, for the law as drawn; what counts as its edge in a parameter; what is read of `closed_sheets`, from its known answers.
+
+Until then the Custom page gives 32 seeds a press (1147), and a folder whose `import/` holds no dex checks none.
+
+## 1149, or beside it: the log and the dex as a stream
+
+The operator, 2026-12-24 16:17: "auto generate/store/append it instead of doing it all retroactively, proactively maintain that record over time instead?"; 16:20: "same for the dex ... not needing to 'generate' reports ever, it is a continous self managed stream". 1147 lets the folder make its log by itself, as it does its dex; both are written whole each time. To settle first: which rows are final when a run ends and which
+come later (its probes' readings, a decision, a class), so that a file is only ever added to; what a reader sees of a file half a line long after a stop; and that the readers of `tools/` read a day's files as they read an archive. The rows exist (`operations/rows.py`, `reporting/study_tables.py`).
+
+## What 1147 left, by what it is worth
+
+**`docs/agent/HANDOVER_1147.md` has all of it**: what was measured, how a run ends today, what went wrong, the scripts.
+
+- **End a run that goes round**, at zero temperature: `research/level_shapes.py` proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own.
+- **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let the sheet reader stand beside the probes.
+- **Pressed runs hold what they take.** A run pressed for, those of the Custom page among them, gives way to nothing and has no end: on the operator's picture of 16:16 one or two runs had ended in an hour on 16 workers, 5,721 waiting at N=64, with laws of theirs under way. Whether a pressed run should share once it is long (`longer_runs`) is theirs to say.
 - **A cheaper change in the quiet phase** yet, and then sizes above 1,024.
-- **A pressed seed** that takes days cannot be taken back on a law's page.
 
 **Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
 
@@ -33,7 +49,6 @@ size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the 
 The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at 1145 (its notes); a later one, or 199's, is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
 
-**Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
 **What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
 Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
 **The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.

@@ -225,8 +225,9 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 
 The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
 runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
-the last 24 hours (`observability/study_operations.py`). **make the log**, under **Log**, makes one archive (`log_<study>_<time>.zip`; `study_...` before 1140) of every row the folder
-holds, and leaves it in the folder's `export/` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
+the last 24 hours (`observability/study_operations.py`). The **log** is one archive (`log_<study>_<time>.zip`; `study_...` before 1140) of every row the folder
+holds, in its `export/` (its contents: `docs/ARCHITECTURE.md`, "The study bundle"). From 1147 the folder keeps one by itself, made again about every hour while runs end, each in
+the place of the one before; **make the log now** makes one more, which stays until it is deleted. The button needs an admin tab: open the admin link, or sign in with the passphrase.
 The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
 says its step of six and about how long it still takes, from how long the last one took; each log's row keeps its own time; **stop** ends it and makes nothing; an export that fails says why there, with its log in
 `var/log/study_export.log`. Each archive is a row to download or delete, the same file as in `export/`. To read one:
@@ -622,7 +623,7 @@ into `import/`. 200 may be stopped first and kept. `python3 tools/study_201_read
 
 **A file taken out of `import/`** takes its laws out of the work: from 1146 on their waiting runs are let go too and the ones under way end (until then the 13 laws above kept 312 runs waiting at N=64 alone). What they have run stays. Put back, the file's laws go on where they were.
 
-**The Custom page** (1143; its files from 1146): write a law from any other, and "save" gives it as a `.json` that can be put into any folder's `import/`; "save all" gives every law written here in one file. "upload" opens such a file, or the file a law's page saves. The search field finds a law by any part of its name:
+**The Custom page** (1143; its files from 1146; to 32 seeds a press from 1147): write a law from any other, and "save" gives it as a `.json` that can be put into any folder's `import/`; "save all" gives every law written here in one file. "upload" opens such a file, or the file a law's page saves. The search field finds a law by any part of its name:
 `babe` finds `a283415b`. Run at N=1,024 from every start, a law that ends as no law of the dex does joins the dex's list by itself, by a file `hand_crafted_<short id>.json` in `import/`; take the file out and it leaves again. "stop" lets go of a law's waiting runs and ends those under way.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
@@ -850,7 +851,7 @@ with `uv run python tools/film_covers.py <folder>/video`, which also serves film
 second run changes nothing). A film you renamed keeps your name (its end must stay as it was). `main.py reset` leaves `video/`. A file deleted there is gone everywhere, and can be asked for again.
 
 **Videos the folder makes by itself** (1145): the Dex page's box **Even laws** lists each law of the dex whose runs from two starts or more settled on one piece in which every node has the same number of links, as a closed sheet or a lattice has. One seed from every start of such a law
-is visualized without a press, to N=1,024, also the starts that ended otherwise; "show" plays them there. The buttons set the share of the workers that make them (one in eight at first, off lets go of those that wait). A law comes in once the folder has written its dex with it, which it does
+is visualized without a press, to N=1,024, also the starts that ended otherwise; "show" plays them there, all at once and looping (1147; elsewhere, play on one plays all that stand beside it). The buttons set the share of the workers that make them (one in eight at first, off lets go of those that wait). A law comes in once the folder has written its dex with it, which it does
 at least once an hour, or at once with "write the dex now". One you cancel or delete is not made again by itself.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
