@@ -32,7 +32,7 @@ def _went_on(repo, job: str, *spent: float, since: str | None = None) -> None:
     for number, seconds in enumerate(spent, 1):
         repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc,finished_utc,wall_seconds) VALUES(?,?,?,'2026-12-24T00:00:00Z','2026-12-24T00:30:00Z',?)",
                           (f"{job}-{number}", job, number, seconds))
-    repo.conn.execute("UPDATE jobs SET attempts=? WHERE job_id=?", (len(spent) + bool(since), job))
+    repo.conn.execute("UPDATE jobs SET lease_generation=? WHERE job_id=?", (len(spent) + bool(since), job))
     if since:
         repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc) VALUES(?,?,?,?)", (f"{job}-now", job, len(spent) + 1, since))
         repo.conn.execute("UPDATE jobs SET status='leased' WHERE job_id=?", (job,))
