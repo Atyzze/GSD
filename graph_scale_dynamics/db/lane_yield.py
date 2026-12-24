@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import calendar
+import json
 import time
 
 from graph_scale_dynamics.domain.model import LANE_YIELD_REASON, MODE_YIELD_REASON
@@ -16,6 +17,35 @@ def parked_sql(alias: str = "j") -> str:
 def park_seconds(now: float | None = None) -> int:
     until = calendar.timegm(time.strptime(PARKED_UNTIL, "%Y-%m-%dT%H:%M:%SZ"))
     return max(1, int(until - (time.time() if now is None else float(now))))
+
+
+HELD_FLAG = "held_runs"
+HELD_REASON = "paused by the operator: it goes on from here when they say so"
+ENDED_REASON = "ended by the operator"
+
+
+def held_runs(repo) -> dict[str, str]:
+    getter = getattr(repo, "get_flag", None)
+    try:
+        found = json.loads(getter(HELD_FLAG, "") or "null") if callable(getter) else None
+    except (TypeError, ValueError):
+        return {}
+    runs = found.get("runs") if isinstance(found, dict) else None
+    return {str(job): str(since) for job, since in runs.items()} if isinstance(runs, dict) else {}
+
+
+def not_held(repo, column: str = "j.job_id") -> tuple[str, tuple[str, ...]]:
+    held = tuple(sorted(held_runs(repo)))
+    return (f"{column} NOT IN ({','.join('?' for _ in held)})", held) if held else ("TRUE", ())
+
+
+def by_hand_reason(repo, job: dict) -> str | None:
+    if not job.get("job_id") or getattr(repo, "conn", None) is None:
+        return None
+    if str(job["job_id"]) in held_runs(repo):
+        return HELD_REASON
+    row = repo.conn.execute("SELECT 1 FROM jobs WHERE job_id=? AND status='cancelled'", (str(job["job_id"]),)).fetchone()
+    return ENDED_REASON if row is not None else None
 
 
 YIELDED_SQL = ("SELECT 1 FROM engine_decisions_latest WHERE campaign_id=? AND candidate_id=? AND action='hold' "
@@ -35,8 +65,11 @@ MODE_YIELD_REST_SECONDS = 60
 
 def mode_yield_reason(repo, job: dict) -> str | None:
     from graph_scale_dynamics.scheduling import longer_runs, pressed
-    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None or pressed.is_pressed(job):
+    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None:
         return None
+    by_hand = by_hand_reason(repo, job)
+    if by_hand is not None or pressed.is_pressed(job):
+        return by_hand
     return _mode_reason(repo, job) or pressed.room_reason(repo, job) or longer_runs.makes_way(repo, job)
 
 

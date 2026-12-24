@@ -13,6 +13,7 @@ from graph_scale_dynamics.domain.model import (
 )
 from graph_scale_dynamics.observability.faults import hit as fault_hit
 from graph_scale_dynamics.db.held_work import RUNS, HeldWork
+from graph_scale_dynamics.db.lane_yield import PARKED_UNTIL, held_runs, not_held, park_seconds
 from graph_scale_dynamics.db.repo_shared import (
     ATTEMPT_CLASS_MEMORY_HARD_STOP, FENCE_OUTRANKS, TERMINAL_STATES, _validated_persisted_seed,
     candidate_may_run_job, retryable_db_error, runnable_candidate_sql,
@@ -82,7 +83,11 @@ class JobStore(HeldWork):
         if job_id is not None:
             clauses.append("j.job_id=?")
             params.append(str(job_id))
-        elif "simulate" in kinds:
+        clause, held = not_held(self)
+        if held:
+            clauses.append(clause)
+            params.extend(held)
+        if job_id is None and "simulate" in kinds:
             from graph_scale_dynamics.scheduling import longer_runs
             clauses += [longer_runs.not_longer_sql(self)] if longer_runs.held_back(self) else []
         if under is not None:
@@ -445,7 +450,25 @@ class JobStore(HeldWork):
         )
 
     def release_job(self, job_id: str, owner: str, lease_generation: int, defer_seconds: int | None = None) -> bool:
-        return self._release(RUNS, (job_id, owner, int(lease_generation)), defer_seconds)
+        held = str(job_id) in held_runs(self)
+        released = self._release(RUNS, (job_id, owner, int(lease_generation)), park_seconds() if held else defer_seconds)
+        if held and str(job_id) not in held_runs(self):
+            self.bring_back(job_id)
+        return released
+
+    def put_away(self, job_id: str) -> bool:
+        return self._write("UPDATE jobs SET next_attempt_utc=?,updated_utc=? WHERE job_id=? AND status='queued'",
+                           (PARKED_UNTIL, utc_now(), str(job_id)))
+
+    def bring_back(self, job_id: str) -> bool:
+        return self._write("UPDATE jobs SET next_attempt_utc=NULL,updated_utc=? WHERE job_id=? AND status='queued'",
+                           (utc_now(), str(job_id)))
+
+    def end_run(self, job_id: str, *, reason: str) -> bool:
+        with self.transaction():
+            ended, _none = self._cancel_work("job_id=? AND kind='simulate'", (str(job_id),), reason=reason,
+                                             classed="user_cancelled", over=True, queues=(RUNS,))
+        return ended == 1
 
     def leased_count(self, *, min_n: int | None = None, max_n: int | None = None) -> int:
         terminal_marks = ",".join("?" for _ in TERMINAL_STATES)
