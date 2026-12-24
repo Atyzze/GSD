@@ -460,6 +460,14 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
+## tools/study_202_reading.py
+
+Study 202's five bars (`study_202_criterion.json`, committed at 1148 before any start) on its log: **B1** no run is recorded before it has settled or hit the degree cap; **B2** law a283415b alone ran, and each run says what it ended as; **B3** at N=64 at least 95 in 100 seeds end as one closed sheet of squares; **B4** at N=64 half of them stand
+on it by sweep 5 million and 95 in 100 by 100 million; **B5** at N=256 half by 10 billion and 90 in 100 by 100 billion. A bar holds or fails only where its share's 95% interval and the runs still under way leave no doubt. Then which sheets, from which start, by which sweep, and the seconds and changes a run took by engine and build. The
+square start is a sheet already and is counted apart.
+
+    python3 tools/study_202_reading.py <log's folder | .zip> [--json <file>]
+
 ## tools/study_201_reading.py
 
 Study 201's four bars (`study_201_criterion.json`, committed at 1146 before any start) on its log: **Q1** no run is recorded before it has settled or hit the degree cap; **Q2** law a283415b settles only as the closed square lattice, from all eight starts at N=64; **Q3** a run of the dex at its record's own length that

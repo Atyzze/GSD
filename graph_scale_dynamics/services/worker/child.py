@@ -111,6 +111,8 @@ def _run(argv: list[str]) -> int:
     moves_before = chain_moves((resume or {}).get("checkpoint"))
     from graph_scale_dynamics.observability import course
     course_points = list((resume or {}).get("course") or [])
+    reports = quiet_phase.reports(one_shot)
+    quiet_phase.SPENT.begin((resume or {}).get(quiet_phase.EFFORT))
     start_graphs = course.starts_of(one_shot, n, seed)
     simulate, last_look = run, lambda: course_points[-1] if course_points else None
 
@@ -118,7 +120,7 @@ def _run(argv: list[str]) -> int:
         found = course.at_the_chunk(state, n, starts=start_graphs, before=last_look())
         if found is not None:
             course_points.append(found)
-        state = dict(state, course=list(course_points))
+        state = dict(state, course=list(course_points), **({quiet_phase.EFFORT: quiet_phase.SPENT.said()} if reports else {}))
         let_go_of_its_states(resume)
         if state_path is not None and float(state.get("seconds_spent") or 0.0) >= RESUME_MIN_SECONDS:
             try:
@@ -141,21 +143,24 @@ def _run(argv: list[str]) -> int:
                                     candidate_spec["dynamics"]["sweeps"], course_points, start_graphs)
         simulate, floor_now, last_look = watched.simulate, watched.answer, watched.last
     try:
-        envelope = quiet_phase.to_its_end(lambda state: run_one_shot(
-            candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier,
-            record_points=record_points, proposal_locality=proposal_locality,
-            engine_contract_version=ENGINE_VERSION, simulate=simulate,
-            resume=state, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
-        ), candidate_spec, one_shot=one_shot, resume=resume, on_chunk=keep_state)
+        with quiet_phase.lowest_as_asked(one_shot):
+            envelope = quiet_phase.to_its_end(lambda state: run_one_shot(
+                candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier,
+                record_points=record_points, proposal_locality=proposal_locality,
+                engine_contract_version=ENGINE_VERSION, simulate=simulate,
+                resume=state, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
+            ), candidate_spec, one_shot=one_shot, resume=resume, on_chunk=keep_state)
+            quiet = quiet_phase.said_of(envelope, candidate_spec, one_shot) if quiet_phase.asked(one_shot) else None
     except StopRequested:
         return STOPPED_EXIT_CODE
 
     def again(one_simulate) -> dict:
         floors = None if answers is None else answers.again(resumed=resume is not None)
-        return quiet_phase.to_its_end(lambda state: run_one_shot(
-            candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
-            proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
-            resume=state, floor_now=floors), candidate_spec, one_shot=one_shot, resume=None)
+        with quiet_phase.lowest_as_asked(one_shot):
+            return quiet_phase.to_its_end(lambda state: run_one_shot(
+                candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
+                proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
+                resume=state, floor_now=floors), candidate_spec, one_shot=one_shot, resume=None)
 
     race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
                                                        stop_file=stop_file, begun=engine_race.begun_file(job_file), one_shot=one_shot)
@@ -166,7 +171,7 @@ def _run(argv: list[str]) -> int:
                           **({quiet_phase.KEY: quiet_phase.CONTRACT} if quiet_phase.asked(one_shot) else {})}
     RUN_ENGINE.update(envelope["engine"])
     if quiet_phase.asked(one_shot):
-        envelope["rung_terminal"][quiet_phase.RECORDED] = quiet_phase.said_of(envelope)
+        envelope["rung_terminal"][quiet_phase.RECORDED] = quiet
     if resume is None and resume_note != "no saved state":
         envelope["resume_refused"] = resume_note
     if resource is not None:

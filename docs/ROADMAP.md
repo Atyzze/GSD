@@ -63,7 +63,7 @@ a part that is ready goes in first, so the numbers may trade places. No dex and 
 
 | build | what | made by | done when |
 |---|---|---|---|
-| 1148 | **study 202, `a283415b` alone**: `import/` holds that law's file and nothing else (the JSON its page saves is read), no blind draw, every start, many seeds, N=64 and 256; each end named from its links. The lowest energy of `ad81c988` told to the program | study 202 | its criterion committed, then started by the operator |
+| 1148 | **study 202, `a283415b` alone**: `import/` holds that law's file and nothing else (the JSON its page saves is read), no blind draw, every start, many seeds, N=64 and 256; each end named from its links. The lowest energy of `ad81c988` told to the program | study 202 | **made** (`docs/build_notes/BUILD1148_NOTES.md`); its start is the operator's |
 | 1149 | **the operator's work first**, the newest first, the rest saved and gone on with later; one run paused, gone on with or ended by hand; **`blob.zip`**, every unfinished run, at each stop and pause, read in by the next folder | the operator's work | a stopped fleet's blob in an empty folder ends every run as if it had not been stopped |
 | 1150 | **the videos in a box of their own** on a law's page, between class and controls, every one in `video/`, "generate for all seeds" that makes none again; by itself only for a class's central law, once confirmed | the pictures | pressed twice it asks for nothing the second time |
 | 1151 | **a window into a run**: its graph and curves so far, how far above the lowest energy, a video so far with the sweep in its name, pause, go on, end | the pictures | a video so far ends on the saved graph, link for link |
