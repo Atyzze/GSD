@@ -5,6 +5,7 @@ from graph_scale_dynamics.db.control_documents import study_mutation
 import math
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.operations import run_times
 
 CONTRACT = "gsd-push-1"
 KEY = "pushed"
@@ -754,8 +755,9 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
         seeds = [best[key] for key in sorted(best) if key[0] == n]
         window = (windows or {}).get(n)
         whole = sorted(seed["seconds"] for seed in seeds if seed["state"] in ended and seed["seconds"] > 0)
-        typical = whole[len(whole) // 2] if whole else (window["evolve"] if window else (priced or {}).get(n))
-        by_start = {start: _upper_median(took) for start in {seed["start"] for seed in seeds} if (took := [
+        goes = [seed for seed in seeds if seed["state"] in (RUNNING, UNFREEZING)]
+        typical = run_times.mean(whole, [seed["seconds"] for seed in goes]) if whole else (window["evolve"] if window else (priced or {}).get(n))
+        by_start = {start: run_times.mean(took, [seed["seconds"] for seed in goes if seed["start"] == start]) for start in {seed["start"] for seed in seeds} if (took := [
             seed["seconds"] for seed in seeds if seed["start"] == start and seed["state"] in ended and seed["seconds"] > 0])}
         read = sorted(seed["probe_seconds"] for seed in seeds if seed["state"] == WHOLE and seed.get("probe_seconds"))
         probe = read[len(read) // 2] if read else (window["probe"] if window else (probes or {}).get(n))
@@ -766,7 +768,7 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
             own = by_start.get(seed["start"], (told or {}).get((n, seed["start"]), typical))
             seed["typical_seconds"] = None if own is None else round(float(own), 1)
             evolving = (None if own is None else 0.0 if seed["state"] in (PROBING, TO_PROBE)
-                        else max(0.0, float(own) - seed["seconds"]))
+                        else run_times.left_of(seed["seconds"], own))
             reading = (None if probe is None else max(0.0, float(probe) - float(seed.get("probe_seconds") or 0.0)))
             seed["left_seconds"] = None if evolving is None else round(evolving, 1)
             seed["probe_left_seconds"] = None if reading is None else round(reading, 1)

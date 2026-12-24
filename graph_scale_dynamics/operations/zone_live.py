@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from graph_scale_dynamics.operations import dex_level
+from graph_scale_dynamics.operations import dex_level, run_times
 from graph_scale_dynamics.operations import law_code as LC
 
 CONTRACT = "gsd-zone-now-1"
@@ -50,7 +50,7 @@ def _stamp(at: datetime) -> str:
     return at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _medians(repo, since: str, campaigns: list[str] | None) -> dict[str, float]:
+def _means(repo, since: str, campaigns: list[str] | None) -> dict[str, float]:
     where = ""
     args: tuple = (since,)
     if campaigns is not None:
@@ -59,7 +59,7 @@ def _medians(repo, since: str, campaigns: list[str] | None) -> dict[str, float]:
         where = f" AND j.campaign_id IN ({','.join('?' for _ in campaigns)})"
         args = (since, *campaigns)
     rows = repo.conn.execute(
-        "SELECT j.n AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY a.wall_seconds) AS m, COUNT(*) AS c "
+        "SELECT j.n AS n, AVG(a.wall_seconds) AS m, COUNT(*) AS c "
         "FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE a.finished_utc>=? AND a.wall_seconds IS NOT NULL "
         f"AND a.exit_code=0 AND j.kind='simulate'{where} GROUP BY j.n", args).fetchall()
     return {str(int(row["n"])): round(float(row["m"]), 1) for row in rows if row["m"] is not None}
@@ -69,7 +69,7 @@ def typical(repo, zone_campaigns, *, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     since = _stamp(now - timedelta(hours=WINDOW_HOURS))
     zone = sorted({str(c) for c in zone_campaigns or [] if c})
-    return {"zone": _medians(repo, since, zone), "fleet": _medians(repo, since, None), "at": _stamp(now),
+    return {"zone": _means(repo, since, zone), "fleet": _means(repo, since, None), "at": _stamp(now),
             "hours": WINDOW_HOURS}
 
 
@@ -352,7 +352,7 @@ def _left(jobs: dict[int, dict], ladder: list[int], read_n: int, seeds: int, med
             continue
         whole = max(0, seeds - _count(cell, "done") - _count(cell, "leased"))
         seconds += whole * typical_n
-        seconds += sum(max(0.0, typical_n - e) for e in elapsed.get(n, []))
+        seconds += sum(run_times.left_of(e, typical_n) for e in elapsed.get(n, []))
     return seconds, unknown
 
 

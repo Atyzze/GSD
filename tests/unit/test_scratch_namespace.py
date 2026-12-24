@@ -135,7 +135,7 @@ def test_no_room_for_the_scratch_is_the_start_s_last_word(monkeypatch):
     assert "stop that folder's fleet" not in said, (
         "a stopped fleet kept its holder until 778 whatever its scratch held, so the words that sent the operator to "
         "stop it were wrong (2026-11-14 13:16)")
-    assert "with its scratch empty ends its holder" in said and "`kill <pid>`" in said
+    assert "A fleet that stops moves its scratch to its folder's disk" in said and "`kill <pid>`" in said
     assert N.refusal({**result, "inside": True}) is None
     assert N.refusal({**result, "reason": "GSD_VOLATILE_DIR is set explicitly"}) is None
     monkeypatch.setenv("GSD_ALLOW_PERSISTENT_SCRATCH", "1")

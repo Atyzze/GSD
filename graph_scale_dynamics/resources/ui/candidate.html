@@ -109,13 +109,14 @@ function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class
   if(!x){ td.setAttribute('title',`${name} at N=${placeNumber(n)}: no seed of it read here yet`); read.append(el('span',{class:'muted'},'—')); if(bars) td.append(bars); return td; }
   const timed=x.ran&&x.seconds, told=x.told||{}, ahead=told.seconds;
   const count=x.ran?el('span',{class:'size-seeds','data-seeds':String(+x.seeds||0),title:`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'} of ${name} kept at N=${placeNumber(n)}`},`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'}`):null;
-  const time=timed?el('span',{class:'size-time'},cellTime(x.seconds[1]))
+  const going=x.going||[];
+  const time=timed?el('span',{class:'size-time'},`${going.length?'\u2265 ':''}${cellTime(x.seconds[1])}`)
     :x.ran?el('span',{class:'size-time muted'},'no time')
     :ahead!=null?el('span',{class:'size-time muted trend-priced'},`~${cellTime(ahead)}`):el('span',{class:'size-time muted'},'—');
   const held=cellMemory(x);
   const memory=!held?el('span',{class:'size-memory muted'},'—')
     :el('span',{class:`size-memory${held.about?' muted trend-priced':''}${x.fits===false?' size-no-fit':''}`},`${held.about?'~':''}${placeBytes(held.bytes)}`);
-  const said=[timed?`${name} at N=${placeNumber(n)}: its time a seed ${cellTime(x.seconds[1])}, ${cellTime(x.seconds[0])} to ${cellTime(x.seconds[2])} over ${x.seeds} seed${x.seeds===1?'':'s'}`
+  const said=[timed?`${name} at N=${placeNumber(n)}: its time a seed ${cellTime(x.seconds[1])} on average${going.length?' at the least':''}, ${cellTime(x.seconds[0])} to ${cellTime(x.seconds[2])} over ${x.seeds} seed${x.seeds===1?'':'s'}${going.length?`; ${going.length} still running, the longest for ${cellTime(Math.max(...going.map(g=>+g.seconds)))} so far, counted with that`:''}`
       :x.ran?`${name} at N=${placeNumber(n)}: ${x.seeds} seed${x.seeds===1?'':'s'} ran with no time recorded`
       :`${name} at N=${placeNumber(n)}: not run; ${ahead!=null?`about ${cellTime(ahead)} a seed, told from its runs at N=${placeNumber(told.from_n)}, the price of a move grown as ${told.basis}`:'no smaller size to tell its time from'}${told.reason&&told.reason!=='told'&&ahead!=null?`; ${told.reason}, so it may need longer`:''}`,
     timed&&+x.untimed?`${x.untimed} seed${+x.untimed===1?'':'s'} with no time recorded left out`:'',
@@ -148,7 +149,7 @@ function decadeTicks(lo,hi){ const out=[]; for(let d=Math.floor(Math.log10(lo));
 function quadTicks(lo,hi){ const out=[]; let k=Math.floor(Math.log2(lo)/2), top=Math.max(Math.ceil(Math.log2(hi)/2),k+1); for(;k<=top;k+=1) out.push(4**k); return out; }
 function sizesLines(p){ const time=[], memory=[];
   ((p.start_costs||{}).starts||[]).forEach(r=>{ const color=PLACE_START_COLOR[r.start]||'#8b949e', name=sizeName(r.start);
-    const tp=(r.sizes||[]).map(x=>x.ran&&x.seconds?{n:+x.n,v:+x.seconds[1],ran:true,said:`${cellTime(x.seconds[1])}, the median of ${x.seeds-(+x.untimed||0)} seed${x.seeds-(+x.untimed||0)===1?'':'s'}`}
+    const tp=(r.sizes||[]).map(x=>x.ran&&x.seconds?{n:+x.n,v:+x.seconds[1],ran:true,said:`${cellTime(x.seconds[1])}, the mean of ${x.seeds-(+x.untimed||0)} seed${x.seeds-(+x.untimed||0)===1?'':'s'}`}
       :(!x.ran&&x.told&&x.told.seconds!=null?{n:+x.n,v:+x.told.seconds,ran:false,said:`about ${cellTime(x.told.seconds)}, told from its smaller sizes`}:null)).filter(q=>q&&q.v>0);
     const mp=(r.sizes||[]).map(x=>({x,held:cellMemory(x)})).filter(q=>q.held).map(q=>({n:+q.x.n,v:q.held.bytes,ran:!q.held.about,said:q.held.said}));
     if(tp.length) time.push({key:r.start,name,color,pts:tp});
