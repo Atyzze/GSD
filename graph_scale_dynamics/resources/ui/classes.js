@@ -179,8 +179,12 @@
     SYS.patchHtml(host,`<div class=toolbar title="${esc(even.said||'')}"><span class=muted>a video of every start, made by itself, on this share of the workers</span>${buttons} <span class=muted>${going}</span></div>${evenSaid?`<div class="warn">${esc(evenSaid)}</div>`:''}`
       +(laws.length?`<table class=cls-table><thead><tr><th>law</th><th>N</th><th title="the links of every node of the graph it ends on">links a node</th><th title="the starts that ended so">starts so</th><th title="the starts that settled on something else">otherwise</th><th>videos</th></tr></thead><tbody>${laws.map(row).join('')}</tbody></table>`:'<div class=empty>no law of the dex has ended so from two starts yet</div>'));
     host.querySelectorAll('[data-even-share]').forEach(b=>{b.onclick=()=>pressEven(Number(b.dataset.evenShare))});
-    host.querySelectorAll('[data-even-open]').forEach(b=>{b.onclick=()=>openEven(b.dataset.evenOpen)})}
-  function openEven(which){evenOpen=evenOpen===which?null:which;renderEven()}
+    host.querySelectorAll('[data-even-open]').forEach(b=>{b.onclick=()=>openEven(b.dataset.evenOpen)});
+    if(evenOpen)SYS.playOn(host.querySelector('.cls-films'))}
+  function openEven(which){
+    evenOpen=evenOpen===which?null:which;renderEven();
+    const host=document.getElementById('dexEven');
+    if(evenOpen&&host)SYS.playTogether(host.querySelector('.cls-films'))}
   async function pressEven(share){
     evenSaid='';
     try{even=(await SYS.postJson('/api/focus',{do:'own_films',share})).own_films;evenAt=Date.now()}catch(err){evenSaid=String(err&&err.message||err)}

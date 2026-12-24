@@ -3303,7 +3303,7 @@ check('the Explorer finds laws by the number of their class, by part of their ha
   const found = (q) => {
     query.value = q;
     app.drawExplorer();
-    return [...getElementById('explorerBody').innerHTML.matchAll(/candidate=([0-9a-f]{64})/g)].map((m) => m[1])
+    return [...getElementById('explorerBody').innerHTML.matchAll(/\/law\/([0-9a-f]{64})/g)].map((m) => m[1])
       .filter((law, at, all) => all.indexOf(law) === at).map((law) => Object.keys(laws).find((name) => laws[name] === law)).join(',');
   };
   try {
@@ -4161,7 +4161,7 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
                      'zone worker, neighbours: running 2, queued 9, 40 done, deepest N=1,024', 'the N-push: running 1',
                      'value="1e-9:4, 0.001:4, 0.1:8, 0.2:8"']],
     ['mapFocusList', [nm('ef'.repeat(32)), 'grown ring', 'N=64', nm('34'.repeat(32)), 'placed by hand', 'data-map-move=up', 'the suggested order',
-                      nm('56'.repeat(32)) + '</a>', 'from study 174, 38 there', "38 <span class=muted", "in study 174's bundle", 'candidate=' + '56'.repeat(32) + '&amp;campaign=15']],
+                      nm('56'.repeat(32)) + '</a>', 'from study 174, 38 there', "38 <span class=muted", "in study 174's bundle", '/law/' + '56'.repeat(32) + '?campaign=15']],
     ['mapPushEnded', ['id=dexPushEnded', nm('e3'.repeat(32)), 'a lucky hit', 'N=65,536', 'ceiling', '2026-11-20 09:26']],
     ['mapCurrent', [nm('b4d17dcdb3'.padEnd(64, '0')), 'halving its boundaries', 'its exact parameters', 'its own seeds reproduced', 'between 0.25 and 0.3125']],
     ['mapRegions', ['GG#1', 'coupling degree_cube_sum', '1.100 to 1.300', '41 laws read its kind']],
@@ -4177,7 +4177,7 @@ check('the Map page shows the law in focus, its rings, seeds, depth, regions, qu
   if (/focus now|stop the focus|mapSplit|type=range|mapLean/.test(html('mapQueue') + html('mapControls'))) throw new Error('the fleet\u2019s order replaces the slider, focus now, stop and the split');
   if (/depth 1 worker/.test(html('mapControls'))) throw new Error('the depth seeker is always one worker: the slider does not say so');
   for (const id of ['mapCurrent', 'mapPush', 'mapPushEnded', 'mapQueue', 'mapDone', 'mapFocusList']) {
-    if (!/<a class="candidate-link map-law" href="[^"]*candidate=/.test(html(id))) throw new Error(`${id}'s laws do not link to their law page: ${html(id).slice(0, 300)}`);
+    if (!/<a class="candidate-link map-law" href="[^"]*\/law\/[0-9a-f]/.test(html(id))) throw new Error(`${id}'s laws do not link to their law page: ${html(id).slice(0, 300)}`);
   }
   if (!/disabled/.test(html('mapFocusList').split('data-map-move=up')[1] || '')) throw new Error('the first law of a list cannot move up');
   for (const want of ['to map it, 1 of 2 still to come:', 'its kind: ring at N=16,384', 'its depth: the depth worker has read it to N=4,096',
@@ -4437,12 +4437,12 @@ check('919: the Top page reads the register: every zone by its deepest reading, 
     if (!html.includes(want)) throw new Error(`the register on the Top page lacks "${want}": ${html.slice(0, 3200)}`);
   }
   if (html.includes('data-top-do') || html.includes('on the push list')) throw new Error('956: the register offers no push: that is on the law page');
-  if (!html.includes(`candidate=${'7d'.repeat(32)}&amp;campaign=8&amp;dex=1048576`) || !html.includes(`candidate=${'77'.repeat(32)}&amp;campaign=8&amp;dex=16384`)) {
+  if (!html.includes(`/law/${'7d'.repeat(32)}?campaign=8&amp;dex=1048576`) || !html.includes(`/law/${'77'.repeat(32)}?campaign=8&amp;dex=16384`)) {
     throw new Error('930: a size in the dex or here opens the law that reached it, at that size under \u2018in the dex\u2019');
   }
-  if (!html.includes(`candidate=${'02'.repeat(32)}&amp;campaign=8&amp;dex=1048576`)) throw new Error('930: a zone that names no law reaching its size opens the law it shows');
+  if (!html.includes(`/law/${'02'.repeat(32)}?campaign=8&amp;dex=1048576`)) throw new Error('930: a zone that names no law reaching its size opens the law it shows');
   const titled = sandbox.GSD_SYSTEM.esc(sandbox.GSD_SYSTEM.lawNameTitle('77'.repeat(32), 'S182-C5-77730abf'));
-  if (!html.includes(`candidate=${'77'.repeat(32)}&amp;campaign=8&amp;tab=dex" title="the law page of ${titled}: every start over N, to the deepest size the dex records">${nm('77'.repeat(32))}</a>`)) {
+  if (!html.includes(`/law/${'77'.repeat(32)}?campaign=8&amp;tab=dex" title="the law page of ${titled}: every start over N, to the deepest size the dex records">${nm('77'.repeat(32))}</a>`)) {
     throw new Error('956: a law of the register opens its page on its readings in the dex, every start over N to its deepest size');
   }
   if (html.indexOf(nm('77'.repeat(32))) > html.indexOf(nm('02'.repeat(32)))) throw new Error('the zones stand in the order the register gave: deepest first');
@@ -4459,7 +4459,7 @@ check('1095: the Dex page lists every law of the dexes read in, each opening its
     { law: 'b2'.repeat(32), name: 'S193-C4-G2', terms: ['triangle_count'], words: null, at: null, read_to: 64, here_to: null, zone: 9, class: null }] };
   laws.render();
   const html = () => getElementById('mapLaws').innerHTML;
-  for (const want of ['S193-C4-G1', `candidate=${'a1'.repeat(32)}`, 'campaign=4', '>65,536<', '>1,048,576<', 'square start: kept'.replace('kept', 'a line'), 'its chain from empty alone', 'data-laws-sort="zone"', 'data-laws-filter="words"']) {
+  for (const want of ['S193-C4-G1', `/law/${'a1'.repeat(32)}`, 'campaign=4', '>65,536<', '>1,048,576<', 'square start: kept'.replace('kept', 'a line'), 'its chain from empty alone', 'data-laws-sort="zone"', 'data-laws-filter="words"']) {
     if (!html().includes(want)) throw new Error(`the list of the dex's laws lacks "${want}": ${html().slice(0, 1800)}`);
   }
   if (getElementById('mapLawsCount').textContent !== '(2)') throw new Error('the laws are not counted');
@@ -4630,7 +4630,7 @@ check('the Map page lists a dex read in as it is verified, then the first zone a
   let seedHtml = dexCheckHtml();
   for (const want of ['verifying the dex first', '3 of 193 laws read again', 'no law is taken into focus before every law has read',
                       '1 confirmed', '1 denied', '1 unmatched',
-                      'S177-C12-G565', '8 of another length', '1 differ', 'candidate=' + 'cc'.repeat(32) + '&amp;campaign=15']) {
+                      'S177-C12-G565', '8 of another length', '1 differ', '/law/' + 'cc'.repeat(32) + '?campaign=15']) {
     if (!seedHtml.includes(want)) throw new Error(`the dex check lacks "${want}": ${seedHtml.slice(0, 400)}`);
   }
   if (getElementById('mapDexLawsCount').textContent !== '(3)') throw new Error('1061: the fold of the dex\u2019s laws as they read again says how many it holds');
@@ -5018,7 +5018,7 @@ check('909: the Dex page opens on a short sync, the work in two kinds, and the d
                       'background:#F2D935;opacity:1.00', 'square at N=1,024: 4 of 4 probes read', '>2.0</b> <small class=muted>\u22482</small>',
                       '>2.5\u22603.4</b>', '<small class=muted>4\u20135</small>', 'they read 2.5 to 3.4, more than a quarter apart', sandbox.GSD_SYSTEM.lawName('ce'.repeat(32)) + '</a></b> <span class=muted>its central law</span>',
                       '<details class=dex-zone-folded id="dexFolded1"><summary>3 laws folded into Z1, 2 read alike to its centre</summary>',
-                      '<details class=dex-groups-alone id=dexGroupsAlone>', 'candidate=' + 'a1'.repeat(32) + '&amp;campaign=8']) {
+                      '<details class=dex-groups-alone id=dexGroupsAlone>', '/law/' + 'a1'.repeat(32) + '?campaign=8']) {
     if (!g.includes(want)) throw new Error(`the consolidated dex lacks "${want}": ${g.slice(0, 1800)}`);
   }
   map.render(Object.assign({}, FOCUS_PAGE, { groups: Object.assign({}, groups, { differs: [{ law: 'a2'.repeat(32), code: 'S178-C15-G9',
@@ -5576,7 +5576,7 @@ checkAsync('shared conditional HTTP, retry status and refresh coalescing', async
     const p=resource.refresh(false),q=resource.refresh(true);if(p!==q)throw Error('force overlapped refresh');
     resource.suspend();release({ok:true,status:200,json:async()=>({old:true})});await p;resource.resume();
     if(value!==null||draws!==0)throw Error('superseded response was applied');
-    if(/campaign=study/.test(SYS.lawHref('a b','study',{dex:4096}))||!SYS.lawHref('a b',3,{tab:'dex'}).includes('candidate=a%20b&campaign=3&tab=dex'))throw Error('law link contract');
+    if(!SYS.lawHref('ab12','study',{dex:4096}).endsWith('/law/ab12?dex=4096')||!SYS.lawHref('a b',3,{tab:'dex'}).endsWith('/law/a%20b?campaign=3&tab=dex')||!SYS.lawHref('ab12').endsWith('/law/ab12'))throw Error('law link contract');
   }finally{sandbox.fetch=old}
 });
 

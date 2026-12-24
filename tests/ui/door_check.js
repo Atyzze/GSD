@@ -39,7 +39,7 @@ function dexLaw(id) {
   try {
     const dump = JSON.parse(fs.readFileSync(dumpPath, 'utf8'));
     const id = dump.id;
-    const law = `${base}/candidate?candidate=${id}&campaign=1`;
+    const law = `${base}/law/${id}?campaign=1`;
     const STARTS = { empty: 'empty', given: 'random', fcc: 'fcc' };
     const COSTS = { contract: 'gsd-start-costs-7', said: 'each start its own cost', room_bytes: 68 * 1024 ** 3,
       fit: { base_bytes: 157286400, bytes_an_edge: 408.2, seeds: 9, worst_ratio: 1.03, from_n: 1024 },
