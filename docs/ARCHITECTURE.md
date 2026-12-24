@@ -252,9 +252,10 @@ mount namespace, which the supervisor joins before PostgreSQL, the blob store or
 RAM tier (`transient-blobs`: raw results waiting, every live law's resume checkpoints), stopped chains' states
 (`resume`), staging, the services' logs and temporaries (`runtime`), and PostgreSQL's runtime and spill. It is half
 the RAM by default (`GSD_SCRATCH_SIZE`), which the kernel cannot reclaim, so admission counts it. It outlives a fleet
-restart (a restart costs a chunk, not a rung); a reboot loses it. **An idle holder ends itself** (790): every 30 seconds
+restart (a restart costs a chunk, not a rung); a reboot loses it. **A stop empties it** (1145): the supervisor, once PostgreSQL has stopped, moves every file to `var/scratch_parked/` and ends the
+holder (`release`). **An idle holder ends itself** (790), which is what a killed fleet leaves: every 30 seconds
 it counts the other processes in its mount namespace (`members_of_my_namespace`); once none has been there for
-`GSD_SCRATCH_IDLE_GRACE_SECONDS` (600) it moves every file to `var/scratch_parked/` on the folder's disk, paths kept and
+`GSD_SCRATCH_IDLE_GRACE_SECONDS` (60; 600 until 1145) it moves every file to `var/scratch_parked/` on the folder's disk, paths kept and
 PostgreSQL's runtime, sockets and pipes dropped (`park`), and ends; a start that joins moves them back first
 (`restore`). The folder's lock (`var/run/scratch-holder.lock`) keeps the two apart: a start joins and restores under
 it, and the holder parks only when it can take it, so no process joins a scratch whose files are being moved out.
@@ -1739,8 +1740,8 @@ may need next are made (marked `ahead`), three runs a point, and the line reads 
 While a dex is checked its laws run first to the level it is verified at (`dex_check.keep` keeps
 `dex_verifying_to`, `work_groups.verifying`); since 908 the bound is lifted once every chain is compared, for the
 claims below. From 1116 the level leads and never bars: a slot that finds nothing at or below it, and nothing in any
-other campaign, takes the dex's smallest size above it (`work_groups.above_the_open_size`, the claim's order
-`smallest_first`, offered last by `worker.offers`).
+listed campaign, takes the dex's smallest size above it (`work_groups.above_the_open_size`, the claim's order
+`smallest_first`, offered by `worker.offers` before the blind draw from 1145, last of all until then).
 
 **Every claim says where it can be read again** (908, 909, `operations/dex_claims.py`, `gsd-dex-claims-3`). A law's score
 is a claim about the sizes it was read at, and the score's first pair is 4,096 and 16,384 (`law_score.pairs`), so a dex
@@ -2310,14 +2311,15 @@ and is kept and marked `cut_short` where it did not; the law's page names the si
 controller while `by_hand` holds and the dex's check is open): `turn` finds the smallest size that still holds a law, by a run
 queued, under way or being probed at it or below, by a comparison owed (ten minutes at most) or by a next size not bought yet
 (two), and writes it to `work_groups.VERIFYING_FLAG`, which leads every claim of the dex's campaign: its seeds at or below
-that size first, the rest of the workers to the listed laws and every other campaign, and a worker with none of those to
-take runs the dex's smallest size above it (1116). Until 1116 the size barred the dex's claims above it, and one law
+that size first, then the listed laws, then the dex's smallest size above it (1116), and the blind draw where the dex has nothing to give (1145: in 198 one law's two chains at N=64 held 5,544 runs at N=256 behind the blind draw for two and a half hours).
+**What a run gives its slot for** (`pressed.makes_room`) must be something a freed worker takes: the same clauses as the claim's (`SMALLER_SIZES_ENDED` too, 1145), and no more slots than were not given in the last minute already (`resting`).
+**Longer chains** (`scheduling/longer_runs.py`, 1145), those the decision engine buys for a cut seed and those carried on, run no more at a time than `to_the_end.at_once`, while anything else can be claimed. Until 1116 the size barred the dex's claims above it, and one law
 going back to a smaller size for late seeds held the whole fleet: in 195's bundle of 2026-12-20 20:49, law ea12fa5d4993's
 two seeds at 16,384 held 1,014 seeds at 65,536 for 431 s with up to 12 of the 16 slots free, and 13 of them started 36 s
 after its second seed ended. `admits` opens all its laws, where the campaign's `max_active_candidates` would open 48.
 `dex_check.compare_so_far` compares each law at each size it finishes. `shown` gives the page each size's laws, end and the
 time expected of it when it opened; `late` and `quiet` are the two warnings. **The time left** (`operations/eta.py`): the runs left
-at a size, times a run's time here once 15 have run there. A run is one start of one seed, and so is the time read of a record (`dex_check.seconds_of`;
+at a size, times a run's mean time here once 15 have run there; a run under way that is past that mean counts in it, told to go on as long again as it has gone (`operations/run_times.py`, 1145), and no size ends before its longest run. A run is one start of one seed, and so is the time read of a record (`dex_check.seconds_of`;
 until 1133 a record's time was its eight starts' together, eight times too long for a size not timed here yet). Every told time has a **range**
 (`eta.spread`): for a size timed here by how few laws are through or left, for one ahead 1.6 times either way, three where only sizes under 1,024 have been timed.
 **The dex to 4,096, and further when it is pressed** (1133, `operations/dex_level.py`, flag `dex_level`, in a study whose focus is by hand). The campaign keeps its whole

@@ -1,4 +1,4 @@
-# The next build is 1145
+# The next build is 1146
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,7 +11,16 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 199's and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1145: the quiet phase
+## 1146: the random source, and the base assembly engine
+
+The operator, 2026-12-24 02:02: "different random generator will every seed look different ... so sure, but then also make sure tis clear in the records what rng source was used, let that also be swap-able basically, just like the engines themselves,
+btw can we complete the base x86 asm impementatioon instead of leaving it hanging at just its current terms? and rename it properly, base asm? for when the more modern xv512 instruction wasnt created yet".
+
+- **The random source.** Every engine draws from the Mersenne Twister as CPython's `random.Random` does, and no record says so. A table of sources beside `engine_registry.ENGINES`, each with its contract and known answers; a run's record, the dex and the
+  ledger name the source, and a record without one is the Mersenne Twister's. Two runs are the same run only where their source is the same: ask every place that compares runs by seed.
+- **The base assembly engine.** `engine_asm/kernel.S` has the Mersenne Twister, the acceptance and a part of the terms, the rest in C. Every term, in x86-64 without AVX-512, the same chain to the bit; its name says what it is.
+
+## 1147: the quiet phase
 
 1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, once 33, nearly all of them refused moves.
 
@@ -26,22 +35,23 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
   of one core each, where the engine reaches -4.0. This page called it the same law of motion until now; it is not.
 
 What follows, estimated and not measured: **the same chain to the bit**, each pair's cost kept until a move is taken, spares the additions and deletions only (85% of the tries), about twice as fast. **A chain with no refused move** must know the
-chance of every swap (241,000 at N=64) and pays only where one move taken costs it less than those milliseconds, so only with the swaps near the last change worked out again. It uses other random numbers, so it is not one of the engines that make
-the same chain to the bit: whether the fleet may make a study's runs on it is the operator's to say.
+chance of every swap (241,000 at N=64) and pays only where one move taken costs it less than those milliseconds, so only with the swaps near the last change worked out again. It uses other random numbers, so its runs are no runs of the engines that make
+the same chain to the bit: it may make a study's runs where their records name its source (the operator, 2026-12-24 02:02), once it was set beside the engines on laws both settle.
 
 **Read first, if a log of 199 has come**: `tools/study_199_reading.py`, then which chains ran longest and what they did all that time ("Chains carried on to their end", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
 
-**What 1144 leaves open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 199 does with the dex; nothing marks such a reading in an older folder. In a dex campaign the decision
-engine still buys a cut seed one long run by itself (`longer_chain`), so the same seed can be run on twice; one of the two mechanisms should go. A film of a chain under 199 ends by the film's own rule, not by `settled.py`.
+**What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 199 does with the dex; nothing marks such a reading in an older folder. In a dex campaign the decision
+engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; a chain carried on after that settles, and the law stays parked: it should be decided again. A film of a chain under 199 ends by the film's own
+rule, not by `settled.py`, and thirteen workers of sixteen made films in the last hour of 198: whether films take a share, as long chains do, is the operator's to say. 198's W3 asked for a lock at every size where the 13 laws were made to lock at N=4,096
+(`lattice_locks.AT_N`): the next criterion asks for it where `frozen_paper.untouched` says it holds.
 
 ## A bundle's reading, or how far a start gets
 
-The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
+The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at 1145 (its notes); a later one, or 199's, is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
 
-**Asked on 2026-12-23, not made.** *A stop leaves nothing behind* (14:41: "i told you to shut down, so shut down dont just leave things hanging around like that"): a stopped fleet's scratch is kept in RAM for ten minutes
-before its holder parks it (`operations/scratch_namespace.py`, `release_when_empty`, `park`); it should be parked at the stop. *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
-**The dashboard's passphrase login** (19:30, no rush, 1145's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
+**Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
+**The dashboard's passphrase login** (19:30, no rush, 1147's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
 
 **The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
 by run how much faster it is there, by size, beside whether every count came out the same (`tools/runs_side_by_side.py <196's log> <198's log>`).

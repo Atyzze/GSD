@@ -688,11 +688,8 @@ on the host cannot see it, `uv run python tools/scratch_holders.py` lists every 
 -U -m --preserve-credentials ls var/scratch` (pid in `var/run/scratch-holder.json`). **Never delete in it by hand**: a
 checkpoint or result may be the only copy. Its alerts: `scratch:pressure` (past 60%), `scratch:full` (no room to
 claim). While admission is short (a hold, or a seed refused for memory in the last five minutes) the relief moves it
-toward 40% from wherever it is, 4 GiB a tick (749); the capacity verdict says what it is doing. Another folder's scratch is named at each start (`scratch:`), never ended. A fleet that stops with its scratch
-empty ends its own holder and says so (`scratch: empty, so its holder ... ended`, 778). From 790 a holder that no
-process of its folder has joined for ten minutes (`GSD_SCRATCH_IDLE_GRACE_SECONDS`, 600; 0 turns it off) moves every
-file left in its scratch to `var/scratch_parked/` on the folder's disk, paths kept, and ends, so a stopped or
-interrupted fleet's RAM is free for another folder within ten minutes and nothing is lost; the next start of that
+toward 40% from wherever it is, 4 GiB a tick (749); the capacity verdict says what it is doing. Another folder's scratch is named at each start (`scratch:`), never ended. A fleet that stops moves its scratch to `var/scratch_parked/` on the folder's disk, paths kept, and ends its holder before it returns (1145: `scratch: N file(s) ... are on this folder's disk now; ... nothing of this
+folder is left in RAM`). A fleet that was killed leaves its holder, which does the same once no process of its folder has joined for a minute (`GSD_SCRATCH_IDLE_GRACE_SECONDS`, 60; 0 turns it off). The next start of that
 folder moves them back before anything reads them (`scratch: N file(s) ... moved back from var/scratch_parked`), so a
 resume finds its checkpoints where it left them. A start refused for room says when each idle holder ends itself.
 `GSD_SCRATCH_SIZE` (`46G`, `50%`) is honoured when it fits beside the others; **a

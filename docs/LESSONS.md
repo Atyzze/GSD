@@ -1387,4 +1387,7 @@ file from Mermaid (`docs/diagrams/rung_flow.svg`).
   through the merge, and holds that the merge keeps every key a source has.
 * A resource freed only when it is empty is never freed: a stopped folder's scratch held a few small files, so its
   holder lived on and its whole size stayed reserved against every new folder (778 to 790). Free it after a grace,
-  moving what it holds to where it survives.
+  moving what it holds to where it survives. Better, free it where the stop is: the grace of ten minutes was itself what the operator saw as left hanging (1145).
+* **What takes a slot away and what gives it must ask the same question** (1065, 1116, 1145: 42,326 runs, then 25,431, stopped seconds after they began for work no worker could take). Two lists of what waits, one for the claim and one for the
+  yield, drift apart at every new clause: share the clause, and count what was given and not taken.
+* **A rule of order that waits for the last one waits for the slowest one**: "a size opens once every law is through" was right while a budget ended every chain. Whoever takes a limit away looks for everything that leaned on it (1144, 1145).

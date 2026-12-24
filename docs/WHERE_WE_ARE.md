@@ -1,4 +1,4 @@
-# Where we are, at build 1144
+# Where we are, at build 1145
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -79,7 +79,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## The decision in front of you
 
-**Merge 1144 (1143 with it, if it is not merged yet), and start study 199 in a new, empty folder with your newest dex alone in its `import/`.** 198 may be stopped and kept: take its log and its dex first, that dex is what 199 checks. Put the new `apply_build.py` in place of yours if you have not: archives are zips since 1137. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1145 and put it over study 199's folder** (or start 199 on it: a new, empty folder, `mkdir import`, your newest dex alone in it). In 198 more than half of the machine's hours were given up, most of them by a fault in who gives way to whom; it is in 1144 too, and 1145 mends it. 198 is stopped and may be kept. Put the new `apply_build.py` in place of yours if you have not: archives are zips since 1137. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
