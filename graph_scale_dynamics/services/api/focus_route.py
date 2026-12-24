@@ -35,7 +35,7 @@ def blobs_of(root):
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
-    return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
+    return dict({k: v for k, v in dex.written(repo).items() if k not in ("laws", "members")},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
                 writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,

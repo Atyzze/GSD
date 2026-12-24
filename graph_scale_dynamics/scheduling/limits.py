@@ -162,11 +162,13 @@ def validate_limits(spec: dict) -> list[str]:
 
 def describe(spec: dict) -> str:
     from graph_scale_dynamics.decisions.engine import Policy
+    from graph_scale_dynamics.scheduling import one_run
     eff = limits(spec)
     lo, hi = eff["mean_degree_window"]["min"], eff["mean_degree_window"]["max"]
     policy = Policy.from_spec(spec)
     budgets = ", ".join(f"N={n} {policy.work_budget(n):,}" for n in policy.ladder())
     return (f"search limits ({eff['contract']}): mean degree window [{lo:g}, {hi:g}] (cap enforced during "
-            f"sampling, floor at rung end), connectivity floor {eff['connectivity_floor']:g}; a seed's simulation "
-            f"ends between chunks when the next would not fit its rung's budget in units of work ({budgets}), "
-            "its graphs read and its law decided as any other; no clock ends it.")
+            f"sampling, floor at rung end), connectivity floor {eff['connectivity_floor']:g}; "
+            + (one_run.SAID + "." if one_run.asked(spec) else
+               f"a seed's simulation ends between chunks when the next would not fit its rung's budget in units of work ({budgets}), "
+               "its graphs read and its law decided as any other; no clock ends it."))

@@ -24,7 +24,7 @@ BASE = "rust"
 WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "C with x86-64 assembly (SSE2)", "vector": "C with AVX-512 assembly"}
 SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "Base assembly", "vector": "Vector", "asm": "Assembly, the first five terms (to 1144)"}
 SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.81, 4096: 3.4, 16384: 13.5, 65536: 64.8}
-TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1}, "base_asm": {64: 0.7, 256: 0.55, 1024: 0.5, 4096: 0.45},
+TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1}, "base_asm": {64: 0.85, 256: 0.87, 1024: 0.81, 4096: 0.78},
                     "vector": {64: 0.62, 256: 0.49, 1024: 0.42, 4096: 0.35}}
 STOPPED = "the engines' bench was stopped on the Engines page"
 UTC = "%Y-%m-%dT%H:%M:%SZ"

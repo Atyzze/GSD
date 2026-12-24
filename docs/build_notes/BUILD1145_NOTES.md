@@ -29,6 +29,9 @@ The operator, 2026-12-24 02:02, sent 198's log and dex, a stopped fleet's last l
 - **The graph the operator found odd is finished** (`a283415b`, N=64, fcc, seed 4): run again to the film's last sweep, 6,929,353, it stands on the lowest energy the law allows; every node has four links, every link lies in exactly two squares, and the 64 squares close into one torus. It is the
   flat square sheet closed on a slant, by the steps (9, 2) and (5, -6), where the lattice start closes by (8, 0) and (0, 8). It is as clean a sheet; drawn on a flat page a slanted torus folds over itself.
 
+- **Its videos went round** (the operator, 03:27: "this is stuck in a loop? And I can't even seem to cancel it"): videos of `a283415b` at N=256 began, stood at "replay: 0 of 0" and were queued again, every second. By its log 16 seeds pressed for of the hand-made law `ad81c988` waited at N=1,024
+  for that law's own runs at N=256. A video gave its place to any seed pressed for that waited, whether or not a worker could take it; none could, so the worker took the video again. The page had no way to cancel one.
+
 ## What changed
 
 **The runs**
@@ -43,6 +46,11 @@ The operator, 2026-12-24 02:02, sent 198's log and dex, a stopped fleet's last l
 
 - **A video adds no sweep.** Its last frame is the graph the probes read. In an older folder a seed whose run has not settled goes on to its end first, when its video is asked for, and is drawn then. Videos are made on the engine the fleet runs on, no longer on Rust alone.
 - **Every start is drawn.** One that had not settled when it was measured is ringed and joined by a thin line; it counts in no class and no score, as before.
+- **A video steps aside only for a seed that can start now**, and does so again only once a seed pressed for has started. It goes on from the sweep it stood at, also after a stop of the fleet. **Each has a cross that cancels it**, and "× all" cancels a size's. One whose program dies three times at one place is
+  given up and says so.
+- **The folder makes videos by itself** (the operator, 03:32 and 03:43), for laws of its dex only: where two starts or more of a law settled on one piece in which every node has the same number of links, one seed of every start is visualized, to N=1,024, on one worker in eight. The box **Even laws** on the Dex page lists
+  these laws with their videos and sets the share.
+- **A log says how long it took**, tells the time left while it is made, and is kept in the folder's `export/`, where the download points too. It lists the folder's videos.
 - **The law's page has one control panel.** A tick at the head of each start's column draws or hides it in the plots, and the second list of starts is gone. Each cell has one "+" and a button for every seed: visualize, on its way, play, with the download beside
   it; past four seeds a step up and down. "▷ all" takes one more seed of every start. "Visualizing" has a colour of its own, in the cell and on Home. Customize, copy JSON, save JSON, save picture and copy picture stand together in one style; saving a picture no longer copies it.
 - **A field keeps what one types into it.** The Custom page's note lost the cursor in the middle of a word whenever the page took a new reading (the operator, 03:09): a redraw put a new field in the old one's place. It is patched where it stands now, on every page.
@@ -74,12 +82,14 @@ The operator, 2026-12-24 02:02, sent 198's log and dex, a stopped fleet's last l
 - `scheduling/longer_runs.py` (new), `db/repo_jobs.py`, `scheduling/pressed.py` (`waiting`, `resting`), `scheduling/work_groups.py` (`blind_apart`), `services/worker/main.py` (`offers`).
 - Times: `operations/run_times.py` (new), `operations/start_costs.py` (`gsd-start-costs-8`), `operations/eta.py`, `operations/push.py`, `operations/dex_groups.py`, `operations/zone_live.py`, `resources/ui/candidate.html`, `resources/ui/map.js`.
 - `scheduling/one_run.py` (new), `scheduling/longer_runs.py`, `scheduling/job_creation.py`, `scheduling/limits.py`, `scheduling/pressed.py`, `db/lane_yield.py`, `db/repo_jobs.py`, `services/worker/main.py`.
-- `research/film.py` (`gsd-film-6`), `operations/films.py` (`gsd-films-5`), `operations/to_the_end.py` (`finish`), `services/controller/main.py`, `operations/ticks.py`.
+- `research/film.py` (`gsd-film-6`), `operations/to_the_end.py` (`finish`), `services/controller/main.py`, `operations/ticks.py`.
 - `observability/start_by_start.py` (`with_the_unsettled`), `services/api/readings_route.py`, `resources/ui/candidate.html`, `system.css`, `app.js`, `engines.js`, `custom.js`, `classes.js`.
 - `services/worker/random_sources.py` (new), `services/worker/engine_rs.py`, `services/worker/engine_registry.py`, `services/worker/engine_trial.py`, `scheduling/fleet_engine.py`, `engine_base_asm/` (from `engine_asm/`), `engine_c/` (its hooks for the old engine taken out).
 - `resources/readings/study_200_design.json`, `study_200_criterion.json`, `tools/study_200_reading.py`.
 - No frozen source changed: the engine's own package, the measurements, the decisions and the calibration are as they were.
 - `resources/ui/system.js` (`written`, `patchNode`).
+- `operations/own_films.py` (new), `operations/films.py` (`gsd-films-6`: `cancel`, `gives_way`, `pressed_since`, `recover`, `own_may_start`), `research/film.py` (`replay` in pieces, `keep`, `taken_up`), `db/repo_records.py`, `operations/dex.py` (`members`), `resources/ui/classes.js`, `candidate.html`.
+- `reporting/study_bundle.py` (`export_dir`, `listed`, `found`), `operations/study_export.py` (`timed`), `services/web/main.py`, `services/api/study_route.py`, `observability/study_operations.py` (`videos`).
 - Tests: `test_a_worker_lets_go_of_a_film_within_seconds_of_a_stop`, `test_a_mean_time_counts_the_runs_still_going`, `test_long_chains_take_their_share_of_the_workers_and_no_more_postgres`, and cases beside those of the scratch, the order of work and
   a start's own cost. `test_the_dex_s_open_size_leads_its_claims_and_never_bars_an_idle_slot` asked for the blind draw before the dex's next size; it asks for the opposite now.
 

@@ -84,6 +84,7 @@ def reach(spec: dict, *, snapshot=None) -> dict:
 
 def describe(spec: dict, *, snapshot=None) -> str:
     from graph_scale_dynamics.observability.live_panel import _duration, units_text
+    from graph_scale_dynamics.scheduling import one_run
     r = reach(spec, snapshot=snapshot)
     window = r["mean_degree_window"]
     head = (f"campaign reach ({r['contract']}): ladder {r['ladder']}, anchor N={r['anchor_n']}, "
@@ -92,7 +93,7 @@ def describe(spec: dict, *, snapshot=None) -> str:
             f"N={int(r['mean_degree_cap_armed_from_n'])}.")
     memory_known = any(row.get("predicted_peak_bytes") or row.get("memory_feasible") is not None
                        for row in r["rungs"])
-    header = "  rung        kind        budget in work (about)"
+    header = "  rung        kind        " + ("priced at first (no run ends for it)" if one_run.asked(spec) else "budget in work (about)")
     lines = [head, header + ("    predicted peak   admits" if memory_known else "")]
     for row in r["rungs"]:
         about = f" ({_duration(row['estimated_seconds'])})" if row.get("estimated_seconds") else ""

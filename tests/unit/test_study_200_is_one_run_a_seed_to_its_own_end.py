@@ -66,3 +66,11 @@ def test_one_run_recorded_before_its_end_fails_the_first_bar():
     assert found["holds"] is False and found["early"] == [[BABE, 64, "empty", 2, "budget"]]
     told = T.reported([row(certified=True)], [{"job_id": "a"}, {"job_id": "a"}, {"job_id": "b"}])
     assert told["runs_by_turns"] == {"1": 1, "2": 1} and told["sources"] == {"mt19937": 1}
+
+
+def test_what_is_said_at_the_start_names_no_budget_that_ends_a_run():
+    from graph_scale_dynamics.scheduling import limits, one_run, reach
+    for spec in _specs("200"):
+        assert one_run.SAID in limits.describe(spec) and "budget" not in limits.describe(spec)
+        assert "priced at first (no run ends for it)" in reach.describe(spec) and "budget in work" not in reach.describe(spec)
+    assert "budget in work" in reach.describe(_specs("199")[0]) and "would not fit its rung's budget" in limits.describe(_specs("199")[0])

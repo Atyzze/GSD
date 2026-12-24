@@ -976,7 +976,7 @@ forth between states. Two more ends need no independent samples: no move taken f
 (`equilibration.frozen_twice`) counts only where nothing is still changing.
 Each look says in words what still moves (`certificate.settled` in the run's record). A run that asks for it looks once a doubling.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139, `gsd-films-5` from 1145)
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139, `gsd-films-6` from 1145)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
@@ -998,8 +998,11 @@ that holds every memory claim; the first film in the order asked that fits the r
 against every other claim while it is made (`memory.lease_memory_observations`). A film passed by for ten minutes lets no smaller one pass while
 seeds run; one that fits not even with nothing running is refused after a minute (`_set_aside`). While a film waits the blind draw starts nothing
 (`worker.claim_simulation_for_owner`, `modes.drawn_blind`), so the order is: pressed seeds, films, the pushes and zones, the blind draw. Where a
-pressed seed has waited 3 s with no slot free, the newest film goes back to the queue (`films.gives_way`). A running film whose slot's process is gone
-or that has said nothing for an hour goes back too (`films.recover`). **The making** (`films.make`): `film.film` on the fleet's engine
+pressed seed that a worker could take now has waited 3 s with no slot free, the newest film that still runs its seed again gives its place (`films.gives_way`), and gives it again only once a
+seed pressed for has started since (`gave_way` in its row, `films.pressed_since`): until 1145 a seed that waited for its own smaller size counted too, and 199's films began and gave way every second for as long as it waited. **It goes on where it was** (1145):
+the run is made in pieces of about a second, its state and the stages so far kept in the slot's scratch every half minute and whenever it stops (`film.keep`, `film.taken_up`; another run's, another build's or a broken file is not taken up). A running film whose slot's
+process is gone or that has said nothing for an hour goes back too (`films.recover`); one whose process died three times at one place is `failed` and says so. **It can be cancelled** (`films.cancel`, `{do: 'film', cancel: <attempt>}`, or `cancel: true` with `law` and `n` for a
+whole size): a waiting one at once, one being made at its next word; its row reads `cancelled` and it can be asked for again. **The making** (`films.make`): `film.film` on the fleet's engine
 (`services/worker/engine_rs`, the same chain to the bit as the Python engine that made the record in the test), in the slot's own
 process, saying its phase and stage every second (`films.tell`, in the row's metadata, and in the slot's heartbeat as role `film`), stopped
 at the fleet's stop and given back whole; its JSON and its last frame are committed to the blob store, their digests in the row, the film itself goes to `video/` (below), and no graph
@@ -1025,12 +1028,18 @@ thumbnail specification; KDE's `ThumbnailCache::matches`). `films.kept_in` write
 thing the fleet writes outside its folder, and only where the desktop has such a store already (`a_desktop_keeps_them`); a thumbnail that cannot be made is said in the film's row
 (`film.thumbnail_error`) and the film kept.
 
+**The films the folder makes by itself** (`operations/own_films.py`, 1145; the operator, 2026-12-24 03:32: "have these kind of chains show up in my dex and have videos generated for all their starts so we can confirm visually", and 03:43: "only for those that make it into the dex").
+A law is *even* at a size where runs of two of its starts or more settled there on one piece in which every node has the same number of links, the same from both, and one of them took a move to get there (`own_films.even`: the links from the run's edge count and largest degree, the one
+piece from its compact record). For every even law that is a member of the dex this folder last wrote (`dex_written.members`, so not one of the archive) the controller asks one film of every start that has a settled seed there, also of those that ended otherwise, to N=1,024, the law with
+the most even starts first, and no more than 24 waiting at once. They are the last films taken, by no more than their share of the workers (an eighth; `own_films.at_once`), and hold neither the blind draw nor a film asked for. One cancelled or deleted is not made again by itself. The Dex
+page's box **Even laws** lists them, plays them and sets the share (`/api/focus/own-films`, `{do: 'own_films', share}`).
+
 **One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▷ all" visualizes one of every start (`data-every-start`, `withEvery` in
 `candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
 above it only the starts that ran the size below are taken, and the answer names the others. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
 **The controls of a law's page are one panel** (1145; the operator, 2026-12-24 02:44: "1 clear control panel where ALL interaction is, the rest is just different tab selection"). Each start's column begins with its tick, which draws or hides it in every plot
 (`startTick`; the key above the plots stands only where the panel is folded or has no table: `has-start-heads`). Each cell has one "+", a seed more, and a button for every seed that ran there (`seedVideo`, from the cell's `each` in `films.offers`): ▷ visualizes it,
-◌ is on its way, filled as far as it is, ▶ plays it in a window on the page (`filmPlay`) with ⤓ beside it. Past four seeds one stands at a time with a step up and down. A seed being visualized has its bar in the cell beside those that evolve and are probed, in
+◌ is on its way, filled as far as it is, with a × beside it that cancels it ("× all" cancels a size's), ▶ plays it in a window on the page (`filmPlay`) with ⤓ beside it. Past four seeds one stands at a time with a step up and down. A seed being visualized has its bar in the cell beside those that evolve and are probed, in
 a colour of its own (`--visual`), with its time left; one that failed says why under the table. "▷ all" takes one seed not visualized yet of every start (`films.next_seen`). **A run that has not settled goes on first** (`films.ask`, `to_the_end.finish`): it is
 asked for as a pressed seed with no limit, the film waits for it out of every worker's way (`its_run_ends_first`), and the controller's pass lets it go once the run is in (`films.due`). Customize, the JSON and the pictures stand together beside the law's name;
 saving a picture copies nothing, copying it is a button of its own. The film is served
@@ -3252,8 +3261,10 @@ jobs and their attempts.
 a program of its own (`operations/helper_program.py`, which the dex's writer and its compares are too: marked by process,
 host and start, so one that died is known), at the lowest priority, while the fleet runs on. It reads every row in one
 REPEATABLE READ snapshot (`Repo.one_snapshot`), so every table is of the same moment, and says its step of six in the flag
-`study_export`. A read that fails there fails the export and says why; an archive half made is never listed. The web
-process serves `var/reports/study/bundles/` and nothing else under `/reports`.
+`study_export`. A read that fails there fails the export and says why; an archive half made is never listed. From 1145 the
+archive is written into the folder's `export/`, beside its dexes, with the seconds it took in the list (`var/reports/study/bundles/index.json`, `study_bundle.listed`);
+while one is made the page tells the time left from the last one's steps and this one's pace (`study_export.timed`). The web process serves the files the list names, from
+`export/` or, for an earlier build's, from `var/reports/study/bundles/`, and nothing else under `/reports` (`study_bundle.found`). Its `evidence/operations.json` lists every video asked for, with how often it gave way (`study_operations.videos`).
 
 **`study_<id>_<utc>.zip`** (`reporting/study_bundle.py`, contract `gsd-study-bundle-2`), every member a plain file:
 
