@@ -988,6 +988,7 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
 
 
 NOT_TIMED = "no film of this folder has timed it yet"
+UNSETTLED_YET = "waits until its run has settled"
 
 
 def slots(repo) -> int:
@@ -1013,6 +1014,8 @@ def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
             known = known and left["left_seconds"] is not None
             ends.append(float(left["left_seconds"] or 0.0))
             said[film["attempt"]] = {"left": left, "expected": plan}
+        elif film.get(FIRST_ENDS):
+            said[film["attempt"]] = {"expected": plan, "waits": {"starts_in_seconds": None, "left_seconds": None, "said": UNSETTLED_YET}}
         else:
             queued.append((film["attempt"], plan))
     heapq.heapify(ends)
