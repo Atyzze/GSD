@@ -435,29 +435,33 @@ def _take_back(state: dict, record: dict) -> list[str]:
 
 def _runs_off(repo, state: dict, record: dict) -> int:
     from graph_scale_dynamics.domain.model import CandidateState
-    campaign, off = record.get("campaign"), 0
-    if campaign is None:
-        return off
-    for law in sorted(let_go(state) & _in(repo, str(campaign))):
-        done = repo.terminalize_candidate(str(campaign), law, CandidateState.STOPPED.value, f"{LET_GO_WHY} {record['bundle']}")
-        off += int((done or {}).get("jobs_cancelled") or 0)
-    return off
+    from graph_scale_dynamics.operations import push_ladder
+    if record.get("campaign") is None:
+        return 0
+    campaign, rule = str(record["campaign"]), f"{LET_GO_WHY} {record['bundle']}"
+    store, waiting = push_ladder._store(repo, campaign), lambda: int(repo.conn.execute(
+        "SELECT COUNT(*) AS k FROM jobs WHERE campaign_id=? AND kind='simulate' AND status IN ('queued','leased')", (campaign,)).fetchone()["k"])
+    before = waiting()
+    for law in sorted(let_go(state) & _in(repo, campaign)):
+        store.set_law_state(campaign, law, CandidateState.STOPPED.value, rule=rule, next_n=None)
+    return before - waiting()
 
 
 def _runs_back(repo, record: dict) -> int:
     from graph_scale_dynamics.domain.model import CandidateState
-    campaign, why = str(record.get("campaign")), f"{LET_GO_WHY} {record['bundle']}"
-    laws = [str(row["candidate_id"]) for row in repo.conn.execute(
-        "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=? AND state=? AND state_reason LIKE ?",
-        (campaign, CandidateState.STOPPED.value, f"{LET_GO_WHY}%")).fetchall()]
-    back = 0
-    for law in laws:
+    from graph_scale_dynamics.operations import push_ladder
+    if record.get("campaign") is None:
+        return 0
+    campaign, back = str(record["campaign"]), 0
+    store = push_ladder._store(repo, campaign)
+    for row in repo.conn.execute("SELECT candidate_id, state_reason FROM campaign_candidates WHERE campaign_id=? AND state=? AND state_reason LIKE ?",
+                                 (campaign, CandidateState.STOPPED.value, f"%{LET_GO_WHY}%")).fetchall():
+        law, why = str(row["candidate_id"]), str(row["state_reason"])
         if law not in {*(record.get("laws") or {}), *(record.get("laws_only") or {})}:
             continue
-        repo.set_candidate_state(law, CandidateState.PROPOSED.value, f"put back with {record['bundle']}", campaign, only_from={CandidateState.STOPPED.value})
-        back += int(repo.conn.execute(
-            "UPDATE jobs SET status='queued',error=NULL,updated_utc=? WHERE campaign_id=? AND candidate_id=? AND status='cancelled' AND error=?",
-            (utc_now(), campaign, law, why)).rowcount or 0)
+        store.set_law_state(campaign, law, CandidateState.PROPOSED.value, rule=f"put back with {record['bundle']}", next_n=None, stopped_ok=True)
+        back += int(repo.conn.execute("UPDATE jobs SET status='queued',error=NULL,updated_utc=? WHERE campaign_id=? AND candidate_id=? AND status='cancelled' AND error=?",
+                                      (utc_now(), campaign, law, why)).rowcount or 0)
     return back
 
 

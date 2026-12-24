@@ -1459,7 +1459,7 @@ mapped here joined moved to `regions_let_go`), takes again one put back (`study_
 back), lets go and reads again one replaced under its name by another laws table, says once a file it cannot read,
 and reads every other new file (`dex.absorb`, dexes one at a time as before, study bundles beside them). A study
 bundle's laws that scored nothing come in too (`laws_only`), and a dex this folder wrote is refused
-(`study_seed.own_dex`). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
+(`study_seed.own_dex`). A let-go law stays in the seeded campaign with its readings, and since 1146 its waiting runs are cancelled and a running one stops within seconds (`study_seed._runs_off`); put back, they wait again.
 
 **Since 967 no depth campaign is made.** What follows, to "A law pushed to the N limit", is how the depth campaign
 worked from 873 to 966; of it today: the spec (the ladder open to 4,194,304, the memory share) is the push's own
