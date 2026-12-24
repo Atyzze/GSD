@@ -207,6 +207,8 @@ def seed(repo, folder: Path | None, names) -> dict:
 def note_whose(repo) -> bool:
     from graph_scale_dynamics.operations import blob, focus, hand_fed, study_seed
     from graph_scale_dynamics.scheduling import pressed
+    if not callable(getattr(repo, "get_flag", None)):
+        return False
     given = {study_seed.name_of(name) for name in json.loads(repo.get_flag(hand_fed.GIVEN, "") or "[]")}
     own = [
         {"name": record["bundle"], "campaign": str(record["campaign"]), "asked": max(str(record.get(key) or "") for key in ("at", "read_again", "chosen_again_utc")),
