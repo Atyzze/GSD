@@ -19,8 +19,10 @@ def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None 
     from datetime import datetime, timedelta, timezone
     from graph_scale_dynamics.db.repo_jobs import SMALLER_SIZES_ENDED
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.scheduling import longer_runs
     from graph_scale_dynamics.scheduling.work_groups import BEHIND
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    not_now = f"AND {longer_runs.NOT_LONGER_SQL} " if campaigns and longer_runs.full(repo) else ""
     which = PRESSED_SQL.replace("requested_by", "j.requested_by") if campaigns is None else (
         f"{NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} AND j.priority<{int(BEHIND)} "
         f"AND j.campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")
@@ -29,7 +31,7 @@ def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None 
         "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
         "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' AND j.status='queued' "
         f"AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
-        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? AND {SMALLER_SIZES_ENDED} "
+        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? AND {SMALLER_SIZES_ENDED} {not_now}"
         "ORDER BY j.created_utc DESC, j.n, j.seed, j.job_id",
         (*TERMINAL_STATES, *(campaigns or ()), utc_now(), since))
     fetch = getattr(found, "fetchall", None)
