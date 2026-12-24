@@ -655,7 +655,7 @@ whole sweeps, or where it ended at the mean-degree cap. Each stage is laid out u
 keep at least half their edges, else the film cuts with a fade of three frames and says so on the frame. The head is the law page's:
 the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality (also where it is 0) and global moves, and the dimension and mean degree of the graph it starts from; under it
 the sweep, mean degree, H per node (the chain's own energy over N, with its lowest where the law has a floor), junctions, the share
-of moves accepted, the largest piece and the pieces; above the bottom plot, how many nodes have each degree, in its colour (1126). It runs no sweep past the record's end (1145); the last frame says whether the run had settled there. It runs on the fleet's engine (1126; the Python engine before). Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of what each stage
+of moves accepted, the largest piece and the pieces; above the bottom plot, how many nodes have each degree, in its colour (1126). It runs no sweep past the record's end (1145); the JSON beside it says whether the run had settled there. It runs on the fleet's engine (1126; the Python engine before). Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of what each stage
 read (`course`). The law C9 334e~03cad673~cdca from empty at N=256 on seed 15: 150 stages, 1,282 frames, its end its record's,
 in 86 s here.
 

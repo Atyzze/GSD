@@ -284,11 +284,9 @@
     return {refresh,suspend(){suspended++;generation++},resume(){suspended=Math.max(0,suspended-1)}};
   }
   function lawHref(law,campaign,query={}){
-    const [path,fragment]=route('/candidate').split('#');
-    let result=path+'?candidate='+encodeURIComponent(law??'');
-    if(campaign!=null&&campaign!==''&&String(campaign)!=='study')result+='&campaign='+encodeURIComponent(campaign);
-    for(const [key,value] of Object.entries(query))if(value!=null)result+='&'+encodeURIComponent(key)+'='+encodeURIComponent(value);
-    return result+(fragment?'#'+fragment:'');
+    const [path,fragment]=route('/law/'+encodeURIComponent(law??'')).split('#'),asked=campaign!=null&&campaign!==''&&String(campaign)!=='study'?{campaign,...query}:query;
+    const said=Object.entries(asked).filter(([,value])=>value!=null).map(([key,value])=>encodeURIComponent(key)+'='+encodeURIComponent(value)).join('&');
+    return path+(said?'?'+said:'')+(fragment?'#'+fragment:'');
   }
   async function copyText(text){
     if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
@@ -702,6 +700,35 @@
     return WORK_OF_PART[row.focus_part] || (row.design_kind === 'seed' ? 'the dex' : row.name === 'campaign-standing-controls' ? 'standing controls'
       : row.design_kind === 'blind' ? 'the blind draw' : row.hand_fed ? 'laws put in by hand' : `campaign ${id}`);
   }
+  const VIDEOS = '.cls-films', GOING_ON = new WeakSet();
+  const videosOf = group => group && typeof group.querySelectorAll === 'function' ? [...group.querySelectorAll('video')] : [];
+  function startVideo(video) {
+    if (!video.paused) return;
+    video.muted = true;
+    const started = video.play();
+    if (started && started.catch) started.catch(() => {});
+  }
+  const IN_SIGHT = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) => isIntersecting ? startVideo(target) : target.pause())) : null;
+  function playTogether(group) {
+    if (!group) return;
+    GOING_ON.add(group);
+    videosOf(group).forEach(video => {
+      if (!IN_SIGHT) return startVideo(video);
+      IN_SIGHT.unobserve(video);
+      IN_SIGHT.observe(video);
+    });
+  }
+  function playOn(group) {
+    if (!IN_SIGHT || !GOING_ON.has(group) || videosOf(group).every(video => video.paused)) return;
+    videosOf(group).forEach(video => IN_SIGHT.observe(video));
+  }
+  try {
+    document.addEventListener('play', event => {
+      const group = event.target && typeof event.target.closest === 'function' ? event.target.closest(VIDEOS) : null;
+      if (group && videosOf(group).every(video => video === event.target || video.paused)) playTogether(group);
+    }, true);
+  } catch (_) {}
   const NAMES = {laws: {}, codes: {}, at: 0, asked: null};
   const NAMES_EVERY_MS = 60000;
   function shortName(law) {
@@ -718,6 +745,7 @@
     const n = number !== undefined ? number : classOf(law);
     return `C${n ?? 0} ${shortName(law)}`;
   }
+  function lawFile(law) { return `${shortName(law)}.json`; }
   const HIT_CAP = 'hit d32 cap';
   function limitsHtml(lim,{of='its centre',startName=s=>s}={}) {
     if(!lim)return '';
@@ -1171,5 +1199,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={limitsHtml,signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={playTogether,playOn,lawFile,limitsHtml,signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();

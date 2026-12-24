@@ -159,6 +159,10 @@ function answersAt(dump, minute) {
       `1081: the dex's readings not run here are dotted lines among the chains' own solid ones, and no tab holds them: ${end.dexLines} dotted, ${end.ownLines} solid, ${end.dexTab} tab`);
     expect(end.place.includes('pushed') || end.place.includes('push'), 'the place box is still drawn');
     expect(errors.length === 0, `the page threw: ${errors.slice(0, 3).join(' | ')}`);
+    const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }),
+      page.evaluate(() => [...document.querySelectorAll('.header-controls button')].find((b) => b.textContent === 'save JSON').click())]);
+    const shown = await page.evaluate(() => document.querySelector('.hdr h1 .ensemble-code').textContent);
+    expect(shown === `C0 ${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}` && file.suggestedFilename() === `${shown.slice(3)}.json`, `the law's file is named as the page names the law, without its class: ${file.suggestedFilename()} of ${shown}`);
     const inks = await page.evaluate(() => {
       const fill = (state) => { const el = document.querySelector(`.push-seed-${state} .push-seed-fill`); return el ? getComputedStyle(el).backgroundColor : null; };
       const swatch = document.createElement('span');

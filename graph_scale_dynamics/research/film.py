@@ -13,7 +13,7 @@ import numpy as np
 
 from graph_scale_dynamics.research import film_pace
 
-CONTRACT = "gsd-film-7"
+CONTRACT = "gsd-film-8"
 STAGES = 220
 QUIET = 1000
 DOUBLINGS = 5
@@ -40,8 +40,8 @@ PIECES_APART = 1.0
 TURNS = 64
 FOLLOW = 12
 AT_A_TIME = 256
-WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1500, 1000, 290, 160, 24
-WRAP = 110
+WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1350, 900, 172, 160, 24
+ROWS_FROM, COUNTERS = 140, (1092, 1113, 1135)
 LABEL_PREFIX = "family_"
 SHOWN = {"given": "random"}
 CALLED_BEFORE = {"tesseract": "4D"}
@@ -52,7 +52,7 @@ MORE_COLOURS = ("#8a5cff", "#d7ff3d", "#ffffff", "#ff8ad8")
 KEY_MOST = 14
 SAID = ("a film of one chain of a law: its seed run again by the engine from its start to the moves its record ran, the graph read at "
         "stages spaced evenly in the logarithm of the sweeps, its first 64 sweeps in steps of a few moves and slower the more its degrees change (research/film_pace.py); refused where the stage at the record's last move is not "
-        "the record's end, and no sweep is run past it: after it the drawing alone has four seconds to come to rest, and the last frame is the graph the probes read, and says how the run ended: no edge is left, "
+        "the record's end, and no sweep is run past it: after it the drawing alone has four seconds to come to rest, and the last frame is the graph the probes read. No words mark the end on the picture: its curves lie flat. How the run ended is kept beside the film: no edge is left, "
         "its energy has stood at the lowest any graph can have under its law, no move was taken for as long as it had run before and 1,000 sweeps "
         "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
@@ -455,27 +455,14 @@ def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
     if dynamics.get("zero_temperature"):
         beta = dynamics.get("beta")
         rows.append(("temperature", "zero: a move is taken only if it does not raise the energy"
-                     + (f"; the beta drawn with the law, {float(beta):g}, is not used" if beta is not None else "")))
+                     + (f" (the beta drawn with the law, {float(beta):g}, is not used)" if beta is not None else "")))
     else:
         rows.append(("temperature", f"beta {float(dynamics.get('beta') or 0):g}"))
     locality = float(dynamics.get("locality") or 0.0)
-    rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} of the "
-                             f"edge between two neighbours of a node; the other {share(1 - locality)} are global, between any two nodes"
+    rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} between two neighbours of a node, {share(1 - locality)} global"
                  if locality > 0 else "0: none of the moves are local, every one is global, between any two nodes"))
     rows.append(("global moves", " \u00b7 ".join(f"{kind} {share(float(mix.get(kind, 0)) / total)}" for kind in ("add", "delete", "swap"))))
     return rows
-
-
-def wrapped(rows: list[tuple[str, str]], width: int = WRAP) -> list[tuple[str, str]]:
-    out = []
-    for key, text in rows:
-        while len(text) > width:
-            cut = text.rfind(" ", 0, width)
-            cut = width if cut <= 0 else cut
-            out.append((key, text[:cut]))
-            key, text = "", text[cut:].lstrip()
-        out.append((key, text))
-    return out
 
 
 def start_said(start: str, label: str | None) -> str:
@@ -495,7 +482,7 @@ def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
-    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(dynamics_rows(spec)),
+    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
             "lowest": degree_screen.floor_per_node(spec, int(n))}
 
@@ -513,7 +500,7 @@ def names_before(law: str, n: int, start: str, seed: int) -> list[str]:
 MONO = {"family": "DejaVu Sans Mono"}
 MONO_WIDE = 0.6021 * 100 / 72
 LINE_COLOUR = (0.75, 0.8, 0.9)
-DEGREE, PIECE, ACCEPTED, CARRIED = "#4dd9bf", "#ffb340", "#c79bff", "#ff9e80"
+DEGREE, PIECE, ACCEPTED = "#4dd9bf", "#ffb340", "#c79bff"
 
 
 def wide(text: str, size: float) -> float:
@@ -557,7 +544,7 @@ class Screen:
         from matplotlib.collections import LineCollection
         from matplotlib.colors import to_rgba_array
         from matplotlib.figure import Figure
-        self.head, self.last = head, course[-1]["sweeps"]
+        self.head = head
         self.colours = to_rgba_array([colour_of(degree) for degree in range(1 + max(int(np.max(c["degrees"])) for c in course))])
         figure = Figure(figsize=(WIDTH / 100, HEIGHT / 100), dpi=100, facecolor=BACKGROUND)
         self.canvas, self.figure = FigureCanvasAgg(figure), figure
@@ -574,12 +561,11 @@ class Screen:
             self._write(EDGE + wide(head["name"], 22) + 40, 70, f"the start: {head['start_said']}", color="#b3b8c7", fontsize=11.5)
         self._write(EDGE, 70, f"Hamiltonian composition \u00b7 {head['terms']} terms", color="#999ead", fontsize=9.5)
         self._write(EDGE, 98, head["label"], color="#ffdb8c", fontsize=fitting(head["label"], 14.5))
-        for line, (key, text) in enumerate(head["rows"][:6]):
+        for line, (key, text) in enumerate(head["rows"]):
             self._write(EDGE, 122 + 17 * line, key, color="#8c919f", fontsize=9)
-            self._write(140, 122 + 17 * line, text, color="#d1d6e0", fontsize=9)
-        self.state = [self._write(EDGE, y, "", color="#f2f5fa", fontsize=11, animated=True) for y in (236, 257)]
-        self.wiring = self._write(EDGE, 282, "", fontsize=10, animated=True)
-        self.after = self._write(WIDTH - EDGE, 282, "", color=CARRIED, fontsize=10, ha="right", animated=True)
+            self._write(ROWS_FROM, 122 + 17 * line, text, color="#d1d6e0", fontsize=fitting(text, 9, WIDTH - EDGE - ROWS_FROM))
+        self.state = [self._write(EDGE, y, "", color="#f2f5fa", fontsize=11, animated=True) for y in COUNTERS[:2]]
+        self.wiring = self._write(EDGE, COUNTERS[2], "", fontsize=10, animated=True)
         self.key = [self._write(EDGE, HEIGHT - STRIP - 32, "", fontsize=9.5, animated=True) for _ in range(KEY_MOST + 2)]
         strip = figure.add_axes((EDGE / WIDTH, EDGE / HEIGHT, 1 - 2 * EDGE / WIDTH, (STRIP - EDGE) / HEIGHT), facecolor=BACKGROUND)
         sweeps = np.log10([max(film_pace.FIRST_LOOK, c["sweeps"]) for c in course])
@@ -625,7 +611,6 @@ class Screen:
         self.state[0].set_text(f"sweep {swept(sweep)}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
         self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
                                f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
-        self.after.set_text(self.head["end_said"] if self.head.get("end_said") and sweep >= self.last else "")
         moved = laid["kept"] >= MORPH_KEPT
         self.wiring.set_text(f"edges kept from the stage before: {100 * laid['kept']:.1f}%"
                              + ("  \u2192 moved" if moved else "  \u2192 a new wiring: cut, not moved"))
@@ -636,7 +621,7 @@ class Screen:
             held.set(text=text, color=colour, x=across / WIDTH, fontsize=size)
             across += wide(text, size) + 16
         self.now.set_xdata([math.log10(max(film_pace.FIRST_LOOK, sweep))] * 2)
-        for artist in (self.now, *self.state, self.wiring, self.after, *self.key):
+        for artist in (self.now, *self.state, self.wiring, *self.key):
             artist.draw(renderer)
         return np.asarray(self.canvas.buffer_rgba())[:, :, :3].copy()
 
@@ -680,6 +665,8 @@ def frames(head: dict, stages: list[dict], laid: list[dict], paces: list[int] | 
 
 
 def between(one: float, other: float, share: float) -> float:
+    if one == other:
+        return float(other)
     return (one + film_pace.FIRST_LOOK) ** (1 - share) * (other + film_pace.FIRST_LOOK) ** share - film_pace.FIRST_LOOK
 
 
@@ -808,4 +795,4 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
 __all__ = ["CONTRACT", "between", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
            "cover", "decades_of", "differs", "drawn_of", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
            "frames_of", "has_cover", "header", "how_it_ends", "keep", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
-           "still_changing", "swept", "taken_up", "wide", "with_its_opening", "wrapped"]
+           "still_changing", "swept", "taken_up", "wide", "with_its_opening"]

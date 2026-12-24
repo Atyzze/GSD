@@ -27,7 +27,7 @@ def not_longer_sql(repo) -> str:
     if not sizes:
         return OTHER_STAGE_SQL
     limit = "CASE j.n " + " ".join(f"WHEN {n} THEN {seconds:.1f}" for n, seconds in sorted(sizes.items())) + f" ELSE {max(sizes.values()):.1f} END"
-    return f"({OTHER_STAGE_SQL} AND (j.attempts=0 OR {BEFORE_SQL}<{limit}))"
+    return f"({OTHER_STAGE_SQL} AND (j.lease_generation=0 OR {BEFORE_SQL}<{limit}))"
 
 
 def running(repo) -> list[dict]:

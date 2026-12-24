@@ -14,26 +14,8 @@ NO_FOLDER = "this runtime has no folder to write into, so no study bundles"
 
 
 def delete(base: Path, filename: str) -> dict:
-    from graph_scale_dynamics.reporting.study_bundle import INDEX_NAME, _atomic_write, bundles_dir, file_of, read_index
-    folder = bundles_dir(base)
-    index = read_index(base)
-    entries = index.get("bundles") or []
-    entry = next((b for b in entries if b.get("filename") == filename), None)
-    if entry is None or Path(filename).name != filename:
-        raise KeyError(filename)
-    freed, own = 0, file_of(base, entry)
-    if own.is_file():
-        freed += own.stat().st_size
-        own.unlink()
-    for name in (entry.get("svg"), entry.get("maps"), entry.get("explorer"), entry.get("gates"),
-                 entry.get("front"), entry.get("advice")):
-        target = folder / str(name or "")
-        if name and target.parent == folder and target.is_file():
-            freed += target.stat().st_size
-            target.unlink()
-    index["bundles"] = [b for b in entries if b.get("filename") != filename]
-    _atomic_write(folder / INDEX_NAME, json.dumps(index, indent=1, sort_keys=True).encode("utf-8"))
-    return {"deleted": filename, "freed_bytes": freed, "left": len(index["bundles"])}
+    from graph_scale_dynamics.reporting import study_bundle
+    return study_bundle.delete(base, filename)
 
 
 def read(db_path: str, key: str) -> dict:

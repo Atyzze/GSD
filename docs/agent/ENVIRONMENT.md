@@ -188,7 +188,7 @@ plainly, since the release has no other route. A study bundle can still be read:
 The script's steps, numbered as it numbers them:
 
 1. **Packages**: `postgresql-16` (its binaries in `/usr/lib/postgresql/16/bin`; the cluster apt creates is not used,
-   and `apt-get update` exiting non-zero does not matter: the install decides), `btop`; rustup's stable for
+   and `apt-get update` exiting non-zero does not matter: the install decides), `btop`, `zstd` (two tests read an older archive and may not skip); rustup's stable for
    root where root has no cargo (Ubuntu's cargo is too old for the PyO3 the crate uses).
 2. **The tree**: one commit of it as distributed, as root ("Baseline: Build <N> as distributed"), and `safe.directory
    '*'` in root's global git config (root clones the user's tree, and git refuses a repository another user owns).

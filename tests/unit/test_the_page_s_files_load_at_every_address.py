@@ -47,6 +47,13 @@ def test_every_file_the_shell_names_is_answered_from_every_address_it_is_served_
                     answers[path] = asked(path[len(taken_away):])[:2]
                 want = "text/css" if path.endswith(".css") else "text/javascript"
                 assert answers[path][0] == 200 and answers[path][1].startswith(want), (page, name, answers[path])
+        law = "ad81" * 16
+        for page in ("/candidate", f"/law/{law}", f"/law/{law}/"):
+            status, kind, shell = asked(outside[len(taken_away):] + page)
+            named = re.findall(r'(?:src|href)="([^"#]*assets/[^"]+)"', shell)
+            assert status == 200 and kind.startswith("text/html") and len(named) == 3 and "candidateView" in shell, page
+            assert {urlsplit(urljoin(f"http://127.0.0.1:{port}{outside}{page}", name)).path for name in named} <= set(answers), page
+        assert asked(f"{base}/law/")[0] == asked(f"{base}/law/no-law")[0] == 404
         assert {path.rsplit("/", 1)[0] for path in answers} == {outside + "/assets"}
     finally:
         server.shutdown()

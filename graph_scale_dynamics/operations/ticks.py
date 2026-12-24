@@ -15,7 +15,8 @@ FILMS = "the films deleted from video/"
 DUE = "the films whose run goes on first"
 TO_THE_END = "the runs carried on to their end"
 OWN_FILMS = "the films the folder makes by itself"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, JOINED, FILMS, DUE, TO_THE_END, OWN_FILMS)
+OWN_LOG = "the log the folder keeps by itself"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, JOINED, FILMS, DUE, TO_THE_END, OWN_FILMS, OWN_LOG)
 OWN_FILE = "ticks.py"
 
 

@@ -112,14 +112,17 @@ check('load candidate page script', () => {
 });
 
 check('956, 1081: a law opened with its tab named opens on that tab, the register\u2019s on the chains with what the dex records folded open', () => {
-  const shown = (search) => {
-    const other = { ...sandbox, location: { ...sandbox.location, search } };
+  const shown = (search, pathname = '/candidate') => {
+    const other = { ...sandbox, location: { ...sandbox.location, search, pathname } };
     other.window = other; other.globalThis = other;
     vm.createContext(other);
     try { vm.runInContext(inline.replace('__GSD_BASE_PATH_JSON__', '""'), other, { filename: 'candidate.html' }); }
     catch (error) { if (!other.renderLawScore) throw error; }
+    if (vm.runInContext('LAW_ASKED', other) !== 'ab') throw new Error(`${pathname}${search} asks for the law ${vm.runInContext('LAW_ASKED', other)}`);
     return `${vm.runInContext('lawTabShown', other)}:${vm.runInContext('DEX_OPEN', other) ? 'open' : 'folded'}`;
   };
+  for (const [at, under] of [['/law/ab', ''], ['/research/law/ab/', '']]) shown(under, at);
+  if (shown('?tab=dex', '/law/ab') !== 'chains:open') throw new Error('the law\u2019s own address names its tab too');
   const found = [shown('?candidate=ab&tab=dex'), shown('?candidate=ab&tab=nowhere'), shown('?candidate=ab'), shown('?candidate=ab&dex=4096&tab=flow'), shown('?candidate=ab&tab=flow')];
   if (found.join('|') !== 'chains:open|chains:folded|chains:folded|chains:open|flow:folded') throw new Error(`the tab a link names is the tab it opens on, a link to the dex the chains with the dex\u2019s readings open: ${found.join('|')}`);
 });
@@ -1484,10 +1487,10 @@ async function pageChecks() {
   if (nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle')).length) throw new Error('944: the header still has a push to the N limit toggle: the controls push');
   const headerSnaps = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')));
   const actions = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => hasClass(n, 'law-action')));
-  if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|save picture|copy picture' || headerSnaps.length !== 2) {
+  if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|copy picture|save picture' || headerSnaps.length !== 2) {
     throw new Error(`1145: customize, the JSON and the pictures stand together beside the law's name, in one style: ${actions.map((n) => String(n.textContent)).join('|')}`);
   }
-  if (String(headerSnaps[0].attributes.title).includes('clipboard') || !String(headerSnaps[1].attributes.title).includes('clipboard')) throw new Error('1145: saving a picture copies nothing; copying it is a button of its own');
+  if (String(headerSnaps[1].attributes.title).includes('clipboard') || !String(headerSnaps[0].attributes.title).includes('clipboard')) throw new Error('1145: saving a picture copies nothing; copying it is a button of its own');
   if (nodesWhere(root, (n) => n.tagName === 'CODE' && hasClass(n, 'hdr-hash')).length) throw new Error('944: the header still shows the short hash');
   if (nodesWhere(root, (n) => n.tagName === 'SUMMARY' && String(n.textContent).startsWith('what this law is')).length) throw new Error('944: the identity is still folded under a line');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');

@@ -98,6 +98,19 @@ def test_the_export_is_one_moment_of_the_folder_whole_and_read_by_the_bundle_s_r
     assert fleet_reading.read(held)["queued_seeds"] == {"256": 2}
 
 
+def test_a_log_kept_by_itself_takes_the_place_of_the_one_before_and_a_pressed_one_stays(folder, monkeypatch):
+    from graph_scale_dynamics.operations import study_export
+    from graph_scale_dynamics.reporting import study_bundle
+    repo, own, _blind, _law, root = folder
+    base, made = root / "var" / "reports", []
+    for hour, by_itself in ((10, True), (11, False), (12, True), (13, True)):
+        monkeypatch.setattr(study_bundle, "_utc", lambda hour=hour: f"2026-12-24T{hour}:00:00Z")
+        made.append(study_export.make(repo, own, root, by_itself=by_itself)["filename"])
+    assert [one["filename"] for one in study_bundle.listed(base)] == [made[3], made[1]] and [bool(one.get("by_itself")) for one in study_bundle.listed(base)] == [True, False]
+    assert sorted(path.name for path in (root / "export").iterdir()) == sorted([made[1], made[3]])
+    assert study_export.a_run_ended_since(repo, None) and not study_export.a_run_ended_since(repo, "2999-01-01T00:00:00Z")
+
+
 def test_an_export_that_breaks_says_why_and_lists_nothing(folder, monkeypatch):
     from graph_scale_dynamics.operations import study_export
     from graph_scale_dynamics.reporting import study_bundle, study_tables

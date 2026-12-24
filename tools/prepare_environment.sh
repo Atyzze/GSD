@@ -41,10 +41,11 @@ todo() { echo "  to do: $*"; PENDING=1; }
 stop() { echo "  FAILED: $*"; echo "stopped; fix the above and run again (every step done is skipped)"; exit 1; }
 as_user() { su "$USER_NAME" -s /bin/bash -c ". '$PREFIX' && $*"; }
 
-step "1  Packages: PostgreSQL ${GSD_PG_MAJOR:-16}, btop, and a Rust toolchain for root"
+step "1  Packages: PostgreSQL ${GSD_PG_MAJOR:-16}, btop, zstd, and a Rust toolchain for root"
 missing=""
 [ -x "$PG_BIN/postgres" ] && [ -x "$PG_BIN/initdb" ] || missing="$missing postgresql-${GSD_PG_MAJOR:-16}"
 command -v btop >/dev/null || missing="$missing btop"
+command -v zstd >/dev/null || missing="$missing zstd"
 if [ -z "$missing" ]; then done_ "packages present"
 elif [ "$CHECK" = 1 ]; then todo "apt-get install$missing"
 else

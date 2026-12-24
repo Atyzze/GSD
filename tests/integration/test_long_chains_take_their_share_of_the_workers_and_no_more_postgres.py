@@ -32,7 +32,7 @@ def _went_on(repo, job: str, *spent: float, since: str | None = None) -> None:
     for number, seconds in enumerate(spent, 1):
         repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc,finished_utc,wall_seconds) VALUES(?,?,?,'2026-12-24T00:00:00Z','2026-12-24T00:30:00Z',?)",
                           (f"{job}-{number}", job, number, seconds))
-    repo.conn.execute("UPDATE jobs SET attempts=? WHERE job_id=?", (len(spent) + bool(since), job))
+    repo.conn.execute("UPDATE jobs SET lease_generation=? WHERE job_id=?", (len(spent) + bool(since), job))
     if since:
         repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc) VALUES(?,?,?,?)", (f"{job}-now", job, len(spent) + 1, since))
         repo.conn.execute("UPDATE jobs SET status='leased' WHERE job_id=?", (job,))
@@ -107,3 +107,26 @@ def test_after_an_hour_a_long_run_gives_its_place_to_one_that_has_run_less(one_r
     assert pause_attempt_class(longer_runs.YIELD_REASON) == pause_attempt_class("gave its slot to the mode the fleet is in")
     repo.conn.execute("UPDATE attempts SET started_utc=? WHERE finished_utc IS NULL", (_ago(1800),))
     assert longer_runs.makes_way(repo, rows[1]) is None, "its hour is not over"
+
+
+def test_a_long_run_that_gave_its_slot_up_stays_long_and_the_rest_gets_the_slot(one_run_each):
+    from graph_scale_dynamics.scheduling import longer_runs
+    repo, W, of = one_run_each
+    slow = of(8, 0.31)
+    for at in range(8):
+        job = W.claim_simulation_for_owner(repo, f"executor-{at}")
+        repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc) VALUES(?,?,1,?)", (f"{job['job_id']}-1", job["job_id"], _ago(800 + at)))
+    rest, turns = of(40, 0.51), 0
+    for turn in range(2, 6):
+        for at, row in enumerate(repo.conn.execute("SELECT * FROM jobs WHERE status='leased' ORDER BY lease_owner").fetchall()):
+            job = dict(row)
+            if longer_runs.makes_way(repo, job) is None:
+                continue
+            repo.conn.execute("UPDATE attempts SET finished_utc=?, wall_seconds=800, error_class='preempted_fleet_mode' WHERE job_id=? AND finished_utc IS NULL", (_ago(0), job["job_id"]))
+            assert repo.finish_job(job["job_id"], job["lease_owner"], job["lease_generation"], "queued", spent=False)
+            given = W.claim_simulation_for_owner(repo, job["lease_owner"])
+            repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc) VALUES(?,?,?,?)", (f"{given['job_id']}-{turn}-{at}", given["job_id"], turn, _ago(200)))
+            assert given["job_id"] in rest, "study 201, 2026-12-24 14:00 to 15:37: the runs of two laws gave their slot up 426 times, and each took it again within the second while 5,721 waited"
+            turns += 1
+    assert turns == 6 and len(longer_runs.running(repo)) == longer_runs.most(repo) == 2, "a quarter of the workers stays with the long ones"
+    assert {row["job_id"] for row in longer_runs.waiting(repo)} < set(slow) and len(longer_runs.waiting(repo)) == 6

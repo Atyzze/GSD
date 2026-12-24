@@ -113,11 +113,33 @@ def test_a_run_cut_anywhere_is_the_same_run(trial):
     to = whole["last"] if whole["ended"] == "events" else to
     cuts = sorted(draw.uniform(0, to) for _ in range(12)) + [to]
     edges, last, told = [], 0.0, []
-    for cut in cuts:
+    for place, cut in enumerate(cuts):
+        if place % 2:
+            Q.let_go()
         part = Q.run(law, n, draw.sample([tuple(draw.sample(pair, 2)) for pair in edges], len(edges)), 11 + trial, moves_to=float(int(cut)), last=last, log=True, most=most)
         edges, last, told = part["edges"], part["last"], told + part["log"]
     assert told == whole["log"] and last == whole["last"], "whatever the order its edges are given in, and wherever it was stopped"
     assert {frozenset(pair) for pair in edges} == {frozenset(pair) for pair in whole["edges"]}
+
+
+@pytest.mark.parametrize("trial", range(4))
+def test_what_it_remembers_of_a_place_is_what_it_would_weigh_there(trial):
+    draw = random.Random(40 + trial)
+    law = _law([("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0)] if trial % 2 else [("degree_anchor", {"k": 4}, 2.6), ("square_count", {}, -5.0), ("square_edge_overlap", {}, 0.05)],
+               beta=2.0, cold=trial > 1, locality=0.3 * (trial // 2))
+    n = 30
+    edges = Q.run(law, n, [], trial, moves_to=1e6, most=400)["edges"]
+    Q.let_go()
+    kept = Q.run(law, n, edges, 7, moves_to=1e15, most=600, log=True)
+    assert Q.run(law, n, edges, 7, moves_to=1e15, most=600, check=True)["last"] == kept["last"], "bucket by bucket, the moves held are those of a graph weighed afresh"
+    last, on = 0.0, edges
+    for at in sorted(draw.sample(range(1, max(2, kept["events"])), min(25, max(1, kept["events"] - 1)))):
+        part = Q.run(law, n, on, 7, moves_to=1e15, last=last, most=at - sum(when <= last for when, _e, _m in kept["log"]), log=True)
+        on, last = part["edges"], part["last"]
+        Q.let_go()
+    rest = Q.run(law, n, on, 7, moves_to=1e15, last=last, most=600, log=True)["log"]
+    done = sum(when <= last for when, _e, _m in kept["log"])
+    assert rest[:len(kept["log"]) - done] == kept["log"][done:]
 
 
 def test_the_chance_of_the_next_move_is_the_sum_of_its_moves():

@@ -65,6 +65,11 @@ def test_a_law_changed_by_hand_is_saved_as_its_own_and_every_start_of_it_is_queu
     assert again["queued"] == 1 and [job["seed"] for job in _jobs(repo, law) if (job["n"], job["start"]) == (64, "empty")] == [0, 1], "saved again, it runs one more seed"
     [entry] = H.reading(repo)["laws"]
     assert entry["from"] == base and entry["note"] == "does it make space?" and len(entry["runs"]) == 17 and entry["going"]
+    many = focus_route.act(repo, {"do": "craft", "from": base, "spec": SQUARES, "sizes": [64], "starts": ["fcc"], "seeds": H.SEEDS_AT_ONCE})["crafted"]
+    seeds = [job["seed"] for job in _jobs(repo, base) if (job["n"], job["start"]) == (64, "fcc")]
+    assert many["law"] == base and many["queued"] == 32 and len(set(seeds)) == len(seeds) >= 32, "a law as it stands is given many fresh seeds at once"
+    with pytest.raises(ValueError, match="one to 32 at a time"):
+        focus_route.act(repo, {"do": "craft", "from": base, "spec": SQUARES, "sizes": [64], "seeds": 33})
 
 
 def test_each_run_of_it_is_filmed_once_it_is_in_and_a_stop_lets_the_rest_go(folder, monkeypatch):

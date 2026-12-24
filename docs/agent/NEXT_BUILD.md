@@ -1,4 +1,4 @@
-# The next build is 1147
+# The next build is 1148
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,19 +11,44 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1147: faster still, and larger
+## 1148 and on: the laws that fold sheets, first faster, then mapped whole
 
-1146 makes no refused move while nearly every move is refused (`research/quiet_moves.py`, `services/worker/quiet_phase.py`; `docs/ARCHITECTURE.md`, "The quiet phase"): `a283415b` at N=64 ends in 3 to 30 s from every start where the vector engine takes up to half an hour. What is left, in the
-order of what it would save:
+The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
+first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
 
-- **Past N=1,024.** A change costs about 1.5 ms at N=64, 5 at 256, 32 at 1,024 and 700 at 4,096, on the sandbox. At 4,096 nearly all of it is the swaps of two edges far from each other, each held by itself: their chance depends on the two edges' losses alone, and those take few values, so they can be
-  counted by pairs of losses. Then `quiet_phase.LARGEST` can rise.
-- **Graphs seen before.** At N=64 half the changes lead back to a graph held in memory; at N=256 one in fifty, because places far apart change on their own. A memory of places rather than of whole graphs would find them.
-- **When a run goes over.** The line is told from the law and the graph's size and density, and is off by up to ten times for some laws (`quiet_phase.tries_a_change`). The work of weighing one graph, counted as it is weighed, would tell it better, if it can be made not to depend on how the run was cut.
-- **A seed pressed for has no end and gives way to nothing.** On the Custom page a stop ends a law's runs (1146); on a law's page a pressed seed that takes days cannot be taken back.
-- **The end by its share.** A run that wanders between a few graphs above the lowest energy still ends by the share of its moves taken ("level"); with the chance of each move known it could be told whether a way down is open.
+**First, faster.** Refused moves cost nothing since 1146, so what is left is the changes a run makes on its way: 563,000 for `a283415b` at N=256 (one seed). In the order they look worth trying, none tried yet:
 
-**Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
+- **Say which equivalence is kept.** The same ends as often (any moves that keep the balance of the law's own energy and temperature do that, proven once and checked on small graphs counted whole, as `tools/boltzmann_known_answers.py` does) is not the same way there. A faster way may be used for where a law ends, never to say how long it takes to get there.
+- **A move that turns a link in its sheet**: one link out and one in, in one move. Today it takes two, and the graph must pass through a hole between them, which costs energy; where a sheet is closed but folded wrongly, everything waits for that.
+- **Copies at several temperatures that trade places** (tempering): the warm ones cross, the cold one is the law as drawn, its ends as often as before. At N=64 beta 3.5 with half the moves swaps was some 7 times faster in the middle and 45 times for the slowest tenth.
+- **A run that shuttles among a few graphs**: work out where it leaves them and when, in one step, from their chances. That is exact in law, the way there included.
+
+**Then the map**, study 202:
+
+- **Many seeds** of both laws: from all eight starts at N=64 and 256, and what a few cores can carry at 1,024. `a283415b` in 1146's trial: 3 to 33 s a run at N=64, 13 to 15 minutes at 256 (one seed), some six days at 1,024 (told from the growth, not run).
+- **Every part moved, one at a time, until it stops making a sheet** (15:45: "sweep all its ingredients to find its boundaries"): the weights, the degree it is anchored to, temperature, share of swaps, locality; then a term taken out, and one put in. What a sandbox found so far: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
+  1138's sweep (`research/limit_sweep.py`, `limits.limit_sweeps_share`) moves one parameter at a time at zero temperature and N=1,024; this wants a finite temperature and N=64 and 256, so it is made general, not made twice.
+- **What each run ended as, said by `research/closed_sheets.py`**: the probes refuse everything under 256 nodes and long thin sheets above it. It reads the last graph in the worker that holds it, since none is stored.
+- **First its criterion**: which share of seeds makes a sheet and by when, for each law as drawn; what counts as an edge; what is read of `closed_sheets`, from its known answers.
+
+Until then the Custom page gives 32 seeds a press (1147), and a folder whose `import/` holds no dex checks none.
+
+## Beside it: the log and the dex as a stream
+
+The operator, 2026-12-24 16:17: "auto generate/store/append it instead of doing it all retroactively, proactively maintain that record over time instead?"; 16:20: "same for the dex ... not needing to 'generate' reports ever, it is a continous self managed stream". 1147 lets the folder make its log by itself, as it does its dex; both are written whole each time. To settle first: which rows are final when a run ends and which
+come later (its probes' readings, a decision, a class), so that a file is only ever added to; what a reader sees of a file half a line long after a stop; and that the readers of `tools/` read a day's files as they read an archive. The rows exist (`operations/rows.py`, `reporting/study_tables.py`).
+
+## What 1147 left, by what it is worth
+
+**`docs/agent/HANDOVER_1147.md` has all of it**: what was measured, how a run ends today, what went wrong, the scripts.
+
+- **End a run that goes round**, at zero temperature: `research/level_shapes.py` proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own.
+- **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let the sheet reader stand beside the probes.
+- **Pressed runs hold what they take.** A run pressed for, those of the Custom page among them, gives way to nothing and has no end: in 201's log of 16:28 sixteen runs of one law made by hand had held all sixteen workers for 51 minutes. Whether a pressed run should share once it is long (`longer_runs`) is asked of the operator.
+- **Runs at a very low finite temperature that had not settled after an hour and a half**, which does not say they never will: `20a19e01` (beta 72) and `e7a28ea0` (beta 13) at N=64, 14 runs, eleven of them past 100 minutes. What do they do all that time? If they go round among a few shapes as `8c17~d9612e26~d484` does at zero, `level_shapes` can say so there, though not prove an end.
+- **A cheaper change in the quiet phase** yet, and then sizes above 1,024.
+
+**201's first log** (2026-12-24 16:28) is read in 1147's notes. **Read first, if a later one or one of 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
 
 **What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
 engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days
@@ -35,22 +60,12 @@ size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the 
 The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at 1145 (its notes); a later one, or 199's, is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
 
-**Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
 **What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
 Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
 **The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.
 
 **The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
 not over a folder that runs.
-
-**What 1142 leaves open.** A finite temperature: there the random number sets each move's bound, so a run's range is narrow (13% of runs told, against half and more). The temperature, the locality and the share of swaps are still stepped.
-
-**What 1141 leaves open.** The regions where a law should empty by its degrees, or lock nothing and end as a web, hold many classes. What tells those apart is not the lock and not the least degree: look at the cheapest move from each start that can
-move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of them of one law), and at how far a start gets before it stops. A region with one class is where a law need not be run at all: `docs/roadmap/science/known_before_it_runs.md`.
-
-**What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
-If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
-which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
 
 ## What every log is read for
 

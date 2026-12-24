@@ -105,6 +105,35 @@ def listed(base: Path) -> list[dict]:
     return [dict(entry, seconds=seconds_of(entry), there=file_of(base, entry).is_file()) for entry in read_index(base).get("bundles") or []]
 
 
+def delete(base: Path, filename: str) -> dict:
+    folder = bundles_dir(base)
+    index = read_index(base)
+    entries = index.get("bundles") or []
+    entry = next((b for b in entries if b.get("filename") == filename), None)
+    if entry is None or Path(filename).name != filename:
+        raise KeyError(filename)
+    freed, own = 0, file_of(base, entry)
+    if own.is_file():
+        freed += own.stat().st_size
+        own.unlink()
+    for name in (entry.get("svg"), entry.get("maps"), entry.get("explorer"), entry.get("gates"),
+                 entry.get("front"), entry.get("advice")):
+        target = folder / str(name or "")
+        if name and target.parent == folder and target.is_file():
+            freed += target.stat().st_size
+            target.unlink()
+    index["bundles"] = [b for b in entries if b.get("filename") != filename]
+    _atomic_write(folder / INDEX_NAME, json.dumps(index, indent=1, sort_keys=True).encode("utf-8"))
+    return {"deleted": filename, "freed_bytes": freed, "left": len(index["bundles"])}
+
+
+def drop_those_before(base: Path, filename: str) -> list[str]:
+    gone = [entry["filename"] for entry in read_index(base).get("bundles") or [] if entry.get("by_itself") and entry["filename"] != filename]
+    for name in gone:
+        delete(base, name)
+    return gone
+
+
 def read_index(base: Path) -> dict:
     path = bundles_dir(base) / INDEX_NAME
     try:
@@ -270,7 +299,7 @@ READING = ("One folder is one study. tables/ holds the folder's rows: every law,
            "Everything is read in one snapshot of the database while the fleet runs on.")
 
 
-def build(var: Path, repo, *, on_step=None) -> dict:
+def build(var: Path, repo, *, on_step=None, by_itself: bool = False) -> dict:
     from graph_scale_dynamics.domain.clock import name_stamp
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import study
@@ -335,9 +364,11 @@ def build(var: Path, repo, *, on_step=None) -> dict:
     entry = {"filename": target.name, "folder": KEPT_IN, "seconds": round(sum(clock.seconds.values()), 1), "study_id": sid, "built_utc": built, "bytes": target.stat().st_size,
              "sha256": digest.hexdigest(), "build_number": BUILD_NUMBER,
              "campaigns": [{key: record.get(key) for key in ("campaign_id", "name", "state", "laws", "graphs")} for record in records],
-             "steps": [{"step": key, "words": words, "seconds": clock.seconds.get(key)} for key, words in STEPS]}
+             "steps": [{"step": key, "words": words, "seconds": clock.seconds.get(key)} for key, words in STEPS], **({"by_itself": True} if by_itself else {})}
     index = read_index(base)
     index["bundles"] = [entry] + [b for b in index.get("bundles") or [] if b.get("filename") != entry["filename"]]
     index.update(contract=STUDY_BUNDLE_CONTRACT, study_id=sid, updated_utc=built)
     _atomic_write(folder / INDEX_NAME, json.dumps(index, indent=1, sort_keys=True).encode("utf-8"))
+    if by_itself:
+        drop_those_before(base, entry["filename"])
     return entry

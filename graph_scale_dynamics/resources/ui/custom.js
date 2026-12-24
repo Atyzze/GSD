@@ -46,7 +46,7 @@
 
   function runHtml(){
     const names=Object.keys(held.starts||{}).length?held.starts:START_NAME,every=Object.keys(names),on=starts||every,at=sizes||held.first,ready=check&&!check.error&&!check.problems.length&&!checking;
-    return `<div class=eng-ask>${held.sizes.map(n=>`<label class=eng-tick><input type=checkbox data-cst-size="${n}"${at.includes(n)?' checked':''}> N=${num(n)}</label>`).join('')}<label>seeds <select id=customSeeds class=gsd-control>${[1,2,3,4].map(n=>`<option${n===seeds?' selected':''}>${n}</option>`).join('')}</select></label><label class=eng-tick title="each run is visualized once it has settled: made again from its first move to its last and drawn as it goes"><input type=checkbox id=customFilm${film?' checked':''}> visualize each run</label></div>
+    return `<div class=eng-ask>${held.sizes.map(n=>`<label class=eng-tick><input type=checkbox data-cst-size="${n}"${at.includes(n)?' checked':''}> N=${num(n)}</label>`).join('')}<label>seeds <select id=customSeeds class=gsd-control>${[1,2,3,4,8,16,32].map(n=>`<option${n===seeds?' selected':''}>${n}</option>`).join('')}</select></label><label class=eng-tick title="each run is visualized once it has settled: made again from its first move to its last and drawn as it goes"><input type=checkbox id=customFilm${film?' checked':''}> visualize each run</label></div>
       <div class=eng-ask>${every.map(s=>`<label class=eng-tick><input type=checkbox data-cst-start="${esc(s)}"${on.includes(s)?' checked':''}> ${esc(START_NAME[s]||names[s]||s)}</label>`).join('')}</div>
       <div class=eng-ask><input id=customNote class="gsd-control cst-note" maxlength=300 placeholder="a note: what you expect of it" value="${esc(note)}"><button type=button class=gsd-control id=customRun data-admin-write=""${!ready||acting||!held.focus||!at.length||!on.length?' disabled':''}>save and run</button> <span class=muted>${held.focus?`${num(at.length*on.length*seeds)} runs, before the fleet's other work`:'this folder has no study under way: a law is run by one'}</span></div>`}
 
@@ -124,7 +124,7 @@
   function drawLaws(){
     const laws=held.laws||[],host=put('customLaws',laws.length?laws.map(lawHtml).join(''):'<div class=empty>no hand-crafted law in this folder yet</div>');
     each(host,'[data-cst-stop]',b=>{b.onclick=()=>act({do:'craft_stop',law:b.dataset.cstStop})});
-    each(host,'[data-cst-save]',b=>{b.onclick=()=>{const law=(held.laws||[]).find(one=>one.law===b.dataset.cstSave);if(law)saveFile([law.saved],`${SYS.lawName(law.law).replace(/^\S+ /,'').replace(/[^0-9A-Za-z._-]+/g,'_')}.json`)}});
+    each(host,'[data-cst-save]',b=>{b.onclick=()=>{const law=(held.laws||[]).find(one=>one.law===b.dataset.cstSave);if(law)saveFile([law.saved],SYS.lawFile(law.law))}});
     const all=document.getElementById('customSaveAll');
     if(all){all.hidden=laws.length<2;all.onclick=()=>saveFile((held.laws||[]).map(law=>law.saved),'hand_crafted_laws.json')}
     each(host,'[data-cst-open]',a=>{a.onclick=event=>{event.preventDefault();open(a.dataset.cstOpen)}})}
