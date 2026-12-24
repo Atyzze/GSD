@@ -204,9 +204,11 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo, again=bool(body.get("again")))
-    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    root = blobs_of(folder_root())
-    return focus.act(repo, body, video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
+    if do == "film":
+        from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+        root = blobs_of(folder_root())
+        return focus.act(repo, body, video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
+    return focus.act(repo, body)
 
 
 def top(repo) -> dict:
