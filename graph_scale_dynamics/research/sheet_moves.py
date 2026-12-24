@@ -25,6 +25,7 @@ FLAGS = (*Q.FLAGS, "-mavx512f", "-mavx512bw", "-mavx512dq", "-mavx512vl", "-mbmi
 LEFT_OUT, LOGGED, KINDS, ENDED = Q.LEFT_OUT, Q.LOGGED, Q.KINDS, Q.ENDED
 SAID = ("the quiet engine's runs to the last bit, for graphs small enough that a node's links to all the others are one register: the price of every exchange of two links is a sum of rows looked up, thirty-two at a time, "
         "and the whole graph is weighed afresh after each change")
+_USED: list[ctypes.CDLL] = []
 _WHOLE, _REAL, _LONG = (np.ctypeslib.ndpointer(kind, flags="C") for kind in (np.int32, np.float64, np.int64))
 
 
@@ -66,6 +67,7 @@ def _library(nodes: int, quicker: bool) -> ctypes.CDLL:
     library.gsd_sheet_told.argtypes, library.gsd_sheet_told.restype = [at(ctypes.c_int64), at(ctypes.c_int64)], None
     library.gsd_sheet_run.argtypes = [*graph, ctypes.c_uint64, whole, real, ctypes.c_int64, whole, real, ctypes.c_char_p, whole, _REAL, _REAL, ctypes.c_void_p, ctypes.c_void_p, _WHOLE, at(whole), at(real), at(real),
                                       at(ctypes.c_int64), at(real), _LONG, at(whole)]
+    _USED.append(library)
     return library
 
 
@@ -103,9 +105,8 @@ def told(n: int) -> dict:
 
 
 def let_go() -> None:
-    for size in SIZES:
-        if not lacking():
-            _held_by(size).gsd_sheet_let_go()
+    for library in _USED:
+        library.gsd_sheet_let_go()
 
 
 def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0.0, most: int = heat_bath.NO_LIMIT, cap: float | None = None, most_edges: int | None = None, seconds: float = heat_bath.FOREVER,

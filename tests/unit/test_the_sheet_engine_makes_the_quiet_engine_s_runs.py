@@ -77,6 +77,18 @@ def test_it_holds_the_same_moves_each_with_the_same_change_and_chance(law):
 
 
 @NEEDS_IT
+@pytest.mark.parametrize("mix", [(0.0, 0.5, 0.5), (0.5, 0.0, 0.5), (0.0, 0.0, 1.0), (0.5, 0.5, 0.0)])
+def test_so_it_does_where_a_kind_of_move_is_never_asked_for(mix):
+    draw = random.Random(21)
+    for law, locality, cold, n in itertools.product((SQUARES, TRIANGLES), (0.0, 0.4), (False, True), (14, 64)):
+        law = copy.deepcopy(law)
+        law["dynamics"].update(locality=locality, zero_temperature=cold, move_mix=dict(zip(("add", "delete", "swap"), mix, strict=True)))
+        edges = _graph(draw, n, 5)
+        assert _named(S.moves(law, n, edges)) == _named(Q.moves(law, n, edges)), (locality, cold, n)
+        _same(Q.run(law, n, edges, 3, moves_to=1e12, most=20, log=True), S.run(law, n, edges, 3, moves_to=1e12, most=20, log=True))
+
+
+@NEEDS_IT
 @pytest.mark.parametrize("trial", range(6))
 def test_what_an_exchange_changes_is_what_a_whole_count_says(trial):
     draw = random.Random(50 + trial)
@@ -192,6 +204,13 @@ def test_a_stop_is_heard(tmp_path):
     stop.touch()
     found = S.run(TRIANGLES, 64, [], 1, moves_to=1e300, stop_file=stop)
     assert found["ended"] == "stopped" and found["events"] > 0
+
+
+@NEEDS_IT
+def test_letting_go_builds_nothing(monkeypatch):
+    S.moves(SQUARES, 12, [])
+    monkeypatch.setattr(S, "_library", lambda *_a: pytest.fail("a size nobody used is not compiled to be let go"))
+    S.let_go()
 
 
 def test_it_is_offered_only_where_the_processor_and_the_law_allow_it(tmp_path, monkeypatch):

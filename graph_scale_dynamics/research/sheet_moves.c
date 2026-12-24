@@ -29,7 +29,7 @@ typedef struct { int16_t at[LINKS]; } __attribute__((aligned(64))) Line;
 typedef struct { uint32_t at[BLOCKS]; } __attribute__((aligned(64))) Marks;
 typedef struct { int triangle, square, four, triangle_pair, square_pair; } Price;
 typedef struct { uint8_t u, v; uint16_t on[3]; } Square;
-typedef struct { __m128i split; int64_t of; int64_t spare; } Weight;
+typedef struct { __m128i split; int64_t of; } Weight;
 typedef struct {
     uint64_t name;
     int m, narrow, segment_room;
@@ -45,7 +45,7 @@ typedef struct {
 typedef struct {
     uint64_t row[NODES][NODES / 64], name;
     int n, m, sets, whole_weights, triangles, last_swap, first_toggle, last_toggle[2], degree[NODES], first[NODES + 1], price_loss[SETS][LINKS], term[SETS];
-    double unit, last_change;
+    double unit;
     Graph law;
     Price price[SETS];
     int16_t step[NODES + 2];
@@ -54,7 +54,7 @@ typedef struct {
     Line from, to, near_from, code[2], naming[2];
     int window[BLOCKS];
     Row cn[NODES], walk[NODES], pairs_of[NODES], pairs_back[NODES], beside_squares[NODES], on_squares[NODES], reach_squares[NODES], beside_triangles[NODES], on_triangles[NODES], four[NODES];
-    Row put_in[SETS][NODES], of_link[SETS][LINKS][2], turned[32][2], leaning_to[LINKS];
+    Row put_in[SETS][NODES], of_link[SETS][LINKS][2], turned[32][2], leaning_to;
     Line across_room[SETS][2][NODES], cn_room[2][NODES], extra[AHEAD][SETS][2], shared[AHEAD];
     Marks at_from[NODES], at_to[NODES], shut_from[NODES], shut_to[NODES];
     int square[LINKS], triangle[LINKS], square_from[LINKS + 1];
@@ -316,7 +316,7 @@ static inline __attribute__((always_inline)) void link_prices(Sheet *e, int set,
             if (u != q && many) for (int i = 0; i < WIDE; i++) sum[i] = sub(sum[i], mul(at(e->cn[u].at, i), all(many)));
         }
         if (e->triangles) {
-            Row *less = &e->leaning_to[0];
+            Row *less = &e->leaning_to;
             for (int i = 0; i < WIDE; i++) put(less->at, i, _mm512_setzero_si512());
             for (int k = 0; k < e->degree[q]; k++) {
                 int v = e->near[q][k], many = 0;
@@ -604,20 +604,23 @@ static int farthest_step(const Sheet *e, double least) {
     return found;
 }
 
+static double tilt_of(const Sheet *e, int way) { return e->law.cold ? 1 : way == DELETES ? e->now.down : e->now.up; }
+static int ever(const Sheet *e, int way) { return (way == DELETES ? e->now.del : e->now.add) > 0 && tilt_of(e, way) > 0; }
+
 static void toggle_bounds(Sheet *e) {
-    double near;
     for (int way = 0; way < 2; way++) {
-        int found = farthest_step(e, e->law.cold ? LEAST : LEAST / fmax(1, 4 * (way == DELETES ? e->now.down : e->now.up)) / 2);
-        while (found > -MIDDLE && !(chance_of(e, way, taken_of(e, found + MIDDLE), 0, &near) > 0)) found--;
+        double tilt = tilt_of(e, way);
+        int found = farthest_step(e, e->law.cold ? LEAST : LEAST / fmax(1, 4 * tilt) / 2);
+        while (found > -MIDDLE && taken_of(e, found + MIDDLE) < LEAST && tilt * taken_of(e, found + MIDDLE) < LEAST) found--;
         e->last_toggle[way] = found;
     }
     int first = e->last_toggle[ADDS];
-    while (first > -MIDDLE && (e->law.cold ? 1 : e->now.up) * taken_of(e, first + MIDDLE) < 1) first--;
+    if (ever(e, ADDS)) while (first > -MIDDLE && tilt_of(e, ADDS) * taken_of(e, first + MIDDLE) < 1) first--;
     e->first_toggle = first;
 }
 
 static void whole_toggles(Sheet *e, Held *h) {
-    int n = e->n, edge = (int)(e->law.coupling[EDGES] / e->unit), adds = e->law.locality > 0 || e->now.add > 0, deletes = e->law.locality > 0 || e->now.del > 0;
+    int n = e->n, edge = (int)(e->law.coupling[EDGES] / e->unit), adds = e->law.locality > 0 || ever(e, ADDS), deletes = e->law.locality > 0 || ever(e, DELETES);
     Row steps, one;
     for (int i = 0; i < NODES; i++) steps.at[i] = i < n ? e->step[e->degree[i]] : 0;
     for (int a = 0; a + 1 < n; a++) {
@@ -767,7 +770,7 @@ static void narrow_toggles(Sheet *e, Held *h, __m128i *sum) {
     int n = e->n, edge = (int)(e->law.coupling[EDGES] / e->unit), first = e->first_toggle, classes = e->last_toggle[ADDS] - first + 1;
     Row steps;
     for (int i = 0; i < NODES; i++) steps.at[i] = i < n ? e->step[e->degree[i]] : 0;
-    if (e->now.add > 0 && classes > 0) {
+    if (ever(e, ADDS)) {
         __m512i last = all(e->last_toggle[ADDS]), least = all(first), nodes = _mm512_set_epi16(31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
         memset(e->tally, 0, sizeof(uint32_t) * BUCKETS * (size_t)classes);
         for (int a = 0; a + 1 < n; a++) {
@@ -788,7 +791,7 @@ static void narrow_toggles(Sheet *e, Held *h, __m128i *sum) {
         }
         tallied(e, ADDS, first, classes);
     }
-    if (e->now.del > 0) {
+    if (ever(e, DELETES)) {
         room_in(e, h, e->m);
         for (int j = 0; j < e->m; j++) {
             int a = e->c[j], b = e->d[j], p = -e->price_loss[0][j] - edge - e->step[e->degree[a] - 1] - e->step[e->degree[b] - 1], in = e->toggle_in[a][b];

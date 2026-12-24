@@ -32,7 +32,7 @@ def near_one(draw) -> tuple[str, str, dict]:
         law["terms"].append({"op": op, "params": params, "coeff": {"c0": round(draw.uniform(0.05, 0.3), 2), "scale": "one"}})
     law["dynamics"].update(beta=draw.choice([4.0, 4.0, 2.5, 1.0, 0.7, 8.0]), zero_temperature=draw.random() < 0.15, locality=draw.choice([0.0, 0.0, 0.0, 0.3, 0.7]))
     if draw.random() < 0.3:
-        law["dynamics"]["move_mix"] = {"add": draw.choice([0.3, 0.5]), "delete": draw.choice([0.3, 0.4]), "swap": draw.choice([0.05, 0.4, 0.0])}
+        law["dynamics"]["move_mix"] = dict(zip(("add", "delete", "swap"), draw.choice([(0.3, 0.3, 0.4), (0.5, 0.4, 0.05), (0.5, 0.5, 0.0), (0.0, 0.5, 0.5), (0.5, 0.0, 0.5)]), strict=True))
     return name, kind, law
 
 
