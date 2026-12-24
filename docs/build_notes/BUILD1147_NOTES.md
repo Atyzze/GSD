@@ -61,4 +61,4 @@ The operator, 16:17: "perhaps we should instead auto generate/store/append it in
 
 ## Verification
 
-GATE_RESULT
+5629 passed in 3075.41s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.04s (0:03:03)
