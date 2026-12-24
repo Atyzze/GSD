@@ -34,6 +34,7 @@ FULL_AT, SMALLEST = 0.25, 0.25
 ENCODER_THREADS = 2
 FPS = 30
 PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
+POINTS_A_PIECE = 2
 MORPH_KEPT = 0.5
 SETTLE = 40
 LAID_FROM = 12
@@ -125,6 +126,10 @@ def by_the_reference(wrapped):
     return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
 
 
+def without_its_course(checkpoint: dict) -> dict:
+    return dict(checkpoint, chains=[dict(chain, trajectory=(chain.get("trajectory") or [])[-1:]) for chain in checkpoint["chains"]])
+
+
 class Chain:
 
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
@@ -150,8 +155,8 @@ class Chain:
 
     def _on(self, sweeps: int) -> dict:
         began, before = time.monotonic(), self.at
-        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
-        self.checkpoint, self.at = envelope["sampling_checkpoint"], int(sweeps)
+        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, record_points=POINTS_A_PIECE, **self.given)
+        self.checkpoint, self.at = without_its_course(envelope["sampling_checkpoint"]), int(sweeps)
         self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
         return self._stage(self.checkpoint, int(sweeps))
 
