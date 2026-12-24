@@ -53,9 +53,9 @@ typedef struct {
     uint16_t link[NODES][NODES];
     Line from, to, near_from, code[2], naming[2];
     int window[BLOCKS];
-    Row ones[NODES], cn[NODES], walk[NODES], pairs_of[NODES], pairs_back[NODES], beside_squares[NODES], on_squares[NODES], reach_squares[NODES], beside_triangles[NODES], on_triangles[NODES], four[NODES];
-    Row put_in[SETS][NODES], of_link[SETS][LINKS][2], turned[LINKS + 32][2], leaning_to[LINKS];
-    Line across_room[SETS][2][NODES], cn_from[NODES], cn_to[NODES], extra[AHEAD][SETS][2], shared[AHEAD];
+    Row cn[NODES], walk[NODES], pairs_of[NODES], pairs_back[NODES], beside_squares[NODES], on_squares[NODES], reach_squares[NODES], beside_triangles[NODES], on_triangles[NODES], four[NODES];
+    Row put_in[SETS][NODES], of_link[SETS][LINKS][2], turned[32][2], leaning_to[LINKS];
+    Line across_room[SETS][2][NODES], cn_room[2][NODES], extra[AHEAD][SETS][2], shared[AHEAD];
     Marks at_from[NODES], at_to[NODES], shut_from[NODES], shut_to[NODES];
     int square[LINKS], triangle[LINKS], square_from[LINKS + 1];
     Square squares[SQUARES_HELD];
@@ -81,8 +81,11 @@ static inline __m512i add(__m512i x, __m512i y) { return _mm512_add_epi16(x, y);
 static inline __m512i sub(__m512i x, __m512i y) { return _mm512_sub_epi16(x, y); }
 static inline __m512i mul(__m512i x, __m512i y) { return _mm512_mullo_epi16(x, y); }
 static inline __m512i all(int x) { return _mm512_set1_epi16((short)x); }
+static inline __m512i add_where(__m512i x, __mmask32 k, int y) { return _mm512_mask_add_epi16(x, k, x, _mm512_set1_epi16((short)y)); }
 static inline __mmask32 linked_to(const Sheet *e, int x, int i) { return ((const uint32_t *)e->row[x])[i]; }
 static inline int joined(const Sheet *e, int a, int b) { return (int)(e->row[a][b >> 6] >> (b & 63) & 1); }
+static inline int16_t *line_of(const Sheet *e, const Line *room, int x) { return (int16_t *)room->at + (size_t)x * 32 * (size_t)((e->m + 31) / 32); }
+static inline int16_t *across(const Sheet *e, int set, int o, int x) { return line_of(e, e->across_room[set][o], x); }
 static inline __m512i chosen(__m512i x) { return _mm512_srli_epi16(mul(x, sub(x, all(1))), 1); }
 
 static void change_link(Sheet *e, int a, int b) {
@@ -157,10 +160,9 @@ static int laid_out(Sheet *e) {
 
 static int counted(Sheet *e, int square_pairs, int triangle_pairs) {
     int n = e->n, m = e->m, triangles = 0;
-    for (int x = 0; x < NODES; x++) for (int i = 0; i < WIDE; i++) put(e->ones[x].at, i, _mm512_maskz_set1_epi16(linked_to(e, x, i), 1));
     for (int x = 0; x < n; x++) for (int i = 0; i < WIDE; i++) {
         __m512i sum = _mm512_setzero_si512();
-        for (int k = 0; k < e->degree[x]; k++) sum = add(sum, at(e->ones[e->near[x][k]].at, i));
+        for (int k = 0; k < e->degree[x]; k++) sum = add_where(sum, linked_to(e, e->near[x][k], i), 1);
         put(e->cn[x].at, i, sum);
     }
     for (int x = 0; x < n; x++) for (int i = 0; i < WIDE; i++) {
@@ -238,15 +240,15 @@ static int counted(Sheet *e, int square_pairs, int triangle_pairs) {
         }
     }
     e->square_from[m] = found;
-    for (int x = 0; x < n; x++) for (int v = 0; 32 * v < m; v++) put(e->cn_from[x].at, v, looked_up_from(e, e->cn + x, v));
+    for (int x = 0; x < n; x++) for (int v = 0; 32 * v < m; v++) put(line_of(e, e->cn_room[0], x), v, looked_up_from(e, e->cn + x, v));
 #if WIDE == 2
-    for (int x = 0; x < n; x++) for (int v = 0; 32 * v < m; v++) put(e->cn_to[x].at, v, looked_up(e->cn + x, at(e->to.at, v)));
+    for (int x = 0; x < n; x++) for (int v = 0; 32 * v < m; v++) put(line_of(e, e->cn_room[1], x), v, looked_up(e->cn + x, at(e->to.at, v)));
 #else
     for (int v = 0; 32 * v < m; v++) for (int i = 0; 32 * i < n; i++) {
         __m512i r[32];
         for (int k = 0; k < 32; k++) r[k] = at(e->cn[e->to.at[32 * v + k]].at, i);
         turn(r);
-        for (int k = 0; k < 32; k++) put(e->cn_to[32 * i + k].at, v, r[k]);
+        for (int k = 0; k < 32; k++) put(line_of(e, e->cn_room[1], 32 * i + k), v, r[k]);
     }
 #endif
     return 1;
@@ -323,7 +325,7 @@ static inline __attribute__((always_inline)) void link_prices(Sheet *e, int set,
                     int u = e->near[p][l];
                     if (u == q || !joined(e, u, v)) continue;
                     many += cn_p[u] + t;
-                    if (joined(e, p, v)) for (int i = 0; i < WIDE; i++) sum[i] = sub(sum[i], add(at(e->ones[u].at, i), at(e->ones[q].at, i)));
+                    if (joined(e, p, v)) for (int i = 0; i < WIDE; i++) sum[i] = add_where(add_where(sum[i], linked_to(e, u, i), -1), linked_to(e, q, i), -1);
                 }
                 less->at[v] = (int16_t)many;
             }
@@ -346,19 +348,22 @@ static inline __attribute__((always_inline)) void link_prices(Sheet *e, int set,
     }
     for (int i = 0; i < WIDE; i++) {
         put(e->of_link[set][j][o].at, i, sum[i]);
-        put(e->turned[j][o].at, i, add(sum[i], at(e->put_in[set][p].at, i)));
+        put(e->turned[j & 31][o].at, i, add(sum[i], at(e->put_in[set][p].at, i)));
     }
 }
 
-static inline int16_t *across(const Sheet *e, int set, int o, int x) { return (int16_t *)e->across_room[set][o][0].at + (size_t)x * 32 * (size_t)((e->m + 31) / 32); }
-
-static void turned_round(Sheet *e, int set) {
-    for (int j = e->m; j & 31; j++) for (int o = 0; o < 2; o++) for (int i = 0; i < WIDE; i++) put(e->turned[j][o].at, i, _mm512_setzero_si512());
-    for (int o = 0; o < 2; o++) for (int v = 0; 32 * v < e->m; v++) for (int i = 0; 32 * i < e->n; i++) {
-        __m512i r[32];
-        for (int k = 0; k < 32; k++) r[k] = at(e->turned[32 * v + k][o].at, i);
-        turn(r);
-        for (int k = 0; k < 32; k++) put(across(e, set, o, 32 * i + k), v, r[k]);
+static void priced(Sheet *e, int set) {
+    for (int v = 0; 32 * v < e->m; v++) {
+        for (int j = 32 * v; j < 32 * v + 32; j++) for (int o = 0; o < 2; o++) {
+            if (j < e->m) link_prices(e, set, j, o, e->price[set]);
+            else for (int i = 0; i < WIDE; i++) put(e->turned[j & 31][o].at, i, _mm512_setzero_si512());
+        }
+        for (int o = 0; o < 2; o++) for (int i = 0; 32 * i < e->n; i++) {
+            __m512i r[32];
+            for (int k = 0; k < 32; k++) r[k] = at(e->turned[k][o].at, i);
+            turn(r);
+            for (int k = 0; k < 32; k++) put(across(e, set, o, 32 * i + k), v, r[k]);
+        }
     }
 }
 
@@ -446,10 +451,10 @@ static void extras(Sheet *e, int set, int j, int from) {
     if (e->triangles) triangle_extras(e, extra, j, w.square_pair);
 }
 
-static double value_of(const Sheet *e, int id) { return id < WHOLE_IDS ? (id - MIDDLE) * e->unit : e->value[id - WHOLE_IDS]; }
+static double value_of(const Sheet *e, int id) { return id < WHOLE_IDS ? (id - MIDDLE) * e->unit : e->value[id]; }
 
 static double taken_of(Sheet *e, int id) {
-    if (e->taken[id] != e->taken[id]) e->taken[id] = lost(&e->law, value_of(e, id));
+    if (e->taken[id] == 0) e->taken[id] = lost(&e->law, value_of(e, id));
     return e->taken[id];
 }
 
@@ -492,26 +497,26 @@ static __m128i toggle_weight(Sheet *e, int a, int b, int id, double *near) {
     return split_of((whole)(chance_of(e, way, taken_of(e, id), beside_pair(e, a, b), near) * ONE));
 }
 
+static void *more_room(void *held, size_t before, size_t after) {
+    void *found = calloc(after, 1);
+    if (before) memcpy(found, held, before);
+    free(held);
+    return found;
+}
+
 static void room_for_ids(Sheet *e, int most) {
-    int before = e->id_room;
-    if (most <= before) return;
+    size_t before = (size_t)e->id_room;
+    if (most <= e->id_room) return;
     while (e->id_room < most) e->id_room = e->id_room ? 2 * e->id_room : 2 * WHOLE_IDS;
-    e->value = realloc(e->value, sizeof(double) * (size_t)(e->id_room - WHOLE_IDS));
-    e->taken = realloc(e->taken, sizeof(double) * (size_t)e->id_room);
-    for (int i = before; i < e->id_room; i++) e->taken[i] = NAN;
-    for (int way = 0; way < WAYS; way++) {
-        Weight *more = aligned_alloc(64, sizeof(Weight) * (size_t)e->id_room);
-        if (before) memcpy(more, e->weight[way], sizeof(Weight) * (size_t)before);
-        for (int i = before; i < e->id_room; i++) more[i].of = 0;
-        free(e->weight[way]);
-        e->weight[way] = more;
-    }
+    e->value = more_room(e->value, sizeof(double) * before, sizeof(double) * (size_t)e->id_room);
+    e->taken = more_room(e->taken, sizeof(double) * before, sizeof(double) * (size_t)e->id_room);
+    for (int way = 0; way < WAYS; way++) e->weight[way] = more_room(e->weight[way], sizeof(Weight) * before, sizeof(Weight) * (size_t)e->id_room);
     e->id_mask = 4 * e->id_room - 1;
     free(e->id_at);
     e->id_at = calloc((size_t)e->id_mask + 1, sizeof(int));
     for (int i = WHOLE_IDS; i < e->ids; i++) {
         uint64_t word;
-        memcpy(&word, e->value + i - WHOLE_IDS, 8);
+        memcpy(&word, e->value + i, 8);
         int h = (int)(mixed(word) & (uint64_t)e->id_mask);
         while (e->id_at[h]) h = (h + 1) & e->id_mask;
         e->id_at[h] = i;
@@ -527,12 +532,12 @@ static int id_of(Sheet *e, double value) {
     value += 0.0;
     memcpy(&word, &value, 8);
     int h = (int)(mixed(word) & (uint64_t)e->id_mask);
-    for (; e->id_at[h]; h = (h + 1) & e->id_mask) if (e->value[e->id_at[h] - WHOLE_IDS] == value) return e->id_at[h];
+    for (; e->id_at[h]; h = (h + 1) & e->id_mask) if (e->value[e->id_at[h]] == value) return e->id_at[h];
     if (e->ids == e->id_room) {
         room_for_ids(e, e->ids + 1);
         return id_of(e, value);
     }
-    e->value[e->ids - WHOLE_IDS] = value;
+    e->value[e->ids] = value;
     e->id_at[h] = e->ids;
     return e->ids++;
 }
@@ -649,7 +654,7 @@ static void other_toggles(Sheet *e, Held *h) {
 
 static inline __attribute__((always_inline)) __m512i shared_part(const Sheet *e, const Line *shared, int a, int b, int o, int v, int each) {
     __m512i sum = at(shared->at, v);
-    __m512i twice = o ? mul(at(e->cn_to[b].at, v), at(e->cn_from[a].at, v)) : mul(at(e->cn_from[b].at, v), at(e->cn_to[a].at, v));
+    __m512i twice = mul(at(line_of(e, e->cn_room[o], b), v), at(line_of(e, e->cn_room[!o], a), v));
     sum = add(sum, add(twice, twice));
     return each == 1 ? sum : mul(sum, all(each));
 }
@@ -978,10 +983,7 @@ static int by_rows(Sheet *e, Held *h) {
         return 1;
     }
     marked(e);
-    for (int set = 0; set < e->sets; set++) {
-        for (int j = 0; j < e->m; j++) for (int o = 0; o < 2; o++) link_prices(e, set, j, o, e->price[set]);
-        turned_round(e, set);
-    }
+    for (int set = 0; set < e->sets; set++) priced(e, set);
     if (narrow) {
         if (square_pairs) narrow_swaps(e, h, 1);
         else narrow_swaps(e, h, 0);
@@ -1015,7 +1017,7 @@ static int arrived(Sheet *e, Heed *heed) {
         e->ids = WHOLE_IDS;
         memset(e->id_at, 0, sizeof(int) * ((size_t)e->id_mask + 1));
         for (int i = WHOLE_IDS; i < e->id_room; i++) {
-            e->taken[i] = NAN;
+            e->taken[i] = 0;
             for (int way = 0; way < WAYS; way++) e->weight[way][i].of = 0;
         }
     }
