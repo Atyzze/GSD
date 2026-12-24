@@ -5747,7 +5747,7 @@ const STUDY_ANSWER = {
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
   bundles: [{ filename: 'log_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
-              folder: 'export', seconds: 12.7, there: true, campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] },
+              folder: 'export', seconds: 12.7, there: true, by_itself: true, campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] },
             { filename: 'log_196_gone.zip', built_utc: '2026-12-21T21:10:00Z', bytes: 1024, build_number: 1134, seconds: null, there: false, campaigns: [] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
@@ -5764,10 +5764,10 @@ check('the System page says how the study ran, and nothing of what it found', ()
 check('an export is started and stopped by the admin alone, says its step, and its archive is a row to download or delete', () => {
   const app = sandbox.GSD_APP;
   const box = () => getElementById('studyExport').innerHTML;
-  if (!/id=studyExportStart[^>]*>make the log</.test(box())) throw new Error(`no log offered: ${box()}`);
+  if (!/id=studyExportStart[^>]*>make the log now</.test(box()) || / disabled/.test(box())) throw new Error(`no log offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
   if (/href="[^"]*log_196_gone/.test(row) || !row.includes('log_196_gone.zip, no longer there')) throw new Error('1145: a log whose file is gone is offered for download');
-  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '<th class=num>took</th>', '>12.7s</td>', 'export/', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
+  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '<th class=num>took</th>', '>12.7s</td>', 'export/', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"', 'kept by itself']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' }, left_seconds: 9, last_seconds: 12.7 } });
@@ -5777,7 +5777,7 @@ check('an export is started and stopped by the admin alone, says its step, and i
   if (!/step 5 of 6, the tables/.test(box()) || !/id=studyExportStop/.test(box()) || /studyExportStart/.test(box())) throw new Error(`an export being made: ${box()}`);
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'failed', why: 'the disk filled' }, access: {} });
   app.renderStudy();
-  if (!/not made: the disk filled/.test(box()) || /<button/.test(box())) throw new Error(`a viewer is offered the export: ${box()}`);
+  if (!/not made: the disk filled/.test(box()) || !/<button[^>]*studyExportStart[^>]* disabled[^>]*>make the log now</.test(box()) || !box().includes('needs the admin link or the passphrase in this tab')) throw new Error(`1147: a viewer sees the button, not to be pressed, and why: ${box()}`);
   if (/data-study-delete/.test(getElementById('studyBundles').innerHTML)) throw new Error('a viewer is offered to delete an archive');
   app.studyForTest = null;
 });

@@ -184,6 +184,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if carried:
         log.write("to_the_end", asked=carried["asked"], waiting=carried["waiting"])
     dex_pass(repo, log, root, blobs)
+    from graph_scale_dynamics.operations import study_export
+    logged = None if root is None else ticks.run(repo, log, ticks.OWN_LOG, lambda: study_export.keep(repo, root), event="own_log_failed")
+    if logged:
+        log.write("own_log_started", pid=logged["pid"])
 
 
 def main(argv=None) -> int:
