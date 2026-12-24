@@ -68,8 +68,10 @@ The passphrase login whose presses answered "not found" (2026-12-23 19:30): on t
 - 200's folder keeps 200's rules, also under this build.
 - Pull request 169's race waits for the operator's word.
 
-## The readings and the gate
+## The committed readings
 
 `tests/fixtures/committed_readings.json` moves: `study_201_design.json` and `study_201_criterion.json` are new, and in `studies.json` 201 is added and 200 is said to have started. `tests/fixtures/science_freeze.json` gains 201's reader and nothing else in it moves: no frozen source, no science fingerprint and no cell of the table changed.
+
+## Verification
 
 GATE_RESULT

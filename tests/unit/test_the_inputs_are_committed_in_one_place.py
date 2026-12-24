@@ -37,7 +37,7 @@ def test_the_design_is_the_bytes_the_campaigns_were_made_with(tmp_path):
     assert design["sha256"] == hashlib.sha256(raw).hexdigest()
     assert design["path"] == "graph_scale_dynamics/resources/readings/study_261_design.json"
     assert SD.designed_studies(tree) == ["261"]
-    assert SD.designed_studies(ROOT) == [str(study) for study in range(169, 201)], "every study from 169 to 200 has its design in the tree"
+    assert SD.designed_studies(ROOT) == [str(study) for study in range(169, 202)], "every study from 169 to 201 has its design in the tree"
 
 
 def test_the_readings_folder_is_small_and_names_no_archive():
