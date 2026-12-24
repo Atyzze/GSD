@@ -6,6 +6,8 @@ import math
 
 from graph_scale_dynamics.domain.model import utc_now
 from graph_scale_dynamics.operations import run_times
+from graph_scale_dynamics.scheduling import fleet_engine
+from graph_scale_dynamics.services.worker import random_sources
 
 CONTRACT = "gsd-push-1"
 KEY = "pushed"
@@ -554,12 +556,12 @@ def seeds_ran(repo, law: str) -> dict[tuple[str, int], dict[str, set[int]]]:
     return found
 
 
-def next_seeds(ran: dict, start: str, n: int, count: int) -> list[int]:
+def next_seeds(ran: dict, start: str, n: int, count: int, source: str = random_sources.TWISTER) -> list[int]:
     asked = (ran.get((start, int(n))) or {}).get("asked") or set()
     below = rung_below(n)
     carried = [] if asked or below is None else sorted((ran.get((start, below)) or {}).get("done") or ())
     chosen = carried[:int(count)]
-    first = max([*asked, *chosen], default=-1) + 1
+    first = random_sources.next_seed(source, [*asked, *chosen])
     return chosen + list(range(first, first + int(count) - len(chosen)))
 
 
@@ -620,7 +622,7 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     store = push_ladder._store(repo, str(campaign))
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
-    seeds = {start: next_seeds(ran, start, int(n), count) for start in asked}
+    seeds = {start: next_seeds(ran, start, int(n), count, fleet_engine.source_asked(repo)) for start in asked}
     made = sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which,
                                        starts=[start], by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else ""))
                    or 0) for start, which in seeds.items())

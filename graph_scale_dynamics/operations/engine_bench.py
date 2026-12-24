@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 
 from graph_scale_dynamics.db.control_documents import study_mutation
 from graph_scale_dynamics.domain.model import utc_now
-from graph_scale_dynamics.scheduling import pressed
+from graph_scale_dynamics.scheduling import fleet_engine, pressed
+from graph_scale_dynamics.services.worker import random_sources
 
 CONTRACT = "gsd-engine-bench-1"
 FLAG = "engine_bench"
@@ -16,14 +17,14 @@ FIRST = 4096
 SIZES_AT_ONCE = 2
 TOP = 100
 SLOW = {"python": 4096}
-MAIN = ("python", "rust", "c", "vector")
+MAIN = ("python", "rust", "c", "base_asm", "vector")
 KEPT = 12
 ASKED_AT_ONCE = 160
 BASE = "rust"
-WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "C with x86-64 assembly", "vector": "C with AVX-512 assembly"}
-SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "asm": "Assembly, the first five terms", "vector": "Vector"}
+WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "C with x86-64 assembly (SSE2)", "vector": "C with AVX-512 assembly"}
+SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "Base assembly", "vector": "Vector", "asm": "Assembly, the first five terms (to 1145)"}
 SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.81, 4096: 3.4, 16384: 13.5, 65536: 64.8}
-TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1},
+TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1}, "base_asm": {64: 0.7, 256: 0.55, 1024: 0.5, 4096: 0.45},
                     "vector": {64: 0.62, 256: 0.49, 1024: 0.42, 4096: 0.35}}
 STOPPED = "the engines' bench was stopped on the Engines page"
 UTC = "%Y-%m-%dT%H:%M:%SZ"
@@ -95,8 +96,8 @@ def chosen(repo, sizes=(FIRST,)) -> tuple[list[dict], list[int]]:
 
 
 def next_seed(repo, law: str, recorded: dict) -> int:
-    asked = repo.conn.execute("SELECT MAX(seed) AS seed FROM jobs WHERE candidate_id=? AND kind='simulate'", (str(law),)).fetchone()["seed"]
-    return 1 + max([-1 if asked is None else int(asked)] + [int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds])
+    asked = repo.conn.execute("SELECT DISTINCT seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND seed IS NOT NULL", (str(law),)).fetchall()
+    return random_sources.next_seed(fleet_engine.source_asked(repo), [int(row["seed"]) for row in asked] + [int(seed) for seeds in (recorded.get(law) or {}).values() for seed in seeds])
 
 
 def under_way(repo, bench: dict | None) -> bool:
@@ -109,7 +110,7 @@ def under_way(repo, bench: dict | None) -> bool:
 def ready_engines(names=None) -> dict[str, dict]:
     from graph_scale_dynamics.services.worker import engine_registry as R
     found = R.available_engines()
-    return {name: dict(found[name], needs=list(R.ENGINES[name].needs), covers=R.ENGINES[name].covers, reference=R.ENGINES[name].reference,
+    return {name: dict(found[name], needs=list(R.ENGINES[name].needs), covers=R.ENGINES[name].covers, draws=list(R.ENGINES[name].draws), reference=R.ENGINES[name].reference,
                        version=R.rust_source_version(None, name) if R.ENGINES[name].version_file else None,
                        default=name == R.DEFAULT_ENGINE, runs_here=R.cpu_runs(name))
             for name in R.ENGINES if names is None or name in names}
@@ -273,7 +274,6 @@ def times_before_any(engine: str, n: int) -> float:
 
 
 def each_of(repo, found: dict | None) -> dict[str, dict[int, float]]:
-    from graph_scale_dynamics.scheduling import fleet_engine
     same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
     here = {int(row["n"]): float(row["each"]) for row in repo.conn.execute(
         "SELECT j.n AS n, AVG(a.wall_seconds) AS each, COUNT(*) AS runs FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' "
@@ -319,7 +319,7 @@ def engines_here(*, every: float = 300.0) -> list[dict]:
     if not _ENGINES or time.monotonic() - _ENGINES["at"] > every:
         found = ready_engines()
         _ENGINES.update(at=time.monotonic(), rows=[
-            {"engine": name, "shown": SHOWN[name], "written_in": WRITTEN_IN[name], "main": name in MAIN, "slow_from": SLOW.get(name), "covers": len(row["covers"]) if row["covers"] else None,
+            {"engine": name, "shown": SHOWN[name], "written_in": WRITTEN_IN[name], "main": name in MAIN, "slow_from": SLOW.get(name), "covers": len(row["covers"]) if row["covers"] else None, "draws": row["draws"],
              **{key: row[key] for key in ("available", "fingerprint", "needs", "reference", "default", "version", "runs_here")}}
             for name, row in found.items()])
     return _ENGINES["rows"]
@@ -327,7 +327,6 @@ def engines_here(*, every: float = 300.0) -> list[dict]:
 
 def reading(repo, workers: int | None, number: int | None = None) -> dict:
     from graph_scale_dynamics.operations import push_ladder
-    from graph_scale_dynamics.scheduling import fleet_engine
     held = document(repo)
     benches = held["benches"]
     bench = next((one for one in benches[::-1] if number is None or int(one["number"]) == int(number)), None)
@@ -355,8 +354,8 @@ def reading(repo, workers: int | None, number: int | None = None) -> dict:
                      share=round(spent / (spent + owed), 4) if spent + owed else 0.0, left_seconds=seconds_left(bench, rows, left, each, at_once, makes) if going else None,
                      running=[{"law": str(row["candidate_id"]), "n": int(row["n"]), "start": str(row["start"])} for row in rows if row["status"] == "leased"])
     return {"contract": CONTRACT, "said": SAID, "sizes": offered, "first": FIRST, "engines": [dict(row, default=row["engine"] == makes) for row in engines_here()], "workers": at_once,
-            "classes": len(laws[:TOP]), "of_classes": len(laws), "stand_ins": sum(1 for one in laws[:TOP] if not one["centre"]), "without": without, "starts": starts,
-            "costs": {str(n): cost(each, {n: starts * len(laws[:TOP])}, list(TIMES_BEFORE_ANY), at_once, makes) for n in offered},
+            "random_source": {"source": fleet_engine.source_asked(repo), "said": random_sources.SAID, "sources": {name: one.said for name, one in random_sources.SOURCES.items()}}, "classes": len(laws[:TOP]), "of_classes": len(laws), "stand_ins": sum(1 for one in laws[:TOP] if not one["centre"]), "without": without, "starts": starts,
+            "costs": {str(n): cost(each, {n: starts * len(laws[:TOP])}, list(WRITTEN_IN), at_once, makes) for n in offered},
             "bench": shown, "kept": [dict({key: one[key] for key in ("number", "asked_utc", "engines", "stopped_utc")}, sizes=sizes_of(one)) for one in benches[::-1]]}
 
 

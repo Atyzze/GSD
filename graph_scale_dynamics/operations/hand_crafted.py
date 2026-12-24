@@ -4,7 +4,8 @@ import json
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, study_mutation
 from graph_scale_dynamics.domain.model import utc_now
-from graph_scale_dynamics.scheduling import pressed
+from graph_scale_dynamics.scheduling import fleet_engine, pressed
+from graph_scale_dynamics.services.worker import random_sources
 
 CONTRACT = "gsd-hand-crafted-1"
 FLAG = "hand_crafted"
@@ -177,11 +178,11 @@ def press(repo, body: dict) -> dict:
         raise ValueError(push_reach.words(refused))
     push_ladder._held(repo, campaign, law, spec, operator=True)
     store = push_ladder._store(repo, campaign)
-    ran, made, runs = push.seeds_ran(repo, law), 0, []
+    ran, made, runs, begin = push.seeds_ran(repo, law), 0, [], random_sources.first_seed(fleet_engine.source_asked(repo))
     for n in sizes:
         for start in starts:
             taken = (ran.get((start, n)) or {}).get("asked") or set()
-            free = [seed for seed in range(len(taken) + seeds) if seed not in taken][:seeds]
+            free = [seed for seed in range(begin, begin + len(taken) + seeds) if seed not in taken][:seeds]
             made += int(store.enqueue_seeds(campaign, law, n, seeds=len(free), queue_order=0, named=free, starts=[start], by=asked_by(law),
                                             budget_scale=budget_scale(store.spec, n), execution={"one_shot": to_the_end.one_shot(store.spec, n, law, spec)}) or 0)
             runs += [[n, start, seed] for seed in free]

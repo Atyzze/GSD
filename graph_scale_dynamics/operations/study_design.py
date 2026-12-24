@@ -292,7 +292,8 @@ def first_seed_of(design: dict, entry: dict) -> int:
     if isinstance(first, bool) or not isinstance(first, int) or first < 0:
         raise ValueError(f"study {design.get('study')}'s design names its first seed as {first!r}: a whole number "
                          "from 0")
-    return 0 if entry.get("kind") == SEED else int(first)
+    from graph_scale_dynamics.services.worker import random_sources
+    return 0 if entry.get("kind") == SEED else int(first) + random_sources.first_seed(random_sources.of_limits({**(design.get("limits") or {}), **(entry.get("limits") or {})}))
 
 
 def entry_of(design: dict, index: int) -> dict:

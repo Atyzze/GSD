@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from graph_scale_dynamics.services.worker.random_sources import PHILOX, TWISTER, source_of
+
 ENGINE_ENV = "GSD_ENGINE"
 DOOR_ENV = "GSD_ENGINE_DOOR"
 _TREE = Path(__file__).resolve().parents[3]
@@ -25,18 +27,18 @@ class Engine:
     needs: tuple[str, ...] = ()
     appended: bool = False
     included: tuple[str, ...] = ()
+    draws: tuple[str, ...] = (TWISTER,)
 
 
 ENGINES = {
-    "python": Engine(name="python", reference=True, sources=("graph_scale_dynamics/engine/*.py",)),
+    "python": Engine(name="python", reference=True, sources=("graph_scale_dynamics/engine/*.py",), draws=(TWISTER, PHILOX)),
     "rust": Engine(name="rust", reference=False, sources=("engine_rs/src/*.rs",), extension="gsd_engine_rs",
                    version_file="engine_rs/Cargo.toml", doors=("in_process", "c_abi")),
     "c": Engine(name="c", reference=False, sources=("engine_c/*.c", "engine_c/*.h"), version_file="engine_c/engine.toml",
                 doors=("c_abi",), library="libgsd_engine_c"),
-    "asm": Engine(name="asm", reference=False, sources=("engine_c/*.c", "engine_c/*.h", "engine_asm/*.S"),
-                  version_file="engine_asm/engine.toml", doors=("c_abi",), library="libgsd_engine_asm",
-                  defines=("GSD_ASM",), covers=("edge_count", "degree_square_sum", "wedge_count", "degree_anchor",
-                                                "degree_anchor_abs")),
+    "base_asm": Engine(name="base_asm", reference=False,
+                       sources=("engine_vector/*.c", "engine_vector/*.h", "engine_base_asm/*.S", "engine_c/value.h", "engine_c/accounting.*"),
+                       version_file="engine_base_asm/engine.toml", doors=("c_abi",), library="libgsd_engine_base_asm", appended=True, draws=(TWISTER, PHILOX)),
     "vector": Engine(name="vector", reference=False,
                      sources=("engine_vector/*.c", "engine_vector/*.h", "engine_vector/*.S", "engine_c/value.h",
                               "engine_c/accounting.*"),
@@ -265,15 +267,14 @@ def door_of(name: str = DEFAULT_ENGINE, door: str | None = None) -> Callable:
 
 
 def simulate_of(name: str, door: str | None = None) -> Callable:
-    from graph_scale_dynamics.scaleflow import engine_door
-    if ENGINES[name].reference:
-        return engine_door.run_simulation
     from graph_scale_dynamics.services.worker import engine_rs
+    if ENGINES[name].reference:
+        return engine_rs.reference_simulation
     if door is None and ENGINES[name].doors and "in_process" not in ENGINES[name].doors:
         door = ENGINES[name].doors[0]
     if door is None and not os.environ.get(DOOR_ENV):
         return engine_rs.run_simulation
-    return engine_rs.simulation_through(door_of(name, door))
+    return engine_rs.simulation_through(door_of(name, door), ENGINES[name].draws, name)
 
 
 def requested_engine(execution: dict | None) -> str:
@@ -281,8 +282,15 @@ def requested_engine(execution: dict | None) -> str:
     return name.strip().lower()
 
 
-def resolve_engine(execution: dict | None) -> tuple[str, Callable, str]:
-    name = requested_engine(execution)
+def maker_of(name: str, seed: int | None) -> str:
+    source = source_of(seed)
+    if name not in ENGINES or source in ENGINES[name].draws:
+        return name
+    return next((other for other, engine in ENGINES.items() if source in engine.draws and not engine.reference and _rust_available(other)), REFERENCE)
+
+
+def resolve_engine(execution: dict | None, seed: int | None = None) -> tuple[str, Callable, str]:
+    name = maker_of(requested_engine(execution), seed)
     engines = available_engines()
     if name not in engines:
         raise ValueError(f"unknown engine {name!r}; known: {sorted(engines)}")

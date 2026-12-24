@@ -21,7 +21,7 @@ from graph_scale_dynamics.domain.version import (
     DeploymentProvenanceFence, verify_environment_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
-from graph_scale_dynamics.services.worker import engine_race
+from graph_scale_dynamics.services.worker import engine_race, random_sources
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 
@@ -95,7 +95,7 @@ def _run(argv: list[str]) -> int:
         raise ValueError(f"unsupported one-shot contract {one_shot.get('contract')!r}")
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
     execution_spec_hash = execution_spec_hash_of(job)
-    engine_name, run, engine_fingerprint = resolve_engine(execution)
+    engine_name, run, engine_fingerprint = resolve_engine(execution, seed)
     state_path = resume_path(job.get("resume_root"), str(job.get("job_id") or ""))
     resume, resume_note = (load_resume_state(state_path, execution_spec_hash=execution_spec_hash)
                            if state_path is not None else (None, "no saved state"))
@@ -160,7 +160,7 @@ def _run(argv: list[str]) -> int:
     envelope["course"] = course.course_of(
         course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
-    envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint}
+    envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint, random_sources.KEY_IN_RECORDS: random_sources.source_of(seed)}
     RUN_ENGINE.update(envelope["engine"])
     if resume is None and resume_note != "no saved state":
         envelope["resume_refused"] = resume_note
