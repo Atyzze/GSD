@@ -187,3 +187,15 @@ def test_a_size_that_does_not_fit_is_refused_before_its_run_has_ended(folder, mo
     [seed] = films.offers(repo, law)["seeds"]
     assert "needs 0.6 GiB" in seed["refused"] and films.ask(repo, law=law, n=4096, start="empty", seed=1)["refused"] == seed["refused"]
     assert films.of_every_seed(repo, law)["asked"] == 0 and films.films_of(repo, law) == []
+
+
+def test_a_video_whose_worker_was_killed_is_taken_up_by_the_next_free_one_though_nothing_else_waits(folder):
+    from graph_scale_dynamics.operations import films
+    repo, campaign, law, _other, _video = folder
+    _ran(repo, campaign, law, "empty", 1)
+    attempt = films.ask(repo, law=law, n=64, start="empty", seed=1)["attempt"]
+    big = lambda _repo: (10 ** 12, False)  # noqa: E731
+    assert films.claim(repo, "executor-1-1", free=big)["auxiliary_attempt_id"] == attempt and not films.waiting(repo)
+    assert films.claim(repo, "executor-2-1", alive=lambda _pid: True, free=big) is None, "it is being made"
+    again = films.claim(repo, "executor-2-1", alive=lambda _pid: False, free=big)
+    assert again is not None and again["auxiliary_attempt_id"] == attempt and again["worker"] == "executor-2-1"
