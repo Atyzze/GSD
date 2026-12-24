@@ -429,6 +429,8 @@ def unsettled(repo, law: str) -> set[tuple[str, int, int]]:
 
 def due(repo) -> list[str]:
     ready = []
+    if getattr(repo, "conn", None) is None:
+        return ready
     for row in repo.conn.execute(f"SELECT auxiliary_attempt_id, candidate_id, metadata_json FROM auxiliary_attempts WHERE work_kind=? AND status=? AND NOT ({DUE_SQL}) "
                                  "ORDER BY submitted_utc, auxiliary_attempt_id", (WORK_KIND, SUBMITTED)).fetchall():
         meta = json.loads(row["metadata_json"])

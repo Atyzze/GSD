@@ -64,7 +64,7 @@ def test_a_study_names_its_random_source_and_an_engine_that_has_it():
     folder = Folder("base_asm")
     folder.active_campaigns = lambda: [{"spec": {"limits": {fleet_engine.KEY: "base_asm", S.KEY: S.PHILOX}}}]
     asked = []
-    assert fleet_engine.choose(folder, tried=lambda *given: asked.append(given) or _same())["engine"] == "base_asm" and asked == [("base_asm", "rust"), ("base_asm", "python", S.PHILOX)]
+    assert fleet_engine.choose(folder, tried=lambda *given: asked.append(given) or _same(*given[:2]))["engine"] == "base_asm" and asked == [("base_asm", "rust"), ("base_asm", "python", S.PHILOX)]
     apart = fleet_engine.choose(folder, tried=lambda name, known, *source: {"same": not source, "runs": 56, "seconds": 1.0})
     assert apart["engine"] == "python" and "did not make the reference's runs" in apart["said"]
     assert fleet_engine.made_by([{"engine": "vector", "since_utc": ""}], "2026-12-24T00:00:00Z", 21) == {"engine": "vector", "random_source": S.TWISTER}
