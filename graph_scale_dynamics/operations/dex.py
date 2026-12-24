@@ -196,7 +196,7 @@ def _add_seen(entry: dict, seen: dict) -> None:
 
 def _chain(row: dict, law: str, source: str, science: str | None, study) -> dict:
     kept = {key: row.get(key) for key in CHAIN_KEPT}
-    kept.update({key: row[key] for key in (*EACH_START_KEPT, "engine") if key in row})
+    kept.update({key: row[key] for key in (*EACH_START_KEPT, "engine", "random_source") if key in row})
     return dict(kept, law=law, source=source, science=science, study=None if study in (None, "") else str(study))
 
 
@@ -1584,7 +1584,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
     written = DH.growth(before if isinstance(before, list) else [], counts, utc=utc_now(), path=path.name)
     repo.set_flag(HISTORY_FLAG, json.dumps(written, sort_keys=True))
     found_history = DH.tree(dex)
-    from graph_scale_dynamics.operations import register, study_seed
+    from graph_scale_dynamics.operations import register, retired, study_seed
     register.note_top(repo, document(full), state, study_seed.campaign_of(state) if state else None)
     gone = prune(root / FOLDER, str(dex["made_by"]["study"]), keep=path)
     repo.set_flag(FLAG, json.dumps({"at": time.time(), "utc": utc_now(), "path": str(path), "counts": counts,
@@ -1592,6 +1592,7 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
                                     "changes": (dex.get("changes") or {}).get("words") or [],
                                     "check": dex["register"]["check"], "pruned": len(gone),
                                     "laws": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"]),
+                                    "members": sorted(str(e["law"])[:KEPT_ID] for e in dex["laws"] if not retired.archived(e)),
                                     "seeds": seeds_read(repo), "steps": dict(done), "parts": took,
                                     "held_back": held_said(dex.get("held_back")), "since": DH.since(written),
                                     "class_table": class_rows(dex), "compression": compression_of(dex),

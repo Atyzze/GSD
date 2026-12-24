@@ -35,7 +35,7 @@ def blobs_of(root):
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
-    return dict({k: v for k, v in dex.written(repo).items() if k != "laws"},
+    return dict({k: v for k, v in dex.written(repo).items() if k not in ("laws", "members")},
                 folder=None if root is None else str(root / dex.FOLDER),
                 kept={"hourly": dex.KEPT_HOURLY, "daily": dex.KEPT_DAILY, "monthly": dex.KEPT_MONTHLY},
                 writing=dex.writing_now(repo), failed=dex.write_failed(repo), every_seconds=dex.EVERY_SECONDS,
@@ -177,6 +177,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
     if do in ("craft", "craft_stop"):
         from graph_scale_dynamics.operations import hand_crafted
         return {"ok": True, "did": do, "crafted": hand_crafted.press(repo, body) if do == "craft" else hand_crafted.stop(repo, str(body.get("law") or ""))}
+    if do == "own_films":
+        from graph_scale_dynamics.operations import own_films
+        return {"ok": True, "did": do, "own_films": own_films.press(repo, body.get("share"))}
     if do == "to_the_end":
         from graph_scale_dynamics.operations import to_the_end
         return {"ok": True, "did": do, "to_the_end": to_the_end.press(repo, body.get("share"))}
@@ -272,10 +275,11 @@ def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
-                     ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"]):
+                     ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"],
+                     ["api", "focus", "own-films"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -295,6 +299,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "to-the-end":
                 from graph_scale_dynamics.operations import to_the_end
                 return handler._json(to_the_end.reading(repo))
+            if parts[-1] == "own-films":
+                from graph_scale_dynamics.operations import own_films
+                return handler._json(own_films.reading(repo))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))

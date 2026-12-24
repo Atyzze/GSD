@@ -26,13 +26,15 @@ class _Rows:
 
 
 class _Repo:
-    def __init__(self, runs, said=None):
-        self.conn, self.runs, self.said, self.asked = self, runs, said or {}, []
+    def __init__(self, runs, said=None, going=()):
+        self.conn, self.runs, self.said, self.asked, self.going = self, runs, said or {}, [], list(going)
 
     def execute(self, sql, given=()):
         self.asked.append(sql)
         if "FROM control" in sql:
             return _Rows([])
+        if "j.status='leased'" in sql:
+            return _Rows(self.going)
         if "FROM measurements" in sql:
             return _Rows([{"artifact": key, "said": json.dumps({"empty_chain_seconds": self.said[key]})}
                           for key in given[1:] if key in self.said])
@@ -61,11 +63,23 @@ def cells(found: dict, start: str) -> dict[int, dict]:
     return {size["n"]: size for size in next(row for row in found["starts"] if row["start"] == start)["sizes"]}
 
 
+def test_a_seed_that_still_runs_counts_with_the_time_it_has_run_so_far():
+    from datetime import datetime, timedelta, timezone
+    since = (datetime.now(timezone.utc) - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    going = [{"job_id": "g", "candidate_id": LAW, "n": 64, "start": "given", "seed": 2, "before": 2145.0, "since": since}]
+    runs = [run(64, 0, "given", 22.0), run(64, 1, "given", 48.0), run(64, 2, "given", 24.0)]
+    at = cells(S.reading(_Repo(runs, going=going), LAW, room_bytes=None, ladder=()), "given")[64]
+    assert at["seeds"] == 3 and at["going"][0]["seed"] == 2 and at["going"][0]["seconds"] == pytest.approx(12945.0, abs=5.0)
+    assert at["seconds"] == [22.0, pytest.approx((22.0 + 48.0 + 12945.0) / 3, abs=3.0), pytest.approx(12945.0, abs=5.0)], (
+        "2026-12-23 20:33: the page said 48 s, the median, beside a third seed 3 h 35 min into its run")
+    assert cells(S.reading(_Repo(runs), LAW, room_bytes=None, ladder=()), "given")[64]["seconds"] == [22.0, 31.33, 48.0]
+
+
 def test_each_start_reads_its_own_time_and_growth():
     by = {row["start"]: row for row in read(_folder())["starts"]}
     assert list(by) == ["empty", "given", "square", "fcc"], "in the page's order of starts"
     at = next(size for size in by["fcc"]["sizes"] if size["n"] == 16384)
-    assert at["ran"] and at["seeds"] == 3 and at["seconds"] == [25.6, 28.16, 30.72], "fastest, median, slowest"
+    assert at["ran"] and at["seeds"] == 3 and at["seconds"] == [25.6, 28.16, 30.72], "fastest, mean, slowest"
     ahead = next(size for size in by["fcc"]["sizes"] if size["n"] == 65536)
     grown = run_forecast.table()["65536"][run_forecast.density(6.0 * 16384, 16384)]
     assert not ahead["ran"] and at["told"] is None and ahead["told"]["seconds"] == pytest.approx(28.16 * 4 * grown, rel=1e-3), (
@@ -119,7 +133,7 @@ def test_a_seed_run_twice_at_a_size_is_one_seed_its_seconds_summed():
     empty = cells(read(runs), "empty")[65536]
     assert (empty["seeds"], empty["runs"], empty["untimed"]) == (3, 5, 0), (
         "193's 23422932 at 65,536: a refused run and its longer chain were counted as two seeds")
-    assert empty["seconds"] == [55.0, 161.0, 240.0], "what each seed cost in all, the fastest, the median, the slowest"
+    assert empty["seconds"] == [55.0, 152.0, 240.0], "what each seed cost in all, the fastest, the mean, the slowest"
 
 
 def test_a_run_with_no_time_recorded_is_counted_apart_and_left_out_of_the_times():
@@ -138,7 +152,7 @@ def test_a_seed_s_time_is_its_whole_run_s_and_a_run_two_campaigns_hold_is_one():
     S._TOTALS.clear()
     cell = cells(read(runs, said=said), "empty")[65536]
     assert (cell["seeds"], cell["untimed"]) == (2, 0), "a run stopped after its chain ended still says its time"
-    assert cell["seconds"] == [40.0, 133.0, 133.0], "a longer run's time holds the run it went on from, a copy adds nothing"
+    assert cell["seconds"] == [40.0, 86.5, 133.0], "a longer run's time holds the run it went on from, a copy adds nothing"
     again = _Repo(runs, said)
     S.reading(again, LAW, room_bytes=None, ladder=LADDER)
     assert not any("FROM measurements" in sql for sql in again.asked), "a run's time does not change: it is read once"

@@ -6,6 +6,7 @@ import pytest
 
 from graph_scale_dynamics.reporting.study_bundle import INDEX_NAME, bundles_dir, read_index
 from graph_scale_dynamics.services.api import readings_route, study_route
+from tests.support import dashboard_servers as D
 
 
 def _bundle(base, stem: str, size: int) -> dict:
@@ -82,3 +83,26 @@ def test_the_route_is_the_admin_only_readings_dispatch(tmp_path, monkeypatch):
     monkeypatch.setattr(readings_route.study_route, "REPORT_ROOT", readings_route.study_route.REPORT_ROOT)
     api_main.build_handler("unused", str(tmp_path / "var" / "blobs"), "t", 0)
     assert readings_route.study_route.REPORT_ROOT == (tmp_path / "var" / "reports").resolve()
+
+
+def test_a_log_kept_in_export_is_listed_with_its_time_served_from_there_and_deleted_there(tmp_path, monkeypatch):
+    from graph_scale_dynamics.reporting import study_bundle
+    base = tmp_path / "var" / "reports"
+    bundles_dir(base).mkdir(parents=True)
+    (tmp_path / "export").mkdir()
+    log, older = "log_199_a.zip", _bundle(base, "log_199_b", 10)
+    (tmp_path / "export" / log).write_bytes(b"z" * 30)
+    (tmp_path / "export" / "dex_199_a.zip").write_bytes(b"dex")
+    rows = [{"filename": log, "folder": "export", "seconds": 12.7}, dict(older, steps=[{"step": "tables", "seconds": 3.0}, {"step": "archive", "seconds": 1.5}]),
+            {"filename": "log_199_c.zip", "folder": "export"}]
+    (bundles_dir(base) / INDEX_NAME).write_text(json.dumps({"bundles": rows}))
+    assert [(one["filename"], one["seconds"], one["there"]) for one in study_bundle.listed(base)] == [(log, 12.7, True), ("log_199_b.zip", 4.5, True), ("log_199_c.zip", None, False)]
+    found = D.serve(monkeypatch, tmp_path, reports=base)
+    try:
+        assert D.ask(found.web, f"/reports/study/bundles/{log}")[:2] == (200, "z" * 30) and D.ask(found.web, "/reports/study/bundles/log_199_b.zip")[:2] == (200, "z" * 10)
+        for name in ("dex_199_a.zip", "log_199_c.zip", "..%2F..%2F..%2F..%2Fexport%2Fdex_199_a.zip"):
+            assert D.ask(found.web, f"/reports/study/bundles/{name}")[0] == 404, "only what the list names is served"
+    finally:
+        D.stop(found)
+    assert study_route.delete(base, log) == {"deleted": log, "freed_bytes": 30, "left": 2} and not (tmp_path / "export" / log).exists()
+    assert study_route.delete(base, "log_199_c.zip")["freed_bytes"] == 0 and (tmp_path / "export" / "dex_199_a.zip").is_file()

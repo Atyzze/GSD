@@ -47,11 +47,13 @@ def test_workers_take_the_dex_up_to_the_open_size_then_the_listed_laws_then_the_
             {"campaign_id": "1", "design_kind": "listed", "work_group": "A", "focus_part": None, "workers_target": None, "leased": 0, "queued": 5, "behind": 0}]
     found = offers(rows, {}, 256)
     assert found[0][0] == ("4",) and found[0][2] == {"order": work_groups.BY_LAW, "max_n": 256}
-    assert found[1][0] == ("1",) and all("4" not in campaigns for campaigns, _under, _bounds in found[1:-1]), (
-        "nothing of the dex above the open size while anything else is free")
-    assert found[-1] == (("4",), None, {"order": work_groups.SMALLEST_FIRST, "min_n": 257}), (
+    assert found[1][0] == ("1",), "the listed laws come before the dex above the open size"
+    assert found[2] == (("4",), None, {"order": work_groups.SMALLEST_FIRST, "min_n": 257}), (
         "a slot with nothing else to take runs the dex's smallest size above the open one: the open size leads, it never "
         "bars (195's bundle of 2026-12-20 20:49: 1,014 seeds at 65,536 waited 431 s on one law's two seeds at 16,384)")
+    drawn = [*rows, {"campaign_id": "0", "design_kind": "blind", "work_group": "A", "focus_part": None, "workers_target": None, "leased": 0, "queued": 7, "behind": 3}]
+    assert [campaigns for campaigns, _under, _bounds in offers(drawn, {}, 256)][:4] == [("4",), ("1",), ("4",), ("0",)], (
+        "the blind draw runs whenever nothing else waits: the dex's next size goes before it (198: 5,544 runs at N=256 stood behind it for two and a half hours)")
     assert all(bounds.get("order") != work_groups.SMALLEST_FIRST for _c, _u, bounds in offers(rows, {}, None)), (
         "with no size open there is no bound to lead")
 

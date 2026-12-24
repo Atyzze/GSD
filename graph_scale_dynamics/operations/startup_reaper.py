@@ -15,6 +15,7 @@ DATABASE_MARKERS = ("postgres-runtime", "postgres-temp-tablespace")
 MIN_STALE_AGE_SECONDS = 900.0
 ROOT_ENV = "GSD_PROJECT_ROOT"
 TERMINATE_GRACE_SECONDS = 5.0
+SAID_AFTER_SECONDS, SAID_EVERY_SECONDS = 3.0, 15.0
 
 
 def _proc_env(pid: int) -> dict[str, str]:
@@ -205,6 +206,21 @@ def survey_orphan_children(project_root: Path | None = None) -> list[dict]:
 
 def fleet_children_running(project_root: Path) -> bool:
     return bool(survey_orphan_children(project_root))
+
+
+def wait_until_gone(project_root: Path, processes, seconds: float, *, log=print, clock=time.monotonic, sleep=time.sleep) -> bool:
+    began = clock()
+    said_at = began + SAID_AFTER_SECONDS
+    while (now := clock()) < began + float(seconds):
+        children, alive = survey_orphan_children(project_root), sum(1 for process in processes if process is not None and process.poll() is None)
+        if not children and not alive:
+            return True
+        if now >= said_at:
+            runs = sum(1 for child in children if child["kind"] != "ready")
+            log(f"shutdown: {runs} run(s) write where they are, {alive} process(es) still end; what is left {began + float(seconds) - now:.0f} s from now is ended as it stands")
+            said_at = now + SAID_EVERY_SECONDS
+        sleep(0.15)
+    return False
 
 
 def stop_fleet_children(project_root: Path, *, log=print) -> list[dict]:

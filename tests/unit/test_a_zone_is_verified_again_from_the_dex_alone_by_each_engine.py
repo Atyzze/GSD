@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.operations import zone_bench as B
+from graph_scale_dynamics.services.worker import random_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 LAW = {"dsl_version": 1, "init": "empty",
@@ -57,7 +58,7 @@ def test_a_zone_s_central_law_is_run_again_from_its_spec_alone_and_reads_to_the_
     assert B.words(found).startswith("zone 9, 1 law: ") and "1 of 1 runs to the bit with the record" in B.words(found)
 
 
-def test_a_chain_that_reads_otherwise_is_named_and_an_engine_that_does_not_cover_a_term_says_so():
+def test_a_chain_that_reads_otherwise_is_named_and_an_engine_that_does_not_draw_from_a_seed_s_source_says_so():
     from graph_scale_dynamics.services.worker.engine_registry import available_engines
     part = _part()
     part["chains"] = [dict(row, moves=row["moves"] + 1) if row["chain"] == "empty" else row for row in part["chains"]]
@@ -68,10 +69,11 @@ def test_a_chain_that_reads_otherwise_is_named_and_an_engine_that_does_not_cover
         {"start": "empty", "what": "moves", "recorded": part["chains"][0]["moves"] if part["chains"][0]["chain"] == "empty"
          else part["chains"][1]["moves"], "read": result["apart"][0]["read"]}]
     assert result["apart"][0]["read"] == result["apart"][0]["recorded"] - 1
-    if available_engines()["asm"]["available"]:
-        outside = B.run(spec, ["asm"])["engines"]["asm"]
-        assert outside["ran"] == 0 and "degree_cube_sum" in outside["outside"]
-        assert "asm: not run" in B.words(B.run(spec, ["asm"]))
+    if available_engines()["base_asm"]["available"]:
+        assert B.run(spec, ["base_asm"])["engines"]["base_asm"]["ran"] == 1, "the base assembly engine has every term"
+    other = dict(part, chains=[dict(row, seed=random_sources.first_seed(random_sources.PHILOX)) for row in part["chains"]])
+    outside = B.run(B.spec_of(other, zone=9), ["c"])
+    assert outside["engines"]["c"]["ran"] == 0 and "draws from mt19937 only" in outside["engines"]["c"]["outside"] and "c: not run" in B.words(outside)
     no_runs = dict(part, executions={})
     assert B.spec_of(no_runs, zone=9)["without_execution"] == 2, "a dex written before 934 records no execution"
 

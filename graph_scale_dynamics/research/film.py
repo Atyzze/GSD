@@ -5,31 +5,30 @@ import math
 import os
 import subprocess
 import time
+import zipfile
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
-CONTRACT = "gsd-film-5"
+CONTRACT = "gsd-film-6"
 STAGES = 220
-CARRIED_TIMES = 8
-CARRIED_WORK = 5 * 10 ** 13
 QUIET = 1000
 DOUBLINGS = 5
 NOISE = 2.0
 STEADY = 1.5
 FEWEST_STAGES = 6
-LIMIT = "the limit"
-STOPPED = "the run was stopped here, before its end"
+UNSETTLED = "unsettled"
 ENDS = {"empty": "the end: no edge is left", "lowest": "the end: no graph has a lower energy under this law",
         "quiet": "the end: no move taken for the last {quiet:,} sweeps", "settled": "the end: it only shakes about one level now",
-        LIMIT: "cut here, still changing: the film's own limit"}
+        UNSETTLED: "the run ends here, still changing"}
 SAME = 1e-9
 STEPS = 8
 FADE = 3
 HOLD = 90
 ENCODER_THREADS = 2
 FPS = 30
+PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
 MORPH_KEPT = 0.5
 SETTLE = 40
 LAID_FROM = 12
@@ -49,14 +48,12 @@ MORE_COLOURS = ("#8a5cff", "#d7ff3d", "#ffffff", "#ff8ad8")
 KEY_MOST = 14
 SAID = ("a film of one chain of a law: its seed run again by the engine from its start to the moves its record ran, the graph read at "
         "stages spaced evenly in the logarithm of the sweeps and dropped once drawn; refused where the stage at the record's last move is not "
-        "the record's end; a chain that had not ended there is carried on by the same engine and the same random numbers until it has: no edge is left, "
+        "the record's end, and no sweep is run past it: the last frame is the graph the probes read, and says how the run ended: no edge is left, "
         "its energy has stood at the lowest any graph can have under its law, no move was taken for as long as it had run before and 1,000 sweeps "
-        "at the least, or its edges, its energy and the share of its moves taken only shake about one level over the last five doublings of its sweeps; one that "
-        "does none of these by the film's own limit of work is cut there and said to be still changing; the last frame says which, and "
-        "what comes after the run's end is marked as such; a dot's colour is its node's degree, counted in a key; "
+        "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
         "between stages that keep at least half their edges, else a cut with a "
-        "short fade; the law page's name, composition, rows and paper screen at the top, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
+        "short fade; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
 
 
 @lru_cache(maxsize=256)
@@ -105,12 +102,23 @@ class Chain:
         from graph_scale_dynamics.engine import engine as default_engine
         self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
         self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
-        self.checkpoint = None
+        self.checkpoint, self.at, self.pace = None, 0, None
 
-    def to(self, sweeps: int) -> dict:
+    def to(self, sweeps: int, told=None) -> dict:
+        while told is not None and self.pace is not None and self.at + max(1, int(PIECE_SECONDS * self.pace)) < int(sweeps):
+            self._on(self.at + max(1, int(PIECE_SECONDS * self.pace)))
+            told(self.at)
+        stage = self._on(int(sweeps))
+        if told is not None:
+            told(self.at)
+        return stage
+
+    def _on(self, sweeps: int) -> dict:
         from graph_scale_dynamics.engine.engine import units_of_an_accounting
+        began, before = time.monotonic(), self.at
         envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
-        self.checkpoint = envelope["sampling_checkpoint"]
+        self.checkpoint, self.at = envelope["sampling_checkpoint"], int(sweeps)
+        self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
         block = next((c for c in self.checkpoint["chains"] if c.get("start") == self.start), None)
         if block is None:
             raise ValueError(f"the run has no chain from the {self.start} start")
@@ -119,12 +127,51 @@ class Chain:
                 **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
 
 
-def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None) -> list[dict]:
-    out, targets = [], marks(sweeps, stages)
-    for done, target in enumerate(targets):
-        _told(progress, "replay", done, len(targets))
-        out.append(chain.to(target))
+def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None, kept: Path | None = None, key: str = "") -> list[dict]:
+    targets = marks(sweeps, stages)
+    out = [] if kept is None else taken_up(kept, chain, targets, key)
+    saved, cost = [time.monotonic()], [0.0]
+    _told(progress, "replay", chain.at, targets[-1])
+
+    def told(at: int) -> None:
+        now = time.monotonic()
+        if kept is not None and now - saved[0] >= max(KEPT_EVERY_SECONDS, cost[0] / KEPT_SHARE):
+            keep(kept, chain, out, key)
+            saved[0] = time.monotonic()
+            cost[0] = saved[0] - now
+        try:
+            _told(progress, "replay", at, targets[-1])
+        except Exception:
+            if kept is not None:
+                keep(kept, chain, out, key)
+            raise
+    for target in targets[len(out):]:
+        out.append(chain.to(target, told if progress is not None or kept is not None else None))
     return out
+
+
+def keep(path: Path, chain: Chain, run: list[dict], key: str) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ends = np.cumsum([0, *(len(stage["edges"]) for stage in run)])
+    held = {"contract": CONTRACT, "key": key, "at": chain.at, "checkpoint": chain.checkpoint, "stages": [{name: value for name, value in stage.items() if name != "edges"} for stage in run]}
+    partial = path.with_name(path.name + ".partial")
+    with open(partial, "wb") as out:
+        np.savez(out, ends=ends, edges=np.concatenate([stage["edges"] for stage in run] or [np.empty((0, 2), dtype=np.int64)]), held=np.frombuffer(json.dumps(held).encode(), dtype=np.uint8))
+    os.replace(partial, path)
+
+
+def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dict]:
+    try:
+        with np.load(path, allow_pickle=False) as found:
+            held, ends, edges = json.loads(found["held"].tobytes()), found["ends"], found["edges"]
+        if (held["contract"], held["key"]) != (CONTRACT, key) or [stage["sweeps"] for stage in held["stages"]] != targets[:len(held["stages"])] or not 0 < int(held["at"]) <= targets[-1]:
+            return []
+        run = [dict(stage, edges=edges[a:b]) for stage, a, b in zip(held["stages"], ends, ends[1:], strict=False)]
+    except (OSError, ValueError, KeyError, TypeError, EOFError, zipfile.BadZipFile):
+        return []
+    chain.checkpoint, chain.at = held["checkpoint"], int(held["at"])
+    return run
 
 
 def before_a_doubling(run: list[dict]) -> dict:
@@ -189,30 +236,12 @@ def how_it_ends(run: list[dict], lowest: float | None, n: int) -> str | None:
     return None if ended < 2 * QUIET or still_changing(run) else "settled"
 
 
-def carried_on(chain: Chain, run: list[dict], *, lowest: float | None = None, n: int = 1, progress=None) -> dict | None:
-    began, ends = run[-1]["sweeps"], how_it_ends(run, lowest, n)
-    if ends is not None:
-        return None
-    ratio, step, sweeps = max(1.01, began ** (1.0 / max(1, len(run) - 1))), 0, began
-    while ends is None:
-        step += 1
-        _told(progress, "replay", sweeps, _limit_of(run[-1], began))
-        sweeps = max(sweeps + 1, int(round(began * ratio ** step)))
-        run.append(chain.to(sweeps))
-        ends = how_it_ends(run, lowest, n)
-        if ends == "settled" and sweeps < 2 * began:
-            ends = None
-        if ends is None and sweeps >= CARRIED_TIMES * began and run[-1]["work"] >= CARRIED_WORK:
-            ends = LIMIT
-    return {"from": began, "to": sweeps, "ended": ends, "edges": len(run[-1]["edges"])}
+def ends_as(run: list[dict], lowest: float | None, n: int, *, settled: bool) -> str:
+    return how_it_ends(run, lowest, n) or ("settled" if settled else UNSETTLED)
 
 
 def end_said(run: list[dict], ends: str) -> str:
     return ENDS[ends].format(quiet=quiet_for(run))
-
-
-def _limit_of(last: dict, began: int) -> int:
-    return max(CARRIED_TIMES * began, int(last["sweeps"] * CARRIED_WORK / max(1, last["work"])))
 
 
 def pieces(edges: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
@@ -393,9 +422,9 @@ def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
     else:
         rows.append(("temperature", f"beta {float(dynamics.get('beta') or 0):g}"))
     locality = float(dynamics.get("locality") or 0.0)
-    if locality > 0:
-        rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} of the "
-                                 f"edge between two neighbours of a node; the other {share(1 - locality)} are global, between any two nodes"))
+    rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} of the "
+                             f"edge between two neighbours of a node; the other {share(1 - locality)} are global, between any two nodes"
+                 if locality > 0 else "0: none of the moves are local, every one is global, between any two nodes"))
     rows.append(("global moves", " \u00b7 ".join(f"{kind} {share(float(mix.get(kind, 0)) / total)}" for kind in ("add", "delete", "swap"))))
     return rows
 
@@ -424,18 +453,14 @@ def start_said(start: str, label: str | None) -> str:
     return "" if degree is None else f"no dimension, mean degree {degree:.4g}"
 
 
-def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int, ran_to: int | None = None,
+def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int,
            init: str | None = None) -> dict:
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
-    screen = degree_screen.screen(spec)
-    rows = dynamics_rows(spec)
-    if screen.get("words"):
-        rows.append(("on paper", f"{screen.get('verdict')}: {screen['words']}"))
-    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(rows),
+    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(dynamics_rows(spec)),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
-            "ran_to": ran_to, "lowest": degree_screen.floor_per_node(spec, int(n))}
+            "lowest": degree_screen.floor_per_node(spec, int(n))}
 
 
 def file_name(name: str, n: int, start: str, seed: int, *, shown: dict = SHOWN) -> str:
@@ -527,13 +552,6 @@ class Screen:
                    color=ACCEPTED, linewidth=1.4)
         strip.plot(sweeps, [c["largest"] for c in course], color=PIECE, linewidth=1.6)
         strip.plot(sweeps, [c["mean_degree"] / most for c in course], color=DEGREE, linewidth=1.8)
-        if head.get("ran_to") and head["ran_to"] < course[-1]["sweeps"]:
-            ended = math.log10(head["ran_to"])
-            strip.axvspan(ended, last, color=CARRIED, alpha=0.10, linewidth=0)
-            strip.axvline(ended, color=CARRIED, linewidth=1.2, linestyle=(0, (4, 3)))
-            half = wide(STOPPED, 8.5) / 2
-            self._write(min(WIDTH - EDGE - half, max(EDGE + half, EDGE + (WIDTH - 2 * EDGE) * (ended - first) / (last - first))), HEIGHT - 7, STOPPED,
-                        color=CARRIED, fontsize=8.5, ha="center")
         self.now = strip.axvline(0.0, color="#e6e6f2", linewidth=1.2, animated=True)
         strip.set_xlim(first, last)
         strip.set_ylim(-0.03, 1.05)
@@ -570,9 +588,7 @@ class Screen:
         self.state[0].set_text(f"sweep {sweep:,.0f}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
         self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
                                f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
-        ended = self.head.get("ran_to")
-        last = self.head.get("end_said") and sweep >= self.last
-        self.after.set_text(self.head["end_said"] if last else "after the run's end: the same chain, carried on" if ended and sweep > ended else "")
+        self.after.set_text(self.head["end_said"] if self.head.get("end_said") and sweep >= self.last else "")
         moved = laid["kept"] >= MORPH_KEPT
         self.wiring.set_text(f"edges kept from the stage before: {100 * laid['kept']:.1f}%"
                              + ("  \u2192 moved" if moved else "  \u2192 a new wiring: cut, not moved"))
@@ -698,7 +714,7 @@ def refusal(record: dict, n: int) -> str | None:
 
 
 def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, seed: int, record: dict, out: Path,
-         stages: int = STAGES, engine=None, progress=None) -> dict:
+         stages: int = STAGES, engine=None, progress=None, kept: Path | None = None, key: str = "") -> dict:
     from graph_scale_dynamics.dsl import dsl
     spec = dsl.normalize(spec)
     refused = refusal(record, n)
@@ -707,15 +723,16 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     moves = int(record.get("moves") or 0)
     clock = {"began": time.monotonic()}
     chain = Chain(spec, n, seed, start, record.get("init"), engine)
-    run = replay(chain, moves // int(n), stages, progress=progress)
+    run = replay(chain, moves // int(n), stages, progress=progress, kept=kept, key=key)
+    if kept is not None:
+        keep(kept, chain, run, key)
     made = end_of(run[-1]["edges"], n)
     wrong = differs(made, record)
     if wrong:
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     head = header(law, class_number, spec, start=start, n=n, seed=seed, init=record.get("init"))
-    tail = carried_on(chain, run, lowest=head["lowest"], n=n, progress=progress)
-    ends = tail["ended"] if tail else how_it_ends(run, head["lowest"], n)
-    head.update(ran_to=tail and tail["from"], end_said=end_said(run, ends))
+    ends = ends_as(run, head["lowest"], n, settled=bool(record.get("certified")))
+    head.update(end_said=end_said(run, ends))
     clock["replay"] = time.monotonic()
     laid = layouts(run, n, progress=progress)
     clock["layout"] = time.monotonic()
@@ -725,7 +742,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     cover(out, keep=out.with_suffix(".jpg"))
     clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
-            "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made, "carried_on": tail, "ends": ends, "end_said": head["end_said"],
+            "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
             "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
                         "frames": round(clock["frames"] - clock["layout"], 3)},
             "course": {key: [round(float(one[key]), 8) for one in laid]
@@ -734,7 +751,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     return said
 
 
-__all__ = ["CARRIED_TIMES", "CARRIED_WORK", "CONTRACT", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "LIMIT", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen",
-           "carried_on", "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "end_said", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "how_it_ends", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
-           "still_changing", "wide", "wrapped"]
+__all__ = ["CONTRACT", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
+           "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
+           "frames_of", "has_cover", "header", "how_it_ends", "keep", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
+           "still_changing", "taken_up", "wide", "wrapped"]

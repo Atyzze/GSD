@@ -946,7 +946,12 @@ def offers(allocation: list[dict], shares: dict | None = None,
         campaigns = allowed_campaigns(allocation, shares)
         return [(campaigns, None, {}), (None, None, {})] if campaigns else [(None, None, {})]
     out: list[tuple[tuple[str, ...] | None, int | None, dict]] = []
-    for tier, every in found:
+    above = tuple(str(row["campaign_id"]) for row in allocation
+                  if verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER)
+    next_size = [(above, None, work_groups.above_the_open_size(verifying_to))] if above else []
+    for tier, every in work_groups.blind_apart(found):
+        if next_size and tier in (work_groups.DRAWN_TIER, work_groups.LEFTOVER_TIER):
+            out, next_size = out + next_size, []
         for rows in work_groups.in_turn(tier, every):
             within = allowed_campaigns(rows)
             chosen = tuple(str(row["campaign_id"]) for row in rows) if within is None else within
@@ -955,9 +960,7 @@ def offers(allocation: list[dict], shares: dict | None = None,
     rest = tuple(str(row["campaign_id"]) for row in allocation
                  if work_groups.tier_of(row) != work_groups.DEPTH_TIER
                  and not (verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER))
-    above = tuple(str(row["campaign_id"]) for row in allocation
-                  if verifying_to and work_groups.tier_of(row) == work_groups.DEX_TIER)
-    return out + [(rest, None, {})] + ([(above, None, work_groups.above_the_open_size(verifying_to))] if above else [])
+    return out + next_size + [(rest, None, {})]
 
 
 def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
@@ -1016,7 +1019,8 @@ def claim_pressed_for_owner(repo: Repo, owner: str, why: dict | None = None) -> 
 
 def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
     from graph_scale_dynamics.operations import to_the_end
-    for job_id in to_the_end.waiting(repo):
+    from graph_scale_dynamics.scheduling import longer_runs
+    for job_id in [*to_the_end.waiting(repo), *(str(row["job_id"]) for row in longer_runs.waiting(repo))] if not longer_runs.held_back(repo) else ():
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
         if job is not None and _admitted(repo, owner, job, None):
             if why is not None:

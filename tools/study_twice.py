@@ -284,7 +284,7 @@ def step_bundle(var: Path) -> int:
     from graph_scale_dynamics.reporting import study_bundle
     with Repo(f"folder-schema:{os.environ['GSD_TEST_SCHEMA']}") as repo:
         entry = study_bundle.build(var, repo)
-    print(f"BUNDLE {study_bundle.bundles_dir(var / 'reports') / entry['filename']}")
+    print(f"BUNDLE {study_bundle.file_of(var / 'reports', entry)}")
     return 0
 
 

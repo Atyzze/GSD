@@ -738,8 +738,7 @@ def _spent_and_typical(repo, campaign: str | None) -> tuple[dict[int, float], di
     spent, typical = {}, {}
     for row in repo.conn.execute(
             "SELECT j.n AS n, COALESCE(SUM(a.wall_seconds),0) AS spent, "
-            "percentile_cont(0.5) WITHIN GROUP (ORDER BY a.wall_seconds) "
-            "FILTER (WHERE j.status='done') AS typical "
+            "SUM(a.wall_seconds) FILTER (WHERE j.status='done') / NULLIF(COUNT(DISTINCT j.job_id) FILTER (WHERE j.status='done'),0) AS typical "
             "FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? "
             "AND j.kind='simulate' AND a.wall_seconds IS NOT NULL GROUP BY j.n", (str(campaign),)).fetchall():
         spent[int(row["n"])] = float(row["spent"] or 0.0)

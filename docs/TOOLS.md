@@ -460,6 +460,13 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
+## tools/study_200_reading.py
+
+Study 200's four bars (`study_200_criterion.json`, committed at 1145 before any start) on its log: **Y1** no run is recorded before it has settled or hit the degree cap; **Y2** law a283415b settles only as the closed square lattice, from all eight starts at N=64;
+**Y3** a run of the dex at its record's own length is its record to the bit; **Y4** 197's V1, V3, V4 and V5. Then the core hours, in how many turns the runs were made, which engine made them, where their random numbers came from, and the longest.
+
+    python3 tools/study_200_reading.py <log's folder | .zip> [--json <file>]
+
 ## tools/study_199_reading.py
 
 Study 199's four bars (`study_199_criterion.json`, committed at 1144 before any start) on its log: **X1** no chain is given up: each settles or hits the degree cap, and while some go on the bar stays open and says how many; **X2** law
@@ -632,17 +639,16 @@ runs (`measurements/starts.run()`), and its criterion by default
 
 ## tools/film.py
 
-A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-5`; the operator's films of 2026-12-20). It
+A film of one chain of a law, from a dex (1115, on `research/film.py`, contract `gsd-film-6`; the operator's films of 2026-12-20). It
 runs the chain's seed again by the engine from its start (empty, the random start as `given`, or a lattice start by its name), building
 the start as the fleet builds it from the family the record names, to the moves the record ran; reads the graph at stages spaced evenly
 in the logarithm of the sweeps (220 asked, fewer where they round to the same sweep) and drops each once drawn; refuses (exit 2,
 nothing written) where the last stage is not the record's end (edges, largest degree, pieces by size), where the record's moves are not
 whole sweeps, or where it ended at the mean-degree cap. Each stage is laid out until it settles; the dots move only between stages that
 keep at least half their edges, else the film cuts with a fade of three frames and says so on the frame. The head is the law page's:
-the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality and global moves, the paper screen, and the dimension and mean degree of the graph it starts from; under it
+the name (`law_code.name`), the composition (`law_label`), the rows of temperature, locality (also where it is 0) and global moves, and the dimension and mean degree of the graph it starts from; under it
 the sweep, mean degree, H per node (the chain's own energy over N, with its lowest where the law has a floor), junctions, the share
-of moves accepted, the largest piece and the pieces; above the bottom plot, how many nodes have each degree, in its colour (1126). A chain whose edges still change, or whose energy
-still falls (1126), at its record's end is carried on past it, marked as such. It runs on the fleet's engine (1126; the Python engine before). Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of what each stage
+of moves accepted, the largest piece and the pieces; above the bottom plot, how many nodes have each degree, in its colour (1126). It runs no sweep past the record's end (1145); the last frame says whether the run had settled there. It runs on the fleet's engine (1126; the Python engine before). Written as H.264 (matplotlib draws, imageio-ffmpeg encodes) with a JSON beside it of what each stage
 read (`course`). The law C9 334e~03cad673~cdca from empty at N=256 on seed 15: 150 stages, 1,282 frames, its end its record's,
 in 86 s here.
 

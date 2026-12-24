@@ -1,0 +1,33 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "200",
+ "committed_utc": "2026-12-24T02:22:00Z",
+ "committed_before": "study 200's first start; the one run tried in the sandbox on law a283415b at N=64 and on a small dex",
+ "design": "graph_scale_dynamics/resources/readings/study_200_design.json",
+ "design_sha256": "ccacfa16ae6b24d68b409f163ce1beae42b9de008c33cbf0aec0eeebd6e78200",
+ "question": "Does every seed end by itself in one run, and what of the dex holds once the probes read the graph it ended on?",
+ "read_on": "a log of 200's folder, by tools/study_200_reading.py <log>. Y1 to Y4 fail at their first exception, at any log; Y1 and Y2 stay open while a seed they ask for is running",
+ "predictions": {
+  "Y1": "every run recorded has settled or hit the degree cap: none is recorded before its end, by time, by work or by a length",
+  "Y2": "law a283415b, where the dex read in holds it, settles at N=64 only as the closed square lattice, 2 edges a node and 4 at each, from all eight starts",
+  "Y3": "a run of the dex that ends here at its record's own length is its record's to the bit",
+  "Y4": "197's V1, V3, V4 and V5 hold on this folder's runs"
+ },
+ "bars": {
+  "Y2": {
+   "law": "a283415b",
+   "sizes": [
+    64
+   ],
+   "starts": 8,
+   "links_a_node": 4
+  }
+ },
+ "bars_from": "zero where a wrong call is possible. Y2 as X2 of 199",
+ "reported": {
+  "runs": "how long each seed's one run took, how often it gave its place up, and the runs that went on longest",
+  "classes": "which laws of the dex change their class, on the Dex page of the folder and by setting its dex beside the one read in (tools/landscape.py)",
+  "larger": "how the same law ends at N=256 to 4,096"
+ },
+ "what_follows": "Y1 fails: a run was recorded before its end, and the cause comes before anything else is read. Y2 fails: the rule ends a run before its end, and it is mended first. Y3 fails: the runs are not the record's, and the cause comes first. Y4 fails: as 197 says"
+}

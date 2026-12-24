@@ -4,7 +4,8 @@ import json
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, study_mutation
 from graph_scale_dynamics.domain.model import utc_now
-from graph_scale_dynamics.scheduling import pressed
+from graph_scale_dynamics.scheduling import fleet_engine, pressed
+from graph_scale_dynamics.services.worker import random_sources
 
 CONTRACT = "gsd-hand-crafted-1"
 FLAG = "hand_crafted"
@@ -13,6 +14,7 @@ WORDS = "hand-crafted"
 SIZES = (64, 256, 1024, 4096)
 FIRST = (64, 256)
 SEEDS_AT_ONCE = 4
+WORK = 5 * 10 ** 13
 NOTE_LENGTH = 300
 STOPPED = "its hand-crafted runs were stopped on the Custom page"
 SAID = ("a law written by hand on the Custom page or the command line, most often another law with a coupling, a term or its temperature changed; it is "
@@ -146,9 +148,8 @@ def _list_of(found, every, what: str) -> list:
 
 
 def budget_scale(spec: dict, n: int) -> float:
-    from graph_scale_dynamics.research import film
     from graph_scale_dynamics.scheduling.limits import work_budget
-    return max(1.0, float(film.CARRIED_WORK) / max(1.0, float(work_budget(spec, int(n)))))
+    return max(1.0, float(WORK) / max(1.0, float(work_budget(spec, int(n)))))
 
 
 @study_mutation
@@ -177,11 +178,11 @@ def press(repo, body: dict) -> dict:
         raise ValueError(push_reach.words(refused))
     push_ladder._held(repo, campaign, law, spec, operator=True)
     store = push_ladder._store(repo, campaign)
-    ran, made, runs = push.seeds_ran(repo, law), 0, []
+    ran, made, runs, begin = push.seeds_ran(repo, law), 0, [], random_sources.first_seed(fleet_engine.source_asked(repo))
     for n in sizes:
         for start in starts:
             taken = (ran.get((start, n)) or {}).get("asked") or set()
-            free = [seed for seed in range(len(taken) + seeds) if seed not in taken][:seeds]
+            free = [seed for seed in range(begin, begin + len(taken) + seeds) if seed not in taken][:seeds]
             made += int(store.enqueue_seeds(campaign, law, n, seeds=len(free), queue_order=0, named=free, starts=[start], by=asked_by(law),
                                             budget_scale=budget_scale(store.spec, n), execution={"one_shot": to_the_end.one_shot(store.spec, n, law, spec)}) or 0)
             runs += [[n, start, seed] for seed in free]
@@ -282,7 +283,7 @@ def law_shown(repo, entry: dict, films_by_key: dict[str, dict]) -> dict:
             "going": not entry.get("stopped_utc") and any(run["status"] in ("queued", "leased") or (run["film"] or {}).get("status") in ("submitted", "running") for run in runs)}
 
 
-FILM_KEYS = ("attempt", "status", "file", "end", "ends", "end_said", "carried_on", "error", "left", "waits", "cover")
+FILM_KEYS = ("attempt", "status", "file", "end", "ends", "end_said", "error", "left", "waits", "cover")
 
 
 def reading(repo, law: str | None = None) -> dict:

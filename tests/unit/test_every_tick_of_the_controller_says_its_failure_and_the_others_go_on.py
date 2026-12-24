@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from graph_scale_dynamics.operations import lifecycle_recovery, ticks
+from graph_scale_dynamics.operations import films, lifecycle_recovery, own_films, ticks
 from graph_scale_dynamics.services.controller import main as controller
 
 
@@ -76,6 +76,8 @@ def test_the_controller_s_pass_notes_each_failing_tick_and_runs_the_rest(monkeyp
     monkeypatch.setattr(controller.push_ladder, "tick", lambda _repo: ran.append("push") or _broken())
     monkeypatch.setattr(controller.told_ahead, "tick", lambda _repo: ran.append("paper") or None)
     monkeypatch.setattr(controller.scouts, "tick", lambda _repo: ran.append("scouts") or None)
+    monkeypatch.setattr(films, "due", lambda _repo: [])
+    monkeypatch.setattr(own_films, "tick", lambda _repo, _blobs: None)
     monkeypatch.setattr(controller, "_dex_pass", lambda *_a: ran.append("dex") or (_ for _ in ()).throw(
         ValueError("the dex is not readable")))
     controller.finish_pass(repo, log, [], root=tmp_path, blobs=None)

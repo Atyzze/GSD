@@ -55,3 +55,17 @@ def test_the_page_reads_the_study_through_the_web_and_a_viewer_can_start_nothing
         assert D.ask(found.web, "/api/study-bundles")[1]["export"]["state"] == "making", "the page's next read says it at once"
     finally:
         D.stop(found)
+
+
+def test_the_time_left_of_a_log_is_told_from_the_last_one_and_from_how_this_one_goes():
+    steps = [{"step": "campaigns", "seconds": 1.0}, {"step": "focus", "seconds": 4.0}, {"step": "tables", "seconds": 5.0}, {"step": "archive", "seconds": 2.0}]
+    last = [{"filename": "log_2.zip", "seconds": 12.0, "steps": steps}, {"filename": "log_1.zip", "seconds": 90.0, "steps": []}]
+    assert study_export.timed({"state": "none"}, []) == {"state": "none"}, "no log yet: nothing is told"
+    assert study_export.timed({"state": "made", "took": 12.0}, last)["last_seconds"] == 12.0
+    began = {"state": "making", "started": 100.0}
+    assert study_export.timed(began, last, clock=lambda: 100.0)["left_seconds"] == 12.0
+    half = dict(began, step={"step": "tables", "at": 105.0, "done": steps[:2]})
+    assert study_export.timed(half, last, clock=lambda: 107.0)["left_seconds"] == 5.0, "three seconds of this step and the two of the last"
+    slow = dict(began, step={"step": "tables", "at": 110.0, "done": [{"step": "campaigns", "seconds": 2.0}, {"step": "focus", "seconds": 8.0}]})
+    assert study_export.timed(slow, last, clock=lambda: 110.0)["left_seconds"] == 14.0, "it goes at half the pace of the last"
+    assert study_export.timed(slow, last, clock=lambda: 900.0)["left_seconds"] == 4.0, "never less than what is still to come"

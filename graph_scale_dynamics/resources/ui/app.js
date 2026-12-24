@@ -415,7 +415,7 @@ const LIVE_KIND={
   probe:{verb:'probing', title:'the probes are reading this graph'},
   joins:{verb:'summing up', title:'the law\u2019s readings of every start and seed are being joined'},
   limits:{verb:'its limits', title:'how far each of this law\u2019s parameters can go before a start ends otherwise: every start run at N=1,024 with one parameter changed, stepped out and halved'},
-  film:{verb:'filming', title:'a film of a run: the seed run again from its first move to its last, drawn as it goes; it plays on the law\u2019s page once made'},
+  film:{verb:'visualizing', title:'a seed\u2019s run made again from its first move to its last and drawn as it goes; it plays on the law\u2019s page once done'},
 };
 const LIVE_KIND_RANK={graph:0, probe:1, film:2, limits:3}, LIVE_ENDED={cls:'done', text:'ended'};
 function liveLeaseRows(d){
@@ -528,14 +528,14 @@ function liveElapsedHtml(lease){
 }
 function liveBarHtml(lease, elapsed, ended, d){
   if(lease.kind==='limits') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+lease.job.share||0))});
-  if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
+  if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar visual ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
   return lease.kind==='graph' ? liveGraphBar(lease, elapsed, ended)
                               : liveProbeBar(probeTimings(d, lease.n), elapsed, ended);
 }
 function liveTypicalHtml(lease, elapsed, ended, d){
   if(ended) return `<span class=muted>${esc(ended.text)}</span>`;
   if(lease.kind==='limits') return `<span title="runs made so far; a law takes about 450">${esc((+lease.job.runs||0).toLocaleString("en-US"))} runs${lease.job.phase?`, now its ${esc(lease.job.phase)}`:''}</span>`;
-  if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none made yet</span>'}</span>`}
+  if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none done yet</span>'}</span>`}
   if(lease.kind==='probe') return liveProbeFacts(lease, elapsed, probeTimings(d, lease.n));
   return `<span${etaTitle(lease.job.eta)}>${liveGraphFacts(lease, elapsed)}</span>`;
 }
@@ -651,7 +651,7 @@ function renderLive(d){
     dom.laws.clear();
     dom.grid.hidden=true; dom.empty.hidden=false;
     livePatch(dom.empty, 'html', ana||backlog
-      ?`no run and no film is under way: ${esc(ana)} graph${ana===1?'':'s'} being read`+(backlog?`, ${esc(backlog)} waiting`:'')
+      ?`no run is under way and nothing is being visualized: ${esc(ana)} graph${ana===1?'':'s'} being read`+(backlog?`, ${esc(backlog)} waiting`:'')
       :'no worker has work. Where that is not expected, System says why.',
       v=>{ dom.empty.innerHTML=v; });
     dom.painted=true;
@@ -1511,8 +1511,8 @@ function studyTick(){if(currentPage!=='system')return;const making=((studyNowHel
 async function refreshStudy(){if(studyBusy||SYS.pageHidden())return;studyBusy=true;try{studyNowHeld=await get('/api/study-bundles');renderStudy()}catch(e){const host=document.getElementById('studyOperations');if(host&&!studyNowHeld)host.innerHTML=`<div class=muted>not read yet: ${esc(String(e))}</div>`}finally{studyBusy=false}}
 function studyExportHtml(x,admin){
   const s=(x||{}).step,making=(x||{}).state==='making';
-  const said=making?`making it${s&&s.of?`: step ${esc(s.index)} of ${esc(s.of)}, ${esc(s.words||'')}`:''}${x.started?` \u00b7 ${liveClock(new Date(1000*x.started).toISOString())}`:''}`
-    :(x||{}).state==='failed'?`<span class=warn>not made: ${esc(x.why||'')}</span>`:(x||{}).state==='made'?`made in ${esc(durationText(x.took))}`:'';
+  const said=making?`making it${s&&s.of?`: step ${esc(s.index)} of ${esc(s.of)}, ${esc(s.words||'')}`:''}${x.started?` \u00b7 ${liveClock(new Date(1000*x.started).toISOString())}`:''}${x.left_seconds!=null?` \u00b7 about ${esc(durationText(x.left_seconds))} left`:x.last_seconds!=null?` \u00b7 the last took ${esc(durationText(x.last_seconds))}`:''}`
+    :(x||{}).state==='failed'?`<span class=warn>not made: ${esc(x.why||'')}</span>`:(x||{}).state==='made'?`made in ${esc(durationText(x.took))}, in the folder\u2019s export/`:(x||{}).last_seconds!=null?`the last took ${esc(durationText(x.last_seconds))}`:'';
   const button=!admin?'':making?'<button type=button class=gsd-control id=studyExportStop data-admin-write>stop</button>':'<button type=button class=gsd-control id=studyExportStart data-admin-write>make the log</button>';
   return `<span class=muted>${said}</span> ${button}`;}
 function studySizesHtml(o){
@@ -1525,14 +1525,15 @@ function renderStudy(){
   const o=d.operations||{},admin=!!(d.access||{}).local_admin,box=document.getElementById('studyExport');
   if(box)box.innerHTML=studyExportHtml(d.export,admin);
   host.innerHTML=`<div><b>${studyHours(o.hours)}</b> core hours in runs, <b>${studyHours(o.probe_hours)}</b> in probe readings, <b>${studyHours(o.given_up_hours)}</b> given up${o.given_up_share==null?'':` (${(100*o.given_up_share).toFixed(1)}%)`}</div>${studyLastHoursHtml(o)}${studySizesHtml(o)}<div class=study-why-lists>${studyWhyHtml('given up',o.given_up,r=>`${esc(r.words)}: ${studyCount(r.runs)} runs, ${studyHours(r.hours)} core hours`)}${studyWhyHtml('failed for good',o.failed,r=>`${esc(r.words)}: ${studyCount(r.runs)} runs of ${studyCount(r.laws)} laws`)}${studyWhyHtml('probe readings that stand failed',(o.readings||{}).failed,r=>`${esc(r.words)}: ${studyCount(r.runs)} readings of ${studyCount(r.laws)} laws`)}</div>`;
-  renderStudyBundles(d.bundles||[],admin);
+  renderStudyBundles(d.bundles||[],admin,d.export||{});
   const start=document.getElementById('studyExportStart'),stop=document.getElementById('studyExportStop');
   if(start)start.onclick=()=>pressStudyExport('start');if(stop)stop.onclick=()=>pressStudyExport('cancel');}
 async function pressStudyExport(action){try{await SYS.postJson('/api/study-bundles/export',{action});studyNote=''}catch(e){studyNote=`<span class=warn>${esc(String(e&&e.message||e))}</span>`}await refreshStudy()}
-function renderStudyBundles(list,admin){const box=document.getElementById('studyBundles');if(!box)return;
-  const rows=list.map(b=>{const laws=(b.campaigns||[]).reduce((s,c)=>s+(+c.laws||0),0),runs=(b.campaigns||[]).reduce((s,c)=>s+(+c.graphs||0),0);
-    return `<tr><td>${localTimeHtml(b.built_utc)}</td><td><a href="${esc(SYS.route('/reports/study/bundles/'+encodeURIComponent(b.filename)))}" download>${esc(b.filename)}</a></td><td class=num>${esc(fmtBytes(b.bytes))}</td><td class=num>${esc(b.build_number??'')}</td><td class=num>${studyCount(laws)}</td><td class=num>${studyCount(runs)}</td><td>${admin?`<button type=button class="gsd-control study-delete" data-study-delete="${esc(b.filename)}">delete</button>`:''}</td></tr>`}).join('');
-  box.innerHTML=(studyNote?`<div>${studyNote}</div>`:'')+(rows?`<table class="bundle-table study-table"><thead><tr><th>made</th><th>log</th><th class=num>size</th><th class=num>build</th><th class=num>laws</th><th class=num>runs</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class=muted>no log made yet</div>');
+function renderStudyBundles(list,admin,made){const box=document.getElementById('studyBundles');if(!box)return;
+  const s=made.step||{},now=made.state==='making'?`<tr class=study-making><td class=muted>now</td><td class=muted>being made${s.of?`: step ${esc(s.index)} of ${esc(s.of)}, ${esc(s.words||'')}`:''}</td><td class=num>${made.left_seconds!=null?`about ${esc(durationText(made.left_seconds))} left`:'\u2014'}</td><td></td><td></td><td></td><td></td><td></td></tr>`:'';
+  const rows=now+list.map(b=>{const laws=(b.campaigns||[]).reduce((s,c)=>s+(+c.laws||0),0),runs=(b.campaigns||[]).reduce((s,c)=>s+(+c.graphs||0),0);
+    return `<tr><td>${localTimeHtml(b.built_utc)}</td><td>${b.there===false?`<span class=muted title="the file was moved or deleted; deleting it here takes it off this list">${esc(b.filename)}, no longer there</span>`:`<a href="${esc(SYS.route('/reports/study/bundles/'+encodeURIComponent(b.filename)))}" download title="${b.folder?`the file in this folder\u2019s ${esc(b.folder)}/`:'a log of an earlier build, in var/reports/study/bundles/'}">${esc(b.filename)}</a>`}</td><td class=num title="how long it took to make">${b.seconds!=null?esc(durationText(b.seconds)):'\u2014'}</td><td class=num>${esc(fmtBytes(b.bytes))}</td><td class=num>${esc(b.build_number??'')}</td><td class=num>${studyCount(laws)}</td><td class=num>${studyCount(runs)}</td><td>${admin?`<button type=button class="gsd-control study-delete" data-study-delete="${esc(b.filename)}">delete</button>`:''}</td></tr>`}).join('');
+  box.innerHTML=(studyNote?`<div>${studyNote}</div>`:'')+(rows?`<table class="bundle-table study-table"><thead><tr><th>made</th><th>log</th><th class=num>took</th><th class=num>size</th><th class=num>build</th><th class=num>laws</th><th class=num>runs</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class=muted>no log made yet</div>');
   box.onclick=e=>{const b=e.target&&e.target.closest?e.target.closest('[data-study-delete]'):null;if(b)deleteStudyBundle(b.getAttribute('data-study-delete'))}}
 async function deleteStudyBundle(filename){
   if(!filename||!window.confirm(`Delete ${filename} from disk? It cannot be undone.`))return;
@@ -1599,7 +1600,9 @@ function renderToTheEnd(host,E){
   const buttons=shares.map(s=>`<button type=button class="gsd-control${s===E.share?' active':''}" data-admin-write data-end-share="${esc(s)}" aria-pressed="${s===E.share}">${esc(shareWords(s))}</button>`).join('');
   const now=E.share?`${num(E.running)} running of ${num(E.at_once)} at once \u00b7 ${num(waiting)} waiting`:`off \u00b7 ${num(E.running)} still running \u00b7 ${num(E.owed||0)} stand unsettled`;
   const so=`${num(done.chains||0)} carried on so far, in ${num(done.rounds||0)} rounds: ${num(done.at_rest||0)} have settled, ${num(done.at_the_cap||0)} hit the degree cap, ${num(done.not_yet||0)} go on in a later round${E.failed?`, <span class=warn>${num(E.failed)} failed</span>`:''}`;
-  host.innerHTML=`<div class=toolbar title="${esc(E.said||'')}"><span class=muted>share of the workers</span>${buttons}</div><div id=toTheEndStatus class=muted>${now}<br>${so}${toTheEndNote?` \u00b7 <span class=warn>${esc(toTheEndNote)}</span>`:''}</div>`;
+  const long=E.long, run=x=>`<a class=candidate-link href="${esc(SYS.lawHref(x.law))}">${esc(SYS.lawName(x.law))}</a> ${esc(x.start==='given'?'random':x.start)} at N=${num(x.n)}, seed ${esc(x.seed)}, ${esc(durationText(x.seconds))} so far`;
+  const told=long?`${num(long.running)} long runs going, at most ${num(long.most)} while others wait \u00b7 ${num(long.waiting)} waiting for their turn${(long.longest||[]).length?`<br>the longest: ${long.longest.map(run).join('; ')}`:''}`:`${now}<br>${so}`;
+  host.innerHTML=`<div class=toolbar title="${esc((long||E).said||'')}"><span class=muted>share of the workers</span>${buttons}</div><div id=toTheEndStatus class=muted>${told}${toTheEndNote?` \u00b7 <span class=warn>${esc(toTheEndNote)}</span>`:''}</div>`;
   for(const b of host.querySelectorAll('[data-end-share]'))b.onclick=()=>setToTheEnd(Number(b.dataset.endShare))}
 async function setToTheEnd(share){const host=document.getElementById('toTheEnd');toTheEndNote='';
   try{const E=(await SYS.postJson('/api/focus',{do:'to_the_end',share})).to_the_end;toTheEndAt=Date.now();if(E.let_go)toTheEndNote=`${E.let_go} queued let go`;renderToTheEnd(host,E)}

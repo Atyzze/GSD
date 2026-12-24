@@ -83,7 +83,7 @@ class Repo:
         return False
 
 
-def serve(monkeypatch, tmp_path: Path, *, bounded: bool = True):
+def serve(monkeypatch, tmp_path: Path, *, bounded: bool = True, reports: Path | None = None):
     Repo.opened, Repo.flags = 0, {}
     monkeypatch.setattr(api_main, "Repo", Repo)
     monkeypatch.setattr(readings_route, "Repo", Repo)
@@ -96,7 +96,7 @@ def serve(monkeypatch, tmp_path: Path, *, bounded: bool = True):
     else:
         api = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     web_handler = web_main.build_handler(api_host="127.0.0.1", api_port=api.server_address[1], bind_host="127.0.0.1",
-                                         allowed_hosts=(), base_path="", reports=None)
+                                         allowed_hosts=(), base_path="", reports=reports)
     web = (web_main.BoundedThreadingHTTPServer if bounded else ThreadingHTTPServer)(("127.0.0.1", 0),
                                                                                             web_handler)
     for server in (api, web):

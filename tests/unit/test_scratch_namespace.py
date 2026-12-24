@@ -135,28 +135,33 @@ def test_no_room_for_the_scratch_is_the_start_s_last_word(monkeypatch):
     assert "stop that folder's fleet" not in said, (
         "a stopped fleet kept its holder until 778 whatever its scratch held, so the words that sent the operator to "
         "stop it were wrong (2026-11-14 13:16)")
-    assert "with its scratch empty ends its holder" in said and "`kill <pid>`" in said
+    assert "A fleet that stops moves its scratch to its folder's disk" in said and "`kill <pid>`" in said
     assert N.refusal({**result, "inside": True}) is None
     assert N.refusal({**result, "reason": "GSD_VOLATILE_DIR is set explicitly"}) is None
     monkeypatch.setenv("GSD_ALLOW_PERSISTENT_SCRATCH", "1")
     assert N.refusal(result) is None, "the operator's override for a run on disk"
 
 
-def test_a_fleet_that_stops_with_its_scratch_empty_ends_its_holder_and_one_with_files_keeps_it(folder):
-    kept = _inside(folder, "(S.scratch_dir(root) / 'checkpoint').write_text('the only copy')\n"
-                           "r = S.release_when_empty(root)\nprint(r['ended'], r['files'], S.release_line(r))")
-    assert kept.startswith("False 1 scratch: kept, 1 file(s)"), kept
-    assert S.holder_pid(folder) is not None, "a scratch with a file in it keeps its holder"
-    _inside(folder, "(S.scratch_dir(root) / 'checkpoint').unlink()\n(S.scratch_dir(root) / 'empty-dir').mkdir()")
+def test_a_fleet_that_stops_leaves_nothing_in_ram_its_files_on_the_disk_and_its_holder_ended(folder):
     pid = S.holder_pid(folder)
-    ended = _inside(folder, "r = S.release_when_empty(root)\nprint(r['ended'], S.release_line(r))")
-    assert ended.startswith(f"True scratch: empty, so its holder (pid {pid}) ended"), ended
-    import time
-    for _ in range(100):
-        if S.holder_pid(folder) is None:
-            break
-        time.sleep(0.05)
-    assert S.holder_pid(folder) is None, "the holder of an empty scratch is gone once its fleet stops"
+    ended = _inside(folder, "(S.scratch_dir(root) / 'checkpoint').write_text('the only copy')\n"
+                            "r = S.release(root)\nprint(r['ended'], r['files'], len(list(S.scratch_dir(root).iterdir())), S.release_line(r))")
+    assert ended.startswith("True 1 0 scratch: 1 file(s)") and f"(pid {pid}) ended and nothing of this folder is left in RAM" in ended, ended
+    assert _holder_gone(folder, 5.0), "the holder ends at the stop and not ten minutes after it"
+    assert (S.parked_dir(folder) / "checkpoint").read_text() == "the only copy"
+    S.ensure_holder(folder)
+    back = _inside(folder, "print((S.scratch_dir(root) / 'checkpoint').read_text())\n(S.scratch_dir(root) / 'checkpoint').unlink()\n"
+                           "(S.scratch_dir(root) / 'empty-dir').mkdir()\nr = S.release(root)\nprint(r['ended'], S.release_line(r))")
+    assert back.startswith("the only copy\nTrue scratch: empty; its holder"), back
+    assert _holder_gone(folder, 5.0) and not S.parked_dir(folder).exists()
+
+
+def test_a_scratch_another_process_of_the_folder_still_uses_is_left_to_its_holder(folder):
+    said = _inside(folder, "import subprocess, sys\nother = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+                           "(S.scratch_dir(root) / 'checkpoint').write_text('in use')\nr = S.release(root)\n"
+                           "print(r['ended'], r['inside'] == [other.pid], S.release_line(r))\nother.kill()\nother.wait()")
+    assert said.startswith("False True scratch: kept, 1 file(s)") and "still uses it" in said, said
+    assert S.holder_pid(folder) is not None and S.IDLE_GRACE_SECONDS == 60, "a fleet that was killed is cleared up after a minute, not ten"
 
 
 def test_a_folder_without_a_holder_says_nothing_and_one_not_seen_is_kept():

@@ -64,10 +64,9 @@ so any implementation that runs the same chain to the bit is a reference, and an
 - **R3, the C engine** (`engine_c/`): a port of `engine_rs/src` to C99 with the same Mersenne Twister stream
   (`engine_rs/src/mt.rs`), the same order of floating-point operations and the platform's `libm`, built as a shared
   library and driven through the same boundary as the Rust engine. Admitted when it reproduces every vector.
-- **R4, the assembly engine** (`engine_asm/`, x86-64, System V): the Mersenne Twister, the acceptance rule and the
-  cheapest terms first (edge count, degree sums, wedges), driven by the same boundary; it grows term by term, each
-  term admitted by the vectors that use it. Its coverage is declared, so a partial engine is still a reference for
-  what it covers.
+- **R4, the assembly engine** (`engine_base_asm/`, x86-64, System V, SSE2; every term since 1145, five from 877): the
+  vector engine's C with its kernels in the instructions every such processor has, driven by the same boundary, on
+  either random source. Registered and held to the reference by the parity lane; its conformance vectors are not filed yet.
 - **R5, appendable**: a fifth implementation (any language) registers its hash and coverage and is admitted by the
   vectors; nothing else in the tree changes for it.
 

@@ -1,4 +1,4 @@
-# The next build is 1145
+# The next build is 1146
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,29 +9,42 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, and 199's and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
+**What the operator will send**: pictures of pages with what is wrong in them, and 200's, 199's and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1145: the quiet phase
+## 1146: the quiet phase
 
-1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, nearly all of them refused moves.
+1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, once 33, nearly all of them refused moves.
 
-**An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). `a283415b` late
-in its run takes about 3 moves in a million. Two ways, to be measured before either is built: the same chain to the bit, with what each move would cost kept until a move is taken; or a chain that makes no refused move at all
-(`research/heat_bath.py` is one, with rates of its own), the same law of motion but other random numbers, which also says how long the next move is to be waited for instead of waiting for it.
+**An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). Measured on
+`a283415b` on 2026-12-24, before either way was built:
 
-**Read first, if a log of 199 has come**: `tools/study_199_reading.py`, then which chains ran longest and what they did all that time ("Chains carried on to their end", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
+- **Every move it takes late is a swap.** From the random start, seed 1, at N=64: in the doubling to 512,000 sweeps, which ended on the lowest energy, it took 712 swaps of 2.2 million tried, and none of 13.9 million additions and
+  deletions. Nine in ten of the swaps it took in the whole run changed the energy by nothing. So it does not wait for a rare rise: it wanders over graphs of one energy until it finds the way down.
+- **How long it waits**: 20,900 moves tried for one taken at N=64 (128,000 to 256,000 sweeps, seed 2), 11,300 at N=256 (32,000 to 64,000), 3,800 at N=1,024 (8,000 to 16,000). At N=64 the wait no longer grows from doubling to doubling; at the larger sizes it still did. At about half a microsecond a try that is
+  10, 6 and 2 milliseconds for one move taken.
+- **The sampler without refusals that is in the tree does not do it.** `research/heat_bath.py` adds and deletes and never swaps: from the random start and the empty one, three seeds each, it stood at -3.59 to -3.81 a node after a minute
+  of one core each, where the engine reaches -4.0. This page called it the same law of motion until now; it is not.
 
-**What 1144 leaves open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 199 does with the dex; nothing marks such a reading in an older folder. In a dex campaign the decision
-engine still buys a cut seed one long run by itself (`longer_chain`), so the same seed can be run on twice; one of the two mechanisms should go. A film of a chain under 199 ends by the film's own rule, not by `settled.py`.
+What follows, estimated and not measured: **the same chain to the bit**, each pair's cost kept until a move is taken, spares the additions and deletions only (85% of the tries), about twice as fast. **A chain with no refused move** must know the
+chance of every swap (241,000 at N=64) and pays only where one move taken costs it less than those milliseconds, so only with the swaps near the last change worked out again. It uses other random numbers, so its runs are no runs of the engines that make
+the same chain to the bit: it may make a study's runs where their records name its source (the operator, 2026-12-24 02:02), once it was set beside the engines on laws both settle.
+
+**Read first, if a log of 200 has come**: `tools/study_200_reading.py` (199's: `tools/study_199_reading.py`), then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
+
+**What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
+engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days
+stands at that size: look in the first log of 200 at how many laws wait so, and for how long. Philox has made short runs only, each the reference's to the bit: a study that asks for it wants the 14 known laws of the Boltzmann check on it first. 198's W3 asked for a lock at every
+size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the next criterion asks for it where `frozen_paper.untouched` says it holds.
 
 ## A bundle's reading, or how far a start gets
 
-The ten builds of 2026-12-22 are made. If a log of 198 has come, it is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
+The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at 1145 (its notes); a later one, or 199's, is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
 
-**Asked on 2026-12-23, not made.** *A stop leaves nothing behind* (14:41: "i told you to shut down, so shut down dont just leave things hanging around like that"): a stopped fleet's scratch is kept in RAM for ten minutes
-before its holder parks it (`operations/scratch_namespace.py`, `release_when_empty`, `park`); it should be parked at the stop. *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
-**The dashboard's passphrase login** (19:30, no rush, 1145's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
+**Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
+**What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
+Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
+**The dashboard's passphrase login** (19:30, no rush, 1146's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
 
 **The two engines set side by side.** 196's log holds the dex's check on Rust (19,713 runs, 14.0 core hours, on the operator's machine), and 198 makes the same runs on the same seeds with the vector engine: the first log of 198 says run
 by run how much faster it is there, by size, beside whether every count came out the same (`tools/runs_side_by_side.py <196's log> <198's log>`).
@@ -48,27 +61,14 @@ move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of t
 If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
 which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
 
-## 198's or 197's first bundle, whichever build is open when it comes
-
-198: `tools/study_198_reading.py`, W1 to W7; then which classes have formulas for every edge, and what the edges that lie on none have in common ("At no edge worked out": in the sandbox mostly lattices that can move,
-leaving the half that counts as kept).
-
-
-Answer 197's criterion on it ("Study 197", below), first the starts that hit the cap and the laws never at rest. **A question to ask of it**: of the laws that never rest most stand at one
-mean degree from all eight starts (seen in the sandbox at 1135: 1.0, 2.0, 3.0, 29.0). What fails there is the count of independent samples, not the state. May eight starts that agree stand in for it? A criterion
-first, on known answers, and no wrong call.
-
 ## What every log is read for
 
-Written for 196, whose log was read so at 1140; the same questions for 198's.
+In this order, and first how the study stands against its criterion:
 
-Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
-
-1. **Its bars**: `tools/study_196_reading.py <bundle>` (Q1 to Q8; Q7 and Q8 wait for the first 10,000 laws).
-2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**. Look at three things: any run of a start called unable to move that moved (there must be
-   none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
-3. **Where the time goes** now that a start is a run: `tools/fleet_reading.py`, and beside each chain what its run cost around it (1124 halved it here; the host has not said).
-4. **What the draw finds**: classes against dex 195's 78, and whether a law scores from nothing (Q8 is the find the search is for).
+1. **Its bars**: `tools/study_<n>_reading.py <log>`.
+2. **What was told of its runs**: `tools/told_ahead.py <log>`: any run of a start called unable to move that moved (there must be none), and how far off the times were, by size.
+3. **Where the time goes**: `tools/fleet_reading.py`, which runs were longest, and the videos asked for with how often each gave way (`evidence/operations.json`).
+4. **What the draw finds**: its classes against the dex's, and whether a law scores from nothing.
 
 **Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
 temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
@@ -76,45 +76,15 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 **One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
 
-## Study 199, committed at 1144
+## The studies committed, newest first
 
-| part | where |
-|---|---|
-| design | `study_199_design.json`: 198 with `limits.settles_by` `gsd-settled-1`, without `limit_sweeps_share` and `moving_starts_run_to`, a search seed of its own, a dex read in |
-| criterion | `study_199_criterion.json`: X1 to X4; X2 is `a283415b` at N=64, the closed square lattice from all eight starts |
-| reader | `tools/study_199_reading.py <log>`, held by the freeze |
-
-## Study 198, committed at 1139
-
-| part | where |
-|---|---|
-| design | `study_198_design.json`: 197 with `limits.limit_sweeps_share` a half, `limits.runs_on_engine` vector, `focus_plan.search.hand_fed`, a search seed of its own, a dex read in |
-| criterion | `study_198_criterion.json`: W1 to W7; W4 to W6 once 100 laws were swept in the folder |
-| reader | `tools/study_198_reading.py <bundle>`, held by the freeze |
-
-## Study 197, committed at 1135
-
-| part | where |
-|---|---|
-| design | `study_197_design.json`: 196 with `engine.every_start_to` 4,096, `ladder.longest` 1,048,576, `limits.unmoved_starts_run_to` 4,096, `run_length_floor_of` rested, `proved_starts_run_short` |
-| criterion | `study_197_criterion.json`: V1 to V8; V7 and V8 on the first 10,000 laws |
-| reader | `tools/study_197_reading.py <bundle> [--before <a bundle of 196>]`, held by the freeze |
-
-**When its bundle comes**: its bars first, then the four things below for 196, which hold for it too. With a bundle of 196 beside it, law by law (the same laws, the same seeds): which starts 196 lost, how
-they ended when let go on, and whether any law's class changed.
-
-## Study 196, committed at 1125
-
-| part | where |
-|---|---|
-| design | `study_196_design.json`: campaign 0, 193's draw with no limit of laws on 195's rules of length, `starts_alike` recording only, the focus by hand, no dex |
-| criterion | `study_196_criterion.json`: Q1 to Q8, Q7 and Q8 on the first 10,000 laws |
-| reader | `tools/study_196_reading.py`, held by the freeze |
-
-## Study 195, read and closed
-
-`study_195_design.json`, `study_195_criterion.json`, `tools/study_195_reading.py`, `study_195_reading.json`: T1 to T8 hold (1124). Its bundle of 2026-12-21 15:33 is what 1128 to
-1130 were measured on; it is the operator's and not in the tree.
+| study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
+|---|---|---|
+| 200 (1145) | 199 with `limits.one_run`, `ladder.passes` 3, a search seed of its own, a dex read in | Y1 to Y4; Y2 is `a283415b` at N=64, the closed square lattice from all eight starts |
+| 199 (1144) | 198 with `limits.settles_by`, without `limit_sweeps_share` and `moving_starts_run_to` | X1 to X4 |
+| 198 (1139) | 197 with `limits.limit_sweeps_share` a half and `limits.runs_on_engine` vector | W1 to W7; stopped, read at 1145 |
+| 197 (1135) | 196 with `engine.every_start_to` 4,096, `ladder.longest` 1,048,576, `limits.unmoved_starts_run_to` 4,096, `proved_starts_run_short` | V1 to V8; never started, V1 and V3 to V5 are asked of the later ones |
+| 196 (1125) | campaign 0, 193's draw with no limit of laws on 195's rules of length, no dex | Q1 to Q8; closed (`docs/agent/past/STUDY_196_READING.md`) |
 
 ## What every build keeps
 

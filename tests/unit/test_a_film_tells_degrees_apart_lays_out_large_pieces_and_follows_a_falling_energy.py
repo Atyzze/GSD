@@ -7,7 +7,7 @@ from graph_scale_dynamics.research import film as F
 
 def _stage(sweeps, edges, energy):
     pairs = np.array([[i, i + 1] for i in range(edges)], dtype=np.int64).reshape(-1, 2)
-    return {"sweeps": sweeps, "edges": pairs, "energy": float(energy), "proposed": 100 * sweeps, "accepted": 10 * sweeps, "work": sweeps * F.CARRIED_WORK // 10_000_000}
+    return {"sweeps": sweeps, "edges": pairs, "energy": float(energy), "proposed": 100 * sweeps, "accepted": 10 * sweeps, "work": sweeps}
 
 
 def _run(energy_at, sweeps=7680, edges=400):
@@ -24,15 +24,10 @@ def test_an_energy_that_falls_is_told_from_one_that_only_shakes():
     assert not F.energy_falling(_run(lambda at: 100.0 * np.log2(at))), "an energy that rises is not asked about"
 
 
-def test_a_chain_whose_edge_count_holds_while_its_energy_falls_is_carried_on():
-    class Falling:
-        def to(self, sweeps):
-            return _stage(sweeps, 400, max(300.0, 2000.0 - 100.0 * np.log2(sweeps)))
-
+def test_a_chain_whose_edge_count_holds_while_its_energy_falls_is_still_changing():
     run = _run(lambda at: 2000.0 - 100.0 * np.log2(at))
     assert not F.edges_changing(run) and F.still_changing(run)
-    assert F.carried_on(Falling(), run)["ended"] == "settled" and run[-1]["energy"] == 300.0 and run[-1]["sweeps"] > F.CARRIED_TIMES * 7680, (
-        "it runs past eight times its record, to the level it stops falling at")
+    assert F.ends_as(run, None, 64, settled=False) == F.UNSETTLED
 
 
 def test_neighbouring_degrees_never_share_a_colour_and_the_key_counts_every_node():

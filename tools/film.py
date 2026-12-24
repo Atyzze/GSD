@@ -69,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as refused:
         print(f"refused: {refused}", file=sys.stderr)
         return 2
-    print(json.dumps({key: said[key] for key in ("name", "start", "n", "seed", "moves", "stages", "frames", "end", "carried_on")}))
+    print(json.dumps({key: said[key] for key in ("name", "start", "n", "seed", "moves", "stages", "frames", "end", "ends")}))
     print(said["film"])
     return 0
 

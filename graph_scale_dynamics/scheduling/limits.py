@@ -140,8 +140,8 @@ def validate_limits(spec: dict) -> list[str]:
             problems.append("limits.mean_degree_window.min must be below max")
     from graph_scale_dynamics.operations import limit_sweeps
     from graph_scale_dynamics.scaleflow import settled
-    from graph_scale_dynamics.scheduling import fleet_engine
-    problems.extend(settled.problems(raw) + fleet_engine.problems(raw) + proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw) + limit_sweeps.problems(raw))
+    from graph_scale_dynamics.scheduling import fleet_engine, one_run
+    problems.extend(settled.problems(raw) + one_run.problems(raw) + fleet_engine.problems(raw) + proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw) + limit_sweeps.problems(raw))
     floor = _finite(raw.get("connectivity_floor"), None)
     if floor is None or not 0.0 < floor <= 1.0:
         problems.append("limits.connectivity_floor must be a number in (0, 1]")
@@ -162,11 +162,13 @@ def validate_limits(spec: dict) -> list[str]:
 
 def describe(spec: dict) -> str:
     from graph_scale_dynamics.decisions.engine import Policy
+    from graph_scale_dynamics.scheduling import one_run
     eff = limits(spec)
     lo, hi = eff["mean_degree_window"]["min"], eff["mean_degree_window"]["max"]
     policy = Policy.from_spec(spec)
     budgets = ", ".join(f"N={n} {policy.work_budget(n):,}" for n in policy.ladder())
     return (f"search limits ({eff['contract']}): mean degree window [{lo:g}, {hi:g}] (cap enforced during "
-            f"sampling, floor at rung end), connectivity floor {eff['connectivity_floor']:g}; a seed's simulation "
-            f"ends between chunks when the next would not fit its rung's budget in units of work ({budgets}), "
-            "its graphs read and its law decided as any other; no clock ends it.")
+            f"sampling, floor at rung end), connectivity floor {eff['connectivity_floor']:g}; "
+            + (one_run.SAID + "." if one_run.asked(spec) else
+               f"a seed's simulation ends between chunks when the next would not fit its rung's budget in units of work ({budgets}), "
+               "its graphs read and its law decided as any other; no clock ends it."))

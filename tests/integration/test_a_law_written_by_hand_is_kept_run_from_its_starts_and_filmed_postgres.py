@@ -45,7 +45,6 @@ def _jobs(repo, law: str) -> list[dict]:
 def test_a_law_changed_by_hand_is_saved_as_its_own_and_every_start_of_it_is_queued_first(folder):
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.operations import focus, hand_crafted as H, law_place
-    from graph_scale_dynamics.research import film
     from graph_scale_dynamics.scheduling import pressed
     from graph_scale_dynamics.services.api import focus_route
     repo, base = folder
@@ -58,7 +57,7 @@ def test_a_law_changed_by_hand_is_saved_as_its_own_and_every_start_of_it_is_queu
     jobs = _jobs(repo, law)
     assert {(job["n"], job["start"]) for job in jobs} == {(n, start) for n in H.FIRST for start in EVERY}
     assert all(pressed.is_pressed(job) and job["status"] == "queued" for job in jobs), "a law written by hand runs before the fleet's other work"
-    assert all(job["one_shot"]["work_budget"] >= film.CARRIED_WORK * 0.999 for job in jobs), "each run may work as long as a film of it may"
+    assert all(job["one_shot"]["work_budget"] >= H.WORK * 0.999 for job in jobs), "each run may work long enough to end by itself"
     assert law_place.reading(repo, focus.load(repo), law, done["campaign"])["crafted"] == {
         "law": law, "from": base, "changed": done["changed"], "made_utc": H.document(repo)["laws"][0]["made_utc"], "note": "does it make space?"}
     assert law_place.reading(repo, focus.load(repo), base, None)["crafted"] is None

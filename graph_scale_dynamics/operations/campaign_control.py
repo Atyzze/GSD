@@ -53,8 +53,8 @@ def pause_attempt_class(stop_reason: str | None) -> str | None:
         return None
     if stop_reason == LANE_YIELD_REASON:
         return ATTEMPT_CLASS_LANE_YIELD
-    from graph_scale_dynamics.scheduling.pressed import YIELD_REASON
-    if stop_reason in (MODE_YIELD_REASON, YIELD_REASON):
+    from graph_scale_dynamics.scheduling import longer_runs, pressed
+    if stop_reason in (MODE_YIELD_REASON, pressed.YIELD_REASON, longer_runs.YIELD_REASON):
         return ATTEMPT_CLASS_MODE_YIELD
     return (ATTEMPT_CLASS_FLEET_PAUSED if stop_reason == "fleet stopped"
             else ATTEMPT_CLASS_CAMPAIGN_PAUSED)

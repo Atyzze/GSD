@@ -10,6 +10,7 @@ import pytest
 
 from graph_scale_dynamics.services.worker import engine_race as Race
 from graph_scale_dynamics.services.worker import engine_registry as R
+from graph_scale_dynamics.services.worker import random_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 LAW = {"dsl_version": 1, "init": "empty",
@@ -18,7 +19,7 @@ LAW = {"dsl_version": 1, "init": "empty",
                  {"coeff": {"c0": -0.3, "scale": "one"}, "op": "triangle_count", "params": {}}]}
 
 
-def _seed_of(n: int = 64):
+def _seed_of(seed: int = 7, n: int = 64):
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
     from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
@@ -28,7 +29,7 @@ def _seed_of(n: int = 64):
     policy = of_one_start(one_shot_policy(survey, n, dsl.fingerprint(spec), spec), "empty")
 
     def run(simulate):
-        return run_one_shot(spec, n, 7, one_shot=policy, initial_multiplier=1, record_points=60,
+        return run_one_shot(spec, n, seed, one_shot=policy, initial_multiplier=1, record_points=60,
                             engine_contract_version=ENGINE_VERSION, simulate=simulate)
     return run
 
@@ -38,7 +39,7 @@ def test_every_engine_makes_the_seed_s_graph_to_the_bit_and_its_time_and_memory_
     require_rust_engine()
     run = _seed_of()
     envelope = run(R.simulate_of("rust"))
-    names = [name for name in ("python", "rust", "c", "vector") if R.available_engines()[name]["available"]]
+    names = [name for name in ("python", "rust", "c", "base_asm", "vector") if R.available_engines()[name]["available"]]
     found = Race.race({"bench": 3, "engines": names}, envelope, run, key="a law|64|empty")
     assert set(found["order"]) == set(names) == set(found["engines"]) and found["bench"] == 3
     for name, one in found["engines"].items():
@@ -68,7 +69,7 @@ def test_a_chain_one_move_apart_is_not_the_same_and_its_seconds_do_not_count():
     assert found["engines"]["python"]["same"] is False
 
 
-def test_an_engine_that_fails_or_does_not_cover_a_law_is_said_and_the_others_run_on():
+def test_an_engine_that_fails_or_does_not_draw_from_a_seed_s_source_is_said_and_the_others_run_on():
     envelope = {"chains": []}
     calls = []
 
@@ -80,9 +81,9 @@ def test_an_engine_that_fails_or_does_not_cover_a_law_is_said_and_the_others_run
     found = Race.race({"bench": 1, "engines": ["python", "no such engine"]}, envelope, run, key="k")
     assert found["engines"]["python"] == {"error": "the engine's process ended with no answer"} and calls == []
     assert "no such engine" in found["engines"]["no such engine"]["error"]
-    if R.available_engines()["asm"]["available"]:
-        real = _seed_of()
-        assert "triangle_count" in Race.race({"bench": 1, "engines": ["asm"]}, envelope, real, key="k")["engines"]["asm"]["outside"]
+    if R.available_engines()["c"]["available"]:
+        real = _seed_of(random_sources.first_seed(random_sources.PHILOX))
+        assert "is one of philox4x32-10's, and the c engine draws from mt19937 only" in Race.race({"bench": 1, "engines": ["c"]}, envelope, real, key="k")["engines"]["c"]["outside"]
 
 
 def test_a_stop_asked_ends_the_race_at_once_and_leaves_no_process(tmp_path):
@@ -117,8 +118,8 @@ def test_a_floor_read_while_the_seed_ran_is_answered_the_same_again():
 
 
 def test_an_appended_engine_moves_no_other_engine_s_resume_hash():
-    others = {R.engine_sources_digest(name) for name in (None, "python", "rust", "c", "asm")}
-    assert len(others) == 1 and R.engine_sources_digest("vector") not in others
+    others = {R.engine_sources_digest(name) for name in (None, "python", "rust", "c")}
+    assert len(others) == 1 and not {R.engine_sources_digest(name) for name in ("vector", "base_asm")} & others
     job = {"candidate_spec": LAW, "n": 64, "seed": 1, "execution": {}}
     from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of

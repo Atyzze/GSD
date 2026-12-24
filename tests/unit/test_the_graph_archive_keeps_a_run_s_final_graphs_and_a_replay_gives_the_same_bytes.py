@@ -166,14 +166,11 @@ def test_a_child_not_asked_keeps_nothing(tmp_path):
 
 
 def test_a_replay_of_each_archived_entry_gives_the_same_bytes_on_both_engines(ran):
-    engines = ["python", "rust"] + [name for name in ("c", "asm") if _available(name)]
+    engines = ["python", "rust"] + [name for name in ("c", "base_asm") if _available(name)]
     if not _available("rust"):
         pytest.skip("the rust engine is not built on this host")
     for engine, entry in ((engine, entry) for engine in engines for entry in ran["archive"].entries()):
         found = G.replay(ran["archive"], entry, engine)
-        if found.get("outside"):
-            assert engine in ("c", "asm"), found
-            continue
         assert found["same"] and found["apart"] == [] and found["chains"] == 1, found
 
 

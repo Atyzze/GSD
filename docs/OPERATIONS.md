@@ -226,12 +226,12 @@ cap makes clamped laws dearer, not more numerous. The hashes and lifecycle event
 The System page's first box says how the folder ran and nothing of what it found, which is the Dex's: the core hours in
 runs, in probe readings and given up, by size; why runs were given up and what stands failed; the runs that ended in each of
 the last 24 hours (`observability/study_operations.py`). **make the log**, under **Log**, makes one archive (`log_<study>_<time>.zip`; `study_...` before 1140) of every row the folder
-holds, `var/reports/study/bundles/study_<study>_<utc>.zip` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
+holds, and leaves it in the folder's `export/` (its contents: `docs/ARCHITECTURE.md`, "The study bundle").
 The fleet runs on: the export is a program of its own at the lowest priority, reading one moment of the database. The page
-says its step of six; **stop** ends it and makes nothing; an export that fails says why there, with its log in
-`var/log/study_export.log`. Each archive is a row to download or delete. To read one:
+says its step of six and about how long it still takes, from how long the last one took; each log's row keeps its own time; **stop** ends it and makes nothing; an export that fails says why there, with its log in
+`var/log/study_export.log`. Each archive is a row to download or delete, the same file as in `export/`. To read one:
 
-    uv run python tools/read_bundle.py study_<study>_<utc>.zip
+    uv run python tools/read_bundle.py export/log_<study>_<time>.zip
 
 `uv run python
 tools/gates_map.py` redraws `docs/diagrams/gates_and_streams.svg` from the code; a test fails until it is current.
@@ -609,8 +609,12 @@ nothing else waits. Home's Workers name a sweep "its limits". A class's page and
 
 **Study 199, every chain to its own end** (committed at 1144): in a new, empty folder on 1144 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 199`. The dex is run again
 first, every law of it that is not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. No chain is ended by time or by work. One that has not settled after its first run goes on in
-further rounds, the one that ran least first; the System page, "Chains carried on to their end", says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
+further rounds, the one that ran least first; the System page, "Long runs" ("Chains carried on to their end" to 1144), says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
 dex is what 199 reads in. 199 sweeps no limits; a dex brings those 198 found. `python3 tools/study_199_reading.py <log>` reads X1 to X4.
+
+**Study 200, one run a seed** (committed at 1145): in a new, empty folder on 1145 or later, with the dex that study 199 was given alone in its `import/` (a folder's own dex holds only the laws it has run or verified so far, so 199's is the smaller one until its check is done): `uv run python main.py run --allow-host <host> --study 200`. The dex is run again from scratch first, every law of it that is
+not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. Each seed is one run that goes on until its graph has settled or hits the degree cap, and the probes read that graph. A run that takes long gives its place up to
+others and goes on later from the same move; the System page, "Long runs", sets how many long ones go at a time while others wait (a quarter as it comes: 4 of 16). `python3 tools/study_200_reading.py <log>` reads Y1 to Y4.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
@@ -688,11 +692,8 @@ on the host cannot see it, `uv run python tools/scratch_holders.py` lists every 
 -U -m --preserve-credentials ls var/scratch` (pid in `var/run/scratch-holder.json`). **Never delete in it by hand**: a
 checkpoint or result may be the only copy. Its alerts: `scratch:pressure` (past 60%), `scratch:full` (no room to
 claim). While admission is short (a hold, or a seed refused for memory in the last five minutes) the relief moves it
-toward 40% from wherever it is, 4 GiB a tick (749); the capacity verdict says what it is doing. Another folder's scratch is named at each start (`scratch:`), never ended. A fleet that stops with its scratch
-empty ends its own holder and says so (`scratch: empty, so its holder ... ended`, 778). From 790 a holder that no
-process of its folder has joined for ten minutes (`GSD_SCRATCH_IDLE_GRACE_SECONDS`, 600; 0 turns it off) moves every
-file left in its scratch to `var/scratch_parked/` on the folder's disk, paths kept, and ends, so a stopped or
-interrupted fleet's RAM is free for another folder within ten minutes and nothing is lost; the next start of that
+toward 40% from wherever it is, 4 GiB a tick (749); the capacity verdict says what it is doing. Another folder's scratch is named at each start (`scratch:`), never ended. A fleet that stops moves its scratch to `var/scratch_parked/` on the folder's disk, paths kept, and ends its holder before it returns (1145: `scratch: N file(s) ... are on this folder's disk now; ... nothing of this
+folder is left in RAM`). A fleet that was killed leaves its holder, which does the same once no process of its folder has joined for a minute (`GSD_SCRATCH_IDLE_GRACE_SECONDS`, 60; 0 turns it off). The next start of that
 folder moves them back before anything reads them (`scratch: N file(s) ... moved back from var/scratch_parked`), so a
 resume finds its checkpoints where it left them. A start refused for room says when each idle holder ends itself.
 `GSD_SCRATCH_SIZE` (`46G`, `50%`) is honoured when it fits beside the others; **a
@@ -830,20 +831,18 @@ to buy, from the share of laws that went on at each size. When something looks w
   dashboard in use (tabs open, a room) is the soak, read with `tools/dashboard_soak_reading.py`.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
-**A law's films** (1117 to 1122): the ▸ beside a start's **+** in the law page's size table asks for a film of that start
-at that size, on the seed with the longest run there. Every free slot makes films while any waits and its memory fits, after
-the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each film shows its
-time left, here and on Home. Once one is made the button is ⤓: play it in a window on the page, download it, or make a new one of
-another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
-the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the class is the one the film shows, `C0` where the law had none yet), with its stages'
-JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
-picture: its edges were still changing, or its energy still falling. A dot's colour is how many edges its node has; the line above the plot counts them ("5: 559", in
-that colour). A film drawn another way than today's can be made again as films are drawn now: open ⤓ and choose its seed.
+**A law's seeds, visualized** (1117; the buttons from 1145): in the table of a law's page every seed that ran has its own button. ▷ visualizes it: its run is made again from its first move to its last and drawn as it goes. ◌ is on its way. ▶ plays it in a window
+on the page, and ⤓ beside it downloads it. The × beside one on its way cancels it, "× all" a size's; it can be asked for again. "▷ all" takes one more seed of every start. A video adds no sweep: its last frame is the graph the probes read. A seed whose run has not settled (a study before 200) goes on to its end first, before any other work, and is
+drawn then. Every free slot makes them while any waits and its memory fits, after the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
+the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; `C0` where the law had no class yet). A dot's colour is how many edges its node has; the line above the plot counts them. The tick beside a start's name draws or hides it in the plots below.
 **A film's thumbnail** is its last frame. Each film carries it as its cover (1126), and from 1132 the fleet also writes it into the desktop's own store of thumbnails (`~/.cache/thumbnails`), which
 Dolphin reads first: a Dolphin that passes covers by shows it all the same. The store goes by a file's name, so a film you rename shows an early frame again until the folder next starts, or at once
 with `uv run python tools/film_covers.py <folder>/video`, which also serves films made before 1132 or on another folder's build (a second is added to a file's time, no frame encoded again, and a
-second run changes nothing). A film you renamed keeps your name (its end must stay as it was). `main.py reset` leaves `video/`; the films are in the blob store too, and a slot that starts puts any made film missing
-from `video/` back.
+second run changes nothing). A film you renamed keeps your name (its end must stay as it was). `main.py reset` leaves `video/`. A file deleted there is gone everywhere, and can be asked for again.
+
+**Videos the folder makes by itself** (1145): the Dex page's box **Even laws** lists each law of the dex whose runs from two starts or more settled on one piece in which every node has the same number of links, as a closed sheet or a lattice has. One seed from every start of such a law
+is visualized without a press, to N=1,024, also the starts that ended otherwise; "show" plays them there. The buttons set the share of the workers that make them (one in eight at first, off lets go of those that wait). A law comes in once the folder has written its dex with it, which it does
+at least once an hour, or at once with "write the dex now". One you cancel or delete is not made again by itself.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
 candidates are the blind campaigns' alone, and a law the dex has classed is out of the Top 100. A campaign chosen on

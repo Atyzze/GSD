@@ -265,6 +265,8 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
             sampling[key] = bool(design["starts_reading"][key])
     if design["ladder"].get("longest"):
         sampling["max_sweeps_multiplier"] = int(design["ladder"]["longest"])
+    if design["ladder"].get("passes"):
+        sampling["required_consecutive_passes"] = int(design["ladder"]["passes"])
     spec["sampling_contract"] = sampling
     label = entry["label"]
     spec["name"] = f"study {design['study']}: {label}"
@@ -292,7 +294,8 @@ def first_seed_of(design: dict, entry: dict) -> int:
     if isinstance(first, bool) or not isinstance(first, int) or first < 0:
         raise ValueError(f"study {design.get('study')}'s design names its first seed as {first!r}: a whole number "
                          "from 0")
-    return 0 if entry.get("kind") == SEED else int(first)
+    from graph_scale_dynamics.services.worker import random_sources
+    return 0 if entry.get("kind") == SEED else int(first) + random_sources.first_seed(random_sources.of_limits({**(design.get("limits") or {}), **(entry.get("limits") or {})}))
 
 
 def entry_of(design: dict, index: int) -> dict:

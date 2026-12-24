@@ -1146,7 +1146,7 @@ def cmd_run(args):
     print(f"scratch: {entered}", flush=True)
     if (back := entered.get("restored")) is not None:
         print(f"scratch: {back['files']:,} file(s), {back['bytes'] / (1 << 30):.2f} GiB, moved back from "
-              f"var/scratch_parked, where its holder had parked them when the scratch sat idle"
+              f"var/scratch_parked, where the last stop had put them"
               + (f"; {back['left']:,} left there ({back['error']})" if back.get("left") else ""), flush=True)
     if refusal(entered):
         print(refusal(entered), file=sys.stderr, flush=True)
@@ -1199,19 +1199,15 @@ def cmd_run(args):
                     print("fleet drained; stopping owned folder-local PostgreSQL instance")
                     _stop_folder_postgres()
                 if not live_fleet(var):
-                    _release_the_scratch_if_empty()
+                    _release_the_scratch()
     finally:
         power_sidecar.stop_publisher(ROOT, started=publisher)
         restore_console(old_streams)
 
 
-def _release_the_scratch_if_empty() -> None:
-    from graph_scale_dynamics.operations.scratch_namespace import release_line, release_when_empty
-    try:
-        line = release_line(release_when_empty(ROOT))
-    except Exception as exc:  # noqa: BLE001
-        line = f"scratch: kept; whether it was empty could not be read ({type(exc).__name__}: {exc})"
-    if line:
+def _release_the_scratch() -> None:
+    from graph_scale_dynamics.operations.scratch_namespace import release_said
+    if line := release_said(ROOT):
         print(line, flush=True)
 
 
@@ -1699,12 +1695,9 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
 
     def drain(grace: float | None = None) -> None:
         from graph_scale_dynamics.artifact_store.resume_state import FLEET_STOP_GRACE_SECONDS
-        from graph_scale_dynamics.operations.startup_reaper import fleet_children_running, stop_fleet_children
+        from graph_scale_dynamics.operations.startup_reaper import stop_fleet_children, wait_until_gone
         teardown(signal.SIGTERM)
-        limit = time.monotonic() + (FLEET_STOP_GRACE_SECONDS if grace is None else grace)
-        while time.monotonic() < limit and (fleet_children_running(ROOT) or any(
-                record["proc"] is not None and record["proc"].poll() is None for record in services)):
-            time.sleep(0.15)
+        wait_until_gone(ROOT, [record["proc"] for record in services], FLEET_STOP_GRACE_SECONDS if grace is None else grace)
         teardown(signal.SIGKILL)
         stop_fleet_children(ROOT, log=lambda message: print(message, flush=True))
         for record in services:

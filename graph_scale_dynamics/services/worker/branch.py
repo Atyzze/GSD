@@ -12,7 +12,7 @@ LIVE_BODIES = ("present", "transient")
 def execution_spec_hash_of(job: dict) -> str:
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
     from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
-    from graph_scale_dynamics.services.worker.engine_registry import engine_sources_digest, requested_engine
+    from graph_scale_dynamics.services.worker.engine_registry import engine_sources_digest, maker_of, requested_engine
     execution = job.get("execution") or {}
     return content_hash({
         "kind": "simulation-execution-one-shot",
@@ -22,7 +22,7 @@ def execution_spec_hash_of(job: dict) -> str:
         "proposal_locality": float(execution.get("proposal_locality", 0.0)),
         "n": int(job["n"]), "seed": int(job["seed"]), "record_points": int(job.get("record_points", 240)),
         "engine_version": ENGINE_VERSION,
-        "engine_sources": engine_sources_digest(requested_engine(execution)),
+        "engine_sources": engine_sources_digest(maker_of(requested_engine(execution), job["seed"])),
     })
 
 

@@ -3056,7 +3056,7 @@ check('1134: a film is a worker\u2019s row like any other, with its bar and its 
     left: { phase: 'layout', done: 40, of: 150, share: 0.6, left_seconds: 754, said: 'layout: 40 of 150' } };
   sandbox.GSD_APP.renderLive({ paused: false, compute_utilization: {}, active: [{ campaign_id: '4', candidate_id: law, terms: [], rungs: [], running: [], probing: [{ n: null, start: null, seed: null, joins: true, since_s: 1 }], filming: [film] }] });
   const html = root.innerHTML;
-  for (const want of [/data-lease="4:f+:film:4096:square:3"/, /lease-verb film"[^>]*>filming</, /<code>N=4096<\/code>/, /<b class=lease-start>square<\/b> 3/, /lease-bar live"><span style="width:60%"/, /31m25\.0s/, /12m34\.0s left/, />summing up</]) if (!want.test(html)) throw new Error(`1134: a film's row lacks ${want}: ${html}`);
+  for (const want of [/data-lease="4:f+:film:4096:square:3"/, /lease-verb film"[^>]*>visualizing</, /<code>N=4096<\/code>/, /<b class=lease-start>square<\/b> 3/, /lease-bar visual live"><span style="width:60%"/, /31m25\.0s/, /12m34\.0s left/, />summing up</]) if (!want.test(html)) throw new Error(`1134: a film's row lacks ${want}: ${html}`);
   if (/what a film takes|newest films|live-film/.test(html)) throw new Error(`1134: films are still a section of their own: ${html}`);
   sandbox.GSD_APP.renderLive({ paused: false, compute_utilization: {}, active: [] });
 });
@@ -3676,7 +3676,7 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
                         'Apart', 'S195', 'apart 1', 'with 4 of the 5 laws of its terms and dynamics close by', 'The largest of its 2 sets of terms: edge_count, degree_anchor k=4; zero temperature; beta 2 to 3; swap 0.5.',
                         'degree from bcc', '1 more', 'd_s from fcc: 1.300, the middle 1.000', 'href="/class/13"', 'triangular kept, here a line',
                         'weight of induced_square_count under 0.2369: 96% of C9, 0% of C13', 'no single number does; the best: </span>beta above 24.7', 'One start away, of fewer laws: <a href="/class/63"',
-                        'Films of its laws', 'attempt=film-c&amp;part=cover"', 'bcc, N=1,024, seed 9',
+                        'Its laws, visualized', 'attempt=film-c&amp;part=cover"', 'bcc, N=1,024, seed 9',
                         'healing: <b>partial</b> 1,024 held, 4,096 missing', 'Zones: Z3.', 'by start: flat: empty 65, random 60; a web: bcc 3.']) {
       if (!html.includes(want)) throw new Error(`1127: the class's page lacks ${want}: ${html.slice(0, 2000)}`);
     }
@@ -3727,7 +3727,7 @@ checkAsync('1133: the Dex page opens on how far the check is, each dex of the fo
   if (shell.indexOf('id="dexProgressBox"') < 0 || shell.indexOf('id="dexProgressBox"') > shell.indexOf('id="classesBody"')) throw new Error('1133: the progress box is not the first of the Dex page');
   if (/how the dex is made/.test(shell) || !/dexProgressBox[\s\S]*?data-gsd-route="\/dex\/work"[^>]*>details</.test(shell)) throw new Error('1133: the box links to its details and nothing else names the work page');
   let answer = DEX_PROGRESS; const posted = [];
-  SYS.getJson = async (url) => { if (url !== '/api/focus/dex-progress') throw new Error(`1133: the box asks ${url}`); return answer; };
+  SYS.getJson = async (url) => { if (url === '/api/focus/own-films') return null; if (url !== '/api/focus/dex-progress') throw new Error(`1133: the box asks ${url}`); return answer; };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { dex_level: { n: body.n, before: 4096, laws: 700, let_go: 0 } }; };
   const said = () => String(getElementById('dexProgress').innerHTML);
   try {
@@ -3750,6 +3750,28 @@ checkAsync('1133: the Dex page opens on how far the check is, each dex of the fo
     answer = Object.assign({}, DEX_PROGRESS, { check: null, dexes: [], larger: [] });
     await C.refreshProgress();
     if (!said().includes('put one in the watched folder')) throw new Error(`1133: an empty folder says where a dex goes: ${said().slice(0, 900)}`);
+  } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
+});
+
+checkAsync('1145: the Dex page lists the even laws, plays the videos the folder made of them, and sets the share that makes them', async () => {
+  const SYS = sandbox.GSD_SYSTEM, C = sandbox.GSD_CLASSES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, law = 'b'.repeat(64);
+  const film = (start, seed) => ({ attempt: `film-b-${start}-n64-s${seed}`, law, start, n: 64, seed, ends: 'lowest', cover: true });
+  const answer = { contract: 'gsd-own-films-1', said: 'a law is even', share: 0.125, shares: [0, 0.125, 0.25, 0.5], at_once: 2, running: 1, queued: 4, made: 3, count: 1, refused: 0,
+    laws: [{ law, n: 64, links: 4, starts: ['fcc', 'given', 'square'], settled: ['empty', 'fcc', 'given', 'square'], videos: 2, on_the_way: 2, name: 'C1 bbbb', films: [film('square', 0), film('given', 1)] }] };
+  const posted = [], html = () => String(getElementById('dexEven').innerHTML);
+  SYS.getJson = async (url) => { if (url !== '/api/focus/own-films') throw new Error(`1145: the box asks ${url}`); return answer; };
+  SYS.postJson = async (url, body) => { posted.push([url, body]); return { own_films: Object.assign({}, answer, { share: body.share, let_go: 4 }) }; };
+  try {
+    sandbox.GSD_ACTIVE_PAGE = 'classes';
+    await C.refreshEven(true);
+    for (const want of ['data-even-share="0.125" aria-pressed="true">1 in 8<', '>off<', '3 made by themselves, 1 being made, 4 waiting', '<td>64</td><td>4</td>', '>3</td>', 'title="empty">1</td>', 'show 2</button>', '2 on the way']) {
+      if (!html().includes(want)) throw new Error(`1145: the even laws lack ${want}: ${html().slice(0, 2500)}`);
+    }
+    if (html().includes('<video')) throw new Error('1145: the videos wait until they are asked for');
+    C.openEven(`${law}:64`);
+    if (!html().includes('hide 2</button>') || (html().match(/<video/g) || []).length !== 2 || !html().includes('film-b-given-n64-s1')) throw new Error(`1145: a press shows its videos: ${html().slice(0, 2500)}`);
+    await C.pressEven(0);
+    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'own_films', share: 0 }]]) || !html().includes('data-even-share="0" aria-pressed="true">off<')) throw new Error(`1145: the share is not sent or not shown: ${JSON.stringify(posted)}`);
   } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
@@ -3810,18 +3832,18 @@ checkAsync('the Custom page opens a law as it is, sends what was changed, and sh
     const [[url, body]] = posted;
     if (url !== '/api/focus' || body.do !== 'craft' || body.from !== base || body.spec.terms[1].coeff.c0 !== -14 || body.sizes.join() !== '64,256' || body.films !== true || posted.length !== 1) throw new Error(`the press sent ${JSON.stringify(posted)}`);
     needs('customRunBox', ['6 runs queued']);
-    needs('customLaws', ['induced_square_count -6 to -14', 'space?', 'its lowest energy', 'download="C0_ffff.mp4"', 'random, N=64, seed 0', 'running now', 'its film was deleted from the video folder', 'data-cst-stop=']);
+    needs('customLaws', ['induced_square_count -6 to -14', 'space?', 'its lowest energy', 'download="C0_ffff.mp4"', 'random, N=64, seed 0', 'running now', 'its video was deleted from the video folder', 'data-cst-stop=']);
   } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
-const ENGINES_HERE = [['python', 'Python', true, null, true], ['rust', 'Rust', true, null, true], ['c', 'C', true, null, true], ['asm', 'Assembly, the first five terms', false, 5, true], ['vector', 'Vector', true, null, false]]
-  .map(([engine, shown, main, covers, available]) => ({ engine, shown, main, covers, available, written_in: shown, fingerprint: available ? `${engine}:1` : null, needs: engine === 'vector' ? ['avx512f'] : [], reference: engine === 'python', default: engine === 'rust', runs_here: available, slow_from: engine === 'python' ? 4096 : null }));
-const ENGINES_COST = { seeds_core_seconds: 100, by_engine: { python: 4000, rust: 100, c: 90, asm: 110, vector: 55 } };
+const ENGINES_HERE = [['python', 'Python', true, null, true], ['rust', 'Rust', true, null, true], ['c', 'C', true, null, true], ['base_asm', 'Base assembly', true, null, true], ['vector', 'Vector', true, null, false]]
+  .map(([engine, shown, main, covers, available]) => ({ engine, shown, main, covers, available, written_in: shown, fingerprint: available ? `${engine}:1` : null, needs: engine === 'vector' ? ['avx512f'] : [], draws: engine === 'base_asm' || engine === 'python' ? ['mt19937', 'philox4x32-10'] : ['mt19937'], reference: engine === 'python', default: engine === 'rust', runs_here: available, slow_from: engine === 'python' ? 4096 : null }));
+const ENGINES_COST = { seeds_core_seconds: 100, by_engine: { python: 4000, rust: 100, c: 90, base_asm: 65, vector: 55 } };
 const engineRan = (engine, shown, each, times_rust, more = {}) => ({ engine, shown, runs: 8, seconds: each * 8, each, times_rust, same: 8, apart: [], outside: 0, stopped: 0, errors: [], peak_bytes: 9 * 1048576, sizes: { 64: { runs: 8, seconds: each * 8, each, times_rust } }, ...more });
 checkAsync('the Engines page says what a bench costs before its press, races only what this host runs, and sets each engine against Rust', async () => {
   const SYS = sandbox.GSD_SYSTEM, E = sandbox.GSD_ENGINES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, posted = [], drawn = {}, ask = getElementById('enginesAsk'), found = ask.querySelector;
   ask.querySelector = (selector) => (drawn[selector] = drawn[selector] || {});
-  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
+  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, random_source: { source: 'mt19937', said: 'where the numbers come from', sources: { mt19937: 'the Mersenne Twister', 'philox4x32-10': 'a counter' } }, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
   let answer = base;
   SYS.getJson = async (url) => { if (url !== '/api/focus/engines') throw new Error(`the page asks ${url}`); return answer; };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { bench: { number: 3, sizes: body.sizes, laws: 78, let_go: 12 } }; };
@@ -3829,8 +3851,8 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
   try {
     sandbox.GSD_ACTIVE_PAGE = 'engines';
     await E.refresh();
-    needs('enginesAsk', ['The central laws of <b>all 78 classes</b> that run here (for 2 of them the best other law', 'one new seed each at N=4,096, from 8 starts: 624 runs for the dex', 'About <b>4 min</b> on 16 workers', '93% of it Python', 'data-engine="vector" disabled', 'data-engine="python" checked', 'this processor lacks avx512f', 'Left out: ', '>C145</a>', 'value="4096" selected']);
-    if (/data-engine="asm" checked/.test(said('enginesAsk'))) throw new Error('the first assembly engine is asked for by hand');
+    needs('enginesAsk', ['The central laws of <b>all 78 classes</b> that run here (for 2 of them the best other law', 'one new seed each at N=4,096, from 8 starts: 624 runs for the dex', 'About <b>5 min</b> on 16 workers', '92% of it Python', 'data-engine="vector" disabled', 'data-engine="python" checked', 'this processor lacks avx512f', 'Left out: ', '>C145</a>', 'value="4096" selected']);
+    if (!/data-engine="base_asm" checked/.test(said('enginesAsk'))) throw new Error('the base assembly engine races as the others do');
     const one = drawn['#engineSize'], two = drawn['#engineSecond'];
     one.value = '16384'; one.onchange();
     needs('enginesAsk', ['value="16384" selected', 'one new seed each at N=16,384', 'Python is left out above N=4,096']);
@@ -3838,14 +3860,14 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
     one.value = '4096'; one.onchange(); two.value = '256'; two.onchange();
     needs('enginesAsk', ['one new seed each at N=256 and N=4,096, from 8 starts: 1,248 runs', 'About <b>9 min</b>', 'data-engine="python" checked']);
     needs('enginesResult', ['no bench has run in this folder yet']);
-    needs('enginesHere', ['the reference', 'runs the fleet', '5 terms', 'this processor lacks avx512f']);
+    needs('enginesHere', ['the reference', 'runs the fleet', 'every term', 'this processor lacks avx512f', '>philox4x32-10</span>', 'draws from <b>mt19937</b>: the Mersenne Twister']);
     await E.begin();
-    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'engine_bench', sizes: [256, 4096], engines: ['python', 'rust', 'c'] }]])) throw new Error(`the press sent ${JSON.stringify(posted)}`);
+    if (JSON.stringify(posted) !== JSON.stringify([['/api/focus', { do: 'engine_bench', sizes: [256, 4096], engines: ['python', 'rust', 'c', 'base_asm'] }]])) throw new Error(`the press sent ${JSON.stringify(posted)}`);
     needs('enginesAsk', ['bench 3 has begun: 78 laws, their runs go before everything else']);
     const law = 'e'.repeat(64);
     answer = { ...base, kept: [{ number: 3, sizes: [64], asked_utc: '2026-12-22T22:00:00Z', engines: [], stopped_utc: null }], bench: { number: 3, sizes: [64], going: true, stopped_utc: null, without: [145], share: 0.25, left_seconds: 600, runs: { done: 8, of: 32 }, running: [{ law, n: 64, start: 'empty' }],
       seeds: { made: 8, read: 7, failed: 0, probes_each: 0.4 }, laws: [{ class: 7, law, centre: false, seed: 3, done: 8, asked: 8, seconds: { python: 8, rust: 0.8, c: 0.9 }, same: false }],
-      engines: [engineRan('python', 'Python', 1, 0.02), engineRan('rust', 'Rust', 0.1, 1), engineRan('c', 'C', 0.05, 2, { same: 7, apart: [{ law, n: 64, start: 'fcc' }] }), engineRan('asm', 'Assembly, the first five terms', null, null, { runs: 0, seconds: 0, outside: 8, sizes: {} })] } };
+      engines: [engineRan('python', 'Python', 1, 0.02), engineRan('rust', 'Rust', 0.1, 1), engineRan('c', 'C', 0.05, 2, { same: 7, apart: [{ law, n: 64, start: 'fcc' }] }), engineRan('asm', 'Assembly, the first five terms (to 1144)', null, null, { runs: 0, seconds: 0, outside: 8, sizes: {} })] } };
     await E.refresh();
     needs('enginesAsk', ['<b>8 of 32</b> runs done. About 10 min left', 'width:25.0%', 'id=engineStop']);
     needs('enginesResult', ['<b>2.00×</b>', '<b>1/50</b>', '1 of 8 differ</b>', 'all 8</span>', '0.45 s', '<b>8</b> new runs made', '<b>7</b> read by the probes', 'not its centre', 'no run (8 outside its terms)', '>C7</a>', '<b class=bad>no</b>']);
@@ -5698,7 +5720,8 @@ const STUDY_ANSWER = {
                 by_hour: [{ hour: '2026-12-22T20:00:00Z', runs: 5, hours: 3 }, { hour: '2026-12-22T21:00:00Z', runs: 10, hours: 6 }] },
   export: { state: 'none' }, access: { local_admin: true },
   bundles: [{ filename: 'log_196_x.zip', built_utc: '2026-12-22T21:10:00Z', bytes: 73400320, build_number: 1135,
-              campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] }] };
+              folder: 'export', seconds: 12.7, there: true, campaigns: [{ campaign_id: '1', laws: 744, graphs: 31000 }, { campaign_id: '2', laws: 56, graphs: 1000 }] },
+            { filename: 'log_196_gone.zip', built_utc: '2026-12-21T21:10:00Z', bytes: 1024, build_number: 1134, seconds: null, there: false, campaigns: [] }] };
 
 check('the System page says how the study ran, and nothing of what it found', () => {
   const app = sandbox.GSD_APP;
@@ -5716,11 +5739,14 @@ check('an export is started and stopped by the admin alone, says its step, and i
   const box = () => getElementById('studyExport').innerHTML;
   if (!/id=studyExportStart[^>]*>make the log</.test(box())) throw new Error(`no log offered: ${box()}`);
   const row = getElementById('studyBundles').innerHTML;
-  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
+  if (/href="[^"]*log_196_gone/.test(row) || !row.includes('log_196_gone.zip, no longer there')) throw new Error('1145: a log whose file is gone is offered for download');
+  for (const want of ['href="/reports/study/bundles/log_196_x.zip"', '<th class=num>took</th>', '>12.7s</td>', 'export/', '70.0 MiB', '>800<', '>32,000<', 'data-study-delete="log_196_x.zip"']) {
     if (!row.includes(want)) throw new Error(`the archive's row lacks "${want}": ${row}`);
   }
-  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' } } });
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'making', started: 1766437000, step: { index: 5, of: 6, words: 'the tables' }, left_seconds: 9, last_seconds: 12.7 } });
   app.renderStudy();
+  const making = getElementById('studyBundles').innerHTML;
+  if (!/about 9(\.0)? ?s left/.test(box()) || !/study-making.*being made: step 5 of 6, the tables.*about 9(\.0)? ?s left/.test(making)) throw new Error(`1145: a log being made has its row and its time left: ${making}`);
   if (!/step 5 of 6, the tables/.test(box()) || !/id=studyExportStop/.test(box()) || /studyExportStart/.test(box())) throw new Error(`an export being made: ${box()}`);
   app.studyForTest = Object.assign({}, STUDY_ANSWER, { export: { state: 'failed', why: 'the disk filled' }, access: {} });
   app.renderStudy();

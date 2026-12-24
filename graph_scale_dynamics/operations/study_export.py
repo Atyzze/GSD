@@ -12,7 +12,8 @@ CONTRACT = "gsd-study-export-1"
 MODULE = "graph_scale_dynamics.operations.study_export"
 FLAG, LOG = "study_export", "study_export.log"
 SAID = ("the log, every row of this folder in one archive: its laws, runs, readings, decisions and draws, and how it ran; read in one "
-        "snapshot while the fleet runs on")
+        "snapshot while the fleet runs on, and kept in the folder's export/")
+SLOWER_AT_MOST = 20.0
 STOPPED, LOST = "stopped here", "its program ended without a word: see var/log/study_export.log"
 
 
@@ -29,6 +30,23 @@ def state(repo) -> dict:
     if found and found.get("state") == "making" and helper_program.gone(found.get("by")):
         found = dict(found, state="failed", why=LOST)
     return dict(found or {"state": "none"}, contract=CONTRACT, said=SAID)
+
+
+def timed(now: dict, logs: list[dict], *, clock=time.time) -> dict:
+    last = next((one for one in logs if one.get("seconds")), None)
+    if last is None:
+        return now
+    said = dict(now, last_seconds=last["seconds"])
+    if now.get("state") != "making":
+        return said
+    took = {str(step["step"]): float(step["seconds"]) for step in last.get("steps") or [] if step.get("seconds") is not None}
+    step = now.get("step") or {}
+    done = {str(one["step"]): float(one["seconds"]) for one in step.get("done") or []}
+    before, spent = sum(took.get(name, 0.0) for name in done), sum(done.values())
+    slower = min(SLOWER_AT_MOST, max(1.0, spent / before)) if before >= 1.0 else 1.0
+    here = max(0.0, clock() - float(step.get("at") or now.get("started") or clock()))
+    to_come = sum(seconds for name, seconds in took.items() if name not in done and name != step.get("step")) if took else max(0.0, last["seconds"] - spent)
+    return dict(said, left_seconds=round(slower * to_come + max(0.0, slower * took.get(str(step.get("step")), 0.0) - here), 1))
 
 
 def request(repo, action: str, *, db: str, root: Path) -> tuple[dict, int]:
@@ -53,7 +71,7 @@ def make(repo, own, root: Path) -> dict:
     started, by = time.time(), helper_program.mark()
 
     def told(step: dict) -> None:
-        own.set_flag(FLAG, json.dumps({"state": "making", "started": started, "by": by, "step": step}))
+        own.set_flag(FLAG, json.dumps({"state": "making", "started": started, "by": by, "step": dict(step, at=time.time())}))
     try:
         with repo.one_snapshot():
             made = study_bundle.build(Path(root) / "var", repo, on_step=told)

@@ -77,7 +77,10 @@ def test_the_export_is_one_moment_of_the_folder_whole_and_read_by_the_bundle_s_r
     assert (now["state"], now["filename"]) == ("made", made["filename"]) and now["bytes"] > 0
     listed = study_bundle.read_index(root / "var" / "reports")["bundles"]
     assert [one["filename"] for one in listed] == [made["filename"]] and listed[0]["campaigns"][0]["laws"] == 1
-    bundle = study_bundle.bundles_dir(root / "var" / "reports") / made["filename"]
+    bundle = root / "export" / made["filename"]
+    [shown] = study_bundle.listed(root / "var" / "reports")
+    assert shown["there"] and shown["folder"] == "export" and shown["seconds"] == made["seconds"] == round(sum(one["seconds"] for one in made["steps"]), 1)
+    assert study_bundle.found(root / "var" / "reports", made["filename"]) == bundle and study_bundle.found(root / "var" / "reports", "../" + made["filename"]) is None
     assert made["filename"].startswith("log_") and made["filename"].endswith(".zip"), "a folder's own log; the dex is what is known of the laws"
     held = read_bundle.unpacked(bundle, root / "unpacked")
     rows = [json.loads(line) for line in gzip.decompress((held / "tables" / "runs.ndjson.gz").read_bytes()).splitlines()]

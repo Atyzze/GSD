@@ -18,6 +18,7 @@ VERIFY_PART = "V"
 CENTRAL_PART = "C"
 BEHIND = 10_000_000_000
 ZONE_TIER, DEPTH_TIER, DEX_TIER, BLIND_TIER, LEFTOVER_TIER = range(5)
+DRAWN_KIND, DRAWN_TIER = "blind", BLIND_TIER + 0.5
 TIER_NAMES = ("the zone of the law in focus", "the N-push", "the Dex laws read again", "the blind draw",
               "earlier laws' leftovers")
 TIER_SQL = ("CASE WHEN (c.spec_json::jsonb #>> '{study_design,kind}')='focus' "
@@ -309,6 +310,14 @@ def ordered(allocation: list[dict]) -> list[tuple[int, list[dict]]] | None:
     if out:
         first, rows = out[0]
         out[0] = (first, rows + [row for row in held if row not in rows])
+    return out
+
+
+def blind_apart(found: list[tuple[int, list[dict]]]) -> list[tuple[float, list[dict]]]:
+    out: list[tuple[float, list[dict]]] = []
+    for tier, rows in found:
+        drawn = [row for row in rows if tier == BLIND_TIER and row.get("design_kind") == DRAWN_KIND]
+        out += [(at, part) for at, part in ((tier, [row for row in rows if row not in drawn]), (DRAWN_TIER, drawn)) if part]
     return out
 
 

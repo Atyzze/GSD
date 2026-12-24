@@ -18,7 +18,7 @@ DEFAULT_SIZE = "50%"
 MIN_SIZE_BYTES = 1 << 30
 READY_TIMEOUT_SECONDS = 10.0
 FOLDER_CHECK_SECONDS = max(1, int(os.environ.get("GSD_SCRATCH_FOLDER_CHECK_SECONDS", "30")))
-IDLE_GRACE_SECONDS = max(0, int(os.environ.get("GSD_SCRATCH_IDLE_GRACE_SECONDS", "600")))
+IDLE_GRACE_SECONDS = max(0, int(os.environ.get("GSD_SCRATCH_IDLE_GRACE_SECONDS", "60")))
 PARKED_MANIFEST = "PARKED.json"
 NOT_PARKED = ("postgres-runtime",)
 MS_NOSUID, MS_NODEV, MS_REC, MS_PRIVATE = 2, 4, 16384, 1 << 18
@@ -129,8 +129,8 @@ def park(scratch: Path, parked: Path) -> dict:
         manifest.write_text(json.dumps({"contract": SCRATCH_NAMESPACE_CONTRACT, "parked_utc": _utc(),
                                         "files": files + int(before.get("files") or 0),
                                         "bytes": size + int(before.get("bytes") or 0),
-                                        "reading": "an idle scratch's files, moved to disk by its holder before it "
-                                                   "ended; the next start of this folder moves them back"}))
+                                        "reading": "a stopped folder's scratch, moved to disk so that nothing of it stays in RAM; "
+                                                   "the next start of this folder moves it back"}))
     return {"files": files, "bytes": size, "dropped": dropped, "left": left, "error": error}
 
 
@@ -433,8 +433,8 @@ def refusal(result: dict) -> str | None:
     return "\n".join([
         f"refusing to start: no room for this folder's RAM scratch ({reason.partition(': ')[2] or reason}).",
         *(f"  {line}" for line in others),
-        "This folder ends no other folder's scratch. A fleet that stops with its scratch empty ends its holder "
-        "itself; a holder that no process has joined for "
+        "This folder ends no other folder's scratch. A fleet that stops moves its scratch to its folder's disk and ends its holder "
+        "itself; a holder left by a fleet that was killed, that no process has joined for "
         f"{_minutes(IDLE_GRACE_SECONDS)} moves its files to its folder's disk and ends (each line above says when). "
         "A holder started by an earlier build ends only when its folder is deleted, or with `kill <pid>` once "
         "nothing in it is needed. Then start again."])
@@ -452,17 +452,22 @@ def files_in(path: Path) -> tuple[int, int]:
     return count, size
 
 
-def release_when_empty(root: Path) -> dict:
+def release(root: Path) -> dict:
     pid = holder_pid(root)
     if pid is None:
         return {"held": False}
     if not mounted_here(root):
         return {"held": True, "pid": pid, "ended": False, "seen": False}
-    files, size = files_in(scratch_dir(root))
-    if files:
-        return {"held": True, "pid": pid, "ended": False, "seen": True, "files": files, "bytes": size}
-    stop_holder(root)
-    return {"held": True, "pid": pid, "ended": True, "seen": True, "files": 0, "bytes": 0}
+    with _folder_lock(root):
+        inside = [member for member in members_of_my_namespace() if member != pid]
+        if inside:
+            files, size = files_in(scratch_dir(root))
+            return {"held": True, "pid": pid, "ended": False, "seen": True, "files": files, "bytes": size, "inside": inside}
+        moved = park(scratch_dir(root), parked_dir(root))
+        if moved["left"]:
+            return {"held": True, "pid": pid, "ended": False, "seen": True, "files": moved["left"], "bytes": files_in(scratch_dir(root))[1], "error": moved["error"]}
+        stop_holder(root)
+    return {"held": True, "pid": pid, "ended": True, "seen": True, "files": moved["files"], "bytes": moved["bytes"]}
 
 
 def release_line(result: dict) -> str | None:
@@ -470,15 +475,23 @@ def release_line(result: dict) -> str | None:
         return None
     pid = result["pid"]
     if result.get("ended"):
-        return (f"scratch: empty, so its holder (pid {pid}) ended and its RAM is free for another folder; "
-                "the next start here mounts it again")
+        went = (f"{result['files']:,} file(s), {result['bytes'] / (1 << 30):.2f} GiB, are on this folder's disk now (var/scratch_parked)" if result["files"] else "empty")
+        return (f"scratch: {went}; its holder (pid {pid}) ended and nothing of this folder is left in RAM; the next start here "
+                + ("moves them back" if result["files"] else "mounts it again"))
     if not result.get("seen"):
         return (f"scratch: kept, holder pid {pid}: this process could not look inside it; another folder's start "
                 f"counts its full size until this folder is deleted or `kill {pid}` ends it")
-    return (f"scratch: kept, {result['files']:,} file(s), {result['bytes'] / (1 << 30):.2f} GiB, a checkpoint perhaps "
-            f"their only copy; holder pid {pid}: if no process of this folder joins it again within "
-            f"{_minutes(IDLE_GRACE_SECONDS)}, the holder moves them to var/scratch_parked on this folder's disk and "
-            f"ends, and the next start here moves them back")
+    why = (f"process {', '.join(str(member) for member in result['inside'][:4])} of this folder still uses it" if result.get("inside")
+           else f"the folder's disk did not take every file ({result.get('error')})")
+    return (f"scratch: kept, {result['files']:,} file(s), {result['bytes'] / (1 << 30):.2f} GiB: {why}; its holder (pid {pid}) moves them to var/scratch_parked "
+            f"{_minutes(IDLE_GRACE_SECONDS)} after the last process of this folder left it, and ends")
+
+
+def release_said(root: Path) -> str | None:
+    try:
+        return release_line(release(root))
+    except Exception as exc:  # noqa: BLE001
+        return f"scratch: kept; it could not be moved to this folder's disk ({type(exc).__name__}: {exc})"
 
 
 def _minutes(seconds: int) -> str:

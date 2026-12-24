@@ -118,7 +118,7 @@ def test_the_study_bundle_leaves_the_central_readings_out_and_says_why(folder, m
     monkeypatch.setattr(study_bundle, "_tables", lambda *a, **k: {})
     var = tmp_path / "var"
     entry = study_bundle.build(var, repo)
-    said = json.loads((read_bundle.unpacked(study_bundle.bundles_dir(var / "reports") / entry["filename"], tmp_path / "x") / "study.json").read_text())
+    said = json.loads((read_bundle.unpacked(study_bundle.file_of(var / "reports", entry), tmp_path / "x") / "study.json").read_text())
     held = [row["campaign_id"] for row in said["campaigns"]]
     assert blind in held and camp not in held
     assert [(row["campaign_id"], row["why"][:26]) for row in said["left_out"]] == [(camp, "the central laws' readings")]

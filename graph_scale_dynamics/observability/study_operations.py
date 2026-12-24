@@ -21,6 +21,9 @@ READINGS_SQL = ("SELECT status,CASE WHEN status='failed' THEN error_class END AS
 RECENT_SQL = ("SELECT SUBSTR(a.finished_utc,1,13) AS hour,COUNT(*) AS runs,COALESCE(SUM(a.wall_seconds),0) AS seconds "
               "FROM attempts a JOIN jobs j ON j.job_id=a.job_id WHERE j.kind='simulate' AND a.error_class IS NULL "
               "AND a.finished_utc>=? GROUP BY 1 ORDER BY 1")
+VIDEO_SQL = ("SELECT candidate_id,status,submitted_utc,started_utc,finished_utc,wall_seconds,metadata_json FROM auxiliary_attempts WHERE work_kind='film' "
+             "ORDER BY submitted_utc,auxiliary_attempt_id")
+VIDEO_KEYS = ("n", "start", "seed", "own", "gave_way", "lost", "ends", "seconds", "error", "progress")
 
 
 def _hours(seconds) -> float:
@@ -29,6 +32,16 @@ def _hours(seconds) -> float:
 
 def words_of(ended: str | None) -> str:
     return GAVE.get(str(ended), str(ended or "no reason recorded").replace("_", " "))
+
+
+def videos(repo) -> list[dict]:
+    import json
+    out = []
+    for row in repo.conn.execute(VIDEO_SQL).fetchall():
+        held = json.loads(row["metadata_json"] or "{}")
+        out.append({"law": row["candidate_id"], **{key: row[key] for key in ("status", "submitted_utc", "started_utc", "finished_utc", "wall_seconds")},
+                    **{key: held[key] for key in VIDEO_KEYS if held.get(key) is not None}})
+    return out
 
 
 def reading(repo, *, since: str | None = None) -> dict:
@@ -68,4 +81,4 @@ def reading(repo, *, since: str | None = None) -> dict:
                         for row in repo.conn.execute(RECENT_SQL, (since,)).fetchall()]}
 
 
-__all__ = ["CONTRACT", "HOURS_BACK", "SAID", "reading", "words_of"]
+__all__ = ["CONTRACT", "HOURS_BACK", "SAID", "reading", "videos", "words_of"]

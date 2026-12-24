@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta, timezone
 
+from graph_scale_dynamics.operations import run_times
+
 CONTRACT = "gsd-eta-1"
 TIMED_FROM = 15
 GROWS_FROM = 1024
@@ -10,7 +12,7 @@ GROWTH = 1.1
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 OF_LAWS, AHEAD, FROM_SHORT, WIDEST = 1.8, 1.6, 3.0, 4.0
 WORDS = ("the seeds still to run at each size, each at the mean time a seed took here, its run and its probes' reading, once {timed} have run at that size, over the "
-         "workers; a size not timed here yet is taken at its record's time and what a seed took here beyond its record at the last size timed, "
+         "workers; a seed under way that is past that mean is told to go on as long again as it has gone and counts in the mean so, and no size ends before its longest seed does; a size not timed here yet is taken at its record's time and what a seed took here beyond its record at the last size timed, "
          "or at that size's time grown with N where that is more and it is N=1,024 or larger")
 
 
@@ -19,10 +21,13 @@ def timed(repo, campaign: str | None) -> dict[int, tuple[float, int]]:
     if campaign is None:
         return {}
     same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
+    going: dict[int, list[float]] = {}
+    for run in run_times.running(repo, campaign=str(campaign)):
+        going.setdefault(run["n"], []).append(run["seconds"])
     probed = {int(row["n"]): float(row["each"] or 0.0) for row in repo.conn.execute(
         "SELECT n, AVG(wall_seconds) AS each FROM analysis_queue WHERE campaign_id=? AND status='done' AND wall_seconds IS NOT NULL "
         "GROUP BY n", (str(campaign),)).fetchall()}
-    return {int(row["n"]): (float(row["spent"] or 0.0) / int(row["seeds"]) + probed.get(int(row["n"]), 0.0), int(row["seeds"]))
+    return {int(row["n"]): (run_times.mean_of(float(row["spent"] or 0.0), int(row["seeds"]), going.get(int(row["n"]), ())) + probed.get(int(row["n"]), 0.0), int(row["seeds"]))
             for row in repo.conn.execute(
         "SELECT j.n AS n, SUM(a.wall_seconds) AS spent, COUNT(DISTINCT (j.candidate_id, j.seed, j.replicate, j.start)) AS seeds FROM attempts a "
         "JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' "
@@ -64,6 +69,14 @@ def spread(n: int, timed_at, through: int, laws: int) -> float:
     else:
         by_law, apart = 2.0 / max(1, int(laws)), math.log(AHEAD if below and max(below) >= GROWS_FROM else FROM_SHORT)
     return round(min(WIDEST, math.exp(math.sqrt(apart ** 2 + by_law * OF_LAWS ** 2))), 3)
+
+
+def going_left(repo, campaign: str | None, each: dict[int, float]) -> dict[int, list[float]]:
+    out: dict[int, list[float]] = {}
+    for run in run_times.running(repo, campaign=str(campaign)) if campaign is not None else []:
+        if run["n"] in each:
+            out.setdefault(run["n"], []).append(float(run_times.left_of(run["seconds"], each[run["n"]])))
+    return out
 
 
 def share_done(whole: dict[int, int], left: dict[int, int], record: dict[int, float]) -> float:
@@ -134,7 +147,10 @@ def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, record
                                   ended_laws(repo, campaign)).items():
             theirs[n] = theirs.get(n, 0) + left
     workers = ahead["workers"]
+    going = going_left(repo, home, each)
     dex, rest = (sum(left * each[n] for n, left in part.items()) for part in (ours, theirs))
+    dex += sum(sum(left) - min(len(left), ours.get(n, 0)) * each[n] for n, left in going.items())
+    longest = max((max(left) for left in going.values()), default=0.0)
     known = any(each.values())
     whole = count * seeds * sum(each.values())
     return {"contract": CONTRACT, "workers": workers, "each": {str(n): round(seconds, 2) for n, seconds in each.items()},
@@ -143,10 +159,11 @@ def read(repo, *, home: str | None, laws, sizes, seeds: int, cells: dict, record
             "list_share": round(1.0 - rest / whole, 4) if whole else 0.0,
             "dex_share": share_done({n: len(list(laws)) * int(seeds) for n in ours}, ours, of_record(recorded)),
             "dex_seconds": round(dex, 1), "list_seconds": round(rest, 1),
-            "dex_ends_utc": at(dex / workers, now) if known and dex else None,
-            "list_ends_utc": at((dex + rest) / workers, now) if known and rest else None,
+            "longest_left_seconds": round(longest, 1),
+            "dex_ends_utc": at(max(dex / workers, longest), now) if known and dex else None,
+            "list_ends_utc": at(max((dex + rest) / workers, longest), now) if known and rest else None,
             "words": WORDS.format(timed=TIMED_FROM)}
 
 
-__all__ = ["CONTRACT", "GROWTH", "TIMED_FROM", "WORDS", "at", "each_by_size", "ended_laws", "laws_of", "of_record", "read",
+__all__ = ["CONTRACT", "GROWTH", "TIMED_FROM", "WORDS", "at", "each_by_size", "ended_laws", "going_left", "laws_of", "of_record", "read",
            "seeds_left", "share_done", "spread", "through", "timed", "workers_of"]

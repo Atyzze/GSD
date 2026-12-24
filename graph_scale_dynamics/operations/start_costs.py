@@ -6,11 +6,11 @@ import math
 from graph_scale_dynamics.research.range_edges import STARTS
 from graph_scale_dynamics.scheduling import fleet_engine
 
-CONTRACT = "gsd-start-costs-7"
+CONTRACT = "gsd-start-costs-8"
 FIT_FROM = 1024
 MEMORY_SAFETY = 1.1
 SAID = ("a seed is one run of one start, with its own seconds, its own memory and the most edges its graph held, so a "
-        "start's time a seed runs from its fastest seed to its slowest; every stretch of a run that was stopped and went "
+        "start's time a seed is the mean of its seeds, told with its fastest and its slowest; a seed still running counts with the time it has run so far, so the mean is then at the least; every stretch of a run that was stopped and went "
         "on is counted, as its measurement sums them; a run two campaigns hold is one run; a seed run more than once at a "
         "size, as one whose longer run followed a refusal, is one seed, timed by the run that went furthest; a run with "
         "no time recorded is counted and left out of the times. The time of a size a start has not run is told as every run is told ahead "
@@ -140,12 +140,21 @@ def placed(start: str) -> tuple[int, str]:
     return (STARTS.index(start) if start in STARTS else len(STARTS), start)
 
 
+def times_of(seeds: list[dict], going: list[dict]) -> dict:
+    held = {int(seed["seed"]): float(seed["seconds"]) for seed in seeds if seed["seconds"] > 0}
+    goes = {int(run["seed"]): float(run["seconds"]) for run in going}
+    ran = sorted(max(held.get(seed, 0.0), goes.get(seed, 0.0)) for seed in {*held, *goes})
+    return {"seconds": [round(ran[0], 2), round(sum(ran) / len(ran), 2), round(ran[-1], 2)] if ran else None, "timed": len(ran),
+            "going": [{"seed": seed, "seconds": round(seconds, 1)} for seed, seconds in sorted(goes.items())]}
+
+
 def reading(repo, law: str, *, room_bytes: int | None, ladder, prices: dict | None = None, least=None) -> dict:
+    from graph_scale_dynamics.operations import run_times
     from graph_scale_dynamics.research import run_forecast
     seeds = seeds_of(repo, law)
     if not seeds:
         return {"contract": CONTRACT, "said": SAID, "starts": [], "rungs": [], "fit": None}
-    fit, out = memory_fit(seeds), []
+    fit, out, going = memory_fit(seeds), [], run_times.running(repo, law=str(law))
     for start, sizes in by_start(seeds).items():
         own_runs = [dict(seed, edges=seed["edges"] or 0) for seed in seeds if seed["start"] == start]
         edges = {n: _median(held["edges"]) for n, held in sizes.items() if held["edges"]}
@@ -154,12 +163,11 @@ def reading(repo, law: str, *, room_bytes: int | None, ladder, prices: dict | No
         for n in sorted(set(ran) | {int(m) for m in ladder if int(m) > max(ran)}):
             own = edges.get(n) if n in edges or last is None else edges[last] * n / last
             held = sizes.get(n) or {"seconds": [], "peaks": [], "seeds": 0, "runs": 0}
-            timed = held["seconds"]
+            timed = times_of([seed for seed in own_runs if seed["n"] == n], [run for run in going if (run["n"], run["start"]) == (n, start)])
             needs = max(held["peaks"]) if held["peaks"] else asks(fit, own)
             rows.append({"n": n, "ran": n in sizes, "seeds": int(held["seeds"]), "runs": int(held["runs"]),
-                         "seconds": [round(min(timed), 2), round(_median(timed), 2), round(max(timed), 2)] if timed
-                         else None, "untimed": int(held["seeds"]) - len(timed),
-                         "told": None if timed else run_forecast.tell(own_runs, n, prices or {}, least(n) if least else 0.0),
+                         "seconds": timed["seconds"], "going": timed["going"], "untimed": max(0, int(held["seeds"]) - timed["timed"]),
+                         "told": None if n in sizes and timed["seconds"] else run_forecast.tell(own_runs, n, prices or {}, least(n) if least else 0.0),
                          "edges": None if own is None else int(own), "needs_bytes": needs,
                          "held_bytes": int(_median(held["peaks"])) if held["peaks"] else None,
                          "fits": None if needs is None or room_bytes is None else needs <= room_bytes})
@@ -184,4 +192,4 @@ def rungs(seeds: list[dict]) -> list[dict]:
 
 
 __all__ = ["CONTRACT", "MEMORY_SAFETY", "SAID", "asks", "by_start", "memory_fit", "one_a_seed",
-           "reading", "rungs", "seeds_of", "told_seconds", "whole_seconds"]
+           "reading", "rungs", "seeds_of", "times_of", "told_seconds", "whole_seconds"]

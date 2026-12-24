@@ -143,12 +143,12 @@ function dexLaw(id) {
     expect((await control(tab, 16384)).why === '', 'a cell that was not refused says nothing');
 
     const ticks = await tab.evaluate(() => ({
-      boxes: [...document.querySelectorAll('.tc-key input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
-      inControls: document.querySelectorAll('#lawControls input[data-start-tick]').length,
+      boxes: [...document.querySelectorAll('#sizeTable thead input[data-start-tick]')].map((b) => `${b.getAttribute('data-start-tick')}:${b.checked}`),
+      everywhere: [...document.querySelectorAll('input[data-start-tick]')].filter((b) => b.offsetParent !== null).length,
       under: [...document.querySelectorAll('#sizeTable tr[data-size-row="16384"] .size-start-cell[data-start="given"] .rung-seed')].map((b) => `${b.getAttribute('data-seed')}:${b.getAttribute('title') || ''}`).join(' | '),
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length }));
-    expect(ticks.boxes.length >= 2 && ticks.boxes.includes('given:true') && ticks.boxes.every((b) => b.endsWith(':true')) && ticks.inControls === 0,
-      `987: a box a start in the chains' key, beside its colour and its <d>, none in the controls: ${ticks.boxes} | ${ticks.inControls}`);
+    expect(ticks.boxes.length >= 2 && ticks.boxes.includes('given:true') && ticks.boxes.every((b) => b.endsWith(':true')) && ticks.everywhere === ticks.boxes.length,
+      `1145: a box a start at the head of its column, and no second list of them: ${ticks.boxes} | ${ticks.everywhere}`);
     const costs = await tab.evaluate(() => {
       const said = (start, n) => { const td = document.querySelector(`#sizeTable td.size-start-cell[data-start="${start}"][data-n="${n}"]`);
         return td ? { text: td.textContent.trim(), title: td.getAttribute('title') || '' } : { text: '', title: '' }; };
@@ -172,20 +172,17 @@ function dexLaw(id) {
       `987: the memory fit said, and what a press does: ${costsSaid}`);
     expect(ticks.under.startsWith('3:') && ticks.under.includes('random') && !ticks.under.includes('|'), `1123: a seed under way is a bar in the column of its own start: ${ticks.under}`);
     expect(ticks.shown > 0, `the random start's lines are drawn while it is ticked: ${ticks.shown}`);
-    await tab.click('.tc-key input[data-start-tick="given"]');
-    await tab.waitForFunction(() => document.getElementById('lawStarts'), null, { timeout: 15000 }).catch(() => null);
+    await tab.click('#sizeTable thead input[data-start-tick="given"]');
     const off = await tab.evaluate(() => ({
       shown: [...document.querySelectorAll('.two-chains [data-start="given"]')].filter((g) => getComputedStyle(g).display !== 'none').length,
       kept: localStorage.getItem('gsd-law-starts-off'),
       column: [...document.querySelectorAll('#sizeTable [data-start="given"]')].map((c) => getComputedStyle(c).display),
-      key: (document.querySelector('.tc-key input[data-start-tick="given"]') || {}).checked,
-      said: (document.getElementById('lawStarts') || {}).textContent || '' }));
-    expect(off.shown === 0 && off.key === false, `unticked in the key, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
+      key: (document.querySelector('#sizeTable thead input[data-start-tick="given"]') || {}).checked }));
+    expect(off.shown === 0 && off.key === false, `unticked at its column, the random start leaves the plots and the table: ${JSON.stringify(off)}`);
     expect(off.kept === '["given"]', `the choice is kept for the next visit: ${off.kept}`);
     expect(off.column.length >= 3 && off.column.every((d) => d === 'table-cell'),
-      `1121: unticked in the key, a start leaves the plots and keeps its column in the size table: ${JSON.stringify(off.column)}`);
-    expect(off.said.includes('hidden in the plots: random') && !off.said.includes('press'), `1092: the controls say what is hidden in the plots, which changes no press: ${off.said}`);
-    await tab.click('.tc-key input[data-start-tick="given"]');
+      `1121: unticked, a start leaves the plots and keeps its column in the size table: ${JSON.stringify(off.column)}`);
+    await tab.click('#sizeTable thead input[data-start-tick="given"]');
     expect(await tab.evaluate(() => localStorage.getItem('gsd-law-starts-off')) === '[]', 'ticked again, every start is drawn');
 
     const laid = await tab.evaluate(() => ({
@@ -195,7 +192,7 @@ function dexLaw(id) {
       every: [...document.querySelectorAll('#sizeTable .seeds-read .every-start')].map((b) => b.getAttribute('data-every-start')) }));
     expect(laid.heads.join(' ') === 'N seeds empty given fcc' && laid.last && laid.inProgress === 0,
       `1122: N, the seeds, a column a start and nothing after them: ${JSON.stringify(laid)}`);
-    expect(laid.every.length > 0 && new Set(laid.every).size === laid.every.length && laid.every.every((k) => /^(every|films):\d+$/.test(k)),
+    expect(laid.every.length > 0 && new Set(laid.every).size === laid.every.length && laid.every.every((k) => /^(every|films|stop):\d+$/.test(k)),
       `1135: the seeds' cell holds the size's two presses for every start, one seed or one film each, and no other: ${JSON.stringify(laid)}`);
     const limits = await tab.evaluate(() => ({ head: (document.querySelector('#lawLimits h3') || {}).textContent || '', rows: [...document.querySelectorAll('#lawLimits tbody tr')].map((r) => [...r.children].map((c) => c.textContent).join('|')) }));
     expect(limits.head.startsWith('How far this law can go') && limits.rows.length === 1 && limits.rows[0] === 'degree_fourth_sum|0.01137|0.01116|random is taken apart by an add|no edge|',

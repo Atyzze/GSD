@@ -8,7 +8,8 @@ from graph_scale_dynamics.db.repo_shared import analyzer_identity
 
 class RecordStore:
     def active_staging_names(self) -> set[str]:
-        names: set[str] = set()
+        names: set[str] = {str(row["auxiliary_attempt_id"]) for row in self.conn.execute(
+            "SELECT auxiliary_attempt_id FROM auxiliary_attempts WHERE work_kind='film' AND status IN ('submitted','running')").fetchall()}
         simulation_rows = self.conn.execute(
             "SELECT job_id,attempts,lease_generation FROM jobs WHERE status='leased'"
         ).fetchall()

@@ -121,8 +121,8 @@ def test_the_dex_s_open_size_leads_its_claims_and_never_bars_an_idle_slot(folder
     led = _job(repo, camps["seeded"], third, 256, priority=base + 256)
     blind = _job(repo, camps["blind"], laws["blind"], 64, priority=base + 64)
     taken = [W.claim_simulation_for_owner(repo, f"executor-{i}")["job_id"] for i in range(2, 5)]
-    assert taken == [led, blind, deeper], (
-        "a seed at the open size first, then every other campaign's work, then the dex above the open size, smallest first")
+    assert taken == [led, deeper, blind], (
+        "a seed at the open size first, then the dex above it, smallest first, and the blind draw where the dex has nothing to give (1145)")
     assert W.claim_simulation_for_owner(repo, "executor-9") is None
 
 
