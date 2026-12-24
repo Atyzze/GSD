@@ -163,6 +163,9 @@ def test_a_seed_whose_first_run_still_goes_on_is_listed_and_its_video_waits_for_
     assert focus_route.act(repo, {"do": "film", "law": law, "every_seed": True})["asked"] == 3 and asked_on == [], "the run that goes on is left alone"
     assert focus_route.act(repo, {"do": "film", "law": law, "every_seed": True})["asked"] == 0
     assert films.due(repo) == [] and not films.waiting(repo), "no worker waits on them"
+    monkeypatch.setattr(films, "expected", lambda *_told: {"total": 60.0})
+    said = {film["seed"]: film["waits"] for film in films.timed(repo, films.films_of(repo, law))}
+    assert all(said[seed]["left_seconds"] is None and said[seed]["said"] == films.UNSETTLED_YET for seed in (0, 1, 3)), "nobody knows when a run settles, so no time is said"
     repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id IN ('run-0','run-3')")
     assert films.due(repo) == [], "its record is not in yet"
     _ran(repo, campaign, law, "empty", 0, job="run-0")
@@ -172,6 +175,8 @@ def test_a_seed_whose_first_run_still_goes_on_is_listed_and_its_video_waits_for_
     assert films.due(repo) == [way[0]["attempt"]], "the run settled: its video can be made"
     held = films.row_of(repo, way[0]["attempt"])
     assert held["price"]["replay_seconds"] > 0 and not held[films.FIRST_ENDS]
+    said = {film["seed"]: film["waits"] for film in films.timed(repo, [film for film in films.films_of(repo, law) if film["status"] == films.SUBMITTED])}
+    assert said[0]["left_seconds"] == 60.0 and said[3]["left_seconds"] is None, "a video whose run goes on holds up no other's time"
     gone = films.row_of(repo, way[1]["attempt"])
     assert gone["status"] == films.REFUSED and gone["error"] == films.ENDED_EARLY, "a run ended by hand leaves no video waiting for ever"
     assert asked_on == [{"n": 64, "start": "empty", "seed": 3, "law": law}] and films.row_of(repo, way[3]["attempt"])["status"] == films.SUBMITTED, "one that was stopped before it had settled goes on"
