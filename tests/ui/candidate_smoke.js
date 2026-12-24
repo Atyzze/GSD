@@ -1826,7 +1826,7 @@ async function pageChecks() {
   let filmed = await filmPage();
   const stands = (filmed.children || []).map((n) => (n.attributes || {}).id || (n.attributes || {}).class);
   if (stands.indexOf('lawVideos') !== stands.indexOf('law-class-card') + 1 || stands.indexOf('lawControls') !== stands.indexOf('lawVideos') + 1) throw new Error(`1150: the videos stand between the class and the controls: ${stands.join(' ')}`);
-  if (seedButtons(filmed).length || byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'false' || !String(byId(filmed, 'videosSaid').textContent).startsWith('0 of 7 seeds')) throw new Error('1150: with no video yet the box is folded, and says how many seeds there are');
+  if (seedButtons(filmed).length || byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'false' || !String(byId(filmed, 'videosSaid').textContent).startsWith('none yet, 7 seeds')) throw new Error('1150: with no video yet the box is folded, and says how many seeds there are');
   if (String(presses(filmed).all.textContent) !== 'generate for all seeds (5)' || presses(filmed).all.disabled || presses(filmed).stop) throw new Error(`1150: folded, every seed can be asked for: ${Object.keys(presses(filmed)).join(' ')}`);
   await presses(filmed).all.onclick(); await settle();
   if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', every_seed: true, law: id })) throw new Error(`1150: one press asks for every seed: ${JSON.stringify(posted[posted.length - 1])}`);
@@ -1853,7 +1853,7 @@ async function pageChecks() {
       || !titleOf('film:bcc:4096:3').includes('its run has not settled yet, so it goes on until it has, and is drawn then')
       || !titleOf('film:bcc:65536:1').includes('the largest N that fits is 16,384') || !titleOf('film:empty:4096:9').startsWith('it could not be made: its run went another way than its record')
       || !titleOf('film:given:4096:4').includes('waits for a free slot, ready in about')) throw new Error('1150: a seed\u2019s press says what it does, why it cannot, or what it waits for');
-  if (!String(byId(filmed, 'videosSaid').textContent).startsWith('1 of 7 seeds \u00b7 1 made so far \u00b7 1 being made, 1 waiting, all in about')) throw new Error(`1150: the first line says how many have theirs and when the rest are ready: ${byId(filmed, 'videosSaid').textContent}`);
+  if (!String(byId(filmed, 'videosSaid').textContent).startsWith('1 of 7 seeds have their own \u00b7 1 made so far \u00b7 1 being made, 1 waiting, all in about')) throw new Error(`1150: the first line says how many have theirs and when the rest are ready: ${byId(filmed, 'videosSaid').textContent}`);
   if (nodesWhere(byId(filmed, 'lawControls'), (n) => (n.attributes || {})['data-seed-video'] || (n.attributes || {})['data-visualizing'] || (n.attributes || {})['data-film-cancel']).length) throw new Error('1150: nothing of the videos is left in the controls');
   const offs = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel']).map((n) => n.attributes['data-film-cancel']).sort();
   if (offs.join(' ') !== [queued.attempt, making.attempt].sort().join(' ')) throw new Error(`1145: a video on its way has a cross beside it, and no other seed has one: ${offs.join(' ')}`);

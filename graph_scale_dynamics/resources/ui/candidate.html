@@ -208,12 +208,12 @@ function videosBox(p,law,{ask,redraw}){
   const open=VIDEOS_OPEN!=null?VIDEOS_OPEN:kept.length>0&&stored!=='folded';
   const fold=el('button',{class:'place-fold',type:'button',id:'videosFold',title:'fold the videos into their first line; the page remembers it','aria-expanded':open?'true':'false'},open?'\u25be':'\u25b8');
   fold.onclick=()=>{ VIDEOS_OPEN=!open; if(kept.length) try{ localStorage.setItem(VIDEOS_FOLD_KEY,open?'folded':'open'); }catch(_e){ redraw(); return; } redraw(); };
-  const press=(key,text,title,body,off,more={})=>{ const b=el('button',{type:'button','data-videos-press':key,'data-admin-write':'',title,...more},text), why=pressWhy('videos:'+key); b.disabled=!p.focus||!!off; b.onclick=()=>ask(b,'videos:'+key,body); return why?el('span',{},b,why):b; };
+  const press=(key,text,title,body,off,more={})=>{ const b=el('button',{type:'button',class:'gsd-control','data-videos-press':key,'data-admin-write':'',title,...more},text), why=pressWhy('videos:'+key); b.disabled=!p.focus||!!off; b.onclick=()=>ask(b,'videos:'+key,body); return why?el('span',{},b,why):b; };
   const with_=seeds.filter(s=>s.made).length, soFar=kept.filter(x=>x.sweep!=null).length, last=videosLeft([...making,...waiting].map(s=>s.film).filter(Boolean));
-  const state=[seeds.length?`${with_} of ${seeds.length} seed${seeds.length===1?'':'s'}`:`${kept.length}`,soFar?`${soFar} made so far`:null,making.length||waiting.length?`${[making.length?`${making.length} being made`:null,waiting.length?`${waiting.length} waiting`:null].filter(Boolean).join(', ')}${last!=null?`, all in about ${placeTime(last)}`:''}`:null].filter(Boolean).join(' \u00b7 ');
+  const state=[!seeds.length?`${kept.length} in the folder`:kept.length?`${with_} of ${seeds.length} seed${seeds.length===1?' has its':'s have their'} own`:`none yet, ${seeds.length} seed${seeds.length===1?'':'s'}`,soFar?`${soFar} made so far`:null,making.length||waiting.length?`${[making.length?`${making.length} being made`:null,waiting.length?`${waiting.length} waiting`:null].filter(Boolean).join(', ')}${last!=null?`, all in about ${placeTime(last)}`:''}`:null].filter(Boolean).join(' \u00b7 ');
   const head=el('div',{class:'law-controls-head'},fold,el('b',{},'Videos'),el('span',{class:'muted',id:'videosSaid'},state));
   if(seeds.length) head.append(press('all',`generate for all seeds${left.length?` (${left.length})`:''}`,left.length?`make a video of every seed that has none yet: ${left.length}. None is made again, deleted or written over; one whose run still goes on is made once it has settled`:'every seed that can have a video has one, or one on its way',{every_seed:true,law},!left.length));
-  if(making.length+waiting.length>1) head.append(press('stop',`cancel ${making.length+waiting.length}`,'cancel every video of this law that is not made yet: each can be asked for again',{cancel:true,law},false,{class:'push-stop'}));
+  if(making.length+waiting.length>1) head.append(press('stop',`cancel ${making.length+waiting.length}`,'cancel every video of this law that is not made yet: each can be asked for again',{cancel:true,law},false));
   const box=el('div',{class:'law-controls law-videos',id:'lawVideos'},head);
   if(!open) return box;
   const off=(s,mark)=>{ const b=el('button',{type:'button',class:'seed-more seed-cancel','data-film-cancel':s.attempt,'data-admin-write':'',title:`cancel the video of ${videoWhere(s)}: it can be asked for again`,'aria-label':`cancel the video of ${videoWhere(s)}`},mark||'\u00d7'); b.disabled=!p.focus; b.onclick=()=>ask(b,`film:${s.start}:${s.n}:${s.seed}`,{cancel:s.attempt}); return b; };
@@ -234,7 +234,7 @@ function videosBox(p,law,{ask,redraw}){
     const size=el('div',{class:'videos-size','data-key':`videos-${n}`,'data-videos-n':String(n)},line);
     if(here.length||made.length) size.append(el('div',{class:'videos-tiles'},...here.map(videoTile),...made.map(tileOf)));
     const starts=[...new Set(rest.map(s=>s.start))];
-    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(start=>el('span',{class:'videos-none-start','data-start':start},startSwatch(start),el('span',{class:'muted'},sizeName(start)),...rest.filter(s=>s.start===start).map(chipOf)))));
+    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(start=>el('span',{class:'videos-none-start','data-start':start},startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`),...rest.filter(s=>s.start===start).map(chipOf)))));
     all.append(size); });
   return box; }
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
