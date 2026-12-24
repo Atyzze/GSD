@@ -269,7 +269,15 @@
    "design": "graph_scale_dynamics/resources/readings/study_200_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_200_criterion.json",
    "laws": null,
-   "status": "committed at 1145, not started"
+   "status": "committed at 1145, started by the operator on 2026-12-24"
+  },
+  {
+   "id": "201",
+   "notes": "200 with its refused moves left out while nearly every move is refused, and no run to N=1,024 ended for standing still (1146): the dex read in and run again from scratch first, then the blind draw on a search seed of its own; read by tools/study_201_reading.py, Q1 to Q4",
+   "design": "graph_scale_dynamics/resources/readings/study_201_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_201_criterion.json",
+   "laws": null,
+   "status": "committed at 1146, not started"
   }
  ]
 }

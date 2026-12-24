@@ -196,7 +196,7 @@ def _add_seen(entry: dict, seen: dict) -> None:
 
 def _chain(row: dict, law: str, source: str, science: str | None, study) -> dict:
     kept = {key: row.get(key) for key in CHAIN_KEPT}
-    kept.update({key: row[key] for key in (*EACH_START_KEPT, "engine", "random_source") if key in row})
+    kept.update({key: row[key] for key in (*EACH_START_KEPT, "engine", "random_source", "quiet_from_sweep") if key in row})
     return dict(kept, law=law, source=source, science=science, study=None if study in (None, "") else str(study))
 
 
@@ -499,7 +499,7 @@ def filled_again(kept: dict, row: dict, once: dict) -> None:
 
 def like(row: dict) -> tuple:
     return (str(row.get("law")), row.get("n"), row.get("seed"), row.get("replicate"), row.get("chain"), row.get("init"),
-            row.get("moves"))
+            row.get("moves"), row.get("quiet_from_sweep"))
 
 
 def verify(recorded_rows: list[dict], own_chains: list[dict], *, by: str, science: str | None) -> dict[str, dict]:

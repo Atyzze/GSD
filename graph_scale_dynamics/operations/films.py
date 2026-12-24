@@ -320,12 +320,19 @@ def expected(found: dict | None, n: int, stages: int, replay: float) -> dict | N
         return None
     from graph_scale_dynamics.research import film as F
     sizes, frames = found["sizes"], F.frames_of(int(stages))
-    layout = _at(sizes, int(n), "layout", LAYOUT_GROWS_AS) * int(stages)
+    layout = _at(sizes, int(n), "layout", LAYOUT_GROWS_AS) * F.drawn_of(stages)
     drawn = _at(sizes, int(n), "frames", 1.0) * frames
     return {"replay": round(float(replay), 1), "layout": round(layout, 1), "frames": round(drawn, 1),
             "total": round(float(replay) + layout + drawn, 1), "bytes": int(_at(sizes, int(n), "bytes", 0.0) * frames),
             "timed_by": {"build": found["build"], "films": sum(size["films"] for size in sizes.values()),
                          "measured": int(n) in sizes}}
+
+
+def replay_seconds(repo, record: dict) -> float:
+    kept = repo.conn.execute("SELECT chains_json FROM seed_chains WHERE job_id=? LIMIT 1", (str(record["job_id"]),)).fetchone()
+    chains = json.loads(kept["chains_json"]) if kept is not None else []
+    whole = next((chain.get("whole_seconds") for chain in chains if str(chain.get("start")) == str(record.get("start"))), None)
+    return round(float(whole or record.get("seconds") or 0.0), 3)
 
 
 def price(repo, record: dict, *, stages: int | None = None) -> dict:
@@ -335,13 +342,12 @@ def price(repo, record: dict, *, stages: int | None = None) -> dict:
     sweeps = int(record.get("moves") or 0) // max(1, n)
     made = len(F.marks(sweeps, stages)) if sweeps >= 1 else stages
     seed_bytes = seed_peak_bytes(repo, str(record["job_id"]))
-    need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), made, seed_bytes)
+    need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), F.drawn_of(made), seed_bytes)
     room = room_bytes(repo)
-    replay = round(float(record.get("seconds") or 0.0), 3)
     peak = int(record.get("peak_edges") or record.get("final_edges") or 0)
     return {"n": n, "stages": made, "bytes": need, "seed_bytes": seed_bytes, "room_bytes": room, "fits": need <= room,
-            "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), made),
-            "replay_seconds": replay}
+            "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), F.drawn_of(made)),
+            "replay_seconds": replay_seconds(repo, record)}
 
 
 def _gib(value: int) -> str:
@@ -709,12 +715,17 @@ def finish(repo, attempt: str, owner: str, status: str, more: dict, *, wall: flo
                    wall_seconds=round(max(0.0, float(wall)), 3), process_cpu_seconds=round(max(0.0, float(cpu)), 3))
 
 
-def made_on(repo, seed: int):
+def rules_of(repo, job_id: str | None) -> dict:
+    row = None if not job_id else repo.conn.execute("SELECT spec_json FROM jobs WHERE job_id=?", (str(job_id),)).fetchone()
+    return ((json.loads((row or {}).get("spec_json") or "{}").get("execution") or {}).get("one_shot")) or {} if row is not None else {}
+
+
+def made_on(repo, seed: int, job_id: str | None = None):
     from types import SimpleNamespace
     from graph_scale_dynamics.scheduling import fleet_engine
-    from graph_scale_dynamics.services.worker import engine_registry as R
+    from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase
     name = R.maker_of(fleet_engine.in_use(repo.conn), seed)
-    return SimpleNamespace(run_simulation=R.simulate_of(name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE))
+    return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE, rules_of(repo, job_id)))
 
 
 def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, engine=None, heartbeat=None,
@@ -750,7 +761,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     if candidate is None:
         finish(repo, attempt, owner, FAILED, {"error": "the law is not in this folder"}, wall=0.0, cpu=0.0)
         return {"status": FAILED}
-    engine = engine or made_on(repo, seed)
+    engine = engine or made_on(repo, seed, meta.get("job_id"))
     staging = Path(blobs.staging_dir(attempt))
     out, kept_at = staging / f"{attempt}.mp4", staging / f"{attempt}.npz"
 
@@ -840,11 +851,11 @@ def offers(repo, law: str) -> dict:
             continue
         sweeps = int(record.get("moves") or 0) // max(1, n)
         stages = len(F.marks(sweeps)) if sweeps >= 1 else F.STAGES
-        need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), stages,
+        need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), F.drawn_of(stages),
                             peaks.get(str(record["job_id"])))
         refused = F.refusal(record, n) or (None if need <= room else refused_by_room(
             {"n": n, "bytes": need, "room_bytes": room, "fits": False,
-             "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), stages)}))
+             "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), F.drawn_of(stages))}))
         out.append(dict(cell, seed=int(record["seed"]), stages=stages, bytes=need, refused=refused, status=status, each=_each(seeds, here, start, n, None if need <= room else refused, moving),
                         attempt=attempt_id(law, n, start, int(record["seed"]))))
     return {"contract": CONTRACT, "said": SAID, "room_bytes": room, "video": VIDEO_FOLDER, "offers": out,

@@ -1,0 +1,33 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "201",
+ "committed_utc": "2026-12-24T10:05:00Z",
+ "committed_before": "study 201's first start; law a283415b was tried in the sandbox on seeds 300 to 311, none of them the study's",
+ "design": "graph_scale_dynamics/resources/readings/study_201_design.json",
+ "design_sha256": "77af0d15bbeddaacb11c31fe61015ea6aa2fda1a331a7b88afd3b6014bc4b788",
+ "question": "Does every seed end by itself, none for standing still above its lowest energy, and what of the dex holds?",
+ "read_on": "a log of 201's folder, by tools/study_201_reading.py <log>. Q1 to Q4 fail at their first exception, at any log; Q1 and Q2 stay open while a seed they ask for is running",
+ "predictions": {
+  "Q1": "every run recorded has settled or hit the degree cap: none is recorded before its end, by time, by work or by a length",
+  "Q2": "law a283415b, where the dex read in holds it, settles at N=64 only as a closed square lattice, 2 edges a node and 4 at each, from all eight starts",
+  "Q3": "a run of the dex that ends here at its record's own length and never went quiet is its record's to the bit",
+  "Q4": "197's V1, V3, V4 and V5 hold on this folder's runs"
+ },
+ "bars": {
+  "Q2": {
+   "law": "a283415b",
+   "sizes": [
+    64
+   ],
+   "starts": 8,
+   "links_a_node": 4
+  }
+ },
+ "bars_from": "zero where a wrong call is possible. Q2 as Y2 of 200: in the sandbox 48 of 48 runs of that law from four starts ended so under this study's rules, and one of one from empty at N=256",
+ "reported": {
+  "runs": "as 200, and at which sweep the runs of each size went quiet",
+  "classes": "which laws of the dex change their class, on the Dex page of the folder and by setting its dex beside the one read in (tools/landscape.py)",
+  "larger": "how the same law ends at N=256 and 1,024, and how long that takes"
+ },
+ "what_follows": "Q1 fails: a run was recorded before its end, and the cause comes before anything else is read. Q2 fails: the rule ends a run before its end, and it is mended first. Q3 fails: the runs are not the record's, and the cause comes first. Q4 fails: as 197 says"
+}

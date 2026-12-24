@@ -215,7 +215,7 @@ function rungSeeds(p,n){ return (((p||{}).start_costs||{}).rungs||[]).find(r=>+r
 function withEvery(cell,line){ cell.append(line); return cell; }
 function seedsCell(size,n,rung){ const left=size&&size.left_window?placeLeft(size.left_window):null, ends=size&&size.ends_window_utc;
   const all=+rung.seeds||0, each=Object.entries(rung.by_start||{});
-  return el('td',{class:'seeds-read','data-n':String(n),title:`${placeNumber(all)} seed${all===1?'':'s'} kept at N=${placeNumber(n)}, those of every start added up${each.length?': '+each.map(([start,count])=>`${placeNumber(count)} ${sizeName(start)}`).join(', '):''}`},el('span',{class:'seeds-count'},String(all)),
+  return el('td',{class:'seeds-read','data-n':String(n),title:`${placeNumber(all)} run${all===1?'':'s'} kept at N=${placeNumber(n)}, every start\u2019s seeds added up${each.length?': '+each.map(([start,count])=>`${placeNumber(count)} ${sizeName(start)}`).join(', '):''}`},el('span',{class:'seeds-count'},String(all)),
     ...(left?[el('div',{class:'push-seeds-said muted',title:`${ends?`read between ${clockOf(ends[0])} and ${clockOf(ends[1])}: `:''}the time a seed takes here less what each has run`},left)]:[])); }
 function pushTick(nodes,at){ const now=at==null?Date.now():+at, all=sel=>document.querySelectorAll?Array.from(document.querySelectorAll(sel)):[];
   Array.from(nodes||all('.push-clock')).forEach(node=>{ const from=+node.getAttribute('data-from'); if(from) node.textContent=placeClock((now-from)/1000); });
@@ -393,7 +393,7 @@ function placeBlock(law,campaign,again=false){
       const startThs=startCols.map(r=>el('th',{class:'size-start-head','data-start':r.start,title:`${sizeName(r.start)}: the time a seed of it takes and how many ran, under it the memory a seed of it holds; the box draws or hides it in the plots; + runs one more seed of it; each seed has its own button: \u25b7 visualizes it, \u25b6 plays it${r.reach?`; a seed of it fits the push\u2019s room to N=${placeNumber(r.reach)}`:''}`},el('label',{class:'size-start-pick'},startTick(r.start),el('span',{class:'tc-swatch',style:`border-top:2px solid ${PLACE_START_COLOR[r.start]||'#8b949e'}`}),sizeName(r.start)),startGeometry(r.start,p.given_start)));
       const t=el('table',{class:'candidate-place-ranges push-rungs size-table',id:'sizeTable'},el('thead',{},el('tr',{},
         el('th',{title:'every size of the ladder, once'},'N'),
-        el('th',{class:'seeds-read-head',title:`the seeds kept at this size, those of every start added up: the sum of the row\u2019s cells. ${cost.counted_words||''}`},'seeds'),
+        el('th',{class:'seeds-read-head',title:`the runs kept at this size, every start\u2019s seeds added up: the sum of the row\u2019s cells. ${cost.counted_words||''}`},'runs'),
         ...startThs)));
       const runsBy=new Map(((p.runs||{}).sizes||[]).map(x=>[+x.n,Object.assign({words:(p.runs||{}).words},x)]));
       const body=el('tbody',{});
@@ -410,13 +410,13 @@ function placeBlock(law,campaign,again=false){
         catch(e){ PRESS_REFUSED.set(key,pressSaid(e)); f.disabled=false; if(last) draw(last); } };
       const filmCancel=async(b,key,body)=>{ b.disabled=true; try{ await post({do:'film',...body}); PRESS_REFUSED.delete(key); load(); } catch(e){ PRESS_REFUSED.set(key,pressSaid(e)); b.disabled=false; if(last) draw(last); } };
       const seedVideo=(x,c,n)=>{ const where=`seed ${x.seed} of ${sizeName(c.start)} at N=${placeNumber(n)}`, key=`film:${c.start}:${n}:${x.seed}`, why=pressWhy(key), at={'data-seed-video':key};
-        if(x.status==='done'){ const play=el('button',{type:'button',class:'seed-more seed-video seed-visualized',...at,'data-film-play':x.attempt,title:`${where} is visualized: play it here`},`\u25b6 ${x.seed}`); play.onclick=()=>filmPlay(x.attempt,where);
+        if(x.status==='done'){ const play=el('button',{type:'button',class:'seed-more seed-video seed-visualized',...at,'data-film-play':x.attempt,title:`${where} is visualized: play it here`},`\u25b6 seed ${x.seed}`); play.onclick=()=>filmPlay(x.attempt,where);
           return el('span',{class:'seed-video-pair'},play,el('a',{class:'seed-more seed-get','data-film-get':x.attempt,href:filmUrl(x,'film'),download:x.file,title:`download ${x.file}`,'aria-label':`download the video of ${where}`},'\u2913')); }
         if(x.status==='running'||x.status==='submitted'){ const share=x.status==='running'?Math.max(4,Math.min(100,100*(+((x.film||{}).left||{}).share||0))):0;
           const off=el('button',{type:'button',class:'seed-more seed-cancel','data-film-cancel':x.attempt,'data-admin-write':'',title:`do not visualize ${where}: it can be asked for again`,'aria-label':`cancel the video of ${where}`},'\u00d7');
           off.disabled=!p.focus; off.onclick=()=>filmCancel(off,key,{cancel:x.attempt});
-          return el('span',{class:'seed-video-pair'},el('button',{type:'button',class:'seed-more seed-video seed-visualizing',...at,disabled:'',style:`--done:${share.toFixed(1)}%`,title:`${where}: ${x.film?filmWords(x.film):'waits to be visualized'}`},`\u25cc ${x.seed}`),off,pressWhy(key)); }
-        const b=el('button',{type:'button',class:'seed-more seed-video seed-unseen',...at,'data-admin-write':'',title:x.refused?`${where} cannot be visualized: ${x.refused}`:`visualize ${where}: ${x.ended?'its run again from its first move to its last, drawn as it goes':'its run has not settled yet, so it goes on until it has, first in line, and is drawn then'}`},`\u25b7 ${x.seed}`);
+          return el('span',{class:'seed-video-pair'},el('button',{type:'button',class:'seed-more seed-video seed-visualizing',...at,disabled:'',style:`--done:${share.toFixed(1)}%`,title:`${where}: ${x.film?filmWords(x.film):'waits to be visualized'}`},`\u25cc seed ${x.seed}`),off,pressWhy(key)); }
+        const b=el('button',{type:'button',class:'seed-more seed-video seed-unseen',...at,'data-admin-write':'',title:x.refused?`${where} cannot be visualized: ${x.refused}`:`visualize ${where}: ${x.ended?'its run again from its first move to its last, drawn as it goes':'its run has not settled yet, so it goes on until it has, first in line, and is drawn then'}`},`\u25b7 seed ${x.seed}`);
         b.disabled=!p.focus||!!x.refused; b.onclick=()=>filmAsk(b,key,c,n,x.seed);
         return why?el('span',{},b,why):b; };
       const seedVideos=(c,n)=>{ const each=seedsSeen(p,c.start,n), key=`${c.start}:${n}`; if(!each.length) return [];

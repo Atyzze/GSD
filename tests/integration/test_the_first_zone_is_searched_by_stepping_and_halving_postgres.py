@@ -243,10 +243,13 @@ def test_the_first_zone_is_searched_by_stepping_and_halving_each_parameter_and_i
         deepest = max(rows, key=lambda row: (int(row["n"]), str(row["campaign_id"])))
         ran, home = int(deepest["n"]), str(deepest["campaign_id"])
         seeds_before = {int(row["seed"]) for row in rows if int(row["n"]) == ran and str(row["campaign_id"]) == home}
+        waited = sorted(seeds_before)[:3]
+        first = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran})
+        assert first["seeds"] == dict.fromkeys(EVERY, waited) and first["put_first"] == first["queued"] == 3 * len(EVERY) and len(waited) == 3, "1146: the seeds that wait already go first, and no other is made"
         more = focus.act(repo, {"do": "more_seeds", "law": current["law"], "campaign": home, "n": ran})
         new = [max(seeds_before) + 1 + i for i in range(3)]
         assert more["did"] == "more_seeds" and more["seeds"] == dict.fromkeys(EVERY, new) and more["queued"] == 3 * len(EVERY), (
-            "939: three new seeds of each start of a size the law ran, numbered after its last")
+            "939: three new seeds of each start of a size the law ran, numbered after its last, once none waits that was not pressed for")
         again = {int(row["seed"]) for row in push.run_rows(repo, current["law"]) if int(row["n"]) == ran
                  and str(row["campaign_id"]) in (home, more["campaign"])}
         assert again >= seeds_before | set(new)

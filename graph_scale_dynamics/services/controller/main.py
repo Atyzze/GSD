@@ -83,7 +83,7 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     for found in imports.settle(repo, root / imports.FOLDER):
         did = next((word for word in ("let_go", "replaced", "taken_again") if found.get(word)), "read_in")
         log.write("import_settled", did=did, bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
-                  standing=found.get("laws_standing"), refused=found.get("refused"), scan=found.get("scan"))
+                  standing=found.get("laws_standing"), runs_let_go=found.get("runs_let_go"), refused=found.get("refused"), scan=found.get("scan"))
     level = dex_level.keep(repo)
     if level and (level["set"] or level["let_go"] or level["opened"]):
         log.write("dex_level", n=level["n"], queued_let_go=level["let_go"], judged_again=level["again"], opened=level["opened"])
@@ -170,6 +170,9 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     if ready:
         log.write("films_due", films=ready[:20], count=len(ready))
     filmed = ticks.run(repo, log, ticks.CRAFTED, lambda: hand_crafted.keep(repo), event="hand_crafted_failed")
+    joined = None if root is None else ticks.run(repo, log, ticks.JOINED, lambda: hand_crafted.join(repo, root), event="hand_crafted_join_failed")
+    if joined:
+        log.write("hand_crafted_judged", laws=joined)
     if filmed:
         log.write("hand_crafted", films_asked=filmed)
     from graph_scale_dynamics.operations import own_films

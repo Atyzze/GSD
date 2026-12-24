@@ -60,16 +60,22 @@ class HeldWork:
             f"next_attempt_utc=CASE WHEN {runnable} THEN ? ELSE NULL END,attempts=GREATEST(0,attempts-1),updated_utc=? "
             f"WHERE {queue.held}", (*TERMINAL_STATES, *TERMINAL_STATES, release_deadline(defer_seconds), utc_now(), *who))
 
-    def _cancel_work(self, scope: str, values: tuple, *, reason: str, classed: str, over: bool = False) -> tuple[int, int]:
+    def _cancel_work(self, scope: str, values: tuple, *, reason: str, classed: str, over: bool = False, queues: tuple = (RUNS, PROBES, REBUILDS)) -> tuple[int, int]:
         def said(column: str) -> str:
             return f"{column}=?" if over else f"{column}=COALESCE({column},?)"
         own = {RUNS: ("lease_generation=lease_generation+CASE WHEN status='leased' THEN 1 ELSE 0 END", ()),
                PROBES: (f"next_attempt_utc=NULL,{said('error_class')}", (classed,)), REBUILDS: ("next_attempt_utc=NULL", ())}
-        runs, probes, rebuilds = (int(self.conn.execute(
+        ended = {queue: int(self.conn.execute(
             f"UPDATE {queue.table} SET status='cancelled',{queue.let_go},{more},{said('error')},updated_utc=? "
             f"WHERE {scope} AND status IN ('queued','leased')", (*given, reason, utc_now(), *values)).rowcount)
-            for queue, (more, given) in own.items())
-        return runs, probes + rebuilds
+            for queue, (more, given) in own.items() if queue in queues}
+        return ended.get(RUNS, 0), ended.get(PROBES, 0) + ended.get(REBUILDS, 0)
+
+    def end_runs_asked_by(self, by: str, *, reason: str) -> tuple[int, int]:
+        with self.transaction():
+            under_way = len(self.conn.execute("SELECT job_id FROM jobs WHERE requested_by=? AND kind='simulate' AND status='leased' FOR UPDATE", (by,)).fetchall())
+            ended, _none = self._cancel_work("requested_by=? AND kind='simulate'", (by,), reason=reason, classed="user_cancelled", queues=(RUNS,))
+        return ended - under_way, under_way
 
     def give_work_back(self, campaign_id: str | None = None, *, reason: str, run_class: str) -> tuple[int, int, int]:
         held = "status='leased'" + ("" if campaign_id is None else " AND campaign_id=?")

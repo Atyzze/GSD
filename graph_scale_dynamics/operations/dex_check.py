@@ -21,7 +21,7 @@ NOT_BEGUN = "could not be begun"
 EVERY_SECONDS = 60.0
 IN_TURN_SECONDS = 15.0
 KEPT = ("law", "n", "seed", "replicate", "chain", "init", "moves", "ran", "science", "source", "seconds",
-        "sweeps_multiplier", "certified", "certified_under", "engine")
+        "sweeps_multiplier", "certified", "certified_under", "engine", "quiet_from_sweep")
 SECONDS_FLAG = "dex_seconds"
 SECONDS_CONTRACT = "gsd-dex-seconds-2"
 LONGER, LONGER_RULE = "longer", "longer_chain"

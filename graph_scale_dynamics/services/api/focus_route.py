@@ -295,7 +295,7 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 return handler._json(engine_bench.reading(repo, workers_of(repo), int(number) if number.isdigit() else None))
             if parts[-1] == "craft":
                 from graph_scale_dynamics.operations import hand_crafted
-                return handler._json(hand_crafted.reading(repo, (asked.get("law") or [""])[0].strip() or None))
+                return handler._json(hand_crafted.reading(repo, (asked.get("law") or [""])[0].strip() or None, asked["find"][0] if asked.get("find") else None))
             if parts[-1] == "to-the-end":
                 from graph_scale_dynamics.operations import to_the_end
                 return handler._json(to_the_end.reading(repo))

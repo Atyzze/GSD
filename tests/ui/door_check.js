@@ -190,8 +190,8 @@ function dexLaw(id) {
       last: [...document.querySelectorAll('#sizeTable tr[data-size-row]')].every((tr) => tr.lastElementChild.getAttribute('data-start') === 'fcc' && tr.children[1].classList.contains('seeds-read')),
       inProgress: document.querySelectorAll('#sizeTable .rung-progress, #sizeTable .seeds-read button:not(.every-start)').length,
       every: [...document.querySelectorAll('#sizeTable .seeds-read .every-start')].map((b) => b.getAttribute('data-every-start')) }));
-    expect(laid.heads.join(' ') === 'N seeds empty given fcc' && laid.last && laid.inProgress === 0,
-      `1122: N, the seeds, a column a start and nothing after them: ${JSON.stringify(laid)}`);
+    expect(laid.heads.join(' ') === 'N runs empty given fcc' && laid.last && laid.inProgress === 0,
+      `1122: N, the runs, a column a start and nothing after them: ${JSON.stringify(laid)}`);
     expect(laid.every.length > 0 && new Set(laid.every).size === laid.every.length && laid.every.every((k) => /^(every|films|stop):\d+$/.test(k)),
       `1135: the seeds' cell holds the size's two presses for every start, one seed or one film each, and no other: ${JSON.stringify(laid)}`);
     const limits = await tab.evaluate(() => ({ head: (document.querySelector('#lawLimits h3') || {}).textContent || '', rows: [...document.querySelectorAll('#lawLimits tbody tr')].map((r) => [...r.children].map((c) => c.textContent).join('|')) }));

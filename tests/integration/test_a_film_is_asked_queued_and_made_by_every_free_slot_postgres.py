@@ -41,7 +41,7 @@ def _folder(dsn):
     law = study_map._insert(repo, campaign, json.loads(json.dumps(SPEC)))
     end = F.end_of(_ran(), N)
     job = f"film-test-{law[:8]}"
-    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.25, "accepted_moves": 100,
+    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.05, "whole_seconds": 0.25, "accepted_moves": 100,
                "final": {"edge_count": end["edges"], "peak_edge_count": end["edges"] + 2, "max_degree": end["max_degree"]},
                "parts": {"moves": SWEEPS * N}},
               {"start": "given", "init": "family_random_mean_degree_4.5", "termination": "certified", "seconds": 0.5,
@@ -75,7 +75,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert films.ask(repo, law=law, n=N, start="square")["refused"].startswith("no run of this law from the square start")
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
-        assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's run that is replayed"
+        assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's whole run that is replayed, not those of its last stretch"
         waits = films.making(repo)[0]
         assert waits["expected"] is None and waits["waits"]["said"] == films.NOT_TIMED, "no film made here yet: no time is said"
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"
@@ -95,7 +95,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert blobs.exists(made["film"]["artifact"]) and blobs.stat(made["film"]["artifact"]).st_size > 0
         kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
         assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"]
-        assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["course"]["sweeps"][-1] == SWEEPS and kept["end_said"] == made["end_said"], "its last stage is its run's last move"
+        assert kept["course"]["sweeps"][0] == 0 and kept["course"]["sweeps"][-1] == SWEEPS and kept["end_said"] == made["end_said"], "its last stage is its run's last move"
         assert made["film"]["file"] == F.file_name(law_code.name(law), N, "empty", SEED) and made["film"]["file"].startswith(f"C0_{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
         assert made["peak_bytes"] > 0 and made["film"]["bytes"] == blobs.stat(made["film"]["artifact"]).st_size, "what it held and weighs"
         assert made["film"]["video"] is None, "a slot given no video folder keeps the film in the blob store alone"

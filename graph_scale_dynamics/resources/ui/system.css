@@ -558,6 +558,6 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .eng-bar { display: block; height: 4px; max-width: 160px; margin-top: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .eng-bar > span { display: block; height: 100%; background: var(--blue); }
 .cst-num { width: 92px; font-variant-numeric: tabular-nums; } .cst-note { flex: 1 1 260px; max-width: 520px; } .cst-find { width: 340px; }
-.cst-table { width: auto; } .cst-table td { padding-right: 14px; vertical-align: middle; }
+.cst-found { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; } .cst-table { width: auto; } .cst-table td { padding-right: 14px; vertical-align: middle; }
 .cst-law { padding: 8px 0 4px; border-top: 1px solid var(--line2); } .cst-law:first-child { border-top: 0; } .cst-law .cls-films { align-items: flex-start; }
 .cst-wait { width: 200px; font-size: 11px; padding: 8px; border: 1px dashed var(--line2); border-radius: 4px; }

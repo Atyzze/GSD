@@ -21,7 +21,7 @@ from graph_scale_dynamics.domain.version import (
     DeploymentProvenanceFence, verify_environment_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
-from graph_scale_dynamics.services.worker import engine_race, random_sources
+from graph_scale_dynamics.services.worker import engine_race, quiet_phase, random_sources
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 
@@ -96,6 +96,7 @@ def _run(argv: list[str]) -> int:
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
     execution_spec_hash = execution_spec_hash_of(job)
     engine_name, run, engine_fingerprint = resolve_engine(execution, seed)
+    run = quiet_phase.simulate_of(engine_name, one_shot, run)
     state_path = resume_path(job.get("resume_root"), str(job.get("job_id") or ""))
     resume, resume_note = (load_resume_state(state_path, execution_spec_hash=execution_spec_hash)
                            if state_path is not None else (None, "no saved state"))
@@ -140,28 +141,32 @@ def _run(argv: list[str]) -> int:
                                     candidate_spec["dynamics"]["sweeps"], course_points, start_graphs)
         simulate, floor_now, last_look = watched.simulate, watched.answer, watched.last
     try:
-        envelope = run_one_shot(
+        envelope = quiet_phase.to_its_end(lambda state: run_one_shot(
             candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier,
             record_points=record_points, proposal_locality=proposal_locality,
             engine_contract_version=ENGINE_VERSION, simulate=simulate,
-            resume=resume, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
-        )
+            resume=state, on_chunk=keep_state, stop_file=stop_file, floor_now=floor_now,
+        ), candidate_spec, one_shot=one_shot, resume=resume, on_chunk=keep_state)
     except StopRequested:
         return STOPPED_EXIT_CODE
 
     def again(one_simulate) -> dict:
-        return run_one_shot(
+        floors = None if answers is None else answers.again(resumed=resume is not None)
+        return quiet_phase.to_its_end(lambda state: run_one_shot(
             candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
             proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
-            floor_now=None if answers is None else answers.again(resumed=resume is not None))
+            resume=state, floor_now=floors), candidate_spec, one_shot=one_shot, resume=None)
 
     race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
-                                                       stop_file=stop_file, begun=engine_race.begun_file(job_file))
+                                                       stop_file=stop_file, begun=engine_race.begun_file(job_file), one_shot=one_shot)
     envelope["course"] = course.course_of(
         course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
-    envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint, random_sources.KEY_IN_RECORDS: random_sources.source_of(seed)}
+    envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint, random_sources.KEY_IN_RECORDS: random_sources.source_of(seed),
+                          **({quiet_phase.KEY: quiet_phase.CONTRACT} if quiet_phase.asked(one_shot) else {})}
     RUN_ENGINE.update(envelope["engine"])
+    if quiet_phase.asked(one_shot):
+        envelope["rung_terminal"][quiet_phase.RECORDED] = quiet_phase.said_of(envelope)
     if resume is None and resume_note != "no saved state":
         envelope["resume_refused"] = resume_note
     if resource is not None:

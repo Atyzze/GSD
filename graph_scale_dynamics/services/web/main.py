@@ -372,8 +372,10 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 followers.follow(self)
             elif path == "/api" or path.startswith("/api/"):
                 self._proxy()
-            else:
+            elif str(self.command).upper() in READ_METHODS:
                 self._send(b'{"error":"not found"}', "application/json", 404)
+            else:
+                self._send(json.dumps({"error": "not found", "detail": f"the dashboard takes no press at {path[:120]}, asked as {self.path[:120]}"}).encode(), "application/json", 404)
 
         def _capacity(self) -> None:
             conn = http.client.HTTPConnection(api_host, api_port, timeout=api_timeout_seconds)

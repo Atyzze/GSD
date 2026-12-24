@@ -40,21 +40,21 @@ def test_a_film_is_timed_by_what_a_stage_and_a_frame_took_here_on_the_newest_bui
     assert model["build"] == 1122 and {n: size["films"] for n, size in model["sizes"].items()} == {256: 1, 1024: 1}, (
         "a build that draws faster is not timed by the one before it")
     same = films.expected(model, 1024, 150, 40.0)
-    frames = F.frames_of(150)
-    assert same["layout"] == 240.0 and same["frames"] == pytest.approx(0.1 * frames, abs=0.1) and same["replay"] == 40.0
+    frames, drawn = F.frames_of(150), F.drawn_of(150) / 150
+    assert same["layout"] == pytest.approx(240.0 * drawn, abs=0.1) and same["frames"] == pytest.approx(0.1 * frames, abs=0.1) and same["replay"] == 40.0
     assert same["bytes"] == pytest.approx(4000 * frames, rel=1e-6) and same["timed_by"] == {"build": 1122, "films": 2, "measured": True}
     larger = films.expected(model, 4096, 150, 40.0)
-    assert larger["layout"] == pytest.approx(240.0 * 16, rel=1e-6), "a size not made here grows as the two nearest sizes did: here as N squared"
+    assert larger["layout"] == pytest.approx(240.0 * 16 * drawn, rel=1e-4), "a size not made here grows as the two nearest sizes did: here as N squared"
     assert not larger["timed_by"]["measured"]
     alone = films.expected(films.costs(made[2:]), 2048, 150, 0.0)
-    assert alone["layout"] == pytest.approx(240.0 * 2 ** films.LAYOUT_GROWS_AS, rel=1e-6), "one size made: the layout as N cubed"
+    assert alone["layout"] == pytest.approx(240.0 * drawn * 2 ** films.LAYOUT_GROWS_AS, rel=1e-4), "one size made: the layout as N cubed"
 
 
 def test_the_film_s_refusals_come_before_any_run_and_its_progress_can_stop_it(tmp_path):
     assert F.refusal({"moves": 6401}, 64).endswith("not whole sweeps of 64 nodes: no film")
     assert "mean-degree cap" in F.refusal({"moves": 6400, "ended_at_cap": True}, 64)
     assert F.refusal({"moves": 6400}, 64) is None
-    assert F.frames_of(10) == 9 * F.STEPS + F.HOLD
+    assert F.frames_of(10) - F.frames_of(4) == 6 * F.STEPS and F.frames_of(1) > F.HOLD and F.drawn_of(10) > 10
     seen = []
 
     def told(phase, done, of):

@@ -565,6 +565,24 @@ def next_seeds(ran: dict, start: str, n: int, count: int, source: str = random_s
     return chosen + list(range(first, first + int(count) - len(chosen)))
 
 
+def waiting_seeds(repo, law: str, start: str, n: int, count: int) -> list[dict]:
+    from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    from graph_scale_dynamics.scheduling.pressed import NOT_PRESSED_SQL
+    return [dict(row) for row in repo.conn.execute(
+        "SELECT j.job_id, j.campaign_id, j.seed FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.candidate_id=? AND j.start=? AND j.n=? AND j.kind='simulate' "
+        f"AND j.status='queued' AND j.attempts=0 AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
+        f"AND {NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} ORDER BY j.seed, j.created_utc, j.job_id LIMIT ?",
+        (str(law), str(start), int(n), *TERMINAL_STATES, int(count))).fetchall()]
+
+
+def put_first(repo, rows: list[dict], n: int, by: str) -> int:
+    from graph_scale_dynamics.db.decision_store import queue_priority
+    return sum(int(repo.conn.execute(
+        "UPDATE jobs SET requested_by=?,priority=?,next_attempt_utc=NULL,updated_utc=? WHERE job_id=? AND status='queued'",
+        (by, queue_priority(0, int(n)), utc_now(), row["job_id"])).rowcount or 0) for row in rows)
+
+
 def short_of(ran: dict, starts: dict[str, str], n: int) -> dict[str, str]:
     if int(n) not in RUNGS:
         raise ValueError(f"N={int(n):,} is no rung of the ladder")
@@ -622,19 +640,22 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     store = push_ladder._store(repo, str(campaign))
     if repo.candidate(str(law), str(campaign)) is None:
         raise ValueError(f"campaign {campaign} does not hold this law")
-    seeds = {start: next_seeds(ran, start, int(n), count, fleet_engine.source_asked(repo)) for start in asked}
-    made = sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which,
-                                       starts=[start], by=pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else ""))
-                   or 0) for start, which in seeds.items())
+    by = pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")
+    waited = {start: waiting_seeds(repo, law, start, int(n), count) for start in asked}
+    ahead = sum(put_first(repo, rows, int(n), by) for rows in waited.values())
+    fresh = {start: next_seeds(ran, start, int(n), count - len(waited[start]), fleet_engine.source_asked(repo)) if count > len(waited[start]) else [] for start in asked}
+    seeds = {start: [int(row["seed"]) for row in waited[start]] + fresh[start] for start in asked}
+    made = ahead + sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which, starts=[start], by=by) or 0)
+                       for start, which in fresh.items() if which)
     blocked = None if may_pause else pressed.blocked_by_the_push(repo)
     if blocked is not None:
         blocked["label"] = focus.label(repo, blocked["campaign"], blocked["law"])
     state.setdefault("events", []).append({"at": utc_now(), "more_seeds": focus.label(repo, home, law),
                                            "n": int(n), "seeds": seeds, "in": str(campaign)})
     focus.save(repo, state)
-    return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made,
+    return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made, "put_first": ahead,
             "runs_now": blocked is None, "side_by_side": fits, "blocked": blocked,
-            "said": (f"{made} seed{'' if made == 1 else 's'} queued at N={int(n):,} ("
+            "said": (f"{made} seed{'' if made == 1 else 's'} {'put first' if ahead == made and made else 'queued'} at N={int(n):,} ("
                      + "; ".join(f"{asked[start]} {', '.join(str(seed) for seed in which)}" for start, which in seeds.items()) + "), "
                      + (f"to start once a worker is free: every worker runs {blocked['label']}, first on the push list"
                         if blocked else "first in the queue: the next free worker takes them, within seconds")

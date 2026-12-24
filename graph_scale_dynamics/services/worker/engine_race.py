@@ -65,14 +65,14 @@ def _resident_bytes() -> int:
         return 0
 
 
-def _in_the_fork(write: int, name: str, run) -> None:
+def _in_the_fork(write: int, name: str, run, one_shot: dict | None = None) -> None:
     from graph_scale_dynamics.engine.boundary import OutsideCoverage
     from graph_scale_dynamics.operations.process_ownership import set_parent_death_signal
-    from graph_scale_dynamics.services.worker.engine_registry import simulate_of
+    from graph_scale_dynamics.services.worker.quiet_phase import simulate_of
     try:
         signal.signal(signal.SIGTERM, signal.SIG_DFL)
         set_parent_death_signal(signal.SIGKILL)
-        simulate, before = simulate_of(name), _resident_bytes()
+        simulate, before = simulate_of(name, one_shot), _resident_bytes()
         wall, cpu = time.monotonic(), time.process_time()
         try:
             envelope = run(simulate)
@@ -88,12 +88,12 @@ def _in_the_fork(write: int, name: str, run) -> None:
         os._exit(0)
 
 
-def timed(name: str, run, stop_file: str | None) -> dict:
+def timed(name: str, run, stop_file: str | None, one_shot: dict | None = None) -> dict:
     read, write = os.pipe()
     pid = os.fork()
     if pid == 0:
         os.close(read)
-        _in_the_fork(write, name, run)
+        _in_the_fork(write, name, run, one_shot)
     os.close(write)
     stopped = False
     try:
@@ -118,7 +118,7 @@ def timed(name: str, run, stop_file: str | None) -> dict:
     return found
 
 
-def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = None, begun: Path | None = None) -> dict:
+def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = None, begun: Path | None = None, one_shot: dict | None = None) -> dict:
     if begun is not None:
         begun.touch()
     started, mine, found = time.monotonic(), digest_of(envelope), {}
@@ -128,7 +128,7 @@ def race(asked: dict, envelope: dict, run, *, key: str, stop_file: str | None = 
             found[name] = {"stopped": True}
             continue
         try:
-            found[name] = timed(name, run, stop_file)
+            found[name] = timed(name, run, stop_file, one_shot)
         except OSError as failed:
             found[name] = {"error": f"{type(failed).__name__}: {failed}"[:300]}
         if "digest" in found[name]:

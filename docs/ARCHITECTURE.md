@@ -889,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -922,6 +922,11 @@ law's page read and refused the unfinished graph. A run that has not settled now
   that takes fewer and fewer moves is still on its way, however level its energy looks.
 - `unsettled`: none of these and its record is not certified: "the run ends here, still changing". A record that is certified and shows none of the four is said to be `settled`, since the certificate looks closer than a film's stages do.
 
+**Its pace** (`research/film_pace.py`, `gsd-film-pace-1`, `gsd-film-7`; the operator, 2026-12-24 07:52: slower "where the degree distribution changes a lot", "even multiple frames per sweep"). Time goes by the logarithm of the sweeps, and slower where the graph changes most: the share of nodes that change places in the
+degree distribution between two stages, above what the run does anyway, gets five seconds for each whole turnover, 40 s at the most. The first 64 sweeps are looked at 32 times a sweep for eight sweeps and 16 times a doubling after that (`film_pace.opening`), by cutting the run where a look is due: a run cut is the same run.
+From empty a graph turns its degree distribution over about four and a half times in its first eight sweeps, which went by in under two seconds and take 25 now. **Its end** (08:05): once the last move is made the graph stands and its drawing goes on settling for four seconds, to the layout at rest (`comes_to_rest`: the
+majorisation goes on until nothing moves, its path cut into 15 equal parts). No sweep is added; the frame says the run has ended. A largest piece of under a quarter of the nodes is drawn smaller, by the root of its share, down to a quarter of the width.
+
 The rule only words the last frame, kept as `ends` and `end_said` in the film's JSON and row; no run, score or decision asks it. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
 frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line. **Colours**: a
@@ -941,7 +946,10 @@ law of the folder as it stands (`hand_crafted.reading`); every weight, its scale
 typed (`GET /api/focus/craft-check?spec=`: `hand_crafted.checked`: the problems of `dsl.validate`, else the law's fingerprint, whether the folder has it, and the energy a node no graph can go below).
 **Saved** (`POST /api/focus {"do": "craft", "from", "spec", "sizes", "starts", "seeds", "films", "note"}`: `hand_crafted.press`), the law is held in the push's campaign under its own fingerprint and a
 run of every start chosen is queued at every size chosen (64 and 256 unless said, to 4,096), as a pressed seed is, so before the fleet's other work. The document `hand_crafted` in `study_state` keeps which law
-it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **To its end**: in a study of one run a seed it has no limit; in an older one it is given 5 x 10^13 units of work (`hand_crafted.WORK`,
+it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **As a file** (1146; the operator, 2026-12-24 08:12): "save" gives the law on the page as a `.json`, "save all" every law written here, in the shape the import folder reads (`hand_crafted.saved`, `hand_fed.file_of`); "upload" takes such a
+file, a bare spec, or the file a law's page saves, and opens its laws on the page. The search field finds a law of the folder or of its dexes by any part of its name (`hand_crafted.laws_named`, `/api/focus/craft?find=`). **It joins the dex by itself** (08:15: "if it's unique enough, it should automatically join our dex
+list"; `hand_crafted.join`, in the controller's pass): once all its starts have settled at N=1,024, what its eight starts ended as is set against the same reading of every law of the dexes read in and of every law run here for the dex; where no law ends so, it is written to `import/` as `hand_crafted_<its short id>.json`, by which it is read in
+and gets the dex's runs. N=1,024 because the smaller sizes do not tell laws apart: of 12 laws of the dex tried, ten classes there and one or two at N=64 and 256. The page says which, and beside which law it stands where one ends the same. **To its end**: in a study of one run a seed it has no limit; in an older one it is given 5 x 10^13 units of work (`hand_crafted.WORK`,
 by `budget_scale`) in place of the campaign's first budget. Nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which finishes the run first where it has not settled. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
 folder like any other from then on: its readings go into the dex this folder writes.
 
@@ -955,6 +963,42 @@ and the degree cap. Nothing is recorded before its end, so nothing is refused as
 workers on the System page while anything else can be taken; with nothing else to take they may have every worker. Where they are over their share and others wait, as many give way as others wait for, the one that has run longest first, none before it has had two
 minutes; and once a turn has lasted an hour a long run gives its place to one that has run less (`makes_way`, asked every two seconds by the worker that holds the run, as the other reasons to give way are). Its state is saved and it goes on from that very move; of
 those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this.
+
+## The quiet phase (`services/worker/quiet_phase.py`, `gsd-quiet-phase-1`; `research/quiet_moves.py`, `gsd-quiet-moves-2`; 1146)
+
+The operator, 2026-12-23 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"; 2026-12-24 07:45: "test whether or not we can switch engines mid-run to
+adapt based on the current observed regime?". A design asks for it by `limits.quiet_phase` (201 is the first); it is written into each run's policy (`one_shot.quiet_phase`, `job_creation`).
+
+**The engine without refused moves** (`quiet_moves.c`, built as the other C parts are). It holds every move the graph can take now with its chance (additions, deletions, swaps, and the local ones), which is the engine's own proposal times its own acceptance; draws after how many tries the next one is
+taken (a geometric wait) and which one it is; makes it, and weighs again only what lies near. The law of motion is the same move by move, so it stands at each graph as often. Its wait and its pick are drawn from a Philox counter keyed by the run and by the try at which the graph last changed, moves are picked in the
+order of their names, and their chances are summed as whole numbers (2^70 to one), so the sum does not depend on the order they came in: a run cut anywhere, saved, or given its edges in another order is the same run to the bit. The last 256 graphs are held, and one it comes back to is not weighed again.
+Every chance is the engine's by a full count on 16 random laws of all 13 drawn terms, local moves and zero temperature among them; it stands at each of the 1,024 graphs of five nodes as often as its energy says; and from empty it is where the engine is after the same number of tries
+(`tests/unit/test_the_quiet_moves_are_the_engine_s_moves_without_the_refused_ones.py`). It does not cover the curvature term, a law's local walk, or a run that is cooled.
+
+**When a run goes over.** From 1,000 sweeps on, at eight sweeps fixed beforehand in every doubling (`looks`), the chance that the next move is taken is worked out from the graph. Where the study's engine would refuse more moves before the next one than weighing one change is worth, the run goes on to the next look without
+refused moves, else by the study's engine. So a run goes over and comes back as its graph asks, and where it does is a matter of its graph alone: not of the clock, the machine, or where it was stopped. To N=1,024 (`LARGEST`); above that a change costs too much.
+
+**What a change is worth** (`tries_a_change`) is told from the law and the graph's size and density alone: 40 moves a node, or 8 times the square of the mean degree where the law counts squares (once the square where it does not), whichever is more. It was set on 247 graphs of 27 laws, N=64 to 1,024, mean degree
+0.2 to 28, from what a change and the vector engine took on each. It is a rule of thumb: for a law like `a283415b` (degree 4, 128 moves a node) the two are level at 65 to 125, but over all laws it can be off by ten times either way. That costs little, since it matters only near the line; in a run that waits long, the chance lies
+far below it. A single line of 150 moves a node for every graph, tried first, was off by 30 times on dense graphs that count squares. A graph is weighed at all only where the stretch to the next look is two such changes long (`WEIGHED_IN`), so weighing cannot come to more than about what the engine would have spent.
+
+**A graph is weighed once** (`alive` in `quiet_moves.c`): the moves held are kept from one look to the next and from one stretch to the next, and a graph that has not changed is not weighed again; for a graph with many moves open the weighing stops as soon as their sum tells that it is not quiet. Before that, four runs of the
+trial that take 1 to 5 s now took 8 to 54 s, nearly all of it weighing the same graph again. A stop is heard while a graph is weighed.
+
+| N | one change (`a283415b`, one core of the sandbox) | the same time on the vector engine |
+|---|---|---|
+| 64 | 1 to 4 ms | 1,000 to 4,400 tries |
+| 256 | 5 to 13 ms | 6,000 to 17,000 |
+| 1,024 | 32 to 86 ms | 50,000 to 130,000 |
+| 4,096 | 700 to 850 ms | not used |
+
+**What it draws from.** The stretch without refused moves is keyed by the state the run's own source stood in when it began; that source does not move meanwhile. So a run that went quiet is another run of its seed than one made without the switch, from that sweep on, and is not compared with an older record to the
+bit: `rung_terminal.quiet` names the contract and the sweep it began at, the chain's row carries it (`quiet_from_sweep`), and the dex's check passes such a chain by where it compares move by move and still compares how it ends. A refused try is counted by its share, not drawn: what a record says it proposed and
+refused in that stretch is the expected number, what it took is exact.
+
+**No run ends for standing still.** Under 199 and 200 a run ends once it took no move for as long as it had run before (`settled`, "quiet"). On `a283415b` at N=64 that ended 4 of 57 seeds, and 4 of 80 fresh ones, above the lowest energy its law allows, their next change due within about as many sweeps as they had waited. Under
+`limits.quiet_phase` such a run goes on, twice as far each time (`to_its_end`), while its graph has a move it can take and stands above that energy, to 7 x 10^13 tries: a wait costs nothing now. 48 of 48 fresh seeds from four starts then ended on it, in 3 to 28 s each, where the vector engine takes up to about half an hour (33 million sweeps).
+A graph with no move left ends at once, as before. The rule itself (`scaleflow/settled.py`) is frozen and unchanged: what goes on is decided in the layer around it.
 
 ## Chains carried on until they have settled (`operations/to_the_end.py`, `gsd-to-the-end-2`; `scaleflow/settled.py`, `gsd-settled-1`; 1144)
 
@@ -1459,7 +1503,7 @@ mapped here joined moved to `regions_let_go`), takes again one put back (`study_
 back), lets go and reads again one replaced under its name by another laws table, says once a file it cannot read,
 and reads every other new file (`dex.absorb`, dexes one at a time as before, study bundles beside them). A study
 bundle's laws that scored nothing come in too (`laws_only`), and a dex this folder wrote is refused
-(`study_seed.own_dex`). A let-go law stays in the seeded campaign and its runs go on: nothing measured is rewritten.
+(`study_seed.own_dex`). A let-go law stays in the seeded campaign with its readings, and since 1146 its waiting runs are cancelled and a running one stops within seconds (`study_seed._runs_off`); put back, they wait again.
 
 **Since 967 no depth campaign is made.** What follows, to "A law pushed to the N limit", is how the depth campaign
 worked from 873 to 966; of it today: the spec (the ladder open to 4,194,304, the memory share) is the push's own

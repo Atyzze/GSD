@@ -12,7 +12,7 @@ KNOWN_ANSWERS = Path(PROJECT_ROOT) / "graph_scale_dynamics" / "resources" / "han
 SAID = ("a law hand fed: a list of laws, or a dex, put in the study's import folder, read in by the dex's own door "
         "and run here as any law of a dex is, checked against its own readings once it has some")
 SHAPE = ('a hand-fed file is a list of laws: [spec, ...], or {"laws": [spec or {"spec": spec}, ...]}, or a dex '
-         "(its dex.json)")
+         "(its dex.json); one law's spec, and the file a law's page saves, are lists of one")
 
 
 def is_file(path: Path) -> bool:
@@ -20,8 +20,16 @@ def is_file(path: Path) -> bool:
     return path.is_file() and path.name.endswith(ENDING) and not path.name.startswith(".")
 
 
+def one_law(found) -> dict | None:
+    if not isinstance(found, dict) or "laws" in found:
+        return None
+    places = (found, found.get("spec"), found.get("candidate"), (found.get("candidate") or {}).get("spec") if isinstance(found.get("candidate"), dict) else None)
+    return next((place for place in places if isinstance(place, dict) and isinstance(place.get("terms"), list) and isinstance(place.get("dynamics"), dict)), None)
+
+
 def specs_of(found) -> list[dict]:
-    rows = found.get("laws") if isinstance(found, dict) else found
+    one = one_law(found)
+    rows = [one] if one is not None else found.get("laws") if isinstance(found, dict) else found
     if not isinstance(rows, list) or not rows:
         raise ValueError(SHAPE)
     specs = []
@@ -85,6 +93,10 @@ def known_answers() -> list[dict]:
 GIVEN = "hand_fed_given"
 
 
+def file_of(rows: list[dict], said: str) -> dict:
+    return {"contract": CONTRACT, "said": said, "laws": rows}
+
+
 def given_by_the_design(repo, folder: Path, state: dict | None) -> list[str]:
     import shutil
     asked = [str(name) for name in ((state or {}).get("plan") or {}).get("search", {}).get("hand_fed") or []]
@@ -104,5 +116,5 @@ def given_by_the_design(repo, folder: Path, state: dict | None) -> list[str]:
     return put
 
 
-__all__ = ["GIVEN", "given_by_the_design", "CONTRACT", "ENDING", "KNOWN_ANSWERS", "SAID", "SHAPE", "WORDS", "document", "files", "is_file",
+__all__ = ["GIVEN", "given_by_the_design", "CONTRACT", "ENDING", "KNOWN_ANSWERS", "SAID", "SHAPE", "WORDS", "document", "file_of", "files", "is_file", "one_law",
            "is_hand_fed", "known_answers", "law_of", "specs_of"]

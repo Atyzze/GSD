@@ -11,7 +11,9 @@ from pathlib import Path
 
 import numpy as np
 
-CONTRACT = "gsd-film-6"
+from graph_scale_dynamics.research import film_pace
+
+CONTRACT = "gsd-film-7"
 STAGES = 220
 QUIET = 1000
 DOUBLINGS = 5
@@ -26,6 +28,8 @@ SAME = 1e-9
 STEPS = 8
 FADE = 3
 HOLD = 90
+RESTS, REST_STEPS, REST_WORK, AT_REST = 15, (150, 4000), 8e8, 1e-5
+FULL_AT, SMALLEST = 0.25, 0.25
 ENCODER_THREADS = 2
 FPS = 30
 PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
@@ -47,8 +51,8 @@ COLOURS = ("#73737f", "#5999ff", "#4dd9bf", "#ffb340", "#ff594d")
 MORE_COLOURS = ("#8a5cff", "#d7ff3d", "#ffffff", "#ff8ad8")
 KEY_MOST = 14
 SAID = ("a film of one chain of a law: its seed run again by the engine from its start to the moves its record ran, the graph read at "
-        "stages spaced evenly in the logarithm of the sweeps and dropped once drawn; refused where the stage at the record's last move is not "
-        "the record's end, and no sweep is run past it: the last frame is the graph the probes read, and says how the run ended: no edge is left, "
+        "stages spaced evenly in the logarithm of the sweeps, its first 64 sweeps in steps of a few moves and slower the more its degrees change (research/film_pace.py); refused where the stage at the record's last move is not "
+        "the record's end, and no sweep is run past it: after it the drawing alone has four seconds to come to rest, and the last frame is the graph the probes read, and says how the run ended: no edge is left, "
         "its energy has stood at the lowest any graph can have under its law, no move was taken for as long as it had run before and 1,000 sweeps "
         "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
@@ -172,6 +176,15 @@ def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dic
         return []
     chain.checkpoint, chain.at = held["checkpoint"], int(held["at"])
     return run
+
+
+def with_its_opening(spec: dict, chain: Chain, run: list[dict], stages: int = STAGES) -> list[dict]:
+    same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS), key=lambda stage: stage["sweeps"], default=run[0])
+    fine = film_pace.opening(spec, chain.n, chain.seed, chain.given, same["sweeps"])
+    if sorted(map(tuple, same["edges"].tolist())) != sorted(map(tuple, fine[-1]["edges"].tolist())):
+        raise ValueError("the opening's moves are not the run's")
+    grid = math.log(max(2, run[-1]["sweeps"])) / max(1, stages - 1)
+    return film_pace.chosen(fine, chain.n, grid) + [stage for stage in run if stage["sweeps"] > fine[-1]["sweeps"]]
 
 
 def before_a_doubling(run: list[dict]) -> dict:
@@ -300,7 +313,7 @@ def classical(distances: np.ndarray) -> np.ndarray:
     return vectors[:, order] * np.sqrt(np.maximum(values[order], 1e-9))
 
 
-def settled(distances: np.ndarray, start: np.ndarray, steps: int) -> np.ndarray:
+def settling(distances: np.ndarray, start: np.ndarray):
     from scipy.linalg import cho_factor, cho_solve
     from scipy.spatial.distance import cdist
     pulls = np.divide(1.0, distances, out=np.zeros_like(distances), where=distances > 0)
@@ -310,7 +323,7 @@ def settled(distances: np.ndarray, start: np.ndarray, steps: int) -> np.ndarray:
     held += 1.0 / len(distances)
     held = cho_factor(held.T, lower=True, overwrite_a=True, check_finite=False)
     place = start
-    for _ in range(int(steps)):
+    while True:
         drawn = np.empty_like(place)
         for at in range(0, len(place), AT_A_TIME):
             here = place[at:at + AT_A_TIME]
@@ -318,7 +331,27 @@ def settled(distances: np.ndarray, start: np.ndarray, steps: int) -> np.ndarray:
             np.divide(pulls[at:at + AT_A_TIME], pull, out=pull)
             drawn[at:at + AT_A_TIME] = pull.sum(1)[:, None] * here - pull @ place
         place = cho_solve(held, drawn, check_finite=False)
+        yield place
+
+
+def settled(distances: np.ndarray, start: np.ndarray, steps: int) -> np.ndarray:
+    place = start
+    for _, place in zip(range(int(steps)), settling(distances, start), strict=False):
+        pass
     return place
+
+
+def comes_to_rest(distances: np.ndarray, start: np.ndarray, looks: int = RESTS) -> list[np.ndarray]:
+    most = int(min(REST_STEPS[1], max(REST_STEPS[0], REST_WORK / len(distances) ** 2)))
+    course, gone, widest = [start], [0.0], max(1e-9, float(np.abs(start).max()))
+    for _, place in zip(range(most), settling(distances, start), strict=False):
+        moved = float(np.linalg.norm(place - course[-1], axis=1).max())
+        course.append(place)
+        gone.append(gone[-1] + moved)
+        if moved < AT_REST * widest:
+            break
+    share = [math.sin(math.pi / 2 * look / looks) * gone[-1] for look in range(1, looks + 1)]
+    return [course[min(len(course) - 1, int(np.searchsorted(gone, at)))] for at in share[:-1]] + [course[-1]]
 
 
 def turned_onto(place: np.ndarray, nodes: np.ndarray, before: tuple | None) -> np.ndarray:
@@ -352,7 +385,7 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
     import scipy.sparse as sp
     n = int(n)
     held = np.random.RandomState(7).uniform(-1, 1, (n, 2))
-    before, out, counted = None, [], (0, 0)
+    before, out, resting = None, [], {}
     for place_in_run, stage in enumerate(stages):
         _told(progress, "layout", place_in_run, len(stages))
         edges = stage["edges"]
@@ -367,8 +400,10 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
             graph = sp.coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(n, n)).tocsr()
             graph = graph + graph.T
             distances = shortest_path(graph[nodes][:, nodes], unweighted=True, directed=False)
-            moved = kept >= MORPH_KEPT and before is not None
-            laid = settled(distances, held[nodes].copy() if moved else classical(distances), FOLLOW if moved else SETTLE)
+            moved, rest = kept >= MORPH_KEPT and before is not None, stage.get("rest")
+            if rest == 1:
+                resting[largest] = comes_to_rest(distances, held[nodes].copy())
+            laid = resting[largest][rest - 1].copy() if rest else settled(distances, held[nodes].copy() if moved else classical(distances), FOLLOW if moved else SETTLE)
             laid = turned_onto(laid, nodes, before)
             before = (nodes, laid.copy())
             place[nodes] = laid
@@ -379,14 +414,16 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
                 members = np.where(labels == piece)[0]
                 distances = shortest_path(graph[members][:, members], unweighted=True, directed=False)
                 follows = moved and len(np.unique(held[members], axis=0)) == len(members)
-                laid = settled(distances, held[members] - held[members].mean(0) if follows else classical(distances), FOLLOW if follows else SETTLE)
+                if rest == 1:
+                    resting[piece] = comes_to_rest(distances, held[members] - held[members].mean(0))
+                laid = resting[piece][rest - 1].copy() if rest else settled(distances, held[members] - held[members].mean(0) if follows else classical(distances), FOLLOW if follows else SETTLE)
                 laid -= laid.mean(0)
                 reach = float(np.linalg.norm(laid, axis=1).max())
                 laid += beside(taken, reach, 2 * math.pi * (members.min() / n))
                 taken.append((laid.mean(0), reach))
                 place[members] = held[members] = laid
                 widest = max(widest, float(np.abs(laid).max()))
-            scale = 0.80 / max(1e-9, widest)
+            scale = 0.80 * min(1.0, max(SMALLEST, math.sqrt(len(nodes) / (FULL_AT * n)))) / max(1e-9, widest)
         small = np.where((labels != largest) & (sizes[labels] < LAID_FROM))[0]
         others = sorted({int(labels[i]) for i in small}, key=lambda piece: int(np.where(labels == piece)[0].min()))
         for turn, piece in enumerate(others):
@@ -400,8 +437,8 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
                 place[node] = (centre + reach * np.array([math.cos(around), math.sin(around)])) / scale
                 if len(members) > 1:
                     held[node] = place[node]
-        proposed, accepted = stage["proposed"] - counted[0], stage["accepted"] - counted[1]
-        counted = (stage["proposed"], stage["accepted"])
+        since = next((stages[at] for at in range(place_in_run - 1, -1, -1) if stage["sweeps"] - stages[at]["sweeps"] >= 1), stages[0]) if place_in_run else {"proposed": 0, "accepted": 0}
+        proposed, accepted = stage["proposed"] - since["proposed"], stage["accepted"] - since["accepted"]
         out.append({"place": place * scale, "degrees": degrees, "kept": kept, "pieces": int(len(sizes)),
                     "accepted": accepted / proposed if proposed > 0 else 0.0,
                     "largest": float(len(nodes)) / n, "mean_degree": 2.0 * len(edges) / n, "junctions": int((degrees >= 3).sum()),
@@ -545,7 +582,7 @@ class Screen:
         self.after = self._write(WIDTH - EDGE, 282, "", color=CARRIED, fontsize=10, ha="right", animated=True)
         self.key = [self._write(EDGE, HEIGHT - STRIP - 32, "", fontsize=9.5, animated=True) for _ in range(KEY_MOST + 2)]
         strip = figure.add_axes((EDGE / WIDTH, EDGE / HEIGHT, 1 - 2 * EDGE / WIDTH, (STRIP - EDGE) / HEIGHT), facecolor=BACKGROUND)
-        sweeps = np.log10([max(1, c["sweeps"]) for c in course])
+        sweeps = np.log10([max(film_pace.FIRST_LOOK, c["sweeps"]) for c in course])
         first, last = float(sweeps.min()), float(sweeps.max()) if sweeps.max() > sweeps.min() else float(sweeps.min()) + 1
         most, decades = max([c["mean_degree"] for c in course] + [1e-9]), decades_of(course)
         strip.plot(sweeps, [max(0.0, 1 + math.log10(c["accepted"]) / decades) if c["accepted"] > 0 else 0.0 for c in course],
@@ -585,7 +622,7 @@ class Screen:
         self.dots.set_facecolor(colours)
         self.dots.draw(renderer)
         lowest = f" (lowest {self.head['lowest']:.3f})" if self.head.get("lowest") is not None else ""
-        self.state[0].set_text(f"sweep {sweep:,.0f}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
+        self.state[0].set_text(f"sweep {swept(sweep)}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
         self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
                                f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
         self.after.set_text(self.head["end_said"] if self.head.get("end_said") and sweep >= self.last else "")
@@ -598,14 +635,15 @@ class Screen:
         for held, (text, colour) in zip(self.key, said + [("", BACKGROUND)] * (len(self.key) - len(said)), strict=True):
             held.set(text=text, color=colour, x=across / WIDTH, fontsize=size)
             across += wide(text, size) + 16
-        self.now.set_xdata([math.log10(max(1.0, sweep))] * 2)
+        self.now.set_xdata([math.log10(max(film_pace.FIRST_LOOK, sweep))] * 2)
         for artist in (self.now, *self.state, self.wiring, self.after, *self.key):
             artist.draw(renderer)
         return np.asarray(self.canvas.buffer_rgba())[:, :, :3].copy()
 
 
-def frames(head: dict, stages: list[dict], laid: list[dict]):
+def frames(head: dict, stages: list[dict], laid: list[dict], paces: list[int] | None = None):
     screen, stills = Screen(head, laid), {}
+    paces = paces or [STEPS] * (len(stages) - 1)
 
     def still(at: int) -> np.ndarray:
         if at not in stills:
@@ -614,34 +652,47 @@ def frames(head: dict, stages: list[dict], laid: list[dict]):
         return stills[at]
 
     for at in range(len(stages) - 1):
-        nxt = at + 1
+        nxt, steps = at + 1, paces[at]
         if laid[nxt]["kept"] >= MORPH_KEPT:
             old = {tuple(e) for e in stages[at]["edges"].tolist()}
             new = {tuple(e) for e in stages[nxt]["edges"].tolist()}
             both = np.array(sorted(old & new), dtype=np.int64).reshape(-1, 2)
             gone = np.array(sorted(old - new), dtype=np.int64).reshape(-1, 2)
             came = np.array(sorted(new - old), dtype=np.int64).reshape(-1, 2)
-            for step in range(STEPS):
-                share = step / STEPS
+            for step in range(steps):
+                share = step / steps
                 place = (1 - share) * laid[at]["place"] + share * laid[nxt]["place"]
                 shown = laid[nxt] if share > 0.5 else laid[at]
-                sweep = laid[at]["sweeps"] ** (1 - share) * laid[nxt]["sweeps"] ** share
+                sweep = between(laid[at]["sweeps"], laid[nxt]["sweeps"], share)
                 yield screen.draw(shown, place, [(both, 0.55), (gone, 0.55 * (1 - share)), (came, 0.55 * share)], sweep)
         else:
             first = still(at)
-            for _ in range(STEPS - FADE):
+            fade = min(FADE, steps - 1)
+            for _ in range(steps - fade):
                 yield first
             second = still(nxt)
-            for step in range(FADE):
-                share = (step + 1) / (FADE + 1)
+            for step in range(fade):
+                share = (step + 1) / (fade + 1)
                 yield ((1 - share) * first + share * second).astype(np.uint8)
     last = still(len(stages) - 1)
     for _ in range(HOLD):
         yield last
 
 
+def between(one: float, other: float, share: float) -> float:
+    return (one + film_pace.FIRST_LOOK) ** (1 - share) * (other + film_pace.FIRST_LOOK) ** share - film_pace.FIRST_LOOK
+
+
+def swept(sweeps: float) -> str:
+    return f"{sweeps:,.0f}" if sweeps >= 100 or sweeps == int(sweeps) else f"{sweeps:.1f}" if sweeps >= 10 else f"{sweeps:.2f}"
+
+
 def frames_of(stages: int) -> int:
-    return (int(stages) - 1) * STEPS + HOLD
+    return (int(stages) - 1 + RESTS) * STEPS + HOLD + film_pace.USUAL_FRAMES
+
+
+def drawn_of(stages: int) -> int:
+    return int(stages) + film_pace.USUAL_STAGES + RESTS
 
 
 def encode(pictures, path: Path, *, progress=None, of: int = 0) -> int:
@@ -734,24 +785,27 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     ends = ends_as(run, head["lowest"], n, settled=bool(record.get("certified")))
     head.update(end_said=end_said(run, ends))
     clock["replay"] = time.monotonic()
-    laid = layouts(run, n, progress=progress)
+    drawn = with_its_opening(spec, chain, run, stages)
+    paces = film_pace.paces(drawn, n, frames=(len(marks(moves // int(n), stages)) - 1) * STEPS, fps=FPS) + [STEPS] * RESTS
+    drawn += [dict(run[-1], rest=look) for look in range(1, RESTS + 1)]
+    laid = layouts(drawn, n, progress=progress)
     clock["layout"] = time.monotonic()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    count = encode(frames(head, run, laid), out, progress=progress, of=frames_of(len(run)))
+    count = encode(frames(head, drawn, laid, paces), out, progress=progress, of=sum(paces) + HOLD)
     cover(out, keep=out.with_suffix(".jpg"))
     clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
-            "moves": moves, "stages": len(run), "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
+            "moves": moves, "stages": len(drawn), "opening": len(drawn) - len(run) - RESTS, "rests": RESTS, "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
             "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
                         "frames": round(clock["frames"] - clock["layout"], 3)},
-            "course": {key: [round(float(one[key]), 8) for one in laid]
+            "course": {key: [round(float(one[key]), 8) for one in laid[:-RESTS]]
                        for key in ("sweeps", "mean_degree", "h", "junctions", "accepted", "largest", "pieces", "kept")}}
     out.with_suffix(".json").write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
     return said
 
 
-__all__ = ["CONTRACT", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
-           "cover", "decades_of", "differs", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
+__all__ = ["CONTRACT", "between", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
+           "cover", "decades_of", "differs", "drawn_of", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
            "frames_of", "has_cover", "header", "how_it_ends", "keep", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
-           "still_changing", "taken_up", "wide", "wrapped"]
+           "still_changing", "swept", "taken_up", "wide", "with_its_opening", "wrapped"]
