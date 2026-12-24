@@ -501,7 +501,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                 if not self._admin_authorized():
                     return
             else:
-                self._json({"error": "not found"}, 404)
+                self._json({"error": "not found", "detail": f"the API takes no press at {self._route_path()[:120]}, asked as {self.path[:120]}"}, 404)
                 return
             if is_manage:
                 length = int(self.headers.get("Content-Length", 0) or 0)
