@@ -41,6 +41,10 @@ def runs_of(chains: list[dict]) -> dict[tuple, dict]:
     return out
 
 
+def made_once(chains: list[dict]) -> list[dict]:
+    return list({str(row.get("artifact") or row.get("job_id")): row for row in chains}.values())
+
+
 def one_sheet(row: dict) -> bool:
     said = row.get(REPORT) or {}
     return bool(said.get("closed")) and int(said.get("pieces") or 0) == 1 and said["sheets"][0].get("faces") == SQUARES
@@ -208,7 +212,7 @@ def reading(bundle: Path) -> dict:
     bars = {bar: dict(starts, **found) for bar, found in committed_bars["bars"].items()}
     tables = {name: list(S194.table(bundle, name)) for name in ("chains", "runs")}
     runs, asked, left_out = runs_of(tables["chains"]), seeds_asked(tables["runs"]), starts["left_out"]
-    out = {"study": STUDY, "bundle": bundle.name, "B1": S200.y1(tables["chains"]), "B2": b2(runs, asked, law), "B3": b3(runs, asked, bars["B3"], law), "B4": b4(runs, asked, bars["B4"], law),
+    out = {"study": STUDY, "bundle": bundle.name, "B1": S200.y1(made_once(tables["chains"])), "B2": b2(runs, asked, law), "B3": b3(runs, asked, bars["B3"], law), "B4": b4(runs, asked, bars["B4"], law),
            "B5": b4(runs, asked, bars["B5"], law),
            "reported": {"there": {str(n): middle_and_tail([there_at(row) for row in at_a_size(runs, bars["B3"], law, n).values()]) for n in sorted({key[1] for key in runs})},
                         "waiting": {str(n): not_ended(runs, asked, starts, law, n) for n in sorted({key[1] for key in asked if key[0] == law})}, "sheets": sheets(runs, law, left_out), "race": race(runs, law, left_out),
