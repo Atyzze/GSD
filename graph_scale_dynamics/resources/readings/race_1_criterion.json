@@ -1,0 +1,37 @@
+{
+ "contract": "gsd-race-criterion-1",
+ "question": "Which ways of running the laws a283415b and ad81c988 at N=64 reach the law's end sooner than the quiet engine, and which are worth nothing?",
+ "written": "before any seed below was run by any way, and before the three new ways were written",
+ "seen_before": "three seeds of the quiet engine that are not in this race: 900001, 900002 and 900003 of a283415b ended after 2,400 to 3,800 changes and about 5 seconds; 900001 of ad81c988 stood 2 above its lowest energy after 300 seconds and 11.9 million changes. The time given was chosen from them. On those seeds the quiet engine weighed hardly a graph twice (42,859 weighed, 37,635 different ones), so its changes back to a graph it remembers cost it little",
+ "laws": ["a283415b", "ad81c988"],
+ "n": 64,
+ "seeds": {"first": 1000001, "count": 30},
+ "seconds": 300,
+ "clock": "the processor's seconds of the way's own process, from the empty graph to the end. Starting Python and building the C are not counted",
+ "order": "two seeds at a time, one on each of two cores. A core runs all ways of a seed one after the other, each in a process of its own, and the way that goes first moves on by one from seed to seed",
+ "end": "the lowest energy, counted again by the race from the last graph's links, on a graph whose pieces are all closed flat sheets; or the time given. The lowest energy of ad81c988 is given by hand, -11 a node, since degree_screen.floor_per_node has none for it",
+ "longer_than": "a seed that did not end within the time given is longer than it. It is never counted as ended at that time, and two such seeds are neither sooner nor later than each other",
+ "sure": 0.9,
+ "faster": {
+  "p_below": 0.05,
+  "comparisons": 6,
+  "times_at_the_middle": 1.25,
+  "words": "a way is faster than the quiet engine on a law if both hold: over all pairs of its seeds and the quiet engine's its own end sooner, more than 20,000 shuffles of which way a seed belongs to would give by chance (p below 0.05 after dividing by six, for three ways on two laws); and its middle seed is at least 1.25 times as fast, with a middle seed that did not end counted as the time given where that is against the way. Slower is the same the other way round. Anything else is no difference shown",
+  "where_neither_ends": "where fewer than half the seeds end by both ways and the way keeps the same way, the tries passed in the time given stand for the seconds: both run the same law, so who has passed more is faster. Not for a way that keeps only the ends, whose tries are other tries"
+ },
+ "slowest_tenth": "the time by which nine seeds in ten ended is told beside the middle seed, each with its 90% interval from the order of the seeds. With 30 seeds the slowest tenth is three seeds: it is told and does not decide the verdict",
+ "worth_nothing": "a way that is faster on neither law",
+ "keeps": {
+  "shuttled": "the same way: every graph passed as often and after as many tries",
+  "turned": "the same ends: each graph as often in the long run, by other moves",
+  "tempered": "the same ends"
+ },
+ "not_told_by_it": "how long a law takes, by a way that keeps only the ends; and by such a way which sheet a law's runs end on first, since the first sheet reached is not a draw from the long run",
+ "predictions": {
+  "P1": "shuttled goes through at least ten times fewer changes one by one than the quiet engine on ad81c988, and at least 1.5 times fewer on a283415b, by the middle seed",
+  "P2": "shuttled is no difference shown on a283415b: nearly all of the quiet engine's time there goes into weighing graphs it has not seen, and that stays",
+  "P3": "the quiet engine ends fewer than 5 of 30 seeds of ad81c988 in the time given",
+  "P4": "turned is faster on ad81c988 and ends at least 15 of its 30 seeds",
+  "P5": "tempered is faster on ad81c988"
+ }
+}
