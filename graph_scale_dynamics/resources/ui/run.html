@@ -1,0 +1,132 @@
+<!doctype html><html><head><meta charset="utf-8"><title>A run · Build __GSD_BUILD_NUMBER__</title>
+<link rel="stylesheet" href="__GSD_HOME_HREF__assets/system.css?v=__GSD_BUILD_NUMBER__"><style>
+.run-page{max-width:1720px;margin:auto;padding:8px 14px 48px}
+.run-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 4px}.run-head h1{margin:0}
+.run-state{padding:1px 9px;border:1px solid var(--line2);border-radius:10px;font-size:12px;color:var(--muted)}.run-state.running{color:var(--evolve);border-color:color-mix(in srgb,var(--evolve) 55%,var(--line2))}.run-state.paused,.run-state.saving{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,var(--line2))}
+.run-presses{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}.run-presses .gsd-control:disabled{color:var(--muted);border-color:var(--line2);cursor:default}
+.run-video-press:not(:disabled){border-color:var(--visual);color:var(--visual)}
+.run-body{display:grid;grid-template-columns:minmax(320px,640px) minmax(420px,1fr);gap:18px;align-items:start}@media (max-width:1000px){.run-body{grid-template-columns:minmax(0,1fr)}}
+.run-graph{margin:0}.run-graph canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line2);border-radius:6px}.run-graph .run-none{display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:12%;text-align:center;border:1px dashed var(--line2);border-radius:6px;color:var(--muted)}
+.run-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px}.run-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}
+.run-curves{display:grid;gap:10px}.run-curve{position:relative}.run-curve svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-curve text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-curve .run-label{font-size:12px}.run-curve .run-grid{stroke:#243129;stroke-width:1}.run-curve .run-floor{stroke:#ff8d8d;stroke-dasharray:5 4;stroke-width:1.2}.run-curve .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
+.run-videos h2{margin-bottom:6px}.run-videos .videos-tiles{max-width:1200px}
+</style></head><body><div id="gsdSystemHeader"></div><main class="run-page"><div id="runPage"><p class="muted">reading the run…</p></div></main>
+<script>window.GSD_UI_CONFIG={basePath:__GSD_BASE_PATH_JSON__,buildNumber:"__GSD_BUILD_NUMBER__",runtimeFingerprint:"__GSD_RUNTIME_FINGERPRINT__",runtimeShort:"__GSD_RUNTIME_SHORT__",devMode:__GSD_DEV_MODE__,homeHref:"/"};</script>
+<script src="__GSD_HOME_HREF__assets/system.js?v=__GSD_BUILD_NUMBER__"></script>
+<script>
+(() => {
+  const S = window.GSD_SYSTEM, esc = S.esc, JOB = decodeURIComponent((/\/run\/([^/]+)\/?$/.exec(location.pathname) || [])[1] || '');
+  const num = (v) => v == null ? '?' : Number(v).toLocaleString('en-US'), time = (s) => S.duration(s, 'place'), START = (s) => s === 'given' ? 'random' : s;
+  const STATE = { waiting: 'waits for a worker', running: 'running', saving: 'being paused: it saves where it stands', paused: 'paused', ended: 'ended by hand', over: 'over' };
+  const PRESS = { pause: ['pause', 'it saves where it stands and gives its worker up; it goes on from that very move when you say so'], go_on: ['go on', 'it goes on from where it was saved'], end: ['end', 'it stops for good and is recorded nowhere; what was saved of it is kept, so it can still be gone on with'] };
+  const LINE = { h: '#79c0ff', mean_degree: '#4dd9bf', largest: '#ffb340', taken: '#c79bff' };
+  const W = 640, H = 170, PAD = { l: 58, r: 14, t: 26, b: 24 };
+  let last = null, said = '', busy = false, hovered = null;
+  const painted = new WeakMap();
+
+  const ago = (utc) => { const at = S.parseUtc(utc); return at == null ? '?' : time(Math.max(0, (Date.now() - +at) / 1000)); };
+  const spent = (p) => p.spent.before + (p.spent.since ? Math.max(0, (Date.now() - +S.parseUtc(p.spent.since)) / 1000) : 0);
+  const filmUrl = (x, part) => S.api(x.file && part === 'film' ? `/api/focus/film?law=${encodeURIComponent(last.law)}&file=${encodeURIComponent(x.file)}` : `/api/focus/film?attempt=${encodeURIComponent(x.attempt)}&part=${part}`);
+
+  function headHtml(p) {
+    return `<div class="run-head"><h1><a class="candidate-link" href="${esc(S.lawHref(p.law, p.campaign))}" title="the page of this law">${esc(p.name)}</a></h1><span><b>N=${num(p.n)}</b> from ${esc(START(p.start))}, seed ${num(p.seed)}</span><span class="run-state ${esc(p.state)}">${esc(STATE[p.state] || p.state)}</span></div>`;
+  }
+  function pressesHtml(p) {
+    const can = Object.values(p.presses).every((one) => !one.why), why = (Object.values(p.presses).find((one) => one.why) || {}).why;
+    const press = Object.entries(PRESS).filter(([key]) => p.state !== 'over' && (!can || p.presses[key].shown)).map(([key, [word, title]]) => `<button type="button" class="gsd-control" data-run-press="${key}" data-admin-write${can && !busy ? '' : ' disabled'} title="${esc(can ? title : why)}">${word}</button>`).join('');
+    const video = p.saved && p.state !== 'over', there = video && [...p.videos.kept, ...p.videos.films.filter((f) => ['running', 'submitted'].includes(f.status))].some((f) => f.sweep === p.saved.sweeps);
+    const make = video ? `<button type="button" class="gsd-control run-video-press" id="runVideo" data-admin-write${there || busy ? ' disabled' : ''} title="${esc(there ? 'the run has saved nothing since the video that is there, or on its way' : `the run made again from its first move to sweep ${num(p.saved.sweeps)}, where it was saved, and drawn; the run itself goes on untouched. Making it again takes about as long as it took: ${time(p.saved.seconds)}, and the drawing some minutes`)}">make a video so far, to sweep ${num(p.saved.sweeps)}</button>` : '';
+    return `<div class="run-presses">${press}${make}${!can && p.state !== 'over' ? `<span class="muted">${esc(why)}</span>` : ''}${said ? `<span id="runSaid">${esc(said)}</span>` : ''}</div>`;
+  }
+  function factsHtml(p) {
+    const s = p.saved, rows = [];
+    rows.push(['time', `<b data-run-clock>${esc(time(spent(p)))}</b> of computing${p.asked_utc ? `, asked for ${esc(S.clockLocal(p.asked_utc, { date: true }))}` : ''}`]);
+    if (s) {
+      rows.unshift(['sweeps', `<b>${num(s.sweeps)}</b> when it was saved, <span data-run-ago="${esc(s.at)}">${esc(ago(s.at))}</span> ago`]);
+      rows.push(['energy a node', `<b>${s.h.toFixed(4)}</b>, ${s.above == null ? 'the lowest any graph has under this law is not known' : s.above < 5e-7 ? `<span class="run-closed">the lowest any graph has under this law</span>` : `<b>${s.above.toFixed(4)}</b> above the lowest any graph has under this law, ${p.lowest.toFixed(4)}`}`]);
+      rows.push(['links', `mean degree <b>${s.mean_degree.toFixed(3)}</b>, ${num(s.edges)} links`]);
+      if (p.graph && p.graph.sheets) rows.push(['surface', `<span class="${p.graph.sheets.whole ? 'run-closed' : ''}">${esc(p.graph.sheets.said)}</span>`]);
+      const look = (p.looks.rows || []).slice(-1)[0];
+      if (look) rows.push(['last look', `at sweep ${num(look.sweeps)} ${look.settled ? `it looked settled, ${num(p.looks.settled_running)} time${p.looks.settled_running === 1 ? '' : 's'} running` : `it was still changing${look.still ? `: ${esc(look.still)}` : ''}`}`]);
+      if (p.looks.next && p.state !== 'ended') rows.push(['next look', `at sweep ${num(p.looks.next)}; whether it settles is not known`]);
+    }
+    return `<table class="run-facts"><tbody>${rows.map(([key, text]) => `<tr><th>${key}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const xOf = (sweeps) => { const lo = Math.log10(Math.max(1, sweeps[0])), hi = Math.max(lo + 0.1, Math.log10(Math.max(1, sweeps[sweeps.length - 1]))); return (v) => PAD.l + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
+  const short = (v) => v >= 1e9 ? `${+(v / 1e9).toPrecision(3)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(+(+v).toPrecision(3));
+  function ticksOf(lo, hi) { const step = 10 ** Math.floor(Math.log10((hi - lo) / 3 || 1)), by = [1, 2, 5, 10].map((k) => k * step).find((k) => (hi - lo) / k <= 4) || step, out = []; for (let v = Math.ceil(lo / by) * by; v <= hi + 1e-12; v += by) out.push(+v.toPrecision(8)); return out; }
+  function chart(key, label, sweeps, values, { colour, floor = null, log = false, lo = null, hi = null, show = (v) => String(+v.toPrecision(5)) }) {
+    const X = xOf(sweeps), late = values.filter((v, at) => v != null && sweeps[at] >= sweeps[sweeps.length - 1] / 1000), seen = (late.length > 1 ? late : values.filter((v) => v != null)).filter((v) => !log || v > 0);
+    if (!seen.length) return '';
+    let bottom = lo != null ? lo : Math.min(...seen, ...(floor == null ? [] : [floor])), top = hi != null ? hi : Math.max(...seen);
+    if (log) { bottom = 10 ** Math.floor(Math.log10(bottom)); top = 1; } else if (top - bottom < 1e-9) { top += 0.5; bottom -= 0.5; } else if (lo == null) { const room = 0.06 * (top - bottom); bottom -= room; top += room; }
+    const f = log ? Math.log10 : (v) => v, Y = (v) => H - PAD.b - (f(Math.min(top, Math.max(bottom, v))) - f(bottom)) / (f(top) - f(bottom)) * (H - PAD.t - PAD.b);
+    const ys = log ? Array.from({ length: Math.round(Math.log10(top / bottom)) + 1 }, (_v, at) => bottom * 10 ** at).filter((_v, at, all) => all.length < 6 || at % 2 === 0) : ticksOf(bottom, top);
+    const xs = Array.from({ length: 12 }, (_v, at) => 10 ** at).filter((v) => v >= Math.max(1, sweeps[0]) && v <= sweeps[sweeps.length - 1]);
+    const grid = ys.map((v) => `<line class="run-grid" x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${PAD.l - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(show(v))}</text>`).join('') + xs.map((v) => `<line class="run-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/><text x="${X(v).toFixed(1)}" y="${H - 8}" text-anchor="middle">${short(v)}</text>`).join('');
+    const parts = []; let part = []; values.forEach((v, at) => { if (v == null || (log && v <= 0)) { if (part.length) parts.push(part); part = []; } else part.push(`${X(sweeps[at]).toFixed(1)},${Y(v).toFixed(1)}`); }); if (part.length) parts.push(part);
+    const under = floor == null ? '' : `<line class="run-floor" x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(floor).toFixed(1)}" y2="${Y(floor).toFixed(1)}"/>`;
+    const at = hovered == null ? sweeps.length - 1 : Math.max(0, Math.min(sweeps.length - 1, hovered)), value = values[at];
+    return `<div class="run-curve" data-key="curve-${key}" data-run-curve="${key}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${grid}${under}${parts.map((points) => `<polyline points="${points.join(' ')}" fill="none" stroke="${colour}" stroke-width="1.8"/>`).join('')}${hovered == null ? '' : `<line class="run-now" x1="${X(sweeps[at]).toFixed(1)}" x2="${X(sweeps[at]).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/>`}<text class="run-label" x="10" y="17" style="fill:${colour}">${esc(label)}</text><text x="${W - PAD.r}" y="17" text-anchor="end">${value == null ? '' : `${esc(show(value))} at sweep ${num(Math.round(sweeps[at]))}`}</text></svg></div>`;
+  }
+  function curvesHtml(p) {
+    const c = p.curves; if (!c || !(c.sweeps || []).length) return '';
+    const percent = (v) => v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : `${+(100 * v).toPrecision(2)}%`;
+    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', the lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
+  }
+  function graphHtml(p) {
+    const s = p.saved, g = p.graph;
+    if (!s || !g || g.too_large) return `<figure class="run-graph" data-key="graph"><div class="run-none">${esc(p.state === 'over' ? 'this run is over: its videos and readings are on the page of its law' : !s ? `${p.not_saved || ''}` : g.too_large)}</div></figure>`;
+    return `<figure class="run-graph" data-key="graph"><canvas id="runGraph" data-drawn="${esc(s.graph)}" role="img" aria-label="the graph as it was saved at sweep ${num(s.sweeps)}"></canvas><figcaption class="run-key"><span class="muted">nodes by their links</span>${g.key.map((k) => `<span><i style="background:${esc(k.colour)}"></i>${k.degree}: ${num(k.nodes)}</span>`).join('')}</figcaption></figure>`;
+  }
+  const PHASES = { replay: 'running it again', layout: 'placing its nodes', frames: 'drawing' };
+  function videosHtml(p) {
+    const kept = p.videos.kept, going = p.videos.films.filter((f) => ['running', 'submitted'].includes(f.status)), lost = p.videos.films.filter((f) => f.error);
+    if (!kept.length && !going.length && !lost.length) return '';
+    const name = (x) => x.sweep == null ? 'the whole run' : `so far, to sweep ${num(x.sweep)}`;
+    const tile = (x) => `<figure class="cls-film video-tile${x.sweep == null ? '' : ' video-so-far'}" data-key="video-${esc(x.file || x.attempt)}" data-video="${esc(x.file || x.attempt)}"><video controls loop muted playsinline preload="${x.cover ? 'none' : 'metadata'}"${x.cover ? ` poster="${esc(filmUrl(x, 'cover'))}"` : ''} src="${esc(filmUrl(x, 'film'))}" title="${esc(x.file || '')}"></video><figcaption><span>${esc(name(x))}</span><span class="video-presses"><a class="seed-more" href="${esc(filmUrl(x, 'film'))}" download="${esc(x.file || '')}" title="download ${esc(x.file || 'this video')}">\u2913</a></span></figcaption></figure>`;
+    const making = (x) => { const l = x.left || {}, w = x.waits || {}, share = Math.max(0.03, Math.min(1, +l.share || 0)); return `<figure class="cls-film video-tile video-making" data-key="making-${esc(x.attempt)}" data-visualizing="${esc(x.attempt)}"><div class="video-frame"><span>${esc(x.status === 'running' ? PHASES[l.phase] || 'starting' : x.its_run_ends_first ? 'waits until its run has settled' : 'waits for a free worker')}</span><span class="muted">${l.of ? `${num(l.done)} of ${num(l.of)}` : ''}</span><span class="video-bar"><span style="width:${(x.status === 'running' ? 100 * share : 0).toFixed(1)}%"></span></span><span>${l.left_seconds != null ? `${esc(time(l.left_seconds))} left` : w.left_seconds != null ? `ready in about ${esc(time(w.left_seconds))}` : ''}</span></div><figcaption><span>${esc(name(x))}</span><span class="video-presses"><button type="button" class="seed-more" data-film-cancel="${esc(x.attempt)}" data-admin-write title="cancel this video: it can be asked for again">\u00d7</button></span></figcaption></figure>`; };
+    return `<section class="run-videos" data-key="videos"><h2 data-tone="violet">Videos of this run</h2>${lost.map((x) => `<p class="warn">${esc(name(x))} could not be made: ${esc(x.error)}</p>`).join('')}<div class="cls-films videos-all"><div class="videos-tiles">${kept.map(tile).join('')}${going.map(making).join('')}</div></div></section>`;
+  }
+  function paintGraph(p) {
+    const canvas = document.getElementById('runGraph'); if (!canvas || !canvas.getContext || !p.graph || !p.graph.place) return;
+    const side = Math.round((canvas.clientWidth || 600) * (window.devicePixelRatio || 1)), drawn = `${p.saved.graph}:${side}`;
+    if (painted.get(canvas) === drawn) return;
+    canvas.width = canvas.height = side; painted.set(canvas, drawn);
+    const ctx = canvas.getContext('2d'), widest = Math.max(1.064, ...p.graph.place.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))), at = ([x, y]) => [side / 2 + x / widest * side * 0.47, side / 2 - y / widest * side * 0.47], colours = new Map(p.graph.key.map((k) => [k.degree, k.colour]));
+    ctx.clearRect(0, 0, side, side); ctx.lineWidth = Math.max(1, side / 900); ctx.strokeStyle = 'rgba(191,204,230,.55)'; ctx.beginPath();
+    p.graph.edges.forEach(([u, v]) => { ctx.moveTo(...at(p.graph.place[u])); ctx.lineTo(...at(p.graph.place[v])); }); ctx.stroke();
+    const dot = Math.max(1.6, side / 100 * Math.min(1, Math.sqrt(64 / p.n)) * 0.75);
+    p.graph.place.forEach((where, node) => { ctx.fillStyle = colours.get(p.graph.degrees[node]) || '#fff'; ctx.beginPath(); ctx.arc(...at(where), dot, 0, 7); ctx.fill(); });
+  }
+  function draw() {
+    const p = last, host = document.getElementById('runPage'); if (!p) return;
+    document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
+    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side">${factsHtml(p)}<div id="runCurves">${curvesHtml(p)}</div></div></div>${videosHtml(p)}`);
+    paintGraph(p); S.playOn(host.querySelector('.videos-all'));
+    host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
+    const video = document.getElementById('runVideo'); if (video) video.onclick = () => post({ do: 'film', so_far: JOB }, (out) => out.said);
+    host.querySelectorAll('[data-film-cancel]').forEach((b) => { b.onclick = () => post({ do: 'film', cancel: b.dataset.filmCancel }, (out) => out.said); });
+    const curves = document.getElementById('runCurves');
+    if (curves && !curves.onpointermove) { curves.onpointermove = (event) => hover(event); curves.onpointerleave = () => { if (hovered != null) { hovered = null; redrawCurves(); } }; }
+  }
+  function redrawCurves() { const curves = document.getElementById('runCurves'); if (curves && last) S.patchHtml(curves, curvesHtml(last)); }
+  function hover(event) {
+    const svg = event.target.closest && event.target.closest('svg'); if (!svg || !last || !last.curves) return;
+    const box = svg.getBoundingClientRect(), x = (event.clientX - box.left) / box.width * W, X = xOf(last.curves.sweeps);
+    let best = 0; last.curves.sweeps.forEach((v, at) => { if (Math.abs(X(v) - x) < Math.abs(X(last.curves.sweeps[best]) - x)) best = at; });
+    if (best !== hovered) { hovered = best; redrawCurves(); }
+  }
+  async function post(body, words) {
+    if (busy) return; busy = true; said = ''; draw();
+    try { said = words(await S.postJson('/api/focus', body)) || ''; } catch (error) { said = String((error && (error.said || error.message)) || error); }
+    busy = false; await load().catch(() => draw());
+  }
+  async function load() { last = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}`); draw(); }
+  setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); }, 1000);
+  addEventListener('resize', () => { if (last) paintGraph(last); });
+  window.GSD_RUN = { load, draw, get last() { return last; } };
+  load().catch((error) => { document.getElementById('runPage').textContent = `this run could not be read: ${(error && error.message) || error}`; }).then(() => S.every(`run:${JOB}`, load, { now: false }));
+})();
+</script></body></html>

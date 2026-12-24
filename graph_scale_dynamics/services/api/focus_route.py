@@ -204,9 +204,15 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo, again=bool(body.get("again")))
+    if do == "run":
+        from graph_scale_dynamics.operations import run_window
+        return {"ok": True, "did": do, "run": run_window.press(repo, body)}
     if do == "film":
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         root = blobs_of(folder_root())
+        if body.get("so_far") is not None:
+            from graph_scale_dynamics.operations import run_window
+            return {"ok": True, "did": do, **run_window.ask_for_video(repo, str(body["so_far"]), blob_root=root, video=video_folder())}
         return focus.act(repo, body, video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
     return focus.act(repo, body)
 
@@ -261,6 +267,8 @@ def law_as_it_stands(repo, query: dict) -> dict:
     if not given:
         raise ValueError("name the law: /api/focus/law-now?law=<id>")
     now = law_now.reading(repo, given)
+    so_far = [film for film in films.films_of(repo, given, so_far=True) if film["sweep"] is not None and film["status"] in films.OPEN]
+    now["films"] += [{key: film.get(key) for key in ("attempt", "status", "start", "n", "seed", "sweep", "left", "waits", "expected")} for film in films.timed(repo, so_far)]
     return dict(now, stamp=f"{now['stamp']}.{films.digest_of(video_folder(), given)}")
 
 
@@ -293,10 +301,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
                      ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"],
-                     ["api", "focus", "own-films"]):
+                     ["api", "focus", "own-films"], ["api", "focus", "run"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/run, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -319,6 +327,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "own-films":
                 from graph_scale_dynamics.operations import own_films
                 return handler._json(own_films.reading(repo))
+            if parts[-1] == "run":
+                from graph_scale_dynamics.operations import run_window
+                return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder()))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))
