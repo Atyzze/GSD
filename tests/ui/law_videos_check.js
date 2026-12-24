@@ -1,0 +1,98 @@
+const fs = require('fs');
+const path = require('path');
+
+function loadPlaywright() {
+  const global = path.join(path.dirname(path.dirname(process.execPath)), 'lib', 'node_modules', 'playwright');
+  for (const name of ['playwright', global]) {
+    try { return require(name); } catch (error) {  }
+  }
+  return null;
+}
+
+const [uiDir, videoPath] = process.argv.slice(2);
+const LAW = 'a1'.repeat(32), SHORT = 'a1a1~a1a1a1a1~a1a1';
+const file = (n, start, seed, sweep) => `C0_${SHORT}_N${n}_${start}_seed${seed}${sweep ? `_sweep${sweep}` : ''}.mp4`;
+const kept = (n, start, seed, sweep = null) => ({ file: file(n, start, seed, sweep), n, start, seed, sweep, bytes: 1000, attempt: null, cover: false, end_said: null });
+const seed = (n, start, number, more) => ({ n, start, seed: number, job: null, settled: true, status: null, attempt: null, failed: null, refused: null, made: false, ...more });
+const state = { stamp: 'one', posted: [], films: { contract: 'gsd-films-7', video: 'video', owed: 2, films: [], kept: [kept(64, 'empty', 1), kept(64, 'square', 1), kept(256, 'empty', 1, 9000)],
+  seeds: [seed(64, 'empty', 1, { made: true }), seed(64, 'square', 1, { made: true }), seed(64, 'square', 2), seed(256, 'empty', 1, { settled: false, job: 'j' })] } };
+const making = { attempt: 'film-a1-square-n64-s2', status: 'running', start: 'square', n: 64, seed: 2, left: { phase: 'layout', done: 30, of: 100, share: 0.3, left_seconds: 40 } };
+
+(async () => {
+  const playwright = loadPlaywright();
+  if (!playwright) { console.log('SKIP playwright is not installed'); return; }
+  let browser;
+  try {
+    browser = await playwright.chromium.launch();
+  } catch (error) {
+    console.log(`SKIP no browser could be launched: ${String(error.message).split('\n')[0]}`);
+    return;
+  }
+  const failures = [];
+  const expect = (ok, what) => { if (!ok) failures.push(what); };
+  try {
+    const html = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8')
+      .replace(/__GSD_BASE_PATH_JSON__/g, '""').replace(/__GSD_BUILD_NUMBER__/g, '1150')
+      .replace(/__GSD_RUNTIME_FINGERPRINT__/g, 'f'.repeat(16)).replace(/__GSD_RUNTIME_SHORT__/g, 'ffffffff')
+      .replace(/__GSD_HOME_HREF__/g, '/').replace(/__GSD_DEV_MODE__/g, 'false');
+    const sent = [];
+    const page = await browser.newPage({ viewport: { width: 1280, height: 1400 } });
+    page.on('pageerror', (error) => failures.push(`an error in the page: ${String(error.message || error).slice(0, 200)}`));
+    await page.route('**/*', async (route) => {
+      const url = new URL(route.request().url()), json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+      if (url.hostname !== 'gsd.test') return route.abort();
+      const asset = path.join(uiDir, url.pathname.replace(/^\/assets\//, ''));
+      if (url.pathname.startsWith('/assets/') && fs.existsSync(asset)) return route.fulfill({ path: asset });
+      if (url.pathname.startsWith('/law/')) return route.fulfill({ contentType: 'text/html', body: html });
+      if (url.pathname === '/api/focus/film') { sent.push(url.searchParams.get('file')); return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) }); }
+      if (url.pathname === '/api/focus/law') return json({ law: LAW, focus: true, stamp: state.stamp, films: state.films });
+      if (url.pathname === '/api/focus/law-now') return json({ law: LAW, stamp: state.stamp, films: state.films.films });
+      if (url.pathname === '/api/focus' && route.request().method() === 'POST') { state.posted.push(JSON.parse(route.request().postData())); return json({ ok: true, said: '1 video asked for' }); }
+      if (url.pathname === '/api/focus/dex-law') return json({ law: LAW, sources: [] });
+      if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
+      return json({ error: 'not found' }, 404);
+    });
+    await page.goto(`http://gsd.test/law/${LAW}`);
+    await page.waitForSelector('#lawVideos', { timeout: 15000 });
+    const plays = () => page.evaluate(() => [...document.querySelectorAll('#lawVideos video')].map((v) => !v.paused));
+    const until = (count) => page.waitForFunction((many) => { const found = [...document.querySelectorAll('#lawVideos video')]; return found.length === many && found.every((v) => !v.paused && v.readyState >= 3); }, count, { timeout: 15000 }).then(() => true, () => false);
+    const tops = await page.evaluate(() => ['.law-class-card', '#lawVideos', '#lawControls'].map((what) => document.querySelector(what).getBoundingClientRect().top));
+    expect(tops[0] < tops[1] && tops[1] < tops[2], `the class, the videos, the controls, from top to bottom: ${tops}`);
+    expect(await page.evaluate(() => document.querySelectorAll('#lawVideos .videos-size').length) === 2, 'one part for each size');
+    await page.click('#videosPlay');
+    expect(await until(3), `one press plays every video of the law, of every size: ${await plays()}`);
+    expect((await page.textContent('#videosPlay')).includes('pause'), 'while they play the press says pause');
+    expect([file(64, 'empty', 1), file(64, 'square', 1), file(256, 'empty', 1, 9000)].every((name) => sent.includes(name)) && !sent.includes(null), `each is played from its own file: ${sent}`);
+    await page.evaluate(() => { window.held = [...document.querySelectorAll('#lawVideos video')]; });
+
+    state.films.films = [making]; Object.assign(state.films.seeds[2], { status: 'running', attempt: making.attempt }); state.stamp = 'two';
+    await page.waitForSelector('[data-visualizing]', { timeout: 15000 });
+    expect((await page.textContent('[data-visualizing]')).includes('30 of 100'), 'the one being made says how far it is');
+    state.films.films = [{ ...making, left: { ...making.left, done: 77, share: 0.77 } }];
+    await page.waitForFunction(() => (document.querySelector('[data-visualizing]') || {}).textContent.includes('77 of 100'), null, { timeout: 15000 }).catch(() => failures.push('how far it is does not move'));
+    expect(await page.evaluate(() => window.held.every((v) => v.isConnected && !v.paused)), 'the videos play on through every redraw of the page');
+    state.films.films = []; Object.assign(state.films.seeds[2], { status: null, attempt: null, made: true }); state.films.kept.splice(2, 0, kept(64, 'square', 2)); state.stamp = 'three';
+    expect(await until(4), `the one just made joins those that play: ${await plays()}`);
+
+    await page.click('#videosPlay');
+    await page.waitForTimeout(400);
+    expect((await plays()).every((on) => !on), `a second press stops them all: ${await plays()}`);
+    await page.evaluate(() => document.querySelectorAll('#lawVideos video')[1].play());
+    expect(await until(4), `play on one plays them all: ${await plays()}`);
+    await page.click('#videosFold');
+    expect(await page.evaluate(() => document.querySelectorAll('#lawVideos video').length) === 0, 'folded, the box is its first line');
+    await page.reload();
+    await page.waitForSelector('#lawVideos', { timeout: 15000 });
+    expect(await page.getAttribute('#videosFold', 'aria-expanded') === 'false', 'the page remembers it folded');
+
+    expect(await page.textContent('[data-videos-press="all"]') === 'generate for all seeds (1)', `one seed is left without a video: ${await page.textContent('[data-videos-press="all"]')}`);
+    Object.assign(state.films.seeds[3], { status: 'submitted', attempt: 'film-a1-empty-n256-s1' }); state.films.films = [{ attempt: 'film-a1-empty-n256-s1', status: 'submitted', start: 'empty', n: 256, seed: 1, its_run_ends_first: true }];
+    await page.evaluate(() => document.querySelector('[data-videos-press="all"]').onclick());
+    await page.waitForFunction(() => document.querySelector('[data-videos-press="all"]').disabled, null, { timeout: 15000 }).catch(() => failures.push('with every seed asked for the press is still there to press'));
+    expect(JSON.stringify(state.posted) === JSON.stringify([{ do: 'film', every_seed: true, law: LAW }]), `one press, one question: ${JSON.stringify(state.posted)}`);
+  } finally {
+    await browser.close();
+  }
+  if (failures.length) { console.log('FAIL\n' + failures.join('\n')); process.exitCode = 1; return; }
+  console.log('OK');
+})();

@@ -1853,7 +1853,7 @@ async function pageChecks() {
       || !titleOf('film:bcc:4096:3').includes('its run has not settled yet, so it goes on until it has, and is drawn then')
       || !titleOf('film:bcc:65536:1').includes('the largest N that fits is 16,384') || !titleOf('film:empty:4096:9').startsWith('it could not be made: its run went another way than its record')
       || !titleOf('film:given:4096:4').includes('waits for a free slot, ready in about')) throw new Error('1150: a seed\u2019s press says what it does, why it cannot, or what it waits for');
-  if (!String(byId(filmed, 'videosSaid').textContent).startsWith('1 of 7 seeds have their own \u00b7 1 made so far \u00b7 1 being made, 1 waiting, all in about')) throw new Error(`1150: the first line says how many have theirs and when the rest are ready: ${byId(filmed, 'videosSaid').textContent}`);
+  if (!String(byId(filmed, 'videosSaid').textContent).startsWith('1 of 7 seeds have a video \u00b7 1 made so far \u00b7 1 being made, 1 waiting, all in about')) throw new Error(`1150: the first line says how many have theirs and when the rest are ready: ${byId(filmed, 'videosSaid').textContent}`);
   if (nodesWhere(byId(filmed, 'lawControls'), (n) => (n.attributes || {})['data-seed-video'] || (n.attributes || {})['data-visualizing'] || (n.attributes || {})['data-film-cancel']).length) throw new Error('1150: nothing of the videos is left in the controls');
   const offs = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel']).map((n) => n.attributes['data-film-cancel']).sort();
   if (offs.join(' ') !== [queued.attempt, making.attempt].sort().join(' ')) throw new Error(`1145: a video on its way has a cross beside it, and no other seed has one: ${offs.join(' ')}`);
