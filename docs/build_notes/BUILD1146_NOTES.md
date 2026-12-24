@@ -74,4 +74,4 @@ The passphrase login whose presses answered "not found" (2026-12-23 19:30): on t
 
 ## Verification
 
-GATE_RESULT
+5606 passed in 2022.07s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.22s (0:03:03)
