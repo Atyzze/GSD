@@ -65,9 +65,9 @@ def _library() -> ctypes.CDLL:
     return library
 
 
-def _graph(spec: dict, n: int, edges) -> list:
-    if not 2 <= int(n) <= LARGEST:
-        raise ValueError(f"the heat bath holds a rate for every pair and runs 2 to {LARGEST:,} nodes, not {int(n):,}")
+def _graph(spec: dict, n: int, edges, largest: int = LARGEST) -> list:
+    if not 2 <= int(n) <= largest:
+        raise ValueError(f"it runs 2 to {largest:,} nodes, not {int(n):,}: it holds something for every pair of them")
     beyond = sorted({term["op"] for term in spec["terms"]} - set(TERMS))
     if beyond:
         raise ValueError(f"the heat bath does not count {', '.join(beyond)}")

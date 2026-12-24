@@ -20,14 +20,15 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 - **Every move it takes late is a swap.** From the random start, seed 1, at N=64: in the doubling to 512,000 sweeps, which ended on the lowest energy, it took 712 swaps of 2.2 million tried, and none of 13.9 million additions and
   deletions. Nine in ten of the swaps it took in the whole run changed the energy by nothing. So it does not wait for a rare rise: it wanders over graphs of one energy until it finds the way down.
-- **How long it waits**: 20,900 moves tried for one taken at N=64 (128,000 to 256,000 sweeps, seed 2), 11,300 at N=256 (32,000 to 64,000), 3,800 at N=1,024 (8,000 to 16,000). At N=64 the wait no longer grows from doubling to doubling; at the larger sizes it still did. At about half a microsecond a try that is
-  10, 6 and 2 milliseconds for one move taken.
-- **The sampler without refusals that is in the tree does not do it.** `research/heat_bath.py` adds and deletes and never swaps: from the random start and the empty one, three seeds each, it stood at -3.59 to -3.81 a node after a minute
-  of one core each, where the engine reaches -4.0. This page called it the same law of motion until now; it is not.
+- **How long it waits**: 20,900 moves tried for one taken at N=64 and 11,300 at N=256 early on, some 400,000 at N=256 after 35 million sweeps.
+- **The heat bath does not do it**: it adds and deletes and never swaps, and stands at -3.59 to -3.81 a node where the engine reaches -4.0.
 
-What follows, estimated and not measured: **the same chain to the bit**, each pair's cost kept until a move is taken, spares the additions and deletions only (85% of the tries), about twice as fast. **A chain with no refused move** must know the
-chance of every swap (241,000 at N=64) and pays only where one move taken costs it less than those milliseconds, so only with the swaps near the last change worked out again. It uses other random numbers, so its runs are no runs of the engines that make
-the same chain to the bit: it may make a study's runs where their records name its source (the operator, 2026-12-24 02:02), once it was set beside the engines on laws both settle.
+**Begun after 1145** (`research/quiet_moves.py` and `.c`, branch `build-1146`): the engine's own law of motion with no refused move made. Every move the graph can take is held with its chance (a swap pairs two edges anew: 16,256 of them at N=64, 262,000 at N=256; this page
+said 241,000 at N=64, wrongly), the number of refused tries before the next one is drawn, and after it only what is near is weighed again. Every chance is the engine's by a full count on 16 random laws of all 13 drawn terms, local moves and zero temperature among them; it stands at
+each graph of five nodes as often as its energy says. On `a283415b` from an unfinished graph: six of six seeds at N=64 on the lowest energy within 10 million sweeps, as the engine; two at N=256 at -3.92 and -3.89 a node after 33 million, where the operator's two videos stood at -3.90
+and -3.94 after 35 million, and at -3.96 and -3.94 after 520 and 253 million, still falling, in 7 minutes of one core each (the vector engine makes 64,000 sweeps in about 5 s on the operator's machine: 520 million would take it 11 hours).
+**What is left**: give it the shape of an engine (`services/worker/engine_registry.py`: state, counts, its own random source named in the record), a rule for when a run changes over, and a study that asks for it (201; 200's Y3 wants its runs to the bit). It is slower than the engines while one
+move in a few thousand is taken.
 
 **Read first, if a log of 200 has come**: `tools/study_200_reading.py` (199's: `tools/study_199_reading.py`), then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
 
