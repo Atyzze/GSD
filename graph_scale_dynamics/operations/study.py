@@ -150,7 +150,7 @@ def study_choice(wanted: str | None, *, spec=None, repo=None, var=None, root=Non
                     f"(graph_scale_dynamics/resources/readings/study_{wanted}_design.json); it holds "
                     f"{_available_line(root)}. `--study {study_record.DEFAULT}`, or no --study, starts the default "
                     "study. Nothing was created.")
-        return instrument_refusal(root, wanted)
+        return instrument_refusal(root, wanted) or without_its_laws(study_design.design_for(root, wanted), root, var)
     try:
         study_record.ensure(var, repo)
         current = study_record.study_id(var, repo)
@@ -160,6 +160,17 @@ def study_choice(wanted: str | None, *, spec=None, repo=None, var=None, root=Non
         return (f"refusing --study {wanted}: this folder is study {current} ({study_record.path(var)}), and a folder "
                 f"is one study for its whole life; start study {wanted} in a new folder")
     return instrument_refusal(root, current)
+
+
+def without_its_laws(design: dict, root, var) -> str | None:
+    from graph_scale_dynamics.operations import study_design
+    if (design.get(study_design.LISTED) or {}).get("source") != study_design.PUT_IN:
+        return None
+    try:
+        study_design.listed_laws(design, root, make_import_folder(var))
+    except ValueError as error:
+        return f"refusing to start: {error}"
+    return None
 
 
 def default_study_note(tree=None) -> str:

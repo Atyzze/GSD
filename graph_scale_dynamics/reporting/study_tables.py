@@ -232,6 +232,7 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
                 "floor", "under_its_floor", "floor_asked", "floor_waited", "accepted_by_kind", "start_counts",
                 "largest_piece", "artifact", "probes", "census", "engine", "random_source", "quiet_from_sweep")
+RUN_REPORT = "run_report"
 SEED_PROBES = (("d_s", "d_s"), ("d_V", "d_V_window"), ("d_B", "d_B"), ("d_w", "d_w"))
 CENSUS_DROPPED = ("limits", "n", "seconds")
 BELOW_DROPPED = {"cliques": ("work",), "largest_component": ()}
@@ -423,7 +424,7 @@ OWN_SECONDS = "own_seconds"
 
 def evidence_rows(compact: dict, n: int, weights: dict | None) -> list[dict]:
     verdict = dict(seed_verdict(compact), **floor_of(compact.get("rung_terminal")))
-    found = []
+    found, quiet = [], (compact.get("rung_terminal") or {}).get("quiet") or {}
     for chain in compact.get("chains") or []:
         final = chain.get("final") if isinstance(chain.get("final"), dict) else {}
         found.append({**verdict, **chain_verdict(compact, chain.get("start")),
@@ -441,7 +442,7 @@ def evidence_rows(compact: dict, n: int, weights: dict | None) -> list[dict]:
                       "peak_edges": final.get("peak_edge_count"),
                       "peak_mean_degree": _degree(final.get("peak_edge_count"), n),
                       "max_degree": final.get("max_degree"), **chain_work(chain, weights),
-                      "quiet_from_sweep": ((compact.get("rung_terminal") or {}).get("quiet") or {}).get("quiet_from_sweep"),
+                      "quiet_from_sweep": quiet.get("quiet_from_sweep"), **({RUN_REPORT: quiet["report"]} if quiet.get("report") else {}),
                       OWN_SECONDS: chain.get("seconds") if isinstance(chain.get("seconds"), (int, float)) else None})
     return found
 
