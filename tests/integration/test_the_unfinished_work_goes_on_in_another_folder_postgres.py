@@ -11,11 +11,13 @@ import pytest
 from tests.integration.test_the_fleet_runs_one_mode_at_a_time_and_the_push_its_own_ladder_postgres import SURVEY, _law
 from tests.support.children import Child
 from tests.support.doubles import NullLog
+from tests.unit.test_study_202_is_one_law_on_many_seeds import _law as _law_of_202
 
 pytestmark = [pytest.mark.integration, pytest.mark.postgres]
 ROOT = Path(__file__).resolve().parents[2]
 LAW = 0.1
-CLOCKS = {"timing", "wall_seconds", "wall_seconds_so_far", "started_utc", "finished_utc", "resumed", "resource_usage", "seconds", "provenance", "execution_provenance", "cpu_speed"}
+CLOCKS = {"timing", "wall_seconds", "wall_seconds_so_far", "started_utc", "finished_utc", "resumed", "resource_usage", "seconds", "provenance", "execution_provenance", "cpu_speed", "cpu_seconds",
+          "looking_seconds", "changing_seconds"}
 
 
 def _without_clocks(value):
@@ -53,13 +55,15 @@ class Folder:
     def __init__(self, dsn: str, place: Path, study: str = "201"):
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         from graph_scale_dynamics.db.repo import Repo, init_db
-        from graph_scale_dynamics.operations import study_design as SD
+        from graph_scale_dynamics.operations import study as S
         from graph_scale_dynamics.scheduling import fleet_engine, worker_count
         init_db(dsn)
         self.var, self.importing = place / "var", place / "import"
         self.importing.mkdir(parents=True)
         self.repo, self.blobs = Repo(dsn), BlobStore(self.var / "blobs")
-        SD.start(self.repo, SD.design_for(ROOT, study), json.loads(json.dumps(SURVEY)), tree=ROOT, log=lambda *_a: None)
+        if study == "202":
+            (self.importing / "law_a283415b.json").write_text(json.dumps(_law_of_202()["spec"]))
+        S.start_study(self.repo, json.loads(json.dumps(SURVEY)), var=self.var, tree=ROOT, study=study, log=lambda *_a: None)
         self.repo.set_flag(worker_count.MOST_FLAG, "4")
         self.repo.set_flag(worker_count.FLAG, "4")
         fleet_engine.note(self.repo, "rust")
@@ -72,9 +76,9 @@ class Folder:
     def rows(self, which: str = "TRUE") -> list[dict]:
         return [dict(row) for row in self.repo.conn.execute(f"SELECT * FROM jobs WHERE kind='simulate' AND {which} ORDER BY n, seed, start").fetchall()]
 
-    def run(self, owner: str = "executor-0", *, cut: bool = False) -> dict:
+    def run(self, owner: str = "executor-0", *, cut: bool = False, job: str | None = None) -> dict:
         from graph_scale_dynamics.services.worker import main as worker
-        job = worker.claim_simulation_for_owner(self.repo, owner)
+        job = worker.claim_simulation_for_owner(self.repo, owner) if job is None else self.repo.claim_job(owner, ("simulate",), job_id=job)
         worker.run_one(self.repo, self.blobs, self.log, owner, job, stop_requested=(lambda: self.saved(job["job_id"]) > 0) if cut else None)
         return dict(self.repo.conn.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
 
@@ -414,3 +418,61 @@ def test_runs_of_a_file_go_on_as_that_file_s_with_it_and_without_it(folders):
     [kept] = pressed.files(alone.repo)
     assert kept["asked"] == file["asked"] and kept["laws"] == file["laws"] and {row["campaign_id"] for row in alone.rows() if row["candidate_id"] in file["laws"]} == {kept["campaign"]}
     assert [one["kind"] for one in pressed.order(alone.repo)] == [pressed.PRESS, pressed.FILE]
+
+
+def test_study_202_s_batches_go_on_in_a_new_folder_of_202_each_in_its_own_campaign(folders):
+    from graph_scale_dynamics.operations import blob
+    from tests.integration import test_a_register_of_this_host_and_science_is_read_in_with_no_law_run_again_postgres as R
+    whole, old, new = folders("202"), folders("202"), folders("202")
+    batches = [str(row["campaign_id"]) for row in old.repo.all_campaigns() if row["spec"]["study_design"]["kind"] == "listed"]
+    for folder in (whole, old):
+        for campaign in (batches[0], batches[-1]):
+            R._controller_pass(folder.repo, campaign)
+    assert len(old.rows()) == 128
+    for _ in range(3):
+        old.run(cut=True)
+    made, done = _moved(old, new)
+    assert made["counts"]["with_a_state"] >= 1 and f"{made['counts']['with_a_state']} go on from where they were saved" in done["said"]
+    assert {(row["job_id"], row["campaign_id"]) for row in new.rows()} == {(row["job_id"], row["campaign_id"]) for row in old.rows()}
+    begun = [run["job"] for run in blob.read(blob.export_folder(old.var) / made["filename"])["runs"] if "state" in run]
+    for job in begun:
+        for folder in (whole, new):
+            assert folder.run(job=job)["status"] == "done"
+        assert whole.ended(job) == new.ended(job)
+
+
+def test_a_run_whose_campaign_stands_still_in_the_new_folder_waits_there_and_that_is_said_and_a_press_goes_on(folders):
+    from graph_scale_dynamics.services.worker import main as worker
+    old, new = folders("201"), folders("202")
+    old.press(0.3, [64], seeds=1)
+    [pressed_run] = old.rows()
+    old.repo.insert_job(job_id="of-the-draw", campaign_id="0", candidate_id=_put(old, 0.4), kind="simulate", stage="rung_n64", n=64, seed=1, spec=dict(json.loads(pressed_run["spec_json"]), candidate_spec=_normal(0.4)),
+                        priority=100_000_064, requested_by="decider")
+    _made, done = _moved(old, new)
+    assert len(new.rows()) == 2 and "1 of these wait in campaign 0, which is paused here, until it is let go on" in done["said"], "study 202 draws no law: its blind campaign is paused from the start"
+    assert worker.claim_simulation_for_owner(new.repo, "executor-0")["candidate_id"] == pressed_run["candidate_id"] and worker.claim_simulation_for_owner(new.repo, "executor-1") is None
+
+
+def test_a_campaign_paused_by_hand_stays_paused(folders):
+    from graph_scale_dynamics.operations import campaign_control as control
+    from graph_scale_dynamics.services.worker import main as worker
+    old, new = folders(), folders()
+    old.press(0.3, [64], seeds=1)
+    spec = json.loads(old.rows()[0]["spec_json"])
+    old.repo.insert_job(job_id="of-the-draw", campaign_id="0", candidate_id=_put(old, 0.4), kind="simulate", stage="rung_n64", n=64, seed=1, spec=dict(spec, candidate_spec=_normal(0.4)), priority=100_000_064, requested_by="decider")
+    assert control.pause(old.repo, "0")["ok"]
+    _made, done = _moved(old, new)
+    assert control.derived_state(new.repo.campaign("0")) == control.PAUSED and len(new.rows()) == 2 and "1 of these wait in campaign 0, which is paused here" in done["said"]
+    assert [job and job["campaign_id"] != "0" for job in (worker.claim_simulation_for_owner(new.repo, f"executor-{at}") for at in range(2))] == [True, None]
+    control.resume(new.repo, "0")
+    assert worker.claim_simulation_for_owner(new.repo, "executor-2")["campaign_id"] == "0"
+
+
+def _normal(beta: float) -> dict:
+    from graph_scale_dynamics.dsl import dsl
+    return dsl.normalize(_law(beta))
+
+
+def _put(folder, beta: float) -> str:
+    from graph_scale_dynamics.operations import study_map
+    return study_map._insert(folder.repo, "0", _law(beta))

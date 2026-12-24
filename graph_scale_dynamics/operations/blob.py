@@ -142,7 +142,8 @@ def document(repo, var: Path, *, why: str) -> dict:
                      **({"ended_unread": True} if row["ended"] else {}), **({"paused_utc": held[str(row["job_id"])]} if str(row["job_id"]) in held else {}),
                      **({"put_first_utc": first[str(row["job_id"])]} if str(row["job_id"]) in first else {}),
                      **({"state": {"file": f"{STATES}{row['job_id']}.json.gz", "path": saved, "note": _note_beside(saved)}} if saved is not None else {})})
-    campaigns = {str(row["campaign_id"]): {"role": _role(row.get("spec")), "name": (row.get("spec") or {}).get("name")} for row in repo.all_campaigns()}
+    campaigns = {str(row["campaign_id"]): {"role": _role(row.get("spec")), "name": (row.get("spec") or {}).get("name"), **({"paused": True} if row.get("workers_target") == 0 else {})}
+                 for row in repo.all_campaigns()}
     of_runs = {str(run["law"]) for run in runs}
     counts = {"runs": len(runs), "with_a_state": sum("state" in run for run in runs), "paused": sum("paused_utc" in run for run in runs),
               "begin_again": sum(run["tries"] > 0 and "state" not in run for run in runs), "ended_unread": sum("ended_unread" in run for run in runs)}
@@ -274,7 +275,8 @@ def read(path: Path) -> dict:
 class Homes:
     def __init__(self, repo, found: dict):
         self.repo, self.found, self.made = repo, found, {}
-        self.here = {str(row["campaign_id"]): row.get("spec") for row in repo.active_campaigns()}
+        rows = repo.active_campaigns()
+        self.here, self.paused = {str(row["campaign_id"]): row.get("spec") for row in rows}, {str(row["campaign_id"]) for row in rows if row.get("workers_target") == 0}
 
     def _push_campaign(self) -> str:
         from graph_scale_dynamics.operations import focus, push_ladder
@@ -287,7 +289,13 @@ class Homes:
             focus.save(self.repo, state)
         return campaign
 
-    def of(self, run: dict) -> str:
+    def _paused_as_it_was(self, campaign: str) -> None:
+        from graph_scale_dynamics.operations import campaign_control
+        if campaign not in self.paused:
+            campaign_control.pause(self.repo, campaign, reason="paused in the folder its unfinished runs came from")
+            self.paused.add(campaign)
+
+    def of(self, run: dict) -> str | None:
         from graph_scale_dynamics.operations import push_ladder
         from graph_scale_dynamics.scheduling import pressed
         was, mine = run["campaign"], pressed.is_pressed({"requested_by": run["by"]})
@@ -299,10 +307,12 @@ class Homes:
             of_the_push = role[1] in (push_ladder.PUSH, "D")
             if of_the_push and not mine:
                 alike = []
-            blind = [campaign for campaign, spec in self.here.items() if _role(spec)[0] == "blind"]
+            blind = sorted((campaign for campaign, spec in self.here.items() if _role(spec)[0] == "blind"), key=lambda campaign: (campaign in self.paused, len(campaign), campaign))
             named = [campaign for campaign in alike if (self.here[campaign] or {}).get("name") == told.get("name")]
             chosen = next(iter([was] if was in named else named or ([was] if was in alike else alike)), None)
-            self.made[key] = chosen or (self._push_campaign() if mine or not blind else min(blind, key=lambda campaign: (len(campaign), campaign)))
+            if chosen is not None and told.get("paused"):
+                self._paused_as_it_was(chosen)
+            self.made[key] = chosen or (self._push_campaign() if mine else next(iter(blind), None))
         return self.made[key]
 
 
@@ -354,7 +364,7 @@ def take_in(repo, path: Path, var: Path) -> dict:
     found, blob_root = read(path), Path(var) / "blobs"
     homes, own, state_of = Homes(repo, found), fleet_engine.in_use(repo.conn), _states_of(var)
     known = _known_here(repo, sorted(found["laws"]))
-    tally, names, ids, engines = Counter(), {BEGINS_AGAIN: [], LEFT: []}, {}, Counter()
+    tally, names, ids, engines, stands = Counter(), {BEGINS_AGAIN: [], LEFT: []}, {}, Counter(), Counter()
     with zipfile.ZipFile(path) as archive:
         for run in sorted(found["runs"], key=lambda run: (run["asked_utc"], run["job"])):
             law, spec = run["law"], dict(found["specs"][run["spec"]], candidate_spec=found["laws"][run["law"]])
@@ -375,6 +385,9 @@ def take_in(repo, path: Path, var: Path) -> dict:
                 names[LEFT].append(f"{_named(run)}: made for engine {spec.get('engine_version')}, and this build runs {ENGINE_VERSION}")
                 continue
             campaign = homes.of(run)
+            if campaign is None:
+                names[LEFT].append(f"{_named(run)}: this folder's study has no campaign that takes it")
+                continue
             job_id = make_job_id(campaign, law, JobKind.SIMULATE.value, run["stage"], run["n"], run["seed"], run["replicate"], ENGINE_VERSION, run["start"])
             if any(one["job"] == job_id for one in twins):
                 names[LEFT].append(f"{_named(run)}: this folder runs it under its own study's rules")
@@ -394,19 +407,21 @@ def take_in(repo, path: Path, var: Path) -> dict:
                     repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,worker,started_utc,finished_utc,wall_seconds,error,error_class) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING", row)
             known.setdefault((law, run["n"], run["seed"], run["start"], run["replicate"]), []).append({"job": job_id, "status": "queued", "chains": chains_key(spec)})
             ids[run["job"]] = job_id
+            stands[campaign] += campaign in homes.paused
             tally[WENT_ON if goes_on is not None else BEGINS_AGAIN if run["tries"] else WAITS_AGAIN] += 1
             if "paused_utc" in run:
                 held_runs.pause(repo, job_id)
     _note_the_rest(repo, found, ids, homes)
     return {"file": Path(path).name, "read_utc": utc_now(), "study": found["study"], "build": found["build"], "made_utc": found["made_utc"], "runs": len(found["runs"]), LEFT: len(names[LEFT]),
             **{what: tally[what] for what in (WENT_ON, WAITS_AGAIN, BEGINS_AGAIN, KNOWN)}, "names": {what: every[:40] for what, every in names.items() if every},
-            "said": _said(found, tally, names, engines)}
+            "said": _said(found, tally, names, engines, stands)}
 
 
-def _said(found: dict, tally: Counter, names: dict, engines: Counter) -> str:
+def _said(found: dict, tally: Counter, names: dict, engines: Counter, stands: Counter) -> str:
     parts = [f"{tally[WENT_ON]:,} go on from where they were saved", f"{tally[WAITS_AGAIN]:,} had not begun and wait again" if tally[WAITS_AGAIN] else "",
              f"{tally[BEGINS_AGAIN]:,} begin again" if tally[BEGINS_AGAIN] else "", f"{tally[KNOWN]:,} are in this folder already" if tally[KNOWN] else "",
-             f"{len(names[LEFT]):,} could not be taken" if names[LEFT] else "", *(f"{count:,} go on with the {name} engine that saved them" for name, count in sorted(engines.items()) if count)]
+             f"{len(names[LEFT]):,} could not be taken" if names[LEFT] else "", *(f"{count:,} go on with the {name} engine that saved them" for name, count in sorted(engines.items()) if count),
+             *(f"{count:,} of these wait in campaign {campaign}, which is paused here, until it is let go on" for campaign, count in sorted(stands.items()) if count)]
     return (f"{len(found['runs']):,} unfinished run{'' if len(found['runs']) == 1 else 's'} of study {found['study']}, build {found['build']}: " + ", ".join(part for part in parts if part)
             + "".join(f"; {one}" for one in (*names[LEFT], *names[BEGINS_AGAIN])[:8]))
 
