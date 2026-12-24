@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import time
 
 import numpy as np
 
@@ -17,6 +18,10 @@ LONGEST = 2 ** 46
 AT_A_TIME, SECONDS_AT_A_TIME = 1 << 14, 2.0
 SINCE, STANDS = "quiet_since", "quiet_stands"
 RECORDED, FROM_SWEEP = "quiet", "quiet_from_sweep"
+REPORT_KEY, REPORT_CONTRACT = "run_report", "gsd-run-report-1"
+LOWEST_KEY = "lowest_by"
+REPORT, EFFORT = "report", "effort"
+SAME_ENERGY = 1e-9
 PARTS = ("add", "delete", "swap", "made", "near_add", "near_delete", "near_none")
 SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run, the chance that its next move is taken is worked out from its graph; where the study's engine would refuse more moves before the next one than "
         f"weighing one change is worth, the run goes on to the next such look without making the refused moves (research/quiet_moves.py), and by the study's engine otherwise. A change is taken to be worth {FEWEST_TRIES} moves a node, "
@@ -32,13 +37,55 @@ def asked(one_shot: dict | None) -> bool:
     return found is not None
 
 
+def _known() -> dict[str, str]:
+    from graph_scale_dynamics.research.degree_screen import CHORDS_CONTRACT
+    return {KEY: CONTRACT, REPORT_KEY: REPORT_CONTRACT, LOWEST_KEY: CHORDS_CONTRACT}
+
+
 def of_limits(spec: dict | None) -> dict:
-    found = ((spec or {}).get("limits") or {}).get(KEY)
-    return {} if found is None else {KEY: found}
+    limits = (spec or {}).get("limits") or {}
+    return {key: limits[key] for key in _known() if limits.get(key) is not None}
 
 
 def problems(limits: dict) -> list[str]:
-    return [] if limits.get(KEY) in (None, CONTRACT) else [f"limits.{KEY} is {CONTRACT} in this build"]
+    wrong = [f"limits.{key} is {contract} in this build" for key, contract in _known().items() if limits.get(key) not in (None, contract)]
+    if limits.get(REPORT_KEY) is not None and limits.get(KEY) is None:
+        wrong.append(f"limits.{REPORT_KEY} needs limits.{KEY}: it is written beside what the quiet phase says of a run")
+    return wrong
+
+
+def reports(one_shot: dict | None) -> bool:
+    return asked(one_shot) and (one_shot or {}).get(REPORT_KEY) == REPORT_CONTRACT
+
+
+def lowest_as_asked(one_shot: dict | None):
+    from graph_scale_dynamics.research import degree_screen
+    return degree_screen.chords_counted((one_shot or {}).get(LOWEST_KEY) == degree_screen.CHORDS_CONTRACT)
+
+
+class Effort:
+    def __init__(self):
+        self.begin()
+
+    def begin(self, held: dict | None = None) -> None:
+        self.before, self.since = float((held or {}).get("cpu_seconds") or 0.0), time.process_time()
+        self.quiet = {str(name): dict(row) for name, row in ((held or {}).get("quiet") or {}).items()}
+
+    def add(self, name: str, **more) -> None:
+        held = self.quiet.setdefault(name, {})
+        for key, value in more.items():
+            held[key] = held.get(key, 0) + value
+
+    def said(self) -> dict:
+        return {"cpu_seconds": round(self.before + time.process_time() - self.since, 3), "quiet": {name: {key: round(value, 3) for key, value in row.items()} for name, row in sorted(self.quiet.items())}}
+
+
+SPENT = Effort()
+
+
+def made_with(contract: str) -> str:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
+    return f"{contract}, build {BUILD_NUMBER}"
 
 
 def looks(n: int, begin: int, end: int) -> list[int]:
@@ -242,7 +289,9 @@ class QuietPhase:
         tries = tries_a_change(ctx.candidate_spec, ctx.n, len(edges.listed))
         if stretch_from(ctx.n, at) < WEIGHED_IN * tries:
             return None, False
+        begun = time.process_time()
         chance = Q.chance(ctx.candidate_spec, ctx.n, edges.listed, enough=tries, stop_file=stop_file)
+        SPENT.add(made_with(Q.CONTRACT), looks=1, looking_seconds=time.process_time() - begun)
         if chance is None:
             return stands, True
         if not is_quiet(chance, tries):
@@ -296,7 +345,9 @@ class QuietPhase:
 
         mark, changed = mark_after(at), True
         while ended is None and mark < to:
+            begun = time.process_time()
             made = Q.run(spec, n, edges.listed, key, moves_to=float(to), last=float(last), most=AT_A_TIME, most_edges=cap, seconds=SECONDS_AT_A_TIME, stop_file=stop_file, log=True)
+            SPENT.add(made_with(made["contract"]), changes=len(made["log"]), changing_seconds=time.process_time() - begun)
             for when, change, (kind, a, b, c, d) in made["log"]:
                 while mark < to and mark + 1 < when:
                     recorded(mark, changed)
@@ -390,10 +441,37 @@ def to_its_end(run, spec: dict, *, one_shot: dict, resume: dict | None, on_chunk
     return envelope
 
 
-def said_of(envelope: dict) -> dict | None:
+def there_from(rows: list[dict]) -> int:
+    last = float(rows[-1]["energy"])
+    held = rows[-1]
+    for row in reversed(rows):
+        if abs(float(row["energy"]) - last) > SAME_ENERGY * max(1.0, abs(last)):
+            break
+        held = row
+    return int(held["move"])
+
+
+def report_of(envelope: dict, spec: dict) -> dict:
+    from graph_scale_dynamics.research import closed_sheets
+    from graph_scale_dynamics.scaleflow import settled
+    [chain], n = envelope["sampling_checkpoint"]["chains"], int(envelope["n"])
+    lowest, energy, rows = settled.lowest_of(spec, n), float(chain["energy"]), chain["trajectory"]
+    return {**closed_sheets.ending(n, chain["edge_list"]), "energy": energy, "above_the_lowest": None if lowest is None else round(energy - lowest, 9), "there_from_sweep": round(there_from(rows) / n, 1)}
+
+
+def report(envelope: dict, spec: dict) -> dict:
+    spent = SPENT.said()
+    try:
+        found = report_of(envelope, spec)
+    except Exception as failed:  # noqa: BLE001
+        found = {"error": f"{type(failed).__name__}: {failed}"[:300]}
+    return {**found, "contract": REPORT_CONTRACT, "read_by": found.get("contract"), EFFORT: spent}
+
+
+def said_of(envelope: dict, spec: dict | None = None, one_shot: dict | None = None) -> dict | None:
     n = int(envelope["n"])
     found = [int(point[SINCE]) for chain in envelope["sampling_checkpoint"]["chains"] for point in chain["trajectory"] if SINCE in point]
-    return {"contract": CONTRACT, FROM_SWEEP: min(found) // n if found else None}
+    return {"contract": CONTRACT, FROM_SWEEP: min(found) // n if found else None, **({REPORT: report(envelope, spec)} if reports(one_shot) and spec is not None else {})}
 
 
 def simulate_of(name: str, one_shot: dict | None, plain=None):
@@ -401,4 +479,4 @@ def simulate_of(name: str, one_shot: dict | None, plain=None):
     return over(name) if asked(one_shot) else plain or R.simulate_of(name)
 
 
-__all__ = ["CONTRACT", "FROM_SWEEPS", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]
+__all__ = ["CONTRACT", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

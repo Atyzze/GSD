@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1147
+# Handoff: the state of GSD at build 1148
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -8,7 +8,8 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's
   words for now (2026-12-24 03:09, 03:32): every run "properly thermalized until the end", the dex confirmed so and by eye, "and then once all confirmed, can do endless speed optimizations afterwards".
-- **Next are the laws that fold sheets**, `a283415b` and the operator's own `ad81c988`: made faster first, then mapped whole, no dex and no blind draw before that (their word of 2026-12-24 15:45 and 17:09; `docs/agent/NEXT_BUILD.md`). 1147 starts none: it is small mends of the pages, a log the folder keeps by itself, and a quiet engine three times cheaper a change at N=1,024, the same runs to the bit.
+- **Next are the laws that fold sheets**, `a283415b` and the operator's own `ad81c988`: made faster first, then mapped whole, no dex and no blind draw before that (their word of 2026-12-24 15:45 and 17:09; `docs/agent/NEXT_BUILD.md`). 1147 was small mends of the pages, a log the folder keeps by itself, and a quiet engine three times cheaper a change at N=1,024, the same runs to the bit.
+- **Study 202 is committed at 1148 and waits for its start**: `a283415b` alone on 64 seeds from every start at N=64 and 256, three on to 1,024 (`docs/build_notes/BUILD1148_NOTES.md`). The faster engine, the videos' box, the operator's work first with `blob.zip`, and the race are being made by four sessions of their own (`docs/agent/briefs/SIDE_BY_SIDE.md`); each goes in by a build of the session that merges.
 - **Study 201 runs since 2026-12-24 13:38** (1146); its log of 16:28 is read in 1147's notes: its dex check stood still from 14:00, first by a fault of how long runs share (mended at 1147), then by a law pressed for. It is 200 with `limits.quiet_phase`. To N=1,024 a run makes no refused move while nearly all would be refused (`services/worker/quiet_phase.py`), and none ends for standing still above the lowest energy of its law (`docs/ARCHITECTURE.md`, "The quiet phase").
 - **Study 200 runs since 2026-12-24 07:40** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); long runs share a quarter of the workers while anything else can be taken. Known of it: it ends about one in fifteen of `a283415b`'s seeds at N=64 too early.
 - **Study 199 ran before it, from the night of 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
@@ -17,7 +18,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
   (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1147; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
+- **What waits on the operator**: to start study 202; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 

@@ -67,3 +67,43 @@ def test_no_graph_lies_below_the_floor_of_a_law_whose_squares_and_triangles_pay_
                 lower = configuration_energy(spec, 12, sorted(tried))
                 graph, energy = (tried, lower) if lower <= energy else (graph, energy)
             assert energy / 12 >= floor - 1e-9, spec
+
+
+TRIANGLE_LAW = (("degree_anchor", {"k": 5}, 1.0), ("induced_square_count", {}, 1.0), ("square_count", {}, -1.0), ("triangle_count", {}, -9.0), ("triangle_edge_overlap", {}, 3.0))
+
+
+def test_a_square_with_a_chord_is_counted_only_where_it_is_asked_for():
+    from graph_scale_dynamics.scaleflow import settled
+    at = lambda x, y: 8 * (x % 8) + y % 8
+    sheet = np.array(sorted({tuple(sorted((at(x, y), at(x + dx, y + dy)))) for x in range(8) for y in range(8) for dx, dy in ((1, 0), (0, 1), (1, 1))}), dtype=np.int64)
+    spec = _spec(*TRIANGLE_LAW)
+    assert D.floor_per_node(spec, 64) is None and settled.lowest_of(spec, 64) is None, "every study made before stands on this answer"
+    with D.chords_counted():
+        assert D.floor_per_node(spec, 64) == pytest.approx(-11.0) and settled.lowest_of(spec, 64) == pytest.approx(-704.0) == pytest.approx(configuration_energy(spec, 64, sheet))
+        assert D.floor_per_node(_spec(*LATTICE_LAW), 64) == -4.0
+        with D.chords_counted(False):
+            assert D.floor_per_node(spec, 64) is None
+        assert D.floor_per_node(_spec(("degree_anchor", {"k": 5}, 1.0), ("square_count", {}, -0.3)), 64) is None, "nothing holds these squares"
+    assert D.floor_per_node(spec, 64) is None
+
+
+def test_no_graph_lies_below_the_floor_that_counts_squares_with_a_chord():
+    draw, pairs, named = np.random.RandomState(21), [(i, j) for i in range(12) for j in range(i + 1, 12)], 0
+    for turn in range(24):
+        whole, chordless = -2.0 * abs(draw.normal()), 2.0 * draw.normal()
+        spec = _spec(*TRIANGLE_LAW) if turn == 0 else _spec(("degree_anchor", {"k": int(draw.randint(3, 7))}, 0.1 + abs(draw.normal())), ("square_count", {}, whole), ("induced_square_count", {}, chordless), ("triangle_count", {}, -6.0 * draw.rand()),
+                     ("triangle_edge_overlap", {}, 0.2 + 3.0 * draw.rand() + (abs(whole) if turn % 3 else 0.0)), ("square_edge_overlap", {}, 0.1 + draw.rand()))
+        with D.chords_counted():
+            floor = D.floor_per_node(spec, 12)
+        if floor is None:
+            continue
+        named += 1
+        for density in (0.2, 0.5, 0.9):
+            graph = {pair for pair in pairs if draw.rand() < density}
+            energy = configuration_energy(spec, 12, sorted(graph))
+            for at in [*draw.permutation(len(pairs)), *draw.permutation(len(pairs))]:
+                tried = graph ^ {pairs[at]}
+                lower = configuration_energy(spec, 12, sorted(tried))
+                graph, energy = (tried, lower) if lower <= energy else (graph, energy)
+            assert energy / 12 >= floor - 1e-9, spec
+    assert named >= 16
