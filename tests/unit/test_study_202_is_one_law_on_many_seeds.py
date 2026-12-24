@@ -137,6 +137,38 @@ def test_a_run_that_goes_quiet_says_by_which_quiet_engine_and_build(monkeypatch)
     assert held.said()["cpu_seconds"] >= 100.0 and held.said()["quiet"] == {"an older engine, build 1": {"changes": 7}, "a newer engine, build 2": {"changes": 5}}, "a run taken up on a later build names both"
 
 
+def test_a_run_taken_up_again_goes_on_with_what_it_had_cost(tmp_path, monkeypatch):
+    import gzip
+    from graph_scale_dynamics.artifact_store import resume_state
+    from graph_scale_dynamics.scaleflow.one_shot import RESUME_CONTRACT
+    from graph_scale_dynamics.services.worker import child
+    from tests.unit.test_the_course_of_a_run_is_read_at_each_chunk_s_end import _job
+    checkpoint = {"cumulative_sweeps": 30, "chains": [{"start": "empty", "edge_list": [(0, 1)], "energy": 0.0, "trajectory": [{"move": 0, "energy": 0.0}]}]}
+    done: list[dict] = []
+
+    def fake(*_args, **given):
+        P.SPENT.add("a quiet engine, build 1", changes=5)
+        if given["resume"] is None:
+            given["on_chunk"]({"contract": RESUME_CONTRACT, "checkpoint": checkpoint, "multiplier": 2, "consecutive": 0, "history": [{"work_units": 7}], "seconds_spent": 30.0, "attempts": 1})
+            raise child.StopRequested("stopped")
+        return {"n": 4, "rung_terminal": {"reason": "completed"}, "sampling_checkpoints": [{"work_units": 20}], "sampling_checkpoint": dict(checkpoint, cumulative_sweeps=60)}
+    monkeypatch.setattr(child, "run_one_shot", fake)
+    monkeypatch.setattr(P, "stands_still", lambda *_a: False)
+    monkeypatch.setattr(child, "RUN_ENGINE", {})
+    monkeypatch.setattr(child, "publish_envelope_artifacts", lambda _store, envelope, **_k: done.append(envelope) or {})
+    for asked in ({}, {P.KEY: P.CONTRACT, P.REPORT_KEY: P.REPORT_CONTRACT}):
+        job = dict(_job(tmp_path / "blobs"), n=4, resume_root=str(tmp_path / f"ram{len(asked)}"))
+        job["execution"]["one_shot"].update(asked)
+        (tmp_path / "job.json").write_text(json.dumps(job))
+        assert child._run([str(tmp_path / "job.json"), str(tmp_path / "out.json")]) == child.STOPPED_EXIT_CODE
+        with gzip.open(resume_state.resume_path(Path(job["resume_root"]), job["job_id"]), "rt") as handle:
+            saved = json.load(handle)
+        assert (P.EFFORT in saved) is bool(asked)
+        assert child._run([str(tmp_path / "job.json"), str(tmp_path / "out.json")]) == 0
+        assert ("quiet" in done[-1]["rung_terminal"]) is bool(asked)
+    assert done[-1]["rung_terminal"]["quiet"][P.REPORT][P.EFFORT]["quiet"] == {"a quiet engine, build 1": {"changes": 10}} and done[-1]["rung_terminal"]["quiet"][P.REPORT]["closed"] is False
+
+
 def test_a_reader_that_fails_does_not_cost_the_run(monkeypatch):
     monkeypatch.setattr(P, "report_of", lambda *_a: 1 / 0)
     said = P.said_of({"n": 4, "sampling_checkpoint": {"chains": [{"trajectory": []}]}}, {}, {P.KEY: P.CONTRACT, P.REPORT_KEY: P.REPORT_CONTRACT})
@@ -178,6 +210,8 @@ def test_the_reader_judges_each_bar_and_an_unfinished_run_is_no_verdict():
     assert not T.one_sheet(next(iter(apart.values()))) and T.closed(next(iter(apart.values())))
     other = T.runs_of([dict(_row("empty", 1, 1.0), candidate_id="f" * 64), {key: value for key, value in _row("empty", 2, 1.0).items() if key != "run_report"}])
     assert T.b2(other, {}, law)["holds"] is False and T.b2(other, {}, law)["others"] == ["f" * 64] and T.b2(other, {}, law)["unsaid"] == [[64, "empty", 2, None]]
+    twice = [dict(rows[0], artifact="a", job_id=str(at)) for at in range(3)] + [dict(rows[1], artifact="b")]
+    assert len(T.made_once(twice)) == 2, "a run two campaigns ask for is made once and counted once"
     late = T.b4(runs, asked, dict(bar, by=[[30_000, 0.9]]), law)
     assert late["holds"] is False and late["parts"][0]["share"]["yes"] == 60 and T.b4(runs, asked, dict(bar, by=[[60_000, 0.9]]), law)["holds"] is True
 
