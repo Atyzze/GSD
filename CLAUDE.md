@@ -44,7 +44,7 @@ internally can work on your own builds/branches to be merged into the main publi
 
 7. **One session makes the builds** (the operator, 2026-12-22 16:08): it alone takes numbers and touches the shared pages, the running code, the pages, the schema and the studies. Another sends pull
    requests that are not builds: new files only, under `research/`, `resources/readings/`, `tests/unit/` and `docs/readings/`; where it needs an existing file changed it says so there, and the change
-   is made in a build. A piece of work begins as a draft pull request that names the files it will add. Each session lists the open pull requests before it begins one and again before its gate.
+   is made in a build. **Five more may change existing files, each only those its brief lists** (the operator, 2026-12-24 18:07; `docs/agent/briefs/SIDE_BY_SIDE.md`): no file is in two briefs. A piece of work begins as a draft pull request that names the files it will add. Each session lists the open pull requests before it begins one and again before its gate.
 
 ## The science table only grows
 

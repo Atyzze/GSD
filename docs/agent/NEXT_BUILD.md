@@ -13,6 +13,8 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 ## 1148 and on: the laws that fold sheets, first faster, then mapped whole
 
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The five builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. What follows is why.
+
 The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
 first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
 
@@ -44,7 +46,6 @@ come later (its probes' readings, a decision, a class), so that a file is only e
 
 - **End a run that goes round**, at zero temperature: `research/level_shapes.py` proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own.
 - **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let the sheet reader stand beside the probes.
-- **Pressed runs hold what they take.** A run pressed for, those of the Custom page among them, gives way to nothing and has no end: in 201's log of 16:28 sixteen runs of one law made by hand had held all sixteen workers for 51 minutes. Whether a pressed run should share once it is long (`longer_runs`) is asked of the operator.
 - **Runs at a very low finite temperature that had not settled after an hour and a half**, which does not say they never will: `20a19e01` (beta 72) and `e7a28ea0` (beta 13) at N=64, 14 runs, eleven of them past 100 minutes. What do they do all that time? If they go round among a few shapes as `8c17~d9612e26~d484` does at zero, `level_shapes` can say so there, though not prove an end.
 - **A cheaper change in the quiet phase** yet, and then sizes above 1,024.
 

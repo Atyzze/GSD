@@ -17,7 +17,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
   (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1147; to say whether a run they pressed for should share the workers once it is long; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
+- **What waits on the operator**: to merge 1147; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 
@@ -88,6 +88,9 @@ The operator's answers that a new context is most likely to ask about again, as 
 | Who is in the dex | a law a space probe reads at N=4,096 or above from some start; the rest to the archive, never run (2026-12-19 00:57, 01:10) |
 | The archive of a folder's rows | the log, on the System page; "log and dex" (2026-12-23 11:49), from 1140; made by itself, never to be asked for (2026-12-24 16:17), from 1147, and a stream that is only added to after that (16:20) |
 | What comes next | the laws that fold sheets, `a283415b` and its variations: first a few days on making them faster, then mapped whole, many seeds and every ingredient to its boundary, before any dex or blind draw (2026-12-24 15:45, 17:09) |
+| Whose work goes first | what the operator started by hand, the newest first; everything else gives way, saved, and goes on later (2026-12-24 18:07) |
+| An unfinished run | goes into neither dex nor log but `blob.zip`, made at each stop and pause and read in by the next folder (2026-12-24 18:07) |
+| A law's videos | in a box of their own between class and controls; by themselves only for a class's central law once the dex has confirmed it (2026-12-24 18:07) |
 | The end of a video | seen from its curves, no words on the picture (2026-12-24 17:09), from 1147 |
 | Which engine runs a study | the one its design names, from 198 on the vector engine, from the folder's first run (2026-12-23 11:46); a folder begun before keeps Rust |
 | Comparing two dexes | a page, every row listed, from 1101 (2026-12-18 10:04; 2026-12-19 01:10) |
