@@ -139,8 +139,9 @@ def validate_limits(spec: dict) -> list[str]:
         if lo is not None and hi is not None and lo >= hi:
             problems.append("limits.mean_degree_window.min must be below max")
     from graph_scale_dynamics.operations import limit_sweeps
+    from graph_scale_dynamics.scaleflow import settled
     from graph_scale_dynamics.scheduling import fleet_engine
-    problems.extend(fleet_engine.problems(raw) + proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw) + limit_sweeps.problems(raw))
+    problems.extend(settled.problems(raw) + fleet_engine.problems(raw) + proved_starts.problems(raw) + spent_budgets.problems(raw) + told_ends.problems(raw) + limit_sweeps.problems(raw))
     floor = _finite(raw.get("connectivity_floor"), None)
     if floor is None or not 0.0 < floor <= 1.0:
         problems.append("limits.connectivity_floor must be a number in (0, 1]")

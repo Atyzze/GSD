@@ -169,6 +169,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     filmed = ticks.run(repo, log, ticks.CRAFTED, lambda: hand_crafted.keep(repo), event="hand_crafted_failed")
     if filmed:
         log.write("hand_crafted", films_asked=filmed)
+    from graph_scale_dynamics.operations import to_the_end
+    carried = ticks.run(repo, log, ticks.TO_THE_END, lambda: to_the_end.tick(repo), event="to_the_end_failed")
+    if carried:
+        log.write("to_the_end", asked=carried["asked"], waiting=carried["waiting"])
     dex_pass(repo, log, root, blobs)
 
 

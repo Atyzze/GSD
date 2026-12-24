@@ -113,6 +113,7 @@ CERTIFICATE_OVERRIDES = ("equilibration_connected_delta_floor", "equilibration_c
 
 def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None,
                     candidate_spec: dict | None = None) -> dict:
+    from graph_scale_dynamics.scaleflow import settled
     from graph_scale_dynamics.scheduling import run_length_floor
     policy = dict(campaign_spec.get("policy") or {})
     sampling = dict(campaign_spec.get("sampling_contract") or {})
@@ -136,7 +137,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         **({"seed_policy": seed_policy_of(sampling)} if seed_policy_of(sampling) else {}),
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
-        **run_length_floor.of_policy(campaign_spec, n), **told_ends.of_policy(campaign_spec),
+        **run_length_floor.of_policy(campaign_spec, n), **told_ends.of_policy(campaign_spec), **settled.of_limits(campaign_spec),
     }
 
 

@@ -607,6 +607,11 @@ law, ten minutes of one core, 125 core hours for 750 laws, 16 hours of 8 workers
 engine made 56 runs here the same as rust`), and where it does not make them, or the processor lacks AVX-512, they say that every run is made by Rust. The program puts `lattice_lock_laws.json`, 13 laws made to lock lattices that no law of the dex locks, into `import/` itself, once. New laws are drawn whenever
 nothing else waits. Home's Workers name a sweep "its limits". A class's page and a law's page show what was found. `python3 tools/study_198_reading.py <bundle>` reads W1 to W7.
 
+**Study 199, every chain to its own end** (committed at 1144): in a new, empty folder on 1144 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 199`. The dex is run again
+first, every law of it that is not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. No chain is ended by time or by work. One that has not settled after its first run goes on in
+further rounds, the one that ran least first; the System page, "Chains carried on to their end", says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
+dex is what 199 reads in. 199 sweeps no limits; a dex brings those 198 found. `python3 tools/study_199_reading.py <log>` reads X1 to X4.
+
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
 the zone's workers now; the next, who runs now against the zone's share. In the rings table, "running", "queued" and

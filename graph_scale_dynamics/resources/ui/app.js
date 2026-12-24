@@ -1589,6 +1589,21 @@ function renderWorkAccounting(d){
 let capacityBusy=false,capacityAt=0;
 async function refreshCapacity(){const host=document.getElementById('dashboardCapacity');if(!host||capacityBusy||Date.now()-capacityAt<8000)return;capacityBusy=true;
   try{const C=await get('/api/capacity');capacityAt=Date.now();renderCapacity(host,C)}catch(e){host.innerHTML=`<div class=muted>dashboard capacity unavailable: ${esc(String(e.message||e))}</div>`}finally{capacityBusy=false}}
+let toTheEndBusy=false,toTheEndAt=0,toTheEndNote='';
+async function refreshToTheEnd(){const host=document.getElementById('toTheEnd');if(!host||toTheEndBusy||Date.now()-toTheEndAt<8000)return;toTheEndBusy=true;
+  try{const E=await get('/api/focus/to-the-end');toTheEndAt=Date.now();renderToTheEnd(host,E)}catch(e){host.innerHTML=`<div class=muted>not read: ${esc(String(e.message||e))}</div>`}finally{toTheEndBusy=false}}
+function shareWords(share){return share===0?'off':share===1?'all':`1 in ${Math.round(1/share)}`}
+function renderToTheEnd(host,E){
+  const num=x=>Number(x||0).toLocaleString('en-US');
+  const done=E.ended||{},waiting=(E.queued||0)+(E.owed||0),shares=(E.shares||[]).includes(E.share)?E.shares:[...(E.shares||[]),E.share];
+  const buttons=shares.map(s=>`<button type=button class="gsd-control${s===E.share?' active':''}" data-admin-write data-end-share="${esc(s)}" aria-pressed="${s===E.share}">${esc(shareWords(s))}</button>`).join('');
+  const now=E.share?`${num(E.running)} running of ${num(E.at_once)} at once \u00b7 ${num(waiting)} waiting`:`off \u00b7 ${num(E.running)} still running \u00b7 ${num(E.owed||0)} stand unsettled`;
+  const so=`${num(done.chains||0)} carried on so far, in ${num(done.rounds||0)} rounds: ${num(done.at_rest||0)} have settled, ${num(done.at_the_cap||0)} hit the degree cap, ${num(done.not_yet||0)} go on in a later round${E.failed?`, <span class=warn>${num(E.failed)} failed</span>`:''}`;
+  host.innerHTML=`<div class=toolbar title="${esc(E.said||'')}"><span class=muted>share of the workers</span>${buttons}</div><div id=toTheEndStatus class=muted>${now}<br>${so}${toTheEndNote?` \u00b7 <span class=warn>${esc(toTheEndNote)}</span>`:''}</div>`;
+  for(const b of host.querySelectorAll('[data-end-share]'))b.onclick=()=>setToTheEnd(Number(b.dataset.endShare))}
+async function setToTheEnd(share){const host=document.getElementById('toTheEnd');toTheEndNote='';
+  try{const E=(await SYS.postJson('/api/focus',{do:'to_the_end',share})).to_the_end;toTheEndAt=Date.now();if(E.let_go)toTheEndNote=`${E.let_go} queued let go`;renderToTheEnd(host,E)}
+  catch(e){toTheEndNote=String((e&&e.message)||e);const s=document.getElementById('toTheEndStatus');if(s)s.innerHTML=`<span class=warn>${esc(toTheEndNote)}</span>`}}
 function capacityRow(label,used,limit,about){const share=limit>0?(+used||0)/limit:0,cls=share>=1?'bad':share>=0.75?'warn':'';return `<tr><td>${esc(label)}</td><td class="${cls}" style="text-align:right;font-variant-numeric:tabular-nums">${used==null?'—':esc(String(used))} of ${esc(String(limit))}</td><td class="muted">${esc(about)}</td></tr>`}
 function renderCapacity(host,C){if(!C||!C.slots){host.innerHTML=`<div class=muted>${esc((C&&C.error)||'no reading of the dashboard\'s capacity')}</div>`;return}
   const d=C.slots.dashboard||{},c=C.slots.control||{},t=C.request_threads,e=C.event_streams||{},w=(C.web||{}).connections,a=C.answers||{},r=C.refreshing||{};
@@ -1667,7 +1682,7 @@ function renderSystem(d){
   renderWorkAccounting(d);
   document.getElementById('identity').innerHTML=`Build <b>${esc(v.build)}</b> · runtime fingerprint <b>${esc(cfg.runtimeFingerprint||v.build_id||'')}</b><br>engine ${esc(v.engine||'')} · analysis ${esc(v.analysis||'')} · policy ${esc(v.policy||'')} · environment ${esc(v.environment_id||'')}`;
   refreshMemoryLedger();
-  refreshCapacity();if(!studyNowHeld)refreshStudy();
+  refreshCapacity();refreshToTheEnd();if(!studyNowHeld)refreshStudy();
   const bottleneck=document.getElementById('bottleneck');if(bottleneck){
     const scratch=io.scratch_backend||{},dbio=io.database||{},cls=cap.severity==='warning'?'warn':(cap.severity==='error'?'bad':'');
     const scratchName=scratch.path?(scratch.tmpfs?`tmpfs · ${scratch.mount_path||scratch.path}`:`persistent fallback · ${scratch.mount_path||scratch.path}`):'unavailable';

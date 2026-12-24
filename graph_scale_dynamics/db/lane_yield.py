@@ -41,9 +41,9 @@ def mode_yield_reason(repo, job: dict) -> str | None:
 
 
 def _mode_reason(repo, job: dict) -> str | None:
-    from graph_scale_dynamics.operations import modes
+    from graph_scale_dynamics.operations import modes, to_the_end
     mode = modes.here(repo)
-    if mode is None:
+    if mode is None or (mode["mode"] != modes.PUSH and to_the_end.is_carried(job)):
         return None
     if str(job.get("campaign_id")) not in {str(c) for c in mode["campaigns"]}:
         return MODE_YIELD_REASON

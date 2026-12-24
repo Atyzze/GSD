@@ -1,0 +1,33 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "199",
+ "committed_utc": "2026-12-23T22:20:00Z",
+ "committed_before": "study 199's first start in its own folder; the rule that ends a chain tried in the sandbox on law a283415b at N=64 and on blind laws of another search seed",
+ "design": "graph_scale_dynamics/resources/readings/study_199_design.json",
+ "design_sha256": "a1a70a1e89ca694ec6d5dd9de195b0a35e2de3ba7e2fbd28c8d851656641a9c8",
+ "question": "Does every chain reach an end of its own, and what of the dex holds once it has?",
+ "read_on": "a log of 199's folder, by tools/study_199_reading.py <log>. X2 to X4 fail at their first exception, at any log; X1 stays open while a chain goes on, and says how many do",
+ "predictions": {
+  "X1": "every chain settles or hits the degree cap in the end: none is ended by time, by work or by a length, and none that has not settled is left without a run to come",
+  "X2": "law a283415b, where the dex read in holds it, settles at N=64 only as the closed square lattice, 2 edges a node and 4 at each, from all eight starts",
+  "X3": "a chain of the dex that ends here at its record's own length is its record's to the bit",
+  "X4": "197's V1, V3, V4 and V5 hold on this folder's runs"
+ },
+ "bars": {
+  "X2": {
+   "law": "a283415b",
+   "sizes": [
+    64
+   ],
+   "starts": 8,
+   "links_a_node": 4
+  }
+ },
+ "bars_from": "zero where a wrong call is possible. X2 from the sandbox: every chain of the law let run at N=64 so far ended on the lowest energy its terms allow",
+ "reported": {
+  "runs": "how many runs each chain took and the core hours of each round, and the chains that ran longest",
+  "classes": "which laws of the dex change their class, on the Dex page of the folder and by setting its dex beside the one read in (tools/landscape.py)",
+  "larger": "how the same law ends at N=256 to 4,096, where no chain was let run to its end before"
+ },
+ "what_follows": "X1 holds a chain open for days: it is looked at by itself, filmed, and named. X2 fails: the rule ends a chain before its end, and it is mended before anything else of the study is read. X3 fails: the runs are not the record's, and the cause comes first. X4 fails: as 197 says"
+}

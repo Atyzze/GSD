@@ -16,8 +16,8 @@ SEEDS_AT_ONCE = 4
 NOTE_LENGTH = 300
 STOPPED = "its hand-crafted runs were stopped on the Custom page"
 SAID = ("a law written by hand on the Custom page or the command line, most often another law with a coupling, a term or its temperature changed; it is "
-        "kept under its own fingerprint, held in the push's campaign, run from every start chosen at every size chosen, each run with the work a film "
-        "may spend rather than the fleet's first budget, and each run is filmed to its chain's end once it is in")
+        "kept under its own fingerprint, held in the push's campaign, run from every start chosen at every size chosen, each run first with the work a film "
+        "may spend rather than the fleet's first budget and then in further rounds until its chain has settled (`operations/to_the_end.py`), and each run is filmed once it is in")
 BLANK = {"dsl_version": 1, "init": "empty",
          "terms": [{"op": "degree_anchor", "params": {"k": 4}, "coeff": {"c0": 1.0, "scale": "one"}}],
          "dynamics": {"kind": "equilibrium", "beta": 4.0, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}, "sweeps": 250}}
@@ -154,7 +154,7 @@ def budget_scale(spec: dict, n: int) -> float:
 @study_mutation
 def press(repo, body: dict) -> dict:
     from graph_scale_dynamics.dsl import dsl
-    from graph_scale_dynamics.operations import focus, push, push_ladder, push_reach
+    from graph_scale_dynamics.operations import focus, push, push_ladder, push_reach, to_the_end
     from graph_scale_dynamics.scheduling.job_creation import starts_asked
     state = focus._loaded(repo)
     base, before = _spec_held(repo, body["from"]) if body.get("from") else (None, None)
@@ -183,7 +183,7 @@ def press(repo, body: dict) -> dict:
             taken = (ran.get((start, n)) or {}).get("asked") or set()
             free = [seed for seed in range(len(taken) + seeds) if seed not in taken][:seeds]
             made += int(store.enqueue_seeds(campaign, law, n, seeds=len(free), queue_order=0, named=free, starts=[start], by=asked_by(law),
-                                            budget_scale=budget_scale(store.spec, n)) or 0)
+                                            budget_scale=budget_scale(store.spec, n), execution={"one_shot": to_the_end.one_shot(store.spec, n, law, spec)}) or 0)
             runs += [[n, start, seed] for seed in free]
     held = document(repo)
     entry = next((one for one in held["laws"] if one["law"] == law), None)

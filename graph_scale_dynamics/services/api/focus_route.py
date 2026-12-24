@@ -177,6 +177,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
     if do in ("craft", "craft_stop"):
         from graph_scale_dynamics.operations import hand_crafted
         return {"ok": True, "did": do, "crafted": hand_crafted.press(repo, body) if do == "craft" else hand_crafted.stop(repo, str(body.get("law") or ""))}
+    if do == "to_the_end":
+        from graph_scale_dynamics.operations import to_the_end
+        return {"ok": True, "did": do, "to_the_end": to_the_end.press(repo, body.get("share"))}
     if do == "bring_back":
         from graph_scale_dynamics.operations import retired
         return {"ok": True, "did": do, **retired.pressed(repo, body.get("laws"), import_folder())}
@@ -269,10 +272,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
     if parts not in (["api", "focus"], ["api", "focus", "top"], ["api", "focus", "law"], ["api", "focus", "law-now"], ["api", "focus", "dex-law"],
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
-                     ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"]):
+                     ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -289,6 +292,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "craft":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.reading(repo, (asked.get("law") or [""])[0].strip() or None))
+            if parts[-1] == "to-the-end":
+                from graph_scale_dynamics.operations import to_the_end
+                return handler._json(to_the_end.reading(repo))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))

@@ -9,7 +9,7 @@ NOT_AT_REST, AT_CEILING, BUDGET, DEGREE_CAP, NOT_RECORDED = (
 REFUSALS = (NOT_AT_REST, AT_CEILING, BUDGET, DEGREE_CAP, NOT_RECORDED)
 WORDS = {NOT_AT_REST: "not at rest", AT_CEILING: "at the ceiling", BUDGET: "stopped by its budget",
          DEGREE_CAP: "at the mean-degree cap", NOT_RECORDED: "no record of how its run ended"}
-STILL_MOVING = frozenset({"NOT_AT_REST", "STRUCTURAL_TREND"})
+STILL_MOVING = frozenset({"NOT_AT_REST", "STRUCTURAL_TREND", "STILL_CHANGING"})
 FROZEN_CHECKS = 2
 
 

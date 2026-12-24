@@ -733,7 +733,8 @@ class DecisionStore:
     def enqueue_seeds(self, campaign_id: str, law: str, n: int, *, seeds: int,
                       queue_order: int, longer: bool = False, budget_scale: float = 1.0,
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
-                      starts: list[str] | None = None, to_length: int | None = None, execution: dict | None = None) -> int:
+                      starts: list[str] | None = None, to_length: int | None = None, execution: dict | None = None,
+                      carried: dict | None = None) -> int:
         from graph_scale_dynamics.operations import dex_level
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, starts_asked
         if by == "decider" and dex_level.waits(self.repo, campaign_id, n):
@@ -751,6 +752,8 @@ class DecisionStore:
                                                queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
                                                **how, **stretched) or 0)
 
+        if carried is not None:
+            return ask(wanted, starts=starts, **carried)
         if not longer:
             done = {(int(row["seed"]), str(row["start"])) for row in self.repo.conn.execute(
                 "SELECT seed, start FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' AND status='done'",
