@@ -65,7 +65,7 @@ class JobStore(HeldWork):
     def claim_job(self, owner: str, kinds: tuple[str, ...], lease_seconds: int = 60,
                   max_n: int | None = None, campaigns: tuple[str, ...] | None = None,
                   order: str = "priority", min_n: int | None = None, job_id: str | None = None,
-                  under: int | None = None) -> dict | None:
+                  under: int | None = None, laws: tuple[str, ...] | None = None) -> dict | None:
         marks = ",".join("?" for _ in kinds)
         now = utc_now()
         clauses = ["j.status='queued'", f"j.kind IN ({marks})", "c.status='active'",
@@ -99,6 +99,9 @@ class JobStore(HeldWork):
             campaign_marks = ",".join("?" for _ in campaigns)
             clauses.append(f"j.campaign_id IN ({campaign_marks})")
             params.extend(campaigns)
+        if laws is not None:
+            clauses.append(f"j.candidate_id IN ({','.join('?' for _ in laws) or 'NULL'})")
+            params.extend(laws)
         from graph_scale_dynamics.db.decision_store import QUEUE_RANK_STEP
         ordering = (
             "RANDOM()" if order == "random" else

@@ -198,9 +198,20 @@ def seed(repo, folder: Path | None, names) -> dict:
             seeded.append(study_seed.seed(repo, path))
         except ValueError as exc:
             failed.append({"name": path.name, "why": str(exc)})
+    note_whose(repo)
     if failed and not seeded:
         raise ValueError("; ".join(f"{f['name']}: {f['why']}" for f in failed))
     return {"seeded": seeded, "failed": failed}
+
+
+def note_whose(repo) -> bool:
+    from graph_scale_dynamics.operations import focus, hand_fed, study_seed
+    from graph_scale_dynamics.scheduling import pressed
+    given = {study_seed.name_of(name) for name in json.loads(repo.get_flag(hand_fed.GIVEN, "") or "[]")}
+    return pressed.note_files(repo, [
+        {"name": record["bundle"], "campaign": str(record["campaign"]), "asked": max(str(record.get(key) or "") for key in ("at", "read_again", "chosen_again_utc")),
+         "laws": sorted({*(record.get("laws") or {}), *(record.get("laws_only") or {})})}
+        for record in study_seed.records(focus.load(repo)) if study_seed.selected(record) and record.get("campaign") and str(record["bundle"]) not in given])
 
 
 SEEN = "import_seen"
@@ -285,6 +296,7 @@ def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read
             done.append({"bundle": name, "refused": f"it cannot be read: {read.get('why')}"[:300]})
     done += dex.absorb(repo, Path(folder), steady=still, studies=True, again=again)
     _note_seen(repo, set(here))
+    note_whose(repo)
     return done
 
 
@@ -308,5 +320,5 @@ def _note_seen(repo, here: set[str]) -> None:
         focus.save(repo, state)
 
 
-__all__ = ["CONTRACT", "FOLDER", "READS", "READ_VERSION", "SEEN", "STEADY", "settle", "stamps_of", "folder_of", "is_bundle", "listing", "named",
+__all__ = ["CONTRACT", "FOLDER", "READS", "READ_VERSION", "SEEN", "STEADY", "settle", "stamps_of", "folder_of", "is_bundle", "listing", "named", "note_whose",
            "price_of", "read_one", "seed"]

@@ -68,9 +68,12 @@ def mode_yield_reason(repo, job: dict) -> str | None:
     if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None:
         return None
     by_hand = by_hand_reason(repo, job)
-    if by_hand is not None or pressed.is_pressed(job):
+    if by_hand is not None:
         return by_hand
-    return _mode_reason(repo, job) or pressed.room_reason(repo, job) or longer_runs.makes_way(repo, job)
+    if pressed.is_pressed(job):
+        return pressed.room_reason(repo, job)
+    of_the_mode = None if pressed.file_of(repo, job) is not None else _mode_reason(repo, job)
+    return of_the_mode or pressed.room_reason(repo, job) or longer_runs.makes_way(repo, job)
 
 
 def _mode_reason(repo, job: dict) -> str | None:

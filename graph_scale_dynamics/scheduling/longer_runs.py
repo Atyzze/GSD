@@ -50,28 +50,32 @@ def full(repo) -> bool:
     return (found := len(running(repo))) > 0 and found >= most(repo)
 
 
-def _claimable(repo, which: str, columns: str, tail: str) -> list[dict]:
+def _claimable(repo, which: str, columns: str, tail: str, file: dict | None = None) -> list[dict]:
+    from graph_scale_dynamics.db.lane_yield import not_held
     from graph_scale_dynamics.db.repo_jobs import SMALLER_SIZES_ENDED
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
     from graph_scale_dynamics.domain.model import utc_now
+    from graph_scale_dynamics.scheduling import pressed
+    (free, held), (of_file, params) = not_held(repo), pressed.of_file(file) if file is not None else ("TRUE", ())
     return [dict(row) for row in repo.conn.execute(
         f"SELECT {columns} FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id "
         f"WHERE j.kind='simulate' AND j.status='queued' AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
-        f"AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {which} AND {SMALLER_SIZES_ENDED} {tail}", (*TERMINAL_STATES, utc_now())).fetchall()]
+        f"AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {free} AND {of_file} AND {which} AND {SMALLER_SIZES_ENDED} {tail}",
+        (*TERMINAL_STATES, utc_now(), *held, *params)).fetchall()]
 
 
-def others_waiting(repo, at_most: int = 1) -> int:
-    return len(_claimable(repo, not_longer_sql(repo), "j.job_id", f"LIMIT {int(at_most)}"))
+def others_waiting(repo, at_most: int = 1, file: dict | None = None) -> int:
+    return len(_claimable(repo, not_longer_sql(repo), "j.job_id", f"LIMIT {int(at_most)}", file))
 
 
 def held_back(repo) -> bool:
     return full(repo) and others_waiting(repo) > 0
 
 
-def waiting(repo) -> list[dict]:
+def waiting(repo, file: dict | None = None) -> list[dict]:
     if getattr(repo, "conn", None) is None or not long_from(repo):
         return []
-    return _claimable(repo, f"{OTHER_STAGE_SQL} AND NOT {not_longer_sql(repo)}", f"j.job_id, {BEFORE_SQL} AS seconds", "ORDER BY 2, j.created_utc, j.job_id")
+    return _claimable(repo, f"{OTHER_STAGE_SQL} AND NOT {not_longer_sql(repo)}", f"j.job_id, {BEFORE_SQL} AS seconds", "ORDER BY 2, j.created_utc, j.job_id", file)
 
 
 def reading(repo) -> dict | None:
@@ -86,6 +90,7 @@ def makes_way(repo, job: dict) -> str | None:
         return None
     from datetime import datetime, timezone
     from graph_scale_dynamics.operations.zone_live import seconds_since
+    from graph_scale_dynamics.scheduling import pressed
     if not long_from(repo):
         return None
     own = repo.conn.execute(f"SELECT {BEFORE_SQL} AS before, (SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS since "
@@ -98,9 +103,10 @@ def makes_way(repo, job: dict) -> str | None:
     over = len(now) - most(repo)
     if at is None or over < 0:
         return None
-    if over > 0 and at < over and at < others_waiting(repo, over) - free_workers(repo):
+    file = pressed.file_of(repo, job)
+    if over > 0 and at < over and at < others_waiting(repo, over, file) - free_workers(repo):
         return YIELD_REASON
-    behind = [row for row in waiting(repo) if float(row["seconds"]) < now[at]["seconds"]] if turn >= TURN_SECONDS else []
+    behind = [row for row in waiting(repo, file) if float(row["seconds"]) < now[at]["seconds"]] if turn >= TURN_SECONDS else []
     return YIELD_REASON if at < len(behind) - free_workers(repo) else None
 
 
