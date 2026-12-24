@@ -216,6 +216,28 @@ def test_a_run_whose_memory_is_refused_moves_no_other_run_for_it(host, monkeypat
     assert len(fleet.gave) == 1 and sorted(fleet.runs()) == sorted(older), "one try, and then the worker goes back to the run it was taken from"
 
 
+def test_a_waiting_seed_put_first_by_a_new_press_counts_as_pressed_now(host):
+    from graph_scale_dynamics.scheduling import pressed
+    repo, clock, fleet, _queue, press = host
+    fleet = fleet(2)
+    oldest = press(3)
+    clock.on(100)
+    newer = press(2)
+    clock.on(4)
+    fleet.settles()
+    assert sorted(fleet.runs()) == sorted(newer)
+    clock.on(100)
+    pressed.note_put_first(repo, [oldest[2]])
+    assert [row["job_id"] for row in pressed.waiting(repo)][0] == oldest[2]
+    [moved] = fleet.settles()
+    assert moved["took"] == oldest[2] and moved["gave"] in newer
+    clock.on(100)
+    assert fleet.settles() == []
+    fleet.ends(oldest[2])
+    pressed.note_put_first(repo, [])
+    assert pressed._document(repo, pressed.PUT_FIRST_FLAG)["jobs"] == {}, "and nothing is kept of a run that has ended"
+
+
 def _put_in(repo, folder, name: str, rows: list[dict]) -> None:
     from graph_scale_dynamics.operations import hand_fed, imports
     folder.mkdir(exist_ok=True)
