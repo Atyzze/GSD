@@ -36,6 +36,7 @@ const making = { attempt: 'film-a1-square-n64-s2', status: 'running', start: 'sq
       .replace(/__GSD_RUNTIME_FINGERPRINT__/g, 'f'.repeat(16)).replace(/__GSD_RUNTIME_SHORT__/g, 'ffffffff')
       .replace(/__GSD_HOME_HREF__/g, '/').replace(/__GSD_DEV_MODE__/g, 'false');
     const sent = [];
+    let busy = 1;
     const page = await browser.newPage({ viewport: { width: 1280, height: 1400 } });
     page.on('pageerror', (error) => failures.push(`an error in the page: ${String(error.message || error).slice(0, 200)}`));
     await page.route('**/*', async (route) => {
@@ -44,7 +45,7 @@ const making = { attempt: 'film-a1-square-n64-s2', status: 'running', start: 'sq
       const asset = path.join(uiDir, url.pathname.replace(/^\/assets\//, ''));
       if (url.pathname.startsWith('/assets/') && fs.existsSync(asset)) return route.fulfill({ path: asset });
       if (url.pathname.startsWith('/law/')) return route.fulfill({ contentType: 'text/html', body: html });
-      if (url.pathname === '/api/focus/film') { sent.push(url.searchParams.get('file')); return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) }); }
+      if (url.pathname === '/api/focus/film') { if (url.searchParams.get('file') === file(64, 'square', 1) && busy > 0) { busy -= 1; return json({ error: 'busy: 4 large answers are already being sent; ask again shortly', retryable: true }, 503); } sent.push(url.searchParams.get('file')); return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) }); }
       if (url.pathname === '/api/focus/law') return json({ law: LAW, focus: true, stamp: state.stamp, films: state.films });
       if (url.pathname === '/api/focus/law-now') return json({ law: LAW, stamp: state.stamp, films: state.films.films });
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { state.posted.push(JSON.parse(route.request().postData())); return json({ ok: true, said: '1 video asked for' }); }
@@ -60,7 +61,7 @@ const making = { attempt: 'film-a1-square-n64-s2', status: 'running', start: 'sq
     expect(tops[0] < tops[1] && tops[1] < tops[2], `the class, the videos, the controls, from top to bottom: ${tops}`);
     expect(await page.evaluate(() => document.querySelectorAll('#lawVideos .videos-size').length) === 2, 'one part for each size');
     await page.click('#videosPlay');
-    expect(await until(3), `one press plays every video of the law, of every size: ${await plays()}`);
+    expect(await until(3), `one press plays every video of the law, of every size, also the one the server was too busy to send at first: ${await plays()}`);
     expect((await page.textContent('#videosPlay')).includes('pause'), 'while they play the press says pause');
     expect([file(64, 'empty', 1), file(64, 'square', 1), file(256, 'empty', 1, 9000)].every((name) => sent.includes(name)) && !sent.includes(null), `each is played from its own file: ${sent}`);
     await page.evaluate(() => { window.held = [...document.querySelectorAll('#lawVideos video')]; });
