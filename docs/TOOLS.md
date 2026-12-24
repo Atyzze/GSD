@@ -460,6 +460,13 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
+## tools/study_201_reading.py
+
+Study 201's four bars (`study_201_criterion.json`, committed at 1146 before any start) on its log: **Q1** no run is recorded before it has settled or hit the degree cap; **Q2** law a283415b settles only as the closed square lattice, from all eight starts at N=64; **Q3** a run of the dex at its record's own length that
+never went quiet is its record to the bit; **Q4** 197's V1, V3, V4 and V5. Then what 200's reader tells, and at which sweep the runs of each size went quiet.
+
+    python3 tools/study_201_reading.py <log's folder | .zip> [--json <file>]
+
 ## tools/study_200_reading.py
 
 Study 200's four bars (`study_200_criterion.json`, committed at 1145 before any start) on its log: **Y1** no run is recorded before it has settled or hit the degree cap; **Y2** law a283415b settles only as the closed square lattice, from all eight starts at N=64;

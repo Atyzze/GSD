@@ -1,4 +1,4 @@
-# The next build is 1146
+# The next build is 1147
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -9,28 +9,19 @@ which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
 the data says, what is settled), this page, `docs/WHERE_WE_ARE.md`, `docs/LESSONS.md` ("From 1081"), `CLAUDE.md`. That is enough to answer the
 operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing under `docs/agent/past/` need be read first.
 
-**What the operator will send**: pictures of pages with what is wrong in them, and 200's, 199's and 198's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
+**What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1146: the quiet phase
+## 1147: faster still, and larger
 
-1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, once 33, nearly all of them refused moves.
+1146 makes no refused move while nearly every move is refused (`research/quiet_moves.py`, `services/worker/quiet_phase.py`; `docs/ARCHITECTURE.md`, "The quiet phase"): `a283415b` at N=64 ends in 3 to 30 s from every start where the vector engine takes up to half an hour. What is left, in the
+order of what it would save:
 
-**An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). Measured on
-`a283415b` on 2026-12-24, before either way was built:
+- **Past N=1,024.** A change costs about 1.5 ms at N=64, 5 at 256, 32 at 1,024 and 700 at 4,096, on the sandbox. At 4,096 nearly all of it is the swaps of two edges far from each other, each held by itself: their chance depends on the two edges' losses alone, and those take few values, so they can be
+  counted by pairs of losses. Then `quiet_phase.LARGEST` can rise.
+- **Graphs seen before.** At N=64 half the changes lead back to a graph held in memory; at N=256 one in fifty, because places far apart change on their own. A memory of places rather than of whole graphs would find them.
+- **The end by its share.** A run that wanders between a few graphs above the lowest energy still ends by the share of its moves taken ("level"); with the chance of each move known it could be told whether a way down is open.
 
-- **Every move it takes late is a swap.** From the random start, seed 1, at N=64: in the doubling to 512,000 sweeps, which ended on the lowest energy, it took 712 swaps of 2.2 million tried, and none of 13.9 million additions and
-  deletions. Nine in ten of the swaps it took in the whole run changed the energy by nothing. So it does not wait for a rare rise: it wanders over graphs of one energy until it finds the way down.
-- **How long it waits**: 20,900 moves tried for one taken at N=64 and 11,300 at N=256 early on, some 400,000 at N=256 after 35 million sweeps.
-- **The heat bath does not do it**: it adds and deletes and never swaps, and stands at -3.59 to -3.81 a node where the engine reaches -4.0.
-
-**Begun after 1145** (`research/quiet_moves.py` and `.c`, branch `build-1146`): the engine's own law of motion with no refused move made. Every move the graph can take is held with its chance (a swap pairs two edges anew: 16,256 of them at N=64, 262,000 at N=256; this page
-said 241,000 at N=64, wrongly), the number of refused tries before the next one is drawn, and after it only what is near is weighed again. Every chance is the engine's by a full count on 16 random laws of all 13 drawn terms, local moves and zero temperature among them; it stands at
-each graph of five nodes as often as its energy says. On `a283415b` from an unfinished graph: six of six seeds at N=64 on the lowest energy within 10 million sweeps, as the engine; two at N=256 at -3.92 and -3.89 a node after 33 million, where the operator's two videos stood at -3.90
-and -3.94 after 35 million, and at -3.96 and -3.94 after 520 and 253 million, still falling, in 7 minutes of one core each (the vector engine makes 64,000 sweeps in about 5 s on the operator's machine: 520 million would take it 11 hours).
-**What is left**: give it the shape of an engine (`services/worker/engine_registry.py`: state, counts, its own random source named in the record), a rule for when a run changes over, and a study that asks for it (201; 200's Y3 wants its runs to the bit). It is slower than the engines while one
-move in a few thousand is taken.
-
-**Read first, if a log of 200 has come**: `tools/study_200_reading.py` (199's: `tools/study_199_reading.py`), then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
+**Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
 
 **What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
 engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days
@@ -45,7 +36,7 @@ its law's page, which nothing does yet.
 **Asked on 2026-12-23, not made.** *A law's address* (14:58): `/law/<hash>`, as `/class/<n>` is, in place of `/candidate?candidate=<hash>`, the old one still read.
 **What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
 Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
-**The dashboard's passphrase login** (19:30, no rush, 1146's): after it the page says admin and its buttons can be pressed, but a press answers "refused: not found"; by the host's own socket the same press works.
+**The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.
 
 **The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
 not over a folder that runs.
@@ -78,6 +69,7 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 | study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
 |---|---|---|
+| 201 (1146) | 200 with `limits.quiet_phase`, no hand-fed laws, a search seed of its own | Q1 to Q4: as Y1 to Y4, Q3 only of runs that never went quiet |
 | 200 (1145) | 199 with `limits.one_run`, `ladder.passes` 3, a search seed of its own, a dex read in | Y1 to Y4; Y2 is `a283415b` at N=64, the closed square lattice from all eight starts |
 | 199 (1144) | 198 with `limits.settles_by`, without `limit_sweeps_share` and `moving_starts_run_to` | X1 to X4 |
 | 198 (1139) | 197 with `limits.limit_sweeps_share` a half and `limits.runs_on_engine` vector | W1 to W7; stopped, read at 1145 |

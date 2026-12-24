@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1145
+# Handoff: the state of GSD at build 1146
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -8,15 +8,15 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's
   words for now (2026-12-24 03:09, 03:32): every run "properly thermalized until the end", the dex confirmed so and by eye, "and then once all confirmed, can do endless speed optimizations afterwards".
-- **Study 200 comes next, in a new folder** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); nothing is recorded before its graph has settled, and long runs share a quarter of the workers while anything else can be taken
-  (`docs/ARCHITECTURE.md`, "One run a seed"). A film adds no sweep to a run.
-- **Study 199 runs since 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
+- **Study 201 comes next, in a new folder** (1146): 200 with `limits.quiet_phase`. To N=1,024 a run makes no refused move while nearly all would be refused (`services/worker/quiet_phase.py`), and none ends for standing still above the lowest energy of its law (`docs/ARCHITECTURE.md`, "The quiet phase").
+- **Study 200 runs since 2026-12-24 07:40** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); long runs share a quarter of the workers while anything else can be taken. Known of it: it ends about one in fifteen of `a283415b`'s seeds at N=64 too early.
+- **Study 199 ran before it, from the night of 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
   first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "The studies committed").
 - **Before it**: 198 (1139) is stopped, its log read at 1145 (`docs/build_notes/BUILD1145_NOTES.md`); 197 was never started; 196 closed on 2026-12-23 on its only bundle (`docs/agent/past/STUDY_196_READING.md`); 195 ended and holds its eight bars
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
   (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1145 and start study 200; to run 169's race (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
+- **What waits on the operator**: to merge 1146 and start study 201; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 
@@ -26,8 +26,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
 - **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
   the dex's work is `/dex/work`.
-- **A film** (`research/film.py`, `gsd-film-6`) is a seed run again on the fleet's engine, no sweep past its run, refused where its end is not its record's. It stops and goes on, can be cancelled, and gives its place only to a seed that can start now; the
+- **A film** (`research/film.py`, `gsd-film-7`) is a seed run again on the fleet's engine, no sweep past its run, slower where its degree distribution changes most (`research/film_pace.py`), refused where its end is not its record's. It stops and goes on, can be cancelled, and gives its place only to a seed that can start now; the
   folder makes those of the dex's even laws by itself (`operations/own_films.py`, 1145). Any name in `video/` that ends as it was named counts.
+- **A law written on the Custom page** is saved and uploaded as a file `import/` reads, and joins the dex by itself where no law ends as it does at N=1,024 (1146). A file taken out of `import/` stops its runs. No study from 201 on puts a law there.
 - **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
   finished run is set beside it. **It is in shadow but for one**: 197 asks for `proved_starts_run_short`, so a start that cannot move ends after two shortest lengths (about 2% of the hours of 195).
   `runs_end_as_told` is asked by none.

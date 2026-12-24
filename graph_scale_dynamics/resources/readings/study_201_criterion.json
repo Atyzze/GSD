@@ -1,10 +1,10 @@
 {
  "contract": "gsd-study-criterion-1",
  "study": "201",
- "committed_utc": "2026-12-24T08:16:00Z",
+ "committed_utc": "2026-12-24T08:30:00Z",
  "committed_before": "study 201's first start; law a283415b was tried in the sandbox on seeds 300 to 311, none of them the study's",
  "design": "graph_scale_dynamics/resources/readings/study_201_design.json",
- "design_sha256": "4f89f455196cdd63c0b7e699b699cd237a427309424dd9052c21deba1b7e664a",
+ "design_sha256": "ee216bd4cb3a852d5a303705a1eea156e78c97ae48b4f613e9fee1cc2a2bb881",
  "question": "Does every seed end by itself, none for standing still above its lowest energy, and what of the dex holds?",
  "read_on": "a log of 201's folder, by tools/study_201_reading.py <log>. Q1 to Q4 fail at their first exception, at any log; Q1 and Q2 stay open while a seed they ask for is running",
  "predictions": {
