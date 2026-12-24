@@ -1,7 +1,7 @@
 # Five builders and one who merges
 
-The operator, 2026-12-24 18:07: "perhaps we want to let 8 different agents all work on their own part for it? so for that, they each need to get their own instruction set that doesnt collide with the others theirs"; 18:08: "how many concurrent build agents would be ideal". And 18:40, to the session that merges: "how about you become the manager of the other 5 agents that you instantiate for me?" So five, started and checked by it: the work falls into five parts
-that share no file, and every part that goes in needs a whole gate after it (about 45 minutes on two cores), one after the other.
+The operator, 2026-12-24 18:07: "perhaps we want to let 8 different agents all work on their own part for it? so for that, they each need to get their own instruction set that doesnt collide with the others theirs"; 18:08: "how many concurrent build agents would be ideal". So five: the work falls into five parts that share no file, and every part that goes in needs a whole gate after it (about 45 minutes on two cores), one after the other.
+At 18:40 the session that merges began all five; at 19:05, since they shared its two cores: "lets put you into merge mode and then give me 4 handover documents, 1 for each agent that i'll start each in a new conversation". So study 202 stays with the session that merges, and the other four each have a conversation and a machine of their own.
 
 | who | brief | its branch |
 |---|---|---|
@@ -9,8 +9,8 @@ that share no file, and every part that goes in needs a whole gate after it (abo
 | fewer changes | `docs/agent/briefs/FEWER_CHANGES.md` | `fewer-changes` |
 | the pictures | `docs/agent/briefs/PICTURES.md` | `pictures` |
 | the operator's work | `docs/agent/briefs/OPERATORS_WORK.md` | `operators-work` |
-| study 202 | `docs/agent/briefs/STUDY_202.md` | `study-202` |
-| who merges, and manages the five | this page, "Who merges" | `build-<N>` |
+| study 202, by who merges | `docs/agent/briefs/STUDY_202.md` | `study-202` |
+| who merges | this page, "Who merges" | `build-<N>` |
 
 ## Started again by hand, if one is lost
 
@@ -28,5 +28,5 @@ that share no file, and every part that goes in needs a whole gate after it (abo
 
 ## Who merges
 
-One session makes the builds (`CLAUDE.md`, "Several workers, one repository"), and it started the five. It reads each pull request before it takes it, one part a build, writes the shared pages and `tests/fixtures/`, runs the whole gate, starts the released archive once, and opens the pull request the operator merges. It answers a builder's question where the operator's words
+One session makes the builds (`CLAUDE.md`, "Several workers, one repository"). A part marked ready for review is its sign to begin. It reads each pull request before it takes it, one part a build, writes the shared pages and `tests/fixtures/`, runs the whole gate, starts the released archive once, and opens the pull request the operator merges. It answers a builder's question where the operator's words
 already do, and brings the rest to the operator. Its files: everything no brief lists.
