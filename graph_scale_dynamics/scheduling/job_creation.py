@@ -139,7 +139,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
         **run_length_floor.of_policy(campaign_spec, n), **told_ends.of_policy(campaign_spec), **settled.of_limits(campaign_spec),
-        **quiet_phase.of_limits(campaign_spec),
+        **quiet_phase.of_limits(campaign_spec), **quiet_phase.without_probes_none_reads(campaign_spec, n),
     })
 
 

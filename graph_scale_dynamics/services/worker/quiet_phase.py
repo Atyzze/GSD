@@ -10,11 +10,14 @@ from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.research import quiet_moves as Q
 from graph_scale_dynamics.services.worker import quiet_engines
 
-KEY, CONTRACT = "quiet_phase", "gsd-quiet-phase-1"
+KEY, CONTRACT, SOONER = "quiet_phase", "gsd-quiet-phase-1", "gsd-quiet-phase-2"
+CONTRACTS = (CONTRACT, SOONER)
 LARGEST = 1024
 FROM_SWEEPS, LOOKS_A_DOUBLING = 1000, 8
 FEWEST_TRIES, SQUARE_TRIES, OTHER_TRIES = 40, 8, 1
 WEIGHED_IN = 2
+SOON_TRIES, SOON_NODES, SOON_TO, SOON_LARGER, SOON_DEGREE, SOON_DEGREE_OVERLAP = 5, 18, 256, 40, 12.0, 5.0
+PROBED_FROM = 256
 LONGEST = 2 ** 46
 AT_A_TIME, SECONDS_AT_A_TIME = 1 << 14, 2.0
 SINCE, STANDS = "quiet_since", "quiet_stands"
@@ -28,19 +31,21 @@ SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run
         f"weighing one change is worth, the run goes on to the next such look without making the refused moves (research/quiet_moves.py), and by the study's engine otherwise. A change is taken to be worth {FEWEST_TRIES} moves a node, "
         f"or {SQUARE_TRIES} times the square of the mean degree where the law counts squares ({OTHER_TRIES} times where it does not), whichever is more; and a graph is weighed only where the stretch to the next look is {WEIGHED_IN} changes long. The law of motion is the same, move by move; the random numbers of that stretch are a counter's, "
         f"keyed by the state of the run's own source. The looks stand at sweeps fixed beforehand, so a run stopped, saved or filmed is the same run. For graphs to {LARGEST:,} nodes. And no run ends for having stood still "
-        f"while its graph can still move and stands above the lowest energy of its law: it goes on, to {LONGEST:.0e} moves at the most, as its refused moves cost nothing")
+        f"while its graph can still move and stands above the lowest energy of its law: it goes on, to {LONGEST:.0e} moves at the most, as its refused moves cost nothing. {SOONER} is the same but for what a change is taken to be worth, since "
+        f"the sheet engine makes one at far less: {SOON_TRIES} tries a node, or a try a node for every {SOON_NODES} nodes, whichever is more, to {SOON_TO} nodes, and {SOON_LARGER} above, for a graph of mean degree {SOON_DEGREE:g} at the most ({SOON_DEGREE_OVERLAP:g} "
+        f"where the law counts the overlap of squares); denser ones as before. And below {PROBED_FROM} nodes, where no probe gives a number, a run is not probed along its way")
 
 
 def asked(one_shot: dict | None) -> bool:
     found = (one_shot or {}).get(KEY)
-    if found not in (None, CONTRACT):
-        raise ValueError(f"the quiet phase is made by {CONTRACT} in this build, not by {found!r}")
+    if found not in (None, *CONTRACTS):
+        raise ValueError(f"the quiet phase is made by {' or '.join(CONTRACTS)} in this build, not by {found!r}")
     return found is not None
 
 
-def _known() -> dict[str, str]:
+def _known() -> dict[str, tuple[str, ...]]:
     from graph_scale_dynamics.research.degree_screen import CHORDS_CONTRACT
-    return {KEY: CONTRACT, REPORT_KEY: REPORT_CONTRACT, LOWEST_KEY: CHORDS_CONTRACT}
+    return {KEY: CONTRACTS, REPORT_KEY: (REPORT_CONTRACT,), LOWEST_KEY: (CHORDS_CONTRACT,)}
 
 
 def of_limits(spec: dict | None) -> dict:
@@ -48,8 +53,12 @@ def of_limits(spec: dict | None) -> dict:
     return {key: limits[key] for key in _known() if limits.get(key) is not None}
 
 
+def without_probes_none_reads(spec: dict | None, n: int) -> dict:
+    return {"probe_share_along": 0.0} if of_limits(spec).get(KEY) == SOONER and int(n) < PROBED_FROM else {}
+
+
 def problems(limits: dict) -> list[str]:
-    wrong = [f"limits.{key} is {contract} in this build" for key, contract in _known().items() if limits.get(key) not in (None, contract)]
+    wrong = [f"limits.{key} is {' or '.join(contracts)} in this build" for key, contracts in _known().items() if limits.get(key) not in (None, *contracts)]
     if limits.get(REPORT_KEY) is not None and limits.get(KEY) is None:
         wrong.append(f"limits.{REPORT_KEY} needs limits.{KEY}: it is written beside what the quiet phase says of a run")
     return wrong
@@ -96,6 +105,13 @@ def looks(n: int, begin: int, end: int) -> list[int]:
         out += [at for part in range(LOOKS_A_DOUBLING) if begin <= (at := n * FROM_SWEEPS * 2 ** power * (LOOKS_A_DOUBLING + part) // LOOKS_A_DOUBLING) < end]
         power += 1
     return out
+
+
+def worth_a_change(spec: dict, n: int, edges: int, contract: str = CONTRACT) -> float:
+    dense = SOON_DEGREE_OVERLAP if any(term["op"] == "square_edge_overlap" for term in spec["terms"]) else SOON_DEGREE
+    if contract == CONTRACT or 2.0 * int(edges) / int(n) > dense:
+        return tries_a_change(spec, n, edges)
+    return int(n) * (max(float(SOON_TRIES), int(n) / SOON_NODES) if int(n) <= SOON_TO else float(SOON_LARGER))
 
 
 def tries_a_change(spec: dict, n: int, edges: int) -> float:
@@ -233,8 +249,8 @@ class Course:
 
 
 class QuietPhase:
-    def __init__(self, runner):
-        self.runner = runner
+    def __init__(self, runner, contract: str = CONTRACT):
+        self.runner, self.contract = runner, contract
 
     def __getattr__(self, name):
         return getattr(self.__dict__["runner"], name)
@@ -288,7 +304,7 @@ class QuietPhase:
 
     def _looked(self, ctx, held: dict, at: int, stands: dict | None, stop_file) -> tuple[dict | None, bool]:
         edges = Edges(ctx.n, held["state"].edge_list)
-        tries = tries_a_change(ctx.candidate_spec, ctx.n, len(edges.listed))
+        tries = worth_a_change(ctx.candidate_spec, ctx.n, len(edges.listed), self.contract)
         if stretch_from(ctx.n, at) < WEIGHED_IN * tries:
             return None, False
         begun = time.process_time()
@@ -403,13 +419,13 @@ class QuietPhase:
         part["parts"]["moves"] += done - at
 
 
-def over(name: str):
+def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
     from graph_scale_dynamics.services.worker import random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, QuietPhase(runner), draws, name), **given)
+        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, QuietPhase(runner, contract), draws, name), **given)
     return run_simulation
 
 
@@ -473,12 +489,12 @@ def report(envelope: dict, spec: dict) -> dict:
 def said_of(envelope: dict, spec: dict | None = None, one_shot: dict | None = None) -> dict | None:
     n = int(envelope["n"])
     found = [int(point[SINCE]) for chain in envelope["sampling_checkpoint"]["chains"] for point in chain["trajectory"] if SINCE in point]
-    return {"contract": CONTRACT, FROM_SWEEP: min(found) // n if found else None, **({REPORT: report(envelope, spec)} if reports(one_shot) and spec is not None else {})}
+    return {"contract": (one_shot or {}).get(KEY) or CONTRACT, FROM_SWEEP: min(found) // n if found else None, **({REPORT: report(envelope, spec)} if reports(one_shot) and spec is not None else {})}
 
 
 def simulate_of(name: str, one_shot: dict | None, plain=None):
     from graph_scale_dynamics.services.worker import engine_registry as R
-    return over(name) if asked(one_shot) else plain or R.simulate_of(name)
+    return over(name, one_shot[KEY]) if asked(one_shot) else plain or R.simulate_of(name)
 
 
-__all__ = ["CONTRACT", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]
+__all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

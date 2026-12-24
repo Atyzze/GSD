@@ -16,7 +16,7 @@
   "report": "limits.run_report, as in 202",
   "lowest": "limits.lowest_by, as in 202",
   "gates": "none stops a law",
-  "engine": "201's: the vector engine, and while nearly every move is refused the sheet engine (1149), compared with the quiet engine in every run",
+  "engine": "201's: the vector engine, and while nearly every move is refused the sheet engine (1149), compared with the quiet engine in every run. A run goes over to it from its first look on, at 1,000 sweeps, where it pays (gsd-quiet-phase-2, to a mean degree of 5 for a law that counts the overlap of squares): 201 and 202 wait until some 128 tries a node are refused between two changes. The law of motion is the same; the numbers drawn after that look are others, so a seed of 203 is not that seed of 202",
   "by_hand": "a press on a law's page or the Custom page runs before everything else",
   "films": "as in 201",
   "larger": "once a law is mapped at N=64 its edges are looked for again at N=256, beginning beside where they were, on 2 seeds from every start and 4 at an edge: whether they move with the size. The laws of the import folder are all mapped at 64 first"
@@ -216,7 +216,7 @@
   "runs_on_engine": "vector",
   "settles_by": "gsd-settled-1",
   "one_run": "gsd-one-run-1",
-  "quiet_phase": "gsd-quiet-phase-1",
+  "quiet_phase": "gsd-quiet-phase-2",
   "run_report": "gsd-run-report-1",
   "lowest_by": "gsd-floor-with-chords-1",
   "law_edges": "gsd-law-edges-1"

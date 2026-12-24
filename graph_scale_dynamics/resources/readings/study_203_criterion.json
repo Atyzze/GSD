@@ -4,7 +4,7 @@
  "committed_utc": "2026-12-24T21:54:33Z",
  "committed_before": "study 203's first start. Its seeds count up from 0; of law a283415b as drawn seeds 0 to 2 were run before, of the laws round it a few at N=64 while the first sweep was tried (docs/agent/HANDOVER_1147.md). A trial of the program ran a neighbour (beta 3.5, swaps 50%) with fewer steps and seeds",
  "design": "graph_scale_dynamics/resources/readings/study_203_design.json",
- "design_sha256": "4aea44756f989d227bf0140fca90426df9aea136404d0be7e1c13506c398e8d3",
+ "design_sha256": "a3f64fb025e796e3c47a2b6fb32a646d322910d8f7ab0dbafc9a8afd396483f6",
  "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
  "question": "How far can each weight of a law, the degree its anchor asks for, its temperature, its shares of swaps, additions and deletions and its locality be moved before what its seeds do is lost, and which law between those edges does the same soonest? Asked first of a283415b, which folds itself into closed sheets of squares.",
  "read_on": "a log of 203's folder, by tools/study_203_reading.py <log>",
