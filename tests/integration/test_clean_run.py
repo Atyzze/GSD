@@ -206,7 +206,7 @@ _NOT_THE_TREE = {".git", ".venv", "venv", "node_modules", "build", "dist",
 
 
 def test_no_orphan_html_ships():
-    served = {"index.html", "candidate.html"}
+    served = {"index.html", "candidate.html", "run.html"}
     found = {p.name for p in ROOT.rglob("*.html")
              if not _NOT_THE_TREE.intersection(p.relative_to(ROOT).parts)}
     assert found == served, f"unreachable HTML in the tree: {sorted(found - served)}"

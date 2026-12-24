@@ -539,6 +539,29 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .cls-films { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 12px; }
 .cls-film { margin: 0; width: 200px; font-size: 11px; }
 .cls-film video { width: 200px; background: #000; aspect-ratio: auto 1080 / 1350; display: block; border: 1px solid var(--line2); border-radius: 4px; }
+.law-videos .videos-all { display: block; margin: 6px 0 2px; }
+.videos-size + .videos-size { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line2); }
+.videos-size-head { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; }
+.videos-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.video-tile, .video-tile video { width: 100%; }
+.video-tile video { object-fit: contain; }
+.video-tile video:not(:hover):not(:focus)::-webkit-media-controls { opacity: 0; }
+.video-tile figcaption { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 3px; white-space: nowrap; }
+.video-start { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.video-presses { display: inline-flex; gap: 4px; }
+.video-presses .seed-more, .law-videos .seed-cancel { display: inline-flex; align-items: center; justify-content: center; margin: 0; background: none; border: 1px solid var(--line2); border-radius: 3px; color: var(--text); cursor: pointer; }
+.video-presses .seed-more:hover { border-color: var(--visual); color: var(--visual); }
+.video-so-far video { border-style: dashed; }
+.video-frame { box-sizing: border-box; width: 100%; aspect-ratio: 1080 / 1350; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #000; color: #d8dee9; border: 1px solid var(--visual); border-radius: 4px; }
+.video-frame .muted { color: #8e9aa7; }
+.video-bar { width: 70%; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--visual) 22%, transparent); overflow: hidden; }
+.video-bar > span { display: block; height: 100%; background: var(--visual); transition: width .8s; }
+.videos-none { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
+.videos-none-start { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; } .videos-none-start > .muted { margin-right: 3px; }
+.seed-more.seed-goes-on { border-style: dashed; }
+a.seed-watched { display: inline-flex; width: max-content; color: inherit; } a.seed-watched:hover .push-seed { outline: 1px solid var(--evolve); }
+.seed-more.seed-so-far { width: auto; padding: 0 6px; display: inline-flex; align-items: center; background: none; border: 1px solid color-mix(in srgb, var(--evolve) 55%, var(--line2)); border-radius: 3px; color: var(--evolve); text-decoration: none; font-size: 12px; font-weight: 400; }
+.seed-more.seed-failed { color: var(--amber); border-color: var(--amber); }
 @media (max-width: 900px) { .cls-table { display: block; overflow-x: auto; } .cls-end small { display: none; } .cls-table th, .cls-table td { padding: 3px 4px; } .cls-terms { min-width: 180px; } }
 .study-hours{display:flex;align-items:flex-end;gap:2px;height:46px;max-width:420px;margin:8px 0}
 .study-hours i{flex:1;background:var(--blue);border-radius:2px 2px 0 0}
