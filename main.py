@@ -1146,7 +1146,7 @@ def cmd_run(args):
     print(f"scratch: {entered}", flush=True)
     if (back := entered.get("restored")) is not None:
         print(f"scratch: {back['files']:,} file(s), {back['bytes'] / (1 << 30):.2f} GiB, moved back from "
-              f"var/scratch_parked, where its holder had parked them when the scratch sat idle"
+              f"var/scratch_parked, where the last stop had put them"
               + (f"; {back['left']:,} left there ({back['error']})" if back.get("left") else ""), flush=True)
     if refusal(entered):
         print(refusal(entered), file=sys.stderr, flush=True)
