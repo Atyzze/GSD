@@ -14,7 +14,7 @@ from tests.support.doubles import NullLog
 
 pytestmark = [pytest.mark.integration, pytest.mark.postgres]
 ROOT = Path(__file__).resolve().parents[2]
-STOP = 1.0
+LAW = 0.1
 CLOCKS = {"timing", "wall_seconds", "wall_seconds_so_far", "started_utc", "finished_utc", "resumed", "resource_usage", "seconds", "provenance", "execution_provenance", "cpu_speed"}
 
 
@@ -72,12 +72,15 @@ class Folder:
     def rows(self, which: str = "TRUE") -> list[dict]:
         return [dict(row) for row in self.repo.conn.execute(f"SELECT * FROM jobs WHERE kind='simulate' AND {which} ORDER BY n, seed, start").fetchall()]
 
-    def run(self, owner: str = "executor-0", *, stop_after: float | None = None) -> dict:
+    def run(self, owner: str = "executor-0", *, cut: bool = False) -> dict:
         from graph_scale_dynamics.services.worker import main as worker
         job = worker.claim_simulation_for_owner(self.repo, owner)
-        ends = None if stop_after is None else time.monotonic() + stop_after
-        worker.run_one(self.repo, self.blobs, self.log, owner, job, stop_requested=None if ends is None else lambda: time.monotonic() > ends)
+        worker.run_one(self.repo, self.blobs, self.log, owner, job, stop_requested=(lambda: self.saved(job["job_id"]) > 0) if cut else None)
         return dict(self.repo.conn.execute("SELECT * FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone())
+
+    def saved(self, job_id: str) -> int:
+        from graph_scale_dynamics.artifact_store.resume_state import read_resume_note
+        return int((read_resume_note(self.blobs.volatile_root, job_id) or read_resume_note(self.blobs.root, job_id) or {}).get("chunks") or 0)
 
     def ended(self, job_id: str) -> dict:
         row = self.repo.conn.execute("SELECT artifact_hash FROM artifact_retention JOIN artifacts USING(artifact_hash) WHERE producer_job=? AND storage_class='compact_simulation'", (job_id,)).fetchone()
@@ -101,6 +104,7 @@ def folders(postgres_schema_factory, tmp_path, monkeypatch):
     monkeypatch.setattr(M, "system_memory", lambda: M.MemorySnapshot(total=98746621952, available=60 * 10 ** 9))
     monkeypatch.setattr(worker, "predicted_claim_peak_bytes", lambda conn, **kw: 10 ** 8)
     monkeypatch.setattr(worker, "hard_process_limit_bytes", lambda spec, **kw: None)
+    monkeypatch.setattr(worker, "stop_current_child", lambda _staging: worker.terminate_current_child())
     monkeypatch.setattr(worker.ready_children, "start", lambda _kind, args, **_kw: Forked(args))
     made = []
 
@@ -116,8 +120,8 @@ def test_a_blob_holds_every_unfinished_run_and_the_state_of_each_that_began(fold
     from graph_scale_dynamics.operations import blob, held_runs
     old = folders()
     assert blob.write(old.repo, old.var, why=blob.AT_A_STOP) is None, "nothing unfinished, no file"
-    old.press(0.188203, [256], seeds=3)
-    begun = old.run(stop_after=STOP)
+    old.press(LAW, [256], seeds=3)
+    begun = old.run(cut=True)
     assert begun["status"] == "queued" and begun["lease_generation"] == 1
     waits = [row["job_id"] for row in old.rows("status='queued' AND lease_generation=0")]
     held_runs.pause(old.repo, waits[0])
@@ -136,9 +140,9 @@ def test_a_run_stopped_in_the_middle_and_moved_ends_as_the_run_that_was_never_st
     from graph_scale_dynamics.operations import blob
     whole, old, new = folders(), folders(), folders()
     for folder in (whole, old):
-        folder.press(0.188203, [64, 256], seeds=2)
+        folder.press(LAW, [64, 256], seeds=2)
     never_stopped = [whole.run() for _ in range(4)]
-    begun = [old.run(stop_after=STOP) for _ in range(4)]
+    begun = [old.run(cut=True) for _ in range(4)]
     assert len({row["job_id"] for row in begun}) < 4, "a stopped run is first in its press again"
     made = blob.write(old.repo, old.var, why=blob.AT_A_STOP)
     done = new.takes(blob.export_folder(old.var) / made["filename"])
@@ -154,3 +158,221 @@ def test_a_run_stopped_in_the_middle_and_moved_ends_as_the_run_that_was_never_st
         full = new.blobs.get_json(new.repo.conn.execute("SELECT result_artifact AS a FROM jobs WHERE job_id=?", (other["job_id"],)).fetchone()["a"])
         resumed += "resumed" in full["rung_terminal"] and "resume_refused" not in full
     assert resumed == made["counts"]["with_a_state"], "they went on; they did not begin again"
+
+
+def _moved(old, new, why: str | None = None) -> tuple[dict, dict]:
+    from graph_scale_dynamics.operations import blob
+    made = blob.write(old.repo, old.var, why=why or blob.AT_A_STOP)
+    return made, new.takes(blob.export_folder(old.var) / made["filename"])
+
+
+def _read_in(folder) -> dict:
+    from graph_scale_dynamics.operations import blob
+    [found] = blob.reading(folder.repo, folder.var)["read_in"]
+    return found
+
+
+def test_who_asked_and_when_and_what_was_paused_come_along_and_the_newest_still_goes_first(folders, monkeypatch):
+    from graph_scale_dynamics.db import repo_jobs
+    from graph_scale_dynamics.operations import blob, hand_crafted, held_runs
+    from graph_scale_dynamics.services.worker import main as worker
+    old, new = folders(), folders()
+    for at, beta in (("2026-12-24T10:00:00Z", 0.2), ("2026-12-24T11:00:00Z", 0.3), ("2026-12-24T12:00:00Z", 0.4)):
+        with monkeypatch.context() as then:
+            then.setattr(repo_jobs, "utc_now", lambda at=at: at)
+            old.press(beta, [64], seeds=2)
+    rows = old.rows()
+    newest = [row for row in rows if row["created_utc"] == "2026-12-24T12:00:00Z"]
+    held_runs.pause(old.repo, newest[0]["job_id"])
+    made, done = _moved(old, new)
+    assert made["counts"]["runs"] == 6 and "0 go on from where they were saved, 6 had not begun and wait again" in done["said"]
+    same = lambda folder: [(row["candidate_id"], row["n"], row["start"], row["seed"], row["requested_by"], row["created_utc"], row["priority"], row["stage"], json.loads(row["spec_json"])) for row in folder.rows()]
+    assert same(old) == same(new)
+    paused = held_runs.paused(new.repo)
+    assert [row["seed"] for row in new.rows() if row["job_id"] in paused] == [newest[0]["seed"]] and len(paused) == 1
+    order = [worker.claim_simulation_for_owner(new.repo, f"executor-{at}") for at in range(6)]
+    assert [job and job["created_utc"][11:13] for job in order] == ["12", "11", "11", "10", "10", None]
+    assert [entry["law"] for entry in hand_crafted.document(new.repo)["laws"]] == [entry["law"] for entry in hand_crafted.document(old.repo)["laws"]], "and the Custom page lists the laws written by hand"
+    assert blob.is_blob(new.importing / made["filename"]) and (new.importing / made["filename"]).is_file(), "the file is left as it is"
+
+
+def test_a_run_the_folder_has_is_not_made_twice_and_the_file_is_read_once(folders):
+    from graph_scale_dynamics.operations import blob, imports
+    old, new = folders(), folders()
+    for folder in (old, new):
+        folder.press(LAW, [64], seeds=2)
+    ran = new.run()
+    begun = [old.run(cut=True)]
+    before = [row["job_id"] for row in new.rows()]
+    _made, done = _moved(old, new)
+    assert [row["job_id"] for row in new.rows()] == before, done
+    found = _read_in(new)
+    assert found["known"] + found["went_on"] == 2 and found["waits_again"] == found["begins_again"] == found["left"] == 0
+    assert ran["seed"] == begun[0]["seed"] and found["known"] == 2, "it has ended here: what was saved elsewhere is of no use"
+    assert imports.settle(new.repo, new.importing, steady=imports.stamps_of(new.importing)) == [], "read once"
+    _again, back = _moved(old, old)
+    assert "2 are in this folder already" in back["said"] and len(old.rows()) == 2 and new.saved(before[0]) == 0
+    assert blob.listed(old.var)
+
+
+def test_a_run_that_waits_there_too_takes_up_the_state_that_was_saved_elsewhere(folders):
+    old, new = folders(), folders()
+    for folder in (old, new):
+        folder.press(LAW, [64], seeds=1)
+    old.run(cut=True)
+    [waits] = new.rows()
+    _made, done = _moved(old, new)
+    assert "1 go on from where they were saved" in done["said"] and new.saved(waits["job_id"]) == 1 and len(new.rows()) == 1
+
+
+def test_a_state_this_build_s_engines_cannot_take_up_is_said_by_name_kept_in_the_file_and_the_run_begins_again(folders, monkeypatch):
+    from graph_scale_dynamics.operations import blob
+    from graph_scale_dynamics.services.worker import engine_registry
+    old, new = folders(), folders()
+    old.press(LAW, [64], seeds=1)
+    [begun] = [old.run(cut=True)]
+    made = blob.write(old.repo, old.var, why=blob.AT_A_STOP)
+    digest = engine_registry.engine_sources_digest
+    monkeypatch.setattr(engine_registry, "engine_sources_digest", lambda name: "a later engine's" + digest(name))
+    done = new.takes(blob.export_folder(old.var) / made["filename"])
+    [row] = new.rows()
+    assert "1 begin again" in done["said"] and f"{row['candidate_id'][:12]} at N=64 from empty, seed {begun['seed']}: this build's engines are not those that saved it" in done["said"]
+    assert row["status"] == "queued" and new.saved(row["job_id"]) == 0
+    assert new.run()["status"] == "done"
+
+
+def test_a_state_saved_by_another_engine_this_host_has_goes_on_with_that_engine(folders, monkeypatch):
+    from graph_scale_dynamics.operations import blob
+    from graph_scale_dynamics.scheduling import fleet_engine
+    from graph_scale_dynamics.services.worker import engine_registry
+    other = next((name for name, one in engine_registry.available_engines().items() if one["available"] and engine_registry.ENGINES[name].appended), None)
+    if other is None:
+        pytest.skip("this host makes no engine with sources of its own")
+    old, new = folders(), folders()
+    monkeypatch.setenv("GSD_ENGINE", other)
+    fleet_engine.note(old.repo, other)
+    old.press(LAW, [64], seeds=1)
+    old.run(cut=True)
+    made = blob.write(old.repo, old.var, why=blob.AT_A_STOP)
+    monkeypatch.setenv("GSD_ENGINE", "rust")
+    done = new.takes(blob.export_folder(old.var) / made["filename"])
+    assert f"1 go on with the {other} engine that saved them" in done["said"]
+    ended = new.run()
+    full = new.blobs.get_json(ended["result_artifact"])
+    assert ended["status"] == "done" and full["engine"]["name"] == other and "resumed" in full["rung_terminal"] and "resume_refused" not in full
+
+
+def test_a_blob_that_is_broken_or_of_another_kind_is_refused_and_holds_nothing_back(folders):
+    from graph_scale_dynamics.operations import imports
+    new = folders()
+    (new.importing / "blob_201_broken.zip").write_bytes(b"not a zip")
+    with zipfile.ZipFile(new.importing / "blob_201_later.zip", "w") as archive:
+        archive.writestr("blob.json", json.dumps({"contract": "gsd-blob-9"}))
+    done = imports.settle(new.repo, new.importing, steady=imports.stamps_of(new.importing))
+    assert [("no blob this can read" in one["refused"], "gsd-blob-9" in one["refused"]) for one in done] == [(True, False), (False, True)]
+    assert new.rows() == [] and [entry["name"] for entry in imports.listing(new.importing)["bundles"]] == [], "and neither is taken for a dex"
+
+
+def test_a_blob_still_being_copied_and_one_beside_a_dex_still_being_copied_wait(folders, tmp_path):
+    from graph_scale_dynamics.operations import blob, imports
+    old, new = folders(), folders()
+    old.press(LAW, [64], seeds=1)
+    made = blob.write(old.repo, old.var, why=blob.AT_A_STOP)
+    whole = (blob.export_folder(old.var) / made["filename"]).read_bytes()
+    steady: dict = {}
+    (new.importing / made["filename"]).write_bytes(whole[:200])
+    assert imports.settle(new.repo, new.importing, steady=steady) == [], "seen for the first time"
+    (new.importing / made["filename"]).write_bytes(whole)
+    assert imports.settle(new.repo, new.importing, steady=steady) == [], "it grew since"
+    [done] = imports.settle(new.repo, new.importing, steady=steady)
+    assert done["blob"] and len(new.rows()) == 1
+
+
+def test_a_run_moved_without_the_smaller_sizes_it_followed_still_runs_as_long_as_they_asked(folders):
+    from graph_scale_dynamics.scheduling import run_length_floor
+    whole, old, new = folders(), folders(), folders()
+    for folder in (whole, old):
+        folder.press(LAW, [256, 1024], seeds=1)
+        assert folder.run()["n"] == 256
+    floor = lambda folder: run_length_floor.floor_now(folder.repo, job["candidate_id"], 1024, 256, json.loads(job["spec_json"])["candidate_spec"]["dynamics"]["sweeps"], "empty", rested=True, pressed_for=True)
+    [job] = old.rows("status='queued'")
+    asked = floor(old)
+    assert asked["floor"] and asked["waiting"] == 0
+    _moved(old, new)
+    [there] = new.rows("n=1024")
+    assert floor(new)["floor"] is None, "nothing of the smaller size is known in the new folder"
+    from graph_scale_dynamics.operations import blob
+    row = dict(there, spec=json.loads(there["spec_json"]))
+    assert blob.floor_of(new.repo, row) == asked and blob.floor_of(old.repo, dict(job, spec=json.loads(job["spec_json"]))) is None
+    longest = dict(blob._document(new.repo, blob.LAW_FLAG + job["candidate_id"]))
+    longest["lengths"]["empty"][0][1] *= 64
+    new.repo.set_flag(blob.LAW_FLAG + job["candidate_id"], json.dumps(longest))
+    assert blob.floor_of(new.repo, row)["floor"] > asked["floor"]
+
+
+def test_the_time_a_run_had_counts_where_it_goes_on(folders):
+    from graph_scale_dynamics.scheduling import longer_runs, pressed
+    old, new = folders(), folders()
+    old.press(LAW, [64], seeds=2)
+    job = old.run(cut=True)
+    old.repo.conn.execute("UPDATE attempts SET wall_seconds=4000 WHERE job_id=?", (job["job_id"],))
+    _moved(old, new)
+    first, second = new.rows()
+    assert first["lease_generation"] == 1 and second["lease_generation"] == 0
+    assert [row["seed"] for row in pressed.waiting(new.repo)] == [second["seed"], first["seed"]], "it had its turn: the other goes first"
+    if longer_runs.long_from(new.repo):
+        assert [row["job_id"] for row in longer_runs.waiting(new.repo)] == [first["job_id"]]
+
+
+def test_only_the_newest_blobs_are_kept_and_nothing_else_in_the_folder_is_touched(folders, monkeypatch):
+    from graph_scale_dynamics.operations import blob
+    old = folders()
+    old.press(LAW, [64], seeds=1)
+    place = blob.export_folder(old.var)
+    place.mkdir(exist_ok=True)
+    (place / "log_201_x.zip").write_text("the log")
+    stamps = iter(f"2026-12-24T1{at}-00-00+0100" for at in range(6))
+    monkeypatch.setattr(blob.clock, "name_stamp", lambda: next(stamps))
+    made = []
+    for _ in range(5):
+        made.append(blob.write(old.repo, old.var, why=blob.AT_A_STOP)["filename"])
+        time.sleep(0.02)
+    assert [one["filename"] for one in blob.listed(old.var)] == made[::-1][:blob.KEPT]
+    assert sorted(path.name for path in place.iterdir()) == sorted([*made[-blob.KEPT:], "log_201_x.zip"])
+
+
+def test_a_pause_by_hand_is_written_once_what_it_pauses_has_saved(folders):
+    from graph_scale_dynamics.operations import blob, held_runs
+    old = folders()
+    old.press(LAW, [64], seeds=3)
+    first, second, _third = (row["job_id"] for row in old.rows())
+    now, written = [0.0], []
+    watch = blob.Watch(old.repo, "x", old.var.parent, old.var, clock=lambda: now[0], start=lambda: written.append(now[0]) or {"pid": 1})
+
+    def looks(seconds: float) -> int:
+        for _ in range(int(seconds)):
+            now[0] += 1
+            watch.look()
+        return len(written)
+    assert looks(10) == 0
+    from graph_scale_dynamics.services.worker import main as worker
+    job = worker.claim_simulation_for_owner(old.repo, "executor-0")
+    assert job["job_id"] == first
+    held_runs.pause(old.repo, first)
+    assert looks(10) == 0, "it still saves"
+    old.repo.release_job(first, "executor-0", int(job["lease_generation"]))
+    assert looks(4) == 1 and looks(30) == 1
+    held_runs.pause(old.repo, second)
+    assert looks(4) == 2
+    held_runs.go_on(old.repo, second)
+    assert looks(30) == 2, "going on is no pause"
+
+
+def test_a_stop_that_cannot_write_its_blob_says_so_and_is_still_a_stop(folders, monkeypatch):
+    from graph_scale_dynamics.operations import blob
+    old = folders()
+    assert "nothing is unfinished" in blob.written_at(old.repo, old.var, blob.AT_A_STOP)
+    old.press(LAW, [64], seeds=1)
+    monkeypatch.setattr(blob.zipfile, "ZipFile", lambda *_a, **_k: (_ for _ in ()).throw(OSError(28, "No space left on device")))
+    said = blob.written_at(old.repo, old.var, blob.AT_A_STOP)
+    assert "not written" in said and "No space left" in said and list(blob.export_folder(old.var).iterdir()) == [], "and no half of a file is left"
