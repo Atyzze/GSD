@@ -3,18 +3,25 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 enum { EDGES, TRIANGLES, TRIANGLE_OVERLAP, SQUARES, SQUARE_OVERLAP, INDUCED_SQUARES, NEIGHBOUR_GRADIENT, TERMS };
 enum { TOGGLE, SWAP };
-enum { ENDED_AT_TARGET, ENDED_BY_EVENTS, ENDED_BY_CAP, ENDED_BY_SECONDS, ENDED_AT_REST };
+enum { ENDED_AT_TARGET, ENDED_BY_EVENTS, ENDED_BY_CAP, ENDED_BY_SECONDS, ENDED_AT_REST, ENDED_BY_STOP };
 enum { ADDED, DELETED, SWAPPED, ADDED_NEAR, DELETED_NEAR, KINDS };
 
 #define ROUNDING 1e-12
 #define FAR 3
 #define LEAST 1e-13
+#define KEPT 256
+#define BUCKETS 256
+#define ONE 0x1p70
+#define POLL 0.25
+#define KEPT_BYTES (96l << 20)
 
 typedef uint16_t node;
-typedef struct { int a, b, c, d; double change, near; int kind; } Move;
+typedef unsigned __int128 whole;
+typedef struct { int a, b, c, d; double change, near, taken; int kind; } Move;
 
 typedef struct {
     int n, m, words, reach, cold, uses_squares, uses_triangles;
@@ -30,7 +37,14 @@ typedef struct {
     long count, room;
     uint8_t *hit;
     int bounded;
+    uint64_t name;
+    struct Seen *seen;
+    int kept;
+    long used, weighed;
+    double least;
 } Graph;
+
+typedef struct Seen { uint64_t name; int m; long count, used; Move *moves; int (*edge)[2]; double (*loss)[TERMS], *drop, least; } Seen;
 
 
 static int has(const Graph *g, int a, int b) { return (int)(g->row[(size_t)a * g->words + (b >> 6)] >> (b & 63) & 1); }
@@ -172,15 +186,16 @@ static double lost(const Graph *g, double change) { return g->cold ? (change <= 
 static double highest(const Graph *g, double least) { return g->cold ? 0 : -log(least) / g->beta; }
 
 static void keep(Graph *g, Move move) {
+    move.taken = lost(g, move.change);
     if (g->count == g->room) g->moves = realloc(g->moves, sizeof *g->moves * (size_t)(g->room = 2 * g->room + 1024));
     g->moves[g->count++] = move;
 }
 
 static double beside(const Graph *g, int a, int b) {
     const node *l = near_of(g, a);
-    double found = 0;
-    for (int i = 0; i < g->degree[a]; i++) if (has(g, l[i], b)) found += 2.0 / ((double)g->degree[l[i]] * (g->degree[l[i]] - 1));
-    return found;
+    uint64_t found = 0;
+    for (int i = 0; i < g->degree[a]; i++) if (has(g, l[i], b)) found += (uint64_t)(0x1p56 * 2.0 / ((double)g->degree[l[i]] * (g->degree[l[i]] - 1)));
+    return (double)found / 0x1p56;
 }
 
 static int around(Graph *g, int a, int b, int steps) {
@@ -227,7 +242,7 @@ static void weigh_toggle(Graph *g, int a, int b, int close, double least, double
         change = weighed(g, part, g->degree_change[g->degree[a]] + g->degree_change[g->degree[b]], g->degree_size[g->degree[a]] + g->degree_size[g->degree[b]]);
     }
     if (lost(g, change) <= least) return;
-    keep(g, (Move){a, b, 0, 0, change, g->locality > 0 && close ? beside(g, a, b) : 0, TOGGLE});
+    keep(g, (Move){a, b, 0, 0, change, g->locality > 0 && close ? beside(g, a, b) : 0, 0, TOGGLE});
 }
 
 static void reached(const Graph *g, int a, int32_t *two, int32_t *three) {
@@ -298,7 +313,7 @@ static void weigh_swaps(Graph *g, int i, const uint8_t *fresh, double least) {
                 }
                 part[EDGES] = 0;
                 double change = weighed(g, part, 0, 0);
-                if (lost(g, change) > least) keep(g, (Move){a, b, f ? d : c, f ? c : d, change, 0, SWAP});
+                if (lost(g, change) > least) keep(g, (Move){a, b, f ? d : c, f ? c : d, change, 0, 0, SWAP});
             }
             continue;
         }
@@ -327,12 +342,12 @@ static void weigh_swaps(Graph *g, int i, const uint8_t *fresh, double least) {
                     double part[TERMS];
                     memcpy(part, base, sizeof part);
                     part[EDGES] = 0;
-                    { double change = weighed(g, part, 0, 0); if (lost(g, change) > least) keep(g, (Move){a, b, p, q, change, 0, SWAP}); }
+                    { double change = weighed(g, part, 0, 0); if (lost(g, change) > least) keep(g, (Move){a, b, p, q, change, 0, 0, SWAP}); }
                     continue;
                 }
             }
             double change = rewired(g, a, b, f ? d : c, f ? c : d, base);
-            if (lost(g, change) > least) keep(g, (Move){a, b, f ? d : c, f ? c : d, change, 0, SWAP});
+            if (lost(g, change) > least) keep(g, (Move){a, b, f ? d : c, f ? c : d, change, 0, 0, SWAP});
         }
         flip(g, c, d);
     }
@@ -371,20 +386,76 @@ static Shares shares(const Graph *g) {
 }
 
 static double chance(const Graph *g, const Shares *s, const Move *move, double *near) {
-    double x = lost(g, move->change), plain = x < 1 ? x : 1;
+    double x = move->taken, plain = x < 1 ? x : 1;
     *near = 0;
-    if (move->kind == SWAP) return s->swap * plain;
+    if (move->kind == SWAP) return x < LEAST ? 0 : s->swap * plain;
     int linked = has(g, move->a, move->b);
     double r = g->cold ? x : (linked ? s->down : s->up) * x;
+    if (r < LEAST && x < LEAST) return 0;
     *near = s->near * move->near * plain;
     return (linked ? s->del : s->add) * (r < 1 ? r : 1) + *near;
+}
+
+static uint64_t name_of(const Move *m) {
+    if (m->kind == TOGGLE) return (uint64_t)(m->a < m->b ? m->a : m->b) << 16 | (uint64_t)(m->a < m->b ? m->b : m->a);
+    int v[4] = {m->a, m->b, m->c, m->d}, at = 0;
+    for (int i = 1; i < 4; i++) if (v[i] < v[at]) at = i;
+    static const int off[4] = {1, 0, 3, 2}, on[4] = {2, 3, 0, 1}, far[4] = {3, 2, 1, 0};
+    return 1ull << 63 | (uint64_t)v[at] << 48 | (uint64_t)v[off[at]] << 32 | (uint64_t)v[on[at]] << 16 | (uint64_t)v[far[at]];
+}
+
+static unsigned bucket_of(uint64_t name) { return (unsigned)(name * 0x9E3779B97F4A7C15ull >> 56) & (BUCKETS - 1); }
+
+static double summed(const Graph *g, const Shares *s, whole *bucket, whole *sum) {
+    double near;
+    memset(bucket, 0, sizeof *bucket * BUCKETS);
+    *sum = 0;
+    for (long i = 0; i < g->count; i++) {
+        double w = chance(g, s, g->moves + i, &near);
+        if (w > 0) bucket[bucket_of(name_of(g->moves + i))] += (whole)(w * ONE);
+    }
+    for (int i = 0; i < BUCKETS; i++) *sum += bucket[i];
+    return (double)*sum / ONE;
+}
+
+typedef struct { uint64_t name; long at; } Named;
+
+static int by_name(const void *a, const void *b) {
+    uint64_t x = ((const Named *)a)->name, y = ((const Named *)b)->name;
+    return (x > y) - (x < y);
+}
+
+static Move picked(const Graph *g, const Shares *s, const whole *bucket, whole sum, double u, double *near, double *left) {
+    whole pick = sum * (whole)(u * 0x1p53) >> 53;
+    unsigned in = 0;
+    while (in < BUCKETS - 1 && pick >= bucket[in]) pick -= bucket[in++];
+    Named *those = malloc(sizeof *those * (size_t)(g->count + 1));
+    long count = 0, i = 0;
+    for (long j = 0; j < g->count; j++) {
+        uint64_t name = name_of(g->moves + j);
+        if (bucket_of(name) == in && chance(g, s, g->moves + j, near) > 0) those[count++] = (Named){name, j};
+    }
+    qsort(those, (size_t)count, sizeof *those, by_name);
+    for (;; i++) {
+        whole w = (whole)(chance(g, s, g->moves + those[i].at, near) * ONE);
+        if (pick < w || i == count - 1) break;
+        pick -= w;
+    }
+    Move found = g->moves[those[i].at];
+    uint64_t name = those[i].name;
+    free(those);
+    *left = (double)pick / ONE;
+    if (found.kind == SWAP) { found.a = name >> 48 & 0x7fff; found.b = name >> 32 & 0xffff; found.c = name >> 16 & 0xffff; found.d = name & 0xffff; }
+    else { found.a = (int)(name >> 16); found.b = name & 0xffff; }
+    return found;
 }
 
 static void rebuild(Graph *g, int all) {
     uint8_t *close = calloc(g->n, 1), *fresh = calloc(g->m + 1, 1);
     int *near = malloc(sizeof(int) * g->n), count = 0;
     for (int u = 0; u < g->n; u++) if (all || g->hit[u]) { close[u] = 1; near[count++] = u; }
-    double least = most_kept(g), limit = highest(g, least);
+    if (all) g->least = most_kept(g) / 4;
+    double least = g->least, limit = highest(g, least);
     long kept = 0;
     for (long i = 0; i < g->count; i++) {
         const Move *m = g->moves + i;
@@ -405,6 +476,50 @@ static void rebuild(Graph *g, int all) {
     free(close);
     free(fresh);
     free(near);
+}
+
+static uint64_t named(int a, int b) {
+    uint64_t x = ((uint64_t)(a < b ? a : b) << 32 | (uint64_t)(a < b ? b : a)) + 0x9E3779B97F4A7C15ull;
+    x = (x ^ x >> 30) * 0xBF58476D1CE4E5B9ull;
+    x = (x ^ x >> 27) * 0x94D049BB133111EBull;
+    return x ^ x >> 31;
+}
+
+static void forget(Graph *g) {
+    for (int i = 0; i < g->kept; i++) { free(g->seen[i].moves); free(g->seen[i].edge); free(g->seen[i].loss); free(g->seen[i].drop); }
+    g->kept = 0;
+}
+
+static void remember(Graph *g) {
+    long bytes = (long)sizeof(Move) * g->count + (long)(sizeof(int[2]) + sizeof(double[TERMS]) + sizeof(double)) * g->m, room = KEPT_BYTES / (bytes + 1);
+    int most = room < 2 ? 0 : room < KEPT ? (int)room : KEPT, at = 0;
+    if (!most) return;
+    if (g->kept < most) at = g->kept++;
+    else for (int i = 1; i < g->kept; i++) if (g->seen[i].used < g->seen[at].used) at = i;
+    Seen *held = g->seen + at;
+    if (at < g->kept - 1 || held->moves) { free(held->moves); free(held->edge); free(held->loss); free(held->drop); }
+    *held = (Seen){g->name, g->m, g->count, ++g->used, malloc(sizeof(Move) * (size_t)(g->count + 1)), malloc(sizeof(int[2]) * (size_t)(g->m + 1)), malloc(sizeof(double[TERMS]) * (size_t)(g->m + 1)), malloc(sizeof(double) * (size_t)(g->m + 1)), g->least};
+    memcpy(held->moves, g->moves, sizeof(Move) * (size_t)g->count);
+    memcpy(held->edge, g->edge, sizeof(int[2]) * (size_t)g->m);
+    memcpy(held->loss, g->loss, sizeof(double[TERMS]) * (size_t)g->m);
+    memcpy(held->drop, g->drop, sizeof(double) * (size_t)g->m);
+}
+
+static int recalled(Graph *g) {
+    for (int i = 0; i < g->kept; i++) {
+        Seen *held = g->seen + i;
+        if (held->name != g->name || held->m != g->m) continue;
+        held->used = ++g->used;
+        while (g->room < held->count) g->moves = realloc(g->moves, sizeof(Move) * (size_t)(g->room = 2 * g->room + 1024));
+        g->count = held->count;
+        g->least = held->least;
+        memcpy(g->moves, held->moves, sizeof(Move) * (size_t)held->count);
+        memcpy(g->edge, held->edge, sizeof(int[2]) * (size_t)g->m);
+        memcpy(g->loss, held->loss, sizeof(double[TERMS]) * (size_t)g->m);
+        memcpy(g->drop, held->drop, sizeof(double) * (size_t)g->m);
+        return 1;
+    }
+    return 0;
 }
 
 static void touch(Graph *g, int a, int b) {
@@ -444,6 +559,7 @@ static Graph *opened(int n, int m, const int *edges, const double *coupling, con
     g->mark = calloc(n, sizeof(int));
     g->queue = malloc(sizeof(int) * n);
     g->hit = calloc(n, 1);
+    g->seen = calloc(KEPT, sizeof *g->seen);
     g->close = calloc(n, 1);
     g->paths = malloc(sizeof(int32_t) * 4 * (size_t)n);
     g->bounded = !c[NEIGHBOUR_GRADIENT] && c[TRIANGLE_OVERLAP] >= 0 && c[SQUARE_OVERLAP] >= 0;
@@ -455,12 +571,15 @@ static Graph *opened(int n, int m, const int *edges, const double *coupling, con
         flip(g, edges[2 * i], edges[2 * i + 1]);
         g->edge[i][0] = edges[2 * i];
         g->edge[i][1] = edges[2 * i + 1];
+        g->name ^= named(edges[2 * i], edges[2 * i + 1]);
     }
     g->m = m;
     return g;
 }
 
 static void closed(Graph *g) {
+    forget(g);
+    free(g->seen);
     free(g->degree_change); free(g->degree_size); free(g->row); free(g->list); free(g->degree); free(g->mark); free(g->queue); free(g->hit); free(g->close); free(g->paths); free(g->edge); free(g->loss); free(g->drop);
     free(g->moves); free(g);
 }
@@ -471,58 +590,73 @@ long gsd_quiet_moves(int n, int m, const int *edges, const double *coupling, con
     rebuild(g, 1);
     Shares s = shares(g);
     long count = g->count;
-    for (long i = 0; i < count && i < room; i++) {
+    long shown = 0;
+    for (long i = 0; i < count; i++) {
         const Move *w = g->moves + i;
         int given[5] = {w->kind, w->a, w->b, w->c, w->d};
-        double near;
-        memcpy(who + 5 * i, given, sizeof given);
-        what[2 * i] = w->change;
-        what[2 * i + 1] = chance(g, &s, w, &near);
+        double near, found = chance(g, &s, w, &near);
+        if (found <= 0) continue;
+        if (shown < room) {
+            memcpy(who + 5 * shown, given, sizeof given);
+            what[2 * shown] = w->change;
+            what[2 * shown + 1] = found;
+        }
+        shown++;
     }
     closed(g);
-    return count;
+    return shown;
+}
+
+double gsd_quiet_chance(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality) {
+    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, 1);
+    whole bucket[BUCKETS], sum;
+    rebuild(g, 1);
+    Shares s = shares(g);
+    double found = summed(g, &s, bucket, &sum);
+    closed(g);
+    return found;
 }
 
 int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix,
-                  double locality, uint64_t seed, int check, double target, int64_t most, int most_edges, double seconds, int marks, const double *mark, double *seen,
-                  int *edges_out, int *m_out, double *at_out, double *energy_out, int64_t *events, double *last_event, double *chance_left, int64_t *kinds, int *ended) {
-    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, seed);
-    double at = *at_out, energy = 0, stop = (double)clock() / CLOCKS_PER_SEC + seconds, total = 0;
+                  double locality, uint64_t key, int check, double target, int64_t most, int most_edges, double seconds, const char *stop_file, int marks, const double *mark, double *seen,
+                  int *log_who, double *log_what, int *edges_out, int *m_out, double *at_out, double *energy_out, int64_t *events, double *chance_left, int64_t *kinds, int *ended) {
+    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, key);
+    double last = *at_out, energy = 0, began = (double)clock() / CLOCKS_PER_SEC, polled = began, total = 0, near, left;
     int next = 0;
-    uint64_t draws = (uint64_t)*events;
+    int64_t done = 0;
+    whole bucket[BUCKETS], sum;
     rebuild(g, 1);
-    while (next < marks && mark[next] < at) next++;
+    remember(g);
+    while (next < marks && mark[next] < last) next++;
     for (;;) {
         Shares s = shares(g);
-        double near;
-        total = 0;
-        for (long i = 0; i < g->count; i++) total += chance(g, &s, g->moves + i, &near);
+        total = summed(g, &s, bucket, &sum);
         double u[2];
-        philox(g->key, draws, u);
-        double wait = total > 0 ? floor(log(u[0]) / log1p(-(total < 1 ? total : 1 - 1e-16))) + 1 : INFINITY, to = at + wait;
+        philox(g->key, (uint64_t)last, u);
+        double wait = total > 0 ? floor(log(u[0]) / log1p(-(total < 1 ? total : 1 - 1e-16))) + 1 : INFINITY, to = last + wait;
         while (next < marks && mark[next] < to && mark[next] <= target) { seen[2 * next] = g->m; seen[2 * next + 1] = energy; next++; }
-        *ended = total <= 0 ? ENDED_AT_REST : to > target ? ENDED_AT_TARGET : (int64_t)draws >= most ? ENDED_BY_EVENTS : g->m > most_edges ? ENDED_BY_CAP
-                 : (draws & 63) == 0 && (double)clock() / CLOCKS_PER_SEC > stop ? ENDED_BY_SECONDS : -1;
-        if (*ended >= 0) { if (*ended == ENDED_AT_TARGET || *ended == ENDED_AT_REST) at = target; break; }
-        at = to;
-        draws++;
-        double pick = u[1] * total, w = 0;
-        long i = 0;
-        for (;; i++) {
-            w = chance(g, &s, g->moves + i, &near);
-            if (pick < w || i == g->count - 1) break;
-            pick -= w;
+        *ended = g->m > most_edges ? ENDED_BY_CAP : total <= 0 ? ENDED_AT_REST : to > target ? ENDED_AT_TARGET : done >= most ? ENDED_BY_EVENTS : -1;
+        if (*ended < 0 && (done & 15) == 0) {
+            double now = (double)clock() / CLOCKS_PER_SEC;
+            if (now - began > seconds) *ended = ENDED_BY_SECONDS;
+            else if (stop_file && now - polled > POLL) {
+                polled = now;
+                if (access(stop_file, F_OK) == 0) *ended = ENDED_BY_STOP;
+            }
         }
-        Move v = g->moves[i];
+        if (*ended >= 0) break;
+        last = to;
+        Move v = picked(g, &s, bucket, sum, u[1], &near, &left);
         energy += v.change;
-        *last_event = at;
         memset(g->hit, 0, g->n);
+        int kind = SWAPPED;
         if (v.kind == TOGGLE) {
-            int linked = has(g, v.a, v.b), close = pick < near;
-            kinds[linked ? (close ? DELETED_NEAR : DELETED) : (close ? ADDED_NEAR : ADDED)]++;
+            int linked = has(g, v.a, v.b), close = left < near;
+            kind = linked ? (close ? DELETED_NEAR : DELETED) : (close ? ADDED_NEAR : ADDED);
             touch(g, v.a, v.b);
             flip(g, v.a, v.b);
             touch(g, v.a, v.b);
+            g->name ^= named(v.a, v.b);
             if (linked) {
                 int j = find(g, v.a, v.b);
                 g->edge[j][0] = g->edge[g->m - 1][0];
@@ -535,7 +669,6 @@ int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const 
                 g->edge[g->m++][1] = v.b;
             }
         } else {
-            kinds[SWAPPED]++;
             touch(g, v.a, v.b);
             touch(g, v.c, v.d);
             int j = find(g, v.a, v.b), k = find(g, v.c, v.d);
@@ -543,25 +676,38 @@ int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const 
             flip(g, v.c, v.d);
             flip(g, v.a, v.c);
             flip(g, v.b, v.d);
+            g->name ^= named(v.a, v.b) ^ named(v.c, v.d) ^ named(v.a, v.c) ^ named(v.b, v.d);
             g->edge[j][0] = v.a; g->edge[j][1] = v.c;
             g->edge[k][0] = v.b; g->edge[k][1] = v.d;
             touch(g, v.a, v.c);
             touch(g, v.b, v.d);
         }
-        rebuild(g, 0);
+        kinds[kind]++;
+        if (log_who) {
+            int given[5] = {kind, v.a, v.b, v.c, v.d};
+            memcpy(log_who + 5 * done, given, sizeof given);
+            log_what[2 * done] = last;
+            log_what[2 * done + 1] = v.change;
+        }
+        done++;
+        if (!recalled(g)) {
+            rebuild(g, most_kept(g) < g->least);
+            remember(g);
+            g->weighed++;
+        }
         if (check) {
-            long held = g->count;
-            double kept = 0, whole = 0;
+            whole held, fresh;
             Shares t = shares(g);
-            for (long q = 0; q < held; q++) kept += chance(g, &t, g->moves + q, &near);
+            summed(g, &t, bucket, &held);
             rebuild(g, 1);
-            for (long q = 0; q < g->count; q++) whole += chance(g, &t, g->moves + q, &near);
-            if (held != g->count || fabs(whole - kept) > 1e-9 * whole) { *ended = -2 - (int)(held - g->count); break; }
+            summed(g, &t, bucket, &fresh);
+            if (held != fresh) { *ended = -2; break; }
         }
     }
-    *events = (int64_t)draws;
+    *events = done;
+    kinds[KINDS] = g->weighed;
     *chance_left = total;
-    *at_out = at;
+    *at_out = last;
     *energy_out = energy;
     *m_out = g->m;
     for (int i = 0; i < g->m; i++) { edges_out[2 * i] = g->edge[i][0]; edges_out[2 * i + 1] = g->edge[i][1]; }

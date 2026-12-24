@@ -97,6 +97,53 @@ def test_a_cold_graph_no_move_can_leave_is_known_to_be_at_rest_at_once():
     law = _law([("degree_anchor", {"k": 2}, 1.0)], cold=True, mix=(0.5, 0.5, 0.0))
     ring = [(at, (at + 1) % 12) for at in range(11)] + [(0, 11)]
     found = Q.run(law, 12, ring, 1, moves_to=1e15)
-    assert found["ended"] == "at_rest" and found["events"] == 0 and found["moves"] == 1e15 and Q.moves(law, 12, ring) == []
+    assert found["ended"] == "at_rest" and found["events"] == 0 and Q.chance(law, 12, ring) == 0 and Q.moves(law, 12, ring) == []
     again = [Q.run(law, 12, [], 5, moves_to=1e6) for _ in range(2)]
     assert again[0] == again[1] and again[0]["ended"] == "at_rest", "the same seed makes the same run"
+
+
+@pytest.mark.parametrize("trial", range(6))
+def test_a_run_cut_anywhere_is_the_same_run(trial):
+    draw = random.Random(trial)
+    law = _law([("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0)] if trial < 3 else [(op, params, round(draw.uniform(-0.4, 0.4), 3)) for op, params in draw.sample(OPS[:11], 3)],
+               beta=[2.0, 1.2, 1.5][trial % 3], locality=0.4 * (trial % 2))
+    n, to = 24, 200_000.0
+    whole = Q.run(law, n, [], 11 + trial, moves_to=to, log=True, most=5000)
+    assert whole["events"] > 30 and whole["ended"] in ("target", "events", "at_rest")
+    to = whole["last"] if whole["ended"] == "events" else to
+    cuts = sorted(draw.uniform(0, to) for _ in range(12)) + [to]
+    edges, last, told = [], 0.0, []
+    for cut in cuts:
+        part = Q.run(law, n, draw.sample([tuple(draw.sample(pair, 2)) for pair in edges], len(edges)), 11 + trial, moves_to=float(int(cut)), last=last, log=True, most=5000)
+        edges, last, told = part["edges"], part["last"], told + part["log"]
+    assert told == whole["log"] and last == whole["last"], "whatever the order its edges are given in, and wherever it was stopped"
+    assert {frozenset(pair) for pair in edges} == {frozenset(pair) for pair in whole["edges"]}
+
+
+def test_the_chance_of_the_next_move_is_the_sum_of_its_moves():
+    draw = random.Random(4)
+    for trial in range(5):
+        edges = [pair for pair in itertools.combinations(range(18), 2) if draw.random() < 0.2]
+        law = _law([(op, params, round(draw.uniform(-0.5, 0.5), 3)) for op, params in draw.sample(OPS[:11], 2)], locality=0.3 * (trial % 2))
+        assert Q.chance(law, 18, edges) == pytest.approx(sum(move["chance"] for move in Q.moves(law, 18, edges)), rel=1e-9)
+        assert Q.chance(law, 18, edges) == Q.chance(law, 18, draw.sample(edges, len(edges))), "to the last bit in any order"
+
+
+def test_a_stop_is_heard_and_a_change_is_told_as_it_was_made(tmp_path):
+    law = _law([("degree_anchor", {"k": 3}, 0.2)], beta=0.5)
+    stop = tmp_path / "stop"
+    stop.touch()
+    found = Q.run(law, 40, [], 1, moves_to=1e12, stop_file=stop)
+    assert found["ended"] == "stopped" and found["events"] > 0
+    made = Q.run(law, 40, [], 1, moves_to=1e12, log=True, most=300)
+    on, change = set(), 0.0
+    for _at, energy, (kind, a, b, c, d) in made["log"]:
+        if Q.KINDS[kind] == "swapped":
+            assert {_pair(a, b), _pair(c, d)} <= on and not {_pair(a, c), _pair(b, d)} & on
+            on = on - {_pair(a, b), _pair(c, d)} | {_pair(a, c), _pair(b, d)}
+        else:
+            assert (_pair(a, b) in on) == Q.KINDS[kind].startswith("deleted")
+            on ^= {_pair(a, b)}
+        change += energy
+    assert on == {_pair(*pair) for pair in made["edges"]} and change == pytest.approx(made["energy_change"])
+    assert change == pytest.approx(E.configuration_energy(law, 40, sorted(on)) - E.configuration_energy(law, 40, []))

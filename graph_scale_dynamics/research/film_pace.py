@@ -17,6 +17,7 @@ SECONDS_A_CHANGE = 5.0
 MOST_SECONDS = 40.0
 FEWEST_FRAMES, MOST_FRAMES = 2, 45
 QUIETEST = 2 / 3
+USUAL_STAGES, USUAL_FRAMES = 160, 400
 SAID = ("a film's time goes by the logarithm of the sweeps, and slower where the graph changes most: the share of nodes that change places in the degree distribution between two looks, above what this run does anyway, "
         f"is given {SECONDS_A_CHANGE:g} seconds for each whole turnover, so the first sweeps are shown move by move; the run itself is the same")
 
@@ -47,13 +48,10 @@ class Cutting:
 
 
 def runner_of(seed: int):
-    from graph_scale_dynamics.engine import engine
     from graph_scale_dynamics.services.worker import engine_registry as R
-    from graph_scale_dynamics.services.worker import engine_rs, random_sources
     name = R.maker_of(R.DEFAULT_ENGINE, seed)
-    if R.ENGINES[name].reference or not R.available_engines()[name]["available"]:
-        return engine.run_chain, tuple(random_sources.SOURCES), R.REFERENCE
-    return engine_rs.ChainsThroughTheBoundary(R.door_of(name)), R.ENGINES[name].draws, name
+    name = name if R.available_engines()[name]["available"] else R.REFERENCE
+    return (*R.runner_of(name), name)
 
 
 def looks(n: int, sweeps: int) -> list[int]:
@@ -126,4 +124,4 @@ def paces(stages: list[dict], n: int, *, frames: int, fps: int) -> list[int]:
     return [int(step) for step in np.diff(np.concatenate([[0], ends]))]
 
 
-__all__ = ["CONTRACT", "Cutting", "OPENING_SWEEPS", "SAID", "chosen", "looks", "opening", "paces", "turnovers"]
+__all__ = ["CONTRACT", "Cutting", "OPENING_SWEEPS", "SAID", "USUAL_FRAMES", "USUAL_STAGES", "chosen", "looks", "opening", "paces", "turnovers"]

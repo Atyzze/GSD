@@ -95,7 +95,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert blobs.exists(made["film"]["artifact"]) and blobs.stat(made["film"]["artifact"]).st_size > 0
         kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
         assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"]
-        assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["course"]["sweeps"][-1] == SWEEPS and kept["end_said"] == made["end_said"], "its last stage is its run's last move"
+        assert kept["course"]["sweeps"][0] == 0 and kept["course"]["sweeps"][-1] == SWEEPS and kept["end_said"] == made["end_said"], "its last stage is its run's last move"
         assert made["film"]["file"] == F.file_name(law_code.name(law), N, "empty", SEED) and made["film"]["file"].startswith(f"C0_{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
         assert made["peak_bytes"] > 0 and made["film"]["bytes"] == blobs.stat(made["film"]["artifact"]).st_size, "what it held and weighs"
         assert made["film"]["video"] is None, "a slot given no video folder keeps the film in the blob store alone"

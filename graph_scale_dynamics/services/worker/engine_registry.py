@@ -266,6 +266,15 @@ def door_of(name: str = DEFAULT_ENGINE, door: str | None = None) -> Callable:
     return _DOORS[(name, door)]
 
 
+def runner_of(name: str) -> tuple:
+    from graph_scale_dynamics.engine import engine
+    from graph_scale_dynamics.services.worker import engine_rs
+    if ENGINES[name].reference:
+        return engine.run_chain, ENGINES[name].draws
+    doors = ENGINES[name].doors
+    return engine_rs.ChainsThroughTheBoundary(door_of(name, None if "in_process" in doors else doors[0])), ENGINES[name].draws
+
+
 def simulate_of(name: str, door: str | None = None) -> Callable:
     from graph_scale_dynamics.services.worker import engine_rs
     if ENGINES[name].reference:

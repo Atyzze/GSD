@@ -231,7 +231,7 @@ CHAIN_FIELDS = ("campaign_id", "candidate_id", "job_id", "n", "seed", "replicate
                 "work_parts", "seconds", "seed_peak_memory_bytes", "evidence", "recorded_utc", "seed_ended",
                 "certified", "refused", "certified_under", "along", "held_back", "held_by", "refused_alone", "course",
                 "floor", "under_its_floor", "floor_asked", "floor_waited", "accepted_by_kind", "start_counts",
-                "largest_piece", "artifact", "probes", "census", "engine", "random_source")
+                "largest_piece", "artifact", "probes", "census", "engine", "random_source", "quiet_from_sweep")
 SEED_PROBES = (("d_s", "d_s"), ("d_V", "d_V_window"), ("d_B", "d_B"), ("d_w", "d_w"))
 CENSUS_DROPPED = ("limits", "n", "seconds")
 BELOW_DROPPED = {"cliques": ("work",), "largest_component": ()}
@@ -441,6 +441,7 @@ def evidence_rows(compact: dict, n: int, weights: dict | None) -> list[dict]:
                       "peak_edges": final.get("peak_edge_count"),
                       "peak_mean_degree": _degree(final.get("peak_edge_count"), n),
                       "max_degree": final.get("max_degree"), **chain_work(chain, weights),
+                      "quiet_from_sweep": ((compact.get("rung_terminal") or {}).get("quiet") or {}).get("quiet_from_sweep"),
                       OWN_SECONDS: chain.get("seconds") if isinstance(chain.get("seconds"), (int, float)) else None})
     return found
 

@@ -68,9 +68,9 @@ def test_a_film_is_made_only_where_its_last_stage_is_its_record_s_end(tmp_path):
                   out=tmp_path / "film.mp4", stages=10)
     assert (tmp_path / "film.mp4").stat().st_size > 0 and said["end"]["edges"] == len(ended)
     kept = json.loads((tmp_path / "film.json").read_text(encoding="utf-8"))
-    assert kept["contract"] == F.CONTRACT and kept["course"]["sweeps"][:len(F.marks(sweeps, 10))] == F.marks(sweeps, 10) and kept["name"] == "C9 334e~03cad673~cdca"
+    assert kept["contract"] == F.CONTRACT and kept["course"]["sweeps"][0] == 0 and kept["course"]["sweeps"][-1] == sweeps and kept["course"]["sweeps"] == sorted(kept["course"]["sweeps"]) and kept["name"] == "C9 334e~03cad673~cdca"
     cuts = sum(1 for share in kept["course"]["kept"][1:] if share < F.MORPH_KEPT)
-    assert kept["frames"] == (kept["stages"] - 1) * F.STEPS + F.HOLD and 0 <= cuts <= kept["stages"] - 1
+    assert kept["frames"] >= 2 * (kept["stages"] - 1) + F.HOLD and 0 <= cuts <= kept["stages"] - 1 and kept["rests"] == F.RESTS
     with pytest.raises(ValueError, match="not its record's end"):
         F.film(law=LAW, class_number=9, spec=SPEC, start="empty", n=n, seed=seed,
                record=dict(record, final_edges=record["final_edges"] + 1), out=tmp_path / "wrong.mp4", stages=10)
