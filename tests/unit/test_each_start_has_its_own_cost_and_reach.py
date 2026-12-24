@@ -133,7 +133,7 @@ def test_a_seed_run_twice_at_a_size_is_one_seed_its_seconds_summed():
     empty = cells(read(runs), "empty")[65536]
     assert (empty["seeds"], empty["runs"], empty["untimed"]) == (3, 5, 0), (
         "193's 23422932 at 65,536: a refused run and its longer chain were counted as two seeds")
-    assert empty["seconds"] == [55.0, 161.0, 240.0], "what each seed cost in all, the fastest, the median, the slowest"
+    assert empty["seconds"] == [55.0, 152.0, 240.0], "what each seed cost in all, the fastest, the mean, the slowest"
 
 
 def test_a_run_with_no_time_recorded_is_counted_apart_and_left_out_of_the_times():
@@ -152,7 +152,7 @@ def test_a_seed_s_time_is_its_whole_run_s_and_a_run_two_campaigns_hold_is_one():
     S._TOTALS.clear()
     cell = cells(read(runs, said=said), "empty")[65536]
     assert (cell["seeds"], cell["untimed"]) == (2, 0), "a run stopped after its chain ended still says its time"
-    assert cell["seconds"] == [40.0, 133.0, 133.0], "a longer run's time holds the run it went on from, a copy adds nothing"
+    assert cell["seconds"] == [40.0, 86.5, 133.0], "a longer run's time holds the run it went on from, a copy adds nothing"
     again = _Repo(runs, said)
     S.reading(again, LAW, room_bytes=None, ladder=LADDER)
     assert not any("FROM measurements" in sql for sql in again.asked), "a run's time does not change: it is read once"

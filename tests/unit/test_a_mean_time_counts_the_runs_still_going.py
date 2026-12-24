@@ -5,9 +5,10 @@ import pytest
 from graph_scale_dynamics.operations import run_times as R
 
 
-def test_the_mean_is_all_the_seconds_over_the_runs_that_ended():
+def test_a_run_longer_than_the_others_were_is_in_the_mean_before_it_ends():
     assert R.mean([10.0, 20.0]) == 15.0 and R.mean([], []) is None
-    assert R.mean([10.0, 20.0], [600.0]) == 315.0, "one that runs for ten minutes is in it before it ends"
+    assert R.mean([10.0, 20.0], [600.0]) == 410.0, "one that has run for ten minutes, told to go on for ten more"
+    assert R.mean([10.0, 20.0], [3.0] * 14 + [15.0]) == 15.0, "those no longer than the rest say nothing yet: sixteen workers at the start of a size do not stretch it"
     assert R.mean([], [30.0, 50.0]) == 80.0, "none has ended: as long again as they have gone"
 
 

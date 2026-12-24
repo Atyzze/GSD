@@ -12,7 +12,7 @@ GROWTH = 1.1
 UTC = "%Y-%m-%dT%H:%M:%SZ"
 OF_LAWS, AHEAD, FROM_SHORT, WIDEST = 1.8, 1.6, 3.0, 4.0
 WORDS = ("the seeds still to run at each size, each at the mean time a seed took here, its run and its probes' reading, once {timed} have run at that size, over the "
-         "workers; a seed under way counts in that mean with the time it has run so far, one past the mean is told to go on as long again as it has gone, and no size ends before its longest seed does; a size not timed here yet is taken at its record's time and what a seed took here beyond its record at the last size timed, "
+         "workers; a seed under way that is past that mean is told to go on as long again as it has gone and counts in the mean so, and no size ends before its longest seed does; a size not timed here yet is taken at its record's time and what a seed took here beyond its record at the last size timed, "
          "or at that size's time grown with N where that is more and it is N=1,024 or larger")
 
 
@@ -21,13 +21,13 @@ def timed(repo, campaign: str | None) -> dict[int, tuple[float, int]]:
     if campaign is None:
         return {}
     same, spans = fleet_engine.same_sql(repo.conn, "a.started_utc")
-    going: dict[int, float] = {}
+    going: dict[int, list[float]] = {}
     for run in run_times.running(repo, campaign=str(campaign)):
-        going[run["n"]] = going.get(run["n"], 0.0) + run["seconds"]
+        going.setdefault(run["n"], []).append(run["seconds"])
     probed = {int(row["n"]): float(row["each"] or 0.0) for row in repo.conn.execute(
         "SELECT n, AVG(wall_seconds) AS each FROM analysis_queue WHERE campaign_id=? AND status='done' AND wall_seconds IS NOT NULL "
         "GROUP BY n", (str(campaign),)).fetchall()}
-    return {int(row["n"]): ((float(row["spent"] or 0.0) + going.get(int(row["n"]), 0.0)) / int(row["seeds"]) + probed.get(int(row["n"]), 0.0), int(row["seeds"]))
+    return {int(row["n"]): (run_times.mean_of(float(row["spent"] or 0.0), int(row["seeds"]), going.get(int(row["n"]), ())) + probed.get(int(row["n"]), 0.0), int(row["seeds"]))
             for row in repo.conn.execute(
         "SELECT j.n AS n, SUM(a.wall_seconds) AS spent, COUNT(DISTINCT (j.candidate_id, j.seed, j.replicate, j.start)) AS seeds FROM attempts a "
         "JOIN jobs j ON j.job_id=a.job_id WHERE j.campaign_id=? AND j.kind='simulate' AND j.status='done' "

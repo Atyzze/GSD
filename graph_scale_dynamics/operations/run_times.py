@@ -3,8 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 CONTRACT = "gsd-run-times-1"
-SAID = ("a mean time counts every run, the ones still going too: the seconds of all of them, over how many have ended, so one seed that runs for hours is in it from its first minute. "
-        "A run past the mean is told to go on as long again as it has gone")
+SAID = ("a mean time counts the runs that ended and every run still going that is past their mean, told to go on as long again as it has gone, so a seed that runs for hours "
+        "is in it as soon as it is longer than the others were")
+AGAIN = 2.0
 
 
 def running(repo, *, campaign: str | None = None, law: str | None = None, now: datetime | None = None) -> list[dict]:
@@ -22,11 +23,17 @@ def running(repo, *, campaign: str | None = None, law: str | None = None, now: d
              "seconds": round(float(row["before"] or 0.0) + (seconds_since(row["since"], now) or 0.0), 1)} for row in rows]
 
 
+def mean_of(total: float, count: int, going=()) -> float | None:
+    going = [float(value) for value in going]
+    if not count:
+        return AGAIN * sum(going) / len(going) if going else None
+    past = [value for value in going if value > float(total) / count]
+    return (float(total) + AGAIN * sum(past)) / (count + len(past))
+
+
 def mean(ended, going=()) -> float | None:
-    ended, going = [float(value) for value in ended], [float(value) for value in going]
-    if ended:
-        return (sum(ended) + sum(going)) / len(ended)
-    return 2.0 * sum(going) / len(going) if going else None
+    ended = [float(value) for value in ended]
+    return mean_of(sum(ended), len(ended), going)
 
 
 def left_of(seconds: float, usual: float | None) -> float | None:
@@ -35,4 +42,4 @@ def left_of(seconds: float, usual: float | None) -> float | None:
     return float(usual) - float(seconds) if float(seconds) <= float(usual) else float(seconds)
 
 
-__all__ = ["CONTRACT", "SAID", "left_of", "mean", "running"]
+__all__ = ["AGAIN", "CONTRACT", "SAID", "left_of", "mean", "mean_of", "running"]
