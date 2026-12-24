@@ -376,3 +376,38 @@ def test_a_stop_that_cannot_write_its_blob_says_so_and_is_still_a_stop(folders, 
     monkeypatch.setattr(blob.zipfile, "ZipFile", lambda *_a, **_k: (_ for _ in ()).throw(OSError(28, "No space left on device")))
     said = blob.written_at(old.repo, old.var, blob.AT_A_STOP)
     assert "not written" in said and "No space left" in said and list(blob.export_folder(old.var).iterdir()) == [], "and no half of a file is left"
+
+
+def test_runs_of_a_file_go_on_as_that_file_s_with_it_and_without_it(folders):
+    from graph_scale_dynamics.operations import blob, focus, hand_fed, imports, study_seed
+    from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.services.controller.engine_campaign import run_engine_campaign
+    old, beside, alone = folders(), folders(), folders()
+    laws = json.dumps(hand_fed.file_of([{"label": "one", "spec": _law(0.05)}, {"label": "two", "spec": _law(0.07)}], "a test's laws"))
+    (old.importing / "mine.json").write_text(laws)
+    imports.settle(old.repo, old.importing, steady=imports.stamps_of(old.importing))
+    home = study_seed.campaign_of(focus.load(old.repo))
+    run_engine_campaign(old.repo, old.log, {"campaign_id": home, "spec": old.repo.campaign(home)["spec"]})
+    old.press(0.3, [64], seeds=1)
+    count = len(old.rows())
+    [file] = pressed.files(old.repo)
+    assert count > 2 and file["name"] == "mine.json"
+    made = blob.write(old.repo, old.var, why=blob.AT_A_STOP)
+    path = blob.export_folder(old.var) / made["filename"]
+
+    (beside.importing / "mine.json").write_text(laws)
+    (beside.importing / path.name).write_bytes(path.read_bytes())
+    done = imports.settle(beside.repo, beside.importing, steady=imports.stamps_of(beside.importing))
+    assert [bool(one.get("blob")) for one in done] == [False, True], "the file first, so that its campaign is there"
+    there = study_seed.campaign_of(focus.load(beside.repo))
+    of_file = [row for row in beside.rows() if row["campaign_id"] == there]
+    assert len(of_file) == count - 1 and [one["name"] for one in pressed.files(beside.repo)] == ["mine.json"]
+    before = {row["job_id"] for row in beside.rows()}
+    run_engine_campaign(beside.repo, beside.log, {"campaign_id": there, "spec": beside.repo.campaign(there)["spec"]})
+    assert {row["job_id"] for row in beside.rows()} == before, "the folder's own decisions queue none of them again"
+
+    alone.takes(path)
+    assert len(alone.rows()) == count
+    [kept] = pressed.files(alone.repo)
+    assert kept["asked"] == file["asked"] and kept["laws"] == file["laws"] and {row["campaign_id"] for row in alone.rows() if row["candidate_id"] in file["laws"]} == {kept["campaign"]}
+    assert [one["kind"] for one in pressed.order(alone.repo)] == [pressed.PRESS, pressed.FILE]
