@@ -61,7 +61,7 @@ const posted = [];
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
 
     run = { ...run, saved: saved(100000, 'one'), not_saved: null, graph: graph(1), presses: greyed(null), looks: { rows: [{ sweeps: 64000, settled: false, still: 'the share of its moves taken went up; its energy went by -9 over the last doubling, 4.2 of its own errors' }], next: 128000, settled_running: 0 },
-      curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, 0.0001] } };
+      curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
     expect(await until('.run-facts', '100,000'), 'how far it has come');
     const facts = await text('.run-facts');
     for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'its energy went by -9 over the last doubling, 4.2 times its own error', 'at sweep 128,000; whether it settles is not known', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
@@ -69,6 +69,8 @@ const posted = [];
     const first = await lit();
     expect(first > 500, `the graph is drawn: ${first} points`);
     expect(await page.evaluate(() => document.querySelectorAll('[data-run-curve] polyline').length) === 4, 'four curves');
+    const named = await page.evaluate(() => document.querySelector('[data-run-curve=taken] svg > text:last-child').textContent);
+    expect(named === `0.1% at sweep ${Math.round(sweeps[4]).toLocaleString('en-US')}`, `a curve that ends before the others names its own last value: ${named}`);
     expect((await text('[data-run-curve="h"]')).includes('-3.75 at sweep 100,000'), `each says where it stands: ${await text('[data-run-curve="h"]')}`);
     const box = await (await page.$('[data-run-curve="h"] svg')).boundingBox();
     await page.mouse.move(box.x + box.width * 0.55, box.y + box.height / 2);
