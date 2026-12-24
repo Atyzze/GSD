@@ -78,6 +78,15 @@ def test_the_batches_take_their_law_from_the_import_folder_and_say_what_is_missi
     assert SD.laws_sha256([_law()]) == design["listed"]["laws_sha256"] and SD.given_laws(design["listed"]["source"], ROOT).get("dex") is None
 
 
+def test_a_start_without_the_law_s_file_is_refused_in_words_and_the_folder_for_it_is_there(tmp_path):
+    from graph_scale_dynamics.operations import study
+    var, choice = tmp_path / "var", lambda wanted: study.study_choice(wanted, root=ROOT, var=tmp_path / "var", starting=True)
+    said = choice("202")
+    assert said.startswith("refusing to start: study 202 runs law a283415b") and "nothing was made" in said and list((tmp_path / "import").iterdir()) == [] and not var.exists()
+    (tmp_path / "import" / "law_a283415b.json").write_text(json.dumps(_law()["spec"]))
+    assert choice("202") is None and choice("201") is None
+
+
 def test_a_ladder_bought_no_further_than_its_smallest_size_is_refused():
     with pytest.raises(ValueError, match="no size to begin with"):
         SD.bought_no_further({"engine": {"policy": {"base_sizes": [64, 256], "deep_sizes": []}}}, 16)

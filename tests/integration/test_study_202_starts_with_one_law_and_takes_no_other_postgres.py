@@ -27,7 +27,7 @@ def _start(dsn, var: Path):
 def test_an_empty_folder_with_the_law_s_own_file_starts_that_law_alone_in_batches_and_as_the_dex(isolated_postgres_schema, tmp_path):
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import study_design as SD
-    from graph_scale_dynamics.operations import study_seed, focus
+    from graph_scale_dynamics.operations import behaviour_list, focus, study_seed
     from graph_scale_dynamics.services.worker import quiet_phase as P
     from tests.integration import test_a_register_of_this_host_and_science_is_read_in_with_no_law_run_again_postgres as R
     folder = tmp_path / "202" / "main"
@@ -42,6 +42,7 @@ def test_an_empty_folder_with_the_law_s_own_file_starts_that_law_alone_in_batche
         assert study_seed.campaign_of(focus.load(repo)) == by_kind[SD.SEED][0]
         held = [(str(row["campaign_id"]), str(row["candidate_id"])) for row in repo.conn.execute("SELECT campaign_id, candidate_id FROM campaign_candidates").fetchall()]
         assert sorted(held) == sorted((cid, BABE) for cid in [*by_kind[SD.LISTED], *by_kind[SD.SEED]]), "no campaign holds another law"
+        assert behaviour_list.tick(repo, force=True) is None, "a list read to N=1,024 is not told as steps to 65,536"
         for cid in (by_kind[SD.SEED][0], by_kind[SD.LISTED][0], by_kind[SD.LISTED][7]):
             R._controller_pass(repo, cid)
         jobs = repo.conn.execute("SELECT campaign_id, n, seed, start, spec_json FROM jobs WHERE kind='simulate'").fetchall()
