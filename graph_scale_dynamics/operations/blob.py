@@ -416,8 +416,9 @@ def _note_the_rest(repo, found: dict, ids: dict[str, str], homes: Homes) -> None
     for law in sorted(found["laws"]):
         mine = sorted({ids[run["job"]] for run in found["runs"] if run["law"] == law and run["job"] in ids})
         if mine and law in found["lengths"]:
-            before = _document(repo, LAW_FLAG + law)
-            repo.set_flag(LAW_FLAG + law, json.dumps({"runs": sorted({*mine, *(before.get("runs") or [])}), "lengths": found["lengths"][law]}, sort_keys=True))
+            before, ended = _document(repo, LAW_FLAG + law), {ids[run["job"]] for run in found["runs"] if run["law"] == law and run.get("ended_unread") and run["job"] in ids}
+            repo.set_flag(LAW_FLAG + law, json.dumps({"runs": sorted({*mine, *(before.get("runs") or [])}), "had_ended": sorted({*ended, *(before.get("had_ended") or [])}),
+                                                      "lengths": found["lengths"][law]}, sort_keys=True))
     first = {ids[run["job"]]: run["put_first_utc"] for run in found["runs"] if "put_first_utc" in run and run["job"] in ids}
     if first:
         repo.set_flag(pressed.PUT_FIRST_FLAG, json.dumps({"jobs": {**first, **(_document(repo, pressed.PUT_FIRST_FLAG).get("jobs") or {})}}, sort_keys=True))
@@ -447,13 +448,13 @@ def floor_of(repo, job: dict) -> dict | None:
     if str(job.get("job_id")) not in runs:
         return None
     n, start, rested = int(job["n"]), str(job["start"]), one_shot.get(run_length_floor.OF) == run_length_floor.RESTED
-    marks = ",".join("?" for _ in runs)
+    marks, still = ",".join("?" for _ in runs), sorted({*runs} - {*(found.get("had_ended") or [])})
     lengths = [float(row[1 if rested else 2]) for row in (found.get("lengths") or {}).get(start) or [] if smallest <= int(row[0]) < n]
     lengths += [run_length_floor.moves_a_node(row["chains_json"], int(row["n"]), rested) or 0.0 for row in repo.conn.execute(
         f"SELECT n, chains_json FROM seed_chains WHERE candidate_id=? AND start=? AND n>=? AND n<? AND job_id IN ({marks})", (law, start, smallest, n, *runs)).fetchall()]
     ahead = f" AND (status='leased' OR {pressed.PRESSED_SQL})" if pressed.is_pressed(job) else ""
-    waiting = repo.conn.execute(f"SELECT COUNT(*) AS k FROM jobs WHERE candidate_id=? AND start=? AND n>=? AND n<? AND status IN ('queued','leased'){ahead} AND job_id IN ({marks})",
-                                (law, start, smallest, n, *runs)).fetchone()
+    waiting = repo.conn.execute(f"SELECT COUNT(*) AS k FROM jobs WHERE candidate_id=? AND start=? AND n>=? AND n<? AND status IN ('queued','leased'){ahead} AND job_id IN ({','.join('?' for _ in still)})",
+                                (law, start, smallest, n, *still)).fetchone()
     most = max(lengths, default=0.0)
     sweeps = max(1, int(((spec.get("candidate_spec") or {}).get("dynamics") or {}).get("sweeps") or 1))
     return {"floor": max(1, int(math.ceil(most / sweeps - 1e-9))) if most > 0 else None, "moves_a_node": round(most, 3) if most > 0 else None, "waiting": int(waiting["k"] or 0)}
