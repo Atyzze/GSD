@@ -79,7 +79,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## The decision in front of you
 
-**Merge 1147** and put it over 201's folder: its runs go on as they were, to the bit, and the dex check moves again. Two more words are asked. **Should a run you pressed for share the workers once it is long?** Today it gives way to nothing and has no end, so sixteen of them hold all sixteen workers and the dex's check waits; as it is, your own laws come first. And whether to run the other session's race (pull request 169) here, about four core hours. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1147** and put it over 201's folder: its runs go on as they were, to the bit, and the dex check moves again. **Then start the four builders** beside the one who merges: one line for each is in `docs/agent/briefs/SIDE_BY_SIDE.md`. One more word is asked: whether to run the other session's race (pull request 169) here, about four core hours. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
