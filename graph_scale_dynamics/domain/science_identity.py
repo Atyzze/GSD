@@ -42,6 +42,7 @@ READER_FILES = (
     "tools/study_199_reading.py",
     "tools/study_200_reading.py",
     "tools/study_201_reading.py",
+    "tools/study_202_reading.py",
     "tools/floor_audit.py",
 )
 
