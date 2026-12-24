@@ -734,7 +734,8 @@ made; a time without a Z is the operator's local time.
   worker/context working/connected to the same github project you share, thus, when delivering your build, do it as
   one coherent pack of code updates and create a pull request, and test it too, and when all approved, let me click the
   final merge button myself, so that I remain in charge of the build releases while you internally can work on your
-  own builds/branches to be merged into the main public one"). It replaces the push of each release to `main` of
+  own builds/branches to be merged into the main public one"). From 2026-12-24 20:10 the session that makes the builds
+  merges them ("Will you merge all pull requests for me as well please?"): 1147 and the plan of 1148 to 1155 first. It replaces the push of each release to `main` of
   2026-11-24 09:02 below; `CLAUDE.md`, "Several workers, one repository", holds the rule for every worker (855).
 * The science table only grows (2026-11-24 19:10: "so why not be able to append the callibration table with this new
   probe? its the perfect test so that the science table becomes append-only instead of this bs immutable sales

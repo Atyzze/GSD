@@ -250,13 +250,13 @@ runs it (a file owned by another user fails at `stamp_gate_result`, after the wh
 
 **Then open a pull request with what the gate passed** (from 1081 to 1097 and 1107 to 1115 none was, the repository not being attached to the session: attach it first, with push access; 1116's carried 1107 to 1116, `main` standing at 1106) against `main` of `github.com/Atyzze/GSD`, which is public
 (the operator, 2026-11-24 19:22: "create a pull request, and test it too, and when all approved, let me click the
-final merge button myself"; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
+final merge button myself"; from 2026-12-24 20:10 the session that makes the build merges it, after its gate; `CLAUDE.md`, "Several workers, one repository"): the released commit on a branch of your
 own, one commit `Build <N>`, its description the notes' opening, what moved and what the operator decides. Fetch
 `main` first and rebase onto it: other workers deliver to the same repository and the operator edits on GitHub too
 (the README's opening, 2026-11-24), so anything of theirs since the last build is taken into the tree before the gate
 runs. From this sandbox the pull request is opened by the REST call, `gh pr create` being refused
 (`docs/agent/ENVIRONMENT.md`, section 10, step 14). If `main` has moved past your number before the merge, renumber and run the gate again. Nothing is pushed to
-`main` and nothing is force-pushed; the operator's merge is the release.
+`main` and nothing is force-pushed; the merge is the release.
 
 The tests that read a build's number (`tests/unit/test_next_build_is_named.py`, `test_build_identity.py`,
 `test_where_we_are_is_current.py`, `test_claim_ledger.py`, `test_build_cadence.py`) accept the documents naming either
