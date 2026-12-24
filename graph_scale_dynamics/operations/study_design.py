@@ -12,10 +12,11 @@ DESIGN_CONTRACT = "gsd-study-design-1"
 STARTS_READING_KEYS = ("hold_structure",)
 DESIGNS = Path("graph_scale_dynamics") / "resources" / "readings"
 BLIND, AROUND, PERTURB, MAP, SEED = "blind", "around", "perturb", "map", "seed"
-LISTED = "listed"
+LISTED, PUT_IN = "listed", "import"
 DEX = "dex"
 DRAW_ENGINE = "draw_engine"
 DEX_READINGS = "dex_readings"
+OWN_LADDER, BOUGHT_TO = "ladder", "bought_to"
 NUDGE = 1.5
 SIGNIFICANT_FIGURES = 4
 TRIES = 50
@@ -138,6 +139,8 @@ def around_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
 
 def given_laws(source: str, tree: Path) -> dict:
     from graph_scale_dynamics.resources import committed
+    if source == PUT_IN:
+        return {"laws": []}
     path = committed.resolve(source, tree)
     if not path.is_file():
         raise ValueError(f"this study starts from a list of laws, {Path(str(source)).name}, and the project holds no laws: "
@@ -166,9 +169,27 @@ def perturb_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return laws
 
 
-def listed_laws(design: dict, tree: Path) -> list[dict]:
+def laws_put_in(design: dict, folder: Path) -> dict:
+    from graph_scale_dynamics.operations import hand_fed
+    held: dict[str, dict] = {}
+    for path in sorted(Path(folder).iterdir()) if Path(folder).is_dir() else ():
+        if not hand_fed.is_file(path):
+            continue
+        try:
+            for found in map(hand_fed.law_of, hand_fed.specs_of(json.loads(path.read_text(encoding="utf-8")))):
+                held.setdefault(str(found["law"]), found["spec"])
+        except (OSError, ValueError):
+            continue
+    wanted = [str(law) for law in design[LISTED]["candidate_ids"]]
+    if missing := [law for law in wanted if law not in held]:
+        raise ValueError(f"study {design['study']} runs {'law' if len(wanted) == 1 else 'laws'} {', '.join(law[:8] for law in wanted)}, and {folder} holds no file of {', '.join(law[:8] for law in missing)}: "
+                         "put the file the law's page saves there and start again; nothing was made")
+    return {"laws": [{"label": law[:8], "candidate_id": law, "spec": held[law]} for law in wanted]}
+
+
+def listed_laws(design: dict, tree: Path, folder: Path | None = None) -> list[dict]:
     from graph_scale_dynamics.dsl.dsl import fingerprint
-    source = given_laws(design[LISTED]["source"], tree)
+    source = (laws_put_in(design, Path(folder) if folder is not None else Path(tree) / PUT_IN) if design[LISTED]["source"] == PUT_IN else given_laws(design[LISTED]["source"], tree))
     laws = [dict(law) for law in source["laws"]]
     wrong = next((law for law in laws if fingerprint(law["spec"]) != law["candidate_id"]), None)
     if wrong is not None:
@@ -186,7 +207,7 @@ def map_laws(design: dict, survey: dict, tree: Path) -> list[dict]:
     return study_map.designed_points(design["map"], map_holders(design, tree), survey)
 
 
-def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict]:
+def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path, folder: Path | None = None) -> list[dict]:
     if entry["kind"] == AROUND:
         return around_laws(design, survey, tree)
     if entry["kind"] == PERTURB:
@@ -194,7 +215,7 @@ def fixed_laws(design: dict, entry: dict, survey: dict, tree: Path) -> list[dict
     if entry["kind"] == MAP:
         return map_laws(design, survey, tree)
     if entry["kind"] == LISTED:
-        return listed_laws(design, tree)
+        return listed_laws(design, tree, folder)
     return []
 
 
@@ -216,6 +237,26 @@ def laws_sha256(laws: list[dict]) -> str:
 
 def stratified(design: dict, entry: dict) -> bool:
     return bool(design.get("strata")) and entry.get("kind") == BLIND and entry.get("stratified", True) is not False
+
+
+def ladder_of(design: dict, entry: dict | None = None) -> dict:
+    return {**design["ladder"], **((entry or {}).get(OWN_LADDER) or {})}
+
+
+def bought_sizes(spec: dict) -> list[int]:
+    policy = spec["engine"]["policy"]
+    return [int(n) for n in [*policy["base_sizes"], *policy["deep_sizes"]]]
+
+
+def bought_no_further(spec: dict, to: int | None) -> dict:
+    if to is None:
+        return spec
+    policy = spec["engine"]["policy"]
+    for sizes in ("base_sizes", "deep_sizes"):
+        policy[sizes] = [int(n) for n in policy[sizes] if int(n) <= int(to)]
+    if not policy["base_sizes"]:
+        raise ValueError(f"a ladder that is bought to N={int(to):,} holds no size to begin with")
+    return spec
 
 
 def _merge_grid(spec: dict, keys: dict) -> None:
@@ -245,12 +286,13 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
                                       **(entry.get(DRAW_ENGINE) or {})})
     if design.get("limits") or entry.get("limits"):
         spec["limits"] = {**(spec.get("limits") or {}), **(design.get("limits") or {}), **(entry.get("limits") or {})}
-    policy = Policy.from_spec(spec)
-    base_sizes, deep_sizes = [int(n) for n in design["ladder"]["base"]], [int(n) for n in design["ladder"]["deep"]]
-    budgets = {int(n): int(units) for n, units in design["ladder"].get("budgets") or []}
-    engine_ladder(spec, base_sizes=base_sizes, deep_sizes=deep_sizes, seeds=int(design["ladder"]["seeds"]),
+    policy, ladder = Policy.from_spec(spec), ladder_of(design, entry)
+    base_sizes, deep_sizes = [int(n) for n in ladder["base"]], [int(n) for n in ladder["deep"]]
+    budgets = {int(n): int(units) for n, units in ladder.get("budgets") or []}
+    engine_ladder(spec, base_sizes=base_sizes, deep_sizes=deep_sizes, seeds=int(ladder["seeds"]),
                   budgets={n: budgets.get(n, policy.work_budget(n)) for n in base_sizes + deep_sizes},
                   audit_fraction=float(policy.audit_fraction))
+    bought_no_further(spec, ladder.get(BOUGHT_TO))
     spec["budgets"] = dict(spec.get("budgets") or {}, max_n=max(base_sizes + deep_sizes))
     sampling = dict(spec.get("sampling_contract") or {})
     for key in ("given_start", "given_start_by_law", "given_start_rule", "given_starts"):
@@ -263,10 +305,10 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
         sampling.pop(key, None)
         if key in (design.get("starts_reading") or {}):
             sampling[key] = bool(design["starts_reading"][key])
-    if design["ladder"].get("longest"):
-        sampling["max_sweeps_multiplier"] = int(design["ladder"]["longest"])
-    if design["ladder"].get("passes"):
-        sampling["required_consecutive_passes"] = int(design["ladder"]["passes"])
+    if ladder.get("longest"):
+        sampling["max_sweeps_multiplier"] = int(ladder["longest"])
+    if ladder.get("passes"):
+        sampling["required_consecutive_passes"] = int(ladder["passes"])
     spec["sampling_contract"] = sampling
     label = entry["label"]
     spec["name"] = f"study {design['study']}: {label}"
@@ -290,12 +332,13 @@ def campaign_spec(design: dict, base: dict, entry: dict, index: int) -> dict:
 
 
 def first_seed_of(design: dict, entry: dict) -> int:
-    first = (design.get("ladder") or {}).get("first_seed", 0)
+    own = (entry.get(OWN_LADDER) or {}).get("first_seed")
+    first = (design.get("ladder") or {}).get("first_seed", 0) if own is None else own
     if isinstance(first, bool) or not isinstance(first, int) or first < 0:
         raise ValueError(f"study {design.get('study')}'s design names its first seed as {first!r}: a whole number "
                          "from 0")
     from graph_scale_dynamics.services.worker import random_sources
-    return 0 if entry.get("kind") == SEED else int(first) + random_sources.first_seed(random_sources.of_limits({**(design.get("limits") or {}), **(entry.get("limits") or {})}))
+    return 0 if entry.get("kind") == SEED and own is None else int(first) + random_sources.first_seed(random_sources.of_limits({**(design.get("limits") or {}), **(entry.get("limits") or {})}))
 
 
 def entry_of(design: dict, index: int) -> dict:
@@ -325,8 +368,9 @@ def dex_search_seed(study: str) -> int:
 
 
 def verify_level(design: dict, wanted=None) -> int:
-    base = [int(n) for n in design["ladder"]["base"]]
-    ladder = base + [int(n) for n in design["ladder"]["deep"]]
+    own = ladder_of(design, dex_entry(design))
+    base = [int(n) for n in own["base"]]
+    ladder = base + [int(n) for n in own["deep"]]
     asked = [int(v) for v in (wanted, (dex_entry(design) or {}).get("verify_to")) if v]
     level = max([max(base)] + asked)
     return max(n for n in ladder if n <= level)
@@ -335,11 +379,11 @@ def verify_level(design: dict, wanted=None) -> int:
 def ladder_to(spec: dict, design: dict, level: int) -> dict:
     from graph_scale_dynamics.decisions.engine import Policy
     from graph_scale_dynamics.scheduling.ladder_spec import engine_ladder
-    policy = Policy.from_spec(spec)
-    base_sizes = [int(n) for n in design["ladder"]["base"]]
-    deep_sizes = [int(n) for n in design["ladder"]["deep"] if int(n) <= int(level)]
-    budgets = {int(n): int(units) for n, units in design["ladder"].get("budgets") or []}
-    engine_ladder(spec, base_sizes=base_sizes, deep_sizes=deep_sizes, seeds=int(design["ladder"]["seeds"]),
+    policy, ladder = Policy.from_spec(spec), ladder_of(design, dex_entry(design))
+    base_sizes = [int(n) for n in ladder["base"]]
+    deep_sizes = [int(n) for n in ladder["deep"] if int(n) <= int(level)]
+    budgets = {int(n): int(units) for n, units in ladder.get("budgets") or []}
+    engine_ladder(spec, base_sizes=base_sizes, deep_sizes=deep_sizes, seeds=int(ladder["seeds"]),
                   budgets={n: budgets.get(n, policy.work_budget(n)) for n in base_sizes + deep_sizes},
                   audit_fraction=float(policy.audit_fraction))
     spec["budgets"] = dict(spec.get("budgets") or {}, max_n=max(base_sizes + deep_sizes))
@@ -400,7 +444,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     from graph_scale_dynamics.domain.model import CandidateState
     from graph_scale_dynamics.operations import campaign_control as control
     from graph_scale_dynamics.operations import campaign_laws
-    from graph_scale_dynamics.operations.study import budget_once
+    from graph_scale_dynamics.operations.study import budget_once, import_folder_of
     tree = Path(tree) if tree is not None else Path(PROJECT_ROOT)
     if not fresh(design):
         raise ValueError(f"study {design['study']}'s design does not run on the let-through rule: every "
@@ -410,7 +454,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
     planned = []
     for index, entry in enumerate(design["campaigns"]):
         campaign = campaign_spec(design, spec, entry, index)
-        laws = fixed_laws(design, entry, campaign, tree)
+        laws = fixed_laws(design, entry, campaign, tree, import_folder_of(var))
         if laws and laws_sha256(laws) != design[entry["kind"]]["laws_sha256"]:
             raise ValueError("the laws around the holders are not the ones the design committed: this tree draws "
                              "them differently, so the study would not be the one it describes")
@@ -450,7 +494,7 @@ def start(repo, design: dict, spec: dict, *, var=None, tree=None, search_seed=No
                f"{len(laws):,} laws around the design's holders" if laws else
                "empty until a bundle seeds it (the Map page)" if entry["kind"] == SEED else
                "drawn blind, " + ("with no limit of laws" if laws_budget is None else f"law budget {int(laws_budget):,}"))
-            + f"; {', '.join(f'{k} {v}' for k, v in design['axes'].items())}; to N={campaign['budgets']['max_n']:,}; "
+            + f"; {', '.join(f'{k} {v}' for k, v in design['axes'].items())}; to N={max(bought_sizes(campaign)):,}; "
             + (f"chains from empty, {', '.join(start['name'] for start in design['starts'])}"
                if design.get("starts") else "each law with a chain from a shape at the atlas's degree")
             + f"; search seed {seed}")

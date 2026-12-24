@@ -278,6 +278,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_201_criterion.json",
    "laws": null,
    "status": "committed at 1146, not started"
+  },
+  {
+   "id": "202",
+   "notes": "one law alone, a283415b, which folds itself into closed sheets of squares (1148): the file its page saves is the one thing in the import folder and no law is drawn blind; 64 seeds from every start at N=64 and 256 in eight batches, the first three on to N=1,024, by 201's rules, and every run says which sheet it ended as and what it cost, by engine and build; read by tools/study_202_reading.py, B1 to B5",
+   "design": "graph_scale_dynamics/resources/readings/study_202_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_202_criterion.json",
+   "laws": 1,
+   "status": "committed at 1148, not started"
   }
  ]
 }

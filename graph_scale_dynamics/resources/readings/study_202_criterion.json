@@ -1,0 +1,96 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "202",
+ "committed_utc": "2026-12-24T19:18:00Z",
+ "committed_before": "study 202's first start, and before any run on its seeds 20,200 to 20,263. What was run while it was designed are pilots on other seeds (seeds_tried_before), by 201's rules, on two cores of a sandbox that other work shared",
+ "design": "graph_scale_dynamics/resources/readings/study_202_design.json",
+ "design_sha256": "3aeff5d93061a34381c190cbff89e2c982a74a756c94cee9d3be716fcdb30455",
+ "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+ "starts": [
+  "empty",
+  "given",
+  "square",
+  "triangular",
+  "cubic",
+  "bcc",
+  "fcc",
+  "tesseract"
+ ],
+ "left_out": [
+  "square"
+ ],
+ "question": "What share of the seeds of law a283415b ends as a closed sheet of squares, by when, and how unlike are its seeds in the time they need? Every run says in its own record what it ended as, told from its links, and what it cost, by engine and build, so that a faster engine is seen in the log.",
+ "read_on": "a log of 202's folder, by tools/study_202_reading.py <log>. B1 and B2 fail at their first exception, at any log. B3 to B5 count the runs that have ended; one that has not ended is no failure: a bar is held or failed only where the runs still going cannot turn it",
+ "predictions": {
+  "B1": "every run recorded has settled or hit the degree cap: none is recorded before its end, by time, by work or by a length",
+  "B2": "law a283415b alone ran, and every run of it says in its record what it ended as",
+  "B3": "at N=64, from the seven starts that are not a sheet already, at least 95 in 100 seeds end as one closed sheet of squares",
+  "B4": "at N=64 at least half of them stand on their sheet, one or more pieces each closed, by sweep 5 million, and 95 in 100 by sweep 100 million",
+  "B5": "at N=256 at least half of them do by sweep 10 billion, and 90 in 100 by sweep 100 billion"
+ },
+ "bars": {
+  "B3": {
+   "n": 64,
+   "share": 0.95
+  },
+  "B4": {
+   "n": 64,
+   "by": [
+    [
+     5000000,
+     0.5
+    ],
+    [
+     100000000,
+     0.95
+    ]
+   ]
+  },
+  "B5": {
+   "n": 256,
+   "by": [
+    [
+     10000000000,
+     0.5
+    ],
+    [
+     100000000000,
+     0.9
+    ]
+   ]
+  }
+ },
+ "bars_from": "B3: 119 of 121 seeds at N=64 ended as one sheet and the other two as two sheets apart (58 of 1147's session, 63 pilots). B4: of the 63 pilots 44 stood there by sweep 5 million, the middle one at 3.2 million, nine in ten by 20 million, the last at 35 million; ten seeds from empty at 1147 had nine in ten by 54 million. B5 is a guess from few: the three pilots that had ended when this was written and one run of 1146 stood on their sheet between 0.3 and 4.2 billion sweeps, and the bars leave room for a tail as long as N=64's, ten times its middle",
+ "error": "a share is given with its 95% interval (Wilson), the number of runs lowered by how much more than chance the runs of one seed number end alike (tools/study_202_reading.alike), since the starts of a seed share its number. A bar holds where the lower end reaches it and fails where the upper end lies under it; between the two it is scored, open",
+ "no": "B3 fails: at N=64 fewer than 95 in 100 seeds fold into one sheet, and what they end as instead is the finding. B4 fails: they get there, later than thought, and the times are wrong as told. B5 fails: what holds at N=64 does not hold at 256 in 100 billion sweeps, and nothing is then said of larger sizes. No run is said never to get there because it has not yet",
+ "seeds_tried_before": [
+  [
+   0,
+   2
+  ],
+  [
+   300,
+   311
+  ],
+  [
+   9001,
+   9007
+  ],
+  [
+   9101,
+   9110
+  ],
+  [
+   902000,
+   902004
+  ]
+ ],
+ "reported": {
+  "sheets": "which closed sheets: tori and Klein bottles, steps round and length, Betti numbers of their faces, and how many are over four times as long as wide; from each start",
+  "times": "the sweep from which each run stood on its sheet: the middle seed, nine in ten, the slowest tenth's mean and the longest, by size and by start. How unlike the seeds are is what the slowest tenth is to the middle one",
+  "engines": "the seconds of a core a run took and the changes it made, the middle seed and the slowest tenth, and the milliseconds a change of the quiet engine costs, by the engine and the build that made it",
+  "square_start": "the square start's runs apart: it is a closed sheet from the first move",
+  "larger": "how the three seeds at N=1,024 end and when. No bar: none has ever run to its end there"
+ },
+ "what_follows": "B1 fails: a run was recorded before its end, and the cause comes before anything else is read. B2 fails: another law took workers, or a run's end cannot be told, and that is mended before the shares are read. B3 to B5: as under no"
+}
