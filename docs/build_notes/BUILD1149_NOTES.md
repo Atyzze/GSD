@@ -35,4 +35,4 @@ Built by a session of its own (#177), whose description has the tables, the five
 
 ## Verification
 
-GATE_RESULT
+5711 passed in 3616.97s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.81s (0:03:03)

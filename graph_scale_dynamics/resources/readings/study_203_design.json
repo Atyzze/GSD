@@ -10,7 +10,7 @@
   "how": "limits.law_edges (operations/law_edges.py, research/edges_of_a_law.py), at N=64 and then at N=256. At 64: the law as drawn on 8 seeds from every start; the word nine in ten of them end with, told from the links (a flat closed sheet, closed spheres, a curved closed sheet) or, where they close nowhere, from the edges (empties, pieces, strings, a web, at the cap); a start that begins there is run and left out of the count. Then every parameter by itself, four steps out each way at once on 4 seeds from every start, the step in which half the seeds or more end otherwise halved until it is a twenty-fifth of the value as drawn, and both sides of the edge on 8 seeds",
   "in_time": "a run that takes fifteen times what the middle run of the law as drawn takes, and a minute at the least, counts as not there (at N=256 five times, and ten minutes); once half a law's seeds are not, its runs are ended and nothing is recorded of them. So an edge says where the end is lost or comes too late, and which of the two is told beside it. It is not said of such a run that it never gets there",
   "fastest": "the best value of each parameter together, two and more at a time; then steps of a fifth of the room round the best law so far, four rounds at the most, while a round gains a fifth. What is compared is the sweep from which a seed stood there, over the slowest quarter of the seeds (their geometric mean), of laws nine in ten of whose seeds do it. The three best and the law as drawn on 16 seeds, then the best and the law as drawn at N=256 on 4",
-  "seeds": "numbered from 20,400, the same numbers for every law, none of them tried before. The law as drawn is also run by the dex on 3 seeds, 20,300 to 20,302, at N=64 and 256",
+  "seeds": "counted up from 0, the same numbers for every law (the operator, 2026-12-24 23:28: \"Why are they simply not counting up from 0\"). The law as drawn is also run by the dex on 3 seeds, 16 to 18, at N=64 and 256, so that the two never wait for the same run",
   "starts": "all eight, each a run of its own",
   "lengths": "201's: each seed one run to its own end, none ended for standing still above the lowest energy, but for what in_time says",
   "report": "limits.run_report, as in 202",
@@ -467,7 +467,7 @@
    ],
    "deep": [],
    "seeds": 3,
-   "first_seed": 20300,
+   "first_seed": 16,
    "budgets": [
     [
      64,

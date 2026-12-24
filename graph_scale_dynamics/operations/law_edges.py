@@ -10,7 +10,7 @@ from graph_scale_dynamics.research import edges_of_a_law as W
 CONTRACT = "gsd-law-edges-pass-1"
 FLAG = KEY = "law_edges"
 BY = "the edges of"
-AT_N, LARGER, FIRST_SEED = 64, 256, 20_400
+AT_N, LARGER = 64, 256
 SEEDS = {AT_N: (W.SEEDS, W.AGAIN), LARGER: (W.SEEDS // 2 or 1, W.AGAIN // 2 or 1)}
 LATE = {AT_N: (15.0, 60.0), LARGER: (5.0, 600.0)}
 EVERY_SECONDS, ENDED_SHARE = 5.0, 0.9
@@ -129,7 +129,7 @@ class Fleet:
         self.campaign = str(push_ladder.campaign(repo, state))
         self.store = push_ladder._store(repo, self.campaign)
         self.starts = list(starts_asked((repo.campaign(self.campaign) or {}).get("spec") or {}, None))
-        self.first = random_sources.first_seed(fleet_engine.source_asked(repo)) + FIRST_SEED
+        self.first = random_sources.first_seed(fleet_engine.source_asked(repo))
         self.taken: dict[tuple, set[int]] = {}
         self.stands: dict[tuple, int] = {}
         for run in runs:
