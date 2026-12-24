@@ -17,6 +17,7 @@ def is_pressed(job: dict | None) -> bool:
 
 def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None = None) -> list[dict]:
     from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.db.repo_jobs import SMALLER_SIZES_ENDED
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
     from graph_scale_dynamics.scheduling.work_groups import BEHIND
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -28,7 +29,7 @@ def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None 
         "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
         "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' AND j.status='queued' "
         f"AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
-        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? "
+        f"AND {which} AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? AND {SMALLER_SIZES_ENDED} "
         "ORDER BY j.created_utc DESC, j.n, j.seed, j.job_id",
         (*TERMINAL_STATES, *(campaigns or ()), utc_now(), since))
     fetch = getattr(found, "fetchall", None)
@@ -92,6 +93,18 @@ def running(repo) -> list[dict]:
         "WHERE j.kind='simulate' AND j.status='leased'").fetchall()]
 
 
+def resting(repo, ahead) -> int:
+    from datetime import datetime, timedelta, timezone
+    from graph_scale_dynamics.db.lane_yield import MODE_YIELD_REST_SECONDS
+    now = datetime.now(timezone.utc)
+    ahead = tuple(str(campaign) for campaign in ahead) or ("",)
+    row = repo.conn.execute(
+        "SELECT COUNT(*) AS k FROM jobs WHERE kind='simulate' AND status='queued' AND next_attempt_utc>? AND next_attempt_utc<=? "
+        f"AND campaign_id NOT IN ({','.join('?' for _ in ahead)})",
+        (now.strftime("%Y-%m-%dT%H:%M:%SZ"), (now + timedelta(seconds=MODE_YIELD_REST_SECONDS + 1)).strftime("%Y-%m-%dT%H:%M:%SZ"), *ahead)).fetchone()
+    return int(row["k"] or 0) if row is not None else 0
+
+
 def free_workers(repo, busy: int) -> int:
     from graph_scale_dynamics.operations import push_ladder
     return max(0, push_ladder.workers(repo) - int(busy))
@@ -129,6 +142,8 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     after = [row for row in youngest if str(row["job_id"]) not in given and str(row["campaign_id"]) not in ahead
              and not one_unit(row) and not to_the_end.is_carried(row)]
     need = len(owed) - max(0, free - len(asked))
+    if need > 0 and after:
+        need = min(need, len(now) + free - resting(repo, ahead))
     return gives + [dict(row, reason=MODE_YIELD_REASON) for row in after[:max(0, need)]]
 
 
@@ -154,5 +169,5 @@ def blocked_by_the_push(repo) -> dict | None:
 
 
 __all__ = ["BY", "MARK", "MAY_PAUSE", "WAIT_SECONDS", "YIELD_REASON", "blocked_by_the_push", "claim", "first_pushed",
-           "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "room_reason", "running",
+           "free_workers", "is_pressed", "makes_room", "one_unit", "pushed_waiting", "resting", "room_reason", "running",
            "waiting"]

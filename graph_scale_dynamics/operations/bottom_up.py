@@ -14,8 +14,8 @@ QUIET, QUIET_SECONDS = 3.0, 60.0
 ADMIT_AT_ONCE = 200
 RUNS, COMPARING, BETWEEN = "its runs", "its comparison with the dex", "its next size"
 SAID = ("every law of the dex runs a size and is compared with its record before any of them starts the next; a worker "
-        "with none of those runs to take runs the listed laws, and one with nothing else to take runs the dex's smallest "
-        "size above the open one: the open size leads the claims and never leaves a worker idle")
+        "with none of those runs to take runs the listed laws, then the dex's smallest size above the open one, and the "
+        "blind draw only where the dex has nothing to give: one long run at the open size holds nothing else back")
 
 
 def _clock(text: str | None) -> datetime | None:
