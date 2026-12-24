@@ -1,8 +1,18 @@
-**Type: small mends of the pages, a log the folder keeps by itself, a cheaper change in the quiet phase, and two readers nothing asks yet. No law's run, reading or class moves.**
+**Type: a mend of how long runs share the workers, small mends of the pages, a log the folder keeps by itself, a cheaper change in the quiet phase, and two readers nothing asks yet. No law's run, reading or class moves.**
 
 # Build 1147: the small things out of the way
 
-The operator, 2026-12-24 15:45: "for now, I mainly want cleanups/tiny-fixes, no big new things, just a build soon please to get all these minor annoyances out of the way". What the draft of 1147 held is in, with what they asked at 15:45, 16:17 and 16:20. What it had planned beyond that waits (below).
+The operator, 2026-12-24 15:45: "for now, I mainly want cleanups/tiny-fixes, no big new things, just a build soon please to get all these minor annoyances out of the way". What the draft of 1147 held is in, with what they asked at 15:45, 16:17 and 16:20. What it had planned beyond that waits (below). At 16:29 the first log of 201 came, and with it the one thing here that is no small one.
+
+## Why the dex check stood still
+
+The log of 201 of 16:28, in its first 2 h 50: 1,175 runs ended, 1,158 of them in the first 22 minutes. After that, 17.
+
+- **14:00 to 15:37: two laws took every worker in turns.** 14 runs at N=64 of `20a19e01` and `e7a28ea0`, at finite temperatures so low that they go on moving without settling, gave their slot up after two minutes, as a long run should while others wait, and the same worker took the same run again within the second: 426 times and for 23 of the
+  folder's 29 core hours, with 5,700 runs waiting. A run that gives its slot up gets its attempt back, so its count stood at 0, and the line that asks whether a run is long (`longer_runs.not_longer_sql`, 1145) took 0 for "never run". It asks now whether the run was ever taken. The turns were saved, so nothing of those hours is lost.
+  The tests of 1145 had set the count by hand; the new one gives a slot up as a worker does, and fails on 1146.
+- **From 15:37 on: 16 runs of `ad81~b066ba83~f7ea`**, the law made on the Custom page then (eight starts, two seeds), hold all sixteen workers. That is the rule as it stands: a run pressed for goes first and gives way to nothing. "stop" on the Custom page frees them. Whether such a run should share once it is long is the operator's to say.
+- **201's bars so far**: Q1 holds (1,139 settled, 36 at the degree cap, none recorded before its end); of 201's laws none differs from its record; Q2 cannot be read, since `a283415b` has not run yet.
 
 ## On the pages
 
@@ -32,7 +42,7 @@ The operator, 16:17: "perhaps we should instead auto generate/store/append it in
 
 ## Checked
 
-- Old and new quiet engine side by side, on random laws of all 13 terms this session drew itself: CMP_RESULT. The draft's session had compared 397 runs, 363,000 changes.
+- Old and new quiet engine side by side, on random laws of all 13 terms this session drew itself: 557 runs, 410,255 changes, none apart. The draft's session had compared 397 runs, 363,000 changes.
 - The videos, the saved file's name and the new address in a real browser. The check of the videos fails on 1146's pages.
 - The log kept by itself, on a database: the one before leaves, a pressed one stays, none is made while no run ends.
 
@@ -40,13 +50,12 @@ The operator, 16:17: "perhaps we should instead auto generate/store/append it in
 
 - **It starts no study.** The next one is of `a283415b` alone, as they asked at 15:45: many seeds, and every part of the law moved to find where it stops making a sheet. What is proposed: `docs/agent/NEXT_BUILD.md`.
 - A run that goes round still ends by the old rule, and `a283415b` is still not classed by itself: both change what is recorded and need a study.
-- A seed pressed for still gives way to nothing and has no end, so sixteen runs of laws written by hand can hold all sixteen workers, and the dex's check then stands still.
 - Pull request 169's race waits for the operator's word.
 
 ## What moved
 
 - `resources/ui/` (`candidate.html`, `classes.js`, `custom.js`, `system.js`, `system.css`, `app.js`, `index.html`), `services/web/main.py` (`LAW_PAGE`), `operations/study_export.py`, `reporting/study_bundle.py` (`delete`, `drop_those_before`), `operations/ticks.py`, `services/controller/main.py`, `operations/hand_crafted.py`
-  (`SEEDS_AT_ONCE`), `research/quiet_moves.c`, `research/film.py`, and the two readers.
+  (`SEEDS_AT_ONCE`), `scheduling/longer_runs.py`, `research/quiet_moves.c`, `research/film.py`, and the two readers.
 - No committed reading moves: `tests/fixtures/committed_readings.json` is 1146's. No frozen source, no science fingerprint, no schema and no cell of the table changed.
 
 ## Verification

@@ -10,7 +10,7 @@ It is deleted, or moved to `docs/agent/past/`, by the build that finishes what i
 | Build 1147 | pull request 174, the whole gate run on it |
 | Pull request 169 (another session, draft, four new files) | their fixed-link model raced against the lattice law, about four core hours. **The operator has been asked twice whether to run it here and has not said yes: do not run it without that** |
 | Study 200 | started by the operator at 07:40 on 1145, 16 workers. No log of it has come |
-| Study 201 | committed in 1146. They were told to start it in a new, empty folder with the dex that 199 and 200 were given. Whether they have is not known |
+| Study 201 | runs since 13:38 on 1146; its log of 16:28 is read in 1147's notes |
 
 **What to expect from them next**: a log of 200 or 201 (`tools/study_200_reading.py`, `tools/study_201_reading.py`), pictures of pages and videos with what is wrong in them, and "how far along is it".
 

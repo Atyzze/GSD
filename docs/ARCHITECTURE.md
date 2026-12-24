@@ -964,6 +964,7 @@ and the degree cap. Nothing is recorded before its end, so nothing is refused as
 workers on the System page while anything else can be taken; with nothing else to take they may have every worker. Where they are over their share and others wait, as many give way as others wait for, the one that has run longest first, none before it has had two
 minutes; and once a turn has lasted an hour a long run gives its place to one that has run less (`makes_way`, asked every two seconds by the worker that holds the run, as the other reasons to give way are). Its state is saved and it goes on from that very move; of
 those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this.
+Whether a run was ever taken is asked of its lease's generation, not of its `attempts`, which a run that gives its slot up gets back: until 1147 such a run counted as fresh, was first in the line and was taken again within the second (201's log of 2026-12-24: the runs of two laws, 426 turns of about two minutes, 5,700 runs waiting).
 
 ## The quiet phase (`services/worker/quiet_phase.py`, `gsd-quiet-phase-1`; `research/quiet_moves.py`, `gsd-quiet-moves-2`; 1146, cheaper from 1147)
 

@@ -126,7 +126,7 @@ def test_a_long_run_that_gave_its_slot_up_stays_long_and_the_rest_gets_the_slot(
             assert repo.finish_job(job["job_id"], job["lease_owner"], job["lease_generation"], "queued", spent=False)
             given = W.claim_simulation_for_owner(repo, job["lease_owner"])
             repo.conn.execute("INSERT INTO attempts(attempt_id,job_id,number,started_utc) VALUES(?,?,?,?)", (f"{given['job_id']}-{turn}-{at}", given["job_id"], turn, _ago(200)))
-            assert given["job_id"] in rest, "study 201, 2026-12-24 14:00 to 15:37: 14 runs of two laws gave their slot up 440 times, and each took it again within the second while 5,721 waited"
+            assert given["job_id"] in rest, "study 201, 2026-12-24 14:00 to 15:37: the runs of two laws gave their slot up 426 times, and each took it again within the second while 5,721 waited"
             turns += 1
     assert turns == 6 and len(longer_runs.running(repo)) == longer_runs.most(repo) == 2, "a quarter of the workers stays with the long ones"
     assert {row["job_id"] for row in longer_runs.waiting(repo)} < set(slow) and len(longer_runs.waiting(repo)) == 6
