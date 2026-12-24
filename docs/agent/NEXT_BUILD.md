@@ -13,7 +13,7 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 ## 1148 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The four builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. What follows is why.
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The five builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. What follows is why.
 
 The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
 first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
