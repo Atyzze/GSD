@@ -127,34 +127,18 @@ def _course(**more):
 
 def _stage(sweeps, edges, proposed=100, accepted=10):
     pairs = np.array([[i, i + 1] for i in range(edges)], dtype=np.int64).reshape(-1, 2)
-    return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted, "work": sweeps * F.CARRIED_WORK // 100_000}
+    return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted, "work": sweeps}
 
 
-class _Shrinking:
-
-    def __init__(self, edges_at):
-        self.edges_at, self.asked = edges_at, []
-
-    def to(self, sweeps):
-        self.asked.append(sweeps)
-        return _stage(sweeps, self.edges_at(sweeps), 100 * sweeps, 10 * sweeps)
-
-
-def test_a_chain_still_changing_at_its_end_is_carried_on_until_it_is_empty_settles_or_reaches_the_limit():
+def test_how_a_run_ended_is_read_from_its_stages_and_else_from_its_record():
     ran = [_stage(sweeps, 900 - 5 * sweeps, 100 * sweeps, 10 * sweeps) for sweeps in F.marks(100, 40)]
     assert F.still_changing(ran) and not F.edges_changing([_stage(50, 400), _stage(100, 420)]), "twenty edges of four hundred is noise"
-    empties = _Shrinking(lambda sweeps: max(0, 600 - 2 * sweeps))
-    run = list(ran)
-    assert F.carried_on(empties, run) == {"from": 100, "to": run[-1]["sweeps"], "ended": "empty", "edges": 0} and run[-1]["sweeps"] >= 300
-    settles = _Shrinking(lambda sweeps: 300)
-    run = list(ran)
-    found = F.carried_on(settles, run)
-    assert found["ended"] == "settled" and 2 * F.QUIET <= found["to"] < 3 * F.QUIET and [one["sweeps"] for one in run] == sorted({one["sweeps"] for one in run})
-    grows = _Shrinking(lambda sweeps: 400 + 10 * sweeps)
-    run = list(ran)
-    assert F.carried_on(grows, run)["ended"] == F.LIMIT and run[-1]["work"] >= F.CARRIED_WORK > run[-2]["work"], "the limit is a count of work, not of sweeps"
-    rests, ended = _Shrinking(lambda sweeps: 400), [_stage(sweeps, 400) for sweeps in F.marks(4000, 40)]
-    assert F.carried_on(rests, ended) is None and rests.asked == [] and F.how_it_ends(ended, None, 64) == "quiet", "a chain at rest ends where its run did"
+    assert F.ends_as(ran, None, 64, settled=False) == F.UNSETTLED and F.end_said(ran, F.UNSETTLED) == "the run ends here, still changing"
+    assert F.ends_as(ran, None, 64, settled=True) == "settled", "the certificate looks closer than a film's stages do"
+    empty = [_stage(sweeps, max(0, 200 - 2 * sweeps), 100 * sweeps, 10 * sweeps) for sweeps in F.marks(100, 40)]
+    assert F.ends_as(empty, None, 64, settled=False) == "empty"
+    rests = [_stage(sweeps, 400) for sweeps in F.marks(4000, 40)]
+    assert F.ends_as(rests, None, 64, settled=False) == "quiet"
 
 
 def test_the_share_of_moves_accepted_is_that_of_the_moves_since_the_stage_before():
@@ -165,7 +149,7 @@ def test_the_share_of_moves_accepted_is_that_of_the_moves_since_the_stage_before
 
 
 def test_a_frame_is_drawn_the_same_whatever_was_drawn_before_it_and_no_text_overlaps_or_leaves_the_picture():
-    head = dict(F.header(LAW, 200, _spec(), start="given", n=256, seed=15, ran_to=60, init="family_random_mean_degree_11.443475"), label="+1.23456 term " * 12)
+    head = dict(F.header(LAW, 200, _spec(), start="given", n=256, seed=15, init="family_random_mean_degree_11.443475"), label="+1.23456 term " * 12)
     course = [_course(sweeps=1, mean_degree=14.0), _course(sweeps=60, mean_degree=7.0), _course(sweeps=200, mean_degree=1.0, accepted=0.0)]
     pairs = [(np.array([[0, 1], [1, 2], [2, 3]]), 0.55)]
     screen = F.Screen(head, course)

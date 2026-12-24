@@ -47,10 +47,28 @@ def test_an_engine_that_did_not_make_them_leaves_the_study_on_rust_and_says_so(t
     assert found["engine"] == "rust" and why in found["said"] and "Every run is made by rust" in found["said"]
 
 
-def test_a_processor_that_lacks_the_instructions_runs_the_study_on_rust(monkeypatch):
+def test_a_processor_that_lacks_the_instructions_runs_the_study_on_the_base_engine_and_on_rust_where_that_fails(monkeypatch):
     monkeypatch.setattr(R, "available_engines", lambda: {name: {"available": name != "vector", "fingerprint": name} for name in R.ENGINES})
     found = fleet_engine.choose(Folder("vector"), tried=_same)
-    assert found["engine"] == "rust" and "cannot make" in found["said"]
+    assert found["engine"] == "base_asm" and "cannot make" in found["said"] and "made 56 runs here the same as rust" in found["said"]
+    assert fleet_engine.choose(Folder("vector"), tried=lambda *_asked: {"same": False, "why": "it crashed"})["engine"] == "rust"
+    monkeypatch.setattr(R, "available_engines", lambda: {name: {"available": name in ("python", "rust"), "fingerprint": name} for name in R.ENGINES})
+    assert fleet_engine.choose(Folder("vector"), tried=_same)["engine"] == "rust", "no compiler: neither can be made"
+
+
+def test_a_study_names_its_random_source_and_an_engine_that_has_it():
+    from graph_scale_dynamics.services.worker import random_sources as S
+    assert fleet_engine.problems({S.KEY: S.PHILOX, fleet_engine.KEY: "base_asm"}) == [] and fleet_engine.problems({S.KEY: S.TWISTER}) == []
+    assert "the vector engine draws from mt19937 only" in fleet_engine.problems({S.KEY: S.PHILOX, fleet_engine.KEY: "vector"})[0]
+    assert "names no random source" in fleet_engine.problems({S.KEY: "dice"})[0]
+    folder = Folder("base_asm")
+    folder.active_campaigns = lambda: [{"spec": {"limits": {fleet_engine.KEY: "base_asm", S.KEY: S.PHILOX}}}]
+    asked = []
+    assert fleet_engine.choose(folder, tried=lambda *given: asked.append(given) or _same())["engine"] == "base_asm" and asked == [("base_asm", "rust"), ("base_asm", "python", S.PHILOX)]
+    apart = fleet_engine.choose(folder, tried=lambda name, known, *source: {"same": not source, "runs": 56, "seconds": 1.0})
+    assert apart["engine"] == "python" and "did not make the reference's runs" in apart["said"]
+    assert fleet_engine.made_by([{"engine": "vector", "since_utc": ""}], "2026-12-24T00:00:00Z", 21) == {"engine": "vector", "random_source": S.TWISTER}
+    assert fleet_engine.made_by([{"engine": "vector", "since_utc": ""}], "2026-12-24T00:00:00Z", S.first_seed(S.PHILOX))["random_source"] == S.PHILOX
 
 
 def test_an_engine_asked_for_on_the_start_goes_before_the_study_s(monkeypatch):
