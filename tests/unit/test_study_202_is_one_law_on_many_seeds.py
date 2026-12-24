@@ -93,7 +93,7 @@ def test_a_ladder_bought_no_further_than_its_smallest_size_is_refused():
 
 
 def test_a_design_that_names_no_ladder_of_its_own_takes_the_design_s():
-    older = [study for study in SD.designed_studies(ROOT) if study != "202"]
+    older = [study for study in SD.designed_studies(ROOT) if int(study) < 202]
     entries = [(study, at) for study in older for at in range(len(SD.design_for(ROOT, study)["campaigns"]) + bool(SD.dex_entry(SD.design_for(ROOT, study))))]
     assert len(entries) > 30 and not any(SD.OWN_LADDER in SD.entry_of(SD.design_for(ROOT, study), at) for study, at in entries)
     for study, at in entries[-12:]:

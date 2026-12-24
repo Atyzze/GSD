@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1149
+# Handoff: the state of GSD at build 1150
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -10,7 +10,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   words for now (2026-12-24 03:09, 03:32): every run "properly thermalized until the end", the dex confirmed so and by eye, "and then once all confirmed, can do endless speed optimizations afterwards".
 - **Next are the laws that fold sheets**, `a283415b` and the operator's own `ad81c988`: made faster first, then mapped whole, no dex and no blind draw before that (their word of 2026-12-24 15:45 and 17:09; `docs/agent/NEXT_BUILD.md`). 1147 was small mends of the pages, a log the folder keeps by itself, and a quiet engine three times cheaper a change at N=1,024, the same runs to the bit.
 - **The sheet engine makes the quiet stretches from 1149** (`services/worker/quiet_engines.py`), to 256 nodes, on a processor with AVX-512, the quiet engine's runs to the bit; every run compares the two over its first 24 changes and says in its record where it fell back.
-- **What is made next, tonight**: the dex finds by itself how far each parameter of a law can go before its observation is lost, and then the fastest law with the same one (the operator, 2026-12-24 22:22; `docs/agent/NEXT_BUILD.md`).
+- **Study 203 is committed at 1150 and waits for its start**: the dex maps a law by itself (`operations/law_edges.py`, `research/edges_of_a_law.py`): its own seeds say what it does, each parameter is moved until that is lost, then the fastest law between those edges is looked for (the operator, 2026-12-24 22:22). Any law's file in `import/` is mapped, one after the other. No other study asks for it.
 - **Study 202 is committed at 1148 and waits for its start**: `a283415b` alone on 64 seeds from every start at N=64 and 256, three on to 1,024 (`docs/build_notes/BUILD1148_NOTES.md`). The videos' box and the window into a run (180, 182), the operator's work first and `blob.zip` (176, 181), and the race (179) are being made by sessions of their own (`docs/agent/briefs/SIDE_BY_SIDE.md`); each goes in by a build of the session that merges.
 - **Study 201 runs since 2026-12-24 13:38** (1146); its log of 16:28 is read in 1147's notes: its dex check stood still from 14:00, first by a fault of how long runs share (mended at 1147), then by a law pressed for. It is 200 with `limits.quiet_phase`. To N=1,024 a run makes no refused move while nearly all would be refused (`services/worker/quiet_phase.py`), and none ends for standing still above the lowest energy of its law (`docs/ARCHITECTURE.md`, "The quiet phase").
 - **Study 200 runs since 2026-12-24 07:40** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); long runs share a quarter of the workers while anything else can be taken. Known of it: it ends about one in fifteen of `a283415b`'s seeds at N=64 too early.
@@ -20,7 +20,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
   (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to start study 202; to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
+- **What waits on the operator**: to start 203 (and 202); to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 

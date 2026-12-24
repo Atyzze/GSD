@@ -276,10 +276,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
                      ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"],
-                     ["api", "focus", "own-films"]):
+                     ["api", "focus", "own-films"], ["api", "focus", "law-edges"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/law-edges, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -302,6 +302,9 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "own-films":
                 from graph_scale_dynamics.operations import own_films
                 return handler._json(own_films.reading(repo))
+            if parts[-1] == "law-edges":
+                from graph_scale_dynamics.operations import law_edges
+                return handler._json(law_edges.shown(repo))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))

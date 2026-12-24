@@ -160,6 +160,7 @@
     finally{pressing=false;renderProgress()}}
   async function refreshProgress(){
     refreshEven().catch(()=>{});
+    refreshEdges().catch(()=>{});
     if(window.GSD_ACTIVE_PAGE!=='classes'||numberAsked()!=null||pressing)return renderProgress();
     progress=await SYS.getJson('/api/focus/dex-progress');renderProgress()}
   let even=null,evenAt=0,evenOpen=null,evenSaid='';
@@ -192,6 +193,29 @@
   async function refreshEven(now=false){
     if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&(now||Date.now()-evenAt>=15000)){evenAt=Date.now();even=await SYS.getJson('/api/focus/own-films')}
     renderEven()}
+  let edges=null,edgesAt=0;
+  const about=v=>v==null?'':String(+(+v).toPrecision(4)),AXIS_NAME={degree_anchor:'degree anchor','degree_anchor degree':'degree it asks for',induced_square_count:'induced squares',square_edge_overlap:'square overlap',beta:'beta (colder is higher)','additions among in and out':'additions among in and out'};
+  const axisName=a=>AXIS_NAME[a]||String(a).replace(/_/g,' '),valuesOf=v=>Object.entries(v||{}).map(([k,x])=>`${esc(axisName(k))} ${esc(about(x))}`).join(', ')||'as drawn';
+  const sweepsOf=t=>t&&t.slow_sweep!=null?`${num(Math.round(t.slow_sweep))} sweeps`:'';
+  function edgeCell(e){
+    if(!e)return '<td class=muted>it begins there</td>';
+    if(e.lost_at==null)return `<td class="${e.closed?'':'muted'}">${e.closed?'held as far as tried, ':'held so far to '}${esc(about(e.held_to))}</td>`;
+    const lost=e.at_lost,word=lost&&(lost.else||[])[0];
+    return `<td class="${e.closed?'':'muted'}" title="${esc(lost?`${lost.yes} of ${lost.asked} seeds still do it at ${about(e.lost_at)}`:'')}">${e.closed?'':'so far '}between <b>${esc(about(e.held_to))}</b> and ${esc(about(e.lost_at))}${word?` <span class=muted>then ${esc(word[0])}</span>`:''}</td>`}
+  function edgesOf(l){
+    const rows=Object.entries(l.edges||{}).map(([axis,e])=>{const sides=[e.down,e.up];if(+e.own<0)sides.reverse();return `<tr data-key="g${esc(l.law)}:${esc(l.n)}:${esc(axis)}"><td>${esc(axisName(axis))}</td>${edgeCell(sides[0])}<td>${esc(about(e.own))}</td>${edgeCell(sides[1])}</tr>`}).join('');
+    const b=l.best,d=l.drawn,gain=b&&d&&b.slow_sweep&&d.slow_sweep?d.slow_sweep/b.slow_sweep:null;
+    const fast=b&&b.law!==l.law?`<div>Fastest so far: ${lawLink(b.law)}, ${valuesOf(b.values)}: ${sweepsOf(b)} for its slowest quarter of seeds, ${sweepsOf(d)} as drawn${gain?`, <b>${num(Math.round(10*gain)/10)} times sooner</b>`:''}.</div>`:l.phase==='done'&&l.n===64?'<div>No law between the edges is faster by a fifth.</div>':'';
+    return `<div data-key="l${esc(l.law)}:${esc(l.n)}"><div>${lawLink(l.law)} at N=${num(l.n)}: ${l.word?`<b>${esc(l.word)}</b>, ${num(Math.round(100*(l.share||0)))}% of its seeds`:'its own seeds run first'}. <span class=muted>${l.phase==='done'?'Done':`Now: ${esc(l.phase)}`}; ${num(l.laws)} laws tried, ${num(l.done||0)} of ${num(l.runs||0)} runs in${l.given_up?`, ${num(l.given_up)} laws given up as too slow`:''}.</span></div>`
+      +(rows?`<table class=cls-table><thead><tr><th>parameter</th><th>lost below</th><th>as drawn</th><th>lost above</th></tr></thead><tbody>${rows}</tbody></table>`:'')+fast+'</div>'}
+  function renderEdges(){
+    const box=document.getElementById('dexEdgesBox'),host=document.getElementById('dexEdges');
+    if(!box||!host)return;
+    box.hidden=numberAsked()!=null||!edges||!(edges.asked||(edges.laws||[]).length);
+    if(!box.hidden)SYS.patchHtml(host,`<div title="${esc(edges.said||'')}">${(edges.laws||[]).map(edgesOf).join('')||'<div class=empty>put a law\'s file into the import folder: its edges are looked for by themselves</div>'}</div>`)}
+  async function refreshEdges(){
+    if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&Date.now()-edgesAt>=10000){edgesAt=Date.now();edges=await SYS.getJson('/api/focus/law-edges')}
+    renderEdges()}
   function filmCell(f){
     const where=`${START_NAME[f.start]||f.start}, N=${num(f.n)}, seed ${f.seed}`,at=`/api/focus/film?attempt=${encodeURIComponent(f.attempt)}&part=`;
     return `<figure class=cls-film data-key="f${esc(f.attempt)}"><video controls loop muted playsinline preload=none${f.cover?` poster="${esc(SYS.api(at+'cover'))}"`:''} src="${esc(SYS.api(at+'film'))}" title="the video of ${esc(SYS.lawName(f.law))} from ${esc(where)}, shown by its last frame"></video><figcaption>${lawLink(f.law)}<br>${esc(where)}</figcaption></figure>`}

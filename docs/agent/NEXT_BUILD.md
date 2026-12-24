@@ -1,4 +1,4 @@
-# The next build is 1150
+# The next build is 1151
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,31 +11,21 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1150 and on: the laws that fold sheets, first faster, then mapped whole
+## 1151 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on. Ready and not yet in: 176 (the operator's work first), 180 (the videos' box). A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. Ready and not yet in: 176 (the operator's work first), 180 (the videos' box). A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
 
 The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
 first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
 
 **The dex maps a law by itself, no study designed for it** (the operator, 2026-12-24 22:22): "the dex class mechanism itself should do that by default already, find the boundaries of all involved parameters until something changes/breaks from the original observation, and not just the terms, also the move mix, locality and temperature [...] and then based on all that
-information find the best/fastest law that gives the same observations". `research/limit_sweep.py` (1138) steps out and halves so, but at N=1,024 for 1,000 sweeps, one law a worker, and knows no closed sheet. Words for the ends come with it (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
+information find the best/fastest law that gives the same observations". **1150 does it for the laws of `import/`, at N=64, in a study that asks** (`operations/law_edges.py`). Left: for the centre of every class of a dex, as a default of every study, in place of
+`research/limit_sweep.py` (1138), which walks at N=1,024 for 1,000 sweeps and knows no closed sheet; a term put in that the law lacks; two parameters moved together; a size above 64. Words for the ends on the dex's pages and in its classes (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
 and the probes read two.
 
-**First, faster.** Refused moves cost nothing since 1146, so what is left is the changes a run makes on its way: 563,000 for `a283415b` at N=256 (one seed). In the order they look worth trying, none tried yet:
+**Faster ways to the same ends** (a session of its own, 179; `docs/agent/briefs/FEWER_CHANGES.md`): a move that turns a link in its sheet, copies at several temperatures that trade places, back and forth worked out in one step. One that keeps only how often each graph is passed may be used for where a law ends, never to say how long it takes to get there.
 
-- **Say which equivalence is kept.** The same ends as often (any moves that keep the balance of the law's own energy and temperature do that, proven once and checked on small graphs counted whole, as `tools/boltzmann_known_answers.py` does) is not the same way there. A faster way may be used for where a law ends, never to say how long it takes to get there.
-- **A move that turns a link in its sheet**: one link out and one in, in one move. Today it takes two, and the graph must pass through a hole between them, which costs energy; where a sheet is closed but folded wrongly, everything waits for that.
-- **Copies at several temperatures that trade places** (tempering): the warm ones cross, the cold one is the law as drawn, its ends as often as before. At N=64 beta 3.5 with half the moves swaps was some 7 times faster in the middle and 45 times for the slowest tenth.
-- **A run that shuttles among a few graphs**: work out where it leaves them and when, in one step, from their chances. That is exact in law, the way there included.
-
-**Then the map**, study 203 (202 is its first point, many seeds of one law):
-
-- **Many seeds** of both laws: from all eight starts at N=64 and 256, and what a few cores can carry at 1,024. `a283415b` in 1146's trial: 3 to 33 s a run at N=64, 13 to 15 minutes at 256 (one seed), some six days at 1,024 (told from the growth, not run).
-- **Every part moved, one at a time, until it stops making a sheet** (15:45: "sweep all its ingredients to find its boundaries"): the weights, the degree it is anchored to, temperature, share of swaps, locality; then a term taken out, and one put in. What a sandbox found so far: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
-  1138's sweep (`research/limit_sweep.py`, `limits.limit_sweeps_share`) moves one parameter at a time at zero temperature and N=1,024; this wants a finite temperature and N=64 and 256, so it is made general, not made twice.
-- **What each run ended as, said by `research/closed_sheets.py`**: the probes refuse everything under 256 nodes and long thin sheets above it. It reads the last graph in the worker that holds it, since none is stored.
-- **First its criterion**: which share of seeds makes a sheet and by when, for each law as drawn; what counts as an edge; what is read of `closed_sheets`, from its known answers.
+**The map**: 202 asks for many seeds of `a283415b`, 203 for its edges and those of any law beside it; larger sizes after them. A sandbox's first sweep: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
 
 Until then the Custom page gives 32 seeds a press (1147), and a folder whose `import/` holds no dex checks none.
 
@@ -91,6 +81,7 @@ enough; the length of a start that goes on moving, which is where the hours are 
 
 | study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
 |---|---|---|
+| 203 (1150) | 202 without its batches, with `limits.law_edges`, the dex's own runs to N=256 | E1 to E4: the law as drawn, its edges against paper, the fastest law |
 | 202 (1148) | 201 with one law from `import/`, no draw, 64 seeds in eight batches to N=256 and three to 1,024, `limits.run_report` and `limits.lowest_by` | B1 to B5: a closed sheet of squares, one a seed, by the sweep named |
 | 201 (1146) | 200 with `limits.quiet_phase`, no hand-fed laws, a search seed of its own | Q1 to Q4: as Y1 to Y4, Q3 only of runs that never went quiet |
 | 200 (1145) | 199 with `limits.one_run`, `ladder.passes` 3, a search seed of its own, a dex read in | Y1 to Y4; Y2 is `a283415b` at N=64, the closed square lattice from all eight starts |

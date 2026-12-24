@@ -1,0 +1,69 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "203",
+ "committed_utc": "2026-12-24T21:54:33Z",
+ "committed_before": "study 203's first start, and before any run on its seeds, from 20,400 on. A trial of the program ran a neighbour of the law (beta 3.5, swaps 50%) with fewer steps and seeds on numbers from 0",
+ "design": "graph_scale_dynamics/resources/readings/study_203_design.json",
+ "design_sha256": "6a6be41eca08980455af08a20051e4793183ca7577e51850284e3099946e5035",
+ "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+ "question": "How far can each weight of a law, the degree its anchor asks for, its temperature, its shares of swaps, additions and deletions and its locality be moved before what its seeds do is lost, and which law between those edges does the same soonest? Asked first of a283415b, which folds itself into closed sheets of squares.",
+ "read_on": "a log of 203's folder, by tools/study_203_reading.py <log>",
+ "predictions": {
+  "E1": "every run recorded has settled or hit the degree cap",
+  "E2": "of law a283415b as drawn at least 90 in 100 seeds, from the starts that are no sheet already, end as a flat closed sheet at N=64",
+  "E3": "with the other parameters as drawn the sheet is lost at the latest where another graph has less energy on paper: induced squares between -4 and -8, square overlap between 0.75 and 1.5, the anchor above 1",
+  "E4": "the fastest law found gets its slowest quarter of seeds there at least 3 times sooner than the law as drawn, both on 16 seeds from every start"
+ },
+ "bars": {
+  "E2": {
+   "word": "a flat closed sheet",
+   "share": 0.9
+  },
+  "E3": {
+   "room": 0.04,
+   "edges": [
+    [
+     "induced_square_count",
+     "down",
+     4.0,
+     "above"
+    ],
+    [
+     "induced_square_count",
+     "up",
+     8.0,
+     "below"
+    ],
+    [
+     "square_edge_overlap",
+     "down",
+     0.75,
+     "above"
+    ],
+    [
+     "square_edge_overlap",
+     "up",
+     1.5,
+     "below"
+    ],
+    [
+     "degree_anchor",
+     "down",
+     1.0,
+     "above"
+    ]
+   ]
+  },
+  "E4": {
+   "times": 3.0
+  }
+ },
+ "bars_from": "E2: 163 of 165 seeds before. E3, on paper: let a link lie in s squares without a chord. Each square is shared by four links, so a link is worth b s/4 + c s(s-1)/2, which is least at s=2, a sheet, where -b lies between 4c and 8c; below that one square a link is worth more, above it three. A node with five links in place of four costs a and gains half a link of -2, so a above 1 holds the sheet. Paper says where the sheet stops being the lowest graph, not that a run finds it: earlier runs from empty were lost at b=-5 and at c=0.5, 2 and 3 in the time they had. E4: beta 3.5 with half the moves swaps was 7 times faster in the middle and 45 times for the slowest tenth, on 9 seeds",
+ "error": "an edge lies between two values run on 8 seeds from every start each, and half the seeds is the line: with 56 seeds a share is known to about 13 in 100. A share so near the line can put the edge a step off",
+ "no": "E2 fails: the law does not do at N=64 what was told. E3 fails: the sheet outlives its lowest energy, held there by the time it takes to leave, and the edge found is one of time. E4 fails: the law as drawn is near the fastest of its kind",
+ "reported": {
+  "edges": "both edges of every parameter at N=64, and what the seeds do beyond each: end otherwise, or come too late; and the same at N=256, so whether an edge moves with the size. No bar at 256: nothing is known of it",
+  "fastest": "the five fastest laws, and the fastest and the law as drawn at N=256 on 4 seeds from every start. No bar at 256: too few seeds"
+ },
+ "what_follows": "E1 or E2 fails: the cause comes before the edges are read. E3 and E4: as under no"
+}
