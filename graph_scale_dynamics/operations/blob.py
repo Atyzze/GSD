@@ -38,7 +38,8 @@ UNFINISHED = (
 
 
 def export_folder(var: Path) -> Path:
-    return Path(var).resolve().parent / FOLDER
+    var = Path(var).resolve()
+    return (var.parent if var.name == "var" else var) / FOLDER
 
 
 def is_blob(path) -> bool:
@@ -196,7 +197,7 @@ def reading(repo, var: Path) -> dict:
 def written_at(repo, var: Path, why: str) -> str:
     try:
         made = write(repo, var, why=why)
-    except Exception as exc:  # noqa: BLE001
+    except (Exception, KeyboardInterrupt) as exc:  # noqa: BLE001
         return f"blob: not written ({type(exc).__name__}: {exc}); every state is still in this folder, and this folder goes on from them"[:600]
     return "blob: nothing is unfinished, so none is written" if made is None else (
         f"blob: {FOLDER}/{made['filename']} ({made['bytes'] / (1 << 20):,.1f} MiB, {made['seconds']} s): {made['said']}")
@@ -222,9 +223,9 @@ class Watch:
         from graph_scale_dynamics.operations import helper_program
         return helper_program.start(MODULE, ["--db", self.db, "--var", str(self.var)], self.root, log=LOG)
 
-    def look(self) -> dict | None:
+    def look(self, fleet_paused: bool = False) -> dict | None:
         now = self.clock()
-        if now - self.looked < LOOK_SECONDS:
+        if fleet_paused or now - self.looked < LOOK_SECONDS:
             return None
         self.looked, paused = now, _paused_by_hand(self.repo)
         more = any(set(paused[kind]) - set(self.known[kind]) for kind in paused)

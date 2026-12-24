@@ -1713,12 +1713,6 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                     pass
                 proc.wait(timeout=5)
 
-    def leave_a_blob(why: str) -> None:
-        try:
-            print(blob.written_at(repo, var, why), flush=True)
-        except KeyboardInterrupt:
-            print("blob: not written, stopped by a second interrupt; every state is still in this folder", flush=True)
-
     analyzer_count = _analyzer_capacity(slot_ceiling)
     campaign_control.claim_home_if_unset(repo, campaign_id)
     from graph_scale_dynamics.db.connection import (
@@ -1929,7 +1923,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                             f"{cancelled.get('rebuilds_user_cancelled', 0)} rebuild lease(s) returned to queue; "
                             f"suspended {count} compute supervisor(s)"
                         )
-                        leave_a_blob(blob.AT_A_PAUSE)
+                        print(blob.written_at(repo, var, blob.AT_A_PAUSE), flush=True)
                     else:
                         repo.set_flag("compute_active_slots", str(worker_count.resumed(repo, slot_most, args.workers)))
                         repo.set_flag("resource_governor_phase", "host_managed")
@@ -1937,8 +1931,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                                        "limiter": None}
                         count = resume_group("compute")
                         print(f"resume: restarted {count} suspended compute process(es)")
-                if not paused_now:
-                    paused_work.look()
+                paused_work.look(paused_now)
                 worker_target = worker_count.tick(repo, services=services, state=ramp_state, most=slot_most,
                                                   paused=paused_now, launch=launch, spawn=_spawn_executor, now=now)
                 if now >= next_ramp_tick and not paused_now and worker_target is None:
@@ -2024,7 +2017,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
         exit_code = 1
     finally:
         drain()
-        leave_a_blob(blob.AT_A_STOP)
+        print(blob.written_at(repo, var, blob.AT_A_STOP), flush=True)
         if dashboard_admin_file is not None:
             dashboard_admin_file.unlink(missing_ok=True)
         if internal_api_file is not None:

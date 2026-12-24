@@ -339,6 +339,7 @@ def test_only_the_newest_blobs_are_kept_and_nothing_else_in_the_folder_is_touche
         time.sleep(0.02)
     assert [one["filename"] for one in blob.listed(old.var)] == made[::-1][:blob.KEPT]
     assert sorted(path.name for path in place.iterdir()) == sorted([*made[-blob.KEPT:], "log_201_x.zip"])
+    assert blob.export_folder(old.var.parent / ".a_state_folder_of_a_test") == old.var.parent / ".a_state_folder_of_a_test" / "export", "a state folder of another name keeps its blobs to itself"
 
 
 def test_a_pause_by_hand_is_written_once_what_it_pauses_has_saved(folders):
@@ -376,6 +377,8 @@ def test_a_stop_that_cannot_write_its_blob_says_so_and_is_still_a_stop(folders, 
     monkeypatch.setattr(blob.zipfile, "ZipFile", lambda *_a, **_k: (_ for _ in ()).throw(OSError(28, "No space left on device")))
     said = blob.written_at(old.repo, old.var, blob.AT_A_STOP)
     assert "not written" in said and "No space left" in said and list(blob.export_folder(old.var).iterdir()) == [], "and no half of a file is left"
+    monkeypatch.setattr(blob, "write", lambda *_a, **_k: (_ for _ in ()).throw(KeyboardInterrupt()))
+    assert "not written (KeyboardInterrupt" in blob.written_at(old.repo, old.var, blob.AT_A_STOP), "a second interrupt ends the writing and not the stop"
 
 
 def test_runs_of_a_file_go_on_as_that_file_s_with_it_and_without_it(folders):
