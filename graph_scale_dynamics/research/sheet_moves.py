@@ -16,7 +16,7 @@ from graph_scale_dynamics.research import quiet_moves as Q
 
 CONTRACT = "gsd-sheet-moves-1"
 SOURCE = Path(__file__).with_suffix(".c")
-SIZES = (64,)
+SIZES = (64, 128, 256)
 LARGEST = SIZES[-1]
 NEEDS = ("avx512f", "avx512bw", "avx512dq", "avx512vl", "bmi1", "popcnt")
 FLAGS = (*Q.FLAGS, "-mavx512f", "-mavx512bw", "-mavx512dq", "-mavx512vl", "-mbmi", "-mpopcnt")

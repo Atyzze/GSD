@@ -52,6 +52,7 @@ typedef struct {
     int kept;
     long used, bytes, weighed, handed;
     Graph *dense;
+    char *room;
 } Sheet;
 
 static inline __m512i at(const int16_t *p, int i) { return _mm512_load_si512(p + 32 * i); }
@@ -839,13 +840,13 @@ static void sheet_closed(Sheet *e) {
     if (e->dense) closed(e->dense);
     for (int way = 0; way < WAYS; way++) free(e->weight[way]);
     free(e->last_toggle[0]); free(e->last_toggle[1]); free(e->value); free(e->taken); free(e->id_at); free(e->law.degree_change); free(e->law.degree_size);
-    free(e);
+    free(e->room);
 }
 
 static Sheet *sheet_opened(int n, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality) {
-    size_t bytes = (sizeof(Sheet) + 63) / 64 * 64;
-    Sheet *e = aligned_alloc(64, bytes);
-    memset(e, 0, bytes);
+    char *room = calloc(1, sizeof(Sheet) + 64);
+    Sheet *e = (Sheet *)(((uintptr_t)room + 63) & ~(uintptr_t)63);
+    e->room = room;
     e->n = n;
     Graph *g = &e->law;
     g->n = n;
