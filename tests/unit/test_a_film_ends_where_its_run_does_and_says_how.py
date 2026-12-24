@@ -76,16 +76,11 @@ def test_a_film_runs_no_sweep_past_its_record_and_its_last_stage_is_the_graph_th
         assert np.array_equal(drawn["run"][-1]["edges"], end["edges"]) and drawn["run"][-1]["energy"] == end["energy"]
 
 
-def test_the_last_frame_says_how_the_chain_ended_and_no_frame_before_it_does():
+def test_no_words_mark_the_end_on_the_picture():
     head = {"name": "C0 a283", "label": "law", "rows": [], "terms": 3, "start": "empty", "start_said": "", "n": 4, "seed": 0, "lowest": -4.0}
     laid = [{"sweeps": at, "mean_degree": 1.0, "largest": 1.0, "accepted": 0.1, "degrees": np.array([1, 1, 1, 1]), "h": -1.0, "junctions": 0, "pieces": 2,
              "kept": 1.0, "place": np.zeros((4, 2))} for at in (1, 10, 100)]
     for ends in F.ENDS:
         said = F.ENDS[ends].format(quiet=12_345_678)
-        screen = F.Screen(dict(head, end_said=said), laid)
-        pairs = [(np.array([[0, 1], [2, 3]]), 0.5)]
-        screen.draw(laid[1], laid[1]["place"], pairs, 60)
-        assert screen.after.get_text() == ""
-        screen.draw(laid[2], laid[2]["place"], pairs, 100)
-        box, beside = (text.get_window_extent(screen.canvas.get_renderer()) for text in (screen.after, screen.wiring))
-        assert screen.after.get_text() == said and box.x0 > beside.x1 and box.x1 <= F.WIDTH
+        told, silent = (F.Screen(dict(head, **more), laid).draw(laid[2], laid[2]["place"], [(np.array([[0, 1], [2, 3]]), 0.5)], 100) for more in ({"end_said": said}, {}))
+        assert np.array_equal(told, silent), "the end shows in the curves; how a run ended is in the film's record"

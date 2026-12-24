@@ -8,7 +8,7 @@ The operator, 2026-12-24 15:45: "for now, I mainly want cleanups/tiny-fixes, no 
 
 The log of 201 of 16:28, in its first 2 h 50: 1,175 runs ended, 1,158 of them in the first 22 minutes. After that, 17.
 
-- **14:00 to 15:37: two laws took every worker in turns.** 14 runs at N=64 of `20a19e01` and `e7a28ea0`, at finite temperatures so low that they go on moving without settling, gave their slot up after two minutes, as a long run should while others wait, and the same worker took the same run again within the second: 426 times and for 23 of the
+- **14:00 to 15:37: two laws took every worker in turns.** 14 runs at N=64 of `20a19e01` and `e7a28ea0`, most of them not settled after an hour and a half of computing, gave their slot up after two minutes, as a long run should while others wait, and the same worker took the same run again within the second: 426 times and for 23 of the
   folder's 29 core hours, with 5,700 runs waiting. A run that gives its slot up gets its attempt back, so its count stood at 0, and the line that asks whether a run is long (`longer_runs.not_longer_sql`, 1145) took 0 for "never run". It asks now whether the run was ever taken. The turns were saved, so nothing of those hours is lost.
   The tests of 1145 had set the count by hand; the new one gives a slot up as a worker does, and fails on 1146.
 - **From 15:37 on: 16 runs of `ad81~b066ba83~f7ea`**, the law made on the Custom page then (eight starts, two seeds), hold all sixteen workers. That is the rule as it stands: a run pressed for goes first and gives way to nothing. "stop" on the Custom page frees them. Whether such a run should share once it is long is the operator's to say.
@@ -37,7 +37,7 @@ The operator, 16:17: "perhaps we should instead auto generate/store/append it in
 
 - **One change of the quiet engine costs a third of what it did at N=1,024**: 28 ms against 88 on `a283415b` here, 10 against 13 at N=256, the same at N=64. It keeps its sums as they change, weighs far swaps by the likeness of their links, and remembers what it weighed at a place. The runs are 1146's to the bit, so a folder of
   201 can take the build over.
-- **Videos** (`gsd-film-8`): the words at the end stand still, the counters stand under the graph, temperature and locality take a line each, and the picture is 1080 by 1350. A video made before can be asked for again; none is made again by itself.
+- **Videos** (`gsd-film-8`): the line that floated at the top right at the end ("it only shakes about one level now") is gone (17:09: "I rather it be obvious from the continued movie"): a run that settled shows its curves flat for some six seconds before the drawing rests. How a run ended is still kept in the video's record. The counters stand under the graph, temperature and locality take a line each, and the picture is 1080 by 1350. A video made before can be asked for again; none is made again by itself.
 - **Two readers that nothing asks yet**: `research/closed_sheets.py` tells from a graph's links alone that it is a closed sheet, which one, how far round and how long, at any size; `research/level_shapes.py` tells whether a run at zero temperature only goes round among a few shapes. A study must commit what they are to say first.
 
 ## Checked
@@ -48,7 +48,8 @@ The operator, 16:17: "perhaps we should instead auto generate/store/append it in
 
 ## What it does not do
 
-- **It starts no study.** The next one is of `a283415b` alone, as they asked at 15:45: many seeds, and every part of the law moved to find where it stops making a sheet. What is proposed: `docs/agent/NEXT_BUILD.md`.
+- **It starts no study.** Next are the laws that fold sheets, `a283415b` and the operator's own `ad81c988`: made faster first, then mapped whole, before any dex or blind draw (15:45, 17:09). What is proposed: `docs/agent/NEXT_BUILD.md`. On paper no graph has less energy under theirs than a closed flat sheet of triangles
+  (`docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
 - A run that goes round still ends by the old rule, and `a283415b` is still not classed by itself: both change what is recorded and need a study.
 - Pull request 169's race waits for the operator's word.
 

@@ -133,8 +133,8 @@ def _stage(sweeps, edges, proposed=100, accepted=10):
     return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted, "work": sweeps}
 
 
-def test_the_words_at_the_end_stand_still_while_the_drawing_settles():
-    head = dict(F.header(LAW, 200, _spec(), start="empty", n=4, seed=15), end_said="the end: no move taken for the last 1,234,567,890 sweeps")
+def test_the_counters_stand_still_while_the_drawing_settles():
+    head = dict(F.header(LAW, 200, _spec(), start="empty", n=4, seed=15))
     square = np.array([[0, 1], [1, 2], [2, 3]])
     last = 983_040
     stages = [{"edges": square}] * (F.RESTS + 3)
@@ -143,15 +143,15 @@ def test_the_words_at_the_end_stand_still_while_the_drawing_settles():
 
     def watched(screen, *given):
         picture = draw(screen, *given)
-        shown.append((given[-1], screen.after.get_text()))
+        shown.append((given[-1], screen.state[0].get_text()))
         return picture
     F.Screen.draw = watched
     try:
         made = sum(1 for _ in F.frames(head, stages, course))
     finally:
         F.Screen.draw = draw
-    assert made == F.STEPS * (F.RESTS + 2) + F.HOLD and [text for _sweep, text in shown[2 * F.STEPS:]] == [head["end_said"]] * (F.STEPS * F.RESTS + 1)
-    assert not any(text for _sweep, text in shown[:2 * F.STEPS]) and {sweep for sweep, _text in shown[2 * F.STEPS:]} == {last}
+    assert made == F.STEPS * (F.RESTS + 2) + F.HOLD and len(shown) == F.STEPS * (F.RESTS + 2) + 1
+    assert len({text for _sweep, text in shown[2 * F.STEPS:]}) == 1 and {sweep for sweep, _text in shown[2 * F.STEPS:]} == {last}
 
 
 def test_how_a_run_ended_is_read_from_its_stages_and_else_from_its_record():

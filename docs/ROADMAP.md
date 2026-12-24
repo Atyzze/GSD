@@ -57,8 +57,9 @@ one settled since 170). Those asked before 1098, with their defaults, which stan
 | 1145 | **where 198's hours went** (the operator, 2026-12-24 02:02): a stop is quick and leaves nothing in RAM; no run is stopped for one that cannot start; the dex's next size before the blind draw; long chains take their share and no more; a told time counts the seeds that still run. **one run a seed, and study 200** (the operator, 2026-12-24 02:44): a run ends where its graph has settled and the probes read that graph; a video adds no sweep; every start is drawn; the law's page has one control panel. **What went round in 199's videos** (03:27): a video steps aside only for a seed that can start, goes on where it was, can be cancelled; the dex's even laws get theirs by themselves (03:32, 03:43); a log keeps its time and stands in `export/`. **The random source** named in every record and swapped by a design, and **the base assembly engine for every term** (02:02) | made |
 | 1146 | **the quiet phase, and study 201** (the operator, 2026-12-23 20:15, 2026-12-24 07:45): an engine that makes no refused move, swaps included, on a random source of its own; a run goes over to it and back as its graph asks, to N=1,024; none ends for standing still above the lowest energy of its law. **What 200's first morning showed**: a file taken out of `import/` stops its runs; videos go slower where the graph changes most and settle at their end; a press takes the waiting seed; laws written by hand are saved, uploaded, found, and join the dex where they end as no other does | made |
 | 1147 | **long runs share the workers as they were meant to** (201's log of 2026-12-24 16:28), and **the small things** (the operator, 15:45, 16:17): the pages' buttons, names and videos, a law's own address, the log made by itself; a quiet change three times cheaper at N=1,024; the readers of closed sheets and of runs that go round, asked by nothing yet | made |
-| 1148 | **study 202, `a283415b` alone** (15:45): many seeds, every ingredient swept for its boundary, no dex | its criterion committed, then its log read |
-| 1149 | **the log and the dex as a stream** (16:17, 16:20): rows added as they are final, nothing written whole again | a log and a dex of a running folder are read without anything being made |
+| 1148 and on | **the laws that fold sheets, faster** (17:09): the moves, the temperatures and the mathematics that bring `a283415b` and `ad81c988` to their ends in fewer changes, their ends as often as before | proposed: the slowest tenth of seeds at N=64, and a seed at N=256, ten times sooner, or a plain no |
+| then | **study 202, those laws mapped whole** (15:45): many seeds, every ingredient swept for its boundary, no dex and no blind draw beside it | its criterion committed, then its log read |
+| beside it | **the log and the dex as a stream** (16:17, 16:20): rows added as they are final, nothing written whole again | a log and a dex of a running folder are read without anything being made |
 | after | the quiet phase past N=1,024; a run that goes round ended with proof; a class read at the largest size where all starts have settled | a change at N=4,096 under 50 ms, or a plain no |
 
 **Whether the terms decide the ending**, asked on 2026-12-22 at 20:03 and read the same evening on the 822 laws of dex 195 at zero temperature, each ending as the study of dex 195 worded it. The balance of the
@@ -119,6 +120,17 @@ What came before: `docs/agent/past/ROADMAP_MADE.md`, and each build's notes.
   spectral dimension among them; then the eight starts; then the term, off at zero with the same random numbers drawn in the same order,
   so that the landscape before and after is compared by itself (1096). Step 7 of the order above, by their word of 2026-12-22.
 - **The curvature term** back in the draw (kept out since 2026-11-15, asked about again on 2026-12-15): step 4 of the order above.
+
+**What 1140 to 1142 leave open** (moved here from `docs/agent/NEXT_BUILD.md` at 1147):
+
+**What 1142 leaves open.** A finite temperature: there the random number sets each move's bound, so a run's range is narrow (13% of runs told, against half and more). The temperature, the locality and the share of swaps are still stepped.
+
+**What 1141 leaves open.** The regions where a law should empty by its degrees, or lock nothing and end as a web, hold many classes. What tells those apart is not the lock and not the least degree: look at the cheapest move from each start that can
+move (its sign alone puts 466 of the 543 laws right, but in 137 regions, 75 of them of one law), and at how far a start gets before it stops. A region with one class is where a law need not be run at all: `docs/roadmap/science/known_before_it_runs.md`.
+
+**What 1140 leaves open.** The told ends are in shadow (`operations/ends_shadow.py`): look first at "told before, since" on the Dex page of the folder that sends a bundle, on laws of the blind draw, which the test on dex 195 could not show.
+If it holds there, the use is the draw: laws told, with nine in ten, to empty from every start need not be drawn ahead of others. A criterion first. Beside it stands the other session's exact way (`research/run_range.py`): one run says for
+which laws it stands, to the bit. The two answer different questions: this one says what is likely for any law, that one what is certain for a few.
 
 **D. The paper**: the skeleton's figures drawn in the tree (`docs/paper/SKELETON.md`), then its claims as prose, from 195's final dex.
 

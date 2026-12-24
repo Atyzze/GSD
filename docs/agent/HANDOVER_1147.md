@@ -33,7 +33,7 @@ They were promised this order: the classing first, then the sweep with N=256, th
 | `research/quiet_moves.c` | One change costs about 16 ms at N=1,024 where it cost 58 to 75, and is 1.1 to 1.5 times faster at N=256. Sums are kept as they change (`hold`, `drop_move`, `settle`), far swaps are weighed by likeness of their links' losses (`liken`), and what was weighed at a place is remembered (`place_of`, `beside_swaps`). **The runs are 1146's to the bit**, so a folder of 201 can take it over | its unit test, and 397 runs of 26 laws, 363,000 changes, set beside 1146's |
 | `research/closed_sheets.py` | Tells a closed sheet from its links alone at any size: faces of squares or triangles, torus, Klein bottle or sphere, steps round, length; `pieces` reads each piece. **Nothing uses it yet** | `test_a_closed_sheet_is_told_by_its_links_at_any_size.py` |
 | `research/level_shapes.py` | Tells whether a run at zero temperature only goes round among a few shapes. **Nothing uses it yet** | `test_a_run_that_goes_round_among_a_few_shapes_is_over.py` |
-| `research/film.py`, `gsd-film-8` | The words at the end stand still, the counters stand under the graph, one line a row, 1080 by 1350 | `test_a_film_of_a_chain_is_its_record_run_again.py` |
+| `research/film.py`, `gsd-film-8` | No words at the end (17:09), the counters stand under the graph, one line a row, 1080 by 1350 | `test_a_film_of_a_chain_is_its_record_run_again.py` |
 
 `gsd-film-8` offers every video made before again; the old one stays until its new one is made.
 
@@ -102,6 +102,17 @@ Sweeps until its graph is the closed sheet, from empty, N=64 (`[a, b, c]` are th
 
 With b = -5, c = 0.5, 2 or 3 no seed got there: the flat sheet is no longer the lowest graph or no longer reached. **At N=256 beta 3.5 with 50% swaps is not shown to help**: two seeds stood at -3.79 and -3.87 a node after 500 s and 4 to 5 million sweeps, each change dearer because more moves are open. A larger graph wants it colder; a slow
 cooling was not tried. Temperature, swap share and locality are part of a law, so such a run is a neighbour's and not `a283415b`'s own: say so wherever it is shown.
+
+### 4b. The law of triangles
+
+The operator made `ad81c988a094def11b3cf2400bd4b066ba83ac4e80c83dc620a42512c7b7f7ea` on the Custom page on 2026-12-24 at 15:37, from `a283415b`: degree anchor +1 (k=5), induced squares +1, squares -1, triangles -9, triangle overlap +3, beta 4, swaps 15%.
+
+**On paper its lowest energy is -11 a node, and only a closed flat sheet of triangles has it.** Let t be the triangles on a link. Three links share a triangle, so the triangles pay -3t a link, and their overlap costs 3 t(t-1)/2. Squares less induced squares counts the rings of four with a chord; each has a chord with two triangles on it,
+so there are at most t(t-1)/2 a link. A link is then worth at least t(t-4), which is least, -4, at t=2. A node of degree d has d/2 links of its own: (d-5)^2 - 2d, least at d=6, where it is -11. Equal only where every node has six links, every link lies in exactly two triangles and no four nodes are all linked:
+the six neighbours of a node then stand in one ring, so the graph is a closed surface, and six links everywhere makes its Euler number 0, a torus or a Klein bottle. The engine's own energy of an 8 by 8 torus of triangles is -11.000 a node; 400 random graphs, -6.2 at the least.
+
+**From the empty graph, N=64, beta 4, a minute a seed on one sandbox core** (quiet engine, 0.2 to 1.4 million changes): five seeds stood at -10.84 to -10.88 a node with a mean degree of 6.00 to 6.09, and two of the five were closed sheets of triangles, link for link. One was a Klein bottle, with five pairs or so of nodes of five and seven links still in it (each such node costs 1). The other had Euler number -1: a fold too many. Its nodes have six links
+too many between them, so it stands at least 6 above the floor and can only mend by tearing. So the sheet comes early and what takes long is its last defects. Warmer they stood higher after the same minute (two seeds each: beta 3 at -10.72 and -10.70, 2.5 at -10.45 and -10.69, 2 at -10.0), part of which is the warmth itself. Not a finding: five seeds, no criterion.
 
 ### 4. A cheaper change
 

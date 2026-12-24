@@ -908,7 +908,7 @@ film kept 0% to 10% of its edges from one stage to the next), which is why the f
 
 **A film adds no sweep** (`gsd-film-6`, 1145; the operator, 2026-12-24 02:44: "our films shouldnt have to add more frames/sweeps themselves! because now our reported d_s etc probes are not measuring on the actual final last state"). Its last frame is the
 graph the probes read. From 1122 to 1144 a film ran a chain on past its record's end by a rule and a limit of its own, up to 500 times the work of the run: law a283415b's films took hours, showed where its starts end, and threw those sweeps away, while the
-law's page read and refused the unfinished graph. A run that has not settled now goes on first, as a run ("Films as queued work"). The last frame says how the run ended (`ends_as`, `how_it_ends`, `ENDS`):
+law's page read and refused the unfinished graph. A run that has not settled now goes on first, as a run ("Films as queued work"). How the run ended is kept in its record (`ends_as`, `how_it_ends`, `ENDS`; on the last frame too until 1147):
 
 - `empty`: no edge is left.
 - `lowest`: its energy has stood for a fifth of the run, and 1,000 sweeps at the least, on the lowest any graph can have under its law
@@ -925,7 +925,7 @@ law's page read and refused the unfinished graph. A run that has not settled now
 **Its pace** (`research/film_pace.py`, `gsd-film-pace-1`, `gsd-film-7`; the operator, 2026-12-24 07:52: slower "where the degree distribution changes a lot", "even multiple frames per sweep"). Time goes by the logarithm of the sweeps, and slower where the graph changes most: the share of nodes that change places in the
 degree distribution between two stages, above what the run does anyway, gets five seconds for each whole turnover, 40 s at the most. The first 64 sweeps are looked at 32 times a sweep for eight sweeps and 16 times a doubling after that (`film_pace.opening`), by cutting the run where a look is due: a run cut is the same run.
 From empty a graph turns its degree distribution over about four and a half times in its first eight sweeps, which went by in under two seconds and take 25 now. **Its end** (08:05): once the last move is made the graph stands and its drawing goes on settling for four seconds, to the layout at rest (`comes_to_rest`: the
-majorisation goes on until nothing moves, its path cut into 15 equal parts). No sweep is added; the frame says the run has ended. A largest piece of under a quarter of the nodes is drawn smaller, by the root of its share, down to a quarter of the width.
+majorisation goes on until nothing moves, its path cut into 15 equal parts). No sweep is added. A largest piece of under a quarter of the nodes is drawn smaller, by the root of its share, down to a quarter of the width.
 
 The rule only words the last frame, kept as `ends` and `end_said` in the film's JSON and row; no run, score or decision asks it. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
@@ -937,7 +937,7 @@ law can fall below zero; where squares or triangles pay and their overlap costs,
 edge (`k` edges a shape, 4 or 3), since every shape is counted once on each of its edges. For `5 (d-4)^2 - 6 induced squares + 1 square overlap` that is -2 an edge, at two squares
 on each, and -4 a node, where the square lattice stands. No floor is named where a term pays and nothing holds it, or for the curvature term, which has either sign; until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
-**Its layout** (`gsd-film-8`, 1147): 1080 by 1350, the law and its three rows (temperature, locality, global moves, a line each, set smaller where one is long) above the graph and the counters under it (`COUNTERS`). The words at the end stand still while the drawing settles: `between` gives the sweep itself where two stages share one.
+**Its layout** (`gsd-film-8`, 1147): 1080 by 1350, the law and its three rows (temperature, locality, global moves, a line each, set smaller where one is long) above the graph and the counters under it (`COUNTERS`). No words mark the end (the operator, 2026-12-24 17:09: "I rather it be obvious from the continued movie instead of needing to mark it explicitly"). A run that settled ends at four times the length it first looked settled at, so its curves lie flat over the last two doublings, about six seconds, before the four in which the drawing comes to rest. The counters stand still there: `between` gives the sweep itself where two stages share one.
 
 ## Laws written by hand (`operations/hand_crafted.py`, `gsd-hand-crafted-1`, the Custom page, `main.py craft`; after 1139)
 
