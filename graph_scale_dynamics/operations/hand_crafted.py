@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, study_mutation
 from graph_scale_dynamics.domain.model import utc_now
@@ -16,6 +18,10 @@ FIRST = (64, 256)
 SEEDS_AT_ONCE = 4
 WORK = 5 * 10 ** 13
 NOTE_LENGTH = 300
+FOUND_SHOWN = 8
+JUDGED_AT = 1024
+JOIN_WORDS = ("once every start of a law written by hand has settled at N=1,024, the smallest size at which the probes tell most laws apart, what its eight starts ended as is set against the same reading of every law "
+              "of the dexes read in and of every law run here for the dex; where no law ends so, the law is written to the import folder as a file and gets the dex's own runs, at every size")
 STOPPED = "its hand-crafted runs were stopped on the Custom page"
 SAID = ("a law written by hand on the Custom page or the command line, most often another law with a coupling, a term or its temperature changed; it is "
         "kept under its own fingerprint, held in the push's campaign, run from every start chosen at every size chosen, each run first with the work a film "
@@ -110,14 +116,26 @@ def changed(before: dict | None, after: dict) -> list[str]:
     return said
 
 
+def laws_named(repo, text: str, most: int = FOUND_SHOWN) -> list[str]:
+    parts = [part for part in re.split(r"[^0-9a-f]+", re.sub(r"^\s*c\d+\s+", "", str(text or "").lower())) if part]
+    if not parts or re.search(r"[^0-9a-f~\s.\u2026]", re.sub(r"^\s*c\d+\s+", "", str(text).lower())):
+        return []
+    begins, holds = "%".join(parts) + "%", "%" + "%".join(parts) + "%"
+    return [str(row["candidate_id"]) for row in repo.conn.execute(
+        "SELECT candidate_id FROM candidate_specs WHERE candidate_id LIKE ? ORDER BY CASE WHEN candidate_id LIKE ? THEN 0 WHEN candidate_id LIKE ? THEN 1 ELSE 2 END, candidate_id LIMIT ?",
+        (holds, begins, "%" + parts[-1], int(most))).fetchall()]
+
+
 def _spec_held(repo, law: str) -> tuple[str, dict]:
     given = str(law or "").strip()
     if not given:
         raise ValueError("name the law to start from")
-    rows = repo.conn.execute("SELECT candidate_id, spec_json FROM candidate_specs WHERE candidate_id LIKE ? LIMIT 2", (f"{given}%",)).fetchall()
-    if len(rows) != 1:
-        raise ValueError(f"{'no law' if not rows else 'more than one law'} of this folder starts {given!r}")
-    return str(rows[0]["candidate_id"]), json.loads(rows[0]["spec_json"])
+    found = laws_named(repo, given, 2)
+    if len(found) == 2 and found[0].startswith(given) and not found[1].startswith(given):
+        found = found[:1]
+    if len(found) != 1:
+        raise ValueError(f"{'no law' if not found else 'more than one law'} of this folder has {given!r} in its name")
+    return found[0], json.loads(repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (found[0],)).fetchone()["spec_json"])
 
 
 def checked(repo, given: dict) -> dict:
@@ -279,18 +297,111 @@ def law_shown(repo, entry: dict, films_by_key: dict[str, dict]) -> dict:
         film = films_by_key.get(key_of((n, start, seed)))
         runs.append({"n": n, "start": start, "seed": seed, "status": ended.get((n, start, seed), "cancelled"), "film": film,
                      "refused": entry["refused"].get(key_of((n, start, seed)))})
-    return {**{key: entry.get(key) for key in ("law", "from", "changed", "note", "made_utc", "asked_utc", "stopped_utc", "campaign", "films")}, "runs": runs,
+    return {**{key: entry.get(key) for key in ("law", "from", "changed", "note", "made_utc", "asked_utc", "stopped_utc", "campaign", "films", "judged")}, "runs": runs,
+            "saved": saved(entry, _spec_held(repo, entry["law"])[1]),
             "going": not entry.get("stopped_utc") and any(run["status"] in ("queued", "leased") or (run["film"] or {}).get("status") in ("submitted", "running") for run in runs)}
+
+
+def saved(entry: dict, spec: dict) -> dict:
+    from graph_scale_dynamics.operations import law_code
+    return {"law": entry["law"], "label": law_code.short(entry["law"]), "note": entry.get("note") or "", "from": entry.get("from"), "changed": entry.get("changed") or [], "spec": spec}
+
+
+def _classes_there(root: Path, state: dict | None, at: int) -> dict[str, str]:
+    from graph_scale_dynamics.observability import conditions as C, rung_starts, schemes as S
+    from graph_scale_dynamics.operations import dex, dex_check, dex_groups
+    out: dict[str, str] = {}
+    for record in dex_check.records(state) if state else []:
+        path = dex_check.path_of(Path(root) / "import", str(record.get("bundle")))
+        if path is None:
+            continue
+        try:
+            part = dex.read_in(path)
+        except (OSError, ValueError, KeyError):
+            continue
+        for law, by_n in dex_groups.readings_by_law(part.get("rungs") or []).items():
+            if at not in by_n:
+                continue
+            chains = {"rungs": [dict(rung_starts.sides_of_per_start(by_n[n]["per_start"]), n=int(n)) for n in sorted(by_n) if int(n) <= at]}
+            found = S.conditions(None, chains, at, wanted=C.wanted_degree(((part.get("laws") or {}).get(law) or {}).get("spec")))
+            if found:
+                out.setdefault(json.dumps(C.class_of(found)), str(law))
+    return out
+
+
+def _classes_here(repo, state: dict | None, at: int) -> dict[str, str]:
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import dex_check, dex_groups, study_seed
+    home = study_seed.campaign_of(state)
+    out: dict[str, str] = {}
+    for law in dex_check.laws_held(repo, home) if home else []:
+        found = dex_groups.conditions_of(repo, home, law, at)
+        if found:
+            out.setdefault(json.dumps(C.class_of(found)), law)
+    return out
+
+
+def class_at(repo, entry: dict, at: int = JUDGED_AT) -> list | None:
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import dex_groups
+    found = dex_groups.conditions_of(repo, entry["campaign"], entry["law"], at)
+    if not found or not set(found["starts"]) >= {start for n, start, _seed in entry["runs"] if n == at}:
+        return None
+    return None if any(cell["state"] in (C.IS_MOVING, C.IS_REFUSED) for cell in found["starts"].values()) else C.class_of(found)
+
+
+def owed_a_class(repo, entry: dict, starts: set[str]) -> bool:
+    if entry.get("judged") or {start for n, start, _seed in entry["runs"] if n == JUDGED_AT} < starts:
+        return False
+    ended = done_runs(repo, entry["law"])
+    return all(ended.get((n, start, seed)) == "done" for n, start, seed in entry["runs"] if n == JUDGED_AT)
+
+
+@study_mutation
+def join(repo, root) -> list[dict]:
+    from graph_scale_dynamics.domain.campaign import start_names
+    from graph_scale_dynamics.observability import conditions as C
+    from graph_scale_dynamics.operations import focus, hand_fed, imports, law_code, study_seed
+    held, told, known, state = document(repo), [], None, focus.load(repo)
+    if state is None:
+        return []
+    for entry in held["laws"]:
+        if not owed_a_class(repo, entry, set(start_names((repo.campaign(str(entry["campaign"])) or {}).get("spec") or {}))):
+            continue
+        found = class_at(repo, entry)
+        if found is None:
+            continue
+        if known is None:
+            known = {**_classes_here(repo, state, JUDGED_AT), **_classes_there(Path(root), state, JUDGED_AT)}
+        like = known.get(json.dumps(found))
+        reads = found[0] not in (C.NO_START_READS, C.UNREAD_CLASS)
+        listed = entry["law"] in {law for record in study_seed.records(state) if study_seed.selected(record) for law in {*(record.get("laws") or {}), *(record.get("laws_only") or {})}}
+        entry["judged"] = {"utc": utc_now(), "n": JUDGED_AT, "class": found, "name": C.class_name(found), "like": None if like == entry["law"] else like, "new": reads and like is None, "listed": listed, "file": None}
+        if reads and like is None and not listed:
+            folder = Path(root) / imports.FOLDER
+            name = f"hand_crafted_{law_code.short(entry['law']).replace('~', '_')}.json"
+            folder.mkdir(parents=True, exist_ok=True)
+            part = folder / f".{name}.partial"
+            part.write_text(json.dumps(hand_fed.file_of([saved(entry, _spec_held(repo, entry["law"])[1])], JOIN_WORDS), indent=1) + "\n", encoding="utf-8")
+            part.replace(folder / name)
+            entry["judged"]["file"] = name
+            known[json.dumps(found)] = entry["law"]
+        told.append({"law": entry["law"][:16], "class": entry["judged"]["name"], "new": entry["judged"]["new"], "file": entry["judged"]["file"]})
+    if told:
+        _keep(repo, held)
+    return told
 
 
 FILM_KEYS = ("attempt", "status", "file", "end", "ends", "end_said", "error", "left", "waits", "cover")
 
 
-def reading(repo, law: str | None = None) -> dict:
+def reading(repo, law: str | None = None, find: str | None = None) -> dict:
     from graph_scale_dynamics.domain.campaign import start_names
     from graph_scale_dynamics.dsl import dsl
-    from graph_scale_dynamics.operations import films, focus, push_ladder
+    from graph_scale_dynamics.operations import films, focus, hand_fed, push_ladder
     base = {"law": None, "spec": BLANK} if not law else dict(zip(("law", "spec"), _spec_held(repo, law), strict=True))
+    if find is not None:
+        return {"contract": CONTRACT, "find": find, "found": laws_named(repo, find)}
     state = focus.load(repo)
     campaign = ((state or {}).get("campaigns") or {}).get(push_ladder.PUSH)
     entries = document(repo)["laws"]
@@ -299,7 +410,7 @@ def reading(repo, law: str | None = None) -> dict:
         shown = {key: film.get(key) for key in FILM_KEYS}
         shown.update(file=(film.get("film") or {}).get("file"), cover=bool((film.get("cover") or {}).get("artifact")))
         every.setdefault(film["law"], {}).setdefault(key_of((film["n"], film["start"], film["seed"])), shown)
-    return {"contract": CONTRACT, "said": SAID, "base": base, "operators": operators(), "scales": list(dsl.SCALES),
+    return {"contract": CONTRACT, "said": SAID, "file": hand_fed.CONTRACT, "join": {"n": JUDGED_AT, "said": JOIN_WORDS}, "base": base, "operators": operators(), "scales": list(dsl.SCALES),
             "limits": {"c0": dsl._COEF_BOUND, "power": list(dsl._POWER_BOUNDS), "beta": 100, "locality": 1}, "sizes": list(SIZES), "first": list(FIRST),
             "starts": start_names((repo.campaign(str(campaign)) or {}).get("spec") or {}) if campaign else {}, "focus": state is not None,
             "laws": [law_shown(repo, entry, every.get(entry["law"]) or {}) for entry in entries[::-1]]}
@@ -318,4 +429,4 @@ def words(found: dict) -> str:
 
 
 __all__ = ["BLANK", "BY", "CONTRACT", "FIRST", "FLAG", "SAID", "SIZES", "WORDS", "asked_by", "budget_scale", "changed", "checked", "document", "done_runs", "edited",
-           "keep", "operators", "press", "reading", "said_of", "spec_of", "stop", "words"]
+           "JOIN_WORDS", "JUDGED_AT", "class_at", "join", "keep", "laws_named", "operators", "press", "reading", "said_of", "saved", "spec_of", "stop", "words"]

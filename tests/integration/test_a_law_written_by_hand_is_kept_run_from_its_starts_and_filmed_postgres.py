@@ -102,7 +102,7 @@ def test_what_is_no_law_is_refused_in_words_and_changes_nothing(folder):
             focus_route.act(repo, {"do": "craft", "from": base, "spec": spec})
     with pytest.raises(ValueError, match="choose sizes from N?64"):
         focus_route.act(repo, {"do": "craft", "from": base, "spec": _cubic(), "sizes": [100]})
-    with pytest.raises(ValueError, match="no law of this folder starts"):
+    with pytest.raises(ValueError, match="no law of this folder has .ffff0000. in its name"):
         focus_route.act(repo, {"do": "craft", "from": "ffff0000", "spec": _cubic()})
     assert H.document(repo)["laws"] == [] and H.checked(repo, _cubic())["here"] is False
     found = H.checked(repo, SQUARES)

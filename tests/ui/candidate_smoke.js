@@ -1591,7 +1591,7 @@ async function pageChecks() {
     if (placeText.includes(gone)) throw new Error(`1091: the controls still say "${gone}": they are one table, N, seeds and a column a start`);
   });
   const pushHeads = nodesWhere(nodesWhere(place[0], (n) => n.attributes.id === 'sizeTable')[0], (n) => n.tagName === 'TH').map((n) => n.attributes['data-start'] || String(n.textContent));
-  if (pushHeads.join('|') !== 'N|seeds|empty') throw new Error(`1123: a law with no seed read yet has N, the seeds and a column a start its campaign runs: ${pushHeads.join('|')}`);
+  if (pushHeads.join('|') !== 'N|runs|empty') throw new Error(`1123: a law with no seed read yet has N, the seeds and a column a start its campaign runs: ${pushHeads.join('|')}`);
   const bars = nodesWhere(place[0], (n) => hasClass(n, 'push-seed'));
   const kinds = bars.map((n) => String(n.attributes.class).replace('push-seed push-seed-', ''));
   if (kinds.join(' ') !== 'probing to-probe running unfreezing stored waiting failed waiting') throw new Error(`1091: a seed not read yet draws its bar, a seed read is in the count: ${kinds.join(' ')}`);
@@ -1754,7 +1754,7 @@ async function pageChecks() {
   const uHeads = nodesWhere(ladders[0], (n) => n.tagName === 'TH').map((n) => (n.attributes['data-start'] ? `start ${n.attributes['data-start']}` : String(n.textContent).trim()));
   const uShapes = nodesWhere(ladders[0], (n) => hasClass(n, 'start-geo')).map((n) => String(n.textContent));
   if (uShapes.join('|') !== '0D, mean degree 0|no dimension, mean degree 11.44|3D, mean degree 8') throw new Error(`each start's column does not say the dimension and the mean degree it starts at, the random one this law's own: ${uShapes.join('|')}`);
-  if (uHeads.join('|') !== 'N|seeds|start empty|start given|start bcc') {
+  if (uHeads.join('|') !== 'N|runs|start empty|start given|start bcc') {
     throw new Error(`1122: the one table is not N, seeds and a column a start: ${uHeads.join('|')}`);
   }
   const uRows = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {})['data-size-row']);
@@ -1768,11 +1768,11 @@ async function pageChecks() {
   const seedsColumn = uRows.map((r) => r.children[1]);
   const seedCounts = seedsColumn.map((c) => String(nodesWhere(c, (n) => hasClass(n, 'seeds-count'))[0].textContent)).join('|');
   if (seedCounts !== '0|0|9|12|0|0|0' || seedsColumn.some((c) => !hasClass(c, 'seeds-read'))
-      || !String(seedsColumn[3].attributes.title).startsWith('12 seeds kept at N=4,096, those of every start added up: 3 empty, 3 random, 6 bcc')) {
+      || !String(seedsColumn[3].attributes.title).startsWith('12 runs kept at N=4,096, every start\u2019s seeds added up: 3 empty, 3 random, 6 bcc')) {
     throw new Error(`1122: the seeds column is the sum of its row’s starts: ${seedCounts} | ${seedsColumn[3].attributes.title}`);
   }
   const seedsHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && hasClass(n, 'seeds-read-head'))[0];
-  if (!String(seedsHead.attributes.title).startsWith('the seeds kept at this size, those of every start added up')) throw new Error(`1122: the seeds heading says what it counts: ${seedsHead.attributes.title}`);
+  if (!String(seedsHead.attributes.title).startsWith('the runs kept at this size, every start\u2019s seeds added up')) throw new Error(`1122: the seeds heading says what it counts: ${seedsHead.attributes.title}`);
   const whose = ['empty', 'given', 'bcc'].map((start) => `${start}:${nodesWhere(at(4096, start), (n) => hasClass(n, 'rung-seed')).map((n) => n.attributes['data-seed']).join(',')}`).join('|');
   if (whose !== 'empty:0,1|given:|bcc:8') throw new Error(`1123: a seed under way has its bar in the column of its own start and in no other: ${whose}`);
   const bccHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && n.attributes['data-start'] === 'bcc')[0];
@@ -1827,7 +1827,7 @@ async function pageChecks() {
   const seedButtons = (page) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-seed-video']);
   const seedAt = (page, key) => seedButtons(page).find((n) => n.attributes['data-seed-video'] === key);
   const cellSeeds = seedButtons(filmed).map((n) => `${n.attributes['data-seed-video']}${n.disabled ? '!' : ''} ${n.textContent}`).sort();
-  if (cellSeeds.join('|') !== 'film:bcc:16384:1! \u25b7 1|film:bcc:4096:3 \u25b7 3|film:bcc:4096:8 \u25b7 8|film:empty:4096:2 \u25b7 2|film:given:4096:4 \u25b7 4|film:given:4096:9 \u25cc 9') {
+  if (cellSeeds.join('|') !== 'film:bcc:16384:1! \u25b7 seed 1|film:bcc:4096:3 \u25b7 seed 3|film:bcc:4096:8 \u25b7 seed 8|film:empty:4096:2 \u25b7 seed 2|film:given:4096:4 \u25b7 seed 4|film:given:4096:9 \u25cc seed 9') {
     throw new Error(`1145: each seed a start ran has a button of its own in its cell, and past four one at a time: ${cellSeeds.join('|')}`);
   }
   if (!String(seedAt(filmed, 'film:bcc:4096:8').attributes.title).startsWith('visualize seed 8 of bcc at N=4,096: its run again from its first move to its last')
@@ -1856,7 +1856,7 @@ async function pageChecks() {
   stepTo(filmed, 'next seed').onclick();
   filmed = await filmPage();
   const played = seedAt(filmed, 'film:empty:4096:8');
-  if (!played || played.disabled || String(played.textContent) !== '\u25b6 8' || played.attributes['data-film-play'] !== 'film-a-empty-n4096-s8' || played.attributes['data-admin-write'] !== undefined) {
+  if (!played || played.disabled || String(played.textContent) !== '\u25b6 seed 8' || played.attributes['data-film-play'] !== 'film-a-empty-n4096-s8' || played.attributes['data-admin-write'] !== undefined) {
     throw new Error('1145: a seed visualized plays on one press, for a viewer too');
   }
   const link = nodesWhere(filmed, (n) => n.tagName === 'A' && n.attributes['data-film-get'])[0];

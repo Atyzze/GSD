@@ -3803,8 +3803,9 @@ checkAsync('the Custom page opens a law as it is, sends what was changed, and sh
     dynamics: { kind: 'equilibrium', beta: 4, move_mix: { add: 0.425, delete: 0.425, swap: 0.15 }, sweeps: 250 } };
   let laws = [];
   const answer = () => ({ base: { law: base, spec }, operators: [{ op: 'degree_anchor', cost: 1, params: { k: [1, 64] } }, { op: 'induced_square_count', cost: 3, params: {} }, { op: 'wedge_count', cost: 1, params: {} }],
-    scales: ['one', 'log_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100 }, sizes: [64, 256, 1024, 4096], first: [64, 256], starts: { empty: 'empty', given: 'random', square: 'square' }, focus: true, laws });
-  SYS.getJson = async (url) => { asked.push(url); return url.startsWith('/api/focus/craft-check') ? { problems: [], law: made, here: false, floor: -20 } : answer(); };
+    scales: ['one', 'log_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100 }, sizes: [64, 256, 1024, 4096], first: [64, 256], starts: { empty: 'empty', given: 'random', square: 'square' }, focus: true, laws,
+    file: 'gsd-hand-fed-1', join: { n: 1024, said: 'set against the dex' } });
+  SYS.getJson = async (url) => { asked.push(url); if (url.startsWith('/api/focus/craft?find=')) return { found: url.endsWith('babe') ? [base] : url.endsWith('two') ? [base, made] : [] }; return url.startsWith('/api/focus/craft-check') ? { problems: [], law: made, here: false, floor: -20 } : answer(); };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { crafted: { said: '6 runs queued' } }; };
   const said = (id) => String(getElementById(id).innerHTML), needs = (id, wants) => wants.forEach((want) => { if (!said(id).includes(want)) throw new Error(`#${id} lacks ${want}: ${said(id).slice(0, 2500)}`); });
   try {
@@ -3832,7 +3833,33 @@ checkAsync('the Custom page opens a law as it is, sends what was changed, and sh
     const [[url, body]] = posted;
     if (url !== '/api/focus' || body.do !== 'craft' || body.from !== base || body.spec.terms[1].coeff.c0 !== -14 || body.sizes.join() !== '64,256' || body.films !== true || posted.length !== 1) throw new Error(`the press sent ${JSON.stringify(posted)}`);
     needs('customRunBox', ['6 runs queued']);
-    needs('customLaws', ['induced_square_count -6 to -14', 'space?', 'its lowest energy', 'download="C0_ffff.mp4"', 'random, N=64, seed 0', 'running now', 'its video was deleted from the video folder', 'data-cst-stop=']);
+    needs('customLaws', ['induced_square_count -6 to -14', 'space?', 'its lowest energy', 'download="C0_ffff.mp4"', 'random, N=64, seed 0', 'running now', 'its video was deleted from the video folder', 'data-cst-stop=', `data-cst-save="${made}"`, 'run it from every start at N=1,024 and it is compared']);
+    laws[0].judged = { n: 1024, name: 'keeps square', like: null, new: true, listed: false, file: 'hand_crafted_ffff.json' };
+    await C.refresh();
+    needs('customLaws', ['at N=1,024 it keeps square: no law of the dex does', 'import/hand_crafted_ffff.json']);
+    Object.assign(laws[0].judged, { like: base, new: false, file: null });
+    await C.refresh();
+    needs('customLaws', ['it keeps square as <a']);
+    asked.length = 0;
+    await C.search('babe', false);
+    needs('customFound', [`data-cst-law="${base}"`]);
+    await C.search('zzz', true);
+    needs('customFound', ['no law of this folder has zzz in its name']);
+    await C.search('two', true);
+    if ((said('customFound').match(/data-cst-law=/g) || []).length !== 2) throw new Error(`two laws are both offered: ${said('customFound')}`);
+    if (asked.some((one) => one.includes('law=babe'))) throw new Error('the box opens a law by its whole hash');
+    const other = { dsl_version: 1, init: 'empty', terms: [{ op: 'wedge_count', params: {}, coeff: weight(3) }], dynamics: spec.dynamics };
+    C.upload(JSON.stringify(C.saved([{ law: made, label: 'ffff', note: 'mine', spec: other }])), 'one.json');
+    if (JSON.stringify(C.draft().terms) !== JSON.stringify([{ op: 'wedge_count', params: {}, coeff: { scale: 'one', c0: 3 } }])) throw new Error(`a saved law is opened again: ${JSON.stringify(C.draft())}`);
+    needs('customRunBox', ['value="mine"']);
+    C.upload(JSON.stringify({ capsule_contract: 'gsd-specimen-capsule-1', candidate: { candidate_id: base, spec } }), 'page.json');
+    if (C.draft().terms.length !== 2) throw new Error('what a law\u2019s page saves is opened too');
+    C.upload(JSON.stringify({ laws: [{ label: 'a', spec }, { label: 'b', spec: other }] }), 'two.json');
+    needs('customFound', ['two.json holds 2 laws', 'data-cst-row="1">b<']);
+    C.upload('{"terms": 1}', 'no.json');
+    needs('customFound', ['no.json holds no law']);
+    C.upload('{', 'cut.json');
+    needs('customFound', ['cut.json is not JSON']);
   } finally { [SYS.getJson, SYS.postJson] = held; sandbox.GSD_ACTIVE_PAGE = was; }
 });
 
@@ -4289,7 +4316,7 @@ check('1026, 1109: the Dex page prices reading each dex again, short, and upload
   map.render(page);
   const seedHtml = getElementById('mapSeed').innerHTML;
   const shell = fs.readFileSync(path.join(uiDir, 'index.html'), 'utf8');
-  if (!/In: the import folder<\/h2>/.test(shell) || !shell.includes('put into the import folder') || /upload/i.test(shell)) throw new Error('1109: how a dex comes in is said on the import box\u2019s heading, and nothing is uploaded');
+  if (!/In: the import folder<\/h2>/.test(shell) || !shell.includes('put into the import folder') || /upload/i.test(shell.replace(/<main id="gsdCustom"[\s\S]*?<\/main>/, ''))) throw new Error('1109: how a dex comes in is said on the import box\u2019s heading, and nothing is uploaded');
   if (/upload/i.test(fs.readFileSync(path.join(uiDir, 'map.js'), 'utf8'))) throw new Error('1109: the Dex page uploads nothing');
   for (const want of ['about 71 core-hours to N=16,384', '4.4 h on 16 workers', 'every law run again',
                       'about 3.4 core-hours to N=16,384', 'every law run again: an older dex, it records no reading of its laws\u2019 starts to carry']) {

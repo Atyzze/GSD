@@ -433,6 +433,34 @@ def _take_back(state: dict, record: dict) -> list[str]:
     return back
 
 
+def _runs_off(repo, state: dict, record: dict) -> int:
+    from graph_scale_dynamics.domain.model import CandidateState
+    campaign, off = record.get("campaign"), 0
+    if campaign is None:
+        return off
+    for law in sorted(let_go(state) & _in(repo, str(campaign))):
+        done = repo.terminalize_candidate(str(campaign), law, CandidateState.STOPPED.value, f"{LET_GO_WHY} {record['bundle']}")
+        off += int((done or {}).get("jobs_cancelled") or 0)
+    return off
+
+
+def _runs_back(repo, record: dict) -> int:
+    from graph_scale_dynamics.domain.model import CandidateState
+    campaign, why = str(record.get("campaign")), f"{LET_GO_WHY} {record['bundle']}"
+    laws = [str(row["candidate_id"]) for row in repo.conn.execute(
+        "SELECT candidate_id FROM campaign_candidates WHERE campaign_id=? AND state=? AND state_reason LIKE ?",
+        (campaign, CandidateState.STOPPED.value, f"{LET_GO_WHY}%")).fetchall()]
+    back = 0
+    for law in laws:
+        if law not in {*(record.get("laws") or {}), *(record.get("laws_only") or {})}:
+            continue
+        repo.set_candidate_state(law, CandidateState.PROPOSED.value, f"put back with {record['bundle']}", campaign, only_from={CandidateState.STOPPED.value})
+        back += int(repo.conn.execute(
+            "UPDATE jobs SET status='queued',error=NULL,updated_utc=? WHERE campaign_id=? AND candidate_id=? AND status='cancelled' AND error=?",
+            (utc_now(), campaign, law, why)).rowcount or 0)
+    return back
+
+
 @study_mutation
 def release(repo, name: str) -> dict:
     from graph_scale_dynamics.operations import focus
@@ -458,9 +486,10 @@ def release(repo, name: str) -> dict:
             and current.get("stage") not in focus.ENDED:
         focus._end(state, current, focus.UNCONFIRMED, f"{LET_GO_WHY} {record['bundle']}")
         focus._finish(repo, state, current)
-    state["events"].append({"at": utc_now(), "let_go": record["bundle"], "regions": off, "depth": len(dropped)})
+    runs = _runs_off(repo, state, record)
+    state["events"].append({"at": utc_now(), "let_go": record["bundle"], "regions": off, "depth": len(dropped), "runs": runs})
     focus.save(repo, state)
-    return {"bundle": record["bundle"], "regions_off": off, "laws_let_go": len(gone), "depth_dropped": len(dropped)}
+    return {"bundle": record["bundle"], "regions_off": off, "laws_let_go": len(gone), "depth_dropped": len(dropped), "runs_let_go": runs}
 
 
 @study_mutation
@@ -476,6 +505,7 @@ def choose(repo, name: str) -> dict:
     _put_record(state, record)
     back = _take_back(state, record)
     state["done"] = [d for d in state["done"] if d.get("why") != f"{LET_GO_WHY} {record['bundle']}"]
+    _runs_back(repo, record)
     state["events"].append({"at": utc_now(), "chosen_again": record["bundle"], "regions": back})
     focus.save(repo, state)
     return dict({k: v for k, v in record.items() if k != "laws"}, regions_back=back, laws_standing=len(record["laws"]))
