@@ -3845,7 +3845,7 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
     const law = 'e'.repeat(64);
     answer = { ...base, kept: [{ number: 3, sizes: [64], asked_utc: '2026-12-22T22:00:00Z', engines: [], stopped_utc: null }], bench: { number: 3, sizes: [64], going: true, stopped_utc: null, without: [145], share: 0.25, left_seconds: 600, runs: { done: 8, of: 32 }, running: [{ law, n: 64, start: 'empty' }],
       seeds: { made: 8, read: 7, failed: 0, probes_each: 0.4 }, laws: [{ class: 7, law, centre: false, seed: 3, done: 8, asked: 8, seconds: { python: 8, rust: 0.8, c: 0.9 }, same: false }],
-      engines: [engineRan('python', 'Python', 1, 0.02), engineRan('rust', 'Rust', 0.1, 1), engineRan('c', 'C', 0.05, 2, { same: 7, apart: [{ law, n: 64, start: 'fcc' }] }), engineRan('asm', 'Assembly, the first five terms (to 1145)', null, null, { runs: 0, seconds: 0, outside: 8, sizes: {} })] } };
+      engines: [engineRan('python', 'Python', 1, 0.02), engineRan('rust', 'Rust', 0.1, 1), engineRan('c', 'C', 0.05, 2, { same: 7, apart: [{ law, n: 64, start: 'fcc' }] }), engineRan('asm', 'Assembly, the first five terms (to 1144)', null, null, { runs: 0, seconds: 0, outside: 8, sizes: {} })] } };
     await E.refresh();
     needs('enginesAsk', ['<b>8 of 32</b> runs done. About 10 min left', 'width:25.0%', 'id=engineStop']);
     needs('enginesResult', ['<b>2.00×</b>', '<b>1/50</b>', '1 of 8 differ</b>', 'all 8</span>', '0.45 s', '<b>8</b> new runs made', '<b>7</b> read by the probes', 'not its centre', 'no run (8 outside its terms)', '>C7</a>', '<b class=bad>no</b>']);

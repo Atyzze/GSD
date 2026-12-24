@@ -609,10 +609,10 @@ nothing else waits. Home's Workers name a sweep "its limits". A class's page and
 
 **Study 199, every chain to its own end** (committed at 1144): in a new, empty folder on 1144 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 199`. The dex is run again
 first, every law of it that is not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. No chain is ended by time or by work. One that has not settled after its first run goes on in
-further rounds, the one that ran least first; the System page, "Long runs" ("Chains carried on to their end" to 1145), says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
+further rounds, the one that ran least first; the System page, "Long runs" ("Chains carried on to their end" to 1144), says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
 dex is what 199 reads in. 199 sweeps no limits; a dex brings those 198 found. `python3 tools/study_199_reading.py <log>` reads X1 to X4.
 
-**Study 200, one run a seed** (committed at 1146): in a new, empty folder on 1146 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 200`. The dex is run again from scratch first, every law of it that is
+**Study 200, one run a seed** (committed at 1145): in a new, empty folder on 1145 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 200`. The dex is run again from scratch first, every law of it that is
 not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. Each seed is one run that goes on until its graph has settled or hits the degree cap, and the probes read that graph. A run that takes long gives its place up to
 others and goes on later from the same move; the System page, "Long runs", sets how many long ones go at a time while others wait (a quarter as it comes: 4 of 16). `python3 tools/study_200_reading.py <log>` reads Y1 to Y4.
 
@@ -831,7 +831,7 @@ to buy, from the share of laws that went on at each size. When something looks w
   dashboard in use (tabs open, a room) is the soak, read with `tools/dashboard_soak_reading.py`.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
-**A law's seeds, visualized** (1117; the buttons from 1146): in the table of a law's page every seed that ran has its own button. ▷ visualizes it: its run is made again from its first move to its last and drawn as it goes. ◌ is on its way. ▶ plays it in a window
+**A law's seeds, visualized** (1117; the buttons from 1145): in the table of a law's page every seed that ran has its own button. ▷ visualizes it: its run is made again from its first move to its last and drawn as it goes. ◌ is on its way. ▶ plays it in a window
 on the page, and ⤓ beside it downloads it. "▷ all" takes one more seed of every start. A video adds no sweep: its last frame is the graph the probes read. A seed whose run has not settled (a study before 200) goes on to its end first, before any other work, and is
 drawn then. Every free slot makes them while any waits and its memory fits, after the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
 the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; `C0` where the law had no class yet). A dot's colour is how many edges its node has; the line above the plot counts them. The tick beside a start's name draws or hides it in the plots below.

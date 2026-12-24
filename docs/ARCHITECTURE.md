@@ -526,9 +526,9 @@ the first given chain and the same with the start's name added for each further 
 for the first given chain's random start (`engine/chains.py`). The labels predate the chains' names and are kept to the
 byte, since a new label draws every chain again: `tools/outputs_of_a_law.py --against` names every output it would move.
 
-**Where the random numbers come from** (1146, `services/worker/random_sources.py`; the operator, 2026-12-24 02:02: "make sure tis clear in the records what rng source was used, let that also be swap-able basically, just like the engines themselves").
+**Where the random numbers come from** (1145, `services/worker/random_sources.py`; the operator, 2026-12-24 02:02: "make sure tis clear in the records what rng source was used, let that also be swap-able basically, just like the engines themselves").
 A source is a stream of 32-bit words. How a move turns words into a node, an edge or a chance is the same for every source (`randrange`, `random` as CPython has them), so another source is the same law of motion on other numbers. `SOURCES` names two, each
-with its published first words, which a test reads: `mt19937`, the Mersenne Twister, on which every run before 1146 was made; and `philox4x32-10`, a counter scrambled under a key. **A seed says its source**: each owns a range of seed numbers (Philox from
+with its published first words, which a test reads: `mt19937`, the Mersenne Twister, on which every run before 1145 was made; and `philox4x32-10`, a counter scrambled under a key. **A seed says its source**: each owns a range of seed numbers (Philox from
 1,000,000,000), so no two runs of one law, size, start and seed can differ by it, and every place that compares runs by seed is right as it stands. A run's envelope, a study's `chains` table and the dex carry `random_source`; a record without one is the
 Mersenne Twister's. A design swaps it with `limits.draws_from`, which moves the first seed into that source's range; each engine declares what it `draws` from, a design whose engine does not have the source is refused, and a seed of a source the fleet's
 engine lacks (a dex from elsewhere) is made by one that has it (`engine_registry.maker_of`), or answered `OutsideCoverage`. The state of a Philox chain stands in the same 624 words and index a checkpoint keeps, marked by its name in three of them, so every
@@ -563,14 +563,14 @@ hash of its sources) and reports it unavailable on a host with no C compiler. It
 `engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
 the parity lane and the contract hold it to that. The default engine stays Rust in process.
 
-**The base assembly engine** (1146, `engine_base_asm/kernel.S`; 877 to 1145 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
+**The base assembly engine** (1145, `engine_base_asm/kernel.S`; 877 to 1144 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
 instructions every such processor has (SSE2), so the engine is that C with these kernels and no term is written twice. It draws from both random sources. It is an appended engine: its sources are hashed by themselves. Every chain is the reference's to the bit
 (`tests/scientific/test_a_seed_names_its_random_source_and_every_engine_that_has_it_makes_the_same_run.py`, the parity lane and the contract), and no instruction in it is newer than 2003 (the same test reads the source). An engine may still declare that it covers
 a part of the terms (`Engine.covers`); none does.
 
 **Which engine a fleet runs on** (1139, `scheduling/fleet_engine.py`): the one a study's design names in `limits.runs_on_engine`, Rust where it names none, and one given on the start (`GSD_ENGINE`) before either. At every start
 an engine that is not Rust first makes 56 short runs beside Rust in a process of its own (`services/worker/engine_trial.py`: every term, at zero temperature and above it, moves over the whole graph and near by, N=64 to
-4,096); one run that comes out otherwise, or a crash, and every run is made by Rust, with the reason in the start's own lines. Where the processor lacks what the engine asks for, the base assembly engine is tried the same way and makes the runs (1146); Rust where that fails too. For a study on another random source the engine is also set beside the Python reference on that source. The services get the engine in their environment, so runs and
+4,096); one run that comes out otherwise, or a crash, and every run is made by Rust, with the reason in the start's own lines. Where the processor lacks what the engine asks for, the base assembly engine is tried the same way and makes the runs (1145); Rust where that fails too. For a study on another random source the engine is also set beside the Python reference on that source. The services get the engine in their environment, so runs and
 the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
 Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
 
@@ -889,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1146)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -906,8 +906,8 @@ none on another (`beside`); the smaller ones stand on a ring round them and are 
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
-**A film adds no sweep** (`gsd-film-6`, 1146; the operator, 2026-12-24 02:44: "our films shouldnt have to add more frames/sweeps themselves! because now our reported d_s etc probes are not measuring on the actual final last state"). Its last frame is the
-graph the probes read. From 1122 to 1145 a film ran a chain on past its record's end by a rule and a limit of its own, up to 500 times the work of the run: law a283415b's films took hours, showed where its starts end, and threw those sweeps away, while the
+**A film adds no sweep** (`gsd-film-6`, 1145; the operator, 2026-12-24 02:44: "our films shouldnt have to add more frames/sweeps themselves! because now our reported d_s etc probes are not measuring on the actual final last state"). Its last frame is the
+graph the probes read. From 1122 to 1144 a film ran a chain on past its record's end by a rule and a limit of its own, up to 500 times the work of the run: law a283415b's films took hours, showed where its starts end, and threw those sweeps away, while the
 law's page read and refused the unfinished graph. A run that has not settled now goes on first, as a run ("Films as queued work"). The last frame says how the run ended (`ends_as`, `how_it_ends`, `ENDS`):
 
 - `empty`: no edge is left.
@@ -945,7 +945,7 @@ it came from, what was changed in words, the note and its runs; the law page say
 by `budget_scale`) in place of the campaign's first budget. Nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which finishes the run first where it has not settled. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
 folder like any other from then on: its readings go into the dex this folder writes.
 
-## One run a seed (`scheduling/one_run.py`, `gsd-one-run-1`; `scheduling/longer_runs.py`; 1146)
+## One run a seed (`scheduling/one_run.py`, `gsd-one-run-1`; `scheduling/longer_runs.py`; 1145)
 
 The operator, 2026-12-24 02:44: "what do the videos then get right that the apparent initial run/sim/evolve didnt get?" Nothing but length: under 1144 a run was stopped after a first helping of work, read, refused as not at rest, and made again later from its
 first move, eight times longer (below). A study whose design says `limits.one_run` (200 is the first) has no helping: its runs have no length and no work that ends them (`one_run.without_end`, in every policy `job_creation` writes), only `scaleflow/settled.py`
@@ -976,7 +976,7 @@ forth between states. Two more ends need no independent samples: no move taken f
 (`equilibration.frozen_twice`) counts only where nothing is still changing.
 Each look says in words what still moves (`certificate.settled` in the run's record). A run that asks for it looks once a doubling.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139, `gsd-films-5` from 1146)
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139, `gsd-films-5` from 1145)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
@@ -1028,7 +1028,7 @@ thing the fleet writes outside its folder, and only where the desktop has such a
 **One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▷ all" visualizes one of every start (`data-every-start`, `withEvery` in
 `candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
 above it only the starts that ran the size below are taken, and the answer names the others. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
-**The controls of a law's page are one panel** (1146; the operator, 2026-12-24 02:44: "1 clear control panel where ALL interaction is, the rest is just different tab selection"). Each start's column begins with its tick, which draws or hides it in every plot
+**The controls of a law's page are one panel** (1145; the operator, 2026-12-24 02:44: "1 clear control panel where ALL interaction is, the rest is just different tab selection"). Each start's column begins with its tick, which draws or hides it in every plot
 (`startTick`; the key above the plots stands only where the panel is folded or has no table: `has-start-heads`). Each cell has one "+", a seed more, and a button for every seed that ran there (`seedVideo`, from the cell's `each` in `films.offers`): ▷ visualizes it,
 ◌ is on its way, filled as far as it is, ▶ plays it in a window on the page (`filmPlay`) with ⤓ beside it. Past four seeds one stands at a time with a step up and down. A seed being visualized has its bar in the cell beside those that evolve and are probed, in
 a colour of its own (`--visual`), with its time left; one that failed says why under the table. "▷ all" takes one seed not visualized yet of every start (`films.next_seen`). **A run that has not settled goes on first** (`films.ask`, `to_the_end.finish`): it is

@@ -9,7 +9,7 @@ CONTRACT = "gsd-random-sources-1"
 WORDS = 624
 WORD = 0xFFFFFFFF
 SAID = ("where a run's random numbers come from. A source is a stream of 32-bit words; how a move turns words into a node, an edge or a chance is the same for every source, so another source is the same law of motion on other numbers. "
-        "A source has seeds of its own, so a run's seed says its source, and no two runs of one law, size, start and seed can differ by it. A record that names none is from before 1146, when every run was made on the Mersenne Twister")
+        "A source has seeds of its own, so a run's seed says its source, and no two runs of one law, size, start and seed can differ by it. A record that names none is from before 1145, when every run was made on the Mersenne Twister")
 KEY, KEY_IN_RECORDS = "draws_from", "random_source"
 PHILOX_FROM, PHILOX_UNTIL = 1_000_000_000, 2_000_000_000
 PHILOX_NAME = (0x6C696870, 0x3478786F, 0x2D323378)

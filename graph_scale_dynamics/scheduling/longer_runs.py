@@ -32,6 +32,8 @@ def not_longer_sql(repo) -> str:
 
 def running(repo) -> list[dict]:
     from graph_scale_dynamics.operations import run_times
+    if getattr(repo, "conn", None) is None:
+        return []
     sizes = long_from(repo)
     staged = {str(row["job_id"]) for row in repo.conn.execute(f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='leased' AND NOT ({OTHER_STAGE_SQL})").fetchall()}
     if not sizes:

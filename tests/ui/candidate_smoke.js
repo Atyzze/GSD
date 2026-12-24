@@ -338,7 +338,7 @@ check('995: a size whose seeds did not all settle says so with its reason, and i
   if (!page.includes('seeds read; ${p.s.of} of ${p.s.of} certified')) throw new Error('a point drawn across the sizes says its seeds are certified, never only "3 of 3 seeds"');
 });
 
-check('1146: a start whose run had not settled is drawn as measured, ringed and joined by a thin line, and never as a settled point', () => {
+check('1145: a start whose run had not settled is drawn as measured, ringed and joined by a thin line, and never as a settled point', () => {
   const cell = (mean, se, seeds, of) => ({ mean, se, seeds, of, values: [] });
   const moving = (mean) => ({ mean: null, se: null, seeds: 0, of: 1, values: [], withheld: { mean, se: null, seeds: 1, unsettled: 'refused: not at rest (0 of 1 seeds certified)', reasons: {} } });
   const rungs = [{ n: 1024, empty: { mean_degree: cell(4.0, 0, 3, 3) } }, { n: 4096, empty: { mean_degree: moving(4.25), refused_rung: { refused: 'NOT_AT_REST', certified: 0, of: 1 } } }];
@@ -1485,9 +1485,9 @@ async function pageChecks() {
   const headerSnaps = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')));
   const actions = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => hasClass(n, 'law-action')));
   if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|save picture|copy picture' || headerSnaps.length !== 2) {
-    throw new Error(`1146: customize, the JSON and the pictures stand together beside the law's name, in one style: ${actions.map((n) => String(n.textContent)).join('|')}`);
+    throw new Error(`1145: customize, the JSON and the pictures stand together beside the law's name, in one style: ${actions.map((n) => String(n.textContent)).join('|')}`);
   }
-  if (String(headerSnaps[0].attributes.title).includes('clipboard') || !String(headerSnaps[1].attributes.title).includes('clipboard')) throw new Error('1146: saving a picture copies nothing; copying it is a button of its own');
+  if (String(headerSnaps[0].attributes.title).includes('clipboard') || !String(headerSnaps[1].attributes.title).includes('clipboard')) throw new Error('1145: saving a picture copies nothing; copying it is a button of its own');
   if (nodesWhere(root, (n) => n.tagName === 'CODE' && hasClass(n, 'hdr-hash')).length) throw new Error('944: the header still shows the short hash');
   if (nodesWhere(root, (n) => n.tagName === 'SUMMARY' && String(n.textContent).startsWith('what this law is')).length) throw new Error('944: the identity is still folded under a line');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
@@ -1828,36 +1828,36 @@ async function pageChecks() {
   const seedAt = (page, key) => seedButtons(page).find((n) => n.attributes['data-seed-video'] === key);
   const cellSeeds = seedButtons(filmed).map((n) => `${n.attributes['data-seed-video']}${n.disabled ? '!' : ''} ${n.textContent}`).sort();
   if (cellSeeds.join('|') !== 'film:bcc:16384:1! \u25b7 1|film:bcc:4096:3 \u25b7 3|film:bcc:4096:8 \u25b7 8|film:empty:4096:2 \u25b7 2|film:given:4096:4 \u25b7 4|film:given:4096:9 \u25cc 9') {
-    throw new Error(`1146: each seed a start ran has a button of its own in its cell, and past four one at a time: ${cellSeeds.join('|')}`);
+    throw new Error(`1145: each seed a start ran has a button of its own in its cell, and past four one at a time: ${cellSeeds.join('|')}`);
   }
   if (!String(seedAt(filmed, 'film:bcc:4096:8').attributes.title).startsWith('visualize seed 8 of bcc at N=4,096: its run again from its first move to its last')
       || !String(seedAt(filmed, 'film:bcc:4096:3').attributes.title).includes('its run has not settled yet, so it goes on until it has, first in line, and is drawn then')
       || !String(seedAt(filmed, 'film:bcc:16384:1').attributes.title).includes('the largest N that fits is 16,384')
       || String(seedAt(filmed, 'film:given:4096:9').attributes.title) !== 'seed 9 of random at N=4,096: visualizing, placing its nodes: 75 of 150, about 42 s left') {
-    throw new Error('1146: a seed\u2019s button says what a press does, why it cannot, or how far it is');
+    throw new Error('1145: a seed\u2019s button says what a press does, why it cannot, or how far it is');
   }
   await seedAt(filmed, 'film:bcc:4096:8').onclick();
   await settle();
   const seedAsked = posted[posted.length - 1];
-  if (seedAsked.do !== 'film' || seedAsked.law !== id || seedAsked.n !== 4096 || seedAsked.start !== 'bcc' || seedAsked.seed !== 8) throw new Error(`1146: one press on a seed queues that seed: ${JSON.stringify(seedAsked)}`);
+  if (seedAsked.do !== 'film' || seedAsked.law !== id || seedAsked.n !== 4096 || seedAsked.start !== 'bcc' || seedAsked.seed !== 8) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(seedAsked)}`);
   const stepTo = (page, word) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-seed-step'] === `empty:4096:${word}`)[0];
-  if (!stepTo(filmed, 'seed before').disabled || stepTo(filmed, 'next seed').disabled) throw new Error('1146: the first of five seeds has none before it and one after');
+  if (!stepTo(filmed, 'seed before').disabled || stepTo(filmed, 'next seed').disabled) throw new Error('1145: the first of five seeds has none before it and one after');
   stepTo(filmed, 'next seed').onclick();
   filmed = await filmPage();
   stepTo(filmed, 'next seed').onclick();
   filmed = await filmPage();
   const played = seedAt(filmed, 'film:empty:4096:8');
   if (!played || played.disabled || String(played.textContent) !== '\u25b6 8' || played.attributes['data-film-play'] !== 'film-a-empty-n4096-s8' || played.attributes['data-admin-write'] !== undefined) {
-    throw new Error('1146: a seed visualized plays on one press, for a viewer too');
+    throw new Error('1145: a seed visualized plays on one press, for a viewer too');
   }
   const link = nodesWhere(filmed, (n) => n.tagName === 'A' && n.attributes['data-film-get'])[0];
   if (!link || link.attributes.download !== EMPTY_FILM || !String(link.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film') || String(link.textContent) !== '\u2913') {
-    throw new Error(`1146: beside it stands its download, named for the law, its size, its start and its seed: ${link && JSON.stringify(link.attributes)}`);
+    throw new Error(`1145: beside it stands its download, named for the law, its size, its start and its seed: ${link && JSON.stringify(link.attributes)}`);
   }
   const visual = nodesWhere(filmed, (n) => (n.attributes || {})['data-visualizing'] === 'film-a-given-n4096-s9')[0];
   if (!visual || !nodesWhere(visual, (n) => hasClass(n, 'push-seed-visualizing')).length || !String(visual.textContent).includes('42 s left')
       || !String(nodesWhere(visual, (n) => hasClass(n, 'push-seed-fill'))[0].attributes.style).includes('width:50%')) {
-    throw new Error('1146: a seed being visualized has its bar in its own cell, in a colour of its own, with its time left');
+    throw new Error('1145: a seed being visualized has its bar in its own cell, in a colour of its own, with its time left');
   }
   const every = Object.fromEntries(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-every-start']).map((n) => [n.attributes['data-every-start'], n]));
   if (!every['every:4096'] || String(every['every:4096'].textContent) !== '+ all' || !every['films:4096']) throw new Error(`1135: a size has no button for every start: ${Object.keys(every).join(' ')}`);

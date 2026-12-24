@@ -1,10 +1,10 @@
 {
  "contract": "gsd-study-criterion-1",
  "study": "200",
- "committed_utc": "2026-12-24T01:58:00Z",
+ "committed_utc": "2026-12-24T02:22:00Z",
  "committed_before": "study 200's first start; the one run tried in the sandbox on law a283415b at N=64 and on a small dex",
  "design": "graph_scale_dynamics/resources/readings/study_200_design.json",
- "design_sha256": "95cacdf4f4cabae2f237e6b541fd6b22609b8f96851ad3dced554ba504046e6f",
+ "design_sha256": "ccacfa16ae6b24d68b409f163ce1beae42b9de008c33cbf0aec0eeebd6e78200",
  "question": "Does every seed end by itself in one run, and what of the dex holds once the probes read the graph it ended on?",
  "read_on": "a log of 200's folder, by tools/study_200_reading.py <log>. Y1 to Y4 fail at their first exception, at any log; Y1 and Y2 stay open while a seed they ask for is running",
  "predictions": {

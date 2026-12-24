@@ -1391,8 +1391,8 @@ file from Mermaid (`docs/diagrams/rung_flow.svg`).
 * **What takes a slot away and what gives it must ask the same question** (1065, 1116, 1145: 42,326 runs, then 25,431, stopped seconds after they began for work no worker could take). Two lists of what waits, one for the claim and one for the
   yield, drift apart at every new clause: share the clause, and count what was given and not taken.
 * **A rule of order that waits for the last one waits for the slowest one**: "a size opens once every law is through" was right while a budget ended every chain. Whoever takes a limit away looks for everything that leaned on it (1144, 1145).
-* **Two parts that ask the same question by two rules will answer it differently in front of the operator** (1146). A run and its film each had a rule for when a chain has ended; the film's was the more patient, so the picture showed a lattice where the record said
+* **Two parts that ask the same question by two rules will answer it differently in front of the operator** (1145). A run and its film each had a rule for when a chain has ended; the film's was the more patient, so the picture showed a lattice where the record said
   "not at rest". One thing decides, the other shows what it decided.
-* **What was measured is shown, with what is wrong with it said beside it** (1146). A page that hides a refused start's mean degree reads as an error of the instrument.
-* **Read the list of frozen trees before the first edit, not the import closure one has in mind** (1146: the whole `engine/` package is frozen, not only what the calibration imports; an edit to it was taken back before it was committed). What a study needs changed there can
+* **What was measured is shown, with what is wrong with it said beside it** (1145). A page that hides a refused start's mean degree reads as an error of the instrument.
+* **Read the list of frozen trees before the first edit, not the import closure one has in mind** (1145: the whole `engine/` package is frozen, not only what the calibration imports; an edit to it was taken back before it was committed). What a study needs changed there can
   usually be chosen in the layer around it.

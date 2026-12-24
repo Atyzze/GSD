@@ -36,7 +36,7 @@ def test_each_source_gives_its_published_words():
 def test_a_seed_belongs_to_one_source_and_a_new_seed_stays_in_it():
     assert [S.source_of(seed) for seed in (0, 21, FROM - 1, FROM, FROM + 7, None)] == [S.TWISTER, S.TWISTER, S.TWISTER, S.PHILOX, S.PHILOX, S.TWISTER]
     assert S.next_seed(S.TWISTER, [3, 9, FROM + 4]) == 10 and S.next_seed(S.PHILOX, [3, 9, FROM + 4]) == FROM + 5 and S.next_seed(S.PHILOX, [3]) == FROM
-    assert S.of_record({"seed": 3}) == S.TWISTER, "a record from before 1146 names none"
+    assert S.of_record({"seed": 3}) == S.TWISTER, "a record from before 1145 names none"
     with pytest.raises(ValueError, match="no random source is named"):
         S.first_seed("dice")
 
