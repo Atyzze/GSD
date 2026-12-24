@@ -11,17 +11,15 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1147: faster still, and larger
+## 1147: a sheet is classed by itself, and a run that goes round ends
 
-1146 makes no refused move while nearly every move is refused (`research/quiet_moves.py`, `services/worker/quiet_phase.py`; `docs/ARCHITECTURE.md`, "The quiet phase"): `a283415b` at N=64 ends in 3 to 30 s from every start where the vector engine takes up to half an hour. What is left, in the
-order of what it would save:
+**`docs/agent/HANDOVER_1147.md` has all of it**: what the operator asked, what the branch `build-1147` (draft pull request 174) holds, what was measured, how a run ends today, what went wrong, and the scripts. In short, by what it is worth:
 
-- **Past N=1,024.** A change costs about 1.5 ms at N=64, 5 at 256, 32 at 1,024 and 700 at 4,096, on the sandbox. At 4,096 nearly all of it is the swaps of two edges far from each other, each held by itself: their chance depends on the two edges' losses alone, and those take few values, so they can be
-  counted by pairs of losses. Then `quiet_phase.LARGEST` can rise.
-- **Graphs seen before.** At N=64 half the changes lead back to a graph held in memory; at N=256 one in fifty, because places far apart change on their own. A memory of places rather than of whole graphs would find them.
-- **When a run goes over.** The line is told from the law and the graph's size and density, and is off by up to ten times for some laws (`quiet_phase.tries_a_change`). The work of weighing one graph, counted as it is weighed, would tell it better, if it can be made not to depend on how the run was cut.
-- **A seed pressed for has no end and gives way to nothing.** On the Custom page a stop ends a law's runs (1146); on a law's page a pressed seed that takes days cannot be taken back.
-- **The end by its share.** A run that wanders between a few graphs above the lowest energy still ends by the share of its moves taken ("level"); with the chance of each move known it could be told whether a way down is open.
+- **End a run that goes round.** At zero temperature a run that still takes moves often only trades its nodes' names: `research/level_shapes.py` sees all of its one to four shapes in 0.3 s and proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own (202).
+- **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let `research/closed_sheets.py` say that a graph is a closed sheet, which the probes cannot under 256 nodes or of a long thin one.
+- **Its sweep**: beta 3.5 with half its moves swaps brings its slow seeds to the sheet 45 times sooner at N=64; at N=256 that is not shown.
+- **A cheaper change in the quiet phase** yet, and then sizes above 1,024.
+- **A pressed seed** that takes days cannot be taken back on a law's page.
 
 **Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
 
