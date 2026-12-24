@@ -660,8 +660,12 @@ def test_the_even_laws_of_the_dex_get_a_film_from_every_start_by_themselves_and_
         waits = next(film for film in films.films_of(repo) if film["status"] == films.SUBMITTED)
         assert films.ask(repo, law=law, n=N, start=waits["start"], seed=waits["seed"])["asked"] and films.waiting(repo), "pressed for, it goes with the others asked for"
         assert films.claim(repo, "executor-3-1", alive=lambda _pid: True, free=big)["auxiliary_attempt_id"] == waits["attempt"]
+        ran("tesseract", 0)
+        assert go()["asked"] == 1
+        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=jsonb_set(metadata_json::jsonb,'{price,replay_seconds}','100')::text WHERE status=?", (films.SUBMITTED,))
+        assert films.shorter_waits(repo, {"replay_seconds": 300.0}) and not films.shorter_waits(repo, {"replay_seconds": 299.0}), "a long one makes way for one a third as long"
         off = O.press(repo, 0.0)
-        assert off["let_go"] == 1 and off["at_once"] == 0 and go()["asked"] == 0
+        assert off["let_go"] == 2 and off["at_once"] == 0 and go()["asked"] == 0
         with pytest.raises(ValueError, match="from 0 to 1"):
             O.press(repo, 2)
     finally:

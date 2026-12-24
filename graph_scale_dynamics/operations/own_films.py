@@ -30,7 +30,7 @@ _SEEN: dict[str, dict] = {}
 
 def document(repo) -> dict:
     found = ControlDocument(repo, FLAG, default={}).read()
-    return found if isinstance(found, dict) and found.get("contract") == CONTRACT else {"contract": CONTRACT, "share": SHARE, "laws": [], "refused": {}}
+    return found if isinstance(found, dict) and found.get("contract") == CONTRACT else {"contract": CONTRACT, "share": SHARE, "laws": [], "count": 0, "refused": {}}
 
 
 def at_once(repo) -> int:

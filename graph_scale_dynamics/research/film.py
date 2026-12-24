@@ -53,7 +53,7 @@ SAID = ("a film of one chain of a law: its seed run again by the engine from its
         "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
         "between stages that keep at least half their edges, else a cut with a "
-        "short fade; the law page's name, composition, rows and paper screen at the top, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
+        "short fade; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
 
 
 @lru_cache(maxsize=256)
@@ -422,9 +422,9 @@ def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
     else:
         rows.append(("temperature", f"beta {float(dynamics.get('beta') or 0):g}"))
     locality = float(dynamics.get("locality") or 0.0)
-    if locality > 0:
-        rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} of the "
-                                 f"edge between two neighbours of a node; the other {share(1 - locality)} are global, between any two nodes"))
+    rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} of the "
+                             f"edge between two neighbours of a node; the other {share(1 - locality)} are global, between any two nodes"
+                 if locality > 0 else "0: none of the moves are local, every one is global, between any two nodes"))
     rows.append(("global moves", " \u00b7 ".join(f"{kind} {share(float(mix.get(kind, 0)) / total)}" for kind in ("add", "delete", "swap"))))
     return rows
 
@@ -458,11 +458,7 @@ def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
-    screen = degree_screen.screen(spec)
-    rows = dynamics_rows(spec)
-    if screen.get("words"):
-        rows.append(("on paper", f"{screen.get('verdict')}: {screen['words']}"))
-    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(rows),
+    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": wrapped(dynamics_rows(spec)),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
             "lowest": degree_screen.floor_per_node(spec, int(n))}
 

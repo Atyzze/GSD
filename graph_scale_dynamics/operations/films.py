@@ -20,6 +20,8 @@ FIRST_ENDS = "its_run_ends_first"
 DUE_SQL = f"COALESCE((metadata_json::jsonb ->> '{FIRST_ENDS}')::boolean, FALSE) IS NOT TRUE"
 OWN, GAVE, LOST, LOST_AT_MOST = "own", "gave_way", "lost", 3
 OWN_SQL = f"COALESCE((metadata_json::jsonb ->> '{OWN}')::boolean, FALSE)"
+OWN_TURN_SECONDS, CHEAPER_BY = 600.0, 3.0
+REPLAY_SQL = "COALESCE((metadata_json::jsonb #>> '{price,replay_seconds}')::double precision, 0)"
 RECORD_KEPT = ("moves", "init", "final_edges", "peak_edges", "max_degree", "ended_at_cap", "certified")
 STALE_SECONDS = 3600.0
 TOLD_EVERY_SECONDS = 1.0
@@ -634,7 +636,7 @@ def claim(repo, owner: str, *, build: int | None = None, alive=_alive, free=free
         queue = [{"attempt": row["auxiliary_attempt_id"], "asked_utc": row["submitted_utc"], "bytes": row["bytes"]}
                  for row in repo.conn.execute(
                        "SELECT auxiliary_attempt_id, submitted_utc, (metadata_json::jsonb #>> '{price,bytes}')::bigint AS bytes "
-                       f"FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL}{'' if own else f' AND NOT {OWN_SQL}'} ORDER BY {OWN_SQL}, submitted_utc, auxiliary_attempt_id",
+                       f"FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL}{'' if own else f' AND NOT {OWN_SQL}'} ORDER BY {OWN_SQL}, CASE WHEN {OWN_SQL} THEN {REPLAY_SQL} ELSE 0 END, submitted_utc, auxiliary_attempt_id",
                        (WORK_KIND, SUBMITTED)).fetchall()]
         room, more_to_come = free(repo)
         chosen = next_that_fits(queue, room, more_to_come)
@@ -687,6 +689,11 @@ def gives_way(repo, attempt: str) -> bool:
     return str(attempt) in films[:max(0, asked - free)]
 
 
+def shorter_waits(repo, price: dict | None) -> bool:
+    return repo.conn.execute(f"SELECT 1 FROM auxiliary_attempts WHERE work_kind=? AND status=? AND {DUE_SQL} AND {OWN_SQL} AND {REPLAY_SQL}*?<=? LIMIT 1",
+                             (WORK_KIND, SUBMITTED, CHEAPER_BY, float((price or {}).get("replay_seconds") or 0.0))).fetchone() is not None
+
+
 def give_back(repo, attempt: str, owner: str, *, way: bool = False) -> bool:
     before = ((row_of(repo, attempt) or {}).get(GAVE) or {}) if way else {}
     more = {GAVE: {"times": int(before.get("times") or 0) + 1, "utc": utc_now()}} if way else {}
@@ -726,6 +733,8 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         now = time.monotonic()
         if phase == PHASES[0] and now - last[0] >= TOLD_EVERY_SECONDS and gives_way(repo, attempt):
             way[0] = True
+            raise Stopped(phase)
+        if phase == PHASES[0] and meta.get(OWN) and now - began >= OWN_TURN_SECONDS and now - last[0] >= TOLD_EVERY_SECONDS and shorter_waits(repo, meta.get("price")):
             raise Stopped(phase)
         if phase not in phases:
             phases[phase], since[0] = utc_now(), int(done)
@@ -954,7 +963,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
                 attempt=str(row["auxiliary_attempt_id"]))
 
 
-__all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "own_may_start", "pressed_since", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
+__all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "own_may_start", "pressed_since", "shorter_waits", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",

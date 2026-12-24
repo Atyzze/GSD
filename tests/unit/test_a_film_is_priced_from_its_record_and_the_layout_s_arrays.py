@@ -69,7 +69,7 @@ def test_the_film_s_refusals_come_before_any_run_and_its_progress_can_stop_it(tm
     from graph_scale_dynamics.dsl import dsl
     with pytest.raises(films.Stopped):
         F.replay(F.Chain(dsl.normalize(spec), 64, 1, "empty", None), 40, 8, progress=told)
-    assert seen[0] == ("replay", 0, len(F.marks(40, 8))) and seen[-1][1] == 2
+    assert seen[0] == ("replay", 0, 40) and seen[-1][1] == 2, "it is told in sweeps from 1145, no longer in stages"
 
 
 def test_a_film_s_row_is_read_back_as_the_page_will_show_it():

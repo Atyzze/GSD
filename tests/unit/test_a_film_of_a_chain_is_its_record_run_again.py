@@ -83,7 +83,7 @@ def test_a_film_is_made_only_where_its_last_stage_is_its_record_s_end(tmp_path):
                out=tmp_path / "cap.mp4")
 
 
-def test_the_film_s_head_is_the_law_page_s_name_composition_rows_and_paper_screen():
+def test_the_film_s_head_is_the_law_page_s_name_composition_and_rows_with_its_local_moves_always_said():
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
@@ -94,7 +94,10 @@ def test_the_film_s_head_is_the_law_page_s_name_composition_rows_and_paper_scree
     joined = " ".join(text for _, text in head["rows"])
     assert "zero: a move is taken only if it does not raise the energy; the beta drawn with the law, 5.11008, is not used" in joined
     assert "81.4% of the moves are local" in joined and "add 1.6% \u00b7 delete 1.6% \u00b7 swap 96.8%" in joined
-    assert "every node wants degree 2" in joined
+    assert [key for key, _ in head["rows"] if key] == ["temperature", "locality", "global moves"], "what the paper says of a law stays on its page"
+    everywhere = _spec()
+    everywhere["dynamics"].pop("locality")
+    assert ("locality", "0: none of the moves are local, every one is global, between any two nodes") in F.dynamics_rows(everywhere), "babe's videos left the line out, and one could not tell"
 
 
 @pytest.mark.parametrize("start, init, said", [
