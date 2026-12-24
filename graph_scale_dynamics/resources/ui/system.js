@@ -398,6 +398,7 @@
     return node.getAttribute('data-key') || node.getAttribute('id') || null;
   }
   function sameKind(a, b) { return !!a && !!b && a.nodeType === b.nodeType && a.nodeName === b.nodeName; }
+  function written(node) { return node.nodeName === 'INPUT' || node.nodeName === 'TEXTAREA' || node.nodeName === 'SELECT'; }
   function handled(node) { return HANDLERS.some(name => typeof node[name] === 'function'); }
   function carryFolds(from, to) {
     if (typeof from.querySelectorAll !== 'function' || typeof to.querySelectorAll !== 'function') return;
@@ -415,7 +416,7 @@
   }
   function patchAttributes(from, to) {
     const held = USER_HELD[from.nodeName] || [];
-    const typed = from.nodeName === 'INPUT' || from.nodeName === 'TEXTAREA' || from.nodeName === 'SELECT';
+    const typed = written(from);
     const valueMoved = typed && from.getAttribute('value') !== to.getAttribute('value');
     const checkMoved = typed && from.hasAttribute('checked') !== to.hasAttribute('checked');
     for (const {name} of [...from.attributes]) {
@@ -445,6 +446,11 @@
     }
     if (handled(from) || handled(to)) {
       if (from.outerHTML === to.outerHTML) { LIVE.kept += 1; return from; }
+      if (written(from) && from === document.activeElement) {
+        for (const name of HANDLERS) if (typeof to[name] === 'function') from[name] = to[name];
+        patchAttributes(from, to);
+        return from;
+      }
       return replaced(from, to);
     }
     patchAttributes(from, to);

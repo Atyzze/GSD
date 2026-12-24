@@ -11,7 +11,7 @@ function loadPlaywright() {
 
 const [uiDir] = process.argv.slice(2);
 const SHELL = '<!doctype html><html><head><meta charset="utf-8"></head><body>'
-  + '<div id="gsdSystemHeader"></div><div id="liveRegion"></div><div id="wholeRegion"></div>'
+  + '<div id="gsdSystemHeader"></div><div id="liveRegion"></div><div id="wholeRegion"></div><div id="typedRegion"></div>'
   + '<script src="/assets/system.js"></script></body></html>';
 
 function redrawTwice() {
@@ -32,6 +32,19 @@ function redrawTwice() {
   whole.innerHTML = drawn('wholePick', 2);
   const wholeKept = document.getElementById('wholePick') === pickedWhole;
   return { liveKept, liveRead, wholeKept, live: !!live.__gsdLive };
+}
+
+function typeThroughRedraws() {
+  const S = window.GSD_SYSTEM, host = document.getElementById('typedRegion'), kept = { note: '', drawn: 0 };
+  window.redraw = () => {
+    kept.drawn += 1;
+    S.patchHtml(host, `<div><input id=typed value="${kept.note}"> <span class=seconds>${kept.drawn} s</span></div>`);
+    const box = host.querySelector('#typed');
+    box.oninput = () => { kept.note = box.value; };
+  };
+  window.kept = kept;
+  window.redraw();
+  document.getElementById('typed').focus();
 }
 
 (async () => {
@@ -58,6 +71,16 @@ function redrawTwice() {
     await page.goto('http://gsd.test/');
     await page.waitForFunction(() => !!window.GSD_SYSTEM && typeof window.GSD_SYSTEM.liveHost === 'function');
     const found = await page.evaluate(redrawTwice);
+    await page.evaluate(typeThroughRedraws);
+    for (const letter of 'triangular mesh?') { await page.keyboard.type(letter); await page.evaluate(() => window.redraw()); }
+    await page.keyboard.press('Home');
+    await page.keyboard.type('a ');
+    await page.evaluate(() => window.redraw());
+    const typed = await page.evaluate(() => ({ box: document.getElementById('typed').value, note: window.kept.note, focus: document.activeElement && document.activeElement.id,
+      at: document.getElementById('typed').selectionStart, drawn: document.querySelector('#typedRegion .seconds').textContent }));
+    if (typed.box !== 'a triangular mesh?' || typed.note !== typed.box || typed.focus !== 'typed' || typed.at !== 2 || typed.drawn !== '18 s') {
+      problems.push(`a field one types in loses its focus, its cursor or letters when its page is redrawn: ${JSON.stringify(typed)}`);
+    }
     if (!found.live) problems.push('the region was not made live');
     if (!found.liveKept) problems.push('a dropdown in a region patched in place was replaced or lost its focus at the redraw');
     if (found.liveRead !== '2 s') problems.push(`the patched region did not take the new reading: ${found.liveRead}`);
@@ -67,7 +90,7 @@ function redrawTwice() {
   } finally {
     await browser.close();
   }
-  if (!problems.length) { console.log('OK a dropdown in a region patched in place survives the tick; one redrawn whole does not'); return; }
+  if (!problems.length) { console.log('OK a dropdown in a region patched in place survives the tick, one redrawn whole does not, and a field keeps every letter typed through a redraw'); return; }
   console.log('FAIL');
   for (const problem of problems) console.log(problem);
   process.exitCode = 1;
