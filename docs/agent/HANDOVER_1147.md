@@ -1,6 +1,6 @@
 # Handover for build 1147
 
-Written 2026-12-24, 15:50 the operator's time, for a context that starts with this repository and nothing else. It holds what the session that made 1145 and 1146 knows and no other page says. Where it and the code disagree, the code is right.
+Written 2026-12-24, 15:25 the operator's time, for a context that starts with this repository and nothing else. It holds what the session that made 1145 and 1146 knows and no other page says. Where it and the code disagree, the code is right.
 It is deleted, or moved to `docs/agent/past/`, by the build that finishes what it lists.
 
 ## Where things stand
