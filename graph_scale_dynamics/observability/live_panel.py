@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.scheduling import one_run
 
 
 def age_seconds(stamp) -> float:
@@ -93,7 +94,7 @@ def probe_rows(rows, base_set: set) -> list[dict]:
 def job_budget_units(job: dict) -> int | None:
     one_shot = ((job.get("spec") or {}).get("execution") or {}).get("one_shot") or {}
     value = one_shot.get("work_budget")
-    return int(value) if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
+    return int(value) if isinstance(value, int) and not isinstance(value, bool) and value > 0 and not one_run.has_no_limit(value) else None
 
 
 def job_budget_seconds(job: dict) -> float | None:

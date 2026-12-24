@@ -22,7 +22,7 @@ def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None 
     from graph_scale_dynamics.scheduling import longer_runs
     from graph_scale_dynamics.scheduling.work_groups import BEHIND
     since = (datetime.now(timezone.utc) - timedelta(seconds=float(older_than))).strftime("%Y-%m-%dT%H:%M:%SZ")
-    not_now = f"AND {longer_runs.NOT_LONGER_SQL} " if campaigns and longer_runs.full(repo) else ""
+    not_now = f"AND {longer_runs.not_longer_sql(repo)} " if campaigns and longer_runs.full(repo) else ""
     which = PRESSED_SQL.replace("requested_by", "j.requested_by") if campaigns is None else (
         f"{NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} AND j.priority<{int(BEHIND)} "
         f"AND j.campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'})")

@@ -618,7 +618,7 @@
       const computeTile = document.getElementById('gsdCompute');
       if (computeTile) computeTile.title =
         `${active} of ${exposed ?? '—'} executor slots busy: ${sim} running a chain, `
-        + `${film ? `${film} making a film, ` : ''}${ana} running probes.\n`
+        + `${film ? `${film} visualizing a seed, ` : ''}${ana} running probes.\n`
         + `Capacity verdict: ${bottleneck.state || 'warming'}.`
         + (bottleneck.explanation ? `\n${bottleneck.explanation}` : '')
         + '\nThe full verdict and its storage attribution are on the System page.'

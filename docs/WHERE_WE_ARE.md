@@ -1,4 +1,4 @@
-# Where we are, at build 1145
+# Where we are, at build 1146
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -75,11 +75,11 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 - **The classes begin to fold into formulas**: at zero temperature C3, C9 and C26 are, but for a few laws, three regions of the weights that nothing had to be run for. Where laws should empty by their degrees they do not fold yet.
 - **A sweep runs less and says more**: at zero temperature one run answers for all the weights between which it would be the same run, so an edge is exact, and each law is run on five seeds.
 
-**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle. **1144 is study 199: no budget.** A chain ends when nothing it is watched for changes any more (energy, edges, degrees, pieces, largest piece, junctions, the share of moves taken), never because its work ran out; the rule before also called chains at rest that were not: at zero temperature one in five of fresh laws' starts (N=64) went on when let. Your law `a283415b` was the test: from every start it ended as the closed square lattice. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
+**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle. **1144 is study 199: no budget.** A chain ends when nothing it is watched for changes any more (energy, edges, degrees, pieces, largest piece, junctions, the share of moves taken), never because its work ran out; the rule before also called chains at rest that were not: at zero temperature one in five of fresh laws' starts (N=64) went on when let. Your law `a283415b` was the test: from every start it ended as the closed square lattice. **1146 is study 200: one run a seed.** 199 stopped a run early, read its unfinished graph and refused it; a video of the same seed ran on and showed where it ends. Now each run goes on until its graph has settled, that graph is what the probes read and what the video shows, and a law's page draws every start. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1145 and put it over study 199's folder** (or start 199 on it: a new, empty folder, `mkdir import`, your newest dex alone in it). In 198 more than half of the machine's hours were given up, most of them by a fault in who gives way to whom; it is in 1144 too, and 1145 mends it. 198 is stopped and may be kept. Put the new `apply_build.py` in place of yours if you have not: archives are zips since 1137. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1146 and start study 200** in a new, empty folder: `mkdir import`, your newest dex alone in it, then the usual line with `--study 200`. It runs the whole dex again from scratch, every seed to its own end, and then draws new laws. 199 may be stopped first and kept: what it settled goes into its dex. 1146 also goes over 199's folder, if you would rather let that one go on; its videos then finish a run before they draw it. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

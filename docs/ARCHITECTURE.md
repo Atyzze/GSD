@@ -388,7 +388,7 @@ its own and in the page's own order, empty, random, square, triangular, cubic, b
 (named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_asm/`, `engine_vector/`, `engine_watch/`)
+## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_base_asm/`, `engine_vector/`, `engine_watch/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -526,6 +526,14 @@ the first given chain and the same with the start's name added for each further 
 for the first given chain's random start (`engine/chains.py`). The labels predate the chains' names and are kept to the
 byte, since a new label draws every chain again: `tools/outputs_of_a_law.py --against` names every output it would move.
 
+**Where the random numbers come from** (1146, `services/worker/random_sources.py`; the operator, 2026-12-24 02:02: "make sure tis clear in the records what rng source was used, let that also be swap-able basically, just like the engines themselves").
+A source is a stream of 32-bit words. How a move turns words into a node, an edge or a chance is the same for every source (`randrange`, `random` as CPython has them), so another source is the same law of motion on other numbers. `SOURCES` names two, each
+with its published first words, which a test reads: `mt19937`, the Mersenne Twister, on which every run before 1146 was made; and `philox4x32-10`, a counter scrambled under a key. **A seed says its source**: each owns a range of seed numbers (Philox from
+1,000,000,000), so no two runs of one law, size, start and seed can differ by it, and every place that compares runs by seed is right as it stands. A run's envelope, a study's `chains` table and the dex carry `random_source`; a record without one is the
+Mersenne Twister's. A design swaps it with `limits.draws_from`, which moves the first seed into that source's range; each engine declares what it `draws` from, a design whose engine does not have the source is refused, and a seed of a source the fleet's
+engine lacks (a dex from elsewhere) is made by one that has it (`engine_registry.maker_of`), or answered `OutsideCoverage`. The state of a Philox chain stands in the same 624 words and index a checkpoint keeps, marked by its name in three of them, so every
+checkpoint, request and saved run is as it was. The engine's own package makes each chain's stream and is frozen; the source is chosen in the layer around it (`random_sources.FromPhilox`), which begins the Philox stream from the chain's own.
+
 **The engine contract** (797; the operator, 2026-11-13 18:47: the Python engine stays the reference, and any other
 engine can be added). `services/worker/engine_registry.ENGINES` is the one place an engine is named: each declares its
 name, whether it is the reference, its source files (`engine_sources_digest`, which guards resumes, lists them from
@@ -555,15 +563,14 @@ hash of its sources) and reports it unavailable on a host with no C compiler. It
 `engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
 the parity lane and the contract hold it to that. The default engine stays Rust in process.
 
-**The assembly engine** (877, `engine_asm/kernel.S`): x86-64 (System V) for the Mersenne Twister, `random()`,
-`randbelow`, the acceptance and the energy change of the terms it covers, inside the C engine's boundary built with
-`GSD_ASM`. An engine that covers part of the terms declares which (`Engine.covers`, `engine_asm/engine.toml`), refuses
-the rest by name through the C door's `OutsideCoverage` fault, and the parity lane and the contract run it on what it
-covers (the plan's R2, coverage by declaration).
+**The base assembly engine** (1146, `engine_base_asm/kernel.S`; 877 to 1145 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
+instructions every such processor has (SSE2), so the engine is that C with these kernels and no term is written twice. It draws from both random sources. It is an appended engine: its sources are hashed by themselves. Every chain is the reference's to the bit
+(`tests/scientific/test_a_seed_names_its_random_source_and_every_engine_that_has_it_makes_the_same_run.py`, the parity lane and the contract), and no instruction in it is newer than 2003 (the same test reads the source). An engine may still declare that it covers
+a part of the terms (`Engine.covers`); none does.
 
 **Which engine a fleet runs on** (1139, `scheduling/fleet_engine.py`): the one a study's design names in `limits.runs_on_engine`, Rust where it names none, and one given on the start (`GSD_ENGINE`) before either. At every start
 an engine that is not Rust first makes 56 short runs beside Rust in a process of its own (`services/worker/engine_trial.py`: every term, at zero temperature and above it, moves over the whole graph and near by, N=64 to
-4,096); one run that comes out otherwise, a crash, or a processor without the instructions, and every run is made by Rust, with the reason in the start's own lines. The services get the engine in their environment, so runs and
+4,096); one run that comes out otherwise, or a crash, and every run is made by Rust, with the reason in the start's own lines. Where the processor lacks what the engine asks for, the base assembly engine is tried the same way and makes the runs (1146); Rust where that fails too. For a study on another random source the engine is also set beside the Python reference on that source. The services get the engine in their environment, so runs and
 the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
 Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
 
@@ -882,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1146)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -899,9 +906,9 @@ none on another (`beside`); the smaller ones stand on a ring round them and are 
 otherwise holds a stage and fades into the next. A law of degrees alone with swaps rewires itself almost wholly between stages (the first
 film kept 0% to 10% of its edges from one stage to the next), which is why the film says on each frame how much it kept.
 
-**After the run's end** (`film.carried_on`, 1122, the operator's word of 2026-12-21 16:55; the rule below from `gsd-film-5`, their word of 2026-12-23 15:27): a
-chain that had not ended where its record did runs on by the same engine and random numbers, in the same spacing, until it has (`how_it_ends`), and the last frame
-says how (`ENDS`):
+**A film adds no sweep** (`gsd-film-6`, 1146; the operator, 2026-12-24 02:44: "our films shouldnt have to add more frames/sweeps themselves! because now our reported d_s etc probes are not measuring on the actual final last state"). Its last frame is the
+graph the probes read. From 1122 to 1145 a film ran a chain on past its record's end by a rule and a limit of its own, up to 500 times the work of the run: law a283415b's films took hours, showed where its starts end, and threw those sweeps away, while the
+law's page read and refused the unfinished graph. A run that has not settled now goes on first, as a run ("Films as queued work"). The last frame says how the run ended (`ends_as`, `how_it_ends`, `ENDS`):
 
 - `empty`: no edge is left.
 - `lowest`: its energy has stood for a fifth of the run, and 1,000 sweeps at the least, on the lowest any graph can have under its law
@@ -913,11 +920,9 @@ says how (`ENDS`):
   through its energy against log2 of the sweeps does not fall by more than twice its error over the last doubling or the last five (`energy_falling`), and the
   share of its moves taken in each of the last five doublings lies within a factor of 1.5 (`moves_unsteady`). The last is what tells a plateau from an end: a chain
   that takes fewer and fewer moves is still on its way, however level its energy looks.
-- `the limit`: none of these by eight times the run's sweeps and 5 x 10^13 units of work (`CARRIED_WORK`, about 40 minutes of the vector engine). The frame says it is cut there, still changing.
+- `unsettled`: none of these and its record is not certified: "the run ends here, still changing". A record that is certified and shows none of the four is said to be `settled`, since the certificate looks closer than a film's stages do.
 
-To `gsd-film-4` the energy of the last doubling alone was asked, and eight times the run's sweeps was the limit: of those 17 chains none was filmed to its end. The look back
-of five doublings was chosen on them; on the two held back it holds too. The film is refused as before unless the stage at the record's last move is the record's end; what follows is shaded in the plot, from "the run was stopped here, before its end", and said
-on the frame, kept as `carried_on`, `ends` and `end_said` in the film's JSON and row, and read by nothing: no run of the fleet, no score and no decision asks how a film ended. **The bottom plot** draws the mean degree to its own highest value, the
+The rule only words the last frame, kept as `ends` and `end_said` in the film's JSON and row; no run, score or decision asks it. **The bottom plot** draws the mean degree to its own highest value, the
 largest piece's share, and the share of proposed moves accepted since the stage before (16:57: "it might look frozen, but is it ... really
 frozen?"), on a logarithmic scale whose floor is a decade under the smallest share seen; a stage that accepted none lies on the bottom line. **Colours**: a
 dot's colour is its node's degree (`colour_of`): 0 to 4 as before, from 5 on four more in turn, so any four neighbouring degrees differ; a line above the plot
@@ -936,11 +941,20 @@ law of the folder as it stands (`hand_crafted.reading`); every weight, its scale
 typed (`GET /api/focus/craft-check?spec=`: `hand_crafted.checked`: the problems of `dsl.validate`, else the law's fingerprint, whether the folder has it, and the energy a node no graph can go below).
 **Saved** (`POST /api/focus {"do": "craft", "from", "spec", "sizes", "starts", "seeds", "films", "note"}`: `hand_crafted.press`), the law is held in the push's campaign under its own fingerprint and a
 run of every start chosen is queued at every size chosen (64 and 256 unless said, to 4,096), as a pressed seed is, so before the fleet's other work. The document `hand_crafted` in `study_state` keeps which law
-it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **To its end**: each run is given the work a film may
-spend (`film.CARRIED_WORK`, by `budget_scale`), in place of the campaign's first budget, which cut a283~d3182851~babe before it had settled; when it ends inside that is still the certificate's to say,
-and nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which runs the chain on until it has ended
-(`film.carried_on`) and says how. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
+it came from, what was changed in words, the note and its runs; the law page says so (`crafted`). Saved again unchanged, a law runs the next seed. **To its end**: in a study of one run a seed it has no limit; in an older one it is given 5 x 10^13 units of work (`hand_crafted.WORK`,
+by `budget_scale`) in place of the campaign's first budget. Nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which finishes the run first where it has not settled. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
 folder like any other from then on: its readings go into the dex this folder writes.
+
+## One run a seed (`scheduling/one_run.py`, `gsd-one-run-1`; `scheduling/longer_runs.py`; 1146)
+
+The operator, 2026-12-24 02:44: "what do the videos then get right that the apparent initial run/sim/evolve didnt get?" Nothing but length: under 1144 a run was stopped after a first helping of work, read, refused as not at rest, and made again later from its
+first move, eight times longer (below). A study whose design says `limits.one_run` (200 is the first) has no helping: its runs have no length and no work that ends them (`one_run.without_end`, in every policy `job_creation` writes), only `scaleflow/settled.py`
+and the degree cap. Nothing is recorded before its end, so nothing is refused as unfinished and no chain is made twice.
+
+**A long run shares.** A run counts as long once it has gone for ten minutes and three times the seconds its size's work is priced at, over all its turns (`longer_runs.long_from`, `running`, `BEFORE_SQL`). No more long runs go at a time than the share of the
+workers on the System page while anything else can be taken; with nothing else to take they may have every worker. Where they are over their share and others wait, as many give way as others wait for, the one that has run longest first, none before it has had two
+minutes; and once a turn has lasted an hour a long run gives its place to one that has run less (`makes_way`, asked every two seconds by the worker that holds the run, as the other reasons to give way are). Its state is saved and it goes on from that very move; of
+those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this.
 
 ## Chains carried on until they have settled (`operations/to_the_end.py`, `gsd-to-the-end-2`; `scaleflow/settled.py`, `gsd-settled-1`; 1144)
 
@@ -962,7 +976,7 @@ forth between states. Two more ends need no independent samples: no move taken f
 (`equilibration.frozen_twice`) counts only where nothing is still changing.
 Each look says in words what still moves (`certificate.settled` in the run's record). A run that asks for it looks once a doubling.
 
-## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139)
+## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139, `gsd-films-5` from 1146)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row
 (`operations/rows.chain_runs`), the seed with the longest run there unless one is named. It is refused before anything runs where there
@@ -1011,21 +1025,15 @@ thumbnail specification; KDE's `ThumbnailCache::matches`). `films.kept_in` write
 thing the fleet writes outside its folder, and only where the desktop has such a store already (`a_desktop_keeps_them`); a thumbnail that cannot be made is said in the film's row
 (`film.thumbnail_error`) and the film kept.
 
-**One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▸ all" makes a film of every start (`data-every-start`, `withEvery` in
+**One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▷ all" visualizes one of every start (`data-every-start`, `withEvery` in
 `candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
 above it only the starts that ran the size below are taken, and the answer names the others. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
-**The law page asks for one, plays it and offers it as a download** (1118, the download from 1121, the window from 1122). The page's payload carries `films`
-(`films.offers`, read in `law_place.reading`): for every start and size the folder ran, a cell with the films made there (`made`: each
-film's seed, its file name and where `video/` keeps it), those queued or being made (`making`), the seeds with no film yet, the longest run
-first (`seeds`), and for the first of them its stages, the memory it needs and why it would be refused (the record, or the room with the
-largest N that fits; "every seed of this start at this size has its film" where none is left); and every film of the law
-(`films.films_of`). Beside each start's "+" in the size table stands a button (`data-film-more`): ▸ while no film is made there, which
-posts `{do: 'film', law, n, start}` to `/api/focus` (`focus.act`, `films.ask`; a refusal comes back as the press's error and stays beside
-the button, as the "+"'s does), disabled while one is queued or being made; once a film is made there it is ⤓, open to a viewer, and it
-first opens a box (`data-film-choice`, kept open across the page's redraws until it is closed) that offers, for each film made there, to play it in a
-window on the page (`filmPlay`, `#filmPlayer`: fetched whole, dragged, resized) and to download it, or a new film of another seed, chosen among the seeds with none yet, longest run first (`{do: 'film', ..., seed}`, an
-admin's), or cancel. Under the table stands one line for each film that waits or is being made, with a bar and its time left, or why one failed; a
-made film leaves nothing there (1134). The film is served
+**The controls of a law's page are one panel** (1146; the operator, 2026-12-24 02:44: "1 clear control panel where ALL interaction is, the rest is just different tab selection"). Each start's column begins with its tick, which draws or hides it in every plot
+(`startTick`; the key above the plots stands only where the panel is folded or has no table: `has-start-heads`). Each cell has one "+", a seed more, and a button for every seed that ran there (`seedVideo`, from the cell's `each` in `films.offers`): ▷ visualizes it,
+◌ is on its way, filled as far as it is, ▶ plays it in a window on the page (`filmPlay`) with ⤓ beside it. Past four seeds one stands at a time with a step up and down. A seed being visualized has its bar in the cell beside those that evolve and are probed, in
+a colour of its own (`--visual`), with its time left; one that failed says why under the table. "▷ all" takes one seed not visualized yet of every start (`films.next_seen`). **A run that has not settled goes on first** (`films.ask`, `to_the_end.finish`): it is
+asked for as a pressed seed with no limit, the film waits for it out of every worker's way (`its_run_ends_first`), and the controller's pass lets it go once the run is in (`films.due`). Customize, the JSON and the pictures stand together beside the law's name;
+saving a picture copies nothing, copying it is a button of its own. The film is served
 by `GET /api/focus/film?attempt=<id>&part=film|json` (`focus_route.film`, `films.served`) as an attachment named as `video/` keeps it
 (`Content-Disposition`, which the web passes on with the ETag: `streaming.PASSED_HEADERS`): only a film this folder made, by its digest in
 the blob store (`BlobStore.path_of`), never a path a request names.

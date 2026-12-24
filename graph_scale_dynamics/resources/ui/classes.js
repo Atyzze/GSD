@@ -163,10 +163,10 @@
     progress=await SYS.getJson('/api/focus/dex-progress');renderProgress()}
   function filmCell(f){
     const where=`${START_NAME[f.start]||f.start}, N=${num(f.n)}, seed ${f.seed}`,at=`/api/focus/film?attempt=${encodeURIComponent(f.attempt)}&part=`;
-    return `<figure class=cls-film data-key="f${esc(f.attempt)}"><video controls loop muted playsinline preload=none${f.cover?` poster="${esc(SYS.api(at+'cover'))}"`:''} src="${esc(SYS.api(at+'film'))}" title="the film of ${esc(SYS.lawName(f.law))} from ${esc(where)}, shown by its last frame"></video><figcaption>${lawLink(f.law)}<br>${esc(where)}</figcaption></figure>`}
+    return `<figure class=cls-film data-key="f${esc(f.attempt)}"><video controls loop muted playsinline preload=none${f.cover?` poster="${esc(SYS.api(at+'cover'))}"`:''} src="${esc(SYS.api(at+'film'))}" title="the video of ${esc(SYS.lawName(f.law))} from ${esc(where)}, shown by its last frame"></video><figcaption>${lawLink(f.law)}<br>${esc(where)}</figcaption></figure>`}
   function filmsOf(p){
     const held=films&&films.number===p.number?films.rows:[];
-    return held.length?`<h3>Films of its laws <span class=muted>each by its last frame, by start</span></h3><div class=cls-films>${held.slice().sort((a,b)=>ORDER.indexOf(a.start)-ORDER.indexOf(b.start)||b.n-a.n||a.law.localeCompare(b.law)).map(filmCell).join('')}</div>`:''}
+    return held.length?`<h3>Its laws, visualized <span class=muted>each by its last frame, by start</span></h3><div class=cls-films>${held.slice().sort((a,b)=>ORDER.indexOf(a.start)-ORDER.indexOf(b.start)||b.n-a.n||a.law.localeCompare(b.law)).map(filmCell).join('')}</div>`:''}
   async function askFilms(number){
     if(films&&films.number===number&&Date.now()-films.at<FILMS_EVERY_MS)return;
     films={number,at:Date.now(),rows:films&&films.number===number?films.rows:[]};

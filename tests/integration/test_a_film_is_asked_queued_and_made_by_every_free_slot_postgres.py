@@ -95,7 +95,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert blobs.exists(made["film"]["artifact"]) and blobs.stat(made["film"]["artifact"]).st_size > 0
         kept = json.loads(blobs.get_bytes(made["json"]["artifact"]))
         assert kept["end"]["edges"] == made["end"]["edges"] and kept["stages"] == made["stages"]
-        assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["carried_on"] == made["carried_on"]
+        assert kept["course"]["sweeps"][:len(F.marks(SWEEPS, 10))] == F.marks(SWEEPS, 10) and kept["course"]["sweeps"][-1] == SWEEPS and kept["end_said"] == made["end_said"], "its last stage is its run's last move"
         assert made["film"]["file"] == F.file_name(law_code.name(law), N, "empty", SEED) and made["film"]["file"].startswith(f"C0_{law[:4]}~") and set(made["seconds"]) == {"replay", "layout", "frames"}
         assert made["peak_bytes"] > 0 and made["film"]["bytes"] == blobs.stat(made["film"]["artifact"]).st_size, "what it held and weighs"
         assert made["film"]["video"] is None, "a slot given no video folder keeps the film in the blob store alone"
@@ -278,8 +278,8 @@ def test_the_law_page_asks_for_a_film_offers_one_a_cell_and_serves_it_from_the_b
         assert set(cells) == {("empty", N), ("given", N)} and cells[("empty", N)]["seed"] == SEED and cells[("empty", N)]["status"] is None
         assert cells[("empty", N)]["refused"] is None and cells[("empty", N)]["stages"] == len(F.marks(SWEEPS))
         both = focus.act(repo, {"do": "film", "law": law, "n": N, "every_start": True})
-        assert sorted(both["asked"]) == ["empty", "given"] and both["said"] == f"2 films queued at N={N:,}", "one press films every start of a size"
-        with pytest.raises(ValueError, match="every start of this law has its film"):
+        assert sorted(both["asked"]) == ["empty", "given"] and both["said"] == f"2 seeds queued to be visualized at N={N:,}", "one press films every start of a size"
+        with pytest.raises(ValueError, match="every seed of this law at N=64 is visualized or being visualized"):
             focus.act(repo, {"do": "film", "law": law, "n": N, "every_start": True})
         repo.conn.execute("DELETE FROM auxiliary_attempts WHERE work_kind=?", (films.WORK_KIND,))
         said = focus.act(repo, {"do": "film", "law": law, "n": N, "start": "empty"})
@@ -409,7 +409,7 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
         assert [m["seed"] for m in cell["made"]] == [SEED] and cell["making"] == [
             {"attempt": again["attempt"], "seed": 6, "status": films.SUBMITTED}]
-        assert cell["seed"] is None and cell["seeds"] == [] and cell["refused"] == "every seed of this start at this size has its film"
+        assert cell["seed"] is None and cell["seeds"] == [] and cell["refused"] == "every seed of this start at this size is visualized"
 
         repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=replace(metadata_json,?,'gsd-film-2') WHERE auxiliary_attempt_id=?",
                           (F.CONTRACT, asked["attempt"]))
@@ -494,5 +494,49 @@ def test_a_made_film_is_kept_in_the_folder_s_video_and_its_cell_then_offers_it_o
         cell = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]
         assert cell["made"] == [] and SEED in [seed["seed"] for seed in cell["seeds"]], "its cell offers the film again"
         assert films.ask(repo, law=law, n=N, start="empty", seed=SEED, stages=10)["asked"]
+    finally:
+        repo.close()
+
+
+def test_a_seed_whose_run_has_not_settled_goes_on_first_and_is_drawn_from_that_run(isolated_postgres_schema):
+    from graph_scale_dynamics.operations import films, focus, to_the_end
+    from graph_scale_dynamics.scheduling import one_run, pressed
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        focus.step(repo, force=True)
+        repo.conn.execute("UPDATE seed_chains SET chains_json=replace(chains_json::jsonb::text, '\"termination\": \"certified\"', '\"certified\":false,\"run_ended\":\"budget\"') WHERE job_id=?", (job,))
+        assert films.unsettled(repo, law) == {("empty", N, SEED)}
+        [seed] = {(o["start"], o["n"]): o for o in films.offers(repo, law)["offers"]}[("empty", N)]["each"]
+        assert seed == {"seed": SEED, "status": None, "attempt": None, "file": None, "ended": False, "refused": None}
+        asked = films.ask(repo, law=law, n=N, start="empty", seed=SEED, stages=10)
+        assert asked["asked"] and asked[films.FIRST_ENDS] and films.row_of(repo, asked["attempt"])[films.FIRST_ENDS]
+        [run] = [dict(row) for row in repo.conn.execute("SELECT * FROM jobs WHERE requested_by=?", (to_the_end.BY_PRESS,)).fetchall()]
+        one_shot = json.loads(run["spec_json"])["execution"]["one_shot"]
+        assert (run["n"], run["start"], run["seed"], run["status"]) == (N, "empty", SEED, "queued") and pressed.is_pressed(run) and one_shot["work_budget"] == one_run.NO_LIMIT
+        assert to_the_end.finish(repo, law=law, n=N, start="empty", seed=SEED) == 0, "asked for once"
+        assert not films.waiting(repo) and films.claim(repo, "executor-1-1") is None and films.due(repo) == [], "no worker waits on it, and no other work waits behind it"
+        repo.conn.execute("INSERT INTO seed_chains(job_id,campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,execution_key,result_artifact,chains_json,created_utc) "
+                          "SELECT 'its-end',campaign_id,candidate_id,n,seed,start,replicate,sweeps_multiplier,'k2','r-end',"
+                          "replace(replace(chains_json,'\"certified\":false','\"certified\":true'),?,?),created_utc FROM seed_chains WHERE job_id=?",
+                          (f'"moves": {SWEEPS * N}', f'"moves": {4 * SWEEPS * N}', job))
+        assert films.due(repo) == [asked["attempt"]] and films.waiting(repo)
+        ready = films.row_of(repo, asked["attempt"])
+        row = json.loads(repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE auxiliary_attempt_id=?", (asked["attempt"],)).fetchone()["metadata_json"])
+        assert not ready[films.FIRST_ENDS] and row["job_id"] == "its-end" and row["record"]["moves"] == 4 * SWEEPS * N and row["record"]["certified"] is True
+        assert films.due(repo) == [] and films.claim(repo, "executor-1-1")["auxiliary_attempt_id"] == asked["attempt"]
+    finally:
+        repo.close()
+
+
+def test_one_press_visualizes_a_seed_of_every_start_that_has_one_left(isolated_postgres_schema):
+    from graph_scale_dynamics.operations import films
+    repo, campaign, law, job = _folder(isolated_postgres_schema.dsn)
+    try:
+        _another_seed(repo, campaign, law, 6, SWEEPS)
+        films.ask(repo, law=law, n=N, start="empty", seed=SEED, stages=10)
+        assert films.of_every_start(repo, law, N)["asked"] == ["empty", "given"], "a start with one seed visualized still has another"
+        assert sorted((film["start"], film["seed"]) for film in films.films_of(repo, law)) == [("empty", SEED), ("empty", 6), ("given", SEED)]
+        with pytest.raises(ValueError, match="every seed of this law"):
+            films.of_every_start(repo, law, N)
     finally:
         repo.close()

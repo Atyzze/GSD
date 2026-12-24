@@ -14,6 +14,7 @@ WORDS = "hand-crafted"
 SIZES = (64, 256, 1024, 4096)
 FIRST = (64, 256)
 SEEDS_AT_ONCE = 4
+WORK = 5 * 10 ** 13
 NOTE_LENGTH = 300
 STOPPED = "its hand-crafted runs were stopped on the Custom page"
 SAID = ("a law written by hand on the Custom page or the command line, most often another law with a coupling, a term or its temperature changed; it is "
@@ -147,9 +148,8 @@ def _list_of(found, every, what: str) -> list:
 
 
 def budget_scale(spec: dict, n: int) -> float:
-    from graph_scale_dynamics.research import film
     from graph_scale_dynamics.scheduling.limits import work_budget
-    return max(1.0, float(film.CARRIED_WORK) / max(1.0, float(work_budget(spec, int(n)))))
+    return max(1.0, float(WORK) / max(1.0, float(work_budget(spec, int(n)))))
 
 
 @study_mutation
@@ -283,7 +283,7 @@ def law_shown(repo, entry: dict, films_by_key: dict[str, dict]) -> dict:
             "going": not entry.get("stopped_utc") and any(run["status"] in ("queued", "leased") or (run["film"] or {}).get("status") in ("submitted", "running") for run in runs)}
 
 
-FILM_KEYS = ("attempt", "status", "file", "end", "ends", "end_said", "carried_on", "error", "left", "waits", "cover")
+FILM_KEYS = ("attempt", "status", "file", "end", "ends", "end_said", "error", "left", "waits", "cover")
 
 
 def reading(repo, law: str | None = None) -> dict:

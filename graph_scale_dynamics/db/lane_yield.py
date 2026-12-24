@@ -34,10 +34,10 @@ MODE_YIELD_REST_SECONDS = 60
 
 
 def mode_yield_reason(repo, job: dict) -> str | None:
-    from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.scheduling import longer_runs, pressed
     if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None or pressed.is_pressed(job):
         return None
-    return _mode_reason(repo, job) or pressed.room_reason(repo, job)
+    return _mode_reason(repo, job) or pressed.room_reason(repo, job) or longer_runs.makes_way(repo, job)
 
 
 def _mode_reason(repo, job: dict) -> str | None:

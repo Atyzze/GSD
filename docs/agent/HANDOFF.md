@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1145
+# Handoff: the state of GSD at build 1146
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -8,7 +8,9 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
   graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
   00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
-- **Study 199 comes next, in a new folder** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
+- **Study 200 comes next, in a new folder** (1146): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); nothing is recorded before its graph has settled, and long runs share a quarter of the workers while anything else can be taken
+  (`docs/ARCHITECTURE.md`, "One run a seed"). A film adds no sweep to a run.
+- **Study 199 runs since 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
   first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "Study 199").
 - **Study 198 is stopped** (2026-12-24 01:48; its log was read at 1145: `docs/build_notes/BUILD1145_NOTES.md`) (1139; the operator started it on 2026-12-23): 197's rules, a dex read in, and every law with a class swept in every parameter by half of the workers. It takes 197's place where 197 was not started.
 - **Study 197** (1135): 196's laws again from the same search seed, every start getting its sizes to N=4,096 whatever a smaller size did, a run going on until it
@@ -23,7 +25,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
   nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150), and shown that
   one run says exactly for which other laws it stands (152 and 153, `docs/roadmap/science/known_before_it_runs.md`); all merged, 2026-12-22 and 23. What the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to merge 1145 and put it over study 199's folder (1143 and 1144 are merged, 2026-12-24); to run 169's race.
+- **What waits on the operator**: to merge 1145 and 1146 and start study 200; to run 169's race (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 

@@ -4,10 +4,12 @@ import json
 import time
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, study_mutation
+from graph_scale_dynamics.scheduling.pressed import MARK
 
 CONTRACT = "gsd-to-the-end-2"
 FLAG = "to_the_end"
 BY = "run on to its end"
+BY_PRESS = f"{BY}, {MARK}"
 SHARE, SHARES = 0.25, (0.0, 0.125, 0.25, 0.5, 1.0)
 LOOKED_EVERY_SECONDS = 60.0
 AS_LONG, MORE_WORK, NO_LENGTH = 2, 8, 2 ** 40
@@ -124,6 +126,28 @@ def _ask(repo, campaign: str, store, row: dict) -> int:
 
 
 @study_mutation
+def finish(repo, *, law: str, n: int, start: str, seed: int) -> int:
+    from graph_scale_dynamics.operations import focus, push_ladder
+    from graph_scale_dynamics.scheduling import one_run
+    from graph_scale_dynamics.scheduling.job_labels import LONGER_STAGE
+    state = focus.load(repo)
+    held = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (str(law),)).fetchone()
+    if state is None or held is None or repo.conn.execute(
+            "SELECT 1 FROM jobs WHERE candidate_id=? AND n=? AND start=? AND seed=? AND kind='simulate' AND status IN ('queued','leased')", (str(law), int(n), str(start), int(seed))).fetchone():
+        return 0
+    row, spec = {"law": str(law), "n": int(n), "start": str(start), "seed": int(seed)}, json.loads(held["spec_json"])
+    runs = int(repo.conn.execute("SELECT COUNT(*) AS k FROM seed_chains WHERE candidate_id=? AND n=? AND start=? AND seed=?", (str(law), int(n), str(start), int(seed))).fetchone()["k"])
+    campaign = push_ladder.campaign(repo, state)
+    focus.save(repo, state)
+    push_ladder._held(repo, campaign, str(law), spec, operator=True)
+    store = push_ladder._store(repo, campaign)
+    ran = reached(repo, row, int((spec.get("dynamics") or {}).get("sweeps") or 1))
+    return int(store.enqueue_seeds(campaign, str(law), int(n), seeds=1, queue_order=0, named=[int(seed)], starts=[str(start)], by=BY_PRESS, carried={
+        "stage_prefix": f"{LONGER_STAGE}_r{runs}", "sweeps_multiplier": 1,
+        "execution_overrides": {"one_shot": dict(one_shot(store.spec, int(n), str(law), spec, ran=ran), work_budget=one_run.NO_LIMIT)}}) or 0)
+
+
+@study_mutation
 def tick(repo, *, clock=time.monotonic) -> dict | None:
     from graph_scale_dynamics.operations import focus, push_ladder
     state, most = focus.load(repo), at_once(repo)
@@ -172,14 +196,17 @@ def ended(repo) -> dict[str, int]:
 
 
 def reading(repo) -> dict:
+    from graph_scale_dynamics.scheduling import longer_runs
     held, counts = document(repo), _counts(repo)
-    share = float(held["share"])
+    share, long_runs = float(held["share"]), longer_runs.reading(repo)
     return {"contract": CONTRACT, "said": SAID, "share": share, "shares": list(SHARES), "at_once": at_once(repo, share), "running": counts.get("leased", 0),
-            "queued": counts.get("queued", 0), "failed": counts.get("failed", 0), "owed": int(held.get("owed") or 0), "ended": ended(repo)}
+            "queued": counts.get("queued", 0), "failed": counts.get("failed", 0), "owed": int(held.get("owed") or 0), "ended": ended(repo), **({"long": long_runs} if long_runs else {})}
 
 
 def words(found: dict) -> str:
-    done = found["ended"]
+    done, long_runs = found["ended"], found.get("long")
+    if long_runs:
+        return f"every seed is one run to its end: {long_runs['running']} long ones running, at most {long_runs['most']} while others wait, {long_runs['waiting']} waiting for their turn"
     return (f"{found['running']} running, {found['queued'] + found['owed']} waiting, at most {found['at_once']} at once; {done['chains']} chains carried on so far in {done['rounds']} rounds: "
             f"{done['at_rest']} have settled, {done['at_the_cap']} hit the degree cap, {done['not_yet']} go on in a later round")
 
@@ -192,4 +219,4 @@ def command(repo, share: float | None) -> tuple[int, str]:
     return 0, f"share of the workers: {found['share']:g}\n{words(found)}"
 
 
-__all__ = ["BY", "CONTRACT", "FLAG", "SAID", "SHARE", "SHARES", "at_once", "command", "document", "ended", "is_carried", "one_shot", "owed", "press", "reached", "reading", "share_of", "tick", "waiting", "words"]
+__all__ = ["BY", "BY_PRESS", "CONTRACT", "FLAG", "SAID", "SHARE", "SHARES", "at_once", "command", "document", "ended", "finish", "is_carried", "one_shot", "owed", "press", "reached", "reading", "share_of", "tick", "waiting", "words"]

@@ -609,8 +609,12 @@ nothing else waits. Home's Workers name a sweep "its limits". A class's page and
 
 **Study 199, every chain to its own end** (committed at 1144): in a new, empty folder on 1144 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 199`. The dex is run again
 first, every law of it that is not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. No chain is ended by time or by work. One that has not settled after its first run goes on in
-further rounds, the one that ran least first; the System page, "Chains carried on to their end", says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
+further rounds, the one that ran least first; the System page, "Long runs" ("Chains carried on to their end" to 1145), says how many go on and sets the share of the workers they take (a quarter as it comes: 4 of 16). 198 may be stopped first and kept: its
 dex is what 199 reads in. 199 sweeps no limits; a dex brings those 198 found. `python3 tools/study_199_reading.py <log>` reads X1 to X4.
+
+**Study 200, one run a seed** (committed at 1146): in a new, empty folder on 1146 or later, with your newest dex alone in its `import/`: `uv run python main.py run --allow-host <host> --study 200`. The dex is run again from scratch first, every law of it that is
+not a record only, on its record's own seeds, to N=4,096; new laws are drawn once nothing else waits. Each seed is one run that goes on until its graph has settled or hits the degree cap, and the probes read that graph. A run that takes long gives its place up to
+others and goes on later from the same move; the System page, "Long runs", sets how many long ones go at a time while others wait (a quarter as it comes: 4 of 16). `python3 tools/study_200_reading.py <log>` reads Y1 to Y4.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at
@@ -827,15 +831,10 @@ to buy, from the share of laws that went on at each size. When something looks w
   dashboard in use (tabs open, a room) is the soak, read with `tools/dashboard_soak_reading.py`.
 - `failed` on Now Researching carries its reason on hover; `gap` is no result and no job.
 
-**A law's films** (1117 to 1122): the ▸ beside a start's **+** in the law page's size table asks for a film of that start
-at that size, on the seed with the longest run there. Every free slot makes films while any waits and its memory fits, after
-the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each film shows its
-time left, here and on Home. Once one is made the button is ⤓: play it in a window on the page, download it, or make a new one of
-another seed. Every film made is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
-the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; the class is the one the film shows, `C0` where the law had none yet), with its stages'
-JSON a download beside it on the page. Where a plot is shaded, the run had ended and the same chain was carried on for the
-picture: its edges were still changing, or its energy still falling. A dot's colour is how many edges its node has; the line above the plot counts them ("5: 559", in
-that colour). A film drawn another way than today's can be made again as films are drawn now: open ⤓ and choose its seed.
+**A law's seeds, visualized** (1117; the buttons from 1146): in the table of a law's page every seed that ran has its own button. ▷ visualizes it: its run is made again from its first move to its last and drawn as it goes. ◌ is on its way. ▶ plays it in a window
+on the page, and ⤓ beside it downloads it. "▷ all" takes one more seed of every start. A video adds no sweep: its last frame is the graph the probes read. A seed whose run has not settled (a study before 200) goes on to its end first, before any other work, and is
+drawn then. Every free slot makes them while any waits and its memory fits, after the seeds pressed for and before everything else; the blind draw starts nothing until the queue is empty. Each is a file in the folder's `video/`, beside `var/`, named by the law's class, its short id, N, the start and
+the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; `C0` where the law had no class yet). A dot's colour is how many edges its node has; the line above the plot counts them. The tick beside a start's name draws or hides it in the plots below.
 **A film's thumbnail** is its last frame. Each film carries it as its cover (1126), and from 1132 the fleet also writes it into the desktop's own store of thumbnails (`~/.cache/thumbnails`), which
 Dolphin reads first: a Dolphin that passes covers by shows it all the same. The store goes by a file's name, so a film you rename shows an early frame again until the folder next starts, or at once
 with `uv run python tools/film_covers.py <folder>/video`, which also serves films made before 1132 or on another folder's build (a second is added to a file's time, no frame encoded again, and a

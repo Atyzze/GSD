@@ -84,7 +84,7 @@ class JobStore(HeldWork):
             params.append(str(job_id))
         elif "simulate" in kinds:
             from graph_scale_dynamics.scheduling import longer_runs
-            clauses += [longer_runs.NOT_LONGER_SQL] if longer_runs.held_back(self) else []
+            clauses += [longer_runs.not_longer_sql(self)] if longer_runs.held_back(self) else []
         if under is not None:
             clauses.append("j.priority < ?")
             params.append(int(under))

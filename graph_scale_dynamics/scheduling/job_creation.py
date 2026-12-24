@@ -4,7 +4,7 @@ import re
 
 from graph_scale_dynamics.domain.model import JobKind, job_id as make_job_id
 from graph_scale_dynamics.dsl import dsl
-from graph_scale_dynamics.scheduling import proved_starts, spent_budgets, told_ends
+from graph_scale_dynamics.scheduling import one_run, proved_starts, spent_budgets, told_ends
 from graph_scale_dynamics.scheduling.limits import limits, mean_degree_cap_armed, work_budget, work_unit
 from graph_scale_dynamics.scaleflow.one_shot import ONE_SHOT_CONTRACT
 from graph_scale_dynamics.engine.engine import ENGINE_VERSION
@@ -120,7 +120,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
     lim = limits(campaign_spec)
     starts = given_starts(campaign_spec, n, candidate_id, candidate_spec) or []
     more = {"more_given": starts[1:]} if starts else {}
-    return {
+    return one_run.without_end(campaign_spec, {
         "contract": ONE_SHOT_CONTRACT,
         "required_consecutive_passes": max(1, int(sampling.get("required_consecutive_passes", 2))),
         "max_sweeps_multiplier": int(sampling.get("max_sweeps_multiplier",
@@ -138,7 +138,7 @@ def one_shot_policy(campaign_spec: dict, n=None, candidate_id: str | None = None
         **({"analysis_version": str(campaign_spec["analysis_version"])}
            if campaign_spec.get("analysis_version") else {}),
         **run_length_floor.of_policy(campaign_spec, n), **told_ends.of_policy(campaign_spec), **settled.of_limits(campaign_spec),
-    }
+    })
 
 
 def seed_policy_of(sampling: dict) -> str | None:
@@ -222,9 +222,9 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
     overrides = dict(execution_overrides or {})
     policy = overrides.pop("one_shot", one_shot)
     if float(budget_scale) != 1.0:
-        policy = dict(policy, work_budget=budget)
+        policy = one_run.without_end(spec, dict(policy, work_budget=budget))
     priority = int(queue_priority) if queue_priority is not None else n
-    spent = {start: spent_budgets.kept(repo, spec, candidate_spec, candidate["candidate_id"], start, n) if float(budget_scale) == 1.0 else {} for start in asked}
+    spent = {start: spent_budgets.kept(repo, spec, candidate_spec, candidate["candidate_id"], start, n) if float(budget_scale) == 1.0 and not one_run.asked(spec) else {} for start in asked}
     for seed, start in ((seed, start) for seed in seed_values for start in asked if (seed, start) not in done):
         saved = (resume_from or {}).get(seed)
         jid = make_job_id(campaign["campaign_id"], candidate["candidate_id"], JobKind.SIMULATE.value,

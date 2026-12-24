@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 import statistics
 
+from graph_scale_dynamics.scheduling import one_run
+
 RUNG_ETA_CONTRACT = "gsd-rung-eta-1"
 
 CENSOR_FLOOR_FRACTION = 0.5
@@ -131,7 +133,7 @@ def extrapolated_estimate(own_by_rung: dict, n: int) -> dict:
 def job_budget_seconds(job: dict) -> float | None:
     one_shot = (((job.get("spec") or {}).get("execution") or {}).get("one_shot") or {})
     units, unit = one_shot.get("work_budget"), (one_shot.get("work_unit") or {}).get("seconds_a_unit")
-    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in (units, unit)):
+    if one_run.has_no_limit(units) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 for v in (units, unit)):
         return None
     return float(units) * float(unit)
 

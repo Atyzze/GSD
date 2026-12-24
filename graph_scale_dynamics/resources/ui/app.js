@@ -415,7 +415,7 @@ const LIVE_KIND={
   probe:{verb:'probing', title:'the probes are reading this graph'},
   joins:{verb:'summing up', title:'the law\u2019s readings of every start and seed are being joined'},
   limits:{verb:'its limits', title:'how far each of this law\u2019s parameters can go before a start ends otherwise: every start run at N=1,024 with one parameter changed, stepped out and halved'},
-  film:{verb:'filming', title:'a film of a run: the seed run again from its first move to its last, drawn as it goes; it plays on the law\u2019s page once made'},
+  film:{verb:'visualizing', title:'a seed\u2019s run made again from its first move to its last and drawn as it goes; it plays on the law\u2019s page once done'},
 };
 const LIVE_KIND_RANK={graph:0, probe:1, film:2, limits:3}, LIVE_ENDED={cls:'done', text:'ended'};
 function liveLeaseRows(d){
@@ -528,14 +528,14 @@ function liveElapsedHtml(lease){
 }
 function liveBarHtml(lease, elapsed, ended, d){
   if(lease.kind==='limits') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+lease.job.share||0))});
-  if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
+  if(lease.kind==='film') return SYS.progressBar({classes:`lease-bar visual ${ended?'done':'live'}`,fraction:ended?1:Math.max(0,Math.min(1,+(lease.job.left||{}).share||0))});
   return lease.kind==='graph' ? liveGraphBar(lease, elapsed, ended)
                               : liveProbeBar(probeTimings(d, lease.n), elapsed, ended);
 }
 function liveTypicalHtml(lease, elapsed, ended, d){
   if(ended) return `<span class=muted>${esc(ended.text)}</span>`;
   if(lease.kind==='limits') return `<span title="runs made so far; a law takes about 450">${esc((+lease.job.runs||0).toLocaleString("en-US"))} runs${lease.job.phase?`, now its ${esc(lease.job.phase)}`:''}</span>`;
-  if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none made yet</span>'}</span>`}
+  if(lease.kind==='film'){const l=lease.job.left||{}, plan=lease.job.expected;return `<span title="${esc(l.said||'')}">${plan?durationText(plan.total):'<span class=muted>none done yet</span>'}</span>`}
   if(lease.kind==='probe') return liveProbeFacts(lease, elapsed, probeTimings(d, lease.n));
   return `<span${etaTitle(lease.job.eta)}>${liveGraphFacts(lease, elapsed)}</span>`;
 }
@@ -651,7 +651,7 @@ function renderLive(d){
     dom.laws.clear();
     dom.grid.hidden=true; dom.empty.hidden=false;
     livePatch(dom.empty, 'html', ana||backlog
-      ?`no run and no film is under way: ${esc(ana)} graph${ana===1?'':'s'} being read`+(backlog?`, ${esc(backlog)} waiting`:'')
+      ?`no run is under way and nothing is being visualized: ${esc(ana)} graph${ana===1?'':'s'} being read`+(backlog?`, ${esc(backlog)} waiting`:'')
       :'no worker has work. Where that is not expected, System says why.',
       v=>{ dom.empty.innerHTML=v; });
     dom.painted=true;
@@ -1599,7 +1599,9 @@ function renderToTheEnd(host,E){
   const buttons=shares.map(s=>`<button type=button class="gsd-control${s===E.share?' active':''}" data-admin-write data-end-share="${esc(s)}" aria-pressed="${s===E.share}">${esc(shareWords(s))}</button>`).join('');
   const now=E.share?`${num(E.running)} running of ${num(E.at_once)} at once \u00b7 ${num(waiting)} waiting`:`off \u00b7 ${num(E.running)} still running \u00b7 ${num(E.owed||0)} stand unsettled`;
   const so=`${num(done.chains||0)} carried on so far, in ${num(done.rounds||0)} rounds: ${num(done.at_rest||0)} have settled, ${num(done.at_the_cap||0)} hit the degree cap, ${num(done.not_yet||0)} go on in a later round${E.failed?`, <span class=warn>${num(E.failed)} failed</span>`:''}`;
-  host.innerHTML=`<div class=toolbar title="${esc(E.said||'')}"><span class=muted>share of the workers</span>${buttons}</div><div id=toTheEndStatus class=muted>${now}<br>${so}${toTheEndNote?` \u00b7 <span class=warn>${esc(toTheEndNote)}</span>`:''}</div>`;
+  const long=E.long, run=x=>`<a class=candidate-link href="${esc(SYS.lawHref(x.law))}">${esc(SYS.lawName(x.law))}</a> ${esc(x.start==='given'?'random':x.start)} at N=${num(x.n)}, seed ${esc(x.seed)}, ${esc(durationText(x.seconds))} so far`;
+  const told=long?`${num(long.running)} long runs going, at most ${num(long.most)} while others wait \u00b7 ${num(long.waiting)} waiting for their turn${(long.longest||[]).length?`<br>the longest: ${long.longest.map(run).join('; ')}`:''}`:`${now}<br>${so}`;
+  host.innerHTML=`<div class=toolbar title="${esc((long||E).said||'')}"><span class=muted>share of the workers</span>${buttons}</div><div id=toTheEndStatus class=muted>${told}${toTheEndNote?` \u00b7 <span class=warn>${esc(toTheEndNote)}</span>`:''}</div>`;
   for(const b of host.querySelectorAll('[data-end-share]'))b.onclick=()=>setToTheEnd(Number(b.dataset.endShare))}
 async function setToTheEnd(share){const host=document.getElementById('toTheEnd');toTheEndNote='';
   try{const E=(await SYS.postJson('/api/focus',{do:'to_the_end',share})).to_the_end;toTheEndAt=Date.now();if(E.let_go)toTheEndNote=`${E.let_go} queued let go`;renderToTheEnd(host,E)}
