@@ -6,18 +6,16 @@ page**: where the two disagree the data wins, and the page is mended in the same
 ## Where things stand (2026-12-24)
 
 - **What is asked.** Whether simple local rules make a graph grow a dimension, keep one they are given, and whether that can be told before a law runs. A law is a few weighted terms of a
-  graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's words for now (2026-12-22
-  00:44): study 196 is "not really studying anything new just yet, just reconfirming the existing code/dex-results basically", until every class's times, lengths and behaviour are told ahead.
+  graph's local structure under Metropolis moves, run from eight starts (empty, random, six lattices) at sizes 64 to 65,536 and read by four probes. The operator's
+  words for now (2026-12-24 03:09, 03:32): every run "properly thermalized until the end", the dex confirmed so and by eye, "and then once all confirmed, can do endless speed optimizations afterwards".
 - **Study 200 comes next, in a new folder** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); nothing is recorded before its graph has settled, and long runs share a quarter of the workers while anything else can be taken
   (`docs/ARCHITECTURE.md`, "One run a seed"). A film adds no sweep to a run.
 - **Study 199 runs since 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
   first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "Study 199").
 - **Before it**: 198 (1139) is stopped, its log read at 1145 (`docs/build_notes/BUILD1145_NOTES.md`); 197 was never started; 196 closed on 2026-12-23 on its only bundle (`docs/agent/past/STUDY_196_READING.md`); 195 ended and holds its eight bars
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
-- **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7). List the open pull requests before a piece of
-  work and before a gate. Its first, 140, is merged: `research/lattice_locks.py` and 13 laws to put in by hand. It has since taken out what
-  nothing used, the numbered reports with it, and brought the pages that follow four times a second, the vector engine and the Engines page (143 to 150), and shown that
-  one run says exactly for which other laws it stands (152 and 153, `docs/roadmap/science/known_before_it_runs.md`); all merged, 2026-12-22 and 23. What the fleet would need for that waits on two words of the operator.
+- **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
+  (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
 - **What waits on the operator**: to merge 1145 and start study 200; to run 169's race (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
@@ -38,9 +36,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 
 - **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the cap or melt the lattices; a
   lattice start is sometimes kept. "Nothing grows" is said of these laws *under these moves*: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945).
-- **Why law 60c6 of 196 never had its first four sizes from every start** (measured for the plan of 2026-12-22, `docs/agent/NEXT_BUILD.md`): at N=64 a third of the seeds of five of its starts are
-  still moving when the rule stops them, at 64 times the first length and 1% of the budget. Let go on, all come to rest within 30% to 44% of it. 21 of 196's first 100 laws lose a start so.
-  From 1135 they go on (study 197).
+- **A budget ended a third of the seeds of some starts while they still moved** (196's law 60c6 at N=64; 21 of its first 100 laws lost a start so): let go on, all came to rest. From 1135 they go on, from 1144 no budget ends them.
 - **The balance of a law's couplings tells how it ends in 78% of 822 laws with nothing fitted** (2026-12-22, `docs/ROADMAP.md`, "Whether the terms decide the ending"): the degree at which a node's
   energy is least is 0 (it empties), 1 (pieces), 2 (strings) or 3 and more (a web). 1140 tells each start by itself, right for 82% (`research/ends_told.py`), and says which terms make which end (`classes/links.py`).
 - **The dex holds.** 194 ran all 710 laws of dex 193 again and 195 the 754 of dex 194, on their records' seeds: no law differs. 87,318 of 195's chains equal an older study's row to the bit.
