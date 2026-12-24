@@ -71,8 +71,9 @@ def test_each_run_of_it_is_filmed_once_it_is_in_and_a_stop_lets_the_rest_go(fold
     from graph_scale_dynamics.operations import films, hand_crafted as H
     from graph_scale_dynamics.services.api import focus_route
     repo, base = folder
-    law = focus_route.act(repo, {"do": "craft", "from": base, "spec": _cubic(), "sizes": [64], "starts": ["empty", "square", "fcc"]})["crafted"]["law"]
+    law = focus_route.act(repo, {"do": "craft", "from": base, "spec": _cubic(), "sizes": [64], "starts": ["empty", "square", "cubic", "fcc"]})["crafted"]["law"]
     asked = []
+    repo.conn.execute("UPDATE jobs SET status='leased',lease_owner='w',lease_generation=3 WHERE candidate_id=? AND start='cubic'", (law,))
 
     def ask(_repo, **what):
         asked.append((what["n"], what["start"], what["seed"]))
@@ -86,7 +87,9 @@ def test_each_run_of_it_is_filmed_once_it_is_in_and_a_stop_lets_the_rest_go(fold
     runs = {run["start"]: run for run in H.reading(repo)["laws"][0]["runs"]}
     assert runs["fcc"]["refused"] == "it grew past the cap" and runs["square"]["status"] == "queued"
     stopped = focus_route.act(repo, {"do": "craft_stop", "law": law})["crafted"]
-    assert stopped["let_go"] == 1 and {job["start"]: job["status"] for job in _jobs(repo, law)} == {"empty": "done", "fcc": "done", "square": "cancelled"}
+    assert (stopped["let_go"], stopped["ended"]) == (1, 1) and {job["start"]: job["status"] for job in _jobs(repo, law)} == {"empty": "done", "fcc": "done", "square": "cancelled", "cubic": "cancelled"}
+    held = repo.conn.execute("SELECT lease_owner, lease_generation FROM jobs WHERE candidate_id=? AND start='cubic'", (law,)).fetchone()
+    assert held["lease_owner"] is None and held["lease_generation"] == 4, "a run without a limit under way would hold its worker after the stop: it has lost its lease, so its worker ends it"
     assert "stopped" in H.words(H.reading(repo)) and H.reading(repo)["laws"][0]["going"] is False
 
 

@@ -225,10 +225,9 @@ def stop(repo, law: str) -> dict:
     entry = _entry(held, law)
     entry["stopped_utc"] = utc_now()
     _keep(repo, held)
-    let_go = int(repo.conn.execute(
-        "UPDATE jobs SET status='cancelled',updated_utc=?,error=COALESCE(error,?) WHERE requested_by=? AND kind='simulate' AND status='queued'",
-        (utc_now(), STOPPED, asked_by(entry["law"]))).rowcount or 0)
-    return {"law": entry["law"], "let_go": let_go, "said": f"{let_go} queued run{'' if let_go == 1 else 's'} let go; the runs already made stay"}
+    let_go, ended = repo.end_runs_asked_by(asked_by(entry["law"]), reason=STOPPED)
+    return {"law": entry["law"], "let_go": let_go, "ended": ended,
+            "said": f"{let_go} waiting run{'' if let_go == 1 else 's'} let go and {ended} under way ended; what has run stays"}
 
 
 def _entry(held: dict, law: str) -> dict:

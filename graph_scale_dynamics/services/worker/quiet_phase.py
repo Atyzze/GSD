@@ -11,14 +11,16 @@ from graph_scale_dynamics.research import quiet_moves as Q
 KEY, CONTRACT = "quiet_phase", "gsd-quiet-phase-1"
 LARGEST = 1024
 FROM_SWEEPS, LOOKS_A_DOUBLING = 1000, 8
-TRIES_A_NODE = 150
+FEWEST_TRIES, SQUARE_TRIES, OTHER_TRIES = 40, 8, 1
+WEIGHED_IN = 2
 LONGEST = 2 ** 46
 AT_A_TIME, SECONDS_AT_A_TIME = 1 << 14, 2.0
 SINCE, STANDS = "quiet_since", "quiet_stands"
 RECORDED, FROM_SWEEP = "quiet", "quiet_from_sweep"
 PARTS = ("add", "delete", "swap", "made", "near_add", "near_delete", "near_none")
-SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run, the chance that its next move is taken is worked out from its graph; where that is under one in {TRIES_A_NODE} times its nodes, the run goes on "
-        f"to the next such look without making the refused moves (research/quiet_moves.py), and by the study's engine otherwise. The law of motion is the same, move by move; the random numbers of that stretch are a counter's, "
+SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run, the chance that its next move is taken is worked out from its graph; where the study's engine would refuse more moves before the next one than "
+        f"weighing one change is worth, the run goes on to the next such look without making the refused moves (research/quiet_moves.py), and by the study's engine otherwise. A change is taken to be worth {FEWEST_TRIES} moves a node, "
+        f"or {SQUARE_TRIES} times the square of the mean degree where the law counts squares ({OTHER_TRIES} times where it does not), whichever is more; and a graph is weighed only where the stretch to the next look is {WEIGHED_IN} changes long. The law of motion is the same, move by move; the random numbers of that stretch are a counter's, "
         f"keyed by the state of the run's own source. The looks stand at sweeps fixed beforehand, so a run stopped, saved or filmed is the same run. For graphs to {LARGEST:,} nodes. And no run ends for having stood still "
         f"while its graph can still move and stands above the lowest energy of its law: it goes on, to {LONGEST:.0e} moves at the most, as its refused moves cost nothing")
 
@@ -47,8 +49,20 @@ def looks(n: int, begin: int, end: int) -> list[int]:
     return out
 
 
-def is_quiet(chance: float, n: int) -> bool:
-    return chance * TRIES_A_NODE * int(n) < 1.0
+def tries_a_change(spec: dict, n: int, edges: int) -> float:
+    counts_squares = any("square_" in term["op"] and not term["op"].startswith("degree") for term in spec["terms"])
+    return int(n) * max(float(FEWEST_TRIES), (SQUARE_TRIES if counts_squares else OTHER_TRIES) * (2.0 * int(edges) / int(n)) ** 2)
+
+
+def stretch_from(n: int, at: int) -> int:
+    whole = FROM_SWEEPS * int(n)
+    while 2 * whole <= int(at):
+        whole *= 2
+    return whole // LOOKS_A_DOUBLING
+
+
+def is_quiet(chance: float, tries: float) -> bool:
+    return chance * tries < 1.0
 
 
 def covers(ctx) -> bool:
@@ -200,7 +214,10 @@ class QuietPhase:
                 continue
             at = max(from_, start)
             if at in at_looks:
-                stands = self._looked(ctx, rng, held, at, stands)
+                stands, stopped = self._looked(ctx, held, at, stands, stop_file)
+                if stopped:
+                    ended = {"reason": "stop_requested", "at_move": at - 1}
+                    break
             given = {"ctx": ctx, "rng": rng, "held": held, "from_": from_, "at": at, "to": to, "points": max(1, round(points * (to - from_) / (total - begin))), "stop_file": stop_file, "enforce_limits": enforce_limits,
                      "arm": None if late_from_move is None or not at <= int(late_from_move) < to else int(late_from_move), "work_room": work_room, "work_weights": work_weights}
             part = E.new_accounting()
@@ -220,11 +237,17 @@ class QuietPhase:
             ended["trajectory_points"] = len(held["trajectory"])
         return (held["state"], held["energy"], held["trajectory"], held["attempted"], held["proposed"], held["accepted"], held["late_change"], held["peak"], ended)
 
-    def _looked(self, ctx, rng, held: dict, at: int, stands: dict | None) -> dict | None:
+    def _looked(self, ctx, held: dict, at: int, stands: dict | None, stop_file) -> tuple[dict | None, bool]:
         edges = Edges(ctx.n, held["state"].edge_list)
-        if not is_quiet(Q.chance(ctx.candidate_spec, ctx.n, edges.listed), ctx.n):
-            return None
-        return {"at": at, "look": at, "since": at if stands is None else stands["since"], "last": at if stands is None else stands["last"], "shares": shares_of(ctx, edges)}
+        tries = tries_a_change(ctx.candidate_spec, ctx.n, len(edges.listed))
+        if stretch_from(ctx.n, at) < WEIGHED_IN * tries:
+            return None, False
+        chance = Q.chance(ctx.candidate_spec, ctx.n, edges.listed, enough=tries, stop_file=stop_file)
+        if chance is None:
+            return stands, True
+        if not is_quiet(chance, tries):
+            return None, False
+        return {"at": at, "look": at, "since": at if stands is None else stands["since"], "last": at if stands is None else stands["last"], "shares": shares_of(ctx, edges)}, False
 
     def _by_the_engine(self, part: dict, *, ctx, rng, held, from_, at, to, points, stop_file, enforce_limits, arm, work_room, work_weights):
         whole, ctx.total_moves = ctx.total_moves, to
@@ -346,7 +369,7 @@ def stands_still(envelope: dict, spec: dict, one_shot: dict) -> bool:
     lowest = settled.lowest_of(spec, n)
     if lowest is not None and float(chain["energy"]) <= lowest + settled.SAME * max(1.0, abs(lowest)):
         return False
-    return Q.chance(spec, n, chain["edge_list"]) > 0
+    return Q.chance(spec, n, chain["edge_list"], enough=math.inf) > 0
 
 
 def to_its_end(run, spec: dict, *, one_shot: dict, resume: dict | None, on_chunk=None) -> dict:
@@ -378,4 +401,4 @@ def simulate_of(name: str, one_shot: dict | None, plain=None):
     return over(name) if asked(one_shot) else plain or R.simulate_of(name)
 
 
-__all__ = ["CONTRACT", "FROM_SWEEPS", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "TRIES_A_NODE", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "tries_of"]
+__all__ = ["CONTRACT", "FROM_SWEEPS", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

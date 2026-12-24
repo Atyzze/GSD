@@ -25,7 +25,7 @@ def _engine() -> str:
 @pytest.fixture
 def soon(monkeypatch):
     monkeypatch.setattr(P, "FROM_SWEEPS", 50)
-    monkeypatch.setattr(P, "TRIES_A_NODE", 2)
+    monkeypatch.setattr(P, "tries_a_change", lambda spec, n, edges: 2.0 * n)
 
 
 def _run(spec, n, seed, sweeps, checkpoint=None, engine=None, **more):
@@ -50,7 +50,8 @@ def test_the_looks_stand_at_sweeps_fixed_beforehand():
 
 def test_until_it_is_quiet_a_run_is_the_engine_s_own(monkeypatch):
     monkeypatch.setattr(P, "FROM_SWEEPS", 50)
-    monkeypatch.setattr(P, "TRIES_A_NODE", 10 ** 15)
+    monkeypatch.setattr(P, "tries_a_change", lambda spec, n, edges: 1e12)
+    monkeypatch.setattr(P, "WEIGHED_IN", 0)
     made = _run(SQUARES, 32, 3, 1000)
     plain = R.simulate_of(_engine())(SQUARES, 32, 3, target_sweeps=1000, mean_degree_cap=32.0, only="empty")
     assert _end(made) == _end(plain) and not _quiet_points(made)
@@ -94,6 +95,27 @@ def test_a_stop_that_is_asked_for_is_heard_while_it_is_quiet(soon, tmp_path):
     stop.touch()
     made = _run(SQUARES, 32, 5, 10 ** 12, begun["sampling_checkpoint"], stop_file=str(stop))
     assert made["stopped"] and made["termination"]["reason"] == "stop_requested" and made["sampling_checkpoint"]["in_segment"]["next_move"] >= 32 * 20_000
+
+
+def test_a_stop_is_heard_while_a_graph_is_weighed_and_the_run_goes_on_from_that_look(soon, monkeypatch):
+    whole, weigh, asked = _run(SQUARES, 32, 5, 4_000), P.Q.chance, []
+
+    def stopped_at_the_fifth(*given, **more):
+        asked.append(1)
+        return None if len(asked) == 5 else weigh(*given, **more)
+    monkeypatch.setattr(P.Q, "chance", stopped_at_the_fifth)
+    made = _run(SQUARES, 32, 5, 4_000)
+    assert made["stopped"] and made["termination"]["reason"] == "stop_requested" and len(asked) == 5
+    assert made["sampling_checkpoint"]["in_segment"]["next_move"] == P.looks(32, 0, 32 * 4_000)[4]
+    assert _end(_run(SQUARES, 32, 5, 4_000, made["sampling_checkpoint"])) == _end(whole)
+
+
+def test_a_change_is_worth_more_where_the_graph_is_dense_and_the_law_counts_squares():
+    assert P.tries_a_change(SQUARES, 64, 128) == 64 * 8 * 16 and P.tries_a_change(SQUARES, 64, 32) == 64 * P.FEWEST_TRIES
+    assert P.tries_a_change(NEARBY, 64, 128) == 64 * P.FEWEST_TRIES and P.tries_a_change(NEARBY, 64, 640) == 64 * 400
+    assert [P.stretch_from(64, 64 * sweeps) for sweeps in (1000, 1875, 2000, 64_000)] == [64 * 125, 64 * 125, 64 * 250, 64 * 8000]
+    looks = P.looks(64, 0, 64 * 8 * P.FROM_SWEEPS)
+    assert all(later - at == P.stretch_from(64, at) for at, later in zip(looks, looks[1:], strict=False))
 
 
 def test_every_engine_makes_the_same_run(soon):
@@ -146,7 +168,7 @@ def _policy(spec, n, **more):
 
 def test_a_run_that_only_stands_still_goes_on_until_its_graph_is_done():
     from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
-    n, seed = 64, 23
+    n, seed = 64, 47
     rule = _policy(SQUARES, n, **{P.KEY: P.CONTRACT})
     saved = []
 

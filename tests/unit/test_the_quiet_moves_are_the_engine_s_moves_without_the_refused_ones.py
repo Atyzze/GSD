@@ -107,7 +107,7 @@ def test_a_run_cut_anywhere_is_the_same_run(trial):
     draw = random.Random(trial)
     law = _law([("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0)] if trial < 3 else [(op, params, round(draw.uniform(-0.4, 0.4), 3)) for op, params in draw.sample(OPS[:11], 3)],
                beta=[2.0, 1.2, 1.5][trial % 3], locality=0.4 * (trial % 2))
-    n, to, most = 24, 200_000.0, 5000 if trial < 3 else 400
+    n, to, most = (24, 200_000.0, 5000) if trial < 3 else (14, 200_000.0, 1500)
     whole = Q.run(law, n, [], 11 + trial, moves_to=to, log=True, most=most)
     assert whole["events"] > 30 and whole["ended"] in ("target", "events", "at_rest")
     to = whole["last"] if whole["ended"] == "events" else to
@@ -127,6 +127,32 @@ def test_the_chance_of_the_next_move_is_the_sum_of_its_moves():
         law = _law([(op, params, round(draw.uniform(-0.5, 0.5), 3)) for op, params in draw.sample(OPS[:11], 2)], locality=0.3 * (trial % 2))
         assert Q.chance(law, 18, edges) == pytest.approx(sum(move["chance"] for move in Q.moves(law, 18, edges)), rel=1e-9)
         assert Q.chance(law, 18, edges) == Q.chance(law, 18, draw.sample(edges, len(edges))), "to the last bit in any order"
+
+
+def test_a_graph_is_weighed_once_and_only_as_far_as_the_answer_needs():
+    draw, law = random.Random(6), _law([("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0)], beta=2.0)
+    edges = [pair for pair in itertools.combinations(range(30), 2) if draw.random() < 0.15]
+    Q.let_go()
+    whole = Q.chance(law, 30, edges)
+    Q.let_go()
+    part = Q.chance(law, 30, edges, enough=2 / whole)
+    assert whole / 2 <= part < whole and Q.chance(law, 30, edges, enough=0.5 / whole) == whole, "it stops where the sum is enough to tell, and else is the whole sum"
+    kept = Q.run(law, 30, edges, 5, moves_to=1e15, most=40, log=True)
+    Q.let_go()
+    assert Q.run(law, 30, edges, 5, moves_to=1e15, most=40, log=True)["log"] == kept["log"]
+    here = Q.chance(law, 30, kept["edges"])
+    Q.let_go()
+    assert Q.chance(law, 30, kept["edges"]) == here, "what it holds after a run is what it would weigh afresh, to the last bit"
+
+
+def test_a_stop_is_heard_while_a_large_graph_is_weighed(tmp_path):
+    draw, law = random.Random(8), _law([("induced_square_count", {}, -1.0), ("square_edge_overlap", {}, 0.5)], beta=2.0)
+    edges, stop = [pair for pair in itertools.combinations(range(160), 2) if draw.random() < 0.18], tmp_path / "stop"
+    stop.touch()
+    Q.let_go()
+    assert Q.chance(law, 160, edges, stop_file=stop) is None
+    found = Q.run(law, 160, edges, 1, moves_to=1e12, stop_file=stop)
+    assert found["ended"] == "stopped" and found["events"] == 0 and sorted(found["edges"]) == sorted(edges)
 
 
 def test_a_stop_is_heard_and_a_change_is_told_as_it_was_made(tmp_path):

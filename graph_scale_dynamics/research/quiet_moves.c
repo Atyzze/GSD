@@ -450,7 +450,34 @@ static Move picked(const Graph *g, const Shares *s, const whole *bucket, whole s
     return found;
 }
 
-static void rebuild(Graph *g, int all) {
+static int plenty(const Graph *g, const Shares *s, long from, whole *sum, double enough) {
+    double near;
+    for (long i = from; i < g->count; i++) {
+        double w = chance(g, s, g->moves + i, &near);
+        if (w > 0) *sum += (whole)(w * ONE);
+    }
+    return (double)*sum / ONE * enough >= 1 + 1e-9;
+}
+
+typedef struct { double enough, told, polled; const char *stop_file; int stopped; } Heed;
+
+static int heeded(Heed *h, const Graph *g, const Shares *s, long from, whole *sum) {
+    if (!h) return 0;
+    if (h->enough > 0 && plenty(g, s, from, sum, h->enough)) return 1;
+    if (h->stop_file) {
+        double now = (double)clock() / CLOCKS_PER_SEC;
+        if (now - h->polled > POLL) {
+            h->polled = now;
+            h->stopped = access(h->stop_file, F_OK) == 0;
+        }
+    }
+    return h->stopped;
+}
+
+static int rebuild(Graph *g, int all, Heed *heed) {
+    int cut = 0;
+    whole sum = 0;
+    Shares s = shares(g);
     uint8_t *close = calloc(g->n, 1), *fresh = calloc(g->m + 1, 1);
     int *near = malloc(sizeof(int) * g->n), count = 0;
     for (int u = 0; u < g->n; u++) if (all || g->hit[u]) { close[u] = 1; near[count++] = u; }
@@ -463,19 +490,27 @@ static void rebuild(Graph *g, int all) {
         g->moves[kept++] = *m;
     }
     g->count = kept;
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < count && !cut; i++) {
         int u = near[i];
+        long from = g->count;
         around(g, u, u, FAR);
         int stamp = g->stamp;
         for (int v = 0; v < g->n; v++) if (v != u && !(close[v] && v < u)) weigh_toggle(g, u, v, g->mark[v] == stamp, least, limit);
+        cut = heeded(heed, g, &s, from, &sum);
     }
-    if (g->swap > 0) {
+    if (g->swap > 0 && !cut) {
         for (int j = 0; j < g->m; j++) if ((fresh[j] = close[g->edge[j][0]] || close[g->edge[j][1]])) alone_lost(g, j);
-        for (int j = 0; j < g->m; j++) if (fresh[j]) weigh_swaps(g, j, fresh, least);
+        for (int j = 0; j < g->m && !cut; j++) if (fresh[j]) {
+            long from = g->count;
+            weigh_swaps(g, j, fresh, least);
+            cut = heeded(heed, g, &s, from, &sum);
+        }
     }
     free(close);
     free(fresh);
     free(near);
+    if (cut) heed->told = (double)sum / ONE;
+    return cut;
 }
 
 static uint64_t named(int a, int b) {
@@ -584,10 +619,40 @@ static void closed(Graph *g) {
     free(g->moves); free(g);
 }
 
+static __thread Graph *alive;
+
+static Graph *still_held(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality) {
+    Graph *g = alive;
+    if (!g || g->n != n || g->m != m || g->beta != beta || g->cold != cold || g->locality != locality || g->add != mix[0] || g->del != mix[1] || g->swap != mix[2]
+        || memcmp(g->coupling, coupling, sizeof g->coupling) || memcmp(g->degree_change, degree_change, sizeof(double) * n) || memcmp(g->degree_size, degree_size, sizeof(double) * n)) return 0;
+    for (int i = 0; i < m; i++) if (!has(g, edges[2 * i], edges[2 * i + 1])) return 0;
+    return g;
+}
+
+static Graph *weighed_whole(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality,
+                            Heed *heed) {
+    Graph *g = still_held(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality);
+    if (g) return g;
+    if (alive) closed(alive);
+    alive = 0;
+    g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, 1);
+    if (rebuild(g, 1, heed)) {
+        closed(g);
+        return 0;
+    }
+    remember(g);
+    return alive = g;
+}
+
+void gsd_quiet_let_go(void) {
+    if (alive) closed(alive);
+    alive = 0;
+}
+
 long gsd_quiet_moves(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix,
                      double locality, long room, int *who, double *what) {
     Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, 1);
-    rebuild(g, 1);
+    rebuild(g, 1, 0);
     Shares s = shares(g);
     long count = g->count;
     long shown = 0;
@@ -607,26 +672,32 @@ long gsd_quiet_moves(int n, int m, const int *edges, const double *coupling, con
     return shown;
 }
 
-double gsd_quiet_chance(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality) {
-    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, 1);
+double gsd_quiet_chance(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix, double locality, double enough, const char *stop_file) {
+    Heed heed = {enough, 0, (double)clock() / CLOCKS_PER_SEC, stop_file, 0};
+    Graph *g = weighed_whole(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, &heed);
+    if (!g) return heed.stopped ? NAN : heed.told;
     whole bucket[BUCKETS], sum;
-    rebuild(g, 1);
     Shares s = shares(g);
-    double found = summed(g, &s, bucket, &sum);
-    closed(g);
-    return found;
+    return summed(g, &s, bucket, &sum);
 }
 
 int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, double beta, int cold, const double *mix,
                   double locality, uint64_t key, int check, double target, int64_t most, int most_edges, double seconds, const char *stop_file, int marks, const double *mark, double *seen,
                   int *log_who, double *log_what, int *edges_out, int *m_out, double *at_out, double *energy_out, int64_t *events, double *chance_left, int64_t *kinds, int *ended) {
-    Graph *g = opened(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, key);
+    Heed heed = {0, 0, (double)clock() / CLOCKS_PER_SEC, stop_file, 0};
+    Graph *g = weighed_whole(n, m, edges, coupling, degree_change, degree_size, beta, cold, mix, locality, &heed);
+    if (!g) {
+        *ended = ENDED_BY_STOP;
+        *m_out = m;
+        memcpy(edges_out, edges, sizeof(int[2]) * (size_t)m);
+        return 0;
+    }
+    g->key = key;
     double last = *at_out, energy = 0, began = (double)clock() / CLOCKS_PER_SEC, polled = began, total = 0, near, left;
     int next = 0;
     int64_t done = 0;
+    long weighed_before = g->weighed;
     whole bucket[BUCKETS], sum;
-    rebuild(g, 1);
-    remember(g);
     while (next < marks && mark[next] < last) next++;
     for (;;) {
         Shares s = shares(g);
@@ -691,7 +762,7 @@ int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const 
         }
         done++;
         if (!recalled(g)) {
-            rebuild(g, most_kept(g) < g->least);
+            if (rebuild(g, most_kept(g) < g->least, &heed)) { *ended = ENDED_BY_STOP; break; }
             remember(g);
             g->weighed++;
         }
@@ -699,18 +770,18 @@ int gsd_quiet_run(int n, int m, const int *edges, const double *coupling, const 
             whole held, fresh;
             Shares t = shares(g);
             summed(g, &t, bucket, &held);
-            rebuild(g, 1);
+            rebuild(g, 1, 0);
             summed(g, &t, bucket, &fresh);
             if (held != fresh) { *ended = -2; break; }
         }
     }
     *events = done;
-    kinds[KINDS] = g->weighed;
+    kinds[KINDS] = g->weighed - weighed_before;
     *chance_left = total;
     *at_out = last;
     *energy_out = energy;
     *m_out = g->m;
     for (int i = 0; i < g->m; i++) { edges_out[2 * i] = g->edge[i][0]; edges_out[2 * i + 1] = g->edge[i][1]; }
-    closed(g);
+    if (*ended == -2 || heed.stopped) gsd_quiet_let_go();
     return 0;
 }

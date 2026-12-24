@@ -49,7 +49,8 @@ def _library() -> ctypes.CDLL:
     library, whole, real, at = ctypes.CDLL(str(built)), ctypes.c_int, ctypes.c_double, ctypes.POINTER
     graph = [whole, whole, _WHOLE, _REAL, _REAL, _REAL, real, whole, _REAL, real]
     library.gsd_quiet_moves.argtypes, library.gsd_quiet_moves.restype = [*graph, ctypes.c_long, _WHOLE, _REAL], ctypes.c_long
-    library.gsd_quiet_chance.argtypes, library.gsd_quiet_chance.restype = graph, real
+    library.gsd_quiet_chance.argtypes, library.gsd_quiet_chance.restype = [*graph, real, ctypes.c_char_p], real
+    library.gsd_quiet_let_go.argtypes, library.gsd_quiet_let_go.restype = [], None
     library.gsd_quiet_run.argtypes = [*graph, ctypes.c_uint64, whole, real, ctypes.c_int64, whole, real, ctypes.c_char_p, whole, _REAL, _REAL, ctypes.c_void_p, ctypes.c_void_p, _WHOLE, at(whole), at(real), at(real),
                                       at(ctypes.c_int64), at(real), _LONG, at(whole)]
     return library
@@ -77,8 +78,13 @@ def moves(spec: dict, n: int, edges, *, room: int = 1 << 16) -> list[dict]:
             for (kind, a, b, c, d), (change, chance) in zip(who.reshape(-1, 5)[:count].tolist(), what.reshape(-1, 2)[:count].tolist(), strict=True)]
 
 
-def chance(spec: dict, n: int, edges) -> float:
-    return float(_library().gsd_quiet_chance(*_given(spec, n, edges)))
+def chance(spec: dict, n: int, edges, *, enough: float = 0.0, stop_file=None) -> float | None:
+    found = float(_library().gsd_quiet_chance(*_given(spec, n, edges), float(enough), None if stop_file is None else os.fsencode(str(stop_file))))
+    return None if found != found else found
+
+
+def let_go() -> None:
+    _library().gsd_quiet_let_go()
 
 
 def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0.0, most: int = heat_bath.NO_LIMIT, cap: float | None = None, most_edges: int | None = None, seconds: float = heat_bath.FOREVER,
@@ -102,4 +108,4 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
             "seen": [{"moves": mark, "edges": int(m), "energy_change": e} for mark, (m, e) in zip(asked.tolist(), seen.reshape(-1, 2).tolist(), strict=True) if len(marks) and m == m]}
 
 
-__all__ = ["CONTRACT", "ENDED", "KINDS", "LARGEST", "LEFT_OUT", "LOGGED", "SAID", "chance", "covers", "moves", "run"]
+__all__ = ["CONTRACT", "ENDED", "KINDS", "LARGEST", "LEFT_OUT", "LOGGED", "SAID", "chance", "covers", "let_go", "moves", "run"]
