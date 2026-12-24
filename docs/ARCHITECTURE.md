@@ -975,9 +975,15 @@ order of their names, and their chances are summed as whole numbers (2^70 to one
 Every chance is the engine's by a full count on 16 random laws of all 13 drawn terms, local moves and zero temperature among them; it stands at each of the 1,024 graphs of five nodes as often as its energy says; and from empty it is where the engine is after the same number of tries
 (`tests/unit/test_the_quiet_moves_are_the_engine_s_moves_without_the_refused_ones.py`). It does not cover the curvature term, a law's local walk, or a run that is cooled.
 
-**When a run goes over.** From 1,000 sweeps on, at eight sweeps fixed beforehand in every doubling (`looks`), the chance that the next move is taken is worked out from the graph. Under one in 150 times its nodes the run goes on to the next look without refused moves, else by the study's engine. So a run goes over and comes
-back as its graph asks, and where it does is a matter of its graph alone: not of the clock, the machine, or where it was stopped. To N=1,024 (`LARGEST`); above that a change costs too much. 150 was set by measuring what a change costs against the vector engine on the eight laws of the dex and of the Custom page
-that keep edges: the two are level at one move in 60 to 260 times the nodes.
+**When a run goes over.** From 1,000 sweeps on, at eight sweeps fixed beforehand in every doubling (`looks`), the chance that the next move is taken is worked out from the graph. Where the study's engine would refuse more moves before the next one than weighing one change is worth, the run goes on to the next look without
+refused moves, else by the study's engine. So a run goes over and comes back as its graph asks, and where it does is a matter of its graph alone: not of the clock, the machine, or where it was stopped. To N=1,024 (`LARGEST`); above that a change costs too much.
+
+**What a change is worth** (`tries_a_change`) is told from the law and the graph's size and density alone: 40 moves a node, or 8 times the square of the mean degree where the law counts squares (once the square where it does not), whichever is more. It was set on 247 graphs of 27 laws, N=64 to 1,024, mean degree
+0.2 to 28, from what a change and the vector engine took on each. It is a rule of thumb: for a law like `a283415b` (degree 4, 128 moves a node) the two are level at 65 to 125, but over all laws it can be off by ten times either way. That costs little, since it matters only near the line; in a run that waits long, the chance lies
+far below it. A single line of 150 moves a node for every graph, tried first, was off by 30 times on dense graphs that count squares. A graph is weighed at all only where the stretch to the next look is two such changes long (`WEIGHED_IN`), so weighing cannot come to more than about what the engine would have spent.
+
+**A graph is weighed once** (`alive` in `quiet_moves.c`): the moves held are kept from one look to the next and from one stretch to the next, and a graph that has not changed is not weighed again; for a graph with many moves open the weighing stops as soon as their sum tells that it is not quiet. Before that, four runs of the
+trial that take 1 to 5 s now took 8 to 54 s, nearly all of it weighing the same graph again. A stop is heard while a graph is weighed.
 
 | N | one change (`a283415b`, one core of the sandbox) | the same time on the vector engine |
 |---|---|---|
@@ -990,7 +996,7 @@ that keep edges: the two are level at one move in 60 to 260 times the nodes.
 bit: `rung_terminal.quiet` names the contract and the sweep it began at, the chain's row carries it (`quiet_from_sweep`), and the dex's check passes such a chain by where it compares move by move and still compares how it ends. A refused try is counted by its share, not drawn: what a record says it proposed and
 refused in that stretch is the expected number, what it took is exact.
 
-**No run ends for standing still.** Under 199 and 200 a run ends once it took no move for as long as it had run before (`settled`, "quiet"). On `a283415b` at N=64 that ended 4 of 57 seeds above the lowest energy its law allows, their next change due within about as many sweeps as they had waited. Under
+**No run ends for standing still.** Under 199 and 200 a run ends once it took no move for as long as it had run before (`settled`, "quiet"). On `a283415b` at N=64 that ended 4 of 57 seeds, and 4 of 80 fresh ones, above the lowest energy its law allows, their next change due within about as many sweeps as they had waited. Under
 `limits.quiet_phase` such a run goes on, twice as far each time (`to_its_end`), while its graph has a move it can take and stands above that energy, to 7 x 10^13 tries: a wait costs nothing now. 48 of 48 fresh seeds from four starts then ended on it, in 3 to 28 s each, where the vector engine takes up to about half an hour (33 million sweeps).
 A graph with no move left ends at once, as before. The rule itself (`scaleflow/settled.py`) is frozen and unchanged: what goes on is decided in the layer around it.
 

@@ -11,12 +11,17 @@ Yes, and it is worth it. Late in a run the engine is asked millions of times for
 
 - **The engine without refused moves** (`research/quiet_moves.py`) works out the chance of every move the graph can take, draws how many tries go by before the next one, and makes it. It is the engine's own law of motion: every chance equals the engine's by a full count on 16 random laws, and it stands at each of the
   1,024 graphs of five nodes as often as its energy says.
-- **One change costs** 1 to 4 ms at N=64, 5 to 13 at 256, 32 to 86 at 1,024 and 700 to 850 at 4,096 (one core of the sandbox). So it pays only where moves are rare: measured on the eight laws that keep edges, from one move in 60 to 260 times the nodes on. A run goes over under one in 150 times its nodes, looked at eight
-  times in every doubling of its sweeps, and comes back when its graph gets busy. To N=1,024; above that a change costs too much yet.
+- **One change costs** 1 to 4 ms at N=64, 5 to 13 at 256, 32 to 86 at 1,024 and 700 to 850 at 4,096 (one core of the sandbox). So it pays only where moves are rare, and the denser the graph the rarer: for `a283415b` from one move in about
+  100 times the nodes on. The line is told from the law and the graph (measured on 247 graphs of 27 laws), a run is looked at eight times in every doubling of its sweeps, and it comes back when its graph gets busy. To N=1,024; above that a change costs too much yet.
 - **Where it goes over depends on its graph alone**, not on the clock or the machine, so a run stopped, saved, taken up again or filmed is the same run to the bit.
 - **The mix is named.** A record says at which sweep its run first went quiet (`quiet_from_sweep`). From there on it is another run of its seed than the dex's record of it, so the dex's check compares how it ends and not move by move.
 
-**What it gives**, on `a283415b` at N=64: 48 fresh seeds from four starts ended on the lowest energy the law allows, each in 3 to 28 s. The vector engine alone took 520 s for one of them, and needs one to eight million sweeps for most.
+**What it gives**, on `a283415b`:
+
+- **N=64**: 48 fresh seeds from four starts ended on the lowest energy the law allows, each in 3 to 33 s. The vector engine alone took 520 s for one of them, and needs one to eight million sweeps for most.
+- **N=256, from the empty graph**: one seed ended there too, as a closed square sheet: 256 nodes of four links each, one piece, 256 squares, d_s 2.05 and d_V 1.98. No page of this project names another graph that grew a second dimension from nothing past N=64. It took 4.2 billion sweeps in all, 13 to 15 minutes on one core; at the pace
+  1145 has on the operator's machine that would be almost four days. One seed is no rule: 201 says what the others do.
+- **It costs nothing where it does not help.** The first way of deciding when to go over weighed dense graphs, and graphs at rest, again and again: four runs of the trial took 8 to 54 s for what takes 1 to 5 s now.
 
 ## What 200 gets wrong
 
@@ -39,6 +44,7 @@ Its reader is `tools/study_201_reading.py`.
   25 now.
 - **It settles at its end** (08:05): after the last move the graph stands and its drawing moves on for four seconds, until it is at rest. No sweep is added.
 - **Small pieces are drawn small.** A largest piece of a few nodes used to fill the picture.
+- **The time told for a video** counts its whole run. It counted the last stretch only: 0.2 s for a run of 13 minutes.
 - A video made before is offered again and stays until the new one takes its place.
 
 ## The law's page
@@ -47,6 +53,7 @@ Its reader is `tools/study_201_reading.py`.
 
 ## The Custom page
 
+- **A stop there ends the runs under way too.** It let go of the waiting ones only, and a run has no length any more, so two runs of a law that had been stopped held both workers of the trial.
 - **The search finds laws by any part of their name.** It wanted a whole name, so `babe` found nothing.
 - **Save, save all, upload** (08:12, 08:15): a law as a `.json` that can be put into any folder's `import/`; upload takes such a file, a bare spec, or the file a law's page saves.
 - **A law that ends as no other does joins the dex's list by itself** (08:15), once all its starts have settled at N=1,024: it is written to `import/` as `hand_crafted_<its short id>.json` and gets the dex's runs. At N=64 and 256 nearly all laws end alike, so nothing is told there.

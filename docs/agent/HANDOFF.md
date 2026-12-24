@@ -37,6 +37,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 
 - **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line; most empty the graph, fill it to the cap or melt the lattices; a
   lattice start is sometimes kept. "Nothing grows" is said of these laws *under these moves*: no run from empty reaches the square lattice though it is the lowest energy of law P1 (854, 923 to 945).
+- **Law `a283415b` does make a sheet from nothing, given the time** (1146's trial of study 201): from every start at N=64, and from empty at N=256, one seed: every node of four links, 512 edges, 256 squares, one piece, d_s 2.05, d_V 1.98. It got there between 1.7 and 3.4 billion sweeps, where the operator's videos of 35 million stood at -3.90 and -3.94 a node. What the other starts and seeds do at 256, and any at 1,024, is 201's to say.
 - **A budget ended a third of the seeds of some starts while they still moved** (196's law 60c6 at N=64; 21 of its first 100 laws lost a start so): let go on, all came to rest. From 1135 they go on, from 1144 no budget ends them.
 - **The balance of a law's couplings tells how it ends in 78% of 822 laws with nothing fitted** (2026-12-22, `docs/ROADMAP.md`, "Whether the terms decide the ending"): the degree at which a node's
   energy is least is 0 (it empties), 1 (pieces), 2 (strings) or 3 and more (a web). 1140 tells each start by itself, right for 82% (`research/ends_told.py`), and says which terms make which end (`classes/links.py`).

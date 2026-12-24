@@ -41,7 +41,7 @@ def _folder(dsn):
     law = study_map._insert(repo, campaign, json.loads(json.dumps(SPEC)))
     end = F.end_of(_ran(), N)
     job = f"film-test-{law[:8]}"
-    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.25, "accepted_moves": 100,
+    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.05, "whole_seconds": 0.25, "accepted_moves": 100,
                "final": {"edge_count": end["edges"], "peak_edge_count": end["edges"] + 2, "max_degree": end["max_degree"]},
                "parts": {"moves": SWEEPS * N}},
               {"start": "given", "init": "family_random_mean_degree_4.5", "termination": "certified", "seconds": 0.5,
@@ -75,7 +75,7 @@ def test_a_film_is_asked_for_a_run_of_the_folder_queued_once_and_made_by_a_slot(
         assert films.ask(repo, law=law, n=N, start="square")["refused"].startswith("no run of this law from the square start")
         asked = films.ask(repo, law=law, n=N, start="empty", stages=10)
         assert asked["asked"] and asked["status"] == films.SUBMITTED and asked["price"]["fits"]
-        assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's run that is replayed"
+        assert asked["price"]["replay_seconds"] == 0.25, "the seconds of the one start's whole run that is replayed, not those of its last stretch"
         waits = films.making(repo)[0]
         assert waits["expected"] is None and waits["waits"]["said"] == films.NOT_TIMED, "no film made here yet: no time is said"
         assert films.ask(repo, law=law, n=N, start="empty", stages=10)["asked"] is False, "asked once, queued once"

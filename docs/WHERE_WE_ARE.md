@@ -47,7 +47,7 @@ from its record, over 99,403 runs whose counts all add up (1124's notes have the
 620 of them are now read at N=65,536, where 222 were before.
 
 **No law makes a space.** Of 10,000 blind laws of study 193, every one that grows anything from empty or random grows a line. Most laws empty the graph, fill it
-to the cap or melt the lattices; some keep a lattice they were given. 194 says the same.
+to the cap or melt the lattices; some keep a lattice they were given. 194 says the same. **One law does, given the time** (1146, in the sandbox): `a283415b` ends as a closed square sheet from every start at N=64, and from the empty graph at N=256 (one seed: 256 nodes of four links, one piece, d_s 2.05), after some 2 to 3 billion sweeps.
 
 **The list of behaviours is short.** A start empties, keeps its lattice, makes a line, does something else, or fills; no sixth was seen (194's S3). Over the
 eight starts together, ten combinations hold 97.2% of 6,553 blind laws.

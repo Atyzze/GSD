@@ -623,7 +623,7 @@ into `import/`. 200 may be stopped first and kept. `python3 tools/study_201_read
 **A file taken out of `import/`** takes its laws out of the work: from 1146 on their waiting runs are let go too and the ones under way end (until then the 13 laws above kept 312 runs waiting at N=64 alone). What they have run stays. Put back, the file's laws go on where they were.
 
 **The Custom page** (1143; its files from 1146): write a law from any other, and "save" gives it as a `.json` that can be put into any folder's `import/`; "save all" gives every law written here in one file. "upload" opens such a file, or the file a law's page saves. The search field finds a law by any part of its name:
-`babe` finds `a283415b`. Run at N=1,024 from every start, a law that ends as no law of the dex does joins the dex's list by itself, by a file `hand_crafted_<short id>.json` in `import/`; take the file out and it leaves again.
+`babe` finds `a283415b`. Run at N=1,024 from every start, a law that ends as no law of the dex does joins the dex's list by itself, by a file `hand_crafted_<short id>.json` in `import/`; take the file out and it leaves again. "stop" lets go of a law's waiting runs and ends those under way.
 
 **Is the zone being mapped?** (884) The Map page, under the law in focus: the first line says how long it has been
 in focus, how many of its laws are read (in the last hour, and when the last was) and about how much work is left at

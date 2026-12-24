@@ -19,9 +19,11 @@ order of what it would save:
 - **Past N=1,024.** A change costs about 1.5 ms at N=64, 5 at 256, 32 at 1,024 and 700 at 4,096, on the sandbox. At 4,096 nearly all of it is the swaps of two edges far from each other, each held by itself: their chance depends on the two edges' losses alone, and those take few values, so they can be
   counted by pairs of losses. Then `quiet_phase.LARGEST` can rise.
 - **Graphs seen before.** At N=64 half the changes lead back to a graph held in memory; at N=256 one in fifty, because places far apart change on their own. A memory of places rather than of whole graphs would find them.
+- **When a run goes over.** The line is told from the law and the graph's size and density, and is off by up to ten times for some laws (`quiet_phase.tries_a_change`). The work of weighing one graph, counted as it is weighed, would tell it better, if it can be made not to depend on how the run was cut.
+- **A seed pressed for has no end and gives way to nothing.** On the Custom page a stop ends a law's runs (1146); on a law's page a pressed seed that takes days cannot be taken back.
 - **The end by its share.** A run that wanders between a few graphs above the lowest energy still ends by the share of its moves taken ("level"); with the chance of each move known it could be told whether a way down is open.
 
-**Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 and above.
+**Read first, if a log of 201 or 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
 
 **What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
 engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days

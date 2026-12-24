@@ -328,6 +328,13 @@ def expected(found: dict | None, n: int, stages: int, replay: float) -> dict | N
                          "measured": int(n) in sizes}}
 
 
+def replay_seconds(repo, record: dict) -> float:
+    kept = repo.conn.execute("SELECT chains_json FROM seed_chains WHERE job_id=? LIMIT 1", (str(record["job_id"]),)).fetchone()
+    chains = json.loads(kept["chains_json"]) if kept is not None else []
+    whole = next((chain.get("whole_seconds") for chain in chains if str(chain.get("start")) == str(record.get("start"))), None)
+    return round(float(whole or record.get("seconds") or 0.0), 3)
+
+
 def price(repo, record: dict, *, stages: int | None = None) -> dict:
     from graph_scale_dynamics.research import film as F
     stages = int(stages or F.STAGES)
@@ -337,11 +344,10 @@ def price(repo, record: dict, *, stages: int | None = None) -> dict:
     seed_bytes = seed_peak_bytes(repo, str(record["job_id"]))
     need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), F.drawn_of(made), seed_bytes)
     room = room_bytes(repo)
-    replay = round(float(record.get("seconds") or 0.0), 3)
     peak = int(record.get("peak_edges") or record.get("final_edges") or 0)
     return {"n": n, "stages": made, "bytes": need, "seed_bytes": seed_bytes, "room_bytes": room, "fits": need <= room,
             "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), F.drawn_of(made)),
-            "replay_seconds": replay}
+            "replay_seconds": replay_seconds(repo, record)}
 
 
 def _gib(value: int) -> str:
