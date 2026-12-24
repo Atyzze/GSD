@@ -13,14 +13,14 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 ## 1145: the quiet phase
 
-1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, nearly all of them refused moves.
+1144 took the budget away, and the hours now go where a chain waits: `a283415b` at N=64 takes one to eight million sweeps, once 33, nearly all of them refused moves.
 
 **An engine for the quiet phase** (the operator, 20:15: "once we are in the quiet phase, ... perhaps we can swap out engines to one thats is optimized for that kind of work? where the majority of moves is rejected?"). Measured on
 `a283415b` on 2026-12-24, before either way was built:
 
 - **Every move it takes late is a swap.** From the random start, seed 1, at N=64: in the doubling to 512,000 sweeps, which ended on the lowest energy, it took 712 swaps of 2.2 million tried, and none of 13.9 million additions and
   deletions. Nine in ten of the swaps it took in the whole run changed the energy by nothing. So it does not wait for a rare rise: it wanders over graphs of one energy until it finds the way down.
-- **How long it waits**: 20,900 moves tried for one taken at N=64 (128,000 to 256,000 sweeps, seed 2), 11,300 at N=256 (32,000 to 64,000), 3,800 at N=1,024 (8,000 to 16,000), and at each size more as the run goes on. At about half a microsecond a try that is
+- **How long it waits**: 20,900 moves tried for one taken at N=64 (128,000 to 256,000 sweeps, seed 2), 11,300 at N=256 (32,000 to 64,000), 3,800 at N=1,024 (8,000 to 16,000). At N=64 the wait no longer grows from doubling to doubling; at the larger sizes it still did. At about half a microsecond a try that is
   10, 6 and 2 milliseconds for one move taken.
 - **The sampler without refusals that is in the tree does not do it.** `research/heat_bath.py` adds and deletes and never swaps: from the random start and the empty one, three seeds each, it stood at -3.59 to -3.81 a node after a minute
   of one core each, where the engine reaches -4.0. This page called it the same law of motion until now; it is not.
