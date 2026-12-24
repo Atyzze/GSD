@@ -238,8 +238,12 @@ check('1081, 1091: a start at a size is one cell: its time a seed, the memory a 
     if (!String(ran.attributes.title).includes(want)) throw new Error(`1081: the cell does not keep "${want}" for a pointer resting on it: ${ran.attributes.title}`);
   }
   const barsOf = (cell) => nodesWhere(cell, (n) => String((n.attributes || {}).class || '').split(/\s+/).includes('rung-seed'));
-  if (barsOf(ran).map((n) => n.attributes['data-seed']).join(' ') !== '8' || !String(barsOf(ran)[0].attributes.title).includes('seed 8 of bcc: waiting for a worker') || /random|bcc/.test(text(ran))) {
-    throw new Error(`1094: a seed not read yet is a bar in its own start's cell, with no name beside it: ${barsOf(ran).map((n) => n.attributes.title).join('|')}`);
+  const countOf = (cell) => nodesWhere(cell, (n) => String((n.attributes || {}).class || '').split(/\s+/).includes('start-count')).map(text).join('|');
+  if (barsOf(one).map((n) => n.attributes['data-seed']).join(' ') !== '8' || countOf(one) || !String(barsOf(one)[0].attributes.title).includes('seed 8 of bcc: waiting for a worker') || /random|bcc/.test(text(one))) {
+    throw new Error(`1094: of three seeds at the most, one not read yet is a bar in its own start's cell, with no name beside it: ${barsOf(one).map((n) => n.attributes.title).join('|')}`);
+  }
+  if (barsOf(ran).length || countOf(ran) !== '1 waiting' || /random|bcc/.test(text(ran))) {
+    throw new Error(`1150: of more than three seeds a cell counts those not read yet and draws no bar: ${countOf(ran)} | ${barsOf(ran).length}`);
   }
   const ahead = sandbox.startCell(START_PAGE, bcc, rows.get(16384), 16384, null);
   const memory = nodesWhere(ahead, (n) => String((n.attributes || {}).class || '').includes('size-memory'))[0];
@@ -1389,11 +1393,6 @@ async function pageChecks() {
       words: { empty: 'dark', given: 'dark', square: 'another', triangular: 'dark', cubic: 'dark', bcc: 'kept', fcc: 'dark', tesseract: 'dark' },
       did: {}, projection_916: 'changes square, keeps bcc', anchors: { square: null, bcc: 'd3' }, unsettled: ['fcc'],
       rule: "a law's class is the word each of its eight starts ends as where that word is the same one size up" },
-    curves: { bcc: [{ n: 4096, d_s: [3.01, 0.04], d_V: [3.1, 0.05], d_B: [null, null], d_w: [2.02, 0.03], mean_degree: 8.0, giant_fraction: 1,
-                      control: { n: 4096, d_s: 2.97, d_V: 3.04, d_B: null, d_w: 2.0 } },
-                    { n: 1024, d_s: [2.9, 0.05], d_V: [3.0, 0.06], d_B: [null, null], d_w: [2.0, 0.04], mean_degree: 8.0, giant_fraction: 1, control: null }],
-              square: [{ n: 4096, d_s: [2.01, 0.02], d_V: [2.2, 0.05], d_B: [null, null], d_w: [2.1, 0.03], mean_degree: 4.4, giant_fraction: 1,
-                         control: { n: 4096, d_s: 1.98, d_V: 2.05, d_B: null, d_w: 2.0 } }] },
     scores: { frozen: { score: 27, of: 27, parts: {}, said: 'the score a law was recorded with' },
       makes: { score: 2.5, of: 26, parts: { square: 2, given: 0.5 }, late: [], said: 'what a law makes or changes' } },
     zones: [{ how: 'its centre', label: 'S182-C8-G94', region: 'Z6', stage: 'mapped', edges: 2, held: 1, held_to: null,
@@ -1580,11 +1579,7 @@ async function pageChecks() {
   ['square another', 'bcc kept d3'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`951: each start's outcome is not beside the class: "${wanted}" in ${placeText}`);
   });
-  const curveTables = nodesWhere(place[0], (n) => hasClass(n, 'start-curves'));
-  if (curveTables.map((n) => n.attributes['data-start']).join(' ') !== 'square bcc') throw new Error(`951: each start's curves are not drawn in the starts' order: ${curveTables.map((n) => n.attributes['data-start']).join(' ')}`);
-  ['2.01 \u00b1 0.02', '(1.98)', '2.90 \u00b1 0.05', '3.01 \u00b1 0.04', '(2.97)', '8.000'].forEach((wanted) => {
-    if (!placeText.includes(wanted)) throw new Error(`951: a start's reading or its control lattice is not on the page: "${wanted}" in ${placeText}`);
-  });
+  if (nodesWhere(place[0], (n) => hasClass(n, 'start-curves') || hasClass(n, 'law-start-curves')).length || placeText.includes('each start over N')) throw new Error('1150: the table of each start over N is gone from the page');
   const className = nodesWhere(place[0], (n) => hasClass(n, 'place-class-name'))[0];
   ['its eight starts at N=4,096', 'on a threshold, classed as recorded: bcc', 'read by scheme 915'].forEach((wanted) => {
     if (!className || !String(className.attributes.title).includes(wanted)) throw new Error(`944: the class's name does not keep "${wanted}" for a pointer resting on it`);
@@ -1776,8 +1771,8 @@ async function pageChecks() {
   }
   const seedsHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && hasClass(n, 'seeds-read-head'))[0];
   if (!String(seedsHead.attributes.title).startsWith('the runs kept at this size, every start\u2019s seeds added up')) throw new Error(`1122: the seeds heading says what it counts: ${seedsHead.attributes.title}`);
-  const whose = ['empty', 'given', 'bcc'].map((start) => `${start}:${nodesWhere(at(4096, start), (n) => hasClass(n, 'rung-seed')).map((n) => n.attributes['data-seed']).join(',')}`).join('|');
-  if (whose !== 'empty:0,1|given:|bcc:8') throw new Error(`1123: a seed under way has its bar in the column of its own start and in no other: ${whose}`);
+  const whose = ['empty', 'given', 'bcc'].map((start) => `${start}:${nodesWhere(at(4096, start), (n) => hasClass(n, 'rung-seed')).length}${nodesWhere(at(4096, start), (n) => hasClass(n, 'start-count')).map((n) => ` ${n.attributes['data-start-count']} ${n.textContent}`).join('')}`).join('|');
+  if (whose !== 'empty:0 2 1 running, 1 to probe|given:0|bcc:0 1 1 waiting') throw new Error(`1123, 1150: a seed under way is counted in the column of its own start and in no other: ${whose}`);
   const bccHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && n.attributes['data-start'] === 'bcc')[0];
   if (!String(bccHead.attributes.title).includes('a seed of it fits the push’s room to N=4,096')) throw new Error(`1129: a start’s heading says how far it reaches: ${bccHead.attributes.title}`);
   const paperRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizePaperRow')[0];
@@ -1865,6 +1860,12 @@ async function pageChecks() {
   if (presses(filmed)['all:64'] || presses(filmed)['all:65536'] || JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', every_seed: true, law: id, n: 4096 })) throw new Error(`1150: a size with seeds left asks for them alone: ${JSON.stringify(posted[posted.length - 1])}`);
   await seedAt(filmed, 'film:bcc:4096:8').onclick(); await settle();
   if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', law: id, n: 4096, start: 'bcc', seed: 8 })) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(posted[posted.length - 1])}`);
+  const drawnSeeds = placePayload.films.seeds;
+  placePayload.films.seeds = [...drawnSeeds, ...[20, 21, 22].map((number) => seed(4096, 'bcc', number)), ...[1, 2, 3].map((number) => seed(4096, 'empty', number))];
+  const many = nodesWhere(await filmPage(), (n) => hasClass(n, 'videos-none-start') && n.tagName === 'DETAILS');
+  if (many.length !== 1 || many[0].attributes['data-start'] !== 'bcc' || !String(many[0].children[0].textContent).includes('bcc: 4 seeds')) throw new Error(`1150: more than three seeds of a start without a video are a number to open, not a row of buttons: ${many.map((n) => n.textContent).join('|')}`);
+  placePayload.films.seeds = drawnSeeds;
+  filmed = await filmPage();
   byId(filmed, 'videosFold').onclick();
   filmed = await filmPage();
   if (nodesWhere(filmed, (n) => n.tagName === 'VIDEO').length || byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'false') throw new Error('1150: the box folds into its first line');

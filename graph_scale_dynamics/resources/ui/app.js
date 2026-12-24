@@ -494,7 +494,8 @@ function liveProbeBar(timings, elapsed, ended){
 }
 function livePhaseHtml(lease){
   const k=LIVE_KIND[lease.kind==='graph'&&lease.job.phase==='committing'?'commit':lease.job.joins?'joins':lease.kind];
-  return `<span class="lease-verb ${lease.kind}" title="${esc(k.title)}">${esc(k.verb)}</span>`;
+  const verb=`<span class="lease-verb ${lease.kind}" title="${esc(k.title)}">${esc(k.verb)}</span>`;
+  return lease.kind==='graph'&&lease.job.job_id?`<a class="lease-watch" href="${esc(SYS.route('/run/'+encodeURIComponent(lease.job.job_id)))}" title="watch this run: its graph as it was last saved, its curves, a video so far">${verb}</a>`:verb;
 }
 function liveSeedHtml(lease){
   if(lease.job.joins) return '';

@@ -148,7 +148,7 @@ def test_a_law_whose_runs_take_far_too_long_is_given_up_its_runs_ended_and_the_e
         assert entry["phase"] == fleet.E.DONE and entry["given_up"] and 4.6 <= side["held_to"] <= 5.0 < side["lost_at"] <= 5.25
         left = repo.conn.execute("SELECT status, COUNT(*) AS k FROM jobs WHERE candidate_id=ANY(?) AND n=64 GROUP BY status", (list(entry["given_up"]),)).fetchall()
         assert {str(row["status"]) for row in left} == {"cancelled"}
-        assert all(entry["given_up"][law]["late"] > 0 for law in entry["given_up"])
+        assert any(one["late"] > 0 for one in entry["given_up"].values()) and all(one["yes"] == 0 or one["late"] > 0 for one in entry["given_up"].values())
     finally:
         repo.close()
 
@@ -171,7 +171,8 @@ def test_no_older_study_asks_for_it(isolated_postgres_schema, tmp_path):
 
 
 def test_a_free_worker_takes_its_runs_after_a_press_and_before_the_dex_s_own(isolated_postgres_schema, tmp_path, monkeypatch):
-    from graph_scale_dynamics.operations import hand_crafted
+    from graph_scale_dynamics.db.lane_yield import ENDED_REASON, mode_yield_reason
+    from graph_scale_dynamics.operations import hand_crafted, modes
     from graph_scale_dynamics.operations import law_edges as E
     from graph_scale_dynamics.scheduling import pressed
     from graph_scale_dynamics.services.worker import main as W
@@ -189,6 +190,23 @@ def test_a_free_worker_takes_its_runs_after_a_press_and_before_the_dex_s_own(iso
         while (job := W.claim_simulation_for_owner(repo, f"w{len(taken)}", said)) is not None and str(job["requested_by"]).startswith(E.BY):
             taken.add(str(job["job_id"]))
         assert len(taken) == 64 and E.waiting(repo) == []
+        for mode in (modes.BLIND, modes.ZONE):
+            repo.set_flag(modes.FLAG, json.dumps({"mode": mode, "campaigns": ["another"]}))
+            assert mode_yield_reason(repo, second) is None, "it does not give its slot to the work of the mode it was taken before"
+            assert mode_yield_reason(repo, dict(second, requested_by="decider"))
+        repo.set_flag(modes.FLAG, json.dumps({"mode": modes.PUSH, "campaigns": ["another"], "laws": ["x"]}))
+        assert mode_yield_reason(repo, second), "but to the operator's push it does"
+        repo.set_flag(modes.FLAG, json.dumps({"mode": modes.BLIND, "campaigns": ["another"]}))
+        monkeypatch.setattr(modes, "first_campaigns", lambda _mode: ("another",))
+        monkeypatch.setattr(pressed, "waiting", lambda *_a, campaigns=None, **_k: [{"job_id": "x"}] * 3 if campaigns else [])
+        monkeypatch.setattr(pressed, "free_workers", lambda *_a: 0)
+        assert pressed.makes_room(repo) == [], "nor does it make room for the runs of the campaign the fleet turns to first"
+        repo.conn.execute("UPDATE jobs SET requested_by='decider' WHERE job_id=?", (str(second["job_id"]),))
+        assert [row["job_id"] for row in pressed.makes_room(repo)] == [str(second["job_id"])]
+        repo.set_flag(modes.FLAG, "")
+        third = next(job for job in taken if job != str(second["job_id"]))
+        assert mode_yield_reason(repo, dict(second, job_id=third)) is None and repo.end_runs([third], reason="late") == 1 and repo.end_runs([], reason="late") == 0
+        assert mode_yield_reason(repo, dict(second, job_id=third)) == ENDED_REASON and mode_yield_reason(repo, dict(first, job_id=third)) == ENDED_REASON, "a run that was ended frees its worker at the next look, pressed for or not"
     finally:
         repo.close()
 

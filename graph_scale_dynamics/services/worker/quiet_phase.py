@@ -419,6 +419,10 @@ class QuietPhase:
         part["parts"]["moves"] += done - at
 
 
+def in_place_of(runner, one_shot: dict | None):
+    return QuietPhase(runner, one_shot[KEY]) if asked(one_shot) else runner
+
+
 def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
     from graph_scale_dynamics.services.worker import random_sources
@@ -497,4 +501,4 @@ def simulate_of(name: str, one_shot: dict | None, plain=None):
     return over(name, one_shot[KEY]) if asked(one_shot) else plain or R.simulate_of(name)
 
 
-__all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]
+__all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "in_place_of", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

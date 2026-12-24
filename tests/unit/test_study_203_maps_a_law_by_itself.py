@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from graph_scale_dynamics.operations import study_design as SD
+from tests.unit.test_the_edges_of_a_law_are_walked_out_to_and_halved import _spec as law_of
 
 ROOT = Path(__file__).resolve().parents[2]
 READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
@@ -24,13 +25,17 @@ def _spec(at: int) -> dict:
 def test_203_is_202_with_no_list_of_seeds_and_the_edges_asked_for():
     from graph_scale_dynamics.operations import law_edges
     from graph_scale_dynamics.scheduling.campaign import validate_campaign
+    from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
+    from graph_scale_dynamics.services.worker import quiet_phase
     was, now = SD.design_for(ROOT, "202"), SD.design_for(ROOT, "203")
     assert {key for key in set(was) | set(now) if was.get(key) != now.get(key)} == {"study", "name", "question", "decided", "limits", "campaigns", "search_seeds", "listed", "dex", "path", "sha256"}
-    assert {key: value for key, value in now["limits"].items() if was["limits"].get(key) != value} == {law_edges.KEY: "gsd-law-edges-1"} and set(was["limits"]) < set(now["limits"])
+    assert {key: value for key, value in now["limits"].items() if was["limits"].get(key) != value} == {law_edges.KEY: "gsd-law-edges-1", quiet_phase.KEY: quiet_phase.SOONER} and set(was["limits"]) < set(now["limits"])
     assert now["law_budget"] == 0 and [entry["kind"] for entry in now["campaigns"]] == [SD.BLIND] and "listed" not in now
     few = _spec(1)
     assert few["engine"]["policy"]["base_sizes"] + few["engine"]["policy"]["deep_sizes"] == [64, 256] and SD.verify_level(now) == 256 and SD.verify_level(was) == 1024
     assert validate_campaign(_spec(0)) == validate_campaign(few) == []
+    policy = {n: one_shot_policy(few, n, BABE, law_of()) for n in (64, 256)}
+    assert all(one[quiet_phase.KEY] == quiet_phase.SOONER for one in policy.values()) and policy[64]["probe_share_along"] == 0.0 and "probe_share_along" not in policy[256]
 
 
 def _entry(**more) -> dict:

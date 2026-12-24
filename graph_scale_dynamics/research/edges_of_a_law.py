@@ -9,7 +9,7 @@ from graph_scale_dynamics.dsl.dsl import fingerprint, normalize
 
 CONTRACT = "gsd-law-edges-1"
 SEEDS, AGAIN, SURE_SEEDS = 4, 8, 16
-HALF, STEADY = 0.5, 0.9
+HALF, STEADY, NONE_OF = 0.5, 0.9, 6
 HALVINGS, CLOSE, FIGURES = 5, 0.04, 4
 OUT, OFF = (1.15, 1.4, 2.0, 4.0), (0.85, 0.6, 0.3, 0.0)
 SHARE_UP, SHARE_DOWN, SHARE_CLOSE, SHARE_MOST = (0.15, 0.4, 0.7, 0.95), (0.6, 0.3, 0.0), 0.03, 0.98
@@ -136,6 +136,10 @@ def observed(tally: Tally) -> tuple[str | None, float]:
         return None, 0.0
     word, count = tally.words.most_common(1)[0]
     return word, count / tally.ended()
+
+
+def none_does(tally: Tally, word: str) -> bool:
+    return tally.ended() >= NONE_OF and not tally.words[word]
 
 
 def standing(tally: Tally | None, word: str, starts: int, seeds: int = SEEDS) -> str:
@@ -274,5 +278,5 @@ def fastest(tallies: dict[str, Tally], word: str, laws, enough: int) -> list[tup
     return sorted(found, key=lambda one: one[1])
 
 
-__all__ = ["AGAIN", "Axis", "CONTRACT", "CURVED", "FLAT", "HELD", "LATE", "LOST", "OPEN", "ASK", "ROUNDS", "SAID", "SEEDS", "SPHERES", "STEADY", "SURE_SEEDS", "Tally", "Walk", "all_closed", "axes", "best_values", "between", "fastest", "first_tries",
+__all__ = ["AGAIN", "NONE_OF", "none_does", "Axis", "CONTRACT", "CURVED", "FLAT", "HELD", "LATE", "LOST", "OPEN", "ASK", "ROUNDS", "SAID", "SEEDS", "SPHERES", "STEADY", "SURE_SEEDS", "Tally", "Walk", "all_closed", "axes", "best_values", "between", "fastest", "first_tries",
            "next_tries", "observed", "rounded", "slow_sweeps", "standing", "told", "with_values", "word_of"]

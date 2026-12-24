@@ -25,14 +25,14 @@ def _engine(rules):
         def run(spec, n, seed, **given):
             by = R.maker_of(name, seed)
             runner, draws = R.runner_of(by)
-            inner = Q.QuietPhase(runner) if Q.asked(rules) else runner
+            inner = Q.in_place_of(runner, rules)
             return E.run_simulation(spec, n, seed, chain_runner=RS.runner_for(seed, wrapped(inner), draws, by), **given)
         return run
     return lambda seed: SimpleNamespace(run_simulation=Q.simulate_of(R.maker_of(name, seed), rules), with_runner=with_runner)
 
 
 @pytest.mark.parametrize("seed", [3, RS.PHILOX_FROM + 3], ids=["the Mersenne Twister", "Philox"])
-@pytest.mark.parametrize("rules", [{}, {Q.KEY: Q.CONTRACT}], ids=["every move made", "refused moves left out"])
+@pytest.mark.parametrize("rules", [{}, {Q.KEY: Q.CONTRACT}, {Q.KEY: Q.SOONER}], ids=["every move made", "refused moves left out", "left out sooner"])
 def test_a_run_stopped_between_two_sweeps_is_the_same_run_from_wherever_it_was_taken_up(rules, seed):
     engine = _engine(rules)(seed)
     for moves in (N * 700 + 13, N * 6000 + 1):
@@ -65,3 +65,12 @@ def test_its_last_picture_names_the_sweep_its_file_does():
 def test_a_graph_s_digest_is_its_links_and_not_their_order():
     assert F.graph_digest([(1, 2), (0, 3)]) == F.graph_digest([(3, 0), (2, 1)]) != F.graph_digest([(1, 2), (0, 2)])
     assert F.graph_digest([]) != F.graph_digest([(0, 1)])
+
+
+@pytest.mark.parametrize("sweep", [5, 40])
+def test_a_run_saved_between_two_of_its_first_sweeps_still_has_its_opening(sweep):
+    chain = F.Chain(LAW, 64, 1, "empty", None)
+    stages = [chain.to(at) for at in (1, 2, 4)] + ([chain.to(sweep)] if sweep > 5 else [])
+    last = chain.until(64 * sweep + 60)
+    run = F.with_its_opening(LAW, chain, [*stages, last])
+    assert run[-1] is last and [stage["sweeps"] for stage in run] == sorted({stage["sweeps"] for stage in run})

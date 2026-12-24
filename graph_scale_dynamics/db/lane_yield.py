@@ -31,19 +31,30 @@ def lane_yield_reason(repo, job: dict) -> str | None:
 
 
 MODE_YIELD_REST_SECONDS = 60
+ENDED_REASON = "ended before its own end: its worker goes on with the next"
+
+
+def ended_reason(repo, job: dict) -> str | None:
+    if not job.get("job_id") or getattr(repo, "conn", None) is None:
+        return None
+    row = repo.conn.execute("SELECT 1 AS over FROM jobs WHERE job_id=? AND status='cancelled'", (str(job["job_id"]),)).fetchone()
+    return ENDED_REASON if row is not None else None
 
 
 def mode_yield_reason(repo, job: dict) -> str | None:
     from graph_scale_dynamics.scheduling import longer_runs, pressed
-    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None or pressed.is_pressed(job):
+    if str(job.get("kind") or "simulate") != "simulate" or job.get("n") is None:
         return None
+    ended = ended_reason(repo, job)
+    if ended is not None or pressed.is_pressed(job):
+        return ended
     return _mode_reason(repo, job) or pressed.room_reason(repo, job) or longer_runs.makes_way(repo, job)
 
 
 def _mode_reason(repo, job: dict) -> str | None:
-    from graph_scale_dynamics.operations import modes, to_the_end
+    from graph_scale_dynamics.operations import law_edges, modes, to_the_end
     mode = modes.here(repo)
-    if mode is None or (mode["mode"] != modes.PUSH and to_the_end.is_carried(job)):
+    if mode is None or (mode["mode"] != modes.PUSH and (to_the_end.is_carried(job) or law_edges.is_its(job))):
         return None
     if str(job.get("campaign_id")) not in {str(c) for c in mode["campaigns"]}:
         return MODE_YIELD_REASON

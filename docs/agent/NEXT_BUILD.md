@@ -13,21 +13,19 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 ## 1151 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. Ready and not yet in: 176 (the operator's work first), 180 (the videos' box). A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). Ready and next: 176 (the operator's work first), then 181 (the blob).
 
-The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
-first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
+The operator, 2026-12-24 17:09: "thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped first". So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles:
+`docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
 
 **The dex maps a law by itself, no study designed for it** (the operator, 2026-12-24 22:22): "the dex class mechanism itself should do that by default already, find the boundaries of all involved parameters until something changes/breaks from the original observation, and not just the terms, also the move mix, locality and temperature [...] and then based on all that
-information find the best/fastest law that gives the same observations". **1150 does it for the laws of `import/`, at N=64, in a study that asks** (`operations/law_edges.py`). Left: for the centre of every class of a dex, as a default of every study, in place of
-`research/limit_sweep.py` (1138), which walks at N=1,024 for 1,000 sweeps and knows no closed sheet; a term put in that the law lacks; two parameters moved together; a size above 64. Words for the ends on the dex's pages and in its classes (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
+information find the best/fastest law that gives the same observations". **1150 does it for the laws of `import/`, at N=64 and 256, in a study that asks** (`operations/law_edges.py`). Left: for the centre of every class of a dex, as a default of every study, in place of
+`research/limit_sweep.py` (1138), which walks at N=1,024 for 1,000 sweeps and knows no closed sheet; a term put in that the law lacks; two parameters moved together; sizes above 256. Words for the ends on the dex's pages and in its classes (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
 and the probes read two.
 
 **Faster ways to the same ends** (a session of its own, 179; `docs/agent/briefs/FEWER_CHANGES.md`): a move that turns a link in its sheet, copies at several temperatures that trade places, back and forth worked out in one step. One that keeps only how often each graph is passed may be used for where a law ends, never to say how long it takes to get there.
 
 **The map**: 202 asks for many seeds of `a283415b`, 203 for its edges and those of any law beside it; larger sizes after them. A sandbox's first sweep: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
-
-Until then the Custom page gives 32 seeds a press (1147), and a folder whose `import/` holds no dex checks none.
 
 ## Beside it: the log and the dex as a stream
 
@@ -41,23 +39,15 @@ come later (its probes' readings, a decision, a class), so that a file is only e
 - **End a run that goes round**, at zero temperature: `research/level_shapes.py` proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own.
 - **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let the sheet reader stand beside the probes.
 - **Runs at a very low finite temperature that had not settled after an hour and a half**, which does not say they never will: `20a19e01` (beta 72) and `e7a28ea0` (beta 13) at N=64, 14 runs, eleven of them past 100 minutes. What do they do all that time? If they go round among a few shapes as `8c17~d9612e26~d484` does at zero, `level_shapes` can say so there, though not prove an end.
-- **A cheaper change in the quiet phase** yet, and then sizes above 1,024.
+- **Sizes above 256 on the sheet engine** (asked at 23:34; `BRIEF_sheet-engine-1024`, a session of its own), and a cheaper look: one weighing at N=256 costs 1.25 ms.
+- **What the dex asks of a law** (23:34): four base sizes, 64 to 4,096, larger ones where they can be had, in place of N=16,384; the operator sees what it changes before it goes in.
 
 **201's first log** (2026-12-24 16:28) is read in 1147's notes. **Read first, if a later one or one of 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.
-
-**What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
-engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days
-stands at that size: look in the first log of 200 at how many laws wait so, and for how long. Philox has made short runs only, each the reference's to the bit: a study that asks for it wants the 14 known laws of the Boltzmann check on it first. 198's W3 asked for a lock at every
-size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the next criterion asks for it where `frozen_paper.untouched` says it holds.
 
 ## A bundle's reading, or how far a start gets
 
 The ten builds of 2026-12-22 are made. 198's log of 2026-12-24 01:44 was read at 1145 (its notes); a later one, or 199's, is read first (below), and `tools/seeds_agree.py` with it: on 196's the seeds of a start agreed in all but 0.4% of the starts at N=4,096, so no rule was asked for; a start that splits is worth showing on
 its law's page, which nothing does yet.
-
-**What closes a sheet** (the operator's question of 2026-12-24 03:11: "almost like a torus looked at from straight above"): the videos of `a283415b` at N=64 were told apart by hand at 1145. Its graphs of least energy are all closed square sheets, by their links, squares and
-Euler number: the square start's torus, one closed on a slant (fcc, seed 4), a tube 5 steps round and 22 long (triangular, seed 3) and a Klein bottle (bcc, seed 3). A law's page could say it beside each start: which closed surface, how far round, how long.
-**The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.
 
 **The stored words.** "full" becomes what the pages already say, and "kept" is split into locked and the share left, both with the class numbers they carry. That moves class numbers, so it goes with the first new study after 198 and
 not over a folder that runs.

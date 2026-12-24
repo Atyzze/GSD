@@ -132,3 +132,13 @@ def test_a_run_s_word_is_read_from_its_links_and_else_from_its_edges():
     assert W.word_of(said(*[{"name": "sphere", "flat": False}] * 8), 64) == W.SPHERES and W.word_of(said({"name": "closed sheet of Euler number -16", "flat": False}), 64) == W.CURVED
     assert [W.word_of(dict(row, run_report={"closed": False}), 64) for row in ({"edges": 0}, {"edges": 64, "largest_piece": 1.0}, {"edges": 128, "largest_piece": 0.2}, {"edges": 128, "largest_piece": 1.0}, {"edges": 1024, "at_cap": True})] \
         == [CL.EMPTIES, CL.STRINGS, CL.PIECES, CL.WEB, CL.AT_CAP]
+
+
+def test_a_law_none_of_whose_first_six_seeds_does_it_does_not():
+    some = W.Tally(asked=28)
+    some.words["ends as a web"] = 5
+    assert not W.none_does(some, W.FLAT)
+    some.words[W.LATE] = 1
+    assert W.none_does(some, W.FLAT) and W.standing(some, W.FLAT, 7) == W.OPEN
+    some.words[W.FLAT] = 1
+    assert not W.none_does(some, W.FLAT)

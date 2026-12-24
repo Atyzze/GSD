@@ -222,7 +222,7 @@ def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dic
 
 
 def with_its_opening(spec: dict, chain: Chain, run: list[dict], stages: int = STAGES) -> list[dict]:
-    same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS), key=lambda stage: stage["sweeps"], default=run[0])
+    same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS and float(stage["sweeps"]).is_integer()), key=lambda stage: stage["sweeps"], default=run[0])
     fine = film_pace.opening(spec, chain.n, chain.seed, chain.given, same["sweeps"])
     if sorted(map(tuple, same["edges"].tolist())) != sorted(map(tuple, fine[-1]["edges"].tolist())):
         raise ValueError("the opening's moves are not the run's")

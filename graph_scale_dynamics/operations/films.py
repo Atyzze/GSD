@@ -867,7 +867,7 @@ def made_on(repo, seed: int, job_id: str | None = None):
 
     def with_runner(wrapped):
         runner, draws = R.runner_of(name)
-        inner = quiet_phase.QuietPhase(runner) if quiet_phase.asked(rules) else runner
+        inner = quiet_phase.in_place_of(runner, rules)
         return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
     return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
 

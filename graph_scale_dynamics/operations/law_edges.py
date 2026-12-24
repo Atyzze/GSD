@@ -16,11 +16,17 @@ LATE = {AT_N: (15.0, 60.0), LARGER: (5.0, 600.0)}
 EVERY_SECONDS, ENDED_SHARE = 5.0, 0.9
 AS_DRAWN, EDGES, FASTEST, SURE, AT_LARGER, DONE, UNSTEADY = "as drawn", "the edges", "the fastest", "the fastest, on more seeds", "the fastest at a larger size", "done", "its seeds end too unlike"
 GIVEN_UP = "not there after many times what the law as drawn takes, and half its seeds are not: the search goes on without it"
+NONE_DOES = f"none of its first {W.NONE_OF} seeds does what the law as drawn does: the search goes on without the rest"
+TOO_LATE = "not there after many times what the law as drawn takes: it counts as not there in time, and its worker goes on with the next"
 SAID = (f"{W.SAID}. It is done at N={AT_N}, for each law put into the import folder, by the fleet's ordinary runs from every start; a run that takes {LATE[AT_N][0]:g} times what the law as drawn takes ({LATE[LARGER][0]:g} times at N={LARGER}) counts as not there, and is ended once its law is decided. "
         f"The fastest law and the law as drawn are then run on {W.SURE_SEEDS} seeds, and at N={LARGER}; and last the edges are looked for again at N={LARGER}, beside where they were at {AT_N}")
 FAILED, DID_NOT_RUN = ("failed", "lost"), "did not run"
 _SEEN: dict[str, dict] = {}
 _LOOKED: dict[str, float] = {}
+
+
+def is_its(job: dict | None) -> bool:
+    return str((job or {}).get("requested_by") or "").startswith(f"{BY} ")
 
 
 def waiting(repo, at_most: int = 64) -> list[str]:
@@ -29,7 +35,7 @@ def waiting(repo, at_most: int = 64) -> list[str]:
     from graph_scale_dynamics.scheduling import longer_runs
     return [str(row["job_id"]) for row in repo.conn.execute(
         f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='queued' AND j.requested_by LIKE ? AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {longer_runs.not_longer_sql(repo)} "
-        f"ORDER BY j.n, j.created_utc, j.job_id LIMIT {int(at_most)}", (f"{BY} %", utc_now())).fetchall()]
+        f"ORDER BY j.n, j.created_utc, j.candidate_id, j.job_id LIMIT {int(at_most)}", (f"{BY} %", utc_now())).fetchall()]
 
 
 def problems(limits: dict) -> list[str]:
@@ -246,15 +252,17 @@ def _give_up(repo, entry: dict, starts: int, runs: list[dict]) -> int:
     for law in sorted(going - {entry["law"]} - set(entry["given_up"])):
         going_on = [run for run in runs if run["law"] == law and run["n"] == at and run["status"] in ("queued", "leased")]
         late = [run["job"] for run in going_on if run.get("ran", 0.0) > entry["late_seconds"]]
-        if not late:
-            continue
         tally = held.get(law) or W.Tally()
-        said, waiting = W.standing(tally, entry["word"], starts, 1), len(going_on) - len(late)
-        if said == W.LOST or not waiting:
-            entry["given_up" if said == W.LOST else "cut"][law] = {"yes": tally.words[entry["word"]], "of": tally.asked, "late": tally.words[W.LATE], "utc": utc_now()}
-            entry["came_late"] += late
-            repo.end_runs_asked_by(asked_by(entry["law"], law), reason=GIVEN_UP)
-            ended += 1
+        none, lost = W.none_does(tally, entry["word"]), W.standing(tally, entry["word"], starts, 1) == W.LOST and bool(late)
+        if not (late or none):
+            continue
+        entry["given_up" if lost or none else "cut"][law] = {"yes": tally.words[entry["word"]], "of": tally.asked, "late": tally.words[W.LATE], "utc": utc_now()}
+        entry["came_late"] += late
+        if lost or none:
+            repo.end_runs_asked_by(asked_by(entry["law"], law), reason=NONE_DOES if none else GIVEN_UP)
+        else:
+            repo.end_runs(late, reason=TOO_LATE)
+        ended += 1
     return ended
 
 
@@ -302,4 +310,4 @@ def shown(repo) -> dict:
     return {"contract": CONTRACT, "said": SAID, "asked": asked(repo), "laws": out}
 
 
-__all__ = ["AT_N", "CONTRACT", "DONE", "FLAG", "KEY", "SAID", "asked", "asked_by", "begin_there", "document", "mapped", "problems", "runs_of", "shown", "tallies", "tick", "told", "waiting"]
+__all__ = ["AT_N", "is_its", "CONTRACT", "DONE", "FLAG", "KEY", "SAID", "asked", "asked_by", "begin_there", "document", "mapped", "problems", "runs_of", "shown", "tallies", "tick", "told", "waiting"]

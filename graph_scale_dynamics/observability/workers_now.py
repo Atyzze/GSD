@@ -40,7 +40,7 @@ def _running(job: dict, base: set, spec: dict, samples: dict, own: dict, medians
     started = job.get("started_utc") or job.get("updated_utc")
     lane, age = live_panel.lane_and_budget(job, base), live_panel.age_seconds(started)
     ran = age + float(lane.get("resumed_seconds") or 0.0)
-    return {**run_of(job), "owner": job["lease_owner"], "stage": str(job.get("stage") or ""), **lane, **phase_of(job, committing),
+    return {**run_of(job), "job_id": str(job["job_id"]), "owner": job["lease_owner"], "stage": str(job.get("stage") or ""), **lane, **phase_of(job, committing),
             "started_utc": started, "since_s": round(age, 1), "elapsed_s": round(ran, 1),
             "eta": rung_eta.estimate_for_job(samples, spec, job, ran, own_by_rung=own, population_median_by_rung=medians)}
 

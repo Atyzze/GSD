@@ -103,7 +103,7 @@ function cellMemory(x){
   return x.needs_bytes!=null?{bytes:+x.needs_bytes,about:true,said:`a seed of it would hold about ${placeBytes(x.needs_bytes)}: the law\u2019s price of its edges grown as N, a tenth more kept in hand${x.fits===false?'; it does not fit the push\u2019s room':''}`}:null; }
 function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class:'size-start-cell','data-start':r.start,'data-n':String(n)});
   const read=el('div',{class:'size-start-read'}); td.append(read); if(act&&act.length) td.append(el('div',{class:'seed-line'},...act));
-  const words=(p.runs||{}).words, bars=seedBars([...seedsGoing(p,r.start,n).map(seed=>watched(seedBar(seed,words,name),p,n,seed))]);
+  const words=(p.runs||{}).words, open=seedsGoing(p,r.start,n), bars=open.length+(x&&+x.seeds||0)>SEEDS_DRAWN?seedCount(open,words,name,n):seedBars(open.map(seed=>watched(seedBar(seed,words,name),p,n,seed)));
   if(!x){ td.setAttribute('title',`${name} at N=${placeNumber(n)}: no seed of it read here yet`); read.append(el('span',{class:'muted'},'—')); if(bars) td.append(bars); return td; }
   const timed=x.ran&&x.seconds, told=x.told||{}, ahead=told.seconds;
   const count=x.ran?el('span',{class:'size-seeds','data-seeds':String(+x.seeds||0),title:`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'} of ${name} kept at N=${placeNumber(n)}`},`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'}`):null;
@@ -126,6 +126,10 @@ function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class
 function runHref(job){ return window.GSD_SYSTEM.route(`/run/${encodeURIComponent(job)}`); }
 function jobOf(p,start,n,seed){ return ((((p||{}).films||{}).seeds||[]).find(s=>s.job&&s.start===start&&+s.n===+n&&+s.seed===+seed)||{}).job||null; }
 function watched(bar,p,n,seed){ const job=jobOf(p,seed.start,n,seed.seed); return job?el('a',{class:'seed-watched',href:runHref(job),'data-run-page':job,title:`${bar.getAttribute('title')||''}; press to see how far it has come`},bar):bar; }
+const SEEDS_DRAWN=3, SEED_COUNTS=[['running',s=>PUSH_LIVE.includes(s)],['to probe',s=>s==='to probe'],['waiting',s=>['waiting','stored'].includes(s)],['failed',s=>s==='failed']];
+function seedCount(open,words,name,n){ if(!open.length) return null; const rest=new Map(); open.forEach(seed=>{ const st=String(seed.state||''), kind=(SEED_COUNTS.find(([,is])=>is(st))||[(words||{})[st]||st])[0]; rest.set(kind,(rest.get(kind)||0)+1); });
+  const order=SEED_COUNTS.map(([kind])=>kind), said=[...rest].sort((a,b)=>(order.indexOf(a[0])+99)%99-(order.indexOf(b[0])+99)%99).map(([kind,count])=>`${placeNumber(count)} ${kind}`).join(', ');
+  return el('div',{class:'start-count muted','data-start-count':String(open.length),title:`${said} of ${name} at N=${placeNumber(n)}, beside those kept`},said); }
 function seedBars(bars){ return bars.length?el('div',{class:'start-bars'},...bars):null; }
 const SIZES_W=440, SIZES_H=210, SIZES_PAD={l:58,r:12,t:24,b:28};
 function sizesAxis(sizes){ const lx=Math.log2(sizes[0]), hx=Math.log2(sizes[sizes.length-1]);
@@ -247,7 +251,9 @@ function videosBox(p,law,{ask,redraw}){
     const size=el('div',{class:'videos-size','data-key':`videos-${n}`,'data-videos-n':String(n)},line);
     if(here.length||made.length) size.append(el('div',{class:'videos-tiles'},...here.map(videoTile),...made.map(tileOf)));
     const starts=[...new Set(rest.map(s=>s.start))];
-    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(start=>el('span',{class:'videos-none-start','data-start':start},startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`),...rest.filter(s=>s.start===start).flatMap(chipsOf)))));
+    const seedsOf=start=>{ const own=rest.filter(s=>s.start===start), on=own.filter(s=>s.status||s.failed||s.job), quiet=own.filter(s=>!on.includes(s)), folded=quiet.length>SEEDS_DRAWN;
+      return el(folded?'details':'span',{class:'videos-none-start','data-start':start},...(folded?[el('summary',{title:`${placeNumber(quiet.length)} seeds of ${sizeName(start)} have no video: open to ask for one of them`},startSwatch(start),`${sizeName(start)}: ${placeNumber(quiet.length)} seeds`)]:[startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`)]),...[...on,...quiet].sort(inOrder).flatMap(chipsOf)); };
+    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(seedsOf)));
     all.append(size); });
   return box; }
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));
@@ -358,22 +364,6 @@ function zoneNamed(name,scope=document,law=null){
   }catch(_e){ return; }
 }
 let PLACE_LIVE=null;
-function startCurves(curves,control){
-  const order=['empty','given','square','triangular','cubic','bcc','fcc','tesseract'], called={given:control&&control.answer?control.answer:'random'};
-  const probes=['d_s','d_V','d_B','d_w'];
-  const cell=(v,c)=>{ const x=(v||[])[0], se=(v||[])[1]; if(x==null) return el('td',{class:'muted'},'\u2014');
-    return el('td',{title:c==null?'no control lattice for this start at this size':`its control lattice, untouched, reads ${(+c).toFixed(3)}`},
-      (+x).toFixed(2)+(se!=null?` \u00b1 ${(+se).toFixed(2)}`:''),c==null?'':el('span',{class:'muted'},` (${(+c).toFixed(2)})`)); };
-  const box=el('details',{class:'law-start-curves'},el('summary',{},control&&control.answer?`its two chains over N: from empty and from its answer, ${control.answer}`:'each start over N, beside its control lattice in brackets'));
-  order.filter(s=>(curves[s]||[]).length).forEach(start=>{
-    const t=el('table',{class:'candidate-place-ranges start-curves','data-start':start},
-      el('thead',{},el('tr',{},el('th',{},called[start]||start),el('th',{},'N'),...probes.map(q=>el('th',{},q)),el('th',{},'mean degree'),el('th',{title:'the largest component\u2019s share of the nodes'},'largest'))));
-    const body=el('tbody',{});
-    (curves[start]||[]).slice().sort((a,b)=>a.n-b.n).forEach(row=>{ const c=row.control||{};
-      body.append(el('tr',{},el('td',{},''),el('td',{},placeNumber(row.n)),...probes.map(q=>cell(row[q],c[q])),
-        el('td',{},row.mean_degree==null?'\u2014':(+row.mean_degree).toFixed(3)),el('td',{},row.giant_fraction==null?'\u2014':(+row.giant_fraction).toFixed(3)))); });
-    t.append(body); box.append(t); });
-  return box; }
 function placeBlock(law,campaign,again=false){
   if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
   const box=el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
@@ -414,7 +404,6 @@ function placeBlock(law,campaign,again=false){
         line.append(' ',b); const why=pressWhy('retired'); if(why) line.append(why); } }
     if(settled&&settled.anchors&&Object.keys(settled.anchors).length) box.append(el('div',{class:'candidate-place-line place-outcomes'},el('b',{},'outcomes '),
       Object.entries(settled.anchors).map(([s,a])=>el('span',{class:'dex-chip',title:a?`reads like the calibration table's ${a} lattice within the instrument's margin`:'reads like no calibration lattice'},`${sizeName(s)} ${window.GSD_SYSTEM.endWord(settled.words[s])}${a?' '+a:''}`))));
-    if(p.curves&&Object.keys(p.curves).length) box.append(startCurves(p.curves,p.control));
     const going=pushSummary((p.runs||{}).sizes);
     (p.zones||[]).forEach(z=>{
       const line=el('div',{class:'candidate-place-line'},el('b',{},'zone '),`${z.how} of the zone around ${z.centre?window.GSD_SYSTEM.lawName(z.centre):(z.label||'')}${z.region?`, zone ${z.region}`:''}: ${z.stage}${z.edges?`, ${z.held} of ${z.edges} edges held${z.held_to?` at N=${placeNumber(z.held_to)}`:''}`:''}`);
@@ -2096,24 +2085,6 @@ function dexChart(key,label,about,top,sources,starts){
     l.pts.forEach(p=>{ svg+=`<g>${tcMarker(l.style.mark,X(p.n),Y(p.y),l.style.color,!l.here,3.2)}<title>${tcEsc(DEX_CALLED[l.start]||l.start)}, ${tcEsc(dexSourceName(p.g))}, N=${tcNFull(p.n)}: ${tcFmt(p.y,4)}${p.se?` ± ${tcFmt(p.se,4)}`:''}${l.here?'':', not verified here'}</title></g>`; }); });
   svg+='</svg>';
   box.innerHTML=svg; return box; }
-function dexStartTables(sources,starts){
-  const box=el('details',{class:'law-start-curves dex-start-curves'},el('summary',{},'each start over N as the dex has it: this folder’s reading where it ran it, else the dex’s, marked not verified here'));
-  const probes=[['d_s','d_s'],['d_V','d_V'],['d_B','d_B'],['d_w','d_w'],['mean_degree','mean_degree']];
-  starts.forEach(start=>{
-    const rows=[...new Set(sources.flatMap(g=>(g.rows||[]).map(r=>+r.n)))].filter(n=>n>0).sort((a,b)=>a-b).map(n=>{
-      const pick=here=>{ let best=null; sources.filter(g=>!!g.here===here).forEach(g=>(g.rows||[]).filter(r=>+r.n===n).forEach(r=>{
-        if(!probes.some(([k,t])=>dexStartValue(r,start,k,t))) return; if(!best||(+r.seeds||0)>(+best.r.seeds||0)) best={r,g}; })); return best; };
-      return {n,found:pick(true)||pick(false)}; }).filter(x=>x.found);
-    if(!rows.length) return;
-    const t=el('table',{class:'candidate-place-ranges start-curves dex-start-table','data-start':start},
-      el('thead',{},el('tr',{},el('th',{},DEX_CALLED[start]||start),el('th',{},'N'),...probes.slice(0,4).map(([k])=>el('th',{},k)),el('th',{},'mean degree'),el('th',{},'read by'))));
-    const body=el('tbody',{});
-    rows.forEach(({n,found})=>{ const {r,g}=found;
-      const cell=(k,top)=>{ const v=dexStartValue(r,start,k,top); return el('td',{class:g.here?'':'dex-not-here'},v&&v[0]!=null?(+v[0]).toFixed(k==='mean_degree'?3:2)+(v[1]!=null&&k!=='mean_degree'?` ± ${(+v[1]).toFixed(2)}`:''):'—'); };
-      body.append(el('tr',{'data-dex-start-n':String(n)},el('td',{},''),el('td',{},placeNumber(n)),...probes.map(([k,top])=>cell(k,top)),
-        el('td',{class:'muted'},g.here?'this folder':`${dexSourceName(g)}, not verified here`))); });
-    t.append(body); box.append(t); });
-  return box; }
 function renderDexReadings(host,p,asked,{charts=true}={}){
   if(charts) host.append(el('h2',{'data-tone':'teal'},'in the dex'));
   if(!p||!p.dex){ host.append(el('p',{class:'muted'},(p&&p.why)||'no dex to read')); return; }
@@ -2133,7 +2104,6 @@ function renderDexReadings(host,p,asked,{charts=true}={}){
     el('span',{class:'tc-key-item'},el('span',{class:'tc-swatch',style:'border-top:2px dashed var(--muted)'}),'the dex, not verified here'));
   if(charts){ host.append(key);
     [DEX_PLOTS.slice(0,4),DEX_PLOTS.slice(4)].forEach(row=>{ const grid=el('div',{class:'tc-grid dex-grid'}); row.forEach(([k,label,about,top])=>grid.append(dexChart(k,label,about,top,sources,starts))); host.append(grid); }); }
-  host.append(dexStartTables(sources,starts));
   sources.forEach(g=>{
     const slug=dexSlug(`${g.here?'here':g.source}-${g.campaign_id||''}`);
     host.append(el('h3',{class:'tc-row-title dex-law-source',id:'dex-'+slug},`${g.here?'this folder':g.source}${g.campaign_id?`, campaign ${g.campaign_id}`:''}`),

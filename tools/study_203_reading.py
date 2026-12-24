@@ -81,7 +81,7 @@ def edge_said(edge: dict | None) -> str:
 def lines(found: dict) -> list[str]:
     out = [f"{bar}, {NAMES[bar]}, {S194.word(found[bar], True)}: {found[bar]['read']}" for bar in BARS]
     for entry in found["laws"].values():
-        out.append(f"law {entry['law'][:12]} at N={int(entry.get('n') or 64)}: {entry['phase']}; {entry.get('word')} in {100 * float(entry.get('share') or 0):.0f}% of its seeds; {len(entry['asked'])} laws tried, {len(entry['given_up'])} given up as too slow")
+        out.append(f"law {entry['law'][:12]} at N={int(entry.get('n') or 64)}: {entry['phase']}; {entry.get('word')} in {100 * float(entry.get('share') or 0):.0f}% of its seeds; {len(entry['asked'])} laws tried, {len(entry['given_up'])} left early, {sum(1 for one in entry['given_up'].values() if one.get('late'))} of them for runs that came too late")
         out += [f"  {axis}, as drawn {held['own']:g}: down {edge_said(held.get('down'))}; up {edge_said(held.get('up'))}" for axis, held in (entry.get("edges") or {}).items()]
         ranked = sorted((one for one in (entry.get("told") or {}).values() if one.get("slow_sweep")), key=lambda one: one["slow_sweep"])
         out += [f"  {place}. {one['slow_sweep']:,.0f} sweeps for the slowest quarter, {one['middle_sweep']:,.0f} in the middle, {one['yes']} of {one['of']}: " + (", ".join(f"{name} {value:g}" for name, value in one["values"].items()) or "as drawn")
