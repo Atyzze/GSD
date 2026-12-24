@@ -1,4 +1,4 @@
-# The next build is 1149
+# The next build is 1150
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,12 +11,16 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1149 and on: the laws that fold sheets, first faster, then mapped whole
+## 1150 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone. A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on. Ready and not yet in: 176 (the operator's work first), 180 (the videos' box). A part whose pull request is marked ready goes in next, whichever it is. What follows is why.
 
 The operator, 2026-12-24 17:09: "for 1148 and beyond we should focus on figuring out how/if we can speed up this process somehow by considering different/additional engine structures or whatever is needed [...] thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped
 first, and for that, it seems like we should dedicate a few days researching how to speed up those specific kind of hamiltonians, can we use math somehow to reduce equivalence using less moves/sweeps needed?" So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles: `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
+
+**The dex maps a law by itself, no study designed for it** (the operator, 2026-12-24 22:22): "the dex class mechanism itself should do that by default already, find the boundaries of all involved parameters until something changes/breaks from the original observation, and not just the terms, also the move mix, locality and temperature [...] and then based on all that
+information find the best/fastest law that gives the same observations". `research/limit_sweep.py` (1138) steps out and halves so, but at N=1,024 for 1,000 sweeps, one law a worker, and knows no closed sheet. Words for the ends come with it (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
+and the probes read two.
 
 **First, faster.** Refused moves cost nothing since 1146, so what is left is the changes a run makes on its way: 563,000 for `a283415b` at N=256 (one seed). In the order they look worth trying, none tried yet:
 

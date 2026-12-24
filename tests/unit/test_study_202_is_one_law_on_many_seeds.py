@@ -139,7 +139,7 @@ def test_a_run_that_goes_quiet_says_by_which_quiet_engine_and_build(monkeypatch)
     monkeypatch.setattr(P, "stands_still", lambda *_a: False)
     said = _run(now, "empty")[P.REPORT]
     [(name, row)] = said["effort"]["quiet"].items()
-    assert name == P.made_with(P.Q.CONTRACT) and row["looks"] > 0 and row["changes"] > 0 and 0 < row["changing_seconds"] <= said["effort"]["cpu_seconds"]
+    assert name == P.made_with(P.quiet_engines.of(_law()["spec"], 64).CONTRACT) and row["looks"] > 0 and row["changes"] > 0 and 0 < row["changing_seconds"] <= said["effort"]["cpu_seconds"]
     held = P.Effort()
     held.begin({"cpu_seconds": 100.0, "quiet": {"an older engine, build 1": {"changes": 7}}})
     held.add("a newer engine, build 2", changes=5)
