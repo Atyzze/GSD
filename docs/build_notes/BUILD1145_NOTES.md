@@ -86,6 +86,7 @@ The operator, 2026-12-24 02:02, sent 198's log and dex, a stopped fleet's last l
 - `observability/start_by_start.py` (`with_the_unsettled`), `services/api/readings_route.py`, `resources/ui/candidate.html`, `system.css`, `app.js`, `engines.js`, `custom.js`, `classes.js`.
 - `services/worker/random_sources.py` (new), `services/worker/engine_rs.py`, `services/worker/engine_registry.py`, `services/worker/engine_trial.py`, `scheduling/fleet_engine.py`, `engine_base_asm/` (from `engine_asm/`), `engine_c/` (its hooks for the old engine taken out).
 - `resources/readings/study_200_design.json`, `study_200_criterion.json`, `tools/study_200_reading.py`.
+- `tests/fixtures/committed_readings.json`: study 200's design and criterion are two new lines, and the line of `studies.json` moved because that list names study 200 now; no other committed reading moved. `tests/fixtures/science_freeze.json`: study 200's reader is one new line.
 - No frozen source changed: the engine's own package, the measurements, the decisions and the calibration are as they were.
 - `resources/ui/system.js` (`written`, `patchNode`).
 - `operations/own_films.py` (new), `operations/films.py` (`gsd-films-6`: `cancel`, `gives_way`, `pressed_since`, `recover`, `own_may_start`), `research/film.py` (`replay` in pieces, `keep`, `taken_up`), `db/repo_records.py`, `operations/dex.py` (`members`), `resources/ui/classes.js`, `candidate.html`.
