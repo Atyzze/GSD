@@ -40,7 +40,9 @@ FLOOR_BY_HAND = {"ad81c988": -11.0}
 WAYS = {QUIET: (THE_SAME_WAY, "graph_scale_dynamics.research.race:quietly"),
         "shuttled": (THE_SAME_WAY, "graph_scale_dynamics.research.shuttled:way"),
         "turned": (THE_SAME_ENDS, "graph_scale_dynamics.research.turned_links:way"),
-        "tempered": (THE_SAME_ENDS, "graph_scale_dynamics.research.tempered_copies:way")}
+        "tempered": (THE_SAME_ENDS, "graph_scale_dynamics.research.tempered_copies:way"),
+        "tempered_turned": (THE_SAME_ENDS, "graph_scale_dynamics.research.tempered_copies:turned_way"),
+        "plain": (THE_SAME_WAY, "graph_scale_dynamics.research.turned_links:plainly")}
 
 
 def law(name: str) -> dict:
@@ -93,6 +95,8 @@ def _logged_by(module, spec: dict, n: int, edges, key: int, last: float, most: i
 
 def quietly(spec: dict, n: int, seed: int, *, floor: float, seconds: float, step=_logged) -> dict:
     edges, last, energy, changes, weighed, most = [], 0.0, E.configuration_energy(spec, n, []), 0, 0, 16
+    if seconds <= 0:
+        step(spec, n, edges, seed, last, 1, 0.0)
     began = time.process_time()
     while (spent := time.process_time() - began) < seconds and abs(energy - floor) > WITHIN:
         part = step(spec, n, edges, seed, last, most, seconds - spent)
@@ -276,11 +280,12 @@ def kept(path) -> list[dict]:
 
 def jobs(criterion: dict, laws, ways, done) -> list[tuple[str, int, list[str]]]:
     first, count = criterion["seeds"]["first"], criterion["seeds"]["count"]
-    have = {(row["law"], row["seed"], row["way"]) for row in done}
+    have, entered = {(row["law"], row["seed"], row["way"]) for row in done}, criterion.get("entered") or {}
     out = []
     for at, seed in enumerate(range(first, first + count)):
         for name in laws:
-            turn = [ways[(at + place) % len(ways)] for place in range(len(ways))]
+            own = [asked for asked in ways if asked.partition("=")[0] not in WAYS or asked in entered.get(name, ways)]
+            turn = [own[(at + place) % len(own)] for place in range(len(own))]
             left = [asked for asked in turn if (name, seed, asked.partition("=")[0]) not in have]
             if left:
                 out.append((name, seed, left))

@@ -157,6 +157,8 @@ def test_the_ways_take_turns_and_what_is_run_is_not_run_again(tmp_path, monkeypa
     first = R.jobs(criterion, ["a283415b"], ways, [])
     assert [left[0] for _law, _seed, left in first] == ways and all(sorted(left) == sorted(ways) for _law, _seed, left in first)
     assert R.jobs(criterion, ["a283415b"], ways, [{"law": "a283415b", "seed": 7, "way": way} for way in ("quiet", "one")])[0][2] == ["two=other.module:way"]
+    own = {**criterion, "entered": {"a283415b": ["quiet", "turned"], "ad81c988": ["quiet"]}}
+    assert [(law, sorted(left)) for law, _seed, left in R.jobs(own, ["a283415b", "ad81c988"], ["quiet", "turned", "one=some.module"], [])[:2]] == [("a283415b", ["one=some.module", "quiet", "turned"]), ("ad81c988", ["one=some.module", "quiet"])]
     ran = []
 
     def entered(command, **_how):
@@ -170,6 +172,13 @@ def test_the_ways_take_turns_and_what_is_run_is_not_run_again(tmp_path, monkeypa
     monkeypatch.setattr(R.subprocess, "run", lambda command, **_how: R.subprocess.CompletedProcess(command, 1, "", "it broke"))
     with pytest.raises(RuntimeError, match="it broke"):
         R.run(criterion, rows=tmp_path / "others.jsonl", laws=["a283415b"], ways=ways, cores=[0], say=lambda _line: None)
+
+
+@pytest.mark.parametrize("name", sorted(R.WAYS))
+def test_every_way_of_the_race_can_be_entered(name):
+    assert name in {way for ways in CRITERION["entered"].values() for way in ways} and CRITERION["keeps"].get(name, R.THE_SAME_WAY).startswith(R.WAYS[name][0])
+    row = R.enter(name, "a283415b", 64, 11, 0.3)
+    assert row["way"] == name and row["keeps"] == R.WAYS[name][0] and row["changes"] > 0 and row["tries"] > 0 and (row["ended"] or row["seconds"] >= 0.3)
 
 
 def test_a_way_is_entered_by_its_name_or_by_where_it_is():
