@@ -715,7 +715,7 @@ def between(one: float, other: float, share: float) -> float:
 
 
 def swept(sweeps: float) -> str:
-    return f"{sweeps:,.0f}" if sweeps >= 100 or sweeps == int(sweeps) else f"{sweeps:.1f}" if sweeps >= 10 else f"{sweeps:.2f}"
+    return f"{int(sweeps):,}" if sweeps >= 100 or sweeps == int(sweeps) else f"{sweeps:.1f}" if sweeps >= 10 else f"{sweeps:.2f}"
 
 
 def frames_of(stages: int) -> int:

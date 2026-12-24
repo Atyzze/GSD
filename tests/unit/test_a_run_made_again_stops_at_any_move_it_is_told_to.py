@@ -56,6 +56,12 @@ def test_it_stops_at_that_move_and_not_at_the_sweep_s_end():
     assert 0 <= whole["accepted"] - last["accepted"] <= 1, "one move short of the sweep"
 
 
+def test_its_last_picture_names_the_sweep_its_file_does():
+    moves, n = 1_389_363_189, 256
+    assert F.swept(moves / n) == f"{moves // n:,}" == "5,427,199"
+    assert F.file_name("C0 a~b~c", n, "empty", 0, sweep=moves // n).endswith("_sweep5427199.mp4")
+
+
 def test_a_graph_s_digest_is_its_links_and_not_their_order():
     assert F.graph_digest([(1, 2), (0, 3)]) == F.graph_digest([(3, 0), (2, 1)]) != F.graph_digest([(1, 2), (0, 2)])
     assert F.graph_digest([]) != F.graph_digest([(0, 1)])
