@@ -100,4 +100,4 @@ Whether to merge, and when to start 200.
 
 ## Verification
 
-GATE_RESULT
+5545 passed in 63.68s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.07s (0:03:03)
