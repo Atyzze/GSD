@@ -90,9 +90,9 @@ def test_the_film_s_head_is_the_law_page_s_name_composition_and_rows_with_its_lo
     head = F.header(LAW, 9, _spec(), start="empty", n=1024, seed=15)
     assert head["name"] == law_code.name(LAW, 9) == "C9 334e~03cad673~cdca"
     assert head["label"] == law_label(_spec()) and head["lowest"] == pytest.approx(float(degree_screen.screen(_spec())["per_node"]))
-    assert all(len(text) <= F.WRAP for _, text in head["rows"])
+    assert len(head["rows"]) == 3 and all(F.fitting(text, 9, F.WIDTH - F.EDGE - F.ROWS_FROM) > 8.5 for _, text in head["rows"]), "one line each, and still to be read"
     joined = " ".join(text for _, text in head["rows"])
-    assert "zero: a move is taken only if it does not raise the energy; the beta drawn with the law, 5.11008, is not used" in joined
+    assert "zero: a move is taken only if it does not raise the energy (the beta drawn with the law, 5.11008, is not used)" in joined
     assert "81.4% of the moves are local" in joined and "add 1.6% \u00b7 delete 1.6% \u00b7 swap 96.8%" in joined
     assert [key for key, _ in head["rows"] if key] == ["temperature", "locality", "global moves"], "what the paper says of a law stays on its page"
     everywhere = _spec()
@@ -131,6 +131,27 @@ def _course(**more):
 def _stage(sweeps, edges, proposed=100, accepted=10):
     pairs = np.array([[i, i + 1] for i in range(edges)], dtype=np.int64).reshape(-1, 2)
     return {"sweeps": sweeps, "edges": pairs, "energy": 0.0, "proposed": proposed, "accepted": accepted, "work": sweeps}
+
+
+def test_the_words_at_the_end_stand_still_while_the_drawing_settles():
+    head = dict(F.header(LAW, 200, _spec(), start="empty", n=4, seed=15), end_said="the end: no move taken for the last 1,234,567,890 sweeps")
+    square = np.array([[0, 1], [1, 2], [2, 3]])
+    last = 983_040
+    stages = [{"edges": square}] * (F.RESTS + 3)
+    course = [_course(sweeps=0), _course(sweeps=last / 3)] + [_course(sweeps=last)] * (F.RESTS + 1)
+    shown, draw = [], F.Screen.draw
+
+    def watched(screen, *given):
+        picture = draw(screen, *given)
+        shown.append((given[-1], screen.after.get_text()))
+        return picture
+    F.Screen.draw = watched
+    try:
+        made = sum(1 for _ in F.frames(head, stages, course))
+    finally:
+        F.Screen.draw = draw
+    assert made == F.STEPS * (F.RESTS + 2) + F.HOLD and [text for _sweep, text in shown[2 * F.STEPS:]] == [head["end_said"]] * (F.STEPS * F.RESTS + 1)
+    assert not any(text for _sweep, text in shown[:2 * F.STEPS]) and {sweep for sweep, _text in shown[2 * F.STEPS:]} == {last}
 
 
 def test_how_a_run_ended_is_read_from_its_stages_and_else_from_its_record():
