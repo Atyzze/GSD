@@ -33,6 +33,7 @@ FULL_AT, SMALLEST = 0.25, 0.25
 ENCODER_THREADS = 2
 FPS = 30
 PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
+POINTS_A_PIECE = 2
 MORPH_KEPT = 0.5
 SETTLE = 40
 LAID_FROM = 12
@@ -100,6 +101,10 @@ def _told(progress, phase: str, done: int, of: int) -> None:
         progress(phase, int(done), int(of))
 
 
+def without_its_course(checkpoint: dict) -> dict:
+    return dict(checkpoint, chains=[dict(chain, trajectory=(chain.get("trajectory") or [])[-1:]) for chain in checkpoint["chains"]])
+
+
 class Chain:
 
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
@@ -120,8 +125,8 @@ class Chain:
     def _on(self, sweeps: int) -> dict:
         from graph_scale_dynamics.engine.engine import units_of_an_accounting
         began, before = time.monotonic(), self.at
-        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
-        self.checkpoint, self.at = envelope["sampling_checkpoint"], int(sweeps)
+        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, record_points=POINTS_A_PIECE, **self.given)
+        self.checkpoint, self.at = without_its_course(envelope["sampling_checkpoint"]), int(sweeps)
         self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
         block = next((c for c in self.checkpoint["chains"] if c.get("start") == self.start), None)
         if block is None:
