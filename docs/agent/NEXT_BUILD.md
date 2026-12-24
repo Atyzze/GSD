@@ -63,15 +63,12 @@ which laws it stands, to the bit. The two answer different questions: this one s
 
 ## What every log is read for
 
-Written for 196, whose log was read so at 1140; the same questions for 198's.
+In this order, and first how the study stands against its criterion:
 
-Whichever build is open reads it first, in this order, and says first how the study stands against its criterion:
-
-1. **Its bars**: `tools/study_196_reading.py <bundle>` (Q1 to Q8; Q7 and Q8 wait for the first 10,000 laws).
-2. **What was told of its runs**: `tools/told_ahead.py <bundle>`. New in 196 is what **one start needs by itself**. Look at three things: any run of a start called unable to move that moved (there must be
-   none); how far off the times were, by size; how many runs at zero temperature could have ended sooner and whether any graph changed after.
-3. **Where the time goes** now that a start is a run: `tools/fleet_reading.py`, and beside each chain what its run cost around it (1124 halved it here; the host has not said).
-4. **What the draw finds**: classes against dex 195's 78, and whether a law scores from nothing (Q8 is the find the search is for).
+1. **Its bars**: `tools/study_<n>_reading.py <log>`.
+2. **What was told of its runs**: `tools/told_ahead.py <log>`: any run of a start called unable to move that moved (there must be none), and how far off the times were, by size.
+3. **Where the time goes**: `tools/fleet_reading.py`, which runs were longest, and the videos asked for with how often each gave way (`evidence/operations.json`).
+4. **What the draw finds**: its classes against the dex's, and whether a law scores from nothing.
 
 **Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
 temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws

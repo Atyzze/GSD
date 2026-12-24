@@ -11,7 +11,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **Study 200 comes next, in a new folder** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); nothing is recorded before its graph has settled, and long runs share a quarter of the workers while anything else can be taken
   (`docs/ARCHITECTURE.md`, "One run a seed"). A film adds no sweep to a run.
 - **Study 199 runs since 2026-12-24** (1144): 198's draw and dex check with no budget. A chain ends by `scaleflow/settled.py` alone; one that a run cut goes on in rounds (`operations/to_the_end.py`) until it has settled or hit the degree cap; no limits are swept. Its
-  first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "Study 199").
+  first work is the dex read in, every law from every start, and the dex takes the longer run (`docs/agent/NEXT_BUILD.md`, "The studies committed").
 - **Before it**: 198 (1139) is stopped, its log read at 1145 (`docs/build_notes/BUILD1145_NOTES.md`); 197 was never started; 196 closed on 2026-12-23 on its only bundle (`docs/agent/past/STUDY_196_READING.md`); 195 ended and holds its eight bars
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142 are made and told in `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
@@ -206,9 +206,6 @@ Judged on the final code:
   `starts_known_answers_criterion.json`): 8 of 11 cases pass on the table's references; the three misses are one
   label, a random graph in the fcc start's chain reading partly kept at 1,024, the class the rule decides by right in
   all three.
-
-The 2019 model (`tools/replication.py`): its readings and criteria left at 829 (the operator, 11:48); it is run
-again after the paper's three studies, on the final probes, with a criterion written fresh.
 
 ## The tree
 
