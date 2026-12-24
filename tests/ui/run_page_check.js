@@ -14,7 +14,7 @@ const LAW = 'a1'.repeat(32), JOB = 'job-1', N = 64;
 const ring = Array.from({ length: N }, (_v, at) => [Math.cos(2 * Math.PI * at / N) * 0.8, Math.sin(2 * Math.PI * at / N) * 0.8]);
 const graph = (step) => ({ edges: ring.map((_v, at) => [at, (at + step) % N]), place: ring, degrees: ring.map(() => 2), key: [{ degree: 2, nodes: N, colour: '#4dd9bf' }], sheets: { pieces: 1, closed: 0, whole: false, said: 'no closed sheet yet' } });
 const saved = (sweeps, name) => ({ at: new Date(Date.now() - 185000).toISOString(), moves: sweeps * N, sweeps, seconds: 300, energy: -240, h: -3.75, above: 0.25, edges: N, mean_degree: 2, graph: name, video: 'v' });
-const sweeps = [1, 10, 100, 1000, 10000, 100000];
+const sweeps = [1, 10, 100, 1000, 10000, 100000.875];
 const greyed = (why) => ({ pause: { shown: true, why }, go_on: { shown: false, why }, end: { shown: true, why } });
 let run = { contract: 'gsd-run-window-1', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
   spent: { before: 600, since: null }, presses: greyed('one run cannot be paused in this build yet'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, looks: null, videos: { kept: [], films: [] } };
