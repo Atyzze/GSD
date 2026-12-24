@@ -963,8 +963,9 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
     spent = _seconds_since((film.get("phases") or {}).get(phase), now)
     gone = done - int(progress.get("since") or 0)
     this = spent / gone * max(0, of - done) if gone > 0 and of and spent else None
-    if this is None and plan is not None:
-        this = max(0.0, float(plan[PHASES[place]]) - (spent or 0.0))
+    told = None if plan is None else float(plan[PHASES[place]]) - (spent or 0.0)
+    if told is not None and (this is None or (place == 0 and 0 < told < this)):
+        this = max(0.0, told)
     after = 0.0 if place == len(PHASES) - 1 else None if plan is None else sum(float(plan[later]) for later in PHASES[place + 1:])
     left = None if this is None or after is None else round(this + after, 1)
     fraction = (place + (done / of if of else 0.0)) / len(PHASES)

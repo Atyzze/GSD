@@ -198,6 +198,10 @@ function videoTile(x){ const where=videoWhere(x), larger=el('button',{type:'butt
     el('video',{controls:'',loop:'',muted:'',playsinline:'',preload:x.cover?'none':'metadata',...(x.cover?{poster:filmUrl(x,'cover')}:{}),src:filmUrl(x,'film'),title:[where,x.end_said,x.file].filter(Boolean).join('\n')}),
     el('figcaption',{},el('span',{},...videoName(x)),el('span',{class:'video-presses'},larger,el('a',{class:'seed-more seed-get','data-film-get':x.file||x.attempt,href:filmUrl(x,'film'),download:x.file||'',title:`download ${x.file||'this video'}`,'aria-label':`download the video of ${where}`},'\u2913'))),
     ...(x.sweep!=null?[el('div',{class:'muted'},`so far, to sweep ${placeNumber(x.sweep)}`)]:[])); }
+function videosPlaying(){ const group=document.querySelector?document.querySelector('.videos-all'):null; return group&&group.querySelectorAll?[...group.querySelectorAll('video')].some(v=>v.paused===false):false; }
+function videosPlaySaid(on){ return on?'\u275a\u275a pause':'\u25b6 play'; }
+try{ ['play','pause'].forEach(kind=>document.addEventListener(kind,()=>{ const b=document.getElementById('videosPlay'); if(b) b.textContent=videosPlaySaid(videosPlaying()); },true)); }catch(_e){}
+function videosPlay(){ const S=window.GSD_SYSTEM, group=document.querySelector('.videos-all'); if(!group) return; if(videosPlaying()) group.querySelectorAll('video').forEach(v=>v.pause()); else S.playTogether(group); }
 function videosLeft(films){ const waits=films.filter(f=>!f.its_run_ends_first).map(f=>(f.status==='running'?(f.left||{}).left_seconds:(f.waits||{}).left_seconds)); return !waits.length||waits.some(s=>s==null)?null:Math.max(...waits.map(Number)); }
 function videosBox(p,law,{ask,redraw}){
   const f=p.films||{}, by=new Map((f.films||[]).map(x=>[x.attempt,x])), kept=(f.kept||[]).map(x=>Object.assign({law},x));
@@ -212,6 +216,7 @@ function videosBox(p,law,{ask,redraw}){
   const with_=seeds.filter(s=>s.made).length, soFar=kept.filter(x=>x.sweep!=null).length, last=videosLeft([...making,...waiting].map(s=>s.film).filter(Boolean));
   const state=[!seeds.length?`${kept.length} in the folder`:kept.length?`${with_} of ${seeds.length} seed${seeds.length===1?' has its':'s have their'} own`:`none yet, ${seeds.length} seed${seeds.length===1?'':'s'}`,soFar?`${soFar} made so far`:null,making.length||waiting.length?`${[making.length?`${making.length} being made`:null,waiting.length?`${waiting.length} waiting`:null].filter(Boolean).join(', ')}${last!=null?`, all in about ${placeTime(last)}`:''}`:null].filter(Boolean).join(' \u00b7 ');
   const head=el('div',{class:'law-controls-head'},fold,el('b',{},'Videos'),el('span',{class:'muted',id:'videosSaid'},state));
+  if(open&&kept.length){ const b=el('button',{type:'button',class:'gsd-control',id:'videosPlay',title:'play every video in sight, all at once and over and over; pressed again, they all stand still. Play on one of them starts the rest too'},videosPlaySaid(videosPlaying())); b.onclick=videosPlay; head.append(b); }
   if(seeds.length) head.append(press('all',`generate for all seeds${left.length?` (${left.length})`:''}`,left.length?`make a video of every seed that has none yet: ${left.length}. None is made again, deleted or written over; one whose run still goes on is made once it has settled`:'every seed that can have a video has one, or one on its way',{every_seed:true,law},!left.length));
   if(making.length+waiting.length>1) head.append(press('stop',`cancel ${making.length+waiting.length}`,'cancel every video of this law that is not made yet: each can be asked for again',{cancel:true,law},false));
   const box=el('div',{class:'law-controls law-videos',id:'lawVideos'},head);
