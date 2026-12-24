@@ -7,6 +7,7 @@ import threading
 import time
 
 from graph_scale_dynamics.observability.child_diagnostics import is_no_space
+from graph_scale_dynamics.operations import let_go
 from graph_scale_dynamics.operations.scratch_relief import room as scratch_room
 
 from graph_scale_dynamics.domain.cadence import ticks
@@ -82,8 +83,9 @@ def _film_once(repo: Repo, blobs: BlobStore, log: Log, owner: str, detail: dict 
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import films
     beat = dict(detail or {}, role="film", worked=True)
-    made = films.one_if_asked(repo, blobs, owner, stop_requested=_STOP_REQUESTED.is_set, build=int(BUILD_NUMBER),
-                              heartbeat=lambda said: repo.heartbeat(owner, beat | said), video=video)
+    with let_go.at_a_stop():
+        made = films.one_if_asked(repo, blobs, owner, stop_requested=_STOP_REQUESTED.is_set, build=int(BUILD_NUMBER),
+                                  heartbeat=lambda said: repo.heartbeat(owner, beat | said), video=video)
     if made is None:
         return False
     _tried(detail, f"a film: {made['status']}")
@@ -95,8 +97,9 @@ def _limits_once(repo: Repo, log: Log, owner: str, detail: dict) -> bool:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import limit_sweeps
     beat = dict(detail, role="limits", worked=True)
-    made = limit_sweeps.one_if_owed(repo, owner, slots=int((detail.get("allocation") or {}).get("total_slots") or 1), stop_requested=_STOP_REQUESTED.is_set,
-                                    build=int(BUILD_NUMBER), heartbeat=lambda said: repo.heartbeat(owner, beat | said))
+    with let_go.at_a_stop():
+        made = limit_sweeps.one_if_owed(repo, owner, slots=int((detail.get("allocation") or {}).get("total_slots") or 1), stop_requested=_STOP_REQUESTED.is_set,
+                                        build=int(BUILD_NUMBER), heartbeat=lambda said: repo.heartbeat(owner, beat | said))
     if made is None:
         return False
     _tried(detail, f"a law's limits: {made['status']}")
@@ -173,6 +176,8 @@ def main(argv=None) -> int:
     _STOP_REQUESTED.clear()
     signal.signal(signal.SIGTERM, _request_stop)
     signal.signal(signal.SIGINT, _request_stop)
+    if threading.current_thread() is threading.main_thread():
+        let_go.listen()
     owner = f"executor-{args.slot}-{os.getpid()}"
     repo = Repo(args.db)
     blobs = BlobStore(args.blobs)
