@@ -15,6 +15,7 @@
 #define MOST_IDS (1 << 20)
 #define LOW_BITS 48
 #define FINEST 20
+#define MOST_FOLLOWED 8
 #define HELD_BYTES (192l << 20)
 
 enum { ADDS, DELETES, SWAPS, WAYS };
@@ -648,17 +649,46 @@ static void bucketed(Sheet *e, Held *h) {
     for (int i = 0; i < BUCKETS; i++) h->bucket[i] = joined_up(sum[i]);
 }
 
-static int by_quiet(Sheet *e, Held *h, Heed *heed) {
+static Graph *quiet_afresh(const Sheet *e) {
     const Graph *w = &e->law;
-    if (e->dense) closed(e->dense);
-    e->dense = 0;
     int m = 0, (*listed)[2] = malloc(sizeof(int[2]) * (size_t)(e->m + 1));
     for (int a = 0; a < e->n; a++) for (int b = a + 1; b < e->n; b++) if (joined(e, a, b)) { listed[m][0] = a; listed[m++][1] = b; }
     double mix[3] = {w->add, w->del, w->swap};
     Graph *g = opened(e->n, m, listed[0], w->coupling, w->degree_change, w->degree_size, w->beta, w->cold, mix, w->locality, 1);
     free(listed);
-    int cut = rebuild(g, 1, heed);
-    if (!cut) for (int pass = 0; pass < 2; pass++) {
+    return g;
+}
+
+static int quiet_followed(Sheet *e, Graph *g) {
+    int pair[MOST_FOLLOWED][2], count = 0;
+    for (int a = 0; a < e->n; a++) for (int b = a + 1; b < e->n; b++) if (joined(e, a, b) != has(g, a, b)) {
+        if (count == MOST_FOLLOWED) return 0;
+        pair[count][0] = a;
+        pair[count++][1] = b;
+    }
+    memset(g->hit, 0, (size_t)g->n);
+    for (int i = 0; i < count; i++) touch(g, pair[i][0], pair[i][1]);
+    for (int i = 0; i < count; i++) {
+        int a = pair[i][0], b = pair[i][1], j = has(g, a, b) ? find(g, a, b) : -1;
+        commit(g, a, b);
+        if (j < 0) {
+            g->edge[g->m][0] = a;
+            g->edge[g->m++][1] = b;
+            continue;
+        }
+        g->m--;
+        g->edge[j][0] = g->edge[g->m][0];
+        g->edge[j][1] = g->edge[g->m][1];
+        memcpy(g->loss[j], g->loss[g->m], sizeof g->loss[j]);
+        g->drop[j] = g->drop[g->m];
+        g->alike[j] = g->alike[g->m];
+    }
+    for (int i = 0; i < count; i++) touch(g, pair[i][0], pair[i][1]);
+    return 1;
+}
+
+static void taken_over(Sheet *e, Held *h, const Graph *g) {
+    for (int pass = 0; pass < 2; pass++) {
         for (long i = 0; i < g->count; i++) {
             const Move *v = g->moves + i;
             if (v->chance <= 0 || (v->kind == SWAP) != pass) continue;
@@ -670,9 +700,22 @@ static int by_quiet(Sheet *e, Held *h, Heed *heed) {
         }
         if (!pass) h->toggles = h->count;
     }
-    closed(g);
+}
+
+static int by_quiet(Sheet *e, Held *h, Heed *heed) {
+    int followed = e->dense && quiet_followed(e, e->dense);
+    if (!followed) {
+        if (e->dense) closed(e->dense);
+        e->dense = quiet_afresh(e);
+    }
     e->handed++;
-    return cut;
+    if (rebuild(e->dense, !followed || most_kept(e->dense) < e->dense->least, heed)) {
+        closed(e->dense);
+        e->dense = 0;
+        return 0;
+    }
+    taken_over(e, h, e->dense);
+    return 1;
 }
 
 static int by_rows(Sheet *e, Held *h) {
@@ -749,7 +792,7 @@ static int arrived(Sheet *e, Heed *heed) {
     room_in(e, h, 64);
     if (!by_rows(e, h)) {
         h->toggles = h->count = 0;
-        if (by_quiet(e, h, heed)) {
+        if (!by_quiet(e, h, heed)) {
             h->m = -1;
             return 0;
         }
@@ -901,10 +944,12 @@ static Move sheet_picked(Sheet *e, whole sum, double u, double *near, double *le
 
 static int same_as_quiet(Sheet *e) {
     Held whole_again = {0};
-    int same = !by_quiet(e, &whole_again, 0);
-    e->handed--;
+    Graph *g = quiet_afresh(e);
+    rebuild(g, 1, 0);
+    taken_over(e, &whole_again, g);
+    closed(g);
     bucketed(e, &whole_again);
-    same = same && whole_again.count == e->on->count && whole_again.toggles == e->on->toggles && !memcmp(whole_again.bucket, e->on->bucket, sizeof whole_again.bucket);
+    int same = whole_again.count == e->on->count && whole_again.toggles == e->on->toggles && !memcmp(whole_again.bucket, e->on->bucket, sizeof whole_again.bucket);
     let_slot_go(e, &whole_again);
     return same;
 }
