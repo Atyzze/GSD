@@ -642,14 +642,26 @@ def _age(stamp: str | None) -> float | None:
     return (datetime.now(timezone.utc) - then).total_seconds()
 
 
+def _being_made(repo) -> list[dict]:
+    conn = getattr(repo, "conn", None)
+    return [] if conn is None else [dict(row) for row in conn.execute("SELECT auxiliary_attempt_id,worker,child_pid,started_utc,metadata_json FROM auxiliary_attempts WHERE work_kind=? AND status=?", (WORK_KIND, RUNNING)).fetchall()]
+
+
+def _is_lost(row: dict, alive) -> bool:
+    quiet = _age((json.loads(row["metadata_json"] or "{}").get("progress") or {}).get("at") or row["started_utc"])
+    return not alive(row["child_pid"]) or (quiet is not None and quiet >= STALE_SECONDS)
+
+
+def left_behind(repo, *, alive=_alive) -> bool:
+    return any(_is_lost(row, alive) for row in _being_made(repo))
+
+
 def recover(repo, *, alive=_alive) -> list[str]:
     given = []
-    for row in repo.conn.execute("SELECT auxiliary_attempt_id,worker,child_pid,started_utc,metadata_json FROM auxiliary_attempts "
-                                 "WHERE work_kind=? AND status=?", (WORK_KIND, RUNNING)).fetchall():
-        meta = json.loads(row["metadata_json"] or "{}")
-        quiet = _age((meta.get("progress") or {}).get("at") or row["started_utc"])
-        if alive(row["child_pid"]) and (quiet is None or quiet < STALE_SECONDS):
+    for row in _being_made(repo):
+        if not _is_lost(row, alive):
             continue
+        meta = json.loads(row["metadata_json"] or "{}")
         progress, before = meta.get("progress") or {}, meta.get(LOST) or {}
         phase = str(progress.get("phase") or PHASES[0])
         got = [PHASES.index(phase) if phase in PHASES else 0, int(progress.get("done") or 0)]
@@ -724,8 +736,7 @@ def _set_aside(repo, queue: list[dict], free: int) -> None:
 
 def claim(repo, owner: str, *, build: int | None = None, alive=_alive, free=free_bytes) -> dict | None:
     from graph_scale_dynamics.scheduling.memory import MEMORY_CLAIM_LOCK
-    asked, own = waiting(repo), own_may_start(repo)
-    if not asked and not own:
+    if not waiting(repo) and not own_may_start(repo) and not left_behind(repo, alive=alive):
         return None
     repo.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
     try:
@@ -1068,7 +1079,7 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 __all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "own_may_start", "pressed_since", "shorter_waits", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
-           "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",
+           "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_behind", "left_of", "made_here", "make", "making", "needed_bytes",
            "in_video", "is_owed", "longest_runs", "next_that_fits", "NOT_TIMED", "of_every_seed", "offers", "order", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
            "digest_of", "served", "served_by_name", "shelf", "shown", "slots", "tell", "timed", "told_by_name", "under_way", "unsettled", "with_its_files"]
