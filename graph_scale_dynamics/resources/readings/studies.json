@@ -253,7 +253,15 @@
    "design": "graph_scale_dynamics/resources/readings/study_198_design.json",
    "criterion": "graph_scale_dynamics/resources/readings/study_198_criterion.json",
    "laws": null,
-   "status": "committed at 1139, not started"
+   "status": "committed at 1139, runs since 2026-12-23"
+  },
+  {
+   "id": "199",
+   "notes": "every chain to its own end, with no limit of work (1144): the dex read in and run again first, then 198's blind draw on a search seed of its own; a law a283415b must end as the closed square lattice from every start; read by tools/study_199_reading.py, X1 to X4",
+   "design": "graph_scale_dynamics/resources/readings/study_199_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_199_criterion.json",
+   "laws": null,
+   "status": "committed at 1144, not started"
   }
  ]
 }

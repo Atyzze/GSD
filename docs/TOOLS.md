@@ -30,6 +30,8 @@ The command line of the instrument; with no subcommand it is `run`.
                                                # a law written by hand from another (or --file <spec>): saved, run from its
                                                # starts and filmed to its end, as the Custom page does; --show prints it and
                                                # saves nothing, --list every one made here with its runs and films, --stop <law>
+    python3 main.py to-the-end [--share 0.25]  # the chains carried on until they have settled: how many run, wait and have settled;
+                                               # --share sets the share of the workers they may take, 0 turns it off (1144)
     python3 main.py proposal status
     python3 main.py benchmark                  # the analyzer's battery, which `campaign start` needs: four cells
                                                # of the table read through the analyzer, held to the table's rule
@@ -457,6 +459,14 @@ calls by temperature, zero and finite (1099); and, scored, the degree predictor 
 finite temperature, read from empty from 1,024 (1099). Its reading of 194's last bundle is `study_194_reading.json`.
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
+
+## tools/study_199_reading.py
+
+Study 199's four bars (`study_199_criterion.json`, committed at 1144 before any start) on its log: **X1** no chain is given up: each settles or hits the degree cap, and while some go on the bar stays open and says how many; **X2** law
+a283415b settles only as the closed square lattice, from all eight starts at N=64; **X3** a chain of the dex at its record's own length is its record to the bit; **X4** 197's V1, V3, V4 and V5. Then how many runs the chains took, the core
+hours of each round, and the chains that ran longest.
+
+    python3 tools/study_199_reading.py <log's folder | .zip> [--json <file>]
 
 ## tools/study_198_reading.py
 

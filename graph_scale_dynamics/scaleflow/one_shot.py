@@ -5,6 +5,7 @@ import time
 from graph_scale_dynamics.domain import chain_list as CL
 from graph_scale_dynamics.scaleflow.engine_door import RestoreInterrupted, run_simulation
 from graph_scale_dynamics.scaleflow import equilibration as eq
+from graph_scale_dynamics.scaleflow import settled
 from graph_scale_dynamics.observability.child_diagnostics import PAST_BUDGET_TEXT
 
 ONE_SHOT_CONTRACT = eq.SAMPLING
@@ -83,7 +84,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
     declared_sweeps = int(candidate_spec["dynamics"]["sweeps"])
     cap = max(1, int(one_shot["max_sweeps_multiplier"]))
     required = max(1, int(one_shot["required_consecutive_passes"]))
-    floor = max(1, int(one_shot.get("min_sweeps_multiplier") or 1))
+    floor, settles = max(1, int(one_shot.get("min_sweeps_multiplier") or 1)), settled.asked(one_shot)
     unmoved_to = max(0, int(one_shot.get("unmoved_starts_run_to") or 0))
     read_floors: list[dict] = []
     if floor_now is not None:
@@ -193,6 +194,8 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                         for name in CL.more_names(envelope)}
         health = eq.inline_health(envelope, one_shot)
         passed, failures = eq.certificate_pass(one_shot, health)
+        observed, changing = settled.failures(envelope, candidate_spec, history) if settles else ({}, [])
+        passed, failures = passed and not changing, failures + changing
         chunk_cert = health.get("equilibration") or {}
         accounting = CL.move_accounting(envelope)
         history.append({
@@ -208,7 +211,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
                             "stationarity_drift": (health.get("stationarity") or {}).get("normalized_drift"),
                             "activity": health.get("activity"),
                             **_every_chain_certificate(chunk_cert),
-                            "structural_trend": health.get("structural_trend")},
+                            "structural_trend": health.get("structural_trend"), **({"settled": observed} if settles else {})},
             "mean_degree": float((CL.record(envelope, CL.lead(envelope)).get("final") or {}).get("mean_degree", 0.0)),
             "work_units": units_of(seed_work_parts(accounting), weights),
             "moves": seed_moves(accounting),
@@ -242,7 +245,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
         if consecutive >= required and multiplier >= floor and not waits and not can_still_move:
             terminal_reason = "completed"
             break
-        if eq.frozen_twice(history) and not can_still_move:
+        if ((eq.frozen_twice(history) and not changing) or settled.ended(observed)) and not can_still_move:
             terminal_reason = "frozen"
             break
         if multiplier >= cap and passed and waits:
@@ -251,7 +254,7 @@ def run_one_shot(candidate_spec: dict, n: int, seed: int, *, one_shot: dict,
             terminal_reason = "completed" if passed else "ceiling"
             break
         cert = health.get("equilibration") or {}
-        following = eq.next_multiplier(one_shot, multiplier, cert, cap, health.get("regime"))
+        following = 2 * multiplier if settles else eq.next_multiplier(one_shot, multiplier, cert, cap, health.get("regime"))
         predicted = predicted_chunk_units(history, envelope, declared_sweeps * following, int(n))
         if int(history[-1]["work_units"]) + predicted > budget and consecutive >= 1:
             fitting = confirming_chunk(history, envelope, declared_sweeps, int(n), multiplier, following, budget)

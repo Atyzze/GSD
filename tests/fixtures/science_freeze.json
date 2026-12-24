@@ -1,5 +1,5 @@
 {
- "baseline_build": 1143,
+ "baseline_build": 1144,
  "contract": "gsd-science-freeze-1",
  "files": {
   "engine_rs/src/accounting.rs": "7d634e295021c1338b4b3077877218eb6df9484621bde53ea3c89aa08e88d78a",
@@ -73,7 +73,7 @@
   "graph_scale_dynamics/resources/configs/campaign_engine_survey.json": "b8938619431521578c5d091f88496bc088675cf895a391dfbf7007911ea7f9d4",
   "graph_scale_dynamics/resources/configs/candidate_sparse_anchor.json": "87eafeb5c035da2e19b9ee3a4fdf954e3a06ddc765b05f3cc89bd9db5dc97c57",
   "graph_scale_dynamics/scaleflow/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "graph_scale_dynamics/scaleflow/certified.py": "82753ac2f029a9aa999175edfb18325cbd08d336fb0c3366f3b193dee4e95567",
+  "graph_scale_dynamics/scaleflow/certified.py": "e5d5e24dd121d5494b3c07994f45fdd09ee17687e9df7badc820df00f57accab",
   "graph_scale_dynamics/scaleflow/couplings.py": "48d5a2d80204de88f3aa5b7712e02497748b644ffa182b712ade6ec8eff5d834",
   "graph_scale_dynamics/scaleflow/descent.py": "d82cd45676fd41bedbff31d262fae947682f41e2545717b3541a25166b92f24b",
   "graph_scale_dynamics/scaleflow/engine_door.py": "e61aaf31a9b66edbd719aca2eb1cc6fd3599acbf2976a2106daa41383515beca",
@@ -81,8 +81,9 @@
   "graph_scale_dynamics/scaleflow/flow.py": "e254c65e92ded7605c35b5c1e4f9f9d695912787187d345508f5cde8751aa689",
   "graph_scale_dynamics/scaleflow/ladder.py": "c54f069f8c5cdd2b3312fcfb2634c68da70a3bb23fcdd9df795bd0ffd84e97b7",
   "graph_scale_dynamics/scaleflow/observables.py": "701fd1680e350b6bd4c60881e2398432d63c7576e1d05fdd9ecafa6dd676de8e",
-  "graph_scale_dynamics/scaleflow/one_shot.py": "ff4d72b49f1aec856e3fe7a57d276a7309efadf9b77992583b12b9817f5e6511",
-  "graph_scale_dynamics/scaleflow/probes.py": "c5f4ffd2fe3475da5d369e00f525da0d223d65e8f8a6b6b2776717edc489833a"
+  "graph_scale_dynamics/scaleflow/one_shot.py": "f39d72250c2a2fb9b66a0e63b87c5eb061b23f9a1e35d69efb0f553ca9eb7143",
+  "graph_scale_dynamics/scaleflow/probes.py": "c5f4ffd2fe3475da5d369e00f525da0d223d65e8f8a6b6b2776717edc489833a",
+  "graph_scale_dynamics/scaleflow/settled.py": "ed77abb654c0da6637b3d63c590ea09387eb84d59667054ba135e9908657d4b8"
  },
  "note": "Re-anchored whenever science sources change deliberately.",
  "readers": {
@@ -97,6 +98,7 @@
   "tools/study_195_reading.py": "b8c4ad65150cba89844416d191eecb8f57b2eecee7fe0cb07f36ad7a00191fc2",
   "tools/study_196_reading.py": "bb82f2100ea29ffe917b6debe5df7e9129c72b3d4264c5d5db8aab6a630e2407",
   "tools/study_197_reading.py": "7dfbb66c98204108b0df9cb2d92f124cfbe7843a78642eaaf934a2502bb77ad8",
-  "tools/study_198_reading.py": "b7e19ba3c6e46fdc05f46ea0396d509bc353f2caa1a94e8da18b25de3d1c00d5"
+  "tools/study_198_reading.py": "b7e19ba3c6e46fdc05f46ea0396d509bc353f2caa1a94e8da18b25de3d1c00d5",
+  "tools/study_199_reading.py": "a73567263f969e4d6d788be69708c5b1536286ee0e38225bfedcac0e474a8635"
  }
 }

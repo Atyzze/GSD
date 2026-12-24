@@ -104,7 +104,7 @@ def one_unit(job: dict | None) -> bool:
 
 def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     from graph_scale_dynamics.domain.model import MODE_YIELD_REASON
-    from graph_scale_dynamics.operations import modes
+    from graph_scale_dynamics.operations import modes, to_the_end
     mode = modes.here(repo)
     first = modes.first_campaigns(mode)
     asked = waiting(repo, older_than=WAIT_SECONDS)
@@ -127,7 +127,7 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     given = {str(row["job_id"]) for row in gives}
     ahead = set(first) | {str(campaign)}
     after = [row for row in youngest if str(row["job_id"]) not in given and str(row["campaign_id"]) not in ahead
-             and not one_unit(row)]
+             and not one_unit(row) and not to_the_end.is_carried(row)]
     need = len(owed) - max(0, free - len(asked))
     return gives + [dict(row, reason=MODE_YIELD_REASON) for row in after[:max(0, need)]]
 

@@ -2064,6 +2064,13 @@ def cmd_craft(args):
     return 0
 
 
+def cmd_to_end(args):
+    from graph_scale_dynamics.operations.to_the_end import command
+    code, said = command(Repo(paths(args)[0]), args.share)
+    print(said)
+    return code
+
+
 def cmd_candidate_show(args):
     db, _, _ = paths(args)
     repo = Repo(db)
@@ -2391,6 +2398,7 @@ def build_parser() -> argparse.ArgumentParser:
     craft.add_argument("--show", action="store_true", help="print the law and what is known of it before any run; nothing is saved")
     craft.add_argument("--list", action="store_true", help="every hand-crafted law of this folder, its runs and films")
     craft.add_argument("--stop", default=None, metavar="LAW", help="let a hand-crafted law's queued runs go")
+    sub.add_parser("to-the-end", help="chains run on to their end").add_argument("--share", type=float)
     extend = sub.add_parser("extend-only",
                             help="close a campaign to new candidates, or reopen it")
     extend.add_argument("campaign")
@@ -2508,7 +2516,7 @@ def main(argv=None) -> int:
             "reset": cmd_reset,
             "hardware": cmd_hardware, "selftest": cmd_selftest, "sweep": cmd_sweep, "audit": cmd_audit, "backup": cmd_backup, "restore": cmd_restore,
             "pause": cmd_compute_control, "resume": cmd_compute_control,
-            "extend-only": cmd_extend_only, "workload": cmd_workload, "focus": cmd_focus, "craft": cmd_craft,
+            "extend-only": cmd_extend_only, "workload": cmd_workload, "focus": cmd_focus, "craft": cmd_craft, "to-the-end": cmd_to_end,
             "rebuild-phenotypes": cmd_rebuild_phenotypes,
             "calibration-rekey": cmd_calibration_rekey,
             "campaign": cmd_campaign, "artifacts": cmd_artifacts, "proposal": cmd_proposal,

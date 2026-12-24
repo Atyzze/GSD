@@ -1,4 +1,4 @@
-# Where we are, at build 1143
+# Where we are, at build 1144
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -75,11 +75,11 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 - **The classes begin to fold into formulas**: at zero temperature C3, C9 and C26 are, but for a few laws, three regions of the weights that nothing had to be run for. Where laws should empty by their degrees they do not fold yet.
 - **A sweep runs less and says more**: at zero temperature one run answers for all the weights between which it would be the same run, so an edge is exact, and each law is run on five seeds.
 
-**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle. **Next, 1144 and study 199: no budget.** A chain ends when nothing it is watched for changes any more, never because its work ran out. Your law `a283415b` is the test: from every start it should end as the closed square lattice. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
+**1143 is all that stood open, in one build**: a film runs until its chain has ended and says how; you can write a law yourself from any other, run it and film it; a second sampler built another way agrees with the engine wherever both settle. **1144 is study 199: no budget.** A chain ends when nothing it is watched for changes any more (energy, edges, degrees, pieces, largest piece, junctions, the share of moves taken), never because its work ran out; the rule before also called chains at rest that were not: at zero temperature one in five of fresh laws' starts (N=64) went on when let. Your law `a283415b` was the test: from every start it ended as the closed square lattice. Before these ten, 1122 to 1132: every start a run of its own, films on every free slot, classes as pages, and what is known of a run before it runs, counted beside it and deciding nothing yet.
 
 ## The decision in front of you
 
-**Merge 1143, one pull request: 1140 to 1143 and what 165 to 168 brought (1133 to 1139 are merged).** Study 198 goes on where you started it; put over its folder, it makes a sweep under way there begin again once. 196's may be stopped and kept. Put the new `apply_build.py` in place of yours: 1137 comes as a zip. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
+**Merge 1144 (1143 with it, if it is not merged yet), and start study 199 in a new, empty folder with your newest dex alone in its `import/`.** 198 may be stopped and kept: take its log and its dex first, that dex is what 199 checks. Put the new `apply_build.py` in place of yours if you have not: archives are zips since 1137. No other decision is open. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 

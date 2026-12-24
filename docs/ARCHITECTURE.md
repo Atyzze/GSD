@@ -941,6 +941,26 @@ and nothing of the sampler, the certificate or the decisions is changed. Once a 
 (`film.carried_on`) and says how. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
 folder like any other from then on: its readings go into the dex this folder writes.
 
+## Chains carried on until they have settled (`operations/to_the_end.py`, `gsd-to-the-end-2`; `scaleflow/settled.py`, `gsd-settled-1`; 1144)
+
+The operator, 2026-12-23 19:46: "all chains get unlimited time to settle, no exceptions, because our stopping condition doesnt depend on time but on observed metrics changing over time". Until 1144 a run that its budget ended
+stayed as it was ("still moving", 1135), and from 195 on no longer run was bought for it.
+
+**Rounds, and no last one.** A start's seed that has no run at rest and none at the degree cap is owed (`to_the_end.owed`, read from `seed_chains` once a minute by the controller's tick). It is made again on the same seed with
+eight times the work of its longest run, looked at from early on but ended no sooner than at twice the length that run reached, and so on without a limit. The one that has had least work goes first, a seed pressed for before that, so a chain that takes days
+holds up no other. The jobs stand in the push's campaign, which no decision engine reads: the study's own campaigns, their decisions and their bars see nothing of it. A law is read over every campaign of the study alike
+(`dex_groups.at_own_pairs`), the longest run of a seed in place of the shorter ones, so the law's page, its class and the dex the folder writes take the longer run by themselves. No more run at once than the share of the workers
+chosen on the System page (`{"do": "to_the_end", "share"}`, `main.py to-the-end --share`; a quarter as it comes, nought turns it off). A start whose larger size is queued or running waits, from the size on where a run takes its
+length from the smaller ones (`run_length_floor`), since that run would wait for this one to the end of its own budget.
+
+**What ends it.** The certificate, and `settled.reading` beside it, which `run_one_shot` asks for where the job names `settles_by`. Over the last five doublings of the chain's sweeps and over the last one alone it asks: does the energy, the
+number of edges, the spread of the degrees, the share of nodes with no edge, the number of pieces or the largest piece show a trend of more than three of its own errors (`certificate.widened_line`, its error widened by the
+correlation time)? Do its junctions, the nodes of three links and more, counted from the graph at every look, show one? Has the share of the moves taken changed by more than half? If the answer is no to each, it has settled: it shakes about one level, or goes back and
+forth between states. Two more ends need no independent samples: no move taken for as long as it had run before and 1,000 sweeps at the least (`quiet`), and standing on the lowest energy any graph can have under its law
+(`degree_screen.floor_per_node`) for a fifth of its run and 1,000 sweeps at the least, with no trend in the rest of what is watched in that time (`lowest`); such a run ends `frozen`. The older end by two looks with next to no change
+(`equilibration.frozen_twice`) counts only where nothing is still changing.
+Each look says in words what still moves (`certificate.settled` in the run's record). A run that asks for it looks once a doubling.
+
 ## Films as queued work (`operations/films.py`, 1117, `gsd-films-3` from 1122, `gsd-films-4` after 1139)
 
 A film is asked for one law, size, start and seed of the folder's own runs (`films.ask`); the record is the folder's chain row

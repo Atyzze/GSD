@@ -11,7 +11,8 @@ KEPT, GRAPHS, CENTRAL = "the kept runs", "the graph archive's laws", "the centra
 LIST = "the list of behaviours"
 CRAFTED = "the hand-crafted laws' films"
 FILMS = "the films deleted from video/"
-NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, FILMS)
+TO_THE_END = "the runs carried on to their end"
+NAMES = (PUSH, PAPER, SCOUTS, DEX, KEPT, GRAPHS, CENTRAL, LIST, CRAFTED, FILMS, TO_THE_END)
 OWN_FILE = "ticks.py"
 
 
@@ -78,5 +79,5 @@ def for_the_bundle(repo) -> dict:
     return {"contract": CONTRACT, "failing": failing(repo), "ever": ever(repo)}
 
 
-__all__ = ["CONTRACT", "CRAFTED", "DEX", "EVER_FLAG", "FILMS", "FLAG", "GRAPHS", "KEPT", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "ever", "failing",
+__all__ = ["CONTRACT", "CRAFTED", "DEX", "EVER_FLAG", "FILMS", "FLAG", "GRAPHS", "KEPT", "NAMES", "OWN_FILE", "PAPER", "PUSH", "SCOUTS", "TO_THE_END", "ever", "failing",
            "for_the_bundle", "note", "passed", "place_of", "run", "words"]
