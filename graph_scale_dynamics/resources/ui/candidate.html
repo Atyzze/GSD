@@ -103,7 +103,7 @@ function cellMemory(x){
   return x.needs_bytes!=null?{bytes:+x.needs_bytes,about:true,said:`a seed of it would hold about ${placeBytes(x.needs_bytes)}: the law\u2019s price of its edges grown as N, a tenth more kept in hand${x.fits===false?'; it does not fit the push\u2019s room':''}`}:null; }
 function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class:'size-start-cell','data-start':r.start,'data-n':String(n)});
   const read=el('div',{class:'size-start-read'}); td.append(read); if(act&&act.length) td.append(el('div',{class:'seed-line'},...act));
-  const words=(p.runs||{}).words, bars=seedBars([...seedsGoing(p,r.start,n).map(seed=>seedBar(seed,words,name))]);
+  const words=(p.runs||{}).words, bars=seedBars([...seedsGoing(p,r.start,n).map(seed=>watched(seedBar(seed,words,name),p,n,seed))]);
   if(!x){ td.setAttribute('title',`${name} at N=${placeNumber(n)}: no seed of it read here yet`); read.append(el('span',{class:'muted'},'—')); if(bars) td.append(bars); return td; }
   const timed=x.ran&&x.seconds, told=x.told||{}, ahead=told.seconds;
   const count=x.ran?el('span',{class:'size-seeds','data-seeds':String(+x.seeds||0),title:`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'} of ${name} kept at N=${placeNumber(n)}`},`${placeNumber(+x.seeds||0)} seed${+x.seeds===1?'':'s'}`):null;
@@ -123,6 +123,9 @@ function startCell(p,r,x,n,act){ const name=sizeName(r.start), td=el('td',{class
   read.append(time,...(count?[' \u00b7 ',count]:[]),el('br',{}),memory);
   if(bars) td.append(bars);
   return td; }
+function runHref(job){ return window.GSD_SYSTEM.route(`/run/${encodeURIComponent(job)}`); }
+function jobOf(p,start,n,seed){ return ((((p||{}).films||{}).seeds||[]).find(s=>s.job&&s.start===start&&+s.n===+n&&+s.seed===+seed)||{}).job||null; }
+function watched(bar,p,n,seed){ const job=jobOf(p,seed.start,n,seed.seed); return job?el('a',{class:'seed-watched',href:runHref(job),'data-run-page':job,title:`${bar.getAttribute('title')||''}; press to see how far it has come`},bar):bar; }
 function seedBars(bars){ return bars.length?el('div',{class:'start-bars'},...bars):null; }
 const SIZES_W=440, SIZES_H=210, SIZES_PAD={l:58,r:12,t:24,b:28};
 function sizesAxis(sizes){ const lx=Math.log2(sizes[0]), hx=Math.log2(sizes[sizes.length-1]);
@@ -207,7 +210,7 @@ function videosBox(p,law,{ask,redraw}){
   const f=p.films||{}, by=new Map((f.films||[]).map(x=>[x.attempt,x])), kept=(f.kept||[]).map(x=>Object.assign({law},x));
   const seeds=(f.seeds||[]).map(s=>{ const film=by.get(s.attempt), going=film&&['running','submitted'].includes(film.status)?film:null; return Object.assign({},s,{film:going,status:going?going.status:s.status}); });
   if(!kept.length&&!seeds.length) return null;
-  const missing=s=>!s.made||s.status, owed=s=>!s.made&&!s.status&&!s.refused&&!s.failed, making=seeds.filter(s=>s.status==='running'), waiting=seeds.filter(s=>s.status==='submitted'), left=seeds.filter(owed);
+  const missing=s=>!s.made||s.status, owed=s=>!s.made&&!s.status&&!s.refused&&!s.failed, early=(f.films||[]).filter(x=>x.sweep!=null&&['running','submitted'].includes(x.status)).map(x=>({n:+x.n,start:x.start,seed:+x.seed,sweep:x.sweep,status:x.status,attempt:x.attempt,film:x})), making=[...seeds,...early].filter(s=>s.status==='running'), waiting=[...seeds,...early].filter(s=>s.status==='submitted'), left=seeds.filter(owed);
   let stored=null; try{ stored=localStorage.getItem(VIDEOS_FOLD_KEY); }catch(_e){ stored=null; }
   const open=VIDEOS_OPEN!=null?VIDEOS_OPEN:kept.length>0&&stored!=='folded';
   const fold=el('button',{class:'place-fold',type:'button',id:'videosFold',title:'fold the videos into their first line; the page remembers it','aria-expanded':open?'true':'false'},open?'\u25be':'\u25b8');
@@ -225,21 +228,22 @@ function videosBox(p,law,{ask,redraw}){
   const tileOf=s=>{ const l=(s.film||{}).left||{}, share=Math.max(0.03,Math.min(1,+l.share||0));
     return el('figure',{class:'cls-film video-tile video-making','data-key':`making-${s.attempt}`,'data-visualizing':s.attempt,title:`${videoWhere(s)}: ${s.film?filmWords(s.film):'being made'}`},
       el('div',{class:'video-frame'},el('span',{},FILM_PHASES[l.phase]||'starting'),el('span',{class:'muted'},l.of?`${placeNumber(l.done)} of ${placeNumber(l.of)}`:'\u2026'),el('span',{class:'video-bar'},el('span',{style:`width:${(100*share).toFixed(1)}%`})),el('span',{},l.left_seconds!=null?`${placeTime(l.left_seconds)} left`:'')),
-      el('figcaption',{},el('span',{},...videoName(s)),el('span',{class:'video-presses'},off(s)))); };
+      el('figcaption',{},el('span',{},...videoName(s)),el('span',{class:'video-presses'},off(s))),...(s.sweep!=null?[el('div',{class:'muted'},`so far, to sweep ${placeNumber(s.sweep)}`)]:[])); };
   const chipOf=s=>{ const where=videoWhere(s), key=`film:${s.start}:${s.n}:${s.seed}`, why=pressWhy(key), at={'data-seed-video':key};
-    if(s.status) return el('span',{class:'seed-video-pair'},el('button',{type:'button',class:'seed-more seed-video seed-visualizing',...at,disabled:'',style:'--done:0%',title:`${where}: ${s.film?filmWords(s.film):'waits to be made'}`},`\u25cc ${s.seed}`),off(s),why);
+    if(s.status) return el('span',{class:'seed-video-pair'},el('button',{type:'button',class:'seed-more seed-video seed-visualizing',...at,disabled:'',style:'--done:0%',title:`${where}: ${s.film?filmWords(s.film):'waits to be made'}`},`\u25cc ${s.seed}${s.sweep!=null?' so far':''}`),off(s),why);
     const b=el('button',{type:'button',class:`seed-more seed-video seed-unseen${s.job?' seed-goes-on':''}${s.failed?' seed-failed':''}`,...at,'data-admin-write':'',title:s.refused?`${where} cannot have a video: ${s.refused}`:`${s.failed?`it could not be made: ${s.failed}. Try again: `:''}make the video of ${where}: ${s.settled?'its run again from its first move to its last, drawn as it goes':'its run has not settled yet, so it goes on until it has, and is drawn then'}`},`${s.failed?'!':'\u25b7'} ${s.seed}`);
     b.disabled=!p.focus||!!s.refused; b.onclick=()=>ask(b,key,{law,n:s.n,start:s.start,seed:s.seed});
     return why?el('span',{},b,why):b; };
+  const chipsOf=s=>s.job?[chipOf(s),el('a',{class:'seed-more seed-so-far',href:runHref(s.job),'data-run-page':s.job,title:`${videoWhere(s)} is still running: see how far it has come, and make a video of it so far`},'watch')]:[chipOf(s)];
   const inOrder=(a,b)=>startRank(a.start)-startRank(b.start)||a.seed-b.seed||(a.sweep||0)-(b.sweep||0), sizes=[...new Set([...kept,...seeds].map(x=>+x.n))].sort((a,b)=>a-b);
   const all=el('div',{class:'cls-films videos-all'}); box.append(all);
-  sizes.forEach(n=>{ const here=kept.filter(x=>+x.n===n).sort(inOrder), ours=seeds.filter(s=>+s.n===n).sort(inOrder), made=ours.filter(s=>s.status==='running'), rest=ours.filter(s=>missing(s)&&s.status!=='running'), some=ours.filter(owed).length;
+  sizes.forEach(n=>{ const here=kept.filter(x=>+x.n===n).sort(inOrder), ours=seeds.filter(s=>+s.n===n).sort(inOrder), made=making.filter(s=>+s.n===n).sort(inOrder), rest=[...ours.filter(s=>missing(s)&&s.status!=='running'),...early.filter(s=>+s.n===n&&s.status==='submitted')].sort(inOrder), some=ours.filter(owed).length;
     const line=el('div',{class:'videos-size-head'},el('b',{},`N=${placeNumber(n)}`),el('span',{class:'muted'},`${ours.filter(s=>s.made).length} of ${ours.length}`));
     if(sizes.length>1&&some) line.append(press(`all:${n}`,`\u25b7 all ${some}`,`make a video of every seed at N=${placeNumber(n)} that has none yet`,{every_seed:true,law,n},false,{class:'seed-more every-start'}));
     const size=el('div',{class:'videos-size','data-key':`videos-${n}`,'data-videos-n':String(n)},line);
     if(here.length||made.length) size.append(el('div',{class:'videos-tiles'},...here.map(videoTile),...made.map(tileOf)));
     const starts=[...new Set(rest.map(s=>s.start))];
-    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(start=>el('span',{class:'videos-none-start','data-start':start},startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`),...rest.filter(s=>s.start===start).map(chipOf)))));
+    if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(start=>el('span',{class:'videos-none-start','data-start':start},startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`),...rest.filter(s=>s.start===start).flatMap(chipsOf)))));
     all.append(size); });
   return box; }
 function pressWhy(key){ const why=PRESS_REFUSED.get(String(key));

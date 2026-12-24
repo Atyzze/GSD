@@ -141,7 +141,7 @@ def sheets_of(pieces: list[dict]) -> dict:
     elif not closed:
         said = f"no closed sheet yet, in {len(pieces):,} pieces, the largest of {pieces[0]['nodes']:,} nodes"
     else:
-        said = "; ".join(f"{piece['nodes']:,} nodes: {closed_sheets.words(piece['sheet'])}" for piece in closed[:4]) + (f"; the other {len(pieces) - len(closed):,} pieces are none" if len(closed) < len(pieces) else "")
+        said = "; ".join(f"{piece['nodes']:,} nodes: {closed_sheets.words(piece['sheet'])}" for piece in closed[:4]) + ("" if len(closed) == len(pieces) else "; the other piece is none" if len(pieces) - len(closed) == 1 else f"; the other {len(pieces) - len(closed):,} pieces are none")
     return {"pieces": len(pieces), "closed": len(closed), "whole": bool(closed) and len(closed) == len(pieces), "said": said}
 
 

@@ -559,6 +559,8 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .videos-none { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
 .videos-none-start { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; } .videos-none-start > .muted { margin-right: 3px; }
 .seed-more.seed-goes-on { border-style: dashed; }
+a.seed-watched { display: inline-flex; width: max-content; color: inherit; } a.seed-watched:hover .push-seed { outline: 1px solid var(--evolve); }
+.seed-more.seed-so-far { width: auto; padding: 0 6px; display: inline-flex; align-items: center; background: none; border: 1px solid color-mix(in srgb, var(--evolve) 55%, var(--line2)); border-radius: 3px; color: var(--evolve); text-decoration: none; font-size: 12px; font-weight: 400; }
 .seed-more.seed-failed { color: var(--amber); border-color: var(--amber); }
 @media (max-width: 900px) { .cls-table { display: block; overflow-x: auto; } .cls-end small { display: none; } .cls-table th, .cls-table td { padding: 3px 4px; } .cls-terms { min-width: 180px; } }
 .study-hours{display:flex;align-items:flex-end;gap:2px;height:46px;max-width:420px;margin:8px 0}
