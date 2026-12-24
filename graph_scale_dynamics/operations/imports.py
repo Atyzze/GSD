@@ -28,8 +28,8 @@ DEX = "dex.json"
 
 
 def is_bundle(path: Path) -> bool:
-    from graph_scale_dynamics.operations import hand_fed
-    if path.name.startswith("."):
+    from graph_scale_dynamics.operations import blob, hand_fed
+    if path.name.startswith(".") or blob.is_blob(path):
         return False
     if path.is_file():
         return archives.is_named(path) or hand_fed.is_file(path)
@@ -205,13 +205,14 @@ def seed(repo, folder: Path | None, names) -> dict:
 
 
 def note_whose(repo) -> bool:
-    from graph_scale_dynamics.operations import focus, hand_fed, study_seed
+    from graph_scale_dynamics.operations import blob, focus, hand_fed, study_seed
     from graph_scale_dynamics.scheduling import pressed
     given = {study_seed.name_of(name) for name in json.loads(repo.get_flag(hand_fed.GIVEN, "") or "[]")}
-    return pressed.note_files(repo, [
+    own = [
         {"name": record["bundle"], "campaign": str(record["campaign"]), "asked": max(str(record.get(key) or "") for key in ("at", "read_again", "chosen_again_utc")),
          "laws": sorted({*(record.get("laws") or {}), *(record.get("laws_only") or {})})}
-        for record in study_seed.records(focus.load(repo)) if study_seed.selected(record) and record.get("campaign") and str(record["bundle"]) not in given])
+        for record in study_seed.records(focus.load(repo)) if study_seed.selected(record) and record.get("campaign") and str(record["bundle"]) not in given]
+    return pressed.note_files(repo, [*own, *blob.files_brought(repo, own)])
 
 
 SEEN = "import_seen"
@@ -222,7 +223,8 @@ READS = ("a dex or a study bundle put into this folder, its .zip or its unpacked
          "pushed, healed and written into this folder's dex; a file taken out lets go of what it brought, the readings "
          "already taken kept; put back, it is taken again; a file of the same name with other laws lets the old go and "
          "reads the new; a file that cannot be read is listed with why and holds nothing back; nothing in the folder "
-         "is changed or removed")
+         "is changed or removed. A blob, the unfinished work another folder wrote when it was stopped or paused, is read in once: its runs go on from where they were saved, "
+         "and stay when the file is taken out")
 
 
 def _known_read(folder: Path, path: Path, *, reader=read_one) -> dict:
@@ -247,7 +249,7 @@ def _attempt(name: str, did: str, act) -> dict:
 
 
 def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read_one) -> list[dict]:
-    from graph_scale_dynamics.operations import dex, focus, hand_fed, study_seed
+    from graph_scale_dynamics.operations import blob, dex, focus, hand_fed, study_seed
     if folder is None or not Path(folder).is_dir():
         return []
     state = focus.load(repo)
@@ -255,14 +257,17 @@ def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read
     try:
         paths = [path for path in sorted(Path(folder).iterdir(), key=lambda p: p.name) if is_bundle(path)]
         stamps = {path.name: _stamp(path) for path in paths}
+        blobs = blob.stamps_of(Path(folder))
     except OSError as exc:
         return [{"scan": "failed", "why": f"{type(exc).__name__}: {exc}"[:300]}]
     if state is None:
         return []
     before = STEADY if steady is None else steady
     still = {name for name, stamp in stamps.items() if before.get(name) == stamp}
+    all_whole = still == set(stamps)
+    of_blobs = dict(before)
     before.clear()
-    before.update(stamps)
+    before.update(stamps | blobs)
     here = {study_seed.name_of(path): path for path in paths}
     records = {str(r.get("bundle") or ""): r for r in study_seed.records(state)}
     seen, done, again = set(state.get(SEEN) or []), [], set()
@@ -295,6 +300,7 @@ def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read
             _SAID[path.name] = stamps[path.name]
             done.append({"bundle": name, "refused": f"it cannot be read: {read.get('why')}"[:300]})
     done += dex.absorb(repo, Path(folder), steady=still, studies=True, again=again)
+    done += blob.settle(repo, Path(folder), steady=of_blobs, others_ready=all_whole)
     _note_seen(repo, set(here))
     note_whose(repo)
     return done
@@ -303,8 +309,9 @@ def settle(repo, folder: Path | None, *, steady: dict | None = None, reader=read
 def stamps_of(folder: Path | None) -> dict:
     if folder is None or not Path(folder).is_dir():
         return {}
+    from graph_scale_dynamics.operations import blob
     return {path.name: _stamp(path) for path in sorted(Path(folder).iterdir(), key=lambda p: p.name)
-            if is_bundle(path)}
+            if is_bundle(path)} | blob.stamps_of(Path(folder))
 
 
 @study_mutation

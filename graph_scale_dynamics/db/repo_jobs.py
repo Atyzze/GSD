@@ -42,12 +42,12 @@ class JobStore(HeldWork):
             ordinal = self._next_graph_ordinal(f["campaign_id"])
             put = self._write(
                 "INSERT INTO jobs(job_id,campaign_id,candidate_id,kind,stage,n,seed,start,replicate,"
-                "graph_ordinal,spec_json,priority,sealed,requested_by,created_utc,updated_utc) "
-                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (job_id) DO NOTHING",
+                "graph_ordinal,spec_json,priority,sealed,requested_by,created_utc,updated_utc,lease_generation) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT (job_id) DO NOTHING",
                 (f["job_id"], f["campaign_id"], f["candidate_id"], f["kind"], f["stage"],
                  f["n"], seed, str(f.get("start") or "empty"), f.get("replicate", 0), ordinal, json.dumps(f["spec"]),
                  f.get("priority", 100), int(f.get("sealed", False)), f.get("requested_by"),
-                 now, now),
+                 f.get("created_utc") or now, now, int(f.get("lease_generation") or 0)),
             )
         else:
             put = self._write(

@@ -30,7 +30,7 @@ from graph_scale_dynamics.operations.campaign_control import (
 from graph_scale_dynamics.operations.subprocesses import terminate_child
 from graph_scale_dynamics.operations.central_work import store_of
 from graph_scale_dynamics.operations.graph_keep import archive_of
-from graph_scale_dynamics.operations import process_resources, ready_children
+from graph_scale_dynamics.operations import blob, process_resources, ready_children
 from graph_scale_dynamics.operations.ready_children import LOOKED_AT_EVERY_SECONDS
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.observability.child_diagnostics import (
@@ -711,7 +711,10 @@ class KeptFloor:
 
 def keep_the_floor(repo, job: dict, job_file: Path) -> bool:
     try:
-        kept = run_length_floor.keep(repo, job, job_file)
+        kept, brought = run_length_floor.keep(repo, job, job_file), blob.floor_of(repo, job)
+        if brought is not None:
+            kept = dict(kept or {}, **brought)
+            run_length_floor.write(run_length_floor.file_for(job_file), kept)
         told = told_ends.told_for(repo, job)
         if told is not None:
             run_length_floor.write(run_length_floor.file_for(job_file), dict(kept or {"floor": None, "waiting": 0}, told=told))
