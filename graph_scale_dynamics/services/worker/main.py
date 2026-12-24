@@ -363,13 +363,13 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                         code = 0
                         break
                     wall = time.monotonic() - started
-                    released = repo.release_job(job["job_id"], owner, generation,
-                                                defer_seconds=release_defer_seconds(stop_reason))
                     resource, _ = captured_resource(child.returncode)
                     repo.close_attempt(attempt_id, -9, peak_rss, wall,
                                        f"preempted: {stop_reason or preempt}", resource,
                                        error_class=interrupted(pause_attempt_class(stop_reason) or preempt, ended,
                                                                resource))
+                    released = repo.release_job(job["job_id"], owner, generation,
+                                                defer_seconds=release_defer_seconds(stop_reason))
                     attempt_closed = True
                     if released:
                         repo.emit("job_preempted", {"job_id": job["job_id"],

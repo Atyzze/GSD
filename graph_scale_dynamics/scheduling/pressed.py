@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timedelta, timezone
 
 from graph_scale_dynamics.domain.model import utc_now
@@ -9,6 +10,8 @@ BY = "more seeds, on the operator's press"
 MARK = "on the operator's press"
 MAY_PAUSE = "may pause the push"
 YIELD_REASON = "gave its slot to work the operator started since"
+TURN_REASON = "gave its place to another run of the same press after its turn: it goes on from here when its turn comes again"
+TURN_SECONDS = float(os.environ.get("GSD_PRESS_TURN_SECONDS", "900"))
 WAIT_SECONDS = 3.0
 ONE_PRESS_SECONDS = 60.0
 REFUSED_SECONDS = 600.0
@@ -19,7 +22,12 @@ PUT_FIRST_FLAG = "seeds_put_first"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SAID = ("what the operator starts goes before all else, the newest first: a press on the Custom page or on a law's page, a law they push, a file they put into the import folder. With no worker "
         "free, what they did not start gives its slot first, the newest run of it first, and then the oldest of what they started; each saves where it stands and goes on from there later, and "
-        "none gives its slot to a run started before it")
+        f"none gives its slot to a run started before it. The runs of one press take turns: with more of them than workers, one that has had its place for {round(TURN_SECONDS / 60)} minutes gives it to one that "
+        "has not had a turn, or whose last one is longest ago")
+TURN_OVER_SQL = f"a.error='preempted: {TURN_REASON}' OR a.wall_seconds>={TURN_SECONDS}"
+LAST_TURN_SQL = f"(SELECT MAX(a.finished_utc) FROM attempts a WHERE a.job_id=j.job_id AND ({TURN_OVER_SQL}))"
+HAD_SQL = f"(SELECT COALESCE(SUM(b.wall_seconds),0) FROM attempts b WHERE b.job_id=j.job_id AND b.finished_utc>COALESCE({LAST_TURN_SQL},''))"
+TURNED_SQL = f"CASE WHEN {HAD_SQL}>={TURN_SECONDS} THEN (SELECT MAX(c.finished_utc) FROM attempts c WHERE c.job_id=j.job_id) ELSE {LAST_TURN_SQL} END"
 PRESSED_SQL = f"requested_by LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 NOT_PRESSED_SQL = f"COALESCE(requested_by,'') NOT LIKE '%{MARK.replace(chr(39), chr(39) * 2)}%'"
 
@@ -117,14 +125,14 @@ def _since(seconds: float) -> str:
     return (datetime.now(timezone.utc) - timedelta(seconds=float(seconds))).strftime(STAMP)
 
 
-def _claimable(repo, which: str, params: tuple, *, older_than: float, order: str | None = None, limit: int | None = None) -> list[dict]:
+def _claimable(repo, which: str, params: tuple, *, older_than: float, order: str | None = None, limit: int | None = None, also: str = "") -> list[dict]:
     from graph_scale_dynamics.db.lane_yield import not_held
     from graph_scale_dynamics.db.repo_jobs import SMALLER_SIZES_ENDED
     from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
     free, held = not_held(repo)
     return _rows(
-        repo, "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc, j.lease_generation FROM jobs j "
-        "JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        repo, "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.seed, j.requested_by, j.created_utc, j.lease_generation"
+        f"{also} FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
         "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.kind='simulate' AND j.status='queued' "
         f"AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
         f"AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND j.created_utc<=? AND {free} AND {which} AND {SMALLER_SIZES_ENDED} "
@@ -140,7 +148,8 @@ def waiting(repo, *, older_than: float = 0.0, campaigns: tuple[str, ...] | None 
         return _claimable(repo, f"{NOT_PRESSED_SQL.replace('requested_by', 'j.requested_by')} AND j.priority<{int(BEHIND)} "
                           f"AND j.campaign_id IN ({','.join('?' for _ in campaigns) or 'NULL'}) {not_now}", tuple(campaigns), older_than=older_than,
                           order="j.created_utc DESC, j.n, j.seed, j.job_id")
-    found = _claimable(repo, PRESSED_SQL.replace("requested_by", "j.requested_by"), (), older_than=older_than, order="j.n, j.created_utc, j.seed, j.job_id")
+    found = _claimable(repo, PRESSED_SQL.replace("requested_by", "j.requested_by"), (), older_than=older_than, also=f", {TURNED_SQL} AS turned",
+                       order="turned NULLS FIRST, j.n, j.created_utc, j.seed, j.job_id")
     if not found:
         return []
     times = times or PressTimes(repo)
@@ -233,8 +242,18 @@ def first_pushed(repo) -> tuple[str | None, str | None]:
 def running(repo) -> list[dict]:
     return [dict(row) for row in repo.conn.execute(
         "SELECT j.job_id, j.campaign_id, j.candidate_id, j.n, j.requested_by, j.created_utc, "
-        "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id) AS started FROM jobs j "
+        "(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id) AS started, "
+        f"(SELECT MAX(a.started_utc) FROM attempts a WHERE a.job_id=j.job_id AND a.finished_utc IS NULL) AS since, {HAD_SQL} AS had FROM jobs j "
         "WHERE j.kind='simulate' AND j.status='leased'").fetchall()]
+
+
+def turn_of(row: dict, now: datetime) -> float:
+    from graph_scale_dynamics.operations.zone_live import seconds_since
+    return float(row.get("had") or 0.0) % TURN_SECONDS + float(seconds_since(row["since"], now) or 0.0) if row.get("since") else 0.0
+
+
+def next_in_turn(row: dict) -> bool:
+    return row["kind"] == PRESS and (row["turned"] is None or str(row["turned"]) <= _since(TURN_SECONDS))
 
 
 def resting(repo, ahead) -> int:
@@ -273,7 +292,8 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     from graph_scale_dynamics.operations import modes, to_the_end
     first = modes.first_campaigns(modes.here(repo))
     times = PressTimes(repo)
-    now = sorted((dict(row, asked=times.asked(row)) for row in running(repo)), key=lambda row: str(row.get("started") or ""), reverse=True)
+    clock = datetime.now(timezone.utc)
+    now = sorted((dict(row, asked=times.asked(row), turn=turn_of(row, clock)) for row in running(repo)), key=lambda row: str(row.get("started") or ""), reverse=True)
     free = free_workers(repo, len(now))
     asked = _asks_for_room(repo, times, len(now) + free, [row["asked"] for row in now])
     campaign, law = first_pushed(repo)
@@ -289,15 +309,19 @@ def makes_room(repo, *, may_pause_the_push: bool = False) -> list[dict]:
     if may_pause_the_push or any(MAY_PAUSE in str(row.get("requested_by") or "") for row in asked):
         now = [dict(row, asked="") if pushed(row) else row for row in now]
     others = sorted((row for row in now if row["asked"] is None), key=lambda row: 2 if pushed(row) else 1 if one_unit(row) else 0)
-    theirs = sorted((row for row in now if row["asked"] is not None), key=lambda row: row["asked"])
+    theirs = sorted((row for row in now if row["asked"] is not None), key=lambda row: (row["asked"], -row["turn"]))
+    over = [row for row in theirs if is_pressed(row) and row["turn"] >= TURN_SECONDS]
     gives: list[dict] = []
     given: set[str] = set()
     for wants in asked[free:]:
+        reason = YIELD_REASON
         found = next((row for row in others if str(row["job_id"]) not in given and not (wants["kind"] == FILE and to_the_end.is_carried(row))), None) or next(
             (row for row in theirs if str(row["job_id"]) not in given and row["asked"] < wants["asked"]), None)
+        if found is None and next_in_turn(wants):
+            found, reason = next((row for row in over if str(row["job_id"]) not in given and row["asked"] == wants["asked"]), None), TURN_REASON
         if found is not None:
             given.add(str(found["job_id"]))
-            gives.append(dict(found, reason=YIELD_REASON))
+            gives.append(dict(found, reason=reason))
     after = [row for row in beside if str(row["job_id"]) not in given]
     need = len(owed) - max(0, free - len(asked))
     if need > 0 and after:
@@ -332,6 +356,6 @@ def blocked_by_the_push(repo) -> dict | None:
     return {"campaign": campaign, "law": law, "running": len(now)}
 
 
-__all__ = ["BY", "FILE", "FILES_FLAG", "MARK", "MAY_PAUSE", "PRESS", "PUSH", "PUT_FIRST_FLAG", "SAID", "WAIT_SECONDS", "YIELD_REASON", "PressTimes", "blocked_by_the_push", "files", "files_waiting",
+__all__ = ["BY", "FILE", "FILES_FLAG", "MARK", "MAY_PAUSE", "PRESS", "PUSH", "PUT_FIRST_FLAG", "SAID", "TURN_REASON", "TURN_SECONDS", "WAIT_SECONDS", "YIELD_REASON", "PressTimes", "blocked_by_the_push", "files", "files_waiting",
            "first_pushed", "free_workers", "has_work", "is_pressed", "lead_of", "makes_room", "note_files", "note_put_first", "file_of", "of_file", "one_unit", "order", "pushed_waiting",
-           "refused_lately", "resting", "room_reason", "running", "waiting"]
+           "refused_lately", "resting", "room_reason", "running", "turn_of", "waiting"]
