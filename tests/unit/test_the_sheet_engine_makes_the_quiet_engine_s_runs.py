@@ -160,11 +160,12 @@ def test_a_graph_too_dense_for_its_rows_is_weighed_by_the_quiet_engine_and_the_r
 
 @NEEDS_IT
 def test_a_thin_graph_with_a_dense_clump_is_followed_change_by_change():
-    law, draw = _law([("square_edge_overlap", {}, -1.0), ("degree_anchor", {"k": 3}, 0.4)], beta=0.6), random.Random(5)
-    edges = [pair for pair in itertools.combinations(range(48), 2) if draw.random() < (0.9 if pair[1] < 12 else 0.05)]
+    law, draw = _law([("square_edge_overlap", {}, -0.015625), ("degree_anchor", {"k": 3}, 0.25)], beta=0.6, mix=(0.05, 0.05, 0.9)), random.Random(5)
+    edges = [pair for pair in itertools.combinations(range(60), 2) if pair[1] < 11 or draw.random() < 0.05]
     S.let_go()
-    _same(Q.run(law, 48, edges, 8, moves_to=1e18, most=60, log=True), S.run(law, 48, edges, 8, moves_to=1e18, most=60, log=True))
-    assert S.told(48)["handed_back"] > 40
+    old, new = (engine.run(law, 60, edges, 8, moves_to=1e18, most=30, log=True) for engine in (Q, S))
+    _same(old, new)
+    assert S.told(60)["handed_back"] == S.told(60)["weighed"] == 31 and sum(move[0] == 2 and min(move[1:]) > 10 for _at, _change, move in new["log"]) > 3
 
 
 @NEEDS_IT
