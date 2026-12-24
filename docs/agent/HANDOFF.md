@@ -43,7 +43,6 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **78 classes hold 628 of dex 195's 1,060 laws**; 293 wait because a start was not read (78 of them fit one class), 139 are not classed. Ten of the 23 pairs of near classes that one number tells
   apart are told by the weight of induced squares, which goes with keeping the triangular start (143 of the 148 laws that keep it).
 - **A start ends in one of five ways**: it empties, keeps its lattice, makes a line, does something else, or fills. No sixth was seen (194's S3).
-- **10,551 of 195's 99,403 runs are proved unable to move, and none did** (1128). They took 52.0 of 422.3 core hours because eight starts shared one run; since 1123 most of that is gone.
 - **A run's time is told within 1.13 times, typically, at N=65,536**, nine in ten within 1.49, from the runs that had ended before it (1129); 0.8% needed longer than told.
 - **Some classes are a region of the weights and nothing else** (1141, `classes/regions.py`): 73 of the 77 laws of C3 are the laws that lock the triangular lattice alone and end by their degrees as a web, with one law of another
   class; all 54 of C9 lock nothing and end in strings, with 6 others; all 32 of C26 lock empty and end as a web, with 3 others. Where the graph should empty by its degrees it does not fold so: there 26 classes share one region.
@@ -52,7 +51,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
   of 165 laws: the proof turns at each. What a free start comes to turns where the least degree does; the rest has to be run.
 - **How much of a lattice survives depends on the moves as much as on the law** (another session's trials at 1,024, counted again here): of 416 lattices held, 171 are lost without local moves and 39
   with nine swaps in ten; of those not held, 136 are kept without swaps. **Some endings come later the larger the graph**: two laws timed, their wait in step with N. `docs/ROADMAP.md`, "Now, 1133 to 1142".
-- **No rule found yet ends runs sooner for much**: the one with no wrong call on 195 would spare about 9 of 422 core hours (1130). Long runs are long because their graphs go on moving.
+- **No rule found yet ends runs sooner for much** (1130: about 9 of 422 core hours). Long runs are long because their graphs go on moving.
 - **The skip rule fails** (194's S1): wrong on 112 of 3,836 starts (2.92%). Armed nowhere; the operator wants no wrong call (2026-12-19 00:57).
 - **The degree predictor holds to 65,536** (`research/degree_prediction.py`, the Gibbs saddle point): a law of degrees alone at a finite temperature, read from empty, 152 of 152 readings of 40
   laws within 0.05. It says such a law's mean degree without a run.
@@ -126,7 +125,7 @@ The operator's answers that a new context is most likely to ask about again, as 
 ## What the session of 1116 to 1131 taught
 
 - **A rule looks better on the runs it was chosen on.** Thirty rules for ending a run sooner were tried on 195; the one with no wrong call there is trusted nowhere until a folder's own runs say so.
-- **Where time goes is measured before it is saved.** 52 core hours looked like the proof's to win; 1123 had won most of them by making a start a run of its own, which only a replay showed.
+- **Where time goes is measured before it is saved** (1128: the 52 core hours of runs that cannot move had mostly been won by 1123 already).
 - **A reader is run on a real bundle before it is called ready.** 196's stopped with an error at its last line, which its tests had called only in parts (1125).
 - **A number said to the operator is taken back in the next message where it was wrong.** Earlier sessions' lessons: `docs/agent/past/HANDOFF_STORY.md`; the rules: `docs/LESSONS.md`.
 
