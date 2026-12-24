@@ -91,7 +91,7 @@ def read_state(path: Path) -> dict | None:
             "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0)}
 
 
-def curves(trajectory: list[dict], n: int) -> dict[str, list]:
+def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[str, list]:
     n, rows, largest, before = int(n), [], None, None
     for point in trajectory:
         sweeps = (int(point["move"]) + 1) / n
@@ -100,6 +100,8 @@ def curves(trajectory: list[dict], n: int) -> dict[str, list]:
         rows.append((sweeps, float(point["energy"]) / n, float(point["mean_degree"]), largest, moves, taken))
     if not rows:
         return {}
+    if saved is not None and saved["moves"] / n > rows[-1][0]:
+        rows.append((saved["moves"] / n, saved["energy"] / n, 2.0 * len(saved["edges"]) / n, largest, 0, 0))
     first, last = math.log(max(rows[0][0], 1.0)), math.log(max(rows[-1][0], 1.0))
     wanted = [math.exp(first + (last - first) * step / (POINTS - 1)) for step in range(POINTS)]
     chosen, at = [], 0
@@ -207,7 +209,7 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> 
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
     out["graph"] = dict(drawn(saved, n, (run["job_id"], saved["graph"])), edges=saved["edges"]) if n <= DRAWN_TO else {"too_large": TOO_LARGE}
-    return dict(out, curves=curves(saved["trajectory"], n), looks=looks_of(saved, spec))
+    return dict(out, curves=curves(saved["trajectory"], n, saved), looks=looks_of(saved, spec))
 
 
 def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:

@@ -95,7 +95,7 @@ def test_the_page_tells_a_run_as_it_was_last_saved(folder):
     assert {tuple(sorted(edge)) for edge in found["graph"]["edges"]} == edges and len(found["graph"]["place"]) == N and sum(one["nodes"] for one in found["graph"]["key"]) == N
     assert found["graph"]["sheets"]["whole"] is False and found["graph"]["sheets"]["said"].startswith("no closed sheet yet")
     curves = found["curves"]
-    assert curves["sweeps"] == sorted(curves["sweeps"]) and 1290 < curves["sweeps"][-1] <= 1301 and curves["h"][-1] == pytest.approx(energy / N, abs=0.5) and len({len(line) for line in curves.values()}) == 1
+    assert curves["sweeps"] == sorted(curves["sweeps"]) and curves["sweeps"][-1] == pytest.approx(moves / N, abs=1e-3) and curves["h"][-1] == pytest.approx(energy / N, abs=1e-6) and curves["mean_degree"][-1] == pytest.approx(saved["mean_degree"], abs=1e-5) and len({len(line) for line in curves.values()}) == 1
     assert found["looks"]["rows"] == [{"sweeps": 1000, "settled": False, "still": "its energy went by -9.1 over the last doubling, 4.2 of its own errors"}] and found["looks"]["next"] == 2000
     assert not any("settle" in str(value) and "will" in str(value) for value in (found["looks"], found["saved"])), "nothing is claimed of the end"
 
