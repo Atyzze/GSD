@@ -47,7 +47,7 @@ The operator, 20:10: "Will you merge all pull requests for me as well please?" T
 ## What moved
 
 - `operations/study_design.py` (`ladder_of`, `bought_to`, a listed law taken from `import/`), `services/worker/quiet_phase.py` (`report`, `Effort`), `services/worker/child.py`, `reporting/study_tables.py` (`run_report`), `research/closed_sheets.py` (`gsd-closed-sheets-2`), `research/degree_screen.py` (`floor_with_chords`), `tools/study_202_reading.py`.
-- New committed readings, in `tests/fixtures/committed_readings.json`: `study_202_design.json`, `study_202_criterion.json`. The reader is held by the freeze (`domain/science_identity.py`, `READER_FILES`). No frozen source, no schema and no cell of the table changed.
+- New committed readings, in `tests/fixtures/committed_readings.json`: `study_202_design.json`, `study_202_criterion.json`; `studies.json` has 202's line. The reader is held by the freeze (`domain/science_identity.py`, `READER_FILES`). No frozen source, no schema and no cell of the table changed.
 
 ## Verification
 
