@@ -1811,78 +1811,72 @@ async function pageChecks() {
       || JSON.stringify(posted[1].starts) !== '["random"]' || posted[1].n !== 4096) {
     throw new Error(`1081: a press in a start’s cell asks for seeds of that start at that size, by the study’s name for it: ${JSON.stringify(posted)}`);
   }
-  const EMPTY_FILM = `${id}_N4096_empty_seed8.mp4`;
-  placePayload.films = { contract: 'gsd-films-3', said: 'a film is a chain\u2019s seed run again', room_bytes: 80 * GIB, video: 'video',
-    offers: [{ start: 'bcc', n: 4096, refused: null, status: null,
-               each: [{ seed: 3, status: null, attempt: null, file: null, ended: false, refused: null }, { seed: 8, status: null, attempt: null, file: null, ended: true, refused: null }] },
-      { start: 'given', n: 4096, refused: null, status: 'running',
-        each: [{ seed: 4, status: null, attempt: null, file: null, ended: true, refused: null }, { seed: 9, status: 'submitted', attempt: 'film-a-given-n4096-s9', file: null, ended: true, refused: null }] },
-      { start: 'empty', n: 4096, refused: null, status: 'done',
-        each: [2, 5, 8, 11, 12].map((seed) => ({ seed, status: seed === 8 ? 'done' : null, attempt: seed === 8 ? 'film-a-empty-n4096-s8' : null, file: seed === 8 ? EMPTY_FILM : null, ended: true, refused: null })) },
-      { start: 'bcc', n: 16384, refused: 'no room', status: null,
-        each: [{ seed: 1, status: null, attempt: null, file: null, ended: true, refused: 'a film at N=65,536 needs 356.0 GiB and the host\u2019s room is 80.0 GiB: the largest N that fits is 16,384' }] }],
-    films: [{ attempt: 'film-a-empty-n4096-s8', status: 'done', name: 'C3 abcd~12345678~ef01', start: 'empty', n: 4096, seed: 8, stages: 150, frames: 1282,
-      wall_seconds: 610, seconds: { replay: 10, layout: 400, frames: 200 }, film: { bytes: 3260000, artifact: 'f'.repeat(64), file: EMPTY_FILM, video: `video/${EMPTY_FILM}` }, json: { artifact: 'e'.repeat(64) } },
-    { attempt: 'film-a-given-n4096-s9', status: 'running', name: 'C3 abcd~12345678~ef01', start: 'given', n: 4096, seed: 9, progress: { phase: 'layout', done: 75, of: 150 },
-      left: { phase: 'layout', done: 75, of: 150, share: 0.5, left_seconds: 42, said: 'layout: 75 of 150' } }] };
+  const EMPTY_FILM = 'C3_abcd~12345678~ef01_N4096_empty_seed8.mp4', SO_FAR = 'C3_abcd~12345678~ef01_N4096_empty_seed8_sweep120000.mp4', BY_HAND = 'knot_abcd~12345678~ef01_N64_cubic_seed2.mp4';
+  const seed = (n, start, number, more) => ({ n, start, seed: number, job: null, settled: true, status: null, attempt: null, failed: null, refused: null, made: false, ...more });
+  const making = { attempt: 'film-a-given-n4096-s9', status: 'running', start: 'given', n: 4096, seed: 9, left: { phase: 'layout', done: 75, of: 150, share: 0.5, left_seconds: 42, said: 'layout: 75 of 150' } };
+  const queued = { attempt: 'film-a-given-n4096-s4', status: 'submitted', start: 'given', n: 4096, seed: 4, waits: { left_seconds: 90, said: 'waits for a free slot' } };
+  placePayload.films = { contract: 'gsd-films-7', said: 'a film is a chain\u2019s seed run again', room_bytes: 80 * GIB, video: 'video', owed: 5, kept: [],
+    seeds: [seed(4096, 'bcc', 3, { settled: false, job: 'job-3' }), seed(4096, 'bcc', 8), seed(4096, 'given', 4), seed(4096, 'given', 9), seed(4096, 'empty', 8), seed(4096, 'empty', 9, { failed: 'its run went another way than its record' }),
+      seed(65536, 'bcc', 1, { refused: 'a film at N=65,536 needs 356.0 GiB and the host\u2019s room is 80.0 GiB: the largest N that fits is 16,384' })], films: [] };
   const filmPage = async () => nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
-  let filmed = await filmPage();
+  const byId = (page, wanted) => nodesWhere(page, (n) => (n.attributes || {}).id === wanted)[0];
+  const presses = (page) => Object.fromEntries(nodesWhere(page, (n) => (n.attributes || {})['data-videos-press']).map((n) => [n.attributes['data-videos-press'], n]));
   const seedButtons = (page) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-seed-video']);
   const seedAt = (page, key) => seedButtons(page).find((n) => n.attributes['data-seed-video'] === key);
-  const cellSeeds = seedButtons(filmed).map((n) => `${n.attributes['data-seed-video']}${n.disabled ? '!' : ''} ${n.textContent}`).sort();
-  if (cellSeeds.join('|') !== 'film:bcc:16384:1! \u25b7 seed 1|film:bcc:4096:3 \u25b7 seed 3|film:bcc:4096:8 \u25b7 seed 8|film:empty:4096:2 \u25b7 seed 2|film:given:4096:4 \u25b7 seed 4|film:given:4096:9 \u25cc seed 9') {
-    throw new Error(`1145: each seed a start ran has a button of its own in its cell, and past four one at a time: ${cellSeeds.join('|')}`);
-  }
-  if (!String(seedAt(filmed, 'film:bcc:4096:8').attributes.title).startsWith('visualize seed 8 of bcc at N=4,096: its run again from its first move to its last')
-      || !String(seedAt(filmed, 'film:bcc:4096:3').attributes.title).includes('its run has not settled yet, so it goes on until it has, first in line, and is drawn then')
-      || !String(seedAt(filmed, 'film:bcc:16384:1').attributes.title).includes('the largest N that fits is 16,384')
-      || String(seedAt(filmed, 'film:given:4096:9').attributes.title) !== 'seed 9 of random at N=4,096: visualizing, placing its nodes: 75 of 150, about 42 s left') {
-    throw new Error('1145: a seed\u2019s button says what a press does, why it cannot, or how far it is');
-  }
-  const offs = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel']);
-  if (offs.length !== 1 || offs[0].attributes['data-film-cancel'] !== 'film-a-given-n4096-s9' || String(offs[0].textContent) !== '\u00d7') throw new Error('1145: a video on its way has a cross beside it, and no other seed has one');
-  await offs[0].onclick(); await settle();
-  if (JSON.stringify(posted[posted.length - 1]) !== '{"do":"film","cancel":"film-a-given-n4096-s9"}') throw new Error(`1145: the cross cancels that video: ${JSON.stringify(posted[posted.length - 1])}`);
-  const allOff = nodesWhere(filmed, (n) => (n.attributes || {})['data-every-start'] === 'stop:4096')[0];
-  if (!allOff || nodesWhere(filmed, (n) => (n.attributes || {})['data-every-start'] === 'stop:16384').length) throw new Error('1145: a size with videos on their way can cancel them all, one with none cannot');
-  await allOff.onclick(); await settle();
-  const offAll = posted[posted.length - 1];
-  if (offAll.do !== 'film' || offAll.cancel !== true || offAll.n !== 4096 || offAll.law !== id) throw new Error(`1145: every video of a size is cancelled at once: ${JSON.stringify(offAll)}`);
-  await seedAt(filmed, 'film:bcc:4096:8').onclick();
-  await settle();
-  const seedAsked = posted[posted.length - 1];
-  if (seedAsked.do !== 'film' || seedAsked.law !== id || seedAsked.n !== 4096 || seedAsked.start !== 'bcc' || seedAsked.seed !== 8) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(seedAsked)}`);
-  const stepTo = (page, word) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-seed-step'] === `empty:4096:${word}`)[0];
-  if (!stepTo(filmed, 'seed before').disabled || stepTo(filmed, 'next seed').disabled) throw new Error('1145: the first of five seeds has none before it and one after');
-  stepTo(filmed, 'next seed').onclick();
+  let filmed = await filmPage();
+  const stands = (filmed.children || []).map((n) => (n.attributes || {}).id || (n.attributes || {}).class);
+  if (stands.indexOf('lawVideos') !== stands.indexOf('law-class-card') + 1 || stands.indexOf('lawControls') !== stands.indexOf('lawVideos') + 1) throw new Error(`1150: the videos stand between the class and the controls: ${stands.join(' ')}`);
+  if (seedButtons(filmed).length || byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'false' || !String(byId(filmed, 'videosSaid').textContent).startsWith('0 of 7 seeds')) throw new Error('1150: with no video yet the box is folded, and says how many seeds there are');
+  if (String(presses(filmed).all.textContent) !== 'generate for all seeds (5)' || presses(filmed).all.disabled || presses(filmed).stop) throw new Error(`1150: folded, every seed can be asked for: ${Object.keys(presses(filmed)).join(' ')}`);
+  await presses(filmed).all.onclick(); await settle();
+  if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', every_seed: true, law: id })) throw new Error(`1150: one press asks for every seed: ${JSON.stringify(posted[posted.length - 1])}`);
+  placePayload.films.films = [making, queued];
+  Object.assign(placePayload.films.seeds[2], { status: 'submitted', attempt: queued.attempt }); Object.assign(placePayload.films.seeds[3], { status: 'running', attempt: making.attempt });
+  Object.assign(placePayload.films.seeds[4], { made: true });
+  const keptAs = (file, n, start, number, more) => ({ file, n, start, seed: number, sweep: null, bytes: 3260000, attempt: null, cover: false, end_said: null, ...more });
+  placePayload.films.kept = [keptAs(BY_HAND, 64, 'cubic', 2), keptAs(EMPTY_FILM, 4096, 'empty', 8, { attempt: 'film-a-empty-n4096-s8', cover: true, end_said: 'the end: no edge is left' }), keptAs(SO_FAR, 4096, 'empty', 8, { sweep: 120000 })];
   filmed = await filmPage();
-  stepTo(filmed, 'next seed').onclick();
+  if (byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'true') throw new Error('1150: with a video there the box is open');
+  const tiles = nodesWhere(filmed, (n) => n.tagName === 'FIGURE' && (n.attributes || {})['data-video']);
+  if (tiles.map((n) => n.attributes['data-video']).join('|') !== [BY_HAND, EMPTY_FILM, SO_FAR].join('|')) throw new Error(`1150: every video of the law in the folder is there, by its file: ${tiles.map((n) => n.attributes['data-video']).join('|')}`);
+  const played = nodesWhere(tiles[1], (n) => n.tagName === 'VIDEO')[0].attributes, renamed = nodesWhere(tiles[0], (n) => n.tagName === 'VIDEO')[0].attributes;
+  if (!String(played.src).endsWith(`/api/focus/film?law=${id}&file=${encodeURIComponent(EMPTY_FILM)}`) || !String(played.poster).endsWith('attempt=film-a-empty-n4096-s8&part=cover') || played.preload !== 'none' || renamed.poster || renamed.preload !== 'metadata') throw new Error(`1150: a video is played from its file and shown by its last frame: ${JSON.stringify([played, renamed])}`);
+  if (!String(tiles[2].textContent).includes('so far, to sweep 120,000')) throw new Error(`1150: a video of a run under way says how far it goes: ${tiles[2].textContent}`);
+  const link = nodesWhere(tiles[1], (n) => n.tagName === 'A' && n.attributes['data-film-get'])[0];
+  if (!link || link.attributes.download !== EMPTY_FILM || link.attributes.href !== played.src || String(link.textContent) !== '\u2913') throw new Error(`1145: beside it stands its download, by the name it is kept under: ${link && JSON.stringify(link.attributes)}`);
+  const visual = nodesWhere(filmed, (n) => (n.attributes || {})['data-visualizing'] === making.attempt)[0];
+  if (!visual || visual.tagName !== 'FIGURE' || !String(visual.textContent).includes('placing its nodes') || !String(visual.textContent).includes('75 of 150') || !String(visual.textContent).includes('42 s left') || !nodesWhere(visual, (n) => String((n.attributes || {}).style).includes('width:50')).length) throw new Error(`1150: one being made shows how far it is, among the videos: ${visual && visual.textContent}`);
+  const cellSeeds = seedButtons(filmed).map((n) => `${n.attributes['data-seed-video']}${n.disabled || n.attributes.disabled !== undefined ? '!' : ''} ${n.textContent}`);
+  if (cellSeeds.join('|') !== 'film:empty:4096:9 ! 9|film:given:4096:4! \u25cc 4|film:bcc:4096:3 \u25b7 3|film:bcc:4096:8 \u25b7 8|film:bcc:65536:1! \u25b7 1') throw new Error(`1150: every seed without a video has a press of its own, by its start: ${cellSeeds.join('|')}`);
+  const titleOf = (key) => String(seedAt(filmed, key).attributes.title);
+  if (!titleOf('film:bcc:4096:8').startsWith('make the video of bcc, N=4,096, seed 8: its run again from its first move to its last')
+      || !titleOf('film:bcc:4096:3').includes('its run has not settled yet, so it goes on until it has, and is drawn then')
+      || !titleOf('film:bcc:65536:1').includes('the largest N that fits is 16,384') || !titleOf('film:empty:4096:9').startsWith('it could not be made: its run went another way than its record')
+      || !titleOf('film:given:4096:4').includes('waits for a free slot, ready in about')) throw new Error('1150: a seed\u2019s press says what it does, why it cannot, or what it waits for');
+  if (!String(byId(filmed, 'videosSaid').textContent).startsWith('1 of 7 seeds \u00b7 1 made so far \u00b7 1 being made, 1 waiting, all in about')) throw new Error(`1150: the first line says how many have theirs and when the rest are ready: ${byId(filmed, 'videosSaid').textContent}`);
+  if (nodesWhere(byId(filmed, 'lawControls'), (n) => (n.attributes || {})['data-seed-video'] || (n.attributes || {})['data-visualizing'] || (n.attributes || {})['data-film-cancel']).length) throw new Error('1150: nothing of the videos is left in the controls');
+  const offs = nodesWhere(filmed, (n) => n.tagName === 'BUTTON' && n.attributes['data-film-cancel']).map((n) => n.attributes['data-film-cancel']).sort();
+  if (offs.join(' ') !== [queued.attempt, making.attempt].sort().join(' ')) throw new Error(`1145: a video on its way has a cross beside it, and no other seed has one: ${offs.join(' ')}`);
+  await nodesWhere(filmed, (n) => n.attributes && n.attributes['data-film-cancel'] === making.attempt)[0].onclick(); await settle();
+  if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', cancel: making.attempt })) throw new Error(`1145: the cross cancels that video: ${JSON.stringify(posted[posted.length - 1])}`);
+  await presses(filmed).stop.onclick(); await settle();
+  if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', cancel: true, law: id })) throw new Error(`1150: every video on its way is cancelled at once: ${JSON.stringify(posted[posted.length - 1])}`);
+  await presses(filmed)['all:4096'].onclick(); await settle();
+  if (presses(filmed)['all:64'] || presses(filmed)['all:65536'] || JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', every_seed: true, law: id, n: 4096 })) throw new Error(`1150: a size with seeds left asks for them alone: ${JSON.stringify(posted[posted.length - 1])}`);
+  await seedAt(filmed, 'film:bcc:4096:8').onclick(); await settle();
+  if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', law: id, n: 4096, start: 'bcc', seed: 8 })) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(posted[posted.length - 1])}`);
+  byId(filmed, 'videosFold').onclick();
   filmed = await filmPage();
-  const played = seedAt(filmed, 'film:empty:4096:8');
-  if (!played || played.disabled || String(played.textContent) !== '\u25b6 seed 8' || played.attributes['data-film-play'] !== 'film-a-empty-n4096-s8' || played.attributes['data-admin-write'] !== undefined) {
-    throw new Error('1145: a seed visualized plays on one press, for a viewer too');
-  }
-  const link = nodesWhere(filmed, (n) => n.tagName === 'A' && n.attributes['data-film-get'])[0];
-  if (!link || link.attributes.download !== EMPTY_FILM || !String(link.attributes.href).endsWith('/api/focus/film?attempt=film-a-empty-n4096-s8&part=film') || String(link.textContent) !== '\u2913') {
-    throw new Error(`1145: beside it stands its download, named for the law, its size, its start and its seed: ${link && JSON.stringify(link.attributes)}`);
-  }
-  const visual = nodesWhere(filmed, (n) => (n.attributes || {})['data-visualizing'] === 'film-a-given-n4096-s9')[0];
-  if (!visual || !nodesWhere(visual, (n) => hasClass(n, 'push-seed-visualizing')).length || !String(visual.textContent).includes('42 s left')
-      || !String(nodesWhere(visual, (n) => hasClass(n, 'push-seed-fill'))[0].attributes.style).includes('width:50%')) {
-    throw new Error('1145: a seed being visualized has its bar in its own cell, in a colour of its own, with its time left');
-  }
+  if (nodesWhere(filmed, (n) => n.tagName === 'VIDEO').length || byId(filmed, 'videosFold').attributes['aria-expanded'] !== 'false') throw new Error('1150: the box folds into its first line');
+  byId(filmed, 'videosFold').onclick();
+  placePayload.films.seeds.forEach((one) => Object.assign(one, { made: true, status: null, attempt: null }));
+  if (!presses(await filmPage()).all.disabled) throw new Error('1150: once every seed has its video there is nothing left to press');
   const every = Object.fromEntries(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-every-start']).map((n) => [n.attributes['data-every-start'], n]));
-  if (!every['every:4096'] || String(every['every:4096'].textContent) !== '+ all' || !every['films:4096']) throw new Error(`1135: a size has no button for every start: ${Object.keys(every).join(' ')}`);
+  if (!every['every:4096'] || String(every['every:4096'].textContent) !== '+ all' || Object.keys(every).some((key) => !key.startsWith('every:'))) throw new Error(`1135: a size has no button for every start: ${Object.keys(every).join(' ')}`);
   if (every['every:1048576']) throw new Error('1135: above N=4,096 a size no start is ready for has no button for them all');
   await every['every:4096'].onclick(); await settle();
   const wholeSize = posted[posted.length - 1];
   if (wholeSize.do !== 'more_seeds' || wholeSize.n !== 4096 || wholeSize.count !== 1 || 'starts' in wholeSize) throw new Error(`1135: "+ all" asks one seed of every start: ${JSON.stringify(wholeSize)}`);
-  const filmsHeld = placePayload.films.films;
-  placePayload.films.films = filmsHeld.filter((f) => f.status === 'done');
-  if (nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms').length) throw new Error('1134: once every film is made, nothing about films is left under the table');
-  placePayload.films.films = [{ ...filmsHeld.find((f) => f.status === 'running'), status: 'refused', error: 'its run went another way than its record' }];
-  const lost = nodesWhere(await filmPage(), (n) => (n.attributes || {}).id === 'lawFilms')[0];
-  if (!lost || !String(lost.textContent).includes('its run went another way than its record')) throw new Error('1134: a film that failed says why');
   delete placePayload.films;
   const above = START_COSTS.starts[2].sizes[2];
   START_COSTS.starts[2].sizes[2] = { ...above, ran: true, seeds: 1 };

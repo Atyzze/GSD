@@ -32,6 +32,19 @@ def blobs_of(root):
     return found if found is not None else root / "var" / "blobs"
 
 
+def video_folder():
+    from graph_scale_dynamics.operations import films
+    root = folder_root()
+    return None if root is None else root / films.VIDEO_FOLDER
+
+
+def with_its_videos(found: dict, law: str) -> dict:
+    from graph_scale_dynamics.operations import films
+    video = video_folder()
+    offered = found.get("films")
+    return dict(found, stamp=f"{found['stamp']}.{films.digest_of(video, law)}", **({"films": films.with_its_files(offered, law, video)} if offered else {}))
+
+
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
@@ -191,7 +204,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
         if root is None:
             raise ValueError("this runtime has no folder of its own to write a dex into")
         return write_dex(repo, root, open_repo=open_repo, again=bool(body.get("again")))
-    return focus.act(repo, body)
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    root = blobs_of(folder_root())
+    return focus.act(repo, body, video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
 
 
 def top(repo) -> dict:
@@ -235,15 +250,16 @@ def law(repo, query: dict) -> dict:
         return dict(law_place.reading(repo, state, given, campaign),
                     **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
 
-    return law_now.kept(repo, given, campaign, read)
+    return with_its_videos(law_now.kept(repo, given, campaign, read), given)
 
 
 def law_as_it_stands(repo, query: dict) -> dict:
-    from graph_scale_dynamics.operations import law_now
+    from graph_scale_dynamics.operations import films, law_now
     given = str((query.get("law") or [""])[0]).strip()
     if not given:
         raise ValueError("name the law: /api/focus/law-now?law=<id>")
-    return law_now.reading(repo, given)
+    now = law_now.reading(repo, given)
+    return dict(now, stamp=f"{now['stamp']}.{films.digest_of(video_folder(), given)}")
 
 
 def dex_law(repo, query: dict) -> dict:
@@ -261,11 +277,10 @@ def film(handler, repo, query: dict) -> bool:
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.operations import films
     from graph_scale_dynamics.services.api import readings_route
-    folder = folder_root()
-    root = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder)
+    root, named = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root()), str((query.get("file") or [""])[0])
     try:
-        path, content_type, name = films.served(repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]),
-                                                video=None if folder is None else folder / films.VIDEO_FOLDER, blobs=None if root is None else BlobStore.reader(root))
+        path, content_type, name = films.served_by_name(video_folder(), str((query.get("law") or [""])[0]), named) if named else films.served(
+            repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]), video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
     except FileNotFoundError as gone:
         return handler._json({"error": str(gone)}, 404)
     return handler._send_file(path, content_type, download=name)
