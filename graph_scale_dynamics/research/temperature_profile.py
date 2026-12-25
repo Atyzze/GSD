@@ -131,6 +131,14 @@ def _slow(times: np.ndarray, axis: int = -1) -> np.ndarray:
     return np.exp(np.take(ordered, range(count - max(1, math.ceil(SLOWEST * count)), count), axis=axis).mean(axis=axis))
 
 
+def _slow_log(times: np.ndarray) -> np.ndarray:
+    return np.log(_slow(times))
+
+
+def _typical_log(times: np.ndarray) -> np.ndarray:
+    return np.log(times).mean(axis=-1)
+
+
 def slow_quarter(times) -> float:
     return float(_slow(np.asarray(times, dtype=float)))
 
@@ -168,7 +176,7 @@ def beside(rows: list[dict], others: list[dict], seed: int = 1) -> dict:
     return {"sooner": found["share"], "p_sooner": found["p_sooner"], "p_later": found["p_later"], **{f"{name}_times": float(at) for name, (at, _again) in ratios.items()}, **{f"{name}_in": interval(again) for name, (_at, again) in ratios.items()}}
 
 
-def bottom(betas, columns: list[np.ndarray], *, of=lambda held: np.log(held).mean(axis=-1), width: int = 5, seed: int = 1, draws: int = 2000) -> dict:
+def bottom(betas, columns: list[np.ndarray], *, of=_typical_log, width: int = 5, seed: int = 1, draws: int = 2000) -> dict:
     betas = np.asarray(betas, dtype=float)
     order = np.argsort(betas)
     betas, columns = betas[order], [np.asarray(columns[at], dtype=float) for at in order]
