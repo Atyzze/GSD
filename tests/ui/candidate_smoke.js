@@ -1829,6 +1829,9 @@ async function pageChecks() {
   if (!String(surfaced.textContent).startsWith('surfaces N=64: 8 of 9 ended runs closed ') || surfacesNamed.map((n) => String(n.textContent)).join('|') !== '6 tori Betti 1 2 1|1 Klein bottle Betti 1 1 0|1 as 2 closed sheets apart|1 no closed sheet') throw new Error(`1153: the law's page names the surfaces its runs ended as: ${surfaced.textContent}`);
   if (surfacesNamed[0].attributes.title !== 'from empty 4, random 2; steps: 4 of 8 round, 8 long; 2 of 4 round, 16 long') throw new Error(`1153: from which starts, and how many steps round and long: ${surfacesNamed[0].attributes.title}`);
   if (!/data-badge-end="torus:6"[\s\S]*data-badge-end="Klein bottle:1"/.test(sandbox.window.GSD_BADGE.html({ terms: [{ op: 'edge_count', coeff: { c0: 1 } }], dynamics: {} }, { law: id }))) throw new Error('and its badge says what its runs became');
+  placePayload.surfaces.sizes = [{ n: 256, ended: 3, closed: 3, kinds: [{ kind: 'closed', name: 'torus', runs: 3, betti: [1, 2, 1], starts: { empty: 3 }, sizes: {} }], probes: { wide: { runs: 2, d_s: [1.894, 1.95, 2.026, 2], d_V: [1.98, 1.98, 1.98, 2] }, long: { runs: 1, d_s: [0.97, 0.97, 0.97, 1] } } }];
+  const readOn = String(byId(await filmPage(), 'lawSurfaces').textContent);
+  if (!readOn.endsWith('the probes read 2 wide: d_s 1.95 (1.89 to 2.03), d_V 1.98; 1 long, thin: d_s 0.97')) throw new Error(`1157: beside what the links say, what the probes read, the tubes apart: ${readOn}`);
   delete placePayload.surfaces;
   if (byId(await filmPage(), 'lawSurfaces')) throw new Error('1153: a law whose runs say nothing of it has no such line');
   let filmed = await filmPage();

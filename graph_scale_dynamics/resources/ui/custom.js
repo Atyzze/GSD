@@ -2,39 +2,24 @@
   const SYS=window.GSD_SYSTEM, TERMS=window.GSD_TERMS, esc=SYS.esc;
   const num=v=>Number(v).toLocaleString('en-US'), fine=v=>String(+Number(v).toPrecision(12));
   const GOING_MS=3000,STILL_MS=15000,CHECK_AFTER_MS=250;
-  const SCALE_SAID={one:'the same at every N',log_N:'times ln N',inv_log_N:'over ln N',inv_N:'over N',inv_sqrt_N:'over the root of N',power:'times N to a power'};
   const START_NAME={given:'random',triangular:'triangular',square:'square',empty:'empty',cubic:'cubic',bcc:'BCC',fcc:'FCC',tesseract:'tesseract'};
   let held=null,asked=undefined,draft=null,base=null,check=null,checking=0,said='',acting=false,timer=null;
-  let sizes=null,starts=null,seeds=1,film=true,note='',choices=null,finding=0,findTimer=null;
+  let sizes=null,starts=null,seeds=1,film=true,note='',choices=null,finding=0,findTimer=null,card=null,known=null;
+  const told=new Map();
 
   function lawAsked(){return (new URLSearchParams(location.search).get('law')||'').trim()}
   function copy(v){return JSON.parse(JSON.stringify(v))}
-  function same(a,b){return a.op===b.op&&JSON.stringify(a.params||{})===JSON.stringify(b.params||{})}
-  function before(term){return base&&base.law?base.spec.terms.find(one=>same(one,term)):null}
-  function take(found){base=found.base;draft=copy(found.base.spec);draft.dynamics=draft.dynamics||{};check=null;said='';look()}
-  function fromTyped(v){const text=String(v).trim().replace(',','.');return text===''||!Number.isFinite(+text)?null:+text}
-
-  function termRow(term,i){
-    const was=before(term),coeff=term.coeff||{},op=(held.operators||[]).find(o=>o.op===term.op)||{params:{}};
-    const moved=was&&(was.coeff.c0!==coeff.c0||was.coeff.scale!==coeff.scale||was.coeff.p!==coeff.p);
-    const params=Object.entries(op.params).map(([name,[lo,hi]])=>`<label>${esc(name)} <input class="gsd-control cst-num" data-cst-param="${i}:${esc(name)}" value="${esc(term.params[name])}" inputmode=numeric title="a whole number, ${lo} to ${hi}"></label>`).join('');
-    return `<tr data-key="t${esc(term.op)}${esc(JSON.stringify(term.params))}"><td>${TERMS.chip(term,{compact:true})}</td><td><input class="gsd-control cst-num" data-cst-weight="${i}" value="${esc(coeff.c0)}" inputmode=decimal title="its weight: below 0 the law wants more of it, above 0 less"></td>
-      <td><select class=gsd-control data-cst-scale="${i}">${held.scales.map(s=>`<option value="${esc(s)}"${s===(coeff.scale||'one')?' selected':''}>${esc(SCALE_SAID[s]||s)}</option>`).join('')}</select>${coeff.scale==='power'?` <input class="gsd-control cst-num" data-cst-power="${i}" value="${esc(coeff.p??0)}" inputmode=decimal title="the power of N, ${held.limits.power[0]} to ${held.limits.power[1]}">`:''}</td>
-      <td>${params}</td><td class=muted>${!base.law?'':was?(moved?`was ${esc(fine(was.coeff.c0))}${was.coeff.scale!=='one'?` ${esc(SCALE_SAID[was.coeff.scale]||was.coeff.scale)}`:''}`:'as it was'):'new'}</td><td><button type=button class=gsd-control data-cst-drop="${i}">remove</button></td></tr>`}
-
-  function termsHtml(){
-    const here=new Set(draft.terms.map(t=>t.op)),gone=base.law?base.spec.terms.map((t,i)=>[t,i]).filter(([t])=>!draft.terms.some(one=>same(one,t))):[];
-    const free=(held.operators||[]).filter(o=>!here.has(o.op)||Object.keys(o.params).length);
-    return `<div class=cst-badge id=customBadge>${window.GSD_BADGE.html(draft)}</div><table class="cls-table cst-table"><thead><tr><th>term</th><th>weight</th><th>with the size</th><th></th><th></th><th></th></tr></thead><tbody>${draft.terms.map(termRow).join('')||'<tr><td colspan=6 class=muted>no term yet: a law needs one</td></tr>'}</tbody></table>
-      <div class=eng-ask><select id=customAdd class=gsd-control><option value="">add a term</option>${free.map(o=>`<option value="${esc(o.op)}">${esc(TERMS.label(o.op))}</option>`).join('')}</select>${gone.map(([t,i])=>`<button type=button class=gsd-control data-cst-back="${i}">put back ${esc(TERMS.label(t.op))} ${esc(TERMS.coeffText(t))}</button>`).join('')}</div>`}
-
-  function dynamicsHtml(){
-    const d=draft.dynamics,mix=d.move_mix||{},was=base.law?base.spec.dynamics:null,wasSwap=was?+(was.move_mix||{}).swap||0:null;
-    const old=(now,then,text)=>was&&now!==then?` <span class=muted>was ${esc(text(then))}</span>`:'';
-    return `<div class=eng-ask><label title="how much a rise in energy is held back: high T lets the graph wander, low T lets it settle. T is 1/beta">T <input class="gsd-control cst-num" id=customT value="${d.beta?esc(fine(1/d.beta)):''}" inputmode=decimal${d.zero_temperature?' disabled':''}></label><label>beta <input class="gsd-control cst-num" id=customBeta value="${esc(d.beta)}" inputmode=decimal${d.zero_temperature?' disabled':''}></label>${old(d.beta,was&&was.beta,b=>`beta ${fine(b)}`)}
-      <label title="no rise in energy is ever taken"><input type=checkbox id=customZero${d.zero_temperature?' checked':''}> T=0</label>
-      <label title="the share of the moves that swap the ends of two edges, which keeps every degree; the rest is half additions, half removals">swaps <input class="gsd-control cst-num" id=customSwap value="${esc(fine(+mix.swap||0))}" inputmode=decimal></label>${old(+mix.swap||0,wasSwap,fine)}
-      <label title="the share of the additions tried between nodes already near each other; 0 tries every pair alike">locality <input class="gsd-control cst-num" id=customLocality value="${esc(fine(+d.locality||0))}" inputmode=decimal></label>${old(+d.locality||0,was?+was.locality||0:0,fine)}</div>`}
+  function take(found){base=found.base;draft=copy(found.base.spec);draft.dynamics=draft.dynamics||{};check=null;known=found.base.law||null;said='';look()}
+  function named(){const law=(check&&check.law)||known;return {law,stale:!!checking||!!(check&&!check.law)}}
+  function drawCard(){
+    const host=document.getElementById('customTerms');if(!host||!draft)return;
+    if(!card)card=window.GSD_BADGE.edit(host,{spec:()=>draft,was:()=>base&&base.law?base.spec:null,rules:()=>held,name:named,changed:look});
+    card.draw()}
+  async function became(law){
+    const mine=(held.laws||[]).find(one=>one.law===law),ended=mine?mine.runs.filter(run=>run.status==='done').length:0;
+    if(!law||told.get(law)===ended)return;
+    told.set(law,ended);
+    try{window.GSD_BADGE.tell(law,(await SYS.getJson('/api/focus/law?law='+encodeURIComponent(law))).surfaces)}catch(_){told.delete(law)}}
 
   function checkHtml(){
     if(checking&&!check)return '<span class=muted>checking it</span>';
@@ -42,7 +27,7 @@
     if(check.error)return `<span class=warn>it could not be checked: ${esc(check.error)}</span>`;
     if(check.problems.length)return `<span class=warn>not a law yet: ${esc(check.problems.join('; '))}</span>`;
     const own=base.law===check.law;
-    return `<b>${esc(SYS.lawName(check.law))}</b> ${own?'<span class=muted>the law you started from, unchanged: saved, it runs one more seed</span>':check.here?`<a class=candidate-link href="${esc(SYS.lawHref(check.law))}">this folder has run this law before</a>`:'<span class=muted>new to this folder</span>'}${check.floor!=null?` <span class=muted title="no graph can have less energy under this law; whether one gets there is what the run shows">no graph goes below ${esc(fine(check.floor))} a node</span>`:''}`}
+    return `${own?'<span class=muted>the law you started from, unchanged: saved, it runs one more seed</span>':check.here?`<a class=candidate-link href="${esc(SYS.lawHref(check.law))}">this folder has run this law before</a>`:'<span class=muted>new to this folder</span>'}${check.floor!=null?` <span class=muted title="no graph can have less energy under this law; whether one gets there is what the run shows">no graph goes below ${esc(fine(check.floor))} a node</span>`:''}`}
 
   function runHtml(){
     const names=Object.keys(held.starts||{}).length?held.starts:START_NAME,every=Object.keys(names),on=starts||every,at=sizes||held.first,ready=check&&!check.error&&!check.problems.length&&!checking;
@@ -83,7 +68,7 @@
   function takeSpec(row){
     base={law:null,spec:held.base&&!held.base.law?held.base.spec:{terms:[],dynamics:{}}};
     draft={dsl_version:1,init:'empty',terms:copy(row.spec.terms).map(t=>({op:t.op,params:t.params||{},coeff:Object.assign({scale:'one'},t.coeff)})),dynamics:copy(row.spec.dynamics)};
-    note=row.note||'';choices=null;check=null;said='';
+    note=row.note||'';choices=null;check=null;known=null;said='';
     try{history.pushState({page:'custom'},'',SYS.route('/custom'))}catch(_){}
     asked='';drawFound();drawLaw();drawCheck();drawRun();look()}
   function upload(text,name){
@@ -129,26 +114,10 @@
     if(all){all.hidden=laws.length<2;all.onclick=()=>saveFile((held.laws||[]).map(law=>law.saved),'hand_crafted_laws.json')}
     each(host,'[data-cst-open]',a=>{a.onclick=event=>{event.preventDefault();open(a.dataset.cstOpen)}})}
   function drawLaw(){
-    const from=put('customFrom',base.law?`<div class=eng-ask>from <a class=candidate-link href="${esc(SYS.lawHref(base.law))}">${esc(SYS.lawName(base.law))}</a> <button type=button class=gsd-control id=customReset>as it was</button></div>`:'<div class=muted>a law of its own: to start from another, press customize on that law\u2019s page, name it above or upload its file</div>');
+    const from=put('customFrom',base.law?`<div class=eng-ask>from <a class=candidate-link href="${esc(SYS.lawHref(base.law))}">${esc(SYS.lawName(base.law))}</a> <button type=button class=gsd-control id=customReset>as it was</button></div>`:'');
     const reset=from&&from.querySelector('#customReset');
-    if(reset)reset.onclick=()=>{draft=copy(base.spec);drawLaw();look()};
-    const terms=put('customTerms',termsHtml());
-    each(terms,'[data-cst-weight]',box=>{box.oninput=()=>{draft.terms[+box.dataset.cstWeight].coeff.c0=fromTyped(box.value);look()};box.onchange=drawLaw});
-    each(terms,'[data-cst-power]',box=>{box.oninput=()=>{draft.terms[+box.dataset.cstPower].coeff.p=fromTyped(box.value);look()}});
-    each(terms,'[data-cst-scale]',box=>{box.onchange=()=>{const coeff=draft.terms[+box.dataset.cstScale].coeff;coeff.scale=box.value;if(box.value==='power')coeff.p=coeff.p??0;else delete coeff.p;drawLaw();look()}});
-    each(terms,'[data-cst-param]',box=>{box.oninput=()=>{const [i,name]=box.dataset.cstParam.split(':');draft.terms[+i].params[name]=fromTyped(box.value);look()};box.onchange=drawLaw});
-    each(terms,'[data-cst-drop]',b=>{b.onclick=()=>{draft.terms.splice(+b.dataset.cstDrop,1);drawLaw();look()}});
-    each(terms,'[data-cst-back]',b=>{b.onclick=()=>{draft.terms.push(copy(base.spec.terms[+b.dataset.cstBack]));drawLaw();look()}});
-    const add=terms&&terms.querySelector('#customAdd');
-    if(add)add.onchange=()=>{const op=held.operators.find(o=>o.op===add.value);if(!op)return;draft.terms.push({op:op.op,params:Object.fromEntries(Object.keys(op.params).map(name=>[name,4])),coeff:{c0:1,scale:'one'}});drawLaw();look()};
-    const dyn=put('customDynamics',dynamicsHtml()),d=draft.dynamics;
-    const field=(id,set)=>{const box=dyn&&dyn.querySelector('#'+id);if(box){box.oninput=()=>{set(fromTyped(box.value));look()};box.onchange=drawLaw}};
-    field('customT',v=>{d.beta=v?+(1/v).toPrecision(12):null});
-    field('customBeta',v=>{d.beta=v});
-    field('customLocality',v=>{if(v===0)delete d.locality;else d.locality=v});
-    field('customSwap',v=>{const rest=v==null?null:+((1-v)/2).toPrecision(12);d.move_mix={add:rest,delete:rest,swap:v}});
-    const zero=dyn&&dyn.querySelector('#customZero');
-    if(zero)zero.onchange=()=>{if(zero.checked)d.zero_temperature=true;else delete d.zero_temperature;drawLaw();look()}}
+    if(reset)reset.onclick=()=>{draft=copy(base.spec);look();drawCard()};
+    drawCard()}
   function render(){
     if(!held)return;
     if(held.error){put('customFrom',`<div class="empty warn">${esc(held.error)}</div>`);return}
@@ -162,7 +131,7 @@
       try{found=await SYS.getJson('/api/focus/craft-check?spec='+encodeURIComponent(JSON.stringify(draft)))}
       catch(err){found={error:String(err&&err.message||err),problems:[]}}
       if(mine!==checking)return;
-      checking=0;check=found;drawCheck();drawRun()},CHECK_AFTER_MS)}
+      checking=0;check=found;if(found.law)known=found.law;drawCard();drawCheck();drawRun();if(found.here)became(found.law)},CHECK_AFTER_MS)}
   async function act(body){
     if(acting)return;
     acting=true;said='';drawRun();
@@ -170,7 +139,7 @@
     catch(err){said=String(err&&err.message||err)}
     finally{acting=false}
     await refresh()}
-  function run(){return act({do:'craft',from:base.law||undefined,spec:draft,sizes:sizes||held.first,starts:starts||undefined,seeds,films:film,note})}
+  async function run(){await act({do:'craft',from:base.law||undefined,spec:draft,sizes:sizes||held.first,starts:starts||undefined,seeds,films:film,note});look()}
   function open(law){try{history.pushState({page:'custom'},'',SYS.route('/custom?law='+encodeURIComponent(law)))}catch(_){}asked=undefined;return refresh()}
   async function refresh(){
     if(window.GSD_ACTIVE_PAGE!=='custom')return;
@@ -181,7 +150,7 @@
     held=found&&found.base?found:{error:(found&&found.error)||'the law could not be read'};
     if(held.error)return render();
     if(fresh||!draft){asked=law;take(found);render()}
-    else{drawRun();drawLaws()}}
+    else{drawRun();drawLaws();if((held.laws||[]).some(one=>one.law===known))became(known)}}
   SYS.every('custom',refresh,{rest:()=>held&&(held.laws||[]).some(law=>law.going)?GOING_MS:STILL_MS});
   const find=document.getElementById('customFind');
   if(find){
