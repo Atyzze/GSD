@@ -61,4 +61,4 @@ On a real fleet of two workers, with the operator's own babe file:
 
 ## Verification
 
-GATE_RESULT
+6052 passed in 3232.98s (3 lanes at once); the capacity lane, alone after it: 6 passed in 184.16s (0:03:04)
