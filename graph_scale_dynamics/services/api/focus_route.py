@@ -32,6 +32,12 @@ def blobs_of(root):
     return found if found is not None else root / "var" / "blobs"
 
 
+def var_folder():
+    from pathlib import Path
+    blobs = blobs_of(folder_root())
+    return None if blobs is None else Path(blobs).parent
+
+
 def video_folder():
     from graph_scale_dynamics.operations import films
     root = folder_root()
@@ -300,16 +306,26 @@ def dex_law(repo, query: dict) -> dict:
 
 def film(handler, repo, query: dict) -> bool:
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.operations import films, small_videos
     from graph_scale_dynamics.services.api import readings_route
     from graph_scale_dynamics.infrastructure import film_parts
     root, named = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root()), str((query.get("file") or [""])[0])
+    part, small, most = "film" if named else str((query.get("part") or ["film"])[0]), None, film_parts.PART_BYTES
+
+    def found(part: str):
+        return films.served_by_name(video_folder(), str((query.get("law") or [""])[0]), named) if named else films.served(
+            repo, str((query.get("attempt") or [""])[0]), part, video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
     try:
-        path, content_type, name = films.served_by_name(video_folder(), str((query.get("law") or [""])[0]), named) if named else films.served(
-            repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]), video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
+        path, content_type, name = found(part)
+        if (query.get("size") or [""])[0] == "small" and part in ("film", "cover") and var_folder() is not None:
+            small = small_videos.standing(var_folder(), path if part == "film" else found("film")[0])
     except FileNotFoundError as gone:
         return handler._json({"error": str(gone)}, 404)
-    return film_parts.send(handler, path, content_type, download=name, whole=handler._send_file)
+    if small is not None and small["state"] == small_videos.READY:
+        path, most = (small["film"], small_videos.PART_BYTES) if part == "film" else (small["picture"], most)
+    elif small is not None and small["state"] == small_videos.COMING and part == "film":
+        return handler._json({"error": "the small version of this video is being made; ask again shortly", "retryable": True}, 503)
+    return film_parts.send(handler, path, content_type, download=name, whole=handler._send_file, most=most)
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
