@@ -1373,7 +1373,7 @@ async function pageChecks() {
     what_happened: { rung: 4096, clauses: [{ topic: 'how the seeds ended', text: '3 of 3 seeds ended completed' }] } };
   const sizes = structure.chains.rungs.map((r) => r.n);
   const block = (mean) => ({ mean, se: 0.01, seeds: 3 });
-  const data = { campaign_id: '1',
+  const data = { campaign_id: '1', law_file: '{\n  "search_seed": 1880543889445856165,\n  "beta": 4.0\n}\n',
     candidate: { candidate_id: id, campaign_id: '1', state: 'stabilizing', candidate_number: 3, ensemble_code: 'G-3',
       law: 'H = 1.0 * edges', fingerprint_verified: true, dynamics: 'equilibrium', complexity: 1,
       spec: { init: 'empty', terms: [{ op: 'edge_count', params: {}, coeff: { c0: 1, scale: 'one' } }], dynamics: { kind: 'equilibrium', beta: 1, sweeps: 30, move_mix: {} } } },
@@ -1486,9 +1486,21 @@ async function pageChecks() {
   if (nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle')).length) throw new Error('944: the header still has a push to the N limit toggle: the controls push');
   const headerSnaps = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')));
   const actions = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => hasClass(n, 'law-action')));
-  if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|copy picture|save picture' || headerSnaps.length !== 2) {
+  if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|save with history|copy picture|save picture' || headerSnaps.length !== 2) {
     throw new Error(`1145: customize, the JSON and the pictures stand together beside the law's name, in one style: ${actions.map((n) => String(n.textContent)).join('|')}`);
   }
+  const [, copyLaw, saveLaw, withHistory] = actions, copied = [], filed = [];
+  const keepsSave = sandbox.saveTextPortable, keepsCopy = sandbox.GSD_SYSTEM.copyText;
+  sandbox.saveTextPortable = (text) => { filed.push(text); };
+  sandbox.GSD_SYSTEM.copyText = (text) => { copied.push(text); return Promise.resolve(true); };
+  await copyLaw.onclick();
+  saveLaw.onclick();
+  sandbox.GSD_SYSTEM.copyText = () => Promise.resolve(false);
+  await copyLaw.onclick();
+  sandbox.saveTextPortable = keepsSave;
+  sandbox.GSD_SYSTEM.copyText = keepsCopy;
+  if (copied.join() !== data.law_file || filed.length !== 2 || filed.some((text) => text !== data.law_file)) throw new Error(`a law is copied and saved as the server wrote it, every digit of it, and saved where it cannot be copied: ${JSON.stringify([copied, filed])}`);
+  if (withHistory.tagName !== 'A' || !String(withHistory.attributes.href).endsWith(`/api/campaign/1/candidate/${id}?file=history`) || !String(withHistory.attributes.download).endsWith('_with_history.json')) throw new Error(`the history of a law is a file of its own, asked for apart: ${JSON.stringify(withHistory.attributes)}`);
   if (String(headerSnaps[1].attributes.title).includes('clipboard') || !String(headerSnaps[0].attributes.title).includes('clipboard')) throw new Error('1145: saving a picture copies nothing; copying it is a button of its own');
   if (nodesWhere(root, (n) => n.tagName === 'CODE' && hasClass(n, 'hdr-hash')).length) throw new Error('944: the header still shows the short hash');
   if (nodesWhere(root, (n) => n.tagName === 'SUMMARY' && String(n.textContent).startsWith('what this law is')).length) throw new Error('944: the identity is still folded under a line');

@@ -1,0 +1,82 @@
+{
+  "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+  "label": "a283~d3182851~babe",
+  "formula": "+5 (d-4)²  -6 □ind  +1 □overlap",
+  "said": "one law of GSD, whole: its terms, their weights and how it moves, and the build that reads them so. Nothing of its runs is in this file. Put it in a study's import folder to have the law run, or upload it on the Custom page to start from it",
+  "spec": {
+    "dsl_version": 1,
+    "terms": [
+      {
+        "op": "degree_anchor",
+        "params": {
+          "k": 4
+        },
+        "coeff": {
+          "c0": 5.0,
+          "scale": "one"
+        }
+      },
+      {
+        "op": "induced_square_count",
+        "params": {},
+        "coeff": {
+          "c0": -6.0,
+          "scale": "one"
+        }
+      },
+      {
+        "op": "square_edge_overlap",
+        "params": {},
+        "coeff": {
+          "c0": 1.0,
+          "scale": "one"
+        }
+      }
+    ],
+    "dynamics": {
+      "kind": "equilibrium",
+      "beta": 4.0,
+      "move_mix": {
+        "add": 0.425,
+        "delete": 0.425,
+        "swap": 0.15
+      },
+      "sweeps": 250
+    },
+    "init": "empty"
+  },
+  "dynamics_in_full": {
+    "contract": "gsd-law-dynamics-1",
+    "regime": "equilibrium",
+    "locality": 0.0,
+    "local_move": "toggle",
+    "zero_temperature": false,
+    "beta": 4.0,
+    "swap_share": 0.15,
+    "move_mix": {
+      "add": 0.425,
+      "delete": 0.425,
+      "swap": 0.15
+    },
+    "beta_used": true,
+    "temperature": 0.25,
+    "global_share": 1.0,
+    "sweeps": 250,
+    "cooling": null,
+    "init": "empty",
+    "written_in_the_spec": [
+      "beta",
+      "move_mix",
+      "sweeps"
+    ]
+  },
+  "made_with": {
+    "study": "204",
+    "build_number": 1153,
+    "engine_version": "engine-3.3.0",
+    "search_space_version": "hamiltonian-search-2",
+    "runtime_fingerprint": "843c94d6a25d51193157c6ce2ea56dde872b89fa21eb649acee00420ffa73aab",
+    "environment_fingerprint": "3d9b9fd9fddf9a4f166fe7a23c9ddbe3f28b46cfcaa990bddfaa566f0c2ade77"
+  },
+  "contract": "gsd-hand-fed-1"
+}

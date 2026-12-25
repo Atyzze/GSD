@@ -1,10 +1,35 @@
 # The import folder
 
-Put a dex (`dex_<study>_<time>.zip`, an older `.tar.zst` where the host has `zstd`, or its unpacked folder) or a study bundle here; the Dex page says what it does with it, dex by dex. Several may lie here
-together: since 1133 a study of today's reads them as one pool, a law two of them hold run once and compared with both, each law to N=4,096 unless a larger size is pressed on that page. A dex is read in by itself
-within a minute of being put here, and at a study's start if it is here before the first `main.py run`: in a study
-designed to verify a dex first (178), its laws become their own campaign, each run again to N=4,096 (or the dex's own
-level) and checked chain by chain against the dex before anything else runs. Since 918 a dex that is a register of
-zones, of this science and this host model, is read in as recorded with no law run again; of another host, one
-reading of each zone is run here and compared; an older dex is read in as before. A study bundle is read in once ticked and
-synchronized on the Map page. Nothing in this folder is changed or deleted; the dex a folder writes goes to `export/`.
+Put a file here and the folder's study takes it in by itself, within a minute, with no tick or button. If it is here before
+the first `main.py run`, the study starts with it.
+
+| what | its name | what is done with it |
+|---|---|---|
+| a law, or a list of laws | any `.json` | every law is run here from every start, from the smallest size up |
+| a dex | `dex_<study>_<time>.zip`, or its unpacked folder | its laws are read in and checked here against what it records; the Dex page says how, dex by dex |
+| a study bundle, called a log since 1140 | its `.zip`, or its unpacked folder | all its laws are read in and run again here, those that scored nothing too |
+| a blob | `blob_<study>_<time>.zip` | the unfinished runs another folder wrote when it stopped go on from where they were |
+
+An older `.tar.zst` is read too, where the host has `zstd`.
+
+## A law's file
+
+- "save JSON" on a law's page gives the law whole, its full hash first, and nothing of its runs. "save" on the Custom page
+  gives the laws written there. Both can be put here as they are, and so can "save with history" and the larger files a
+  law's page gave before: only the law is read from them.
+- By hand, a list of laws is `[spec, ...]` or `{"laws": [{"spec": spec}, ...]}`.
+- A law runs to N=4,096 unless the study's design says otherwise (203 to 256, 202 to 1,024, 200 and 201 to 65,536).
+- Studies 202 and 204 do not start without the file of `a283~d3182851~babe`, which `finds/` holds. 203 maps whichever laws
+  lie here, one after the other.
+
+**`finds/` holds laws that were seen to do something worth keeping, each with what is known of it.** Nothing in it is read until it is copied up here:
+
+    cp "import/finds/a283~d3182851~babe.json" import/
+
+## What to know before putting something here
+
+- **It goes first.** What is put here runs before the folder's other work, the newest file first.
+- **Several files may lie here together.** A law two of them hold is run once and compared with both. The Dex page says
+  which file is in hand and what the next one waits for.
+- **Take a file out and its runs stop.** The readings already taken stay. Put back, it is taken up again.
+- **Nothing you put here is changed or deleted.** The dex this folder writes itself goes to `export/`.

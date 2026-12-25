@@ -161,8 +161,14 @@ function answersAt(dump, minute) {
     expect(errors.length === 0, `the page threw: ${errors.slice(0, 3).join(' | ')}`);
     const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }),
       page.evaluate(() => [...document.querySelectorAll('.header-controls button')].find((b) => b.textContent === 'save JSON').click())]);
+    const saved = fs.readFileSync(await file.path(), 'utf8');
+    expect(saved === dump.data.law_file && saved.includes('1880543889445856165') && saved.includes('4.0'), `the file holds the law as the server wrote it, no number rounded by the browser: ${saved.slice(0, 200)}`);
     const shown = await page.evaluate(() => document.querySelector('.hdr h1 .ensemble-code').textContent);
     expect(shown === `C0 ${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}` && file.suggestedFilename() === `${shown.slice(3)}.json`, `the law's file is named as the page names the law, without its class: ${file.suggestedFilename()} of ${shown}`);
+    const [whole] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }),
+      page.evaluate(() => document.getElementById('lawHistory').click())]);
+    expect(whole.url() === `http://gsd.test/api/campaign/1/candidate/${id}?file=history` && whole.suggestedFilename() === file.suggestedFilename().replace('.json', '_with_history.json'),
+      `the history is a file of its own, asked of the server when it is wanted: ${whole.suggestedFilename()} from ${whole.url()}`);
     const inks = await page.evaluate(() => {
       const fill = (state) => { const el = document.querySelector(`.push-seed-${state} .push-seed-fill`); return el ? getComputedStyle(el).backgroundColor : null; };
       const swatch = document.createElement('span');
