@@ -252,3 +252,8 @@ as it was in the build that held it. A tool no longer in `tools/` is in a tools 
 The papers used are cited by arXiv id and the version read in `docs/RESEARCH_METHOD.md`, "The papers read", and
 not kept in the tree, which is public. `calibration/seed_table.json`, the calibration table a host starts from (its
 `calibration/probe_calibration.json` is the one in force, host state); `docs/origins/`, the operator's first models.
+* `docs/readings/race_1_judged.md` (1151): six ways of running `a283415b` and `ad81c988` at N=64 to their ends, the same 30
+  seeds each, read by the rule committed before (`graph_scale_dynamics/resources/readings/race_1_criterion.json`; its rows
+  and table lie beside it): copies at several temperatures 1.5 times sooner than the quiet engine for the first law, turned links
+  with them 48 times for the second. `docs/readings/race_2_judged.md` (1151): eight ways beside the sheet engine, on the same seeds
+  (`graph_scale_dynamics/resources/readings/race_2_criterion.json`): nothing sooner than it for the first law, turned and tempered 3.8 times for the second.

@@ -226,20 +226,21 @@ def serve(work: Path, ledger: Ledger, *, slots: int = 4, api_threads: int = 16):
     from graph_scale_dynamics.domain.version import runtime_fingerprint
     os.environ.setdefault("GSD_RUNTIME_FINGERPRINT", runtime_fingerprint())
     from graph_scale_dynamics.observability import study_operations
-    from graph_scale_dynamics.operations import campaign_control, study_export
+    from graph_scale_dynamics.operations import blob, campaign_control, study_export
     from graph_scale_dynamics.services.api import campaign_manager, dashboard_workers, landscape_inputs
     from graph_scale_dynamics.services.api import main as api_main
-    from graph_scale_dynamics.services.api import readings_route, study_scope
+    from graph_scale_dynamics.services.api import readings_route, study_route, study_scope
     from graph_scale_dynamics.services.web import main as web_main
     fake = stand_in(ledger)
     batches = ledger.batches
-    api_main.Repo = readings_route.Repo = fake.Repo
+    api_main.Repo = readings_route.Repo = study_route.Repo = fake.Repo
     api_main.build_fast_overview = fake.overview
     api_main.host_snapshot = lambda: {}
     api_main.choose_volatile_dir = lambda **_kwargs: {"path": None}
     study_export.state = lambda repo: {"state": "none"}
     study_export.request = lambda repo, action, **kwargs: ({"state": "making"}, 202)
     study_operations.reading = lambda repo: {"sizes": [], "given_up": [], "failed": [], "by_hour": []}
+    blob.reading = lambda repo, var: {"last": None, "files": [], "read_in": []}
     campaign_control.reporting_focus = lambda repo: (repo.get_flag("reporting_focus"), "1")[1]
     dashboard_workers.budgeted_of = lambda repo: SimpleNamespace(
         live_population=lambda include_controls=True: [str(i) for i in range(1, batches + 1)])

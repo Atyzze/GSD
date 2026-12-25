@@ -36,7 +36,7 @@ def test_viewers_read_snapshots_and_the_database_work_is_the_producers_alone(tmp
         assert routes[route]["asked"] > 0 and not _refused(routes[route]), (route, routes[route])
     assert routes["study"]["p50_s"] < 0.1, routes["study"]
     capacity = found["capacity"]
-    assert capacity["snapshots"]["study"]["kept"] == 2 and capacity["slots"]["dashboard"]["refused"] == 0
+    assert capacity["snapshots"]["study"]["kept"] == 3 and capacity["slots"]["dashboard"]["refused"] == 0
 
 
 def test_the_operator_s_press_is_answered_beside_the_viewers(tmp_path):
