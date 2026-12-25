@@ -21,7 +21,8 @@ const decisions = { rows: decided(9, [7]), needs: 3, next: { sweeps: 128000, the
 const engines = { recorded: false, made: [{ engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', changes: 5, seconds: 1 }], now: 'babe draws', rows: [{ engine: 'study', name: 'vector', does: 'makes every move', why: 'every run begins with it', from: 0 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', why: 'this law has engines of its own', from: 1000 }] };
 let run = { contract: 'gsd-run-window-2', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
   spent: { before: 600, since: null }, presses: greyed('one run cannot be paused in this build yet'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
-const posted = [];
+const posted = [], became = [];
+const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9, square: 3 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 1 } }] }], left: 0 };
 
 (async () => {
   const playwright = loadPlaywright();
@@ -50,6 +51,7 @@ const posted = [];
       if (url.pathname.startsWith('/run/')) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/film') return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) });
       if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(run) : json({ error: 'no such run' }, 400);
+      if (url.pathname === '/api/focus/law') { became.push(url.searchParams.get('law')); return json({ surfaces }); }
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); return json({ ok: true, said: 'asked for', run: { said: 'it is paused' } }); }
       if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
       return json({ error: 'not found' }, 404);
@@ -60,6 +62,8 @@ const posted = [];
     expect(await until('.run-none', 'nothing of this run is saved yet'), 'before anything is saved the page says so');
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
     expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
+    await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === '#a1a1a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
@@ -127,6 +131,7 @@ const posted = [];
     expect(await until('#runSaid', 'it is paused') && JSON.stringify(posted[1]) === JSON.stringify({ do: 'run', job: JOB, press: 'go_on' }), `the press goes with its run, and the answer is shown: ${JSON.stringify(posted)}`);
     run = { ...run, state: 'over', saved: null, graph: null, curves: null, decisions: null, engines: null };
     expect(await until('.run-none', 'this run is over') && await presses() === '' && !(await page.$('#runVideo')), 'a run that is over has nothing left to press');
+    expect(became.length === 1 && became[0] === LAW, `which is asked once, however often the page looks again: ${became.length}`);
   } finally {
     await browser.close();
   }
