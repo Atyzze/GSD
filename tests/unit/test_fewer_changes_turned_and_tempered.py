@@ -116,6 +116,19 @@ def test_every_copy_keeps_the_balance_of_its_own_temperature(name):
     assert max(_furthest(wrong[:, at], K.exact_measure(beta * energy), asked) for at, beta in enumerate(betas)) > FAR, "a trade taken by the wrong chance is seen"
 
 
+def test_every_copy_keeps_the_balance_on_six_nodes():
+    n, parts, name = 6, 16, "sheets of triangles"
+    energy, betas = _energy(name, n), [1.2, 0.8]
+    asked = _asked(energy, n)
+    begin = np.random.default_rng(8).choice(len(energy), size=parts, p=K.exact_measure(betas[0] * energy)).tolist()
+    for turns in (0.0, 0.5):
+        held = np.array([C.run(LAWS[name], n, K.edges_of(code, n), 5 + part, betas=betas, between=20, rounds=80_000, turns=turns, tally=True)["tries_on"] for part, code in enumerate(begin)])
+        held /= held.sum(axis=2, keepdims=True)
+        for at, beta in enumerate(betas):
+            assert _furthest(held[:, at], K.exact_measure(beta * energy), asked) < FAR
+            assert _furthest(held[:, at], K.exact_measure(beta * energy, 1.1), asked) > FAR
+
+
 @pytest.mark.parametrize("name", sorted(LAWS))
 def test_with_no_turns_it_stands_after_a_number_of_tries_where_the_quiet_moves_stand(name):
     n, law = 4, LAWS[name]
