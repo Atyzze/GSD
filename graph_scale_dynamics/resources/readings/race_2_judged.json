@@ -1,0 +1,1432 @@
+{
+ "contract": "gsd-race-1",
+ "criterion": "gsd-race-criterion-1",
+ "against": "sheet",
+ "cells": [
+  {
+   "law": "a283415b",
+   "way": "quiet",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 6.0337,
+      "longer": false
+     },
+     "from": {
+      "value": 5.3322,
+      "longer": false
+     },
+     "to": {
+      "value": 7.9263,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 10.7539,
+      "longer": false
+     },
+     "from": {
+      "value": 8.5513,
+      "longer": false
+     },
+     "to": {
+      "value": 24.1927,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 3972.0,
+      "longer": false
+     },
+     "from": {
+      "value": 2673.0,
+      "longer": false
+     },
+     "to": {
+      "value": 6473.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 12215.0,
+      "longer": false
+     },
+     "from": {
+      "value": 8744.0,
+      "longer": false
+     },
+     "to": {
+      "value": 43184.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 11 steps round and 5.82 long": 2,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 5,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 3,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 4,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 3,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 5,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 2,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 5,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 1
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.038069509587815104,
+     "at_most": 0.038069509587815104,
+     "from": 0.025195925765195415,
+     "to": 0.04626666666666667
+    },
+    "slowest_tenth": {
+     "at_least": 0.03763285877681585,
+     "at_most": 0.03763285877681585,
+     "from": 0.02709350285692663,
+     "to": 0.0633299714237687
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "a283415b",
+   "way": "sheet",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 0.2297,
+      "longer": false
+     },
+     "from": {
+      "value": 0.1775,
+      "longer": false
+     },
+     "to": {
+      "value": 0.2776,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 0.4047,
+      "longer": false
+     },
+     "from": {
+      "value": 0.322,
+      "longer": false
+     },
+     "to": {
+      "value": 0.8054,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 3972.0,
+      "longer": false
+     },
+     "from": {
+      "value": 2673.0,
+      "longer": false
+     },
+     "to": {
+      "value": 6473.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 12215.0,
+      "longer": false
+     },
+     "from": {
+      "value": 8744.0,
+      "longer": false
+     },
+     "to": {
+      "value": 43184.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 11 steps round and 5.82 long": 2,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 5,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 3,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 4,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 3,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 5,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 2,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 5,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 1
+   }
+  },
+  {
+   "law": "a283415b",
+   "way": "shuttled",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 6.5493,
+      "longer": false
+     },
+     "from": {
+      "value": 4.9289,
+      "longer": false
+     },
+     "to": {
+      "value": 7.5405,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 12.198,
+      "longer": false
+     },
+     "from": {
+      "value": 8.6845,
+      "longer": false
+     },
+     "to": {
+      "value": 84.7072,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 1975.0,
+      "longer": false
+     },
+     "from": {
+      "value": 1556.0,
+      "longer": false
+     },
+     "to": {
+      "value": 2403.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 5395.0,
+      "longer": false
+     },
+     "from": {
+      "value": 2848.0,
+      "longer": false
+     },
+     "to": {
+      "value": 36431.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 10,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 2,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 4,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 3,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 3,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 6,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 1,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 1
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.03507245049089216,
+     "at_most": 0.03507245049089216,
+     "from": 0.025597023534840793,
+     "to": 0.05242674425195066
+    },
+    "slowest_tenth": {
+     "at_least": 0.033177570093457946,
+     "at_most": 0.033177570093457946,
+     "from": 0.016471243839270622,
+     "to": 0.061343075498387044
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "a283415b",
+   "way": "shuttled_sheets",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 0.1631,
+      "longer": false
+     },
+     "from": {
+      "value": 0.1432,
+      "longer": false
+     },
+     "to": {
+      "value": 0.1951,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 0.671,
+      "longer": false
+     },
+     "from": {
+      "value": 0.2203,
+      "longer": false
+     },
+     "to": {
+      "value": 35.0309,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 1951.0,
+      "longer": false
+     },
+     "from": {
+      "value": 1790.0,
+      "longer": false
+     },
+     "to": {
+      "value": 2568.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 4899.0,
+      "longer": false
+     },
+     "from": {
+      "value": 3193.0,
+      "longer": false
+     },
+     "to": {
+      "value": 490766.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 10,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 3,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 4,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 6,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 2,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 4,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 1
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.5917,
+    "p_sooner": 0.11209439528023599,
+    "p_later": 0.8894555272236389
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 1.4083384426732066,
+     "at_most": 1.4083384426732066,
+     "from": 1.0016930022573363,
+     "to": 1.8598195697432338
+    },
+    "slowest_tenth": {
+     "at_least": 0.6031296572280178,
+     "at_most": 0.6031296572280178,
+     "from": 0.02990198517339171,
+     "to": 2.085792101679528
+    }
+   },
+   "verdict": "no difference shown"
+  },
+  {
+   "law": "a283415b",
+   "way": "plain",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 5.3709,
+      "longer": false
+     },
+     "from": {
+      "value": 4.7518,
+      "longer": false
+     },
+     "to": {
+      "value": 10.1057,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 26.3776,
+      "longer": false
+     },
+     "from": {
+      "value": 22.4169,
+      "longer": false
+     },
+     "to": {
+      "value": 266.9979,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 4338.0,
+      "longer": false
+     },
+     "from": {
+      "value": 3451.0,
+      "longer": false
+     },
+     "to": {
+      "value": 4671.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 12458.0,
+      "longer": false
+     },
+     "from": {
+      "value": 6509.0,
+      "longer": false
+     },
+     "to": {
+      "value": 15666.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 6,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 3,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 14,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 1,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 1,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 3,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 2
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0033,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.04276750637695731,
+     "at_most": 0.04276750637695731,
+     "from": 0.021012189446375347,
+     "to": 0.052729552102723856
+    },
+    "slowest_tenth": {
+     "at_least": 0.01534256338711634,
+     "at_most": 0.01534256338711634,
+     "from": 0.0013809155631022117,
+     "to": 0.02823562574876087
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "a283415b",
+   "way": "turned",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 16.5455,
+      "longer": false
+     },
+     "from": {
+      "value": 10.0864,
+      "longer": false
+     },
+     "to": {
+      "value": 23.1237,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 103.7741,
+      "longer": false
+     },
+     "from": {
+      "value": 42.0097,
+      "longer": false
+     },
+     "to": {
+      "value": 291.0268,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 3873.0,
+      "longer": false
+     },
+     "from": {
+      "value": 2831.0,
+      "longer": false
+     },
+     "to": {
+      "value": 5839.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 13347.0,
+      "longer": false
+     },
+     "from": {
+      "value": 6535.0,
+      "longer": false
+     },
+     "to": {
+      "value": 65753.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 6,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 12,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 4,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 1,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 2,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 3,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 1,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 1
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0011,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.01388292889305249,
+     "at_most": 0.01388292889305249,
+     "from": 0.00888500801181067,
+     "to": 0.023140069796954314
+    },
+    "slowest_tenth": {
+     "at_least": 0.0038998170063628593,
+     "at_most": 0.0038998170063628593,
+     "from": 0.0014297019590802328,
+     "to": 0.01164219035427125
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "a283415b",
+   "way": "tempered",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 4.0136,
+      "longer": false
+     },
+     "from": {
+      "value": 3.293,
+      "longer": false
+     },
+     "to": {
+      "value": 5.2918,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 9.735,
+      "longer": false
+     },
+     "from": {
+      "value": 6.7365,
+      "longer": false
+     },
+     "to": {
+      "value": 12.0335,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 32372.0,
+      "longer": false
+     },
+     "from": {
+      "value": 27558.0,
+      "longer": false
+     },
+     "to": {
+      "value": 37818.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 66037.0,
+      "longer": false
+     },
+     "from": {
+      "value": 48273.0,
+      "longer": false
+     },
+     "to": {
+      "value": 80615.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 4,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 14,
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 4,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 2,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 1,
+    "a closed sheet of squares: a torus, 11 steps round and 5.82 long": 1,
+    "a closed sheet of squares: a torus, 8 steps round and 5 long and a closed sheet of squares: a torus, 6 steps round and 4 long": 1,
+    "a closed sheet of squares: a Klein bottle, 5 steps round and 12.8 long": 1,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 2
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.0572304165836157,
+     "at_most": 0.0572304165836157,
+     "from": 0.03844535214754301,
+     "to": 0.07393563101875317
+    },
+    "slowest_tenth": {
+     "at_least": 0.04157164869029276,
+     "at_most": 0.04157164869029276,
+     "from": 0.03289162814586544,
+     "to": 0.07737534825631665
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "a283415b",
+   "way": "tempered_turned",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 27.0053,
+      "longer": false
+     },
+     "from": {
+      "value": 18.3645,
+      "longer": false
+     },
+     "to": {
+      "value": 31.1172,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 60.2626,
+      "longer": false
+     },
+     "from": {
+      "value": 43.9124,
+      "longer": false
+     },
+     "to": {
+      "value": 72.9113,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 42477.0,
+      "longer": false
+     },
+     "from": {
+      "value": 31829.0,
+      "longer": false
+     },
+     "to": {
+      "value": 52364.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 89790.0,
+      "longer": false
+     },
+     "from": {
+      "value": 65804.0,
+      "longer": false
+     },
+     "to": {
+      "value": 114795.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of squares: a torus, 10 steps round and 6.4 long": 9,
+    "a closed sheet of squares: a torus, 7 steps round and 9.14 long": 3,
+    "a closed sheet of squares: a torus, 8 steps round and 8 long": 6,
+    "a closed sheet of squares: a torus, 6 steps round and 10.67 long": 3,
+    "a closed sheet of squares: a torus, 5 steps round and 12.8 long": 3,
+    "a closed sheet of squares: a torus, 11 steps round and 5.82 long": 1,
+    "a closed sheet of squares: a torus, 9 steps round and 7.11 long": 3,
+    "a closed sheet of squares: a Klein bottle, 8 steps round and 8 long": 2
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.008505737762587343,
+     "at_most": 0.008505737762587343,
+     "from": 0.00609515306560445,
+     "to": 0.012728190074305111
+    },
+    "slowest_tenth": {
+     "at_least": 0.006715608022222739,
+     "at_most": 0.006715608022222739,
+     "from": 0.004938947962580206,
+     "to": 0.01232733018733786
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "ad81c988",
+   "way": "quiet",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 12,
+   "time_given": 300.0,
+   "floor_told_by": "by hand",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 256.0022,
+      "longer": false
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": 7321722.0,
+      "longer": false
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a torus": 7,
+    "a closed sheet of triangles: a Klein bottle": 5
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0567,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.0,
+     "at_most": 0.07809076572770281,
+     "from": 0.0,
+     "to": 0.12090489001540328
+    },
+    "slowest_tenth": {
+     "at_least": 0.0,
+     "at_most": 0.332977234448284,
+     "from": 0.0,
+     "to": null
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "ad81c988",
+   "way": "sheet",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 28,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 23.4273,
+      "longer": false
+     },
+     "from": {
+      "value": 11.7648,
+      "longer": false
+     },
+     "to": {
+      "value": 36.2716,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 99.8966,
+      "longer": false
+     },
+     "from": {
+      "value": 51.4344,
+      "longer": false
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 14043246.0,
+      "longer": false
+     },
+     "from": {
+      "value": 7321722.0,
+      "longer": false
+     },
+     "to": {
+      "value": 20342735.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 53667980.0,
+      "longer": false
+     },
+     "from": {
+      "value": 28965759.0,
+      "longer": false
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a torus": 16,
+    "a closed sheet of triangles: a Klein bottle": 12
+   }
+  },
+  {
+   "law": "ad81c988",
+   "way": "shuttled",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 9,
+   "time_given": 300.0,
+   "floor_told_by": "by hand",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a Klein bottle": 4,
+    "a closed sheet of triangles: a torus": 4,
+    "a closed sheet of triangles: a torus and a closed sheet of triangles: a torus": 1
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0467,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.0,
+     "at_most": 0.0780901149786969,
+     "from": 0.0,
+     "to": 0.12090388248674348
+    },
+    "slowest_tenth": {
+     "at_least": 0.0,
+     "at_most": 0.3329820070265262,
+     "from": 0.0,
+     "to": null
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "ad81c988",
+   "way": "shuttled_sheets",
+   "keeps": "the same way",
+   "seeds": 30,
+   "ended": 29,
+   "time_given": 300.0,
+   "floor_told_by": "degree_screen",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 23.3056,
+      "longer": false
+     },
+     "from": {
+      "value": 17.1231,
+      "longer": false
+     },
+     "to": {
+      "value": 29.362,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 98.3812,
+      "longer": false
+     },
+     "from": {
+      "value": 46.4052,
+      "longer": false
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 267260.0,
+      "longer": false
+     },
+     "from": {
+      "value": 213299.0,
+      "longer": false
+     },
+     "to": {
+      "value": 348534.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 1110522.0,
+      "longer": false
+     },
+     "from": {
+      "value": 483843.0,
+      "longer": false
+     },
+     "to": {
+      "value": 3443453.0,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a torus": 16,
+    "a closed sheet of triangles: a Klein bottle": 13
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.4644,
+    "p_sooner": 0.6848157592120394,
+    "p_later": 0.32038398080096
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 1.0052219209117121,
+     "at_most": 1.0052219209117121,
+     "from": 0.44885787361643953,
+     "to": 1.7050758064952691
+    },
+    "slowest_tenth": {
+     "at_least": 1.0154033494204178,
+     "at_most": 1.0154033494204178,
+     "from": 0.3355330624770046,
+     "to": null
+    }
+   },
+   "verdict": "no difference shown"
+  },
+  {
+   "law": "ad81c988",
+   "way": "turned",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 21,
+   "time_given": 300.0,
+   "floor_told_by": "by hand",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 18.4702,
+      "longer": false
+     },
+     "from": {
+      "value": 14.5052,
+      "longer": false
+     },
+     "to": {
+      "value": 173.8269,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 692606.0,
+      "longer": false
+     },
+     "from": {
+      "value": 387495.0,
+      "longer": false
+     },
+     "to": {
+      "value": 6500105.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a Klein bottle": 18,
+    "a closed sheet of triangles: a torus and a closed sheet of triangles: a Klein bottle": 1,
+    "a closed sheet of triangles: a torus": 2
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.4433,
+    "p_sooner": 0.7792110394480276,
+    "p_later": 0.22508874556272188
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 1.2683836666630572,
+     "at_most": 1.2683836666630572,
+     "from": 0.11603110444434522,
+     "to": 2.33306173942755
+    },
+    "slowest_tenth": {
+     "at_least": 0.0,
+     "at_most": 0.3329864467570216,
+     "from": 0.0,
+     "to": null
+    }
+   },
+   "verdict": "no difference shown"
+  },
+  {
+   "law": "ad81c988",
+   "way": "tempered",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 0,
+   "time_given": 300.0,
+   "floor_told_by": "by hand",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 300.0,
+      "longer": true
+     },
+     "from": {
+      "value": 300.0,
+      "longer": true
+     },
+     "to": {
+      "value": 300.0,
+      "longer": true
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": null,
+      "longer": true
+     },
+     "from": {
+      "value": null,
+      "longer": true
+     },
+     "to": {
+      "value": null,
+      "longer": true
+     }
+    }
+   },
+   "sheets": {},
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.0333,
+    "p_sooner": 1.0,
+    "p_later": 4.999750012499375e-05
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 0.0,
+     "at_most": 0.07809055748684089,
+     "from": 0.0,
+     "to": 0.12090456760440518
+    },
+    "slowest_tenth": {
+     "at_least": 0.0,
+     "at_most": 0.33298633576231634,
+     "from": 0.0,
+     "to": null
+    }
+   },
+   "verdict": "slower"
+  },
+  {
+   "law": "ad81c988",
+   "way": "tempered_turned",
+   "keeps": "the same ends",
+   "seeds": 30,
+   "ended": 30,
+   "time_given": 300.0,
+   "floor_told_by": "by hand",
+   "seconds": {
+    "middle": {
+     "at": {
+      "value": 6.2366,
+      "longer": false
+     },
+     "from": {
+      "value": 4.1151,
+      "longer": false
+     },
+     "to": {
+      "value": 10.3594,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 14.816,
+      "longer": false
+     },
+     "from": {
+      "value": 11.3144,
+      "longer": false
+     },
+     "to": {
+      "value": 28.9069,
+      "longer": false
+     }
+    }
+   },
+   "changes": {
+    "middle": {
+     "at": {
+      "value": 512988.0,
+      "longer": false
+     },
+     "from": {
+      "value": 388871.0,
+      "longer": false
+     },
+     "to": {
+      "value": 634564.0,
+      "longer": false
+     }
+    },
+    "slowest_tenth": {
+     "at": {
+      "value": 1149172.0,
+      "longer": false
+     },
+     "from": {
+      "value": 901443.0,
+      "longer": false
+     },
+     "to": {
+      "value": 2198533.0,
+      "longer": false
+     }
+    }
+   },
+   "sheets": {
+    "a closed sheet of triangles: a Klein bottle": 23,
+    "a closed sheet of triangles: a torus": 7
+   },
+   "measured_by": "seconds to the end",
+   "compared": {
+    "share": 0.7944,
+    "p_sooner": 9.99950002499875e-05,
+    "p_later": 0.999950002499875
+   },
+   "times_as_fast": {
+    "middle": {
+     "at_least": 3.756421768271173,
+     "at_most": 3.756421768271173,
+     "from": 1.526106675662506,
+     "to": 6.248377925202304
+    },
+    "slowest_tenth": {
+     "at_least": 6.7424811015118795,
+     "at_most": 6.7424811015118795,
+     "from": 2.530755132554139,
+     "to": null
+    }
+   },
+   "verdict": "faster"
+  }
+ ],
+ "worth_something": {
+  "quiet": false,
+  "shuttled": false,
+  "shuttled_sheets": false,
+  "plain": false,
+  "turned": false,
+  "tempered": false,
+  "tempered_turned": true
+ }
+}

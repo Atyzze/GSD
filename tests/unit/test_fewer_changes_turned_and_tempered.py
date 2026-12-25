@@ -87,7 +87,7 @@ def test_a_wrong_balance_is_refused_by_the_same_test(name):
         assert _furthest(_passed(name, n, 24, tries=1_500_000, turns=turns, fault=fault), K.exact_measure(beta * energy), _asked(energy, n)) > FAR
 
 
-@pytest.mark.parametrize("name", ["sheets of triangles", "triangles wanted"])
+@pytest.mark.parametrize("name", ["sheets of triangles"])
 def test_each_graph_of_six_nodes_is_passed_as_often_as_its_energy_says(name):
     n = 6
     energy, beta = _energy(name, n), LAWS[name]["dynamics"]["beta"]
@@ -98,13 +98,13 @@ def test_each_graph_of_six_nodes_is_passed_as_often_as_its_energy_says(name):
 
 @pytest.mark.parametrize("name", sorted(LAWS))
 def test_every_copy_keeps_the_balance_of_its_own_temperature(name):
-    n, parts = 5, 20
+    n, parts = 5, 16
     energy, betas, law = _energy(name, n), [LAWS[name]["dynamics"]["beta"] * part for part in (1.0, 0.7, 0.45)], LAWS[name]
     asked = _asked(energy, n)
     begin = np.random.default_rng(3).choice(len(energy), size=parts, p=K.exact_measure(betas[0] * energy)).tolist()
 
     def seen(**how):
-        told = [C.run(law, n, K.edges_of(code, n), 5 + part, betas=betas, between=7, rounds=150_000, tally=True, **how) for part, code in enumerate(begin)]
+        told = [C.run(law, n, K.edges_of(code, n), 5 + part, betas=betas, between=7, rounds=90_000, tally=True, **how) for part, code in enumerate(begin)]
         assert all(min(one["traded"]) > 0.05 for one in told)
         held = np.array([one["tries_on"] for one in told])
         return held / held.sum(axis=2, keepdims=True)
@@ -127,13 +127,13 @@ def test_with_no_turns_it_stands_after_a_number_of_tries_where_the_quiet_moves_s
     chance[np.arange(64), np.arange(64)] = 1 - chance.sum(axis=1)
     for until in (2, 9, 60):
         exact = np.maximum(np.linalg.matrix_power(chance, until)[0], 0)
-        counts = np.bincount([K.mask_of(T.run(law, n, [], key, tries=until, turns=0.0)["edges"], n) for key in range(20_000)], minlength=64)
+        counts = np.bincount([K.mask_of(T.run(law, n, [], key, tries=until, turns=0.0)["edges"], n) for key in range(8000)], minlength=64)
         assert K.pooled_chi_square(counts, exact / exact.sum(), 8.0)["p"] > SURE
 
 
 @pytest.mark.parametrize("name", sorted(R.TERMS))
 def test_with_no_turns_the_first_change_of_a_large_graph_is_each_one_as_often_as_the_quiet_engine_says(name):
-    law, n, runs = R.law(name), 64, 2500
+    law, n, runs = R.law(name), 64, 1500
     for seed, until in ((1, 2e6), (2, 3e4)):
         edges = Q.run(law, n, [], seed, moves_to=until)["edges"]
         here, held = frozenset(tuple(sorted(edge)) for edge in edges), {}

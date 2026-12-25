@@ -349,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
         one.add_argument(name, type=kind, required=True)
     one.add_argument("--core", type=int)
     for part in (whole, table):
-        part.add_argument("--rows", required=True)
+        part.add_argument("--rows", action="append", required=True)
         part.add_argument("--criterion", default=str(committed.path(CRITERION)))
     table.add_argument("--judged")
     table.add_argument("--page")
@@ -363,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(enter(args.way, args.law, args.n, args.seed, args.seconds)))
         return 0
     criterion = committed.read(args.criterion)
-    rows = kept(args.rows) if args.part == "table" else run(criterion, rows=args.rows, laws=args.law, ways=args.way, cores=args.core, say=lambda line: print(line, flush=True))
+    rows = [row for path in args.rows for row in kept(path)] if args.part == "table" else run(criterion, rows=args.rows[0], laws=args.law, ways=args.way, cores=args.core, say=lambda line: print(line, flush=True))
     judged = judge(rows, criterion)
     page = "\n".join([f"# {criterion['question']}", "", f"{SAID[0].upper()}{SAID[1:]}.", "", f"On {', '.join(sorted({row['processor'] for row in rows}))}, two seeds at a time, one on each core.", "", render(judged, criterion)])
     if args.part == "table" and args.judged:

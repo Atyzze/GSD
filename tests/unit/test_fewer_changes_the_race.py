@@ -4,6 +4,7 @@ import itertools
 import json
 import math
 import random
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -16,6 +17,7 @@ from graph_scale_dynamics.research import race as R
 from graph_scale_dynamics.research import sheet_moves as S
 from graph_scale_dynamics.resources import committed
 
+ROOT = Path(__file__).resolve().parents[2]
 CRITERION, LATER = committed.read(committed.path(R.CRITERION)), committed.read(committed.path("race_2_criterion.json"))
 
 
@@ -204,3 +206,18 @@ def test_a_way_is_entered_by_its_name_or_by_where_it_is():
     assert run(spec, n, 1, floor=floor - 1000, seconds=0.2)["changes"] > 0 and run(spec, n, 1, floor=floor, seconds=0)["changes"] == 0
     row = R.enter("quiet", "a283415b", 64, 1, 0.3)
     assert row["way"] == "quiet" and not row["ended"] and row["seconds"] >= 0.3 and row["changes"] > 0 and row["processor"]
+
+
+@pytest.mark.parametrize(("race", "rows"), [("race_1", ["race_1_rows.json"]), ("race_2", ["race_1_rows.json", "race_2_rows.json"])])
+def test_the_races_read_again_from_their_rows_say_what_was_filed(race, rows, tmp_path):
+    names = [str(committed.path(name)) for name in rows]
+    asked = ["table", "--criterion", str(committed.path(f"{race}_criterion.json")), *(part for name in names for part in ("--rows", name)), "--judged", str(tmp_path / "judged.json"), "--page", str(tmp_path / "page.md")]
+    assert R.main(asked) == 0
+    assert json.loads((tmp_path / "judged.json").read_text(encoding="utf-8")) == committed.read(committed.path(f"{race}_judged.json"))
+    assert (tmp_path / "page.md").read_text(encoding="utf-8") == (ROOT / "docs" / "readings" / f"{race}_judged.md").read_text(encoding="utf-8")
+
+
+def test_the_sheet_engine_made_the_quiet_engine_s_runs_in_the_race():
+    quiet, sheet = ({(row["law"], row["seed"]): row for name in ("race_1_rows.json", "race_2_rows.json") for row in R.kept(committed.path(name)) if row["way"] == way} for way in (R.QUIET, "sheet"))
+    ended = [key for key, row in quiet.items() if row["ended"]]
+    assert len(ended) == 42 and all((sheet[key]["changes"], sheet[key]["tries"], sheet[key]["sheet"]) == (quiet[key]["changes"], quiet[key]["tries"], quiet[key]["sheet"]) for key in ended)
