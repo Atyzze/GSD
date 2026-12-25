@@ -184,7 +184,13 @@ def laws_put_in(design: dict, folder: Path) -> dict:
     if missing := [law for law in wanted if law not in held]:
         raise ValueError(f"study {design['study']} runs {'law' if len(wanted) == 1 else 'laws'} {', '.join(law[:8] for law in wanted)}, and {folder} holds no file of {', '.join(law[:8] for law in missing)}: "
                          "put the file the law's page saves there and start again; nothing was made")
-    return {"laws": [{"label": law[:8], "candidate_id": law, "spec": held[law]} for law in wanted]}
+    return {"laws": [{"label": law[:8], "candidate_id": law, "spec": held[law]} for law in wanted] + changed_from(held[wanted[0]], design[LISTED].get("changed") or [])}
+
+
+def changed_from(spec: dict, changed: list[dict]) -> list[dict]:
+    from graph_scale_dynamics.dsl.dsl import normalize
+    from graph_scale_dynamics.research import edges_of_a_law
+    return [{"label": ", ".join(f"{name} {value:g}" for name, value in one["values"].items()), "candidate_id": one["candidate_id"], "spec": normalize(edges_of_a_law.with_values(spec, one["values"]))} for one in changed]
 
 
 def listed_laws(design: dict, tree: Path, folder: Path | None = None) -> list[dict]:

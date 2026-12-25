@@ -1024,8 +1024,9 @@ def _claim_runs(repo: Repo, owner: str, rows: list[dict]) -> dict | None:
 
 
 def _claim_of_file(repo: Repo, owner: str, file: dict) -> dict | None:
+    from graph_scale_dynamics.operations import law_edges
     from graph_scale_dynamics.scheduling import longer_runs
-    before = claim_carried_for_owner(repo, owner, file=file) or claim_edges_for_owner(repo, owner, laws=file["laws"])
+    before = claim_carried_for_owner(repo, owner, file=file) or claim_edges_for_owner(repo, owner, laws=file["laws"], to_n=law_edges.AT_N)
     if before is not None:
         return before
     verifying = work_groups.verifying(repo)
@@ -1038,7 +1039,7 @@ def _claim_of_file(repo: Repo, owner: str, file: dict) -> dict | None:
             job = job or repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, campaigns=(file["campaign"],), laws=tuple(file["laws"]), under=work_groups.BEHIND,
                                         **{**bounds, "max_n": most})
         if job is None:
-            return _claim_runs(repo, owner, [dict(row, n=0) for row in longer_runs.waiting(repo, file)]) if below is None else None
+            return claim_edges_for_owner(repo, owner, laws=file["laws"]) or (_claim_runs(repo, owner, [dict(row, n=0) for row in longer_runs.waiting(repo, file)]) if below is None else None)
         if _admitted(repo, owner, job, None):
             return job
         below = int(job["n"])
@@ -1090,9 +1091,9 @@ def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None, *, 
     return None
 
 
-def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None, *, laws=None) -> dict | None:
+def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None, *, laws=None, to_n: int | None = None) -> dict | None:
     from graph_scale_dynamics.operations import law_edges
-    for job_id in law_edges.waiting(repo, laws=laws):
+    for job_id in law_edges.waiting(repo, laws=laws, **({} if to_n is None else {"to_n": to_n})):
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
         if job is not None:
             if why is not None:

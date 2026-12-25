@@ -1,0 +1,74 @@
+{
+ "contract": "gsd-study-criterion-1",
+ "study": "204",
+ "committed_utc": "2026-12-25T03:26:27Z",
+ "committed_before": "study 204's first start. Its seeds count up from 0. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run. The trial of build 1152 ran two seeds a bar counts under the study's rules, pressed by hand (seen_before): at beta 5, N=1,024, from nothing, seed 0, which stood 4 above the sheet's -4,096 after 8 x 10^10 sweeps, when this was written; and at beta 6, N=4,096, from the square lattice, seed 0, which ended. No bar counts them. The table shows them",
+ "seen_before": [
+  [
+   5.0,
+   1024,
+   "empty",
+   0
+  ],
+  [
+   6.0,
+   4096,
+   "square",
+   0
+  ]
+ ],
+ "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
+ "design_sha256": "e35d64fdeae12622b5f09f48450a38949a339677825db4ee6afd44cac4f071b4",
+ "laws": {
+  "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe": 4.0,
+  "b5bf27a6ff7104a471f45046c4167a35efca613728dee56c65ce22f7e663a8b8": 4.5,
+  "f999f2e7959b047c0d3dca54eec5ee256921a60e5b6cf004aea8ff92834ed275": 5.0,
+  "bead41565f9d13e7a08eda9a428bd057712fc8b2b66844e37edbf100594b16e8": 5.5,
+  "d0664c95e0e25f9c33c5ca339f9b2fd82851529726dc14e7eba3dec5dc5a8953": 6.0,
+  "47a2b507cfd1a08dc86595e5b8044e650bf54f8e02c7a819b5287df96ccdbfff": 7.0
+ },
+ "question": "a283415b folds itself into closed sheets of squares at N=64 and 256. Does it at N=1,024 and 4,096, from nothing, from a random graph and from six lattices; and does it have to be colder there, and by how much?",
+ "read_on": "a log of 204's folder, by tools/study_204_reading.py <log>",
+ "predictions": {
+  "H1": "every run recorded has settled or hit the degree cap",
+  "H2": "at beta 4, N=1,024, from nothing and from random, at most one seed in eight ends as closed sheets of squares",
+  "H3": "at N=1,024 at least one of the colder five comes there in half the seeds from nothing and from random, or more",
+  "H4": "from the square lattice every seed ends as the closed sheet it began as or another, at every temperature, at N=1,024 and 4,096"
+ },
+ "bars": {
+  "H2": {
+   "beta": 4.0,
+   "n": 1024,
+   "starts": [
+    "empty",
+    "given"
+   ],
+   "share_at_most": 0.125
+  },
+  "H3": {
+   "colder_than": 4.0,
+   "n": 1024,
+   "starts": [
+    "empty",
+    "given"
+   ],
+   "share": 0.5
+  },
+  "H4": {
+   "start": "square",
+   "sizes": [
+    1024,
+    4096
+   ]
+  }
+ },
+ "bars_from": "the pilot of the design, one seed at four temperatures, none of which had come to the sheet when it was stopped, and the count on paper beside it. H3 is a guess of a different kind: that a colder run is not frozen in place before it gets there. At N=64 the same law far colder does freeze; a run that stands still here goes on for as long as its graph can move",
+ "error": "eight seeds a temperature from the two starts of H2 and H3 (seven at beta 5): a share of one half is known to about a third either way. The bars ask for shares far apart",
+ "no": "H2 fails: the size alone does not ask for a lower temperature, and the pilot's level was a stop on the way. H3 fails: the sheet at 1,024 nodes is out of reach by cooling alone, and the ways of research/turned_links.py and tempered_copies.py, or a slow cooling, are next. H4 fails: the sheet is not where the law wants to be at that size and temperature",
+ "reported": {
+  "table": "for every temperature, size and start: how many seeds end as closed sheets, one or more, how far above the sheet's energy they stand, and from which sweep",
+  "probes": "what the four probes read of them, on each law's page: a sheet much longer than wide reads as one dimension, which is no fault",
+  "engines": "seconds and changes a run by engine and build"
+ },
+ "what_follows": "the temperature that serves at each size, if one does, is what a law with the logarithm of the size in its weights would hold by itself: that law is next"
+}
