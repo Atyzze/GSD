@@ -46,7 +46,7 @@
     4.5
    ],
    "seeds": 6,
-   "sweeps": 1000000000.0
+   "sweeps": 400000000.0
   }
  ],
  "map": [
@@ -194,7 +194,7 @@
   {
    "n": 256,
    "seeds": 24,
-   "longest": 100000000000.0,
+   "longest": 20000000000.0,
    "profiles": [
     {
      "shape": "steady",
@@ -220,7 +220,7 @@
   {
    "n": 256,
    "seeds": 12,
-   "longest": 200000000000.0,
+   "longest": 20000000000.0,
    "profiles": [
     {
      "shape": "steady",
@@ -296,5 +296,6 @@
   "P4": "the best changing temperature at N=64 spends most of its time within a tenth of the best steady beta"
  },
  "error": "with 400 seeds a geometric mean is known to about 1 in 10 at this spread (the logarithm's deviation is 0.9 to 1.4), with 32 to about 1 in 3, with 1,000 against 1,000 a difference of 1.1 times is seen, with 60 against 60 one of about 1.6 times: at N=256 a smaller gain cannot be shown here, and is said not to be shown, not to be absent",
- "not_told_by_it": "any other law; any size above 256, though how the bottom moves from 64 to 256 is told; the seconds a run takes, which are reported beside its sweeps and depend on the engine"
+ "not_told_by_it": "any other law; any size above 256, though how the bottom moves from 64 to 256 is told; the seconds a run takes, which are reported beside its sweeps and depend on the engine",
+ "amended": "once, still before any seed below was run: at N=256 no run is longer than 2 x 10^10 sweeps (it was up to 2 x 10^11 for the coldest) and a sheet put there is watched for 4 x 10^8 sweeps (it was 10^9), to spare time. Three more seeds were seen at beta 4 (1.4 to 3.1 hundred million) and three at 5 (one there at 8, two still 4 above the lowest energy after 360) on keys that no run below has"
 }

@@ -22,7 +22,7 @@ REMEMBERED = 1 << 15
 ENDED = (*Q.ENDED, "room", "held", "busy")
 HELD, ROOM, AT_REST, TARGET, EVENTS, BUSY, DEAR = "held", "room", "at_rest", "target", "events", "busy", "dear"
 MEMORY, DRAWS, ENGINES = "memory", "draws", "engines"
-WORTH, LOOKED_AGAIN, STAYS = 3000, 1 << 14, 1 << 15
+WORTH, LOOKED_AGAIN, STAYS = 3000, 1 << 11, 1 << 15
 AS_COLD_AS, SWAPS_TO = 4.0, 8
 ONE_BY_ONE, FEWEST, AT_A_TIME, SAME = 32, 64, 1 << 14, 1e-6
 BY_THE_ENGINES_TO = 128
@@ -112,20 +112,20 @@ def _by_draws(spec: dict, n: int, edges: np.ndarray, key: int, *, moves_to: floa
     D._library().gsd_draws_run(*given, int(key), 0, float(moves_to), int(most), min(most_edges, n * D.FULLEST // 2), float(seconds), None if stop_file is None else os.fsencode(str(stop_file)), 0, none, none, who.ctypes.data, what.ctypes.data, out,
                                *(ctypes.byref(one) for one in (count, at, change, events, bound)), kinds, ways, ctypes.byref(why))
     made = events.value
-    dear = made == most and int(ways[:len(D.WAYS)].sum()) > WORTH * made
+    dear = made == most and made >= LOOKED_AGAIN and int(ways[:len(D.WAYS)].sum()) > WORTH * made
     return {"when": what[:2 * made:2].copy(), "price": what[1:2 * made:2].copy(), "who": who[:5 * made].reshape(-1, 5), "edges": out[:2 * count.value].reshape(-1, 2).copy(), "ended": DEAR if dear else D.ENDED[why.value]}
 
 
 def _change_by_change(went: _Went, spec: dict, key: int, until, beta, goal, held_times, held_least, target, most_edges, seconds, stop_file, made_by, most: int | None = None) -> None:
     from graph_scale_dynamics.research.race import followed
-    made, went.ended, clock, at_a_time = 0, None, processor_clock(), FEWEST if made_by is _by_the_engines else LOOKED_AGAIN
+    made, went.ended, clock, at_a_time = 0, None, processor_clock(), FEWEST
     while went.ended is None and (most is None or made < most):
         stage = int(np.searchsorted(until, went.last, side="right"))
         stop = min(until[stage], target, _held_to(went.first, held_times, held_least))
         given = went.edges
         part = made_by(at_beta(spec, beta[stage]), went.n, given, (key + stage * 0x9E3779B9) & (1 << 64) - 1, moves_to=stop, last=went.last, most=at_a_time if most is None else min(at_a_time, most - made), most_edges=most_edges,
                        seconds=max(0.0, seconds - clock()), stop_file=stop_file)
-        at_a_time = min(AT_A_TIME, 2 * at_a_time)
+        at_a_time = min(AT_A_TIME if made_by is _by_the_engines else LOOKED_AGAIN, 2 * at_a_time)
         whens, who, energies = part["when"], part["who"], went.energy + np.append(0.0, np.cumsum(part["price"]))
         there = np.flatnonzero(np.abs(energies[1:] - goal) < SAME)
         kept, comes = len(whens), went.first < 0 and len(there) > 0
