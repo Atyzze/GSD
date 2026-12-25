@@ -110,6 +110,7 @@ def folders(postgres_schema_factory, tmp_path, monkeypatch):
     monkeypatch.setattr(worker, "hard_process_limit_bytes", lambda spec, **kw: None)
     monkeypatch.setattr(worker, "stop_current_child", lambda _staging: worker.terminate_current_child())
     monkeypatch.setattr(worker.ready_children, "start", lambda _kind, args, **_kw: Forked(args))
+    monkeypatch.setattr(worker, "LOOKED_AT_EVERY_SECONDS", 0.01)
     made = []
 
     def make(study: str = "201") -> Folder:

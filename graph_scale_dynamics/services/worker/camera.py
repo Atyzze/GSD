@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import os
 import zlib
 
@@ -40,17 +41,31 @@ def up_to(film: bytes, moves: int) -> bytes:
     return M.HEAD.pack(M.MARK, n, 2) + b"".join(frame for frame in frames if round(M.sweeps_of(frame) * n) <= int(moves))
 
 
+def or_the_film_ends(otherwise=lambda: None):
+    def guarded(does):
+        @functools.wraps(does)
+        def tried(self, *given):
+            try:
+                return does(self, *given)
+            except Exception as failed:  # noqa: BLE001
+                self.on, self.fault = False, f"{type(failed).__name__}: {failed}"[:200]
+                return otherwise()
+        return tried
+    return guarded
+
+
 class Camera:
     def __init__(self):
-        self.on = False
+        self.on, self.fault = False, None
 
+    @or_the_film_ends()
     def roll(self, spec: dict, n: int, state: dict | None = None) -> None:
-        film = unpacked((state or {}).get(KEY))
+        self.on, self.fault, film = False, None, unpacked((state or {}).get(KEY))
         held, frames = M.split(film)
         self.on = int(n) <= M.LARGEST and (state is None or (held == int(n) and bool(frames)))
         if not self.on:
             return
-        self.n, self.degree, self.fault = int(n), shape_so_far.degree_of(spec), None
+        self.n, self.degree = int(n), shape_so_far.degree_of(spec)
         self.film = bytearray(M.HEAD.pack(M.MARK, self.n, 2) + b"".join(frames))
         self.links, self.last = M.graph_after(frames), round(M.sweeps_of(frames[-1]) * self.n) if frames else -1
         self.at, self.next = 0, 0
@@ -78,37 +93,30 @@ class Camera:
             at += 1
         return sorted(set(out))
 
+    @or_the_film_ends()
     def shot(self, moves: int, edges, energy: float) -> None:
         if not self.due(moves):
             return
-        try:
-            now = M.pairs_of(edges)
-            self.film += M.packed(int(moves) / self.n, float(energy) / self.n, shape_so_far.read(self.n, now, self.degree), now - self.links, self.links - now)
-            self.links, self.last = now, int(moves)
-            self._further()
-        except Exception as failed:  # noqa: BLE001
-            self.on, self.fault = False, f"{type(failed).__name__}: {failed}"[:200]
+        now = M.pairs_of(edges)
+        self.film += M.packed(int(moves) / self.n, float(energy) / self.n, shape_so_far.read(self.n, now, self.degree), now - self.links, self.links - now)
+        self.links, self.last = now, int(moves)
+        self._further()
 
+    @or_the_film_ends()
     def along(self, edges, whens, who, energies, moves: int, after) -> None:
         for mark in self.marks(self.last, int(moves) + 1) if self.on else []:
             made = int(np.searchsorted(whens, mark, side="right"))
             self.shot(mark, after(edges, who[:made]).tolist(), energies[made])
 
+    @or_the_film_ends(dict)
     def kept(self, state: dict) -> dict:
-        try:
-            return {KEY: packed(up_to(bytes(self.film), moves_of(state)))} if self.on else {}
-        except Exception as failed:  # noqa: BLE001
-            self.on, self.fault = False, f"{type(failed).__name__}: {failed}"[:200]
-            return {}
+        return {KEY: packed(up_to(bytes(self.film), moves_of(state)))} if self.on else {}
 
+    @or_the_film_ends()
     def whole(self, envelope: dict) -> bytes | None:
-        try:
-            return self._ended(envelope["sampling_checkpoint"]) if self.on else None
-        except Exception as failed:  # noqa: BLE001
-            self.on, self.fault = False, f"{type(failed).__name__}: {failed}"[:200]
+        if not self.on:
             return None
-
-    def _ended(self, checkpoint: dict) -> bytes | None:
+        checkpoint = envelope["sampling_checkpoint"]
         [chain], moves = checkpoint["chains"], moves_of({"checkpoint": checkpoint})
         self.film = bytearray(up_to(bytes(self.film), moves))
         self.links = M.graph_after(M.split(bytes(self.film))[1])

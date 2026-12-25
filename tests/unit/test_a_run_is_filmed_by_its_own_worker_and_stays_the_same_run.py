@@ -169,6 +169,9 @@ def test_a_fault_in_the_camera_ends_the_film_and_not_the_run(monkeypatch):
     filmed = _run(BABE, "rust", "gsd-quiet-phase-3", [250, 500], filmed=True)
     assert _said(plain) == _said(filmed) and len(times) == 21 and CAMERA.fault == "OSError: no room"
     assert CAMERA.kept({"checkpoint": filmed[-1]["sampling_checkpoint"]}) == {} and CAMERA.whole(filmed[-1]) is None
+    CAMERA.roll(BABE, N)
+    CAMERA.along(None, None, None, None, 5, None)
+    assert CAMERA.fault and not CAMERA.on and CAMERA.kept({}) == {}, "nor changes it cannot read"
     for broken in ({}, {"sampling_checkpoint": {"chains": [], "cumulative_moves": 5}}):
         CAMERA.roll(BABE, N)
         assert CAMERA.whole(broken) is None and CAMERA.fault, "nor does a record it cannot read"
