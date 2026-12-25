@@ -1044,12 +1044,14 @@ def main(argv=None) -> int:
 
     signal.signal(signal.SIGTERM, _interrupt)
     signal.signal(signal.SIGINT, _interrupt)
-    from graph_scale_dynamics.operations import dex_law, landscape_page
+    from graph_scale_dynamics.operations import dex_law, landscape_page, small_videos
     closing = threading.Event()
     threading.Thread(target=dex_law.keep_reading_ahead, args=(focus_route.import_folder, closing),
                      name="gsd-dex-read-ahead", daemon=True).start()
     threading.Thread(target=landscape_page.keep_ready, args=(args.db, focus_route.import_folder, closing),
                      name="gsd-landscape", daemon=True).start()
+    threading.Thread(target=small_videos.keep_ready, args=(focus_route.var_folder, focus_route.video_folder, closing),
+                     name="gsd-small-videos", daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
