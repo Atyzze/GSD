@@ -66,6 +66,14 @@ def surfaces_of_the_folder(repo) -> dict:
     return surfaces.of_folder(repo, None if root is None else BlobStore.reader(root), folder=str(root))
 
 
+def seen_of(repo, query: dict) -> dict:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import law_seen
+    root, given = blobs_of(folder_root()), str((query.get("law") or [""])[0]).strip()
+    blobs = None if root is None else BlobStore.reader(root)
+    return law_seen.of_law(repo, blobs, given, folder=str(root)) if given else law_seen.of_folder(repo, blobs, folder=str(root))
+
+
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
@@ -228,6 +236,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
     if do == "run":
         from graph_scale_dynamics.operations import run_window
         return {"ok": True, "did": do, "run": run_window.press(repo, body)}
+    if do == "end_all":
+        from graph_scale_dynamics.operations import held_runs
+        return {"ok": True, "did": do, **held_runs.end_all(repo, body.get("law"), body.get("n"))}
     if do == "film":
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         root = blobs_of(folder_root())
@@ -267,7 +278,7 @@ def classes_of(repo) -> dict | None:
 
 def law(repo, query: dict) -> dict:
     from graph_scale_dynamics.operations import dex_law as D
-    from graph_scale_dynamics.operations import law_now, law_place, retired
+    from graph_scale_dynamics.operations import law_now, law_place, law_seen, retired
     given = str((query.get("law") or [""])[0]).strip()
     campaign = str((query.get("campaign") or [""])[0]).strip() or None
     if not given:
@@ -279,7 +290,7 @@ def law(repo, query: dict) -> dict:
         return dict(law_place.reading(repo, state, given, campaign),
                     **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
 
-    return with_its_surfaces(repo, with_its_videos(law_now.kept(repo, given, campaign, read), given), given)
+    return dict(with_its_surfaces(repo, with_its_videos(law_now.kept(repo, given, campaign, read), given), given), ran=law_seen.ran(repo, given))
 
 
 def law_as_it_stands(repo, query: dict) -> dict:
@@ -333,10 +344,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
                      ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"],
-                     ["api", "focus", "own-films"], ["api", "focus", "law-edges"], ["api", "focus", "surfaces"], ["api", "focus", "run"]):
+                     ["api", "focus", "own-films"], ["api", "focus", "law-edges"], ["api", "focus", "surfaces"], ["api", "focus", "seen"], ["api", "focus", "run"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/law-edges, /api/focus/surfaces, /api/focus/run, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/law-edges, /api/focus/surfaces, /api/focus/seen, /api/focus/run, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -364,6 +375,8 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 return handler._json(law_edges.shown(repo))
             if parts[-1] == "surfaces":
                 return handler._json(surfaces_of_the_folder(repo))
+            if parts[-1] == "seen":
+                return handler._json(seen_of(repo, asked))
             if parts[-1] == "run":
                 from graph_scale_dynamics.operations import run_window
                 return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder(), have=(asked.get("have") or [None])[0]))

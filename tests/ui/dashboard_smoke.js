@@ -3411,7 +3411,7 @@ check('the candidate column sorts by its first graph, smallest first, every law 
   if (identities.length !== 3) {
     throw new Error(`expected three rows, read ${identities.length}`);
   }
-  if (!identities[0].startsWith(`${sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))}law `)) {
+  if (identities[0] !== sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))) {
     throw new Error('ascending opens on a law that has never run rather than on '
       + `the earliest G-code: ${identities.join(' | ')}`);
   }
@@ -3709,6 +3709,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     }
     const warm = SYS.limitsHtml({ n: 4096, weights: [], why: 'a finite temperature', run }, { of: 'this law' });
     if (!warm.includes('How far this law can go') || !warm.includes('<td>degree_fourth_sum</td>')) throw new Error(`1138: a warm law's limits are the ones run: ${warm}`);
+    for (const lim of [{ n: 4096, weights: [], why: 'a finite temperature: a move that raises the energy is taken at a rate, so no face bounds the start' }, { n: 4096, weights: [] }, null]) {
+      if (SYS.limitsHtml(lim, { of: 'this law' }) !== '') throw new Error(`a law of which no limit is known has no section that says so: ${SYS.limitsHtml(lim, { of: 'this law' })}`);
+    }
     if (asked[2] !== '/api/focus/class?number=9') throw new Error(`the class is asked by its number: ${asked}`);
   } finally {
     SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; sandbox.location.pathname = where;

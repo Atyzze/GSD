@@ -773,7 +773,7 @@
       return `<td title="the same to ${rounded(side.same_to)}, otherwise at ${rounded(side.other_at)}">${rounded(e?e.at:side.other_at)}</td><td title="${esc(held==null?'one seed':held===of?'the same on another seed':`${held} of ${of} the same on another seed`)}">${ends(side.to)}${e?` <span class=muted title="${esc(e.held_while||'')}">as worked out: ${paper(e)}</span>`:''}</td>`};
     const row=(key,name,value,down,up,dp=[],upp=[])=>`<tr data-key="l${esc(key)}"><td>${esc(name)}</td><td>${rounded(value)}</td>${cells(value,down,dp)}${cells(value,up,upp)}</tr>`;
     const weights=(lim.weights||[]).length?lim.weights:((run||{}).weights||[]).map(w=>({term:w.term,value:w.value,down:[],up:[]}));
-    if(!weights.length)return lim.why?`<h3>How far ${of} can go</h3><div class=muted>Not told on paper: ${esc(lim.why)}. Not run yet.</div>`:'';
+    if(!weights.length)return '';
     const ran=i=>((run||{}).weights||[])[i]||{},nowhere=v=>({same_to:v,other_at:null});
     const rows=weights.map((w,i)=>row(i,w.term,w.value,run?ran(i).down:null,run?ran(i).up:null,w.down,w.up));
     if(run){const t=run.temperature||{},shares=[['locality','locality'],['swap','share of swaps']];

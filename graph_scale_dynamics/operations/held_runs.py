@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, mutation_lock
-from graph_scale_dynamics.db.lane_yield import ENDED_REASON, HELD_FLAG, held_runs
+from graph_scale_dynamics.db.lane_yield import ENDED_REASON, HELD_FLAG, ended_by_hand, held_runs
 from graph_scale_dynamics.domain.model import utc_now
 
 CONTRACT = "gsd-held-runs-1"
@@ -101,4 +101,27 @@ def end(repo, job_id: str) -> dict:
                             + (" within seconds" if state in (RUNS_NOW, SAVING) else "") + "; what was saved of it is kept, and it can still be gone on with", ENDED, True)
 
 
-__all__ = ["CONTRACT", "ENDED", "OVER", "PAUSED", "RUNS_NOW", "SAVING", "WAITS", "end", "go_on", "pause", "paused", "state_of"]
+def end_all(repo, law: str, n: int) -> dict:
+    law, n = str(law or "").strip(), int(n or 0)
+    if not law or n < 1:
+        raise ValueError("name the law and the size whose runs are to end")
+    with mutation_lock(repo, HELD_FLAG):
+        waited, ran = repo.end_runs_at(law, n, reason=ENDED_REASON)
+        held = held_runs(repo)
+        still = _still_unfinished(repo, held)
+        if still != held:
+            _write(repo, still)
+    said = (f"{waited} waiting and {ran} under way at N={n:,} ended: nothing is recorded of them, what was saved is kept, and only a press takes them up again" if waited + ran else
+            f"no run of this law waits or runs at N={n:,}: there is nothing to end")
+    return {"law": law, "n": n, "waited": waited, "under_way": ran, "said": said}
+
+
+def waits_said(repo, campaign_id, law: str, decisions) -> str | None:
+    n = (decisions[-1] or {}).get("next_n") if decisions else None
+    if n is None or not ended_by_hand(repo, campaign_id, law, n) or repo.conn.execute(
+            "SELECT 1 FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' AND status IN ('queued','leased') LIMIT 1", (str(campaign_id), str(law), int(n))).fetchone():
+        return None
+    return "waits for a press on + or + all: its runs there were ended by hand"
+
+
+__all__ = ["CONTRACT", "ENDED", "OVER", "PAUSED", "RUNS_NOW", "SAVING", "WAITS", "end", "end_all", "go_on", "pause", "paused", "state_of", "waits_said"]

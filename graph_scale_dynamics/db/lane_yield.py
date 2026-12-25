@@ -39,6 +39,11 @@ def not_held(repo, column: str = "j.job_id") -> tuple[str, tuple[str, ...]]:
     return (f"{column} NOT IN ({','.join('?' for _ in held)})", held) if held else ("TRUE", ())
 
 
+def ended_by_hand(repo, campaign_id, law, n) -> bool:
+    return repo.conn.execute("SELECT 1 FROM jobs WHERE campaign_id=? AND candidate_id=? AND n=? AND kind='simulate' AND status='cancelled' AND error=? LIMIT 1",
+                             (str(campaign_id), str(law), int(n), ENDED_REASON)).fetchone() is not None
+
+
 def by_hand_reason(repo, job: dict) -> str | None:
     if not job.get("job_id") or getattr(repo, "conn", None) is None:
         return None

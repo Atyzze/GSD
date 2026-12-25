@@ -224,14 +224,5 @@ def tick(repo, *, now: datetime | None = None, force: bool = False) -> dict | No
     return found
 
 
-def of_law(spec: dict | None, n: int | None = None) -> dict[str, dict]:
-    from graph_scale_dynamics.observability import conditions as C
-    from graph_scale_dynamics.research import frozen_paper as FP
-    if not spec:
-        return {}
-    return {name: {key: found[key] for key in ("reason", "why", "untouched")} for name in C.ORDER
-            for found in [FP.reading(spec, name, int(n or FP.DEFAULT_N))]}
-
-
-__all__ = ["CONTRACT", "ERRORS", "EVERY_SECONDS", "FLAG", "SAID", "TRUSTED_AFTER", "TRUSTED_AT_A_SIZE", "UNLIKELY", "compared", "ended_of_laws", "ends_said", "forecast_said", "fresh", "kept", "of_law", "rows_of", "run_of",
+__all__ = ["CONTRACT", "ERRORS", "EVERY_SECONDS", "FLAG", "SAID", "TRUSTED_AFTER", "TRUSTED_AT_A_SIZE", "UNLIKELY", "compared", "ended_of_laws", "ends_said", "forecast_said", "fresh", "kept", "rows_of", "run_of",
            "runs_where", "said_of", "specs_of", "tick", "trusted", "typical_off"]

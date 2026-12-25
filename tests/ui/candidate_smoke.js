@@ -127,28 +127,6 @@ check('956, 1081: a law opened with its tab named opens on that tab, the registe
   if (found.join('|') !== 'chains:open|chains:folded|chains:folded|chains:open|flow:folded') throw new Error(`the tab a link names is the tab it opens on, a link to the dex the chains with the dex\u2019s readings open: ${found.join('|')}`);
 });
 
-check('the page says how the law moves, near its top: temperature, locality and the global moves (2026-11-14 12:14)', () => {
-  const text = (node) => String(node.textContent);
-  const spec = { init: 'empty', dynamics: { kind: 'equilibrium', beta: 0.184275, locality: 0.887362, sweeps: 33,
-    move_mix: { add: 0.262707, delete: 0.262707, swap: 0.474586 } } };
-  const warm = text(sandbox.lawDynamicsBlock({ spec, regime: 'equilibrium' }, {}));
-  for (const needle of ['beta 0.184275', 'a temperature of 5.42667', 'locality', '0.887362: 88.7% of the moves are local',
-                        'other 11.3% are global', 'add 26.3%', 'swap 47.5%', '33 a chain']) {
-    if (!warm.includes(needle)) throw new Error(`the dynamics block lacks "${needle}": ${warm}`);
-  }
-  const cold = text(sandbox.lawDynamicsBlock({ spec: { dynamics: { beta: 0.5, zero_temperature: true, sweeps: 30 } },
-                                              regime: 'zero_temperature' }, {}));
-  if (!cold.includes('zero: a move is taken only if it does not raise the energy') || !cold.includes('0.5, is not used')) {
-    throw new Error(`a zero-temperature law does not say its beta is unused: ${cold}`);
-  }
-  if (!cold.includes('0, the default: every move is global') || !cold.includes('add 42.5%')) {
-    throw new Error(`a law at the default locality and move mix does not write them out: ${cold}`);
-  }
-  const given = text(sandbox.lawDynamicsBlock({ spec: { dynamics: {} } }, { law_dynamics: { locality: 0.25, beta: 1,
-    zero_temperature: false, move_mix: { add: 0.5, delete: 0.5, swap: 0 }, sweeps: 40 } }));
-  if (!given.includes('0.25: 25.0% of the moves are local')) throw new Error(`the resolved record is not read: ${given}`);
-});
-
 check('the heading is the readable identity, not a static label', () => {
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
   if (/el\('h1',\{\},'candidate '/.test(page)) {
@@ -162,7 +140,7 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
   if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C0 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
   if (sandbox.window.GSD_SYSTEM.lawName(law, 4) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error('the class number is not drawn');
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  if (!page.includes("el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name)")) throw new Error('the heading does not draw the name');
+  if (page.includes('data-gsd-law')) throw new Error('the heading still carries the class in front of the name');
   if (sandbox.candidateCode({ ensemble_code: 'G-917', campaign_id: '3' }, {}) !== 'C3-G917') throw new Error('no C code');
   if (sandbox.candidateCode({ ensemble_code: 'G-917' }, { campaign_id: '1' }) !== 'C1-G917') throw new Error('the payload campaign is not used');
   if (sandbox.candidateCode({ candidate_id: 'abc' }, { campaign_id: '1' }) !== null) throw new Error('a law with no graph got a code');
@@ -1672,14 +1650,17 @@ async function pageChecks() {
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');
   if (!String(tableOf(root).textContent).includes('◌ 1.727')) throw new Error('a withheld probe of a further chain is not drawn hollow in the table');
-  const makeup = nodesWhere(root, (n) => hasClass(n, 'candidate-composition'));
-  if (makeup.length !== 1 || !/law-badge[\s\S]*data-badge-heat[\s\S]*candidate-exact-law/.test(String(makeup[0].innerHTML)) || !nodesWhere(makeup[0], (n) => hasClass(n, 'law-dynamics')).length) throw new Error(`1154: a law\u2019s page shows its badge, and beside it its formula and how it moves in words: ${makeup.map((n) => String(n.innerHTML).slice(0, 200)).join('|')}`);
-  if (/^[0-9a-f]{16,64}$/.test(id) !== String(makeup[0].innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its badge carries the hash of the law');
-  const dynamics = nodesWhere(root, (n) => n.tagName === 'TABLE' && hasClass(n, 'law-dynamics'));
-  if (dynamics.length !== 1 || !String(dynamics[0].textContent).includes('locality')) throw new Error('the law page has no dynamics table');
-  const firstH2 = nodesWhere(root, (n) => n.tagName === 'H2')[0];
-  const order = nodesWhere(root, (n) => n === dynamics[0] || n === firstH2);
-  if (order[0] !== dynamics[0]) throw new Error('the dynamics table is not above the readings');
+  const [lawTop] = root.children, [cardAt, besideIt] = lawTop.children;
+  if (!hasClass(lawTop, 'law-top') || hasClass(lawTop, 'bare') || !hasClass(cardAt, 'law-card') || !/law-badge[\s\S]*data-badge-hash[\s\S]*data-badge-heat[\s\S]*data-badge-seen/.test(String(cardAt.innerHTML))) throw new Error(`the card of the law is the first thing on its page: ${String(cardAt.innerHTML).slice(0, 200)}`);
+  if (nodesWhere(besideIt, (n) => hasClass(n, 'header-controls')).length !== 1 || nodesWhere(besideIt, (n) => hasClass(n, 'ensemble-code')).map((n) => String(n.textContent)).join() !== sandbox.window.GSD_SYSTEM.shortName(id)) throw new Error('beside it stand its buttons, and its name for who cannot see the card');
+  if (/^[0-9a-f]{16,64}$/.test(id) !== String(cardAt.innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its card carries the hash of the law');
+  const saidTwice = ['Hamiltonian composition', 'a chain as drawn', 'is taken with probability', 'global moves', 'choose a structure', String(data.candidate.law)].filter((words) => String(lawTop.textContent).includes(words));
+  if (saidTwice.length) throw new Error(`what the card shows is said again in words: ${saidTwice.join(', ')}`);
+  const card = sandbox.window.GSD_BADGE;
+  sandbox.window.GSD_BADGE = undefined;
+  const [cardless] = (await draw()).children;
+  sandbox.window.GSD_BADGE = card;
+  if (!hasClass(cardless, 'bare') || nodesWhere(cardless, (n) => n.tagName === 'P' && hasClass(n, 'law')).map((n) => String(n.textContent)).join('|') !== String(data.candidate.law)) throw new Error('where no card can be drawn the law is given by its formula');
   const heads = nodesWhere(root, (n) => n.tagName === 'H2').map((n) => String(n.textContent));
   const wanted = ['finite-size flow, every start', 'the score', 'the rungs', 'each chain’s graph', 'what happened'];
   const places = wanted.map((w) => heads.findIndex((h) => h.startsWith(w)));
@@ -1735,8 +1716,7 @@ async function pageChecks() {
   placePayload.given_start = 'random_mean_degree_11.443475';
   placePayload.runs.sizes[0].seeds.push({ start: 'bcc', seed: 8, state: 'waiting' });
   posted.length = 0;
-  placePayload.paper = { empty: { reason: 'a move is taken', why: 'an add does not raise the energy (-1): it is taken', untouched: false },
-    bcc: { reason: 'cannot move', why: 'every single move raises the energy, the least by 2 (a delete)', untouched: true } };
+  placePayload.paper = { empty: { reason: 'a finite temperature', why: 'no face bounds the start', untouched: false } };
   placePayload.told = { said: 'told from the law alone', nearest: 9, starts: { empty: { word: 'dark', share: 0.7, certain: false, laws: [['e'.repeat(64), 'dark'], ['f'.repeat(64), 'dark'], ['9'.repeat(64), 'full']] },
     bcc: { word: 'kept', share: 1, certain: true } } };
   const settledWas = placePayload.settled;
@@ -1778,16 +1758,13 @@ async function pageChecks() {
   if (whose !== 'empty:0 2 1 running, 1 to probe|given:0|bcc:0 1 1 waiting') throw new Error(`1123, 1150: a seed under way is counted in the column of its own start and in no other: ${whose}`);
   const bccHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && n.attributes['data-start'] === 'bcc')[0];
   if (!String(bccHead.attributes.title).includes('a seed of it fits the push’s room to N=4,096')) throw new Error(`1129: a start’s heading says how far it reaches: ${bccHead.attributes.title}`);
-  const paperRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizePaperRow')[0];
-  const paperCells = nodesWhere(paperRow, (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
-  if (paperCells.map((n) => String(n.textContent)).join('|') !== 'a move is taken|—|cannot move' || !String(paperCells[2].attributes.title).startsWith('every single move raises')) {
-    throw new Error(`1128: a start the paper can call before it runs says so in its column: ${paperCells.map((n) => String(n.textContent)).join('|')}`);
-  }
+  const under = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && hasClass(n, 'size-trend-row')).map((n) => String(n.children[0].textContent));
+  if (under.join('|') !== 'told') throw new Error(`under the sizes stands how each start is told to end, and no word on paper: ${under.join('|')}`);
   const toldCells = nodesWhere(nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizeToldRow')[0], (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
   if (toldCells.map((n) => String(n.textContent)).join('|') !== 'dark 2 of 3, came a line|—|kept certain, as it came' || !hasClass(toldCells[0], 'warn') || !String(toldCells[2].attributes.title).includes('certain')) {
     throw new Error(`1140: how each start ends is told before it runs, beside how it came: ${toldCells.map((n) => String(n.textContent)).join('|')}`);
   }
-  placePayload.settled = settledWas; delete placePayload.told;
+  placePayload.settled = settledWas; delete placePayload.told; delete placePayload.paper;
   const plus = nodesWhere(uPlace, (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']);
   const offered = plus.map((n) => n.attributes['data-start-more']).join(' ');
   const UNIFIED_OFFERED = [64, 256, 1024, 4096, 16384].map((n) => `empty:${n} given:${n} bcc:${n}`).join(' ');
@@ -1897,6 +1874,15 @@ async function pageChecks() {
   await every['every:4096'].onclick(); await settle();
   const wholeSize = posted[posted.length - 1];
   if (wholeSize.do !== 'more_seeds' || wholeSize.n !== 4096 || wholeSize.count !== 1 || 'starts' in wholeSize) throw new Error(`1135: "+ all" asks one seed of every start: ${JSON.stringify(wholeSize)}`);
+  if (every['end:4096']) throw new Error('a size with no run that waits or runs offers nothing to end');
+  placePayload.runs.sizes[0].unfinished = 22;
+  const endAll = async () => nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-every-start'] === `end:${placePayload.runs.sizes[0].n}`);
+  const [ends, ...more] = await endAll();
+  if (!ends || more.length || String(ends.textContent) !== '\u00d7 end all 22' || ends.disabled || !('data-admin-write' in ends.attributes)) throw new Error(`a size with runs that wait or run ends them all with one press, for the admin alone: ${ends && ends.textContent}`);
+  await ends.onclick(); await settle();
+  const ending = posted[posted.length - 1];
+  if (ending.do !== 'end_all' || ending.n !== placePayload.runs.sizes[0].n || ending.law !== id || 'starts' in ending) throw new Error(`"end all" names the law and the size: ${JSON.stringify(ending)}`);
+  delete placePayload.runs.sizes[0].unfinished;
   delete placePayload.films;
   const above = START_COSTS.starts[2].sizes[2];
   START_COSTS.starts[2].sizes[2] = { ...above, ran: true, seeds: 1 };
