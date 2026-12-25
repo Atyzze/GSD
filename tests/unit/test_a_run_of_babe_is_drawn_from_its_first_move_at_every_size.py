@@ -271,3 +271,14 @@ def test_a_stretch_s_changes_are_tallied_as_they_were():
             one.add(*given)
             one.add(*(part[: many // 2] for part in given))
         assert {**vars(was), "kinds": was.kinds.tolist()} == {**vars(now), "kinds": now.kinds.tolist()}
+
+
+@NEEDS_IT
+def test_a_study_that_asks_for_it_gets_it_and_a_run_that_stands_still_above_the_lowest_goes_on(monkeypatch):
+    asked = {P.KEY: P.EVERY_SIZE}
+    given = {"target_sweeps": 2_000, "resume_checkpoint": None, "mean_degree_cap": 32.0, "only": "empty"}
+    assert _told(P.simulate_of(ENGINE, asked)(_law(), 64, 3, **given)) == _told(_run(64, 3, 2_000)) and isinstance(P.in_place_of(None, asked), A.AtEverySize)
+    assert not P.problems(asked) and P.without_probes_none_reads({"limits": asked}, 64) == {"probe_share_along": 0.0} and P.drawn(_law(), 100_000, P.EVERY_SIZE)
+    monkeypatch.setattr(B, "LARGEST", 32)
+    envelope = {"sampling_checkpoint": {"chains": [{"energy": 0.0, "edge_list": _grid(8, 8)}]}, "sampling_checkpoints": [{"certificate": {"settled": {"empty": {"how": "quiet"}}}}], "n": 64, "cumulative_sweeps": 10}
+    assert P.stands_still(envelope, _law(), {**asked, "only": "empty"})

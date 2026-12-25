@@ -96,7 +96,7 @@ def made_by(by: str, spec: dict, n: int, edges: np.ndarray, key: int, *, goal: i
         out = {"when": np.array([change[0] for change in made["log"]], dtype=np.float64), "price": np.array([change[1] for change in made["log"]], dtype=np.float64), "kind": who[:, 0], "who": who,
                "edges": np.array(made["edges"], dtype=np.int32).reshape(-1, 2), "bound": None}
     P.SPENT.add(P.made_with(made["contract"]), changes=len(out["when"]), changing_seconds=time.process_time() - begun)
-    return {**out, "ended": made["ended"], "last": int(made["last"]) if len(out["when"]) else int(last)}
+    return {**out, "engine": made["contract"], "seconds": time.process_time() - begun, "ended": made["ended"], "last": int(made["last"]) if len(out["when"]) else int(last)}
 
 
 def marks_of(from_: int, at: int, to: int, points: int) -> np.ndarray:
@@ -149,8 +149,8 @@ class Held(dict):
 
 
 class AtEverySize(P.QuietPhase):
-    def __init__(self, runner):
-        super().__init__(runner, P.SOONER)
+    def __init__(self, runner, name: str = "engine"):
+        super().__init__(runner, P.SOONER, name)
 
     def __call__(self, ctx, rng, state, energy, points, **given):
         segment, start, total = given.get("segment_start"), int(given.get("start_move") or 0), int(ctx.total_moves)
@@ -229,7 +229,7 @@ class AtEverySize(P.QuietPhase):
         n, spec, key, trajectory = int(ctx.n), ctx.candidate_spec, P.key_of(rng), held["trajectory"]
         held.referred()
         cap = math.floor(float(ctx.mean_degree_cap) * n / 2.0) if enforce_limits and ctx.mean_degree_cap is not None else None
-        marks, ended, left = marks_of(from_, at, to, points), None, None
+        marks, ended, left, pieces, begun = marks_of(from_, at, to, points), None, None, [], at
         budgeted = None
         if work_room is not None:
             over = np.flatnonzero(held["spent"] + int(work_weights[0]) * (marks[:-1] + 1 - at) >= int(work_room))
@@ -256,6 +256,8 @@ class AtEverySize(P.QuietPhase):
             given = {"goal": int(marks[-1]) + 1, "last": last, "most": again - changes % again, "cap": cap}
             made = made_by(by, spec, n, edges, key, stop_file=stop_file, **given)
             events, stopped_by = len(made["when"]), made["ended"]
+            pieces.append((made["engine"], begun, given["goal"] if stopped_by in ("target", "at_rest") else max(begun, int(made["last"])), events, made["seconds"]))
+            begun = pieces[-1][2]
             capped = stopped_by == "mean_degree_cap"
             known = len(marks) if stopped_by in ("target", "at_rest") else int(np.searchsorted(marks + 1, made["last"], side="left" if capped else "right"))
             told = np.append(marks[:known], made["last"] - 1) if capped else marks[:known]
@@ -309,6 +311,11 @@ class AtEverySize(P.QuietPhase):
         attempted, proposed, accepted = counts(done, whole.kinds)
         held["spent"] += 0 if work_room is None else int(work_weights[0]) * (done - at)
         whole.counted(part, stands["shares"], stands["look"], at, done)
+        told = 0
+        for engine, begins, ends, many, seconds in pieces:
+            if begins < done:
+                P.SPENT.went(P.NAMES.get(engine, str(engine)), n, begins, min(ends, done), many if ends <= done else whole.changes - told, seconds)
+                told += many
         held.now(kept["edges"])
         held.update(energy=kept["energy"], attempted=attempted, proposed=proposed, accepted=accepted, peak=kept["peak"])
         return ended, dict(stands, at=done, last=kept["last"], **{BY: kept[BY], "weighed": kept["weighed"], "changes": kept["changes"]}), left
@@ -332,7 +339,7 @@ def over(name: str):
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner), draws, name), **given)
+        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name), draws, name), **given)
     return run_simulation
 
 
