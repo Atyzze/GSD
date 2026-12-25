@@ -61,10 +61,10 @@ so any implementation that runs the same chain to the bit is a reference, and an
   recipe, with the coverage it declares (terms, moves, starts). Conformance is filed per implementation and vector,
   as attestations; an implementation is a reference for what it reproduces to the bit and for nothing else. Python
   and Rust are registered first and must reproduce every vector.
-- **R3, the C engine** (`engine_c/`): a port of `engine_rs/src` to C99 with the same Mersenne Twister stream
-  (`engine_rs/src/mt.rs`), the same order of floating-point operations and the platform's `libm`, built as a shared
+- **R3, the C engine** (`engines/engine_c/`): a port of `engines/engine_rs/src` to C99 with the same Mersenne Twister stream
+  (`engines/engine_rs/src/mt.rs`), the same order of floating-point operations and the platform's `libm`, built as a shared
   library and driven through the same boundary as the Rust engine. Admitted when it reproduces every vector.
-- **R4, the assembly engine** (`engine_base_asm/`, x86-64, System V, SSE2; every term since 1145, five from 877): the
+- **R4, the assembly engine** (`engines/engine_base_asm/`, x86-64, System V, SSE2; every term since 1145, five from 877): the
   vector engine's C with its kernels in the instructions every such processor has, driven by the same boundary, on
   either random source. Registered and held to the reference by the parity lane; its conformance vectors are not filed yet.
 - **R5, appendable**: a fifth implementation (any language) registers its hash and coverage and is admitted by the

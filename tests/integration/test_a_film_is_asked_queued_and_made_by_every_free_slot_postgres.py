@@ -255,6 +255,8 @@ def test_a_slot_the_split_leaves_idle_takes_a_pressed_seed_then_a_film_and_a_slo
 
 
 class _Answer:
+    headers: dict = {}
+
     def __init__(self):
         self.sent, self.json, self.download = None, None, None
 

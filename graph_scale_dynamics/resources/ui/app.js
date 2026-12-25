@@ -1178,7 +1178,7 @@ const EXPLORER_COLS=[
   title:'sort by G-code. Laws that have not run have no G-code and sort last in both directions.',
   cell:x=>`<a class=candidate-link href="${candidateHref(x.candidate_id,x.campaign_id)}" title="${candidateTitle(x)}">${identityHtml(x)}</a>${lawHashesHtml(x)}${x.lineage_parent?`<small>parent <a class=candidate-link href="${candidateHref(x.lineage_parent,x.campaign_id)}">${esc(String(x.lineage_parent).slice(0,10))}</a></small>`:''}`},
  {key:'law',label:'law',width:'22%',get:x=>String(x.law||''),
-  cell:x=>`${x.terms?.length?TERMS.html(x.terms,{compact:true}):`<span>${esc(x.law||'\u2014')}</span>`}<small class=explorer-law-text>${esc(x.law||'')}</small>`},
+  cell:x=>`${x.terms?.length?window.GSD_BADGE.row(x.terms,x.dynamics):`<span>${esc(x.law||'\u2014')}</span>`}<small class=explorer-law-text>${esc(x.law||'')}</small>`},
  {key:'score',label:'score',width:'8%',num:true,dir:-1,cls:'num',
   title:'the score from the landscape, 0 to 100: who built a space times how far it held. Blank when the landscape has no row for the law.',
   get:x=>explorerScore(x),cell:explorerScoreCell},

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).resolve().parents[2] / "engine_sheet" / "measured" / "swap_formulas.c"
+SOURCE = Path(__file__).resolve().parents[2] / "engines" / "engine_sheet" / "measured" / "swap_formulas.c"
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="this machine has no C compiler")

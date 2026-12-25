@@ -25,7 +25,7 @@
   function termsHtml(){
     const here=new Set(draft.terms.map(t=>t.op)),gone=base.law?base.spec.terms.map((t,i)=>[t,i]).filter(([t])=>!draft.terms.some(one=>same(one,t))):[];
     const free=(held.operators||[]).filter(o=>!here.has(o.op)||Object.keys(o.params).length);
-    return `<table class="cls-table cst-table"><thead><tr><th>term</th><th>weight</th><th>with the size</th><th></th><th></th><th></th></tr></thead><tbody>${draft.terms.map(termRow).join('')||'<tr><td colspan=6 class=muted>no term yet: a law needs one</td></tr>'}</tbody></table>
+    return `<div class=cst-badge id=customBadge>${window.GSD_BADGE.html(draft)}</div><table class="cls-table cst-table"><thead><tr><th>term</th><th>weight</th><th>with the size</th><th></th><th></th><th></th></tr></thead><tbody>${draft.terms.map(termRow).join('')||'<tr><td colspan=6 class=muted>no term yet: a law needs one</td></tr>'}</tbody></table>
       <div class=eng-ask><select id=customAdd class=gsd-control><option value="">add a term</option>${free.map(o=>`<option value="${esc(o.op)}">${esc(TERMS.label(o.op))}</option>`).join('')}</select>${gone.map(([t,i])=>`<button type=button class=gsd-control data-cst-back="${i}">put back ${esc(TERMS.label(t.op))} ${esc(TERMS.coeffText(t))}</button>`).join('')}</div>`}
 
   function dynamicsHtml(){

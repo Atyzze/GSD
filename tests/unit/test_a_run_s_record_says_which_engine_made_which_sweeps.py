@@ -28,13 +28,13 @@ def test_every_name_is_that_of_an_engine_there_is():
 
 
 @needs_the_registers
-@pytest.mark.parametrize("n, contract, later", [(64, P.SOONER, {"sheet"}), (300, P.DRAWN, {"babe draws", "babe"})])
+@pytest.mark.parametrize("n, contract, later", [(64, P.SOONER, {"sheet"}), (300, P.DRAWN, {"babe draws", "babe"}), (64, P.EVERY_SIZE, {"babe draws", "sheet"}), (300, P.EVERY_SIZE, {"babe draws", "babe"})])
 def test_a_run_says_from_which_sweep_to_which_each_engine_ran_and_what_it_changed(n, contract, later):
     P.SPENT.begin()
     [chain] = _run(n, 9_000, contract=contract)["sampling_checkpoint"]["chains"]
     course = P.SPENT.said()[P.COURSE]
     _whole(course, 9_000, sum(chain["accepted"].values()))
-    assert course[0]["by"] == NAME and {one["by"] for one in course[1:]} & later and {one["by"] for one in course} <= {NAME, *later}
+    assert course[0]["by"] == ("babe draws" if contract == P.EVERY_SIZE else NAME) and {one["by"] for one in (course if contract == P.EVERY_SIZE else course[1:])} & later and {one["by"] for one in course} <= {NAME, *later}
     assert json.loads(json.dumps(course)) == course
 
 
@@ -61,6 +61,28 @@ def test_a_run_saved_and_gone_on_with_tells_the_same_course_and_what_was_lost_of
     _run(300, 3_500, first["sampling_checkpoint"])
     _run(300, 4_000, first["sampling_checkpoint"])
     assert told() == whole, "a part made twice is told once"
+
+
+@needs_the_registers
+def test_a_run_drawn_from_its_first_move_and_cut_anywhere_tells_the_same_course(tmp_path):
+    def told():
+        return [(one["by"], one["from"], one["to"], one["changes"]) for one in P.SPENT.said()[P.COURSE]]
+    P.SPENT.begin()
+    [chain] = _run(256, 60_000, contract=P.EVERY_SIZE)["sampling_checkpoint"]["chains"]
+    whole = told()
+    _whole(P.SPENT.said()[P.COURSE], 60_000, sum(chain["accepted"].values()))
+    P.SPENT.begin()
+    checkpoint = None
+    for sweeps in (37, 700, 5_000, 41_000, 60_000):
+        saved, made = json.loads(json.dumps(P.SPENT.said())), _run(256, sweeps, checkpoint, contract=P.EVERY_SIZE)
+        P.SPENT.begin(saved)
+        made, checkpoint = _run(256, sweeps, checkpoint, contract=P.EVERY_SIZE), made["sampling_checkpoint"]
+    assert told() == whole
+    stop = tmp_path / "stop"
+    stop.touch()
+    P.SPENT.begin()
+    held = _run(256, 60_000, stop_file=str(stop), contract=P.EVERY_SIZE)
+    assert held["stopped"] and (P.COURSE not in P.SPENT.said() or P.SPENT.said()[P.COURSE][-1]["to"] * 256 == held["sampling_checkpoint"]["in_segment"]["next_move"])
 
 
 def test_a_law_the_quiet_phase_does_not_cover_is_told_as_the_engine_s_own_whole():

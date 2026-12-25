@@ -6,6 +6,7 @@ import importlib
 import importlib.util
 import json
 import math
+import re
 import threading
 from collections import OrderedDict
 from pathlib import Path
@@ -13,19 +14,34 @@ from pathlib import Path
 CONTRACT = "gsd-run-window-2"
 AT_ONCE, EVERY_PAIR_TO, READ_TO = 1024, 4096, 65536
 POINTS = 320
-LOOKS = 6
 KEPT_STATES = 6
+RELAID_EVERY, BETTER_BY = 6, 0.97
 HOLDING = "graph_scale_dynamics.operations.held_runs"
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
 PRESSES = {"pause": (WAITS, RUNS_NOW), "go_on": (SAVING, PAUSED, ENDED), "end": (WAITS, RUNS_NOW, SAVING, PAUSED)}
 NOT_IN_THIS_BUILD = "one run cannot be paused or ended by itself in this build yet"
 DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute or two at 65,536"
-SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), which engine made which of its sweeps, its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
-        "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. Nothing here says whether it will settle")
+SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
+        "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
+        "running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle")
+ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
+           "gsd-sheet-moves": ("sheet", "the quiet engine's runs, for graphs of 256 nodes at the most, in the processor's widest registers"),
+           "gsd-babe-moves": ("babe", "the quiet engine's runs, for the law a283415b and those beside it: after a change only what stands near it is weighed again"),
+           "gsd-babe-draws": ("babe draws", "it draws its moves by what each costs and holds nothing for a pair of links, so a change costs the same at any size")}
+STUDY_S = "the study's engine: it makes every move, the refused ones too"
+BEGINS = "every run begins with the study's engine"
+LEAVES_OUT = "so few of its moves were taken that the refused ones are left out from here on"
+MANY, FEW = "its graph changes so often that drawing its moves costs less than weighing every change", "so few of the moves drawn were taken that weighing every change costs less"
+ITS_OWN = "this law has engines of its own, and after 1,000 sweeps they take over: they make no refused move"
+TAKES_BACK = "its moves were taken too often again for leaving out the refused ones to be worth it"
+HOW = {"level": "nothing it is watched for moved any more", "lowest": "it had stood on the lowest energy of its law for a fifth of its run", "quiet": "no move was taken for as long as it had run before"}
+DRIFT = re.compile(r"^its (.+?) went by ([+-][0-9.e+-]+) over the (last doubling|last five doublings), [0-9.e+]+ of its own errors$")
+TOO_FEW = re.compile(r"effective samples ([0-9.e+]+) < ([0-9.e+]+)$")
 _LOCK = threading.Lock()
 _STATES: OrderedDict[tuple, dict] = OrderedDict()
 _GRAPHS: OrderedDict[tuple, dict] = OrderedDict()
 _SURFACES: OrderedDict[tuple, dict] = OrderedDict()
+_LAID: OrderedDict[tuple, dict] = OrderedDict()
 _BUSY: set[tuple] = set()
 
 
@@ -88,9 +104,10 @@ def read_state(path: Path) -> dict | None:
         return None
     [chain], inside = state["checkpoint"]["chains"], state["checkpoint"].get("in_segment") or {}
     edges = [(int(u), int(v)) for u, v in chain["edge_list"]]
-    return {"at": state.get("saved_utc"), "moves": int(inside.get("next_move") or state["checkpoint"]["cumulative_moves"]), "seconds": float(state.get("seconds_spent") or 0.0), "edges": edges, "graph": F.graph_digest(edges),
+    return {"at": state.get("saved_utc"), "n": int(state["checkpoint"]["n"]), "moves": int(inside.get("next_move") or state["checkpoint"]["cumulative_moves"]), "seconds": float(state.get("seconds_spent") or 0.0), "edges": edges, "graph": F.graph_digest(edges),
             "energy": float(chain["energy"]), "peak_edges": int(chain.get("peak_edge_count") or len(edges)), "init": chain.get("init"), "start": chain.get("start"), "trajectory": chain.get("trajectory") or [],
-            "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0), "engines": (state.get("effort") or {}).get("course") or []}
+            "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0), "cap": state.get("cap"),
+            "effort": state.get("effort") or {}}
 
 
 def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[str, list]:
@@ -123,14 +140,49 @@ def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[st
     return out
 
 
+def pulled(edges, place) -> float:
+    import numpy as np
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import shortest_path
+    from scipy.spatial.distance import cdist
+    far = shortest_path(coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(len(place), len(place))), unweighted=True, directed=False)
+    held = np.isfinite(far) & (far > 0)
+    ratio = cdist(place, place)[held] / far[held]
+    return float(1.0 - ratio.sum() ** 2 / max(1e-12, len(ratio) * (ratio ** 2).sum()))
+
+
+def laid_after(edges, energy: float, n: int, before: dict | None) -> dict:
+    import numpy as np
+    from graph_scale_dynamics.research import film as F
+    stage = [{"edges": edges, "energy": energy, "sweeps": 1, "proposed": 1, "accepted": 0}]
+    if before is None:
+        return dict(F.layouts(stage, n, far_from=EVERY_PAIR_TO)[0], turn=0, kept=None)
+    found = F.layouts(stage, n, far_from=EVERY_PAIR_TO, after=before)[0]
+    turn = before["turn"] + 1 if found["kept"] >= F.MORPH_KEPT else 0
+    if turn and turn % RELAID_EVERY == 0 and n <= EVERY_PAIR_TO:
+        anew = F.layouts(stage, n)[0]
+        if pulled(edges, anew["place"]) < BETTER_BY * pulled(edges, found["place"]):
+            every = np.arange(n)
+            found = dict(anew, kept=found["kept"], place=F.turned_onto(anew["place"], every, (every, found["place"])))
+    return dict(found, turn=turn)
+
+
 def drawn(saved: dict, n: int, key: tuple) -> dict:
     def lay() -> dict:
         import numpy as np
         from graph_scale_dynamics.research import film as F
         edges = np.array(saved["edges"], dtype=np.int64).reshape(-1, 2)
-        laid = F.layouts([{"edges": edges, "energy": saved["energy"], "sweeps": 1, "proposed": 1, "accepted": 0}], int(n), far_from=EVERY_PAIR_TO)[0]
+        with _LOCK:
+            before = _LAID.get(key[:1])
+        laid = laid_after(edges, saved["energy"], int(n), before)
+        with _LOCK:
+            _LAID[key[:1]] = {"edges": edges, "place": laid["place"], "turn": laid["turn"]}
+            _LAID.move_to_end(key[:1])
+            while len(_LAID) > KEPT_STATES:
+                _LAID.popitem(last=False)
         counts = np.bincount(laid["degrees"]) if int(n) else []
-        return {"drawn": saved["graph"], "sweeps": saved["moves"] // int(n), "edges": saved["edges"], "place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "degrees": [int(degree) for degree in laid["degrees"]],
+        return {"drawn": saved["graph"], "sweeps": saved["moves"] // int(n), "edges": saved["edges"], "place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "kept": None if laid["kept"] is None else round(laid["kept"], 4),
+                "moves_on": laid["kept"] is not None and laid["kept"] >= F.MORPH_KEPT and int(n) <= EVERY_PAIR_TO, "degrees": [int(degree) for degree in laid["degrees"]],
                 "key": [{"degree": degree, "nodes": int(count), "colour": F.colour_of(degree)} for degree, count in enumerate(counts) if count]}
     return _kept(_GRAPHS, key, lay)
 
@@ -162,19 +214,6 @@ def graph_of(saved: dict, n: int, key: tuple, have: str | None) -> dict:
     return {**{name: value for name, value in found.items() if name not in parts or found["drawn"] != have}, "same": found["drawn"] == have, "sheets": surface(saved, n, key)}
 
 
-def ended_as(repo, blob_root, job_id: str) -> dict | None:
-    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
-    row = None if blob_root is None else repo.conn.execute("SELECT r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.job_id=? AND j.status='done'", (str(job_id),)).fetchone()
-    if row is None or not row["compact"]:
-        return None
-    try:
-        report = ((BlobStore.reader(blob_root).get_json(str(row["compact"]), verify=True).get("rung_terminal") or {}).get("quiet") or {}).get("report") or {}
-    except (KeyError, OSError, ValueError):
-        return None
-    return {"words": report.get("words"), "closed": report.get("closed"), "energy": report.get("energy"), "above": report.get("above_the_lowest"), "there_from": report.get("there_from_sweep"),
-            "seconds": (report.get("effort") or {}).get("cpu_seconds"), "engines": (report.get("effort") or {}).get("course") or []} if report else None
-
-
 def surface(saved: dict, n: int, key: tuple) -> dict:
     from graph_scale_dynamics.research import closed_sheets
     return _kept(_SURFACES, key, lambda: sheets_of(closed_sheets.pieces(int(n), saved["edges"])))
@@ -192,11 +231,124 @@ def sheets_of(pieces: list[dict]) -> dict:
     return {"pieces": len(pieces), "closed": len(closed), "whole": bool(closed) and len(closed) == len(pieces), "said": said}
 
 
-def looks_of(saved: dict, spec: dict) -> dict:
-    declared = int((spec.get("dynamics") or {}).get("sweeps") or 1)
-    rows = [{"sweeps": int(row.get("cumulative_sweeps") or 0), "settled": bool(row.get("passed")),
-             "still": next((str(failure.get("detail") or "").split(": ", 1)[-1] for failure in row.get("failures") or [] if failure.get("code") == "STILL_CHANGING"), None)} for row in saved["history"][-LOOKS:]]
-    return {"rows": rows, "next": declared * saved["multiplier"] if saved["multiplier"] else None, "settled_running": saved["consecutive"]}
+def still_moving(told: list[str], n: int) -> list[str]:
+    said = []
+    for one in told:
+        found = DRIFT.match(str(one))
+        if found is None:
+            said.append("the share of its moves taken was not steady" if str(one).startswith("the share of its moves taken went between") else str(one))
+            continue
+        what, by, span = found[1], float(found[2]), found[3]
+        said.append(f"its energy {'fell' if by < 0 else 'rose'} by {abs(by) / int(n):.2g} a node over the {span}" if what == "energy" else
+                    f"it {'lost' if by < 0 else 'gained'} {abs(by):.3g} links over the {span}" if what == "edges" else f"its {what} {'fell' if by < 0 else 'rose'} by {abs(by):.3g} over the {span}")
+    return sorted(said, key=lambda words: not words.startswith("its energy"))
+
+
+def why_of(row: dict, n: int) -> str:
+    found = next(iter(((row.get("certificate") or {}).get("settled") or {}).values()), None) or {}
+    if found.get("moving"):
+        return "; ".join(still_moving(found["moving"], n))
+    if row.get("passed"):
+        return HOW.get(str(found.get("how")), "nothing it is watched for moved any more")
+    said = []
+    for failure in row.get("failures") or []:
+        told = str(failure.get("detail") or failure.get("code"))
+        few = TOO_FEW.search(told)
+        said.append(f"too little to tell yet: its course counts as {float(few[1]):.2g} independent readings, and it takes {float(few[2]):g}" if few else "its energy still drifts" if "late energy drift" in told else told)
+    return "; ".join(dict.fromkeys(said))
+
+
+def decisions_of(saved: dict, spec: dict, asked: dict | None = None) -> dict:
+    n, declared, needs = int(saved["n"]), int((spec.get("dynamics") or {}).get("sweeps") or 1), max(1, int((asked or {}).get("required_consecutive_passes") or 1))
+    multiplier, rows, running = int(saved["multiplier"]), [], 0
+    for row in saved["history"]:
+        running = running + 1 if row.get("passed") else 0
+        rows.append({"sweeps": int(row.get("cumulative_sweeps") or 0), "seconds": round(float(row.get("wall_seconds_so_far") or 0.0), 2), "settled": bool(row.get("passed")), "running": running, "why": why_of(row, n)})
+    if not multiplier:
+        return {"rows": rows, "needs": needs, "next": None}
+    coming, at, spent = declared * multiplier, saved["moves"] / n, float(saved["seconds"])
+    since = next(((row["sweeps"], row["seconds"]) for row in reversed(rows) if row["sweeps"] < at and row["seconds"] < spent), (0, 0.0))
+    pace = (at - since[0]) / (spent - since[1]) if spent > since[1] else 0.0
+    last = saved.get("cap") is not None and multiplier >= int(saved["cap"])
+    return {"rows": rows, "needs": needs, "next": {"sweeps": coming, "then": None if last else 2 * coming, "running": int(saved["consecutive"]), "left_seconds": round(max(0.0, coming - at) / pace, 1) if pace > 0 else None}}
+
+
+def engine_said(contract: str) -> dict:
+    found = next((name for name in ENGINES if str(contract).startswith(name)), None)
+    return {"engine": found or str(contract), "name": ENGINES[found][0] if found else str(contract), "does": ENGINES[found][1] if found else ""}
+
+
+def studys_engine(repo, run: dict) -> dict:
+    from graph_scale_dynamics.operations.engine_bench import SHOWN
+    from graph_scale_dynamics.scheduling import fleet_engine
+    began = repo.conn.execute("SELECT MIN(started_utc) AS began FROM attempts WHERE job_id=?", (str(run["job_id"]),)).fetchone()["began"]
+    name = fleet_engine.made_by(fleet_engine.spans(repo.conn), began or run["created_utc"], int(run["seed"]))["engine"]
+    return {"engine": "study", "name": SHOWN.get(name, name).split(",")[0].lower(), "does": STUDY_S}
+
+
+def told_course(course: list[dict], study: dict) -> dict:
+    said = {name: {"engine": contract, "name": name, "does": does} for contract, (name, does) in ENGINES.items()}
+    rows, made, was = [], {}, None
+    for one in course:
+        engine = said.get(one["by"], study)
+        why = BEGINS if not one["from"] else MANY if (was, engine["name"]) == ("babe", "babe draws") else FEW if (was, engine["name"]) == ("babe draws", "babe") else TAKES_BACK if engine is study else ITS_OWN if engine["name"].startswith("babe") else LEAVES_OUT
+        rows.append(dict(engine, why=why, **{"from": one["from"], "to": one["to"], "changes": one["changes"], "seconds": one["seconds"]}))
+        held = made.setdefault(engine["name"], dict(engine, sweeps=0.0, changes=0, seconds=0.0, times=0))
+        held.update(sweeps=held["sweeps"] + one["to"] - one["from"], changes=held["changes"] + one["changes"], seconds=held["seconds"] + one["seconds"], times=held["times"] + 1)
+        was = engine["name"]
+    return {"recorded": not course[0]["from"], "told_from": course[0]["from"], "now": was, "rows": rows, "made": [dict(one, sweeps=round(one["sweeps"]), seconds=round(one["seconds"], 1)) for one in made.values()]}
+
+
+def engines_of(saved: dict, study: dict) -> dict:
+    course = saved["effort"].get("course") or []
+    if course and not course[0]["from"]:
+        return told_course(course, study)
+    found = worked_out(saved, study)
+    if not course:
+        return found
+    told, before = told_course(course, study), [row for row in found["rows"] if row["from"] < course[0]["from"]]
+    return dict(told, rows=[*before, *told["rows"]])
+
+
+def worked_out(saved: dict, study: dict) -> dict:
+    from graph_scale_dynamics.services.worker import quiet_phase as P
+    n = int(saved["n"])
+    made = [dict(engine_said(name), changes=int(row.get("changes") or 0), seconds=round(float(row.get("changing_seconds") or 0.0), 1)) for name, row in (saved["effort"].get("quiet") or {}).items() if row.get("changes")]
+    rows, was, last = [dict(study, why=BEGINS, **{"from": 0})], None, 0
+    without = made[0] if len({one["engine"] for one in made}) == 1 else {"engine": "several", "name": " and ".join(sorted({one["name"] for one in made})) or "without its refused moves", "does": "engines that make no refused move"}
+    stands = (saved["trajectory"][-1] if saved["trajectory"] else {}).get(P.STANDS) or {}
+    by, own = stands.get("by"), "by" in stands or any(one["engine"] == "gsd-babe-draws" for one in made)
+    for point in saved["trajectory"]:
+        since, move = point.get(P.SINCE), int(point["move"])
+        if since != was:
+            looks = P.looks(n, last + 1, move + 1) if since is None else [int(since)]
+            rows.append(dict(study if since is None else {key: without[key] for key in ("engine", "name", "does")}, why=TAKES_BACK if since is None else ITS_OWN if own else LEAVES_OUT, **{"from": (looks[-1] if looks else move) / n}))
+        was, last = since, move
+    lists = sorted({one["name"] for one in made if one["engine"] != "gsd-babe-draws"})
+    now = rows[-1]["name"] if rows[-1]["engine"] != "several" else ENGINES["gsd-babe-draws"][0] if by == "draws" else lists[0] if by == "lists" and len(lists) == 1 else None
+    return {"recorded": False, "told_from": None, "made": made, "now": now, "rows": rows}
+
+
+def ended_as(repo, blob_root, run: dict, spec: dict) -> dict:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    row = None if blob_root is None else repo.conn.execute("SELECT r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.job_id=? AND j.status='done'", (str(run["job_id"]),)).fetchone()
+    if row is None or not row["compact"]:
+        return {}
+    try:
+        kept = BlobStore.reader(blob_root).get_json(str(row["compact"]), verify=True)
+    except (KeyError, OSError, ValueError):
+        return {}
+    report = ((kept.get("rung_terminal") or {}).get("quiet") or {}).get("report") or {}
+    course, history = (report.get("effort") or {}).get("course") or [], kept.get("sampling_checkpoints") or []
+    sweeps = course[-1]["to"] if course else int(kept.get("cumulative_sweeps") or 0) or None
+    return {**({"ended": {"words": report.get("words"), "closed": report.get("closed"), "energy": report.get("energy"), "above": report.get("above_the_lowest"), "there_from": report.get("there_from_sweep"), "sweeps": sweeps}} if report else {}),
+            **({"engines": told_course(course, studys_engine(repo, run))} if course else {}),
+            **({"decisions": decisions_of({"n": int(run["n"]), "multiplier": 0, "history": history}, spec, asked_of(run))} if history else {})}
+
+
+def asked_of(run: dict) -> dict | None:
+    asked = json.loads(run["spec_json"]) if isinstance(run["spec_json"], str) else run["spec_json"] or {}
+    return (asked.get("execution") or {}).get("one_shot")
 
 
 def spent_on(repo, job_id: str, status: str) -> dict:
@@ -245,16 +397,18 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, hav
     spec, state = json.loads(held["spec_json"]) if held is not None else {}, state_of(repo, run)
     saved = None if state == OVER else saved_of(blob_root, run["job_id"], n)
     lowest = degree_screen.floor_per_node(spec, n) if spec else None
-    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
+    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "spec": spec or None, "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
            "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "presses": presses_of(repo, state),
-           "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "looks": None, "engines": [], "ended": ended_as(repo, blob_root, run["job_id"]) if state == OVER else None, "videos": videos_of(repo, run, video)}
+           "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "decisions": None, "engines": None, "ended": None, "videos": videos_of(repo, run, video)}
+    if state == OVER:
+        return dict(out, **ended_as(repo, blob_root, run, spec))
     if saved is None:
-        return dict(out, not_saved=None if state == OVER else f"a graph of more than {READ_TO:,} nodes is not read here" if n > READ_TO else films.NOT_SAVED)
+        return dict(out, not_saved=f"a graph of more than {READ_TO:,} nodes is not read here" if n > READ_TO else films.NOT_SAVED)
     sweep = saved["moves"] // n
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
     key = (run["job_id"], saved["graph"])
-    return dict(out, graph=graph_of(saved, n, key, have), engines=saved["engines"], curves=curves(saved["trajectory"], n, saved), looks=looks_of(saved, spec))
+    return dict(out, graph=graph_of(saved, n, key, have), curves=curves(saved["trajectory"], n, saved), decisions=decisions_of(saved, spec, asked_of(run)), engines=engines_of(saved, studys_engine(repo, run)))
 
 
 def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:
@@ -266,4 +420,4 @@ def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = Non
     return dict(found, said=f"a video of the run as far as sweep {found['sweep']:,} is asked for; the run goes on" if found["asked"] else f"the video as far as sweep {found['sweep']:,} is there already, or on its way: the run has saved nothing since")
 
 
-__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "drawn", "drawn_beside", "ended_as", "graph_of", "holding", "looks_of", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "surface", "videos_of"]
+__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "decisions_of", "drawn", "drawn_beside", "ended_as", "engines_of", "graph_of", "holding", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "studys_engine", "surface", "told_course", "videos_of", "worked_out"]

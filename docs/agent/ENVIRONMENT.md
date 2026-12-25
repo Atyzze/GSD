@@ -106,7 +106,7 @@ Section 0 is what a sandbox is; section 9 the habits and traps around the steps.
   top-level `graph_scale_dynamics_build_<N>` holding every member and one `BUILD_NUMBER` equal to `<N>`; no absolute
   or `..` paths; a .zip of plain files, the release allowlist (no `.git`, `var/`, `target/`, `.venv/`, caches),
   integrity-tested, written atomically and verified byte for byte against the tree.
-* **After editing `engine_rs/src`** (`docs/agent/NEXT_BUILD.md`, "How to make a build"), build the wheel as root with
+* **After editing `engines/engine_rs/src`** (`docs/agent/NEXT_BUILD.md`, "How to make a build"), build the wheel as root with
   root's cargo (`PATH=/root/.cargo/bin:$PATH /home/claude/venv/bin/maturin build --release -i
   /home/claude/venv/bin/python -o var/wheels`), then install it into the venv as the user, who has no cargo.
 * **The browser checks** (`tests/ui/*_check.js`) need Playwright and Chromium (the prefix's paths); a skip
@@ -180,7 +180,7 @@ nothing. Every step looks before it acts, so only what is missing is done. The p
 `GSD_PG_MAJOR` move them.
 
 PyPI and crates.io must answer, and root needs a Rust toolchain and `uv`: the engine is compiled from the crates
-`engine_rs/Cargo.lock` names, which are not vendored, and without it neither the lanes nor the release run. A step that
+`engines/engine_rs/Cargo.lock` names, which are not vendored, and without it neither the lanes nor the release run. A step that
 is refused (the Ubuntu archives, rustup, a registry) is named in the log and the script stops; say so to the operator
 plainly, since the release has no other route. A study bundle can still be read: a venv synced without the engine
 (`uv sync --frozen --extra dev --no-install-package gsd-engine-rs`) runs every reader.
@@ -200,7 +200,7 @@ The script's steps, numbered as it numbers them:
    it); copied again when root's changes.
 5. **The venv, from the lock**: `UV_PROJECT_ENVIRONMENT=/home/claude/venv uv sync --frozen --extra dev --python
    /usr/bin/python3.12` (the Rust engine with it), then `uv pip install pip setuptools maturin` into it; done
-   when it imports the package and the engine at `engine_rs/pyproject.toml`'s version. A venv outside the tree keeps
+   when it imports the package and the engine at `engines/engine_rs/pyproject.toml`'s version. A venv outside the tree keeps
    `.venv` out of every check that walks the tree.
 6. **The calibration table**: `calibration/seed_table.json` copied to `calibration/probe_calibration.json`, only where
    the tree has no table (without one the first lane fails `test_the_baseline_tool_gates_on_this_check`).
