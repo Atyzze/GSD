@@ -889,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146, `gsd-film-8` from 1147, `gsd-film-9` from 1150, `gsd-film-10` from 1156)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146, `gsd-film-8` from 1147, `gsd-film-9` from 1150, `gsd-film-10` from 1156, `gsd-film-11` after 1160)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -941,6 +941,10 @@ on each, and -4 a node, where the square lattice stands. No floor is named where
 **The sweep under the curves** (`gsd-film-9`, 1150; the operator, 2026-12-24 23:14: "the sweep counter should move together with the line"). The sweep stands under the curves and goes along with their upright line (`inside` keeps it in the picture); a quarter, half and three quarters of the logarithmic width are marked with the sweeps at those
 **The fourth line** (`gsd-film-10`, 1156; the operator, 2026-12-25 14:25: "add it in our videos as the last 4/th line to add on top of the other 3"). Of the moves accepted, the share that were swaps, 0 to 100%, blue and dashed, over the last 20 changes or more; kept as `course.swapped`. It marks where a graph stops growing and starts to be rewired, not where a sheet closes: there it stands at 100% before and after, and the moves accepted fall.
 places (`quarters`), and the last sweep stands at the right end from the first frame on, with "so far" where the run was still under way (`last_said`). At a cut the graph fades and the curves do not: one line and one sweep go from the one stage to the next (`Screen.standing_at`). The build that drew the video stands in the top right corner.
+**A film has no budget** (`gsd-film-11`; the operator, 2026-12-25 22:57, on three seeds "not visualized"). Until 1160 `film.work_of` allowed a film a thousand of the survey's budgets: at N=64, 256, 1,024 and 4,096 that is 4 x 10^14 units, 1.66 x 10^12 moves at 241 a move.
+A run has had no budget since 1144 and makes its refused moves for nothing since 1146, so it passes that: study 204's laws 7eb4960f and cb33df47 run to 4 x 10^15 moves. The engine then stopped and said so, `film.Chain` did not look, and every later stage showed a graph from long before under its own sweep.
+`film.differs` told it only by the edges, the largest degree and the pieces, which on a closed sheet are nearly always the same: of the 12 films of study 204's log of 22:34 that were past it, 3 were refused and 9 made. Now no budget is asked, a run that stops before its stage is refused with the move and
+the reason, and the changes made are compared with the record's (`accepted_moves`): 31 of 31 shorter films of that log have their record's to the last one.
 
 ## A run under way has a page of its own (`/run/<job>`, 1150)
 
