@@ -58,6 +58,31 @@ def test_a_run_s_curves_are_thinned_by_powers_of_ten_and_keep_their_two_ends():
     assert run_window.curves([], 64) == {}
 
 
+def _saved(side: int, name: str) -> dict:
+    edges = [(x + side * y, (x + 1) % side + side * y) for x in range(side) for y in range(side)] + [(x + side * y, x + side * ((y + 1) % side)) for x in range(side) for y in range(side)]
+    return {"edges": edges, "graph": name, "energy": -4.0 * side * side, "moves": 7 * side * side}
+
+
+def test_a_larger_graph_is_drawn_beside_the_page_and_sent_once(monkeypatch):
+    waiting = []
+    monkeypatch.setattr(run_window, "AT_ONCE", 100)
+    monkeypatch.setattr(run_window, "drawn_beside", lambda saved, n, key, real=run_window.drawn_beside: real(saved, n, key, begin=waiting.append))
+    small = run_window.graph_of(_saved(8, "small"), 64, ("job-s", "small"), None)
+    assert len(small["place"]) == 64 and small["same"] is False and small["sheets"]["whole"] and not waiting, "a small one at once"
+    one, two = (_saved(12, "one"), 144, ("job-l", "one")), (_saved(12, "two"), 144, ("job-l", "two"))
+    first = run_window.graph_of(*one, None)
+    assert first["none"] == run_window.DRAWING and "a torus" in first["sheets"]["said"] and run_window.graph_of(*one, None)["none"] and len(waiting) == 1, "asked for once"
+    waiting.pop()()
+    told = run_window.graph_of(*one, None)
+    assert told["drawn"] == "one" and told["sweeps"] == 7 and len(told["place"]) == 144 and len(told["edges"]) == 288
+    again = run_window.graph_of(*one, "one")
+    assert again["same"] is True and not {"place", "edges", "degrees"} & set(again) and again["key"] == told["key"]
+    before = run_window.graph_of(*two, "one")
+    assert before["same"] is True and before["drawn"] == "one" and len(waiting) == 1, "the one before stands until the new one is there"
+    waiting.pop()()
+    assert run_window.graph_of(*two, "one")["drawn"] == "two" and len(run_window.graph_of(*two, "one")["place"]) == 144
+
+
 @pytest.mark.parametrize("sheets, said, whole", [
     ([(64, None)], "no closed sheet yet", False),
     ([(60, None), (4, None)], "no closed sheet yet, in 2 pieces, the largest of 60 nodes", False),

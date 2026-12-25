@@ -8,7 +8,7 @@
 .run-body{display:grid;grid-template-columns:minmax(320px,640px) minmax(420px,1fr);gap:18px;align-items:start}@media (max-width:1000px){.run-body{grid-template-columns:minmax(0,1fr)}}
 .run-graph{margin:0}.run-graph canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line2);border-radius:6px}.run-graph .run-none{display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:12%;text-align:center;border:1px dashed var(--line2);border-radius:6px;color:var(--muted)}
 .run-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px}.run-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}
+.run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}.run-engines svg{display:block;width:100%;height:12px;margin:3px 0 5px;border-radius:3px}.run-engines i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .run-curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}.run-curve{position:relative}.run-curve svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-curve text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-curve .run-label{font-size:12px}.run-curve .run-grid{stroke:#243129;stroke-width:1}.run-curve .run-floor{stroke:#ff8d8d;stroke-dasharray:5 4;stroke-width:1.2}.run-curve .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
 .run-videos h2{margin:14px 0 6px;font-size:15px}.run-videos .videos-all{display:block}.run-videos .videos-tiles{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
 </style></head><body><div id="gsdSystemHeader"></div><main class="run-page"><div id="runPage"><p class="muted">reading the run…</p></div></main>
@@ -50,9 +50,25 @@
       if (p.graph && p.graph.sheets) rows.push(['surface', `<span class="${p.graph.sheets.whole ? 'run-closed' : ''}">${esc(p.graph.sheets.said)}</span>`]);
       const look = (p.looks.rows || []).slice(-1)[0];
       if (look) rows.push(['last look', `at sweep ${num(look.sweeps)} ${look.settled ? `it looked settled, ${num(p.looks.settled_running)} time${p.looks.settled_running === 1 ? '' : 's'} running` : `<span title="${esc(look.still || '')}">it was still changing${look.still ? `: ${esc(stillSaid(look.still))}` : ''}</span>`}`]);
+      if ((p.engines || []).length) rows.push(['engines', enginesHtml(p.engines)]);
       if (p.looks.next && p.state !== 'ended') rows.push(['next look', `at sweep ${num(p.looks.next)}; whether it settles is not known`]);
     }
+    if (p.ended) {
+      const e = p.ended;
+      if (e.words) rows.push(['ended as', `<span class="${e.closed ? 'run-closed' : ''}">${esc(e.words)}</span>`]);
+      if (e.energy != null) rows.push(['energy a node', `<b>${(e.energy / p.n).toFixed(4)}</b>${e.above == null ? '' : e.above < 1e-6 ? ', <span class="run-closed">the lowest any graph has under this law</span>' : `, ${(e.above / p.n).toFixed(4)} above the lowest`}${e.there_from == null ? '' : `, there from sweep ${num(Math.round(e.there_from))}`}`]);
+      if ((e.engines || []).length) rows.push(['engines', enginesHtml(e.engines)]);
+    }
     return `<table class="run-facts"><tbody>${rows.map(([key, text]) => `<tr><th>${key}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const ENGINE = { vector: '#8e9aa7', rust: '#8e9aa7', python: '#8e9aa7', quiet: '#79c0ff', sheet: '#4dd9bf', babe: '#ffb340', 'babe draws': '#c79bff' };
+  const ENGINE_WORDS = { vector: 'the engine that makes every move, refused ones too', rust: 'the engine that makes every move, refused ones too', python: 'the reference engine', quiet: 'the quiet engine: no refused moves, any law', sheet: 'the sheet engine: no refused moves, to 256 nodes', babe: 'the babe engine: no refused moves, every change weighed', 'babe draws': 'the babe engine that draws its moves' };
+  function enginesHtml(course) {
+    const end = Math.max(10, course[course.length - 1].to), X = (v) => 600 * Math.log10(Math.max(1, v)) / Math.log10(end), by = new Map();
+    course.forEach((one) => { const held = by.get(one.by) || { sweeps: 0, changes: 0, seconds: 0, times: 0 }; held.sweeps += one.to - one.from; held.changes += one.changes; held.seconds += one.seconds; held.times += 1; by.set(one.by, held); });
+    const strip = course.map((one) => `<rect x="${X(one.from).toFixed(2)}" width="${Math.max(0.6, X(one.to) - X(one.from)).toFixed(2)}" y="0" height="12" fill="${ENGINE[one.by] || '#fff'}"><title>${esc(`${one.by}: sweep ${num(Math.round(one.from))} to ${num(Math.round(one.to))}, ${num(one.changes)} change${one.changes === 1 ? '' : 's'}, ${time(one.seconds)}`)}</title></rect>`).join('');
+    const rows = [...by].map(([name, held]) => `<div data-engine="${esc(name)}" title="${esc(ENGINE_WORDS[name] || '')}"><i style="background:${ENGINE[name] || '#fff'}"></i><b>${esc(name)}</b>: ${num(Math.round(held.sweeps))} sweeps, ${num(held.changes)} changes, ${esc(time(held.seconds))}${held.times > 1 ? `, in ${num(held.times)} parts` : ''}</div>`).join('');
+    return `<div class="run-engines" id="runEngines"><svg viewBox="0 0 600 12" preserveAspectRatio="none" role="img" aria-label="which engine made which sweeps, by powers of ten">${strip}</svg>${rows}${course[0].from > 1 ? `<div class="muted" id="runEnginesBefore">its first ${num(Math.round(course[0].from))} sweeps were made on a build that did not note this</div>` : ''}</div>`;
   }
   const xOf = (sweeps) => { const lo = Math.log10(Math.max(1, sweeps[0])), hi = Math.max(lo + 0.1, Math.log10(Math.max(1, sweeps[sweeps.length - 1]))); return (v) => PAD.l + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
   const short = (v) => v >= 1e9 ? `${+(v / 1e9).toPrecision(3)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(+(+v).toPrecision(3));
@@ -74,12 +90,12 @@
   function curvesHtml(p) {
     const c = p.curves; if (!c || !(c.sweeps || []).length) return '';
     const percent = (v) => v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : `${+(100 * v).toPrecision(2)}%`;
-    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', the lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
+    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
   }
   function graphHtml(p) {
     const s = p.saved, g = p.graph;
-    if (!s || !g || g.too_large) return `<figure class="run-graph" data-key="graph"><div class="run-none">${esc(p.state === 'over' ? 'this run is over: its videos and readings are on the page of its law' : !s ? `${p.not_saved || ''}` : g.too_large)}</div></figure>`;
-    return `<figure class="run-graph" data-key="graph"><canvas id="runGraph" data-drawn="${esc(s.graph)}" role="img" aria-label="the graph as it was saved at sweep ${num(s.sweeps)}"></canvas><figcaption class="run-key"><span class="muted">nodes by their links</span>${g.key.map((k) => `<span><i style="background:${esc(k.colour)}"></i>${k.degree}: ${num(k.nodes)}</span>`).join('')}</figcaption></figure>`;
+    if (!s || !g || !g.place) return `<figure class="run-graph" data-key="graph"><div class="run-none">${esc(p.state === 'over' ? 'this run is over: its videos and readings are on the page of its law' : !s ? `${p.not_saved || ''}` : g.none || '')}</div></figure>`;
+    return `<figure class="run-graph" data-key="graph"><canvas id="runGraph" data-drawn="${esc(g.drawn)}" role="img" aria-label="the graph as it was saved at sweep ${num(g.sweeps)}"></canvas><figcaption class="run-key">${g.drawn === s.graph ? '' : `<span class="muted" id="runDrawnAt">as it was at sweep ${num(g.sweeps)}; the last one saved is drawn next</span>`}<span class="muted">nodes by their links</span>${g.key.map((k) => `<span><i style="background:${esc(k.colour)}"></i>${k.degree}: ${num(k.nodes)}</span>`).join('')}</figcaption></figure>`;
   }
   const PHASES = { replay: 'running it again', layout: 'placing its nodes', frames: 'drawing' };
   function videosHtml(p) {
@@ -92,7 +108,7 @@
   }
   function paintGraph(p) {
     const canvas = document.getElementById('runGraph'); if (!canvas || !canvas.getContext || !p.graph || !p.graph.place) return;
-    const side = Math.round((canvas.clientWidth || 600) * (window.devicePixelRatio || 1)), drawn = `${p.saved.graph}:${side}`;
+    const side = Math.round((canvas.clientWidth || 600) * (window.devicePixelRatio || 1)), drawn = `${p.graph.drawn}:${side}`;
     if (painted.get(canvas) === drawn) return;
     canvas.width = canvas.height = side; painted.set(canvas, drawn);
     const ctx = canvas.getContext('2d'), widest = Math.max(0.1, ...p.graph.place.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))), at = ([x, y]) => [side / 2 + x / widest * side * 0.47, side / 2 - y / widest * side * 0.47], colours = new Map(p.graph.key.map((k) => [k.degree, k.colour]));
@@ -124,7 +140,12 @@
     try { said = words(await S.postJson('/api/focus', body)) || ''; } catch (error) { said = String((error && (error.said || error.message)) || error); }
     busy = false; await load().catch(() => draw());
   }
-  async function load() { last = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}`); draw(); }
+  async function load() {
+    const held = last && last.graph && last.graph.place ? last.graph : null;
+    const next = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}${held ? `&have=${encodeURIComponent(held.drawn)}` : ''}`);
+    if (next.graph && next.graph.same && held) Object.assign(next.graph, { place: held.place, degrees: held.degrees, edges: held.edges });
+    last = next; draw();
+  }
   setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); }, 1000);
   addEventListener('resize', () => { if (last) paintGraph(last); });
   window.GSD_RUN = { load, draw, get last() { return last; } };

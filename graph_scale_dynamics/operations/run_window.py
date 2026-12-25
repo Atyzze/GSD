@@ -10,8 +10,8 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
-CONTRACT = "gsd-run-window-1"
-DRAWN_TO, READ_TO = 1024, 65536
+CONTRACT = "gsd-run-window-2"
+AT_ONCE, EVERY_PAIR_TO, READ_TO = 1024, 4096, 65536
 POINTS = 320
 LOOKS = 6
 KEPT_STATES = 6
@@ -19,13 +19,14 @@ HOLDING = "graph_scale_dynamics.operations.held_runs"
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
 PRESSES = {"pause": (WAITS, RUNS_NOW), "go_on": (SAVING, PAUSED, ENDED), "end": (WAITS, RUNS_NOW, SAVING, PAUSED)}
 NOT_IN_THIS_BUILD = "one run cannot be paused or ended by itself in this build yet"
-TOO_LARGE = f"a graph of more than {DRAWN_TO:,} nodes is not drawn here"
-SAID = ("a run under way as it was last saved: its graph laid out as a video lays it out, its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
+DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute or two at 65,536"
+SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), which engine made which of its sweeps, its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. Nothing here says whether it will settle")
 _LOCK = threading.Lock()
 _STATES: OrderedDict[tuple, dict] = OrderedDict()
 _GRAPHS: OrderedDict[tuple, dict] = OrderedDict()
 _SURFACES: OrderedDict[tuple, dict] = OrderedDict()
+_BUSY: set[tuple] = set()
 
 
 def _kept(shelf: OrderedDict, key: tuple, read):
@@ -89,7 +90,7 @@ def read_state(path: Path) -> dict | None:
     edges = [(int(u), int(v)) for u, v in chain["edge_list"]]
     return {"at": state.get("saved_utc"), "moves": int(inside.get("next_move") or state["checkpoint"]["cumulative_moves"]), "seconds": float(state.get("seconds_spent") or 0.0), "edges": edges, "graph": F.graph_digest(edges),
             "energy": float(chain["energy"]), "peak_edges": int(chain.get("peak_edge_count") or len(edges)), "init": chain.get("init"), "start": chain.get("start"), "trajectory": chain.get("trajectory") or [],
-            "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0)}
+            "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0), "engines": (state.get("effort") or {}).get("course") or []}
 
 
 def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[str, list]:
@@ -127,11 +128,51 @@ def drawn(saved: dict, n: int, key: tuple) -> dict:
         import numpy as np
         from graph_scale_dynamics.research import film as F
         edges = np.array(saved["edges"], dtype=np.int64).reshape(-1, 2)
-        laid = F.layouts([{"edges": edges, "energy": saved["energy"], "sweeps": 1, "proposed": 1, "accepted": 0}], int(n))[0]
+        laid = F.layouts([{"edges": edges, "energy": saved["energy"], "sweeps": 1, "proposed": 1, "accepted": 0}], int(n), far_from=EVERY_PAIR_TO)[0]
         counts = np.bincount(laid["degrees"]) if int(n) else []
-        return {"place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "degrees": [int(degree) for degree in laid["degrees"]],
+        return {"drawn": saved["graph"], "sweeps": saved["moves"] // int(n), "edges": saved["edges"], "place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "degrees": [int(degree) for degree in laid["degrees"]],
                 "key": [{"degree": degree, "nodes": int(count), "colour": F.colour_of(degree)} for degree, count in enumerate(counts) if count]}
     return _kept(_GRAPHS, key, lay)
+
+
+def drawn_beside(saved: dict, n: int, key: tuple, *, begin=lambda work: threading.Thread(target=work, name="run-drawing", daemon=True).start()) -> dict | None:
+    with _LOCK:
+        if key in _GRAPHS:
+            return _GRAPHS[key]
+        before = next((_GRAPHS[one] for one in reversed(_GRAPHS) if one[0] == key[0]), None)
+        if _BUSY:
+            return before
+        _BUSY.add(key)
+
+    def work() -> None:
+        try:
+            drawn(saved, n, key)
+        finally:
+            with _LOCK:
+                _BUSY.discard(key)
+    begin(work)
+    return before
+
+
+def graph_of(saved: dict, n: int, key: tuple, have: str | None) -> dict:
+    found = drawn(saved, n, key) if n <= AT_ONCE else drawn_beside(saved, n, key)
+    if found is None:
+        return {"none": DRAWING, "sheets": surface(saved, n, key)}
+    parts = ("place", "degrees", "edges")
+    return {**{name: value for name, value in found.items() if name not in parts or found["drawn"] != have}, "same": found["drawn"] == have, "sheets": surface(saved, n, key)}
+
+
+def ended_as(repo, blob_root, job_id: str) -> dict | None:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    row = None if blob_root is None else repo.conn.execute("SELECT r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.job_id=? AND j.status='done'", (str(job_id),)).fetchone()
+    if row is None or not row["compact"]:
+        return None
+    try:
+        report = ((BlobStore.reader(blob_root).get_json(str(row["compact"]), verify=True).get("rung_terminal") or {}).get("quiet") or {}).get("report") or {}
+    except (KeyError, OSError, ValueError):
+        return None
+    return {"words": report.get("words"), "closed": report.get("closed"), "energy": report.get("energy"), "above": report.get("above_the_lowest"), "there_from": report.get("there_from_sweep"),
+            "seconds": (report.get("effort") or {}).get("cpu_seconds"), "engines": (report.get("effort") or {}).get("course") or []} if report else None
 
 
 def surface(saved: dict, n: int, key: tuple) -> dict:
@@ -195,7 +236,7 @@ def videos_of(repo, run: dict, video: Path | None) -> dict:
             "films": [{key: film.get(key) for key in ("attempt", "status", "n", "start", "seed", "sweep", "left", "waits", "error", films.FIRST_ENDS)} for film in films.timed(repo, every) if film["status"] in (*films.OPEN, films.REFUSED, films.FAILED)]}
 
 
-def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:
+def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, have: str | None = None) -> dict:
     from graph_scale_dynamics.operations import films, law_code, names
     from graph_scale_dynamics.research import degree_screen
     run = run_of(repo, job_id)
@@ -206,15 +247,14 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> 
     lowest = degree_screen.floor_per_node(spec, n) if spec else None
     out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
            "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "presses": presses_of(repo, state),
-           "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "looks": None, "videos": videos_of(repo, run, video)}
+           "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "looks": None, "engines": [], "ended": ended_as(repo, blob_root, run["job_id"]) if state == OVER else None, "videos": videos_of(repo, run, video)}
     if saved is None:
         return dict(out, not_saved=None if state == OVER else f"a graph of more than {READ_TO:,} nodes is not read here" if n > READ_TO else films.NOT_SAVED)
     sweep = saved["moves"] // n
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
     key = (run["job_id"], saved["graph"])
-    out["graph"] = dict(dict(drawn(saved, n, key), edges=saved["edges"]) if n <= DRAWN_TO else {"too_large": TOO_LARGE}, sheets=surface(saved, n, key))
-    return dict(out, curves=curves(saved["trajectory"], n, saved), looks=looks_of(saved, spec))
+    return dict(out, graph=graph_of(saved, n, key, have), engines=saved["engines"], curves=curves(saved["trajectory"], n, saved), looks=looks_of(saved, spec))
 
 
 def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:
@@ -226,4 +266,4 @@ def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = Non
     return dict(found, said=f"a video of the run as far as sweep {found['sweep']:,} is asked for; the run goes on" if found["asked"] else f"the video as far as sweep {found['sweep']:,} is there already, or on its way: the run has saved nothing since")
 
 
-__all__ = ["CONTRACT", "DRAWN_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "drawn", "holding", "looks_of", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "surface", "videos_of"]
+__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "drawn", "drawn_beside", "ended_as", "graph_of", "holding", "looks_of", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "surface", "videos_of"]
