@@ -821,6 +821,7 @@ def runs(rows: list[dict], priced: dict[int, float] | None = None, *, now=None, 
                     "left_seconds": left,
                     "ends_utc": None if left is None else (clock + timedelta(seconds=left)).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     "whole": bool(seeds) and all(seed["state"] == WHOLE for seed in seeds),
+                    "unfinished": sum(1 for row in rows if int(row["n"]) == n and str(row["status"]) in ("queued", "leased")),
                     **({"again": on[n]} if n in on else {})})
     live = bool(on) or any(seed["state"] in GOING for size in out for seed in size["seeds"])
     return {"contract": RUNS_CONTRACT, "sizes": out, "live": live, "words": dict(RUN_WORDS),

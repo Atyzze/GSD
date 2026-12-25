@@ -222,6 +222,9 @@ def act(repo, body: dict, *, open_repo=None) -> dict:
     if do == "run":
         from graph_scale_dynamics.operations import run_window
         return {"ok": True, "did": do, "run": run_window.press(repo, body)}
+    if do == "end_all":
+        from graph_scale_dynamics.operations import held_runs
+        return {"ok": True, "did": do, **held_runs.end_all(repo, body.get("law"), body.get("n"))}
     if do == "film":
         from graph_scale_dynamics.artifact_store.blobstore import BlobStore
         root = blobs_of(folder_root())
