@@ -15,7 +15,8 @@ So the first time a law is opened on a phone its videos load as slowly as they d
 
 The operator, 2026-12-25 21:31, asked why a run says "babe draws", an engine that was not listed, and why it said so twice. The Engines page has a box of its own for the engines that skip refused moves: what each does, for which laws, to what size, whether this processor runs it, and whether the folder's study lets them take over and from which sweep. They are not in the bench above it: their random numbers are others, so their runs are not the same to the bit.
 
-It said so twice because that run began on a build that did not note which engine made which sweeps and went on under one that does; the page set what it works out for the time before beside what the run noted. Where both are the same engine it is one line now. What "babe draws" does is said in plainer words.
+It said so twice because that run began on a build that did not note which engine made which sweeps and went on under one that does; the page set what it works out for the time before beside what the run noted. Where both are the same engine it is one line now. 
+**An engine has the name of what it does** (22:08: "lets name the engine as fitting as it can be for what it does different from the other engines"). "babe" is shown as **tally**, which counts the pairs of links far from each other by what they cost where the quiet engine lists each; "babe draws" as **sampler**, which picks moves at random by what each costs where the others weigh them all. Their laws are said by their terms. Only what the pages show changes: a run's record keeps the names it has.
 
 ## New videos begin sooner, on every screen
 
@@ -27,7 +28,7 @@ Once a graph of `a283415b` has settled, the engine that draws its moves (`resear
 
 **What it saves**, by its author, 1,024 nodes from the empty graph, 6 seeds, seconds of one core: to 100 million sweeps 1.6 times less at beta 4 and 2.4 times less at beta 5. **What it does not**: a run to 1 million sweeps is slower with it, one to 10 million at beta 4 a little slower, and 4,096 nodes gain less (1.24 times at beta 5, two seeds). It needs `avx512vbmi`; a processor without it goes on with `babe draws`. No whole study was run with it.
 
-**For you nothing changes yet.** It stands under a setting of its own, `gsd-quiet-phase-5`, and no study asks for that. `services/worker/quiet_phase.py` knows the name now, so that a study can.
+**For you nothing changes yet.** The Engines page lists it as **settled sampler**. It stands under a setting of its own, `gsd-quiet-phase-5`, and no study asks for that. `services/worker/quiet_phase.py` knows the name now, so that a study can.
 
 ## What moved
 

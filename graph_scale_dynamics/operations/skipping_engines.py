@@ -7,7 +7,6 @@ import shutil
 
 from graph_scale_dynamics.operations import run_window
 
-OF_BABE = "a283415b (babe), and laws that differ from it only in what a node's links cost"
 SAID = ("a run begins with the study's engine, which makes every move, the refused ones too. Where a study asks for it, one of these goes on once few moves are taken. Every move keeps its chance, but the random numbers are others, so these runs are not the study's engine's to the bit and "
         "the bench above does not race them. A run's own page says which engine made which sweeps")
 
@@ -15,7 +14,8 @@ SAID = ("a run begins with the study's engine, which makes every move, the refus
 def _rows() -> tuple:
     from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
     from graph_scale_dynamics.services.worker import quiet_phase as P
-    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, OF_BABE, babe_moves.NEEDS), (babe_draws, OF_BABE, babe_draws.NEEDS), (babe_late, f"{OF_BABE}; only in a study that asks for {P.SETTLED}", babe_late.NEEDS))
+    of_squares = f"laws that count induced squares at {babe_moves.WEIGHTS['induced_square_count']:+g} and overlaps of squares at {babe_moves.WEIGHTS['square_edge_overlap']:+g}, whatever a node's links cost, at beta 3.75 or colder"
+    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, of_squares, babe_moves.NEEDS), (babe_draws, of_squares, babe_draws.NEEDS), (babe_late, f"{of_squares}; only in a study that asks for {P.SETTLED}", babe_late.NEEDS))
 
 
 def fingerprint(engine) -> str:
@@ -44,4 +44,4 @@ def reading(repo) -> dict:
     return {"said": SAID, "engines": [dict(row) for row in here()], "asked": asked(repo)}
 
 
-__all__ = ["OF_BABE", "SAID", "asked", "fingerprint", "here", "reading"]
+__all__ = ["SAID", "asked", "fingerprint", "here", "reading"]
