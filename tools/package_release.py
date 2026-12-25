@@ -38,6 +38,7 @@ ROOT_DIRS = {
     "engine_c",
     "engine_base_asm",
     "engine_vector",
+    "engine_sheet",
     "engine_watch",
     "tests",
     "tools",

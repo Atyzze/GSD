@@ -25,12 +25,14 @@ instrument, never data of a study.
 The operator runs more than one context against `github.com/Atyzze/GSD` at once (2026-11-24 19:22: "when delivering
 your build, do it as one coherent pack of code updates and create a pull request, and test it too, and when all
 approved, let me click the final merge button myself, so that I remain in charge of the build releases while you
-internally can work on your own builds/branches to be merged into the main public one").
+internally can work on your own builds/branches to be merged into the main public one"). Since 2026-12-24 20:10 ("Will
+you merge all pull requests for me as well please?") the session that makes the builds merges them for the operator.
 
 1. **Work on a branch of your own**, never on `main`; nothing is pushed to `main` and nothing is force-pushed.
 2. **Deliver one coherent, tested pack as a pull request** against `main`: the gate's result in the build's notes, the
-   tests it adds, and its description saying what changed, what did not, and what the operator decides. The
-   operator merges; a merged pull request is the release.
+   tests it adds, and its description saying what changed, what did not, and what the operator decides. The session
+   that makes the builds merges a build once its whole gate has passed on the commit it merges, and tells the operator; **no other session merges
+   anything**, a draft is never merged, and a part goes in by a build. A merged pull request is the release.
 3. **Fetch `main` before you open or update a pull request** and rebase onto it. The build number is taken when the
    pull request is made ready: if `main` has moved past your number, renumber the build (`BUILD_NUMBER`, its notes,
    `docs/agent/NEXT_BUILD.md`, `docs/WHERE_WE_ARE.md`, `docs/agent/HANDOFF.md`) and run the gate again.

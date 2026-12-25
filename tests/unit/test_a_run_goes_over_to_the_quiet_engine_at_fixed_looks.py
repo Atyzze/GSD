@@ -98,12 +98,13 @@ def test_a_stop_that_is_asked_for_is_heard_while_it_is_quiet(soon, tmp_path):
 
 
 def test_a_stop_is_heard_while_a_graph_is_weighed_and_the_run_goes_on_from_that_look(soon, monkeypatch):
-    whole, weigh, asked = _run(SQUARES, 32, 5, 4_000), P.Q.chance, []
+    engine, asked = P.quiet_engines.of(SQUARES, 32), []
+    whole, weigh = _run(SQUARES, 32, 5, 4_000), engine.chance
 
     def stopped_at_the_fifth(*given, **more):
         asked.append(1)
         return None if len(asked) == 5 else weigh(*given, **more)
-    monkeypatch.setattr(P.Q, "chance", stopped_at_the_fifth)
+    monkeypatch.setattr(engine, "chance", stopped_at_the_fifth)
     made = _run(SQUARES, 32, 5, 4_000)
     assert made["stopped"] and made["termination"]["reason"] == "stop_requested" and len(asked) == 5
     assert made["sampling_checkpoint"]["in_segment"]["next_move"] == P.looks(32, 0, 32 * 4_000)[4]

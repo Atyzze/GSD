@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import math
 
 CONTRACT = "gsd-paper-screen-1"
+CHORDS_CONTRACT = "gsd-floor-with-chords-1"
+_CHORDS = contextvars.ContextVar("chords_counted", default=False)
 MOST_DEGREE = 64
 DEFAULT_CAP = 16.0
 DEFAULT_N = 4096
@@ -73,8 +77,40 @@ def floor_per_edge(spec: dict, n: int) -> float | None:
     return None if any(op not in NEVER_BELOW_ZERO or value < 0 for op, value in held.items()) else floor
 
 
+def _least_of(gain: float, cost: float) -> float | None:
+    if cost < 0 or (gain < 0 and cost <= 0):
+        return None
+    most = max(0, math.floor(0.5 - gain / cost)) if gain < 0 else 0
+    return min(gain * share + cost * share * (share - 1) / 2.0 for share in (most, most + 1)) if gain < 0 else 0.0
+
+
+def floor_with_chords(spec: dict, n: int) -> float | None:
+    held: dict[str, float] = {}
+    for term in (spec or {}).get("terms") or []:
+        if term.get("op") not in PER_NODE:
+            held[str(term.get("op"))] = held.get(str(term.get("op")), 0.0) + _coefficient(term, n)
+    every = held.pop("square_count", 0.0)
+    without_a_chord = every + held.pop("induced_square_count", 0.0)
+    triangles = _least_of(held.pop("triangle_count", 0.0) / 3.0, held.pop("triangle_edge_overlap", 0.0) + min(0.0, every))
+    squares = _least_of(without_a_chord / 4.0, held.pop("square_edge_overlap", 0.0))
+    if triangles is None or squares is None or any(op not in NEVER_BELOW_ZERO or value < 0 for op, value in held.items()):
+        return None
+    return triangles + squares
+
+
+@contextlib.contextmanager
+def chords_counted(on: bool = True):
+    before = _CHORDS.set(bool(on))
+    try:
+        yield
+    finally:
+        _CHORDS.reset(before)
+
+
 def floor_per_node(spec: dict, n: int) -> float | None:
     an_edge = floor_per_edge(spec, n)
+    if _CHORDS.get():
+        an_edge = max((found for found in (an_edge, floor_with_chords(spec, n)) if found is not None), default=None)
     if not node_terms(spec) or an_edge is None:
         return None
     return min(per_node(spec, n, degree) + an_edge * degree / 2.0 for degree in range(int(n)))
@@ -178,6 +214,6 @@ def edges_words(found: dict) -> list[str]:
     return out
 
 
-__all__ = ["CONTRACT", "DENSE", "EMPTY", "FORCED", "LOOSE", "NO_DEGREE", "ON_PAPER", "OPEN", "PAIRS", "PER_NODE",
-           "RANKS", "RINGS", "SET_BY_DEGREE", "SHAPED", "SHAPE_COMPETES", "SHAPE_TERMS", "TIED", "edges_words",
-           "floor_per_edge", "floor_per_node", "node_terms", "per_node", "screen", "term_label"]
+__all__ = ["CHORDS_CONTRACT", "CONTRACT", "DENSE", "EMPTY", "FORCED", "LOOSE", "NO_DEGREE", "ON_PAPER", "OPEN", "PAIRS", "PER_NODE",
+           "RANKS", "RINGS", "SET_BY_DEGREE", "SHAPED", "SHAPE_COMPETES", "SHAPE_TERMS", "TIED", "chords_counted", "edges_words",
+           "floor_per_edge", "floor_per_node", "floor_with_chords", "node_terms", "per_node", "screen", "term_label"]
