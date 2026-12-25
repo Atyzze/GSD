@@ -824,7 +824,15 @@ int gsd_babe_run(int n, int m, const int *edges, const double *coupling, const d
     int next = 0;
     int64_t done = 0;
     while (next < marks && mark[next] < last) next++;
-    *ended = b->full ? ENDED_FOR_ROOM : -1;
+    if (b->full) {
+        *ended = ENDED_FOR_ROOM;
+        *events = 0;
+        *m_out = m;
+        memcpy(edges_out, edges, sizeof(int[2]) * (size_t)m);
+        gsd_babe_let_go();
+        return 0;
+    }
+    *ended = -1;
     while (*ended < 0) {
         whole sum = babe_summed(b);
         total = (double)sum / ONE;
@@ -842,9 +850,10 @@ int gsd_babe_run(int n, int m, const int *edges, const double *coupling, const d
             }
         }
         if (*ended >= 0) break;
-        last = to;
         Could v = babe_picked(b, sum, u[1], &left);
         egos_gone(b);
+        if (!v.swap && slot_of(b->w, v.a, v.b) < 0 && (degree_of(b->w, v.a) >= SLOTS - 1 || degree_of(b->w, v.b) >= SLOTS - 1)) { *ended = ENDED_FOR_ROOM; break; }
+        last = to;
         energy += v.price;
         int kind = v.swap ? SWAPPED : slot_of(b->w, v.a, v.b) >= 0 ? DELETED : ADDED, fits;
         if (v.swap) fits = changed(b, (const spot[4][2]){{v.a, v.b}, {v.c, v.d}, {v.a, v.c}, {v.b, v.d}}, 4);
