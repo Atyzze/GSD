@@ -58,4 +58,4 @@ Laid over a folder of study 204 with two seeds under way at 1,024 and 4,096 node
 
 ## Verification
 
-GATE_RESULT
+6128 passed in 3028.65s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.77s (0:03:03)
