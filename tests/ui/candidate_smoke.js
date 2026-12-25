@@ -1674,6 +1674,7 @@ async function pageChecks() {
   if (!String(tableOf(root).textContent).includes('◌ 1.727')) throw new Error('a withheld probe of a further chain is not drawn hollow in the table');
   const makeup = nodesWhere(root, (n) => hasClass(n, 'candidate-composition'));
   if (makeup.length !== 1 || !/law-badge[\s\S]*data-badge-heat[\s\S]*candidate-exact-law/.test(String(makeup[0].innerHTML)) || !nodesWhere(makeup[0], (n) => hasClass(n, 'law-dynamics')).length) throw new Error(`1154: a law\u2019s page shows its badge, and beside it its formula and how it moves in words: ${makeup.map((n) => String(n.innerHTML).slice(0, 200)).join('|')}`);
+  if (/^[0-9a-f]{16,64}$/.test(id) !== String(makeup[0].innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its badge carries the hash of the law');
   const dynamics = nodesWhere(root, (n) => n.tagName === 'TABLE' && hasClass(n, 'law-dynamics'));
   if (dynamics.length !== 1 || !String(dynamics[0].textContent).includes('locality')) throw new Error('the law page has no dynamics table');
   const firstH2 = nodesWhere(root, (n) => n.tagName === 'H2')[0];
@@ -1827,6 +1828,7 @@ async function pageChecks() {
   const surfaced = byId(await filmPage(), 'lawSurfaces'), surfacesNamed = nodesWhere(surfaced, (n) => (n.attributes || {})['data-surface']);
   if (!String(surfaced.textContent).startsWith('surfaces N=64: 8 of 9 ended runs closed ') || surfacesNamed.map((n) => String(n.textContent)).join('|') !== '6 tori Betti 1 2 1|1 Klein bottle Betti 1 1 0|1 as 2 closed sheets apart|1 no closed sheet') throw new Error(`1153: the law's page names the surfaces its runs ended as: ${surfaced.textContent}`);
   if (surfacesNamed[0].attributes.title !== 'from empty 4, random 2; steps: 4 of 8 round, 8 long; 2 of 4 round, 16 long') throw new Error(`1153: from which starts, and how many steps round and long: ${surfacesNamed[0].attributes.title}`);
+  if (!/data-badge-end="torus:6"[\s\S]*data-badge-end="Klein bottle:1"/.test(sandbox.window.GSD_BADGE.html({ terms: [{ op: 'edge_count', coeff: { c0: 1 } }], dynamics: {} }, { law: id }))) throw new Error('and its badge says what its runs became');
   delete placePayload.surfaces;
   if (byId(await filmPage(), 'lawSurfaces')) throw new Error('1153: a law whose runs say nothing of it has no such line');
   let filmed = await filmPage();
