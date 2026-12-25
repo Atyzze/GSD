@@ -56,6 +56,7 @@ def _way(repo, law):
 
 class _Answer:
     sent = download = json = None
+    headers: dict = {}
 
     def _send_file(self, path, content_type, code=200, *, download=None):
         self.sent, self.download = (Path(path), content_type), download
