@@ -29,7 +29,7 @@ SAID = (f"a run under way as it was last saved: its graph laid out as a video la
 ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
            "gsd-sheet-moves": ("sheet", "the quiet engine's runs, for graphs of 256 nodes at the most, in the processor's widest registers"),
            "gsd-babe-moves": ("babe", "the quiet engine's runs, for the law a283415b and those beside it: after a change only what stands near it is weighed again"),
-           "gsd-babe-draws": ("babe draws", "it draws its moves by what each costs and holds nothing for a pair of links, so a change costs the same at any size")}
+           "gsd-babe-draws": ("babe draws", "it picks its moves at random by what each costs, so nearly all the refused ones are never tried and a change costs about the same at any size; for the law a283415b and those beside it")}
 STUDY_S = "the study's engine: it makes every move, the refused ones too"
 BEGINS = "every run begins with the study's engine"
 LEAVES_OUT = "so few of its moves were taken that the refused ones are left out from here on"
@@ -331,6 +331,9 @@ def engines_of(saved: dict, study: dict) -> dict:
     if not course:
         return found
     told, before = told_course(course, study), [row for row in found["rows"] if row["from"] < course[0]["from"]]
+    if before and before[-1]["name"] == told["rows"][0]["name"]:
+        told["rows"][0].update({key: before[-1][key] for key in ("from", "why")})
+        before.pop()
     return dict(told, rows=[*before, *told["rows"]])
 
 
