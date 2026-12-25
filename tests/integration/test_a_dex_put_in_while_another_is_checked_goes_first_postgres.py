@@ -20,7 +20,7 @@ def _dex(work: Path, place: Path, names: tuple[str, str], betas: tuple[float, fl
     from graph_scale_dynamics.operations import register
     laws = [T._law(T.KEEPS, betas[0]), T._law(T.CHANGES, betas[1])]
     classed = {law: T._conditions(empty="empty", bcc="kept", tesseract="dark") for law, _spec in laws}
-    made = P._prior_dex(work, place, [(name, law, spec, 27) for name, (law, spec) in zip(names, laws)], classed, register.host_here())
+    made = P._prior_dex(work, place, [(name, law, spec, 27) for name, (law, spec) in zip(names, laws, strict=True)], classed, register.host_here())
     return made, {law for law, _spec in laws}
 
 
