@@ -254,6 +254,7 @@
       for (const kind of ['pointerup', 'pointercancel']) this.line.addEventListener(kind, () => { held = false; });
       this.line.addEventListener('keydown', (event) => { const by = { ArrowLeft: -0.02, ArrowRight: 0.02 }[event.key]; if (!by) return; event.preventDefault(); this.plays(false); this.player.seek(this.player.share + by); });
     }
+    complete(over) { const f = this.found; return !!f && (f.state === 'whole' || f.state === 'refused') && (over ? !!f.ended : !!this.graph && Math.abs(f.goal - this.graph.sweeps) < 1e-6); }
     get held() { return { reel: this.reel, count: this.made.length }; }
     way(found) {
       if (found.reel && found.reel !== this.reel) Object.assign(this, { reel: found.reel, made: [], links: new Map() });

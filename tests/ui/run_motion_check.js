@@ -85,6 +85,8 @@ const run = () => ({ contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0
     held = await now(page);
     expect(held.at === was.at && held.end === ways[1].count && held.links.join() === was.links.join() && held.said === '', `the moment that is looked at stays where it is: ${JSON.stringify([was.at, held.at, held.end, held.said])}`);
     expect(asked.some(([reel, after]) => reel === ways[0].reel && after === ways[0].count), 'only what is new is asked for');
+    const count = asked.length; await page.waitForTimeout(2500);
+    expect(asked.length === count, `and with all of it there it asks no more: ${asked.length - count}`);
     await page.click('.motion-play');
     await page.evaluate(() => window.GSD_RUN.view.player.seek(0.97));
     expect(await until(page, () => { const p = window.GSD_RUN.view.player; return p.playing && p.at === p.end; }) && (await now(page)).links.join() === linksOf(ends[1]), 'let run, it ends on the graph as it was last saved, link for link');
@@ -94,7 +96,7 @@ const run = () => ({ contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0
     await page.evaluate(() => { window.canvas = document.querySelector('#runMotion canvas'); });
     over = true; way = { ...ways[1], state: 'whole', ended: true };
     expect(await until(page, () => document.querySelector('.run-state').textContent === 'over' && window.GSD_RUN.view.player.end + 1 === window.GSD_RUN.view.made.length) && await page.evaluate(() => window.canvas === document.querySelector('#runMotion canvas')), 'a run that is over goes on being shown');
-    refused = true; over = false;
+    refused = true; over = false; end = { ...ends[1], drawn: 'three', sweeps: ends[1].sweeps + 1 };
     expect(await until(page, () => document.querySelector('.motion-said').textContent === 'Only its last graph is shown: it is another run.' && window.GSD_RUN.view.frames.length === 1), 'what cannot be made again says why');
     expect((await now(page)).links.join() === linksOf(ends[1]) && await lit(page) > 500, 'and its last graph still stands there');
     await page.close(); refused = false;

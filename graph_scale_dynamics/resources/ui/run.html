@@ -174,7 +174,7 @@
   }
   const anchorOf = (spec) => { const found = ((spec || {}).terms || []).find((term) => /^degree_anchor/.test(term.op) && (term.params || {}).k != null); return found ? +found.params.k : null; };
   async function further() {
-    if (!view || !last || !last.in_motion) return;
+    if (!view || !last || !last.in_motion || view.complete(last.state === 'over')) return;
     const mine = view, { reel, count } = view.held, found = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}&way=${encodeURIComponent(reel || 'new')}&after=${count}`);
     if (view === mine) { view.way(found); if (!found.state) draw(); }
   }
