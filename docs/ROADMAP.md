@@ -65,9 +65,10 @@ a part that is ready goes in first, so the numbers may trade places. No dex and 
 |---|---|---|---|
 | 1148 | **study 202, `a283415b` alone**: `import/` holds that law's file and nothing else (the JSON its page saves is read), no blind draw, every start, many seeds, N=64 and 256; each end named from its links. The lowest energy of `ad81c988` told to the program | study 202 | **made** (`docs/build_notes/BUILD1148_NOTES.md`); its start is the operator's |
 | 1149 | **the engine for sheets, switched on** (planned as 1152; its part was ready first): N=64 and 256 on 512-bit registers, the quiet engine's runs to the bit, compared again at the start of every run | the engine | **made** (`docs/build_notes/BUILD1149_NOTES.md`) |
-| next | **the operator's work first**, the newest first, the rest saved and gone on with later; one run paused, gone on with or ended by hand; **`blob.zip`**, every unfinished run, at each stop and pause, read in by the next folder | the operator's work | a stopped fleet's blob in an empty folder ends every run as if it had not been stopped |
-| 1150 | **the videos in a box of their own** on a law's page, between class and controls, every one in `video/`, "generate for all seeds" that makes none again; by itself only for a class's central law, once confirmed | the pictures | pressed twice it asks for nothing the second time |
-| 1151 | **a window into a run**: its graph and curves so far, how far above the lowest energy, a video so far with the sweep in its name, pause, go on, end | the pictures | a video so far ends on the saved graph, link for link |
+| 1151 | **the operator's work first**, the newest first, the rest saved and gone on with later; one run paused, gone on with or ended by hand; **`blob.zip`**, every unfinished run, at each stop and pause, read in by the next folder | the operator's work | a stopped fleet's blob in an empty folder ends every run as if it had not been stopped |
+| 1150 | **the dex maps a law by itself, study 203** (the operator, 2026-12-24 22:22; the first part of what was planned as 1154): what its seeds do, each parameter moved until that is lost, the fastest law between those edges | who merges | **made** (`docs/build_notes/BUILD1150_NOTES.md`); its start is the operator's |
+| 1150 | **the videos in a box of their own** on a law's page, between class and controls, every one in `video/`, "generate for all seeds" that makes none again; by itself only for a class's central law, once confirmed | the pictures | **made** (180); pressed twice it asks for nothing the second time |
+| 1150 | **a window into a run**: its graph and curves so far, how far above the lowest energy, a video so far with the sweep in its name, pause, go on, end | the pictures | **made** (182, and 185: the sweep under a video's plot); a video so far ends on the saved graph, link for link |
 | 1153 | **the race, and fewer changes for the same ends**: engines and ways side by side on the same seeds, to their ends, in the log; back and forth worked out in one, a move that turns a link, copies at several temperatures | fewer changes | each kept or dropped by the race's table |
 | 1154 | **the map, study 203**: on the fastest of them, every ingredient of `a283415b` and `ad81c988` moved until the sheet is lost; **a real torus or not**, told from the links with its Betti numbers, read and never steered by | who merges | every edge with its error, on seeds enough |
 | 1155 | **larger, and the stream**: whether a sheet from nothing holds at 256 and 1,024, read by the four probes; the log and the dex as rows added when they are final; a sheet law classed by itself | all | shares of seeds by size; nothing is made on a press any more |
@@ -78,6 +79,19 @@ the graphs passed are new. All 4,096 counts of common neighbours at N=64 take 0.
 | later | what | done when |
 |---|---|---|
 | after | the quiet phase past N=1,024; a run that goes round ended with proof; a class read at the largest size where all starts have settled | a change at N=4,096 under 50 ms, or a plain no |
+
+**What 1144 and 1145 leave open.** A chain that ran under the old rule and was called at rest too early is found only by running it again, as 200 does with the dex; nothing marks such a reading in an older folder. In a dex campaign of 199 the decision
+engine still buys a cut seed one long run by itself (`longer_chain`) and parks the law where that run is cut too; under `limits.one_run` no run is cut, so it does not arise. A law's larger sizes wait for its smaller ones (`SMALLER_SIZES_ENDED`), so a law with one start that takes days
+stands at that size: look in the first log of 200 at how many laws wait so, and for how long. Philox has made short runs only, each the reference's to the bit: a study that asks for it wants the 14 known laws of the Boltzmann check on it first. 198's W3 asked for a lock at every
+size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the next criterion asks for it where `frozen_paper.untouched` says it holds.
+
+**The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.
+
+**Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
+temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
+enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
+
+**One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
 
 **Whether the terms decide the ending**, asked on 2026-12-22 at 20:03 and read the same evening on the 822 laws of dex 195 at zero temperature, each ending as the study of dex 195 worded it. The balance of the
 couplings decides, more than which terms there are. Write a node's energy as a function of its degree alone (the terms of `degree_screen.node_terms`); where it is least at degree 0 the law empties, at 1 it

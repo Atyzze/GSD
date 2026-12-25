@@ -889,7 +889,7 @@ operator's words in the order collapses, frozen (only where the damage took some
 eases, spreads, and the length by which it restored. A reading's four probes are 98% of its cost. The words have no
 vote; the experiment reads a study's laws only once its committed known answers hold (`own_space_healing_criterion_2.json`).
 
-## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146, `gsd-film-8` from 1147)
+## The film of a run (`research/film.py`, 1115, `gsd-film-3` from 1126, `gsd-film-4` after 1137, `gsd-film-5` after 1139, `gsd-film-6` from 1145, `gsd-film-7` from 1146, `gsd-film-8` from 1147, `gsd-film-9` from 1150)
 
 No graph is stored (2026-11-11): a chain is the same to the bit every time it runs, so a film runs its seed again and draws the graph as
 it goes. `film.Chain` holds one chain between its stages: `to(sweeps)` calls the engine's `run_simulation` from the last checkpoint; it builds the chain's
@@ -938,6 +938,14 @@ edge (`k` edges a shape, 4 or 3), since every shape is counted once on each of i
 on each, and -4 a node, where the square lattice stands. No floor is named where a term pays and nothing holds it, or for the curvature term, which has either sign; until 1126 it stood on every law with a degree term, also where triangles or squares lower H under it.
 `film.Screen` draws what does not change once and restores it under every frame.
 **Its layout** (`gsd-film-8`, 1147): 1080 by 1350, the law and its three rows (temperature, locality, global moves, a line each, set smaller where one is long) above the graph and the counters under it (`COUNTERS`). No words mark the end (the operator, 2026-12-24 17:09: "I rather it be obvious from the continued movie instead of needing to mark it explicitly"). A run that settled ends at four times the length it first looked settled at, so its curves lie flat over the last two doublings, about six seconds, before the four in which the drawing comes to rest. The counters stand still there: `between` gives the sweep itself where two stages share one.
+**The sweep under the curves** (`gsd-film-9`, 1150; the operator, 2026-12-24 23:14: "the sweep counter should move together with the line"). The sweep stands under the curves and goes along with their upright line (`inside` keeps it in the picture); a quarter, half and three quarters of the logarithmic width are marked with the sweeps at those
+places (`quarters`), and the last sweep stands at the right end from the first frame on, with "so far" where the run was still under way (`last_said`). At a cut the graph fades and the curves do not: one line and one sweep go from the one stage to the next (`Screen.standing_at`). The build that drew the video stands in the top right corner.
+
+## A run under way has a page of its own (`/run/<job>`, 1150)
+
+`resources/ui/run.html`, `operations/run_window.py`, `gsd-run-window-1`. It reads the run's kept state (`artifact_store/resume_state.py`), never the run: the graph and its energy, the curves from the chain's trajectory, `closed_sheets` for its surface, the history of looks. `POST {do: 'run', job, press}` hands pause, go on and end to
+`operations/held_runs.py` if the build has it. A running seed's bar on its law's page and the word "evolving" on Home lead there.
+**A video so far** (`films.ask_so_far`, `film.Until`, `film.Chain.until`) is the seed run again to the exact move of that state. `film.graph_digest` of its last graph must be the saved one's; the row is `film-...-w<sweep>` and the file ends `_sweep<number>.mp4`. Everything that counts a seed's own video leaves these out (`films_of(..., so_far=False)`).
 
 ## Laws written by hand (`operations/hand_crafted.py`, `gsd-hand-crafted-1`, the Custom page, `main.py craft`; after 1139)
 
@@ -1005,6 +1013,10 @@ not one by one (`liken`). What was weighed at a place is remembered under what s
 bit: `rung_terminal.quiet` names the contract and the sweep it began at, the chain's row carries it (`quiet_from_sweep`), and the dex's check passes such a chain by where it compares move by move and still compares how it ends. A refused try is counted by its share, not drawn: what a record says it proposed and
 refused in that stretch is the expected number, what it took is exact.
 
+**Sooner, for a study that asks** (1150, `gsd-quiet-phase-2`, first asked by 203). What a change is taken to be worth was set when one cost 3 ms; the sheet engine makes it for a tenth of a millisecond or less at N=64, and a run of `a283415b` then spent two thirds of its time in moves the main engine refused before it went over. Under the second contract a
+change is worth 5 tries a node to N=90, a try a node for every 18 nodes to 256 and 40 above, up to a mean degree of 5 where a law counts the overlap of squares (denser graphs the sheet engine hands back) and 12 elsewhere; and a run below 256 nodes is not probed on its way, as no probe gives a number there. 24 runs of `a283415b` at N=64, twelve
+seeds from an empty and a random start, took 34 s in place of 125 s of a core, each of both on the lowest energy. The law of motion is the same, so what is expected of a run is too; its draws after its first look are others. `gsd-quiet-phase-1` is unchanged to the bit.
+
 **No run ends for standing still.** Under 199 and 200 a run ends once it took no move for as long as it had run before (`settled`, "quiet"). On `a283415b` at N=64 that ended 4 of 57 seeds, and 4 of 80 fresh ones, above the lowest energy its law allows, their next change due within about as many sweeps as they had waited. Under
 `limits.quiet_phase` such a run goes on, twice as far each time (`to_its_end`), while its graph has a move it can take and stands above that energy, to 7 x 10^13 tries: a wait costs nothing now. 48 of 48 fresh seeds from four starts then ended on it, in 3 to 28 s each, where the vector engine takes up to about half an hour (33 million sweeps).
 A graph with no move left ends at once, as before. The rule itself (`scaleflow/settled.py`) is frozen and unchanged: what goes on is decided in the layer around it.
@@ -1017,6 +1029,12 @@ its shape, and where all are seen and none has a move down the run is over. A sh
 bottle), and for a graph that is none how many links and nodes are off; how far its energy stands above the lowest; from which sweep on it stood there; and the seconds and changes of the quiet engine by its contract and build (`Effort`, kept in the saved state, so a run taken up on a later build names both). It stands in the chain's row as
 `run_report`, has no vote in a gate, a score or a class, and a reader that fails costs the run nothing. To N=1,024 and six links a node. **The lowest energy with chords** (`limits.lowest_by`, `gsd-floor-with-chords-1`; `degree_screen.floor_with_chords`): a law that pays for squares with a chord has at most as many of those as pairs of
 triangles on a link, which gives `ad81c988` its -11 a node. Only a run whose design asks counts it, since `scaleflow/settled.py` ends a run on that energy and no older study's run may end otherwise.
+
+**How far a law can go** (1150, `limits.law_edges`, `gsd-law-edges-1`; `research/edges_of_a_law.py` plans, `operations/law_edges.py` asks the fleet; the operator, 2026-12-24 22:22). For each law of the import folder, one after the other, at N=64. **What it does** is the word nine in ten of its seeds end with (8 from every start), told from the run's report: a flat closed sheet, closed
+spheres, a curved closed sheet; where nothing closes, from the edges, by `limit_sweep.ended`. A start that begins there is run and not counted. **Its edges**: every weight, the anchor's degree, beta, the share of swaps, the share of additions among additions and deletions, and locality are each moved alone, all steps of a side at once on 4 seeds a start; a value holds where half its seeds do it; the step
+in which it is lost is halved to a twenty-fifth of the value as drawn, and both sides are run on 8 seeds. **The fastest**: the best values of each parameter together, then steps of a fifth of the room round the best law so far, four rounds at the most while one gains a fifth; compared by the sweep from which a seed stood there, over the slowest quarter of seeds. The three best and the law as
+drawn on 16 seeds, the best and the law as drawn at N=256 on 4. **Then the edges at N=256** (`beside`), on half the seeds, beginning beside where they were at 64. Everything asked is an ordinary run in the push's campaign (`requested_by` "the edges of ..."), so what is owed is worked out anew from the runs themselves each pass and a stop loses nothing; the state document `law_edges` holds what was asked and why, and enters the log's `focus.json`. **A run that takes fifteen times the middle run
+of the law as drawn**, a minute at the least (five times and ten minutes at N=256), counts as not there and is ended, unrecorded, by itself; once half a law's seeds are not there, its other runs are ended too, and the edge says "not there in time". No study before 203 asks for any of it.
 
 **A ladder of its own** (1148, `campaigns[].ladder`, `dex.ladder`; `study_design.ladder_of`): sizes, seeds, `first_seed`, and `bought_to`, the last size the study buys by itself. A design that names none is unchanged. `listed.source: import` takes a listed law from the folder's `import/` by its hash, so the tree holds no law.
 
@@ -1091,6 +1109,12 @@ thumbnail specification; KDE's `ThumbnailCache::matches`). `films.kept_in` write
 `films.keep_every_film` writes it, when a slot starts, for a film renamed or changed since, and moves that file's time by a second, which is what makes an open window read it again. It is the one
 thing the fleet writes outside its folder, and only where the desktop has such a store already (`a_desktop_keeps_them`); a thumbnail that cannot be made is said in the film's row
 (`film.thumbnail_error`) and the film kept.
+
+**The videos of a law have a box of their own** (1150, `videosBox` in `candidate.html`; `films.offers`, `films.with_its_files`). What is in it is told by the names of the files in `video/` (`films.told_by_name`), so a file needs no row, and it is played from that file (`/api/focus/film?law=&file=`, only a name the list holds).
+`{do: 'film', law, every_seed: true}`, with `n` for one size, asks for each seed with no file, none on its way and no failure (`films.is_owed`); the page's stamp carries a digest of the law's files, so one that comes or goes is seen. A seed whose first run still goes on can be asked for: the film waits (`its_run_ends_first`) and
+`films.due` lets it go once the run has settled, or refuses it once the run is ended. More than three seeds of a start without a video are a number to open.
+
+**From 1150 the folder makes by itself only the films of each class's central law, once the dex has confirmed it** (`own_films.confirmed`): one settled seed from every start, at the largest size to N=1,024 where the most starts have settled. The Dex page still lists every even law. What follows is 1145's, for how they are taken and shared.
 
 **The films the folder makes by itself** (`operations/own_films.py`, 1145; the operator, 2026-12-24 03:32: "have these kind of chains show up in my dex and have videos generated for all their starts so we can confirm visually", and 03:43: "only for those that make it into the dex").
 A law is *even* at a size where runs of two of its starts or more settled there on one piece in which every node has the same number of links, the same from both, and one of them took a move to get there (`own_films.even`: the links from the run's edge count and largest degree, the one
@@ -1256,8 +1280,8 @@ them into every summary it rebuilds (`services/analyzer/main._rebuild_candidate`
 in); a summary written before is filled once where the dex writer already reads a law's chains for its claims
 (`dex_claims.probes_of_law`, `filled_starts`; `AnalysisStore.fill_rung_starts`): only a rung whose summary counts the
 same seeds, by a compare and set on the row read, no event and no rebuild queued, so nothing it fills reaches a
-decision. The view `rung_readings` (947) reads them, so the law page's "each start over N" and the bundle's
-`rung_readings` table hold rows. `two_chains.py` is frozen and is not edited; the module beside it reads it.
+decision. The view `rung_readings` (947) reads them, so the bundle's
+`rung_readings` table holds rows (the law page's table of each start over N went at 1150). `two_chains.py` is frozen and is not edited; the module beside it reads it.
 
 **The dex's readings carry each start** (`reporting/study_tables.rung_row`, `per_start`: start to quantity to
 [mean, standard error] for d_s, d_V, d_B, d_w, mean degree, giant fraction and reach, and since 1091 the curvature

@@ -1029,6 +1029,17 @@ def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None) -> 
     return None
 
 
+def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
+    from graph_scale_dynamics.operations import law_edges
+    for job_id in law_edges.waiting(repo):
+        job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
+        if job is not None:
+            if why is not None:
+                why["claim"] = "a run that looks for how far a law can go"
+            return job if _admitted(repo, owner, job, None) else None
+    return None
+
+
 def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
     from graph_scale_dynamics.operations import films, modes
     said = why if why is not None else {}
@@ -1036,7 +1047,7 @@ def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) 
     if job is not None:
         return job
     mode = modes.here(repo)
-    job = claim_carried_for_owner(repo, owner, said) if mode is None or mode["mode"] != modes.PUSH else None
+    job = (claim_carried_for_owner(repo, owner, said) or claim_edges_for_owner(repo, owner, said)) if mode is None or mode["mode"] != modes.PUSH else None
     if job is not None:
         return job
     allowed = None if mode is None else tuple(str(c) for c in mode["campaigns"])

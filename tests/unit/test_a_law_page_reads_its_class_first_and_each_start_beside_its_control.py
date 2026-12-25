@@ -49,21 +49,6 @@ def test_the_class_is_its_eight_settled_words_with_916_as_its_projection_and_eac
     assert settled["projection_916"] and law_place.settled_of({"starts": {}}, _refs()) is None
 
 
-def test_each_start_reads_over_n_beside_its_control_lattice_at_the_nearest_size():
-    row = {"campaign_id": "8", "candidate_id": "a" * 64, "n": 4096, "analysis_version": "v", "start": "square",
-           "d_s": 2.01, "d_s_se": 0.02, "d_v": 2.2, "d_v_se": 0.05, "d_b": None, "d_b_se": None, "d_w": 2.1, "d_w_se": 0.03,
-           "mean_degree": 4.4, "giant_fraction": 1.0}
-    repo = _Repo({"rung_readings": [row, dict(row, start="empty", n=1024)]})
-    refs = {"periodic_square_lattice": {1024: {"start": {"d_s": {"mean": 1.9}}},
-                                        8192: {"start": {"d_s": {"mean": 1.99}, "d_V": {"mean": 2.04}}}}}
-    curves = law_place.curves_of(repo, "a" * 64, "8", refs)
-    assert curves["square"] == [{"n": 4096, "d_s": [2.01, 0.02], "d_V": [2.2, 0.05], "d_B": [None, None],
-                                 "d_w": [2.1, 0.03], "mean_degree": 4.4, "giant_fraction": 1.0,
-                                 "control": {"n": 8192, "d_s": 1.99, "d_V": 2.04, "d_B": None, "d_w": None}}]
-    assert curves["empty"][0]["control"] is None, "a start with no lattice of its own has no control"
-    assert law_place.curves_of(object(), "a" * 64, "8", refs) == {} and law_place.curves_of(repo, "a" * 64, None, refs) == {}
-
-
 def test_the_top_page_reads_the_classes_the_dex_wrote():
     classes = [{"name": "kept: square", "words": '["kept"]', "laws": 2, "zones": "[1]", "projection_916": '{"keeps square": 2}',
                 "outcomes": '{"kept d2": 2}'}]

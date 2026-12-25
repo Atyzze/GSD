@@ -286,6 +286,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_202_criterion.json",
    "laws": 1,
    "status": "committed at 1148, not started"
+  },
+  {
+   "id": "203",
+   "notes": "the dex maps a law by itself (1150): the laws in the import folder, each run as drawn, then each parameter moved until what its seeds do is lost, then the fastest law between those edges; no blind draw; read by tools/study_203_reading.py, E1 to E4",
+   "design": "graph_scale_dynamics/resources/readings/study_203_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_203_criterion.json",
+   "laws": null,
+   "status": "committed at 1150, not started"
   }
  ]
 }

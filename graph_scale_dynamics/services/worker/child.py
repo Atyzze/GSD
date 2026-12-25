@@ -168,7 +168,7 @@ def _run(argv: list[str]) -> int:
         course_points, course.at_the_end(envelope, starts=start_graphs, before=last_look()),
         starts=start_graphs, late=course.late_of(envelope, start_graphs))
     envelope["engine"] = {"name": engine_name, "implementation_fingerprint": engine_fingerprint, random_sources.KEY_IN_RECORDS: random_sources.source_of(seed),
-                          **({quiet_phase.KEY: quiet_phase.CONTRACT} if quiet_phase.asked(one_shot) else {})}
+                          **({quiet_phase.KEY: one_shot[quiet_phase.KEY]} if quiet_phase.asked(one_shot) else {})}
     RUN_ENGINE.update(envelope["engine"])
     if quiet_phase.asked(one_shot):
         envelope["rung_terminal"][quiet_phase.RECORDED] = quiet

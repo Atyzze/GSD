@@ -20,12 +20,17 @@ class _Rows:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return [] if self.row is None else [self.row]
+
 
 class _Queue:
     def __init__(self, repo):
         self.repo = repo
 
     def execute(self, sql, args=()):
+        if not sql.startswith("SELECT job_id, n FROM jobs WHERE campaign_id=? AND candidate_id=?"):
+            return _Rows(None)
         campaign, law = str(args[0]), str(args[1])
         queued = self.repo.queued
         if queued is None or campaign != "11" or queued["candidate_id"] != law:

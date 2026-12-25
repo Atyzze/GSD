@@ -119,6 +119,46 @@ def test_a_change_is_worth_more_where_the_graph_is_dense_and_the_law_counts_squa
     assert all(later - at == P.stretch_from(64, at) for at, later in zip(looks, looks[1:], strict=False))
 
 
+def test_the_second_contract_takes_a_change_to_be_worth_less_and_the_first_stands():
+    for n, links in ((32, 64), (64, 128), (256, 512), (1024, 2048), (64, 640)):
+        for law in (SQUARES, NEARBY):
+            assert P.worth_a_change(law, n, links) == P.worth_a_change(law, n, links, P.CONTRACT) == P.tries_a_change(law, n, links)
+    sooner = {n: P.worth_a_change(SQUARES, n, 2 * n, P.SOONER) / n for n in (32, 64, 256, 1024)}
+    assert sooner[32] == sooner[64] == P.SOON_TRIES < sooner[256] < sooner[1024] < P.tries_a_change(SQUARES, 1024, 2048) / 1024
+    assert P.worth_a_change(SQUARES, 64, 200, P.SOONER) == P.tries_a_change(SQUARES, 64, 200), "a dense graph that the sheet engine hands back waits as before"
+    assert P.worth_a_change(NEARBY, 64, 200, P.SOONER) == 64 * P.SOON_TRIES
+
+
+def test_what_a_design_may_ask_for():
+    for contract in P.CONTRACTS:
+        assert P.asked({P.KEY: contract}) and P.problems({P.KEY: contract}) == [] and P.of_limits({"limits": {P.KEY: contract}}) == {P.KEY: contract}
+    assert not P.asked({}) and P.problems({P.KEY: "gsd-quiet-phase-9"})
+    with pytest.raises(ValueError):
+        P.asked({P.KEY: "gsd-quiet-phase-9"})
+
+
+def test_the_first_contract_s_policy_is_unchanged_and_the_second_reads_no_probe_that_refuses():
+    first, second = ({"limits": {P.KEY: contract}} for contract in P.CONTRACTS)
+    assert all(P.without_probes_none_reads(spec, n) == {} for spec, n in ((first, 64), (first, 1024), (second, 256), (second, 1024), ({}, 64), (None, 64)))
+    assert P.without_probes_none_reads(second, 64) == {"probe_share_along": 0.0}
+
+
+def test_a_run_of_the_second_contract_goes_over_at_its_first_look_and_can_be_cut_anywhere():
+    simulate = P.simulate_of(_engine(), {P.KEY: P.SOONER})
+    later = P.simulate_of(_engine(), {P.KEY: P.CONTRACT})
+
+    def made(run, sweeps, checkpoint=None):
+        return run(SQUARES, 64, 9001, target_sweeps=sweeps, resume_checkpoint=checkpoint, mean_degree_cap=32.0, only="empty")
+    whole = made(simulate, 9_000)
+    assert _quiet_points(whole)[0][P.SINCE] == 64 * P.FROM_SWEEPS
+    checkpoint = None
+    for cut in (700, 1_000, 1_001, 2_345, 6_100, 9_000):
+        part = made(simulate, cut, checkpoint)
+        checkpoint = part["sampling_checkpoint"]
+    assert _end(part) == _end(whole)
+    assert not _quiet_points(made(later, 1_500))
+
+
 def test_every_engine_makes_the_same_run(soon):
     ends = {name: _end(_run(SQUARES, 24, 9, 4_000, engine=name)) for name, held in R.available_engines().items() if held["available"]}
     assert len(ends) > 1 and all(end == ends[R.REFERENCE] for end in ends.values())

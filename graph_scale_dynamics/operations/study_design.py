@@ -373,7 +373,7 @@ def verify_level(design: dict, wanted=None) -> int:
     ladder = base + [int(n) for n in own["deep"]]
     asked = [int(v) for v in (wanted, (dex_entry(design) or {}).get("verify_to")) if v]
     level = max([max(base)] + asked)
-    return max(n for n in ladder if n <= level)
+    return max(n for n in ladder if n <= min(level, int(own.get(BOUGHT_TO) or level)))
 
 
 def ladder_to(spec: dict, design: dict, level: int) -> dict:
@@ -387,7 +387,7 @@ def ladder_to(spec: dict, design: dict, level: int) -> dict:
                   budgets={n: budgets.get(n, policy.work_budget(n)) for n in base_sizes + deep_sizes},
                   audit_fraction=float(policy.audit_fraction))
     spec["budgets"] = dict(spec.get("budgets") or {}, max_n=max(base_sizes + deep_sizes))
-    return spec
+    return bought_no_further(spec, ladder.get(BOUGHT_TO))
 
 
 def dex_campaign(repo, study: str, *, tree=None, log=print, level=None) -> str:
