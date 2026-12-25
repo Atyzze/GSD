@@ -3874,7 +3874,7 @@ const engineRan = (engine, shown, each, times_rust, more = {}) => ({ engine, sho
 checkAsync('the Engines page says what a bench costs before its press, races only what this host runs, and sets each engine against Rust', async () => {
   const SYS = sandbox.GSD_SYSTEM, E = sandbox.GSD_ENGINES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, posted = [], drawn = {}, ask = getElementById('enginesAsk'), found = ask.querySelector;
   ask.querySelector = (selector) => (drawn[selector] = drawn[selector] || {});
-  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, skipping: { said: 'they go on with a run', engines: [], asked: null }, random_source: { source: 'mt19937', said: 'where the numbers come from', sources: { mt19937: 'the Mersenne Twister', 'philox4x32-10': 'a counter' } }, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
+  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, skipping: { said: 'they go on with a run', programs: 'each a program of its own', engines: [], asked: null }, random_source: { source: 'mt19937', said: 'where the numbers come from', sources: { mt19937: 'the Mersenne Twister', 'philox4x32-10': 'a counter' } }, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
   let answer = base;
   SYS.getJson = async (url) => { if (url !== '/api/focus/engines') throw new Error(`the page asks ${url}`); return answer; };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { bench: { number: 3, sizes: body.sizes, laws: 78, let_go: 12 } }; };
@@ -3893,11 +3893,11 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
     needs('enginesResult', ['no bench has run in this folder yet']);
     needs('enginesHere', ['the reference', 'runs the fleet', 'every term', 'this processor lacks avx512f', '>philox4x32-10</span>', 'draws from <b>mt19937</b>: the Mersenne Twister']);
     needs('enginesSkipping', ['No study of this folder asks for them']);
-    const skipping = { said: 'they go on with a run', engines: [{ engine: 'gsd-quiet-moves', shown: 'Quiet', does: 'it holds every chance', laws: 'laws of its 13 terms', largest: 4096, lacks: [], available: true, fingerprint: 'q+1' }, { engine: 'gsd-babe-draws', shown: 'Babe draws', does: 'it picks its moves by what each costs', laws: 'a283415b (babe)', largest: 16777216, lacks: ['bmi2'], available: false, fingerprint: 'd+1' }] };
+    const skipping = { said: 'they go on with a run', programs: 'each a program of its own', engines: [{ engine: 'gsd-quiet-moves', shown: 'Quiet', written_in: 'C', runs: 'the first', does: 'it holds every chance', laws: 'laws of its 13 terms', largest: 4096, lacks: [], available: true, fingerprint: 'q+1' }, { engine: 'gsd-babe-draws', shown: 'Sampler', written_in: 'C with AVX-512', runs: 'its own', does: 'it picks its moves by what each costs', laws: 'a283415b (babe)', largest: 16777216, lacks: ['bmi2'], available: false, fingerprint: 'd+1' }] };
     answer = { ...base, skipping: { ...skipping, asked: { setting: 'gsd-quiet-phase-3', from_sweep: 1000, said: 'how' } } };
     await E.refresh();
-    needs('enginesSkipping', ['<b>Babe draws</b>', 'it picks its moves by what each costs', '16,777,216', 'this processor lacks bmi2', 'lets them take over (<b>gsd-quiet-phase-3</b>), from sweep 1,000 on at the soonest']);
-    if (said('enginesHere').includes('Babe draws')) throw new Error('an engine whose runs are others stands among those whose runs are the same to the bit');
+    needs('enginesSkipping', ['each a program of its own', '<b>Sampler</b></td><td>C with AVX-512</td>', '<td>its own</td>', 'it picks its moves by what each costs', '16,777,216', 'this processor lacks bmi2', 'lets them take over (<b>gsd-quiet-phase-3</b>), from sweep 1,000 on at the soonest']);
+    if (said('enginesHere').includes('Sampler')) throw new Error('an engine whose runs are others stands among those whose runs are the same to the bit');
     answer = { ...base, skipping: { ...skipping, asked: { setting: 'gsd-quiet-phase-4', from_sweep: 0, said: 'how' } } };
     await E.refresh();
     needs('enginesSkipping', ['from the first move on at the soonest']);

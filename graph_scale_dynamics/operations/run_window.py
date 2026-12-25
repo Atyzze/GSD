@@ -26,10 +26,10 @@ DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute o
 SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
         f"running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle. When it decides next is told ahead: {next_decision.SAID}")
-ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
-           "gsd-sheet-moves": ("sheet", "the quiet engine's runs, for graphs of 256 nodes at the most, in the processor's widest registers"),
-           "gsd-babe-moves": ("tally", "the quiet engine's runs: it counts the pairs of links far from each other by what they cost instead of listing each, so a change costs far less on a large graph"),
-           "gsd-babe-draws": ("sampler", "it picks moves at random by what each costs instead of weighing them all, so nearly all the refused ones are never tried and a change costs about the same at any size")}
+ENGINES = {"gsd-quiet-moves": ("quiet", "it weighs every move the graph can take and makes only those that are taken: slow, but for any processor"),
+           "gsd-sheet-moves": ("sheet", "it weighs the whole graph anew after each change, 32 exchanges at a time in the processor's widest registers: the fastest on the smallest graphs, too much work on larger ones"),
+           "gsd-babe-moves": ("tally", "it counts the pairs of links far from each other by what they cost instead of listing each, and weighs again only what stands near a change, so a large graph costs it far less"),
+           "gsd-babe-draws": ("sampler", "it picks moves at random by what each costs instead of weighing them all, so nearly all the refused ones are never tried and a change costs about the same at any size: the fastest on larger graphs")}
 STUDY_S = "the study's engine: it makes every move, the refused ones too"
 BEGINS = "every run begins with the study's engine"
 LEAVES_OUT = "so few of its moves were taken that the refused ones are left out from here on"

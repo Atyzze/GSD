@@ -40,14 +40,27 @@ def test_an_engine_this_processor_cannot_run_is_listed_with_what_it_lacks(monkey
     assert rows["gsd-babe-draws"]["lacks"] == ["bmi2"] and not rows["gsd-babe-draws"]["available"] and rows["gsd-sheet-moves"]["lacks"] == [] and rows["gsd-quiet-moves"]["lacks"] == []
 
 
-def test_a_fingerprint_changes_with_the_engine_s_source(tmp_path):
-    source, core = tmp_path / "one.c", tmp_path / "core.c"
-    source.write_text("one")
-    core.write_text("core")
-    engine = SimpleNamespace(CONTRACT="gsd-an-engine-1", SOURCE=source, CORE=core)
+def test_a_fingerprint_changes_with_the_engine_s_source_and_with_every_source_it_includes(tmp_path):
+    source, core, deeper = (tmp_path / name for name in ("one.c", "core.c", "deeper.c"))
+    source.write_text('#include <math.h>\n#include "core.c"\n')
+    core.write_text('#include "deeper.c"\n#include "one.c"\n')
+    deeper.write_text("int one;")
+    engine = SimpleNamespace(CONTRACT="gsd-an-engine-1", SOURCE=source)
     first = K.fingerprint(engine)
-    core.write_text("another")
-    assert first.startswith("gsd-an-engine-1+") and K.fingerprint(engine) != first
+    deeper.write_text("int another;")
+    assert first.startswith("gsd-an-engine-1+") and K.fingerprint(engine) != first and K.sources(source) == [source, core, deeper]
+    assert [[path.name for path in K.sources(engine.SOURCE)] for engine in ENGINES] == [["quiet_moves.c"], ["sheet_moves.c", "quiet_moves.c"], ["babe_moves.c", "quiet_moves.c", "babe_core.c"], ["babe_draws.c"]]
+
+
+def test_the_page_says_what_each_is_written_in_and_whose_runs_it_makes():
+    rows = K.here()
+    assert [("AVX-512" in row["written_in"]) for row in rows] == ["avx512f" in getattr(engine, "NEEDS", ()) for engine in ENGINES] == [False, True, True, True]
+    assert [row["runs"] for row in rows] == [K.THE_FIRST, K.THE_SAME, K.THE_SAME, K.ITS_OWN] and "not a part of an engine above" in K.reading(_repo())["programs"]
+    law = {"dsl_version": 1, "init": "empty", "terms": [{"op": op, "params": params, "coeff": {"c0": c0, "scale": "one"}} for op, params, c0 in (("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0))],
+           "dynamics": {"kind": "equilibrium", "beta": 4.0, "sweeps": 250, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}}}
+    if not sheet_moves.lacking(needs=babe_draws.NEEDS):
+        quiet, sheet, tally, sampler = (engine.run(law, 48, [], 9, moves_to=1e9, most=60, seconds=60.0, log=True)["log"] for engine in ENGINES)
+        assert quiet == sheet == tally and len(quiet) == 60 and [one[0] for one in sampler] != [one[0] for one in quiet]
 
 
 def test_the_page_says_whether_the_folder_s_study_asks_for_them_and_from_when():
