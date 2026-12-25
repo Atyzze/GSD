@@ -1,4 +1,4 @@
-# The next build is 1152
+# The next build is 1153
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,9 +11,9 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1152 and on: the laws that fold sheets, first faster, then mapped whole
+## 1153 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). **Next: `babe_draws` asked for by a study at 1,024 nodes and more, and the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64).
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). 1152: study 204, `a283415b` at six temperatures to 4,096 nodes, its larger runs drawn by `babe_draws`. **Next: a law whose cold grows with the logarithm of the size (a weight's scale), so one law holds its sheet at every size; the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64), and an engine that draws its moves.
 
 The operator, 2026-12-24 17:09: "thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped first". So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles:
 `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
@@ -65,6 +65,7 @@ In this order, and first how the study stands against its criterion:
 
 | study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |
 |---|---|---|
+| 204 (1152) | 203 without the map: `a283415b` at six temperatures, 4 seeds from every start at N=64 to 4,096, `limits.quiet_phase` the third contract | H1 to H4: no sheet at 1,024 at beta 4, one at a colder, a sheet put there stays |
 | 203 (1150) | 202 without its batches, with `limits.law_edges`, the dex's own runs to N=256 | E1 to E4: the law as drawn, its edges against paper, the fastest law |
 | 202 (1148) | 201 with one law from `import/`, no draw, 64 seeds in eight batches to N=256 and three to 1,024, `limits.run_report` and `limits.lowest_by` | B1 to B5: a closed sheet of squares, one a seed, by the sweep named |
 | 201 (1146) | 200 with `limits.quiet_phase`, no hand-fed laws, a search seed of its own | Q1 to Q4: as Y1 to Y4, Q3 only of runs that never went quiet |

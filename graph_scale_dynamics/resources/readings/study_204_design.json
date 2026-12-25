@@ -1,26 +1,24 @@
 {
  "contract": "gsd-study-design-1",
  "study": "204",
- "name": "study 204, babe at larger sizes: study 203's map of each law put into the import folder, and beside it the law as drawn from every start to N=4,096, the runs above 256 nodes made by the engine that draws its moves. No law is drawn blind",
- "question": "What does a283415b, which folds itself into closed sheets of squares at N=64 and 256, end as at N=1,024 and 4,096, from nothing, from a random graph and from six lattices? And, as in 203, how far can each of its parameters be moved before what it does is lost, and which law between those edges does it soonest?",
+ "name": "study 204, the sheet at larger sizes: a283415b at its own temperature and at five colder ones, from every start at N=64 to 4,096, 4 seeds each. No law is drawn blind",
+ "question": "a283415b folds itself into closed sheets of squares at N=64 and 256. Does it at N=1,024 and 4,096, from nothing, from a random graph and from six lattices; and does it have to be colder there, and by how much?",
  "decided": {
-  "why_now": "the operator, 2026-12-24 23:34: \"is there no way to get benefits at 1024 then? kinda feels weak that that agent settled on speeding up 256 but not 1024 and beyond\"; 2026-12-25 01:00: a build \"that has all the new goodies in it\". 203's words on the map stand as they are",
-  "law": "whatever lies in the import folder, one law after the other in the order the folder holds them. The first is meant to be a283415b's file, as its page saves it. The program puts none there",
+  "why_now": "the operator, 2026-12-24 23:34: \"is there no way to get benefits at 1024 then? kinda feels weak that that agent settled on speeding up 256 but not 1024 and beyond\"; and of 2026-12-24 21:31, the wish to see the probes read two dimensions in what is grown from nothing. The engine that makes these runs possible was made in the night after (research/babe_draws.py)",
+  "laws": "six, in study_204_laws.json: a283415b at beta 4 as drawn, and at 4.5, 5, 5.5, 6 and 7. Nothing else differs",
+  "why_colder": "a pilot on the engine alone, N=1,024 from nothing, one seed each: at beta 4 its energy a node came down to -3.70 by 3 x 10^7 sweeps and stood there to 5 x 10^8, where the sheet has -4 and a sheet put there stays at -3.996 for 9 x 10^9 sweeps; at beta 4.5 it was at -3.87 and still falling. At N=4,096 and beta 4 it stood at -3.40. On paper: a fault costs the same at any size, and the pairs of links that can make one grow as the square of the number of nodes, so what holds the sheet has to grow as the logarithm of it: by 2 ln 4 over a fault's price for every step of the ladder, about a half in beta for a price of 4 to 6",
   "blind": "none: a law budget of 0 pauses the blind campaign at its start",
-  "how": "limits.law_edges (operations/law_edges.py, research/edges_of_a_law.py), at N=64 and then at N=256. At 64: the law as drawn on 8 seeds from every start; the word nine in ten of them end with, told from the links (a flat closed sheet, closed spheres, a curved closed sheet) or, where they close nowhere, from the edges (empties, pieces, strings, a web, at the cap); a start that begins there is run and left out of the count. Then every parameter by itself, four steps out each way at once on 4 seeds from every start, a law none of whose first six seeds does it left at once, the step in which half the seeds or more end otherwise halved until it is a twenty-fifth of the value as drawn, and both sides of the edge on 8 seeds",
-  "in_time": "a run that takes fifteen times what the middle run of the law as drawn takes, and a minute at the least, counts as not there (at N=256 five times, and ten minutes); it is ended then, and nothing is recorded of it, so that no such run holds a worker; once half a law's seeds are not there, its other runs are ended too. So an edge says where the end is lost or comes too late, and which of the two is told beside it. It is not said of such a run that it never gets there",
-  "fastest": "the best value of each parameter together, two and more at a time; then steps of a fifth of the room round the best law so far, four rounds at the most, while a round gains a fifth. What is compared is the sweep from which a seed stood there, over the slowest quarter of the seeds (their geometric mean), of laws nine in ten of whose seeds do it. The three best and the law as drawn on 16 seeds, then the best and the law as drawn at N=256 on 4",
-  "seeds": "counted up from 0, the same numbers for every law (the operator, 2026-12-24 23:28: \"Why are they simply not counting up from 0\"). The law as drawn is also run by the dex on 3 seeds, 16 to 18, at N=64, 256, 1,024 and 4,096, so that the two never wait for the same run",
+  "edges": "none: 203 maps the law. The two are studies of their own and may run one after the other",
+  "seeds": "4 a law, start and size, counted up from 0. A law put in the import folder gets seeds 4 to 6",
   "starts": "all eight, each a run of its own",
-  "lengths": "201's: each seed one run to its own end, none ended for standing still above the lowest energy, but for what in_time says",
+  "lengths": "201's: each seed one run to its own end, none ended for standing still above the lowest energy",
   "report": "limits.run_report, as in 202",
   "lowest": "limits.lowest_by, as in 202",
   "gates": "none stops a law",
-  "engine": "203's to N=256. Above it, for a283415b and the laws that differ from it in what a degree costs, at beta 3.75 or colder, a run is made without its refused moves from its first look on, at 1,000 sweeps (gsd-quiet-phase-3, services/worker/drawn_stretches.py): by the engine that draws its moves with random numbers of its own (research/babe_draws.py), or by the one that weighs every change (research/babe_moves.py) where nearly all it draws would be refused; which of the two is told from the graph at each look. Both take every move at the study's engine's own chance, shown move by move on small graphs. The other laws of the map have no such engine above 256 nodes and are not run there",
+  "engine": "203's to N=256. Above it a run is made without its refused moves from its first look on, at 1,000 sweeps (gsd-quiet-phase-3, services/worker/drawn_stretches.py): by the engine that draws its moves with random numbers of its own (research/babe_draws.py), or by the one that weighs every change (research/babe_moves.py) where nearly all it draws would be refused; which of the two is told from the graph at each look. Both take every move at the study's engine's own chance, shown move by move on small graphs",
+  "sizes": "64 to 4,096. N=16,384 is a press on the law's page, once 4,096 has been read",
   "by_hand": "a press on a law's page or the Custom page runs before everything else",
-  "films": "as in 201",
-  "larger": "once a law is mapped at N=64 its edges are looked for again at N=256, beginning beside where they were, on 2 seeds from every start and 4 at an edge: whether they move with the size. The laws of the import folder are all mapped at 64 first. Its runs at N=256 wait until the law as drawn has its own to N=4,096 under way",
-  "sizes": "N=4,096 is the last by itself; more seeds and N=16,384 are a press on the law's page"
+  "films": "as in 201"
  },
  "axes": {
   "zero_temperature": "drawn",
@@ -219,8 +217,7 @@
   "one_run": "gsd-one-run-1",
   "quiet_phase": "gsd-quiet-phase-3",
   "run_report": "gsd-run-report-1",
-  "lowest_by": "gsd-floor-with-chords-1",
-  "law_edges": "gsd-law-edges-1"
+  "lowest_by": "gsd-floor-with-chords-1"
  },
  "starts_reading": {
   "hold_structure": true
@@ -344,6 +341,132 @@
      ]
     ],
     "let_through_once": true
+   }
+  },
+  {
+   "label": "a283415b at six temperatures, 4 seeds from every start at N=64, 256, 1,024 and 4,096",
+   "kind": "listed",
+   "draw_engine": {
+    "gate_from": [],
+    "gate_shares": [
+     [
+      "cut",
+      1.0
+     ],
+     [
+      "disconnected",
+      1.0
+     ],
+     [
+      "empty",
+      1.0
+     ],
+     [
+      "kept_shape",
+      1.0
+     ],
+     [
+      "no_finite_dimension",
+      1.0
+     ],
+     [
+      "no_giant_component",
+      1.0
+     ],
+     [
+      "no_plateau",
+      1.0
+     ],
+     [
+      "no_reading",
+      1.0
+     ],
+     [
+      "no_second_rung",
+      1.0
+     ],
+     [
+      "no_steady_chain",
+      1.0
+     ],
+     [
+      "not_promising",
+      1.0
+     ],
+     [
+      "nothing_read",
+      1.0
+     ],
+     [
+      "reading_lost",
+      1.0
+     ],
+     [
+      "repeats_a_known_result",
+      1.0
+     ],
+     [
+      "starts_alike",
+      1.0
+     ],
+     [
+      "starts_apart_by_history",
+      1.0
+     ],
+     [
+      "starts_apart_twice",
+      1.0
+     ],
+     [
+      "starts_shape_unread",
+      1.0
+     ],
+     [
+      "too_dense",
+      1.0
+     ],
+     [
+      "unsettled",
+      1.0
+     ],
+     [
+      "unsettled_twice",
+      1.0
+     ]
+    ],
+    "let_through_once": false
+   },
+   "limits": {
+    "proved_starts_run_short": false
+   },
+   "ladder": {
+    "base": [
+     64,
+     256,
+     1024,
+     4096
+    ],
+    "deep": [],
+    "seeds": 4,
+    "first_seed": 0,
+    "budgets": [
+     [
+      64,
+      100000000000
+     ],
+     [
+      256,
+      7000000000000
+     ],
+     [
+      1024,
+      900000000000
+     ],
+     [
+      4096,
+      1800000000000
+     ]
+    ]
    }
   }
  ],
@@ -469,7 +592,7 @@
    ],
    "deep": [],
    "seeds": 3,
-   "first_seed": 16,
+   "first_seed": 4,
    "budgets": [
     [
      64,
@@ -487,8 +610,12 @@
      4096,
      1800000000000
     ]
-   ],
-   "bought_to": 4096
+   ]
   }
+ },
+ "listed": {
+  "source": "graph_scale_dynamics/resources/readings/study_204_laws.json",
+  "laws": 6,
+  "laws_sha256": "12d143d8b8cbc975dd6b0e3744a0d7be83fb5ad747c429dbf775f1c259291322"
  }
 }

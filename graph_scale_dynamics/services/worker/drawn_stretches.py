@@ -7,6 +7,7 @@ import time
 import numpy as np
 
 from graph_scale_dynamics.engine import engine as E
+from graph_scale_dynamics.observability.course import KINDS
 from graph_scale_dynamics.research import babe_draws as D
 from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.services.worker import quiet_phase as P
@@ -15,7 +16,6 @@ ABOVE, LARGEST = 256, B.LARGEST
 DRAWS_A_CHANGE = 5000
 AT_A_TIME, SECONDS_AT_A_TIME = 1 << 16, 2.0
 BY, BY_DRAWS, BY_LISTS = "by", "draws", "lists"
-KINDS = ("add", "delete", "swap")
 STEP = np.array([1 if name.startswith("added") else -1 if name.startswith("deleted") else 0 for name in D.KINDS])
 OF_KIND = np.array([0 if name.startswith("added") else 1 if name.startswith("deleted") else 2 for name in D.KINDS])
 SAID = (f"for graphs of more than {ABOVE} nodes, to {LARGEST:,}, a run of a law the babe engines cover is made without its refused moves from its first look on, whatever they cost. At each look it is told which engine goes on: the one that draws its moves with random numbers "

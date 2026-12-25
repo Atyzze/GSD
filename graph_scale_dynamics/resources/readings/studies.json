@@ -294,6 +294,14 @@
    "criterion": "graph_scale_dynamics/resources/readings/study_203_criterion.json",
    "laws": null,
    "status": "committed at 1150, not started"
+  },
+  {
+   "id": "204",
+   "notes": "the sheet at larger sizes (1152): a283415b at beta 4 and at five colder ones, 4 seeds from every start at N=64 to 4,096, the runs above 256 nodes made by the engine that draws its moves; read by tools/study_204_reading.py, H1 to H4",
+   "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
+   "criterion": "graph_scale_dynamics/resources/readings/study_204_criterion.json",
+   "laws": 6,
+   "status": "committed at 1152, not started"
   }
  ]
 }
