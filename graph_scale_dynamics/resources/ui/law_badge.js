@@ -148,6 +148,7 @@
     if (!told) return ['', 'What was seen of it: not read yet', 'What the runs of this law ended as is still to come.'];
     if (told.ends) return [`${runsOf(told.ends.runs)}, N=${many(told.ends.n)}`, `Seen in ${runsOf(told.ends.runs)}`, `Graphs of ${many(told.ends.n)} dots. Read again each time a run of this law ends. Runs that began as a square grid are left out.`];
     if (told.ended) return [`${runsOf(told.ended.runs)}, N=${many(told.ended.n)}`, `${runsOf(told.ended.runs)} ended`, 'What they ended as was not looked at by their links, so no shape stands here.'];
+    if (told.grid) return ['only from the grid yet', `${runsOf(told.grid)} ended, all from the grid`, 'They began as a square grid, which is a closed sheet already. So they are not counted here.'];
     return told.begun ? ['no run ended yet', 'No run ended yet', 'A run of this law is under way here. What it ends as will stand here.'] : ['no run yet', 'No run yet', 'No run of this law has ended in this folder.'];
   }
   function shapesHtml(told, x) {
@@ -197,7 +198,7 @@
   function again(part) { const law = part.getAttribute('data-badge-seen'); part.setAttribute('aria-label', seenWords(law)); part.innerHTML = seenHtml(law, wideOf(part)); }
   function toldOf(answer) {
     const ran = (answer && answer.ran) || null, sizes = Object.entries((ran && ran.ended) || {}).map(([n, runs]) => ({ n: +n, runs: +runs })).filter((one) => one.runs > 0).sort((a, b) => b.n - a.n), ends = endsOf(answer && answer.surfaces);
-    return ends || ran ? { ends, ended: sizes.find((one) => one.runs >= ENOUGH) || sizes.sort((a, b) => b.runs - a.runs || b.n - a.n)[0] || null, begun: !!(ran && +ran.under_way) } : null;
+    return ends || ran ? { ends, ended: sizes.find((one) => one.runs >= ENOUGH) || sizes.sort((a, b) => b.runs - a.runs || b.n - a.n)[0] || null, grid: ran ? +ran.from_the_grid || 0 : 0, begun: !!(ran && +ran.under_way) } : null;
   }
   function know(law, answer) { const found = toldOf(answer); if (law && found) keep(TOLD, law, found); return !!(law && found); }
   function tellAll(answers) {
@@ -220,7 +221,7 @@
     return Object.entries(own).filter(([, value]) => value).map(([name, value]) => `${name}:${value.replaceAll('"', "'")}`).join(';');
   }
   function copied(svg) {
-    const copy = svg.cloneNode(true), own = [...svg.querySelectorAll('*')]; [...copy.querySelectorAll('*')].forEach((node, at) => { const place = node.getAttribute('transform'), style = painted(getComputedStyle(own[at])); node.gone = node.matches('[data-badge-do], .hit, .grip, .knob, .ring, .handle'); for (const { name } of [...node.attributes]) if (/^(class|role|tabindex|href|pointer-events|data-.*|aria-.*)$/.test(name)) node.removeAttribute(name); node.setAttribute('style', style); if (place) node.setAttribute('transform', place); });
+    const copy = svg.cloneNode(true), own = [...svg.querySelectorAll('*')]; [...copy.querySelectorAll('*')].forEach((node, at) => { const place = node.getAttribute('transform'), style = painted(getComputedStyle(own[at])); node.gone = node.matches('[data-badge-do], .hit, .grip, .knob, .ring, .handle'); for (const { name } of [...node.attributes]) if (PAINT.includes(name) || /^(class|role|tabindex|href|pointer-events|data-.*|aria-.*)$/.test(name)) node.removeAttribute(name); node.setAttribute('style', style); if (place) node.setAttribute('transform', place); });
     [...copy.querySelectorAll('*')].filter((node) => node.gone).forEach((node) => node.remove());
     copy.querySelectorAll('a').forEach((link) => { const group = document.createElementNS('http://www.w3.org/2000/svg', 'g'); group.append(...link.childNodes); link.replaceWith(group); });
     return [...copy.childNodes].map((node) => new XMLSerializer().serializeToString(node)).join('');
@@ -239,7 +240,7 @@
     const canvas = document.createElement('canvas'); canvas.width = Math.round(wide * scale); canvas.height = Math.round(tall * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     return new Promise((done, failed) => canvas.toBlob((blob) => blob ? done(blob) : failed(new Error('the browser made no picture')), 'image/png'));
   }
-  function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
+  function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.addEventListener('click', (event) => event.stopPropagation()); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
   function fileOf(law, spec) { const given = !spec && window.GSD_BADGE.file && window.GSD_BADGE.file(law); return given || `${JSON.stringify(spec ? { ...(law ? { law } : {}), spec } : { law, spec: SPECS.get(law) }, null, 2)}\n`; }
   const KINDS = [['law', 'The law alone'], ['seen', 'With what was seen, dated today']];
   const choices = () => `<div class="law-ways">${KINDS.map(([kind, words]) => `<span>${words}</span>${['png', 'svg'].map((type) => `<button type="button" data-badge-way="${kind}.${type}" aria-label="${esc(`${words}, as ${type.toUpperCase()}`)}">${type.toUpperCase()}</button>`).join('')}`).join('')}</div>`;
@@ -313,6 +314,7 @@
     });
     document.addEventListener('scroll', (event) => { if (event.target !== document) hide(); }, { capture: true, passive: true });
   }
+  if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => { if (!pinned) hide(); });
   if (typeof window.addEventListener === 'function') window.addEventListener('gsd:names', () => { if (typeof document.querySelectorAll === 'function') document.querySelectorAll(SEEN).forEach(again); });
 
   const SCALES = { one: 'the same at every N', log_N: '\u00d7 ln N', inv_log_N: '/ ln N', inv_N: '/ N', inv_sqrt_N: '/ \u221aN', power: '\u00d7 N^p' };
