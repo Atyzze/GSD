@@ -45,8 +45,8 @@ def test_the_time_to_the_next_decision_is_told_at_the_pace_since_the_last_one():
     history = [{"cumulative_sweeps": 1000, "passed": False, "wall_seconds_so_far": 100.0, "failures": []}, {"cumulative_sweeps": 2000, "passed": True, "wall_seconds_so_far": 110.0, "failures": []}]
     saved = {"n": 10, "history": history, "multiplier": 16, "consecutive": 1, "cap": None, "moves": 30_000, "seconds": 115.0}
     found = W.decisions_of(saved, {"dynamics": {"sweeps": 250}}, {"required_consecutive_passes": 3})
-    assert found["next"] == {"sweeps": 4000, "then": 8000, "running": 1, "left_seconds": 5.0} and [row["running"] for row in found["rows"]] == [0, 1]
-    assert W.decisions_of(dict(saved, moves=20_000, seconds=110.0), {"dynamics": {"sweeps": 250}}, {})["next"]["left_seconds"] == 20.0, "saved at a decision, at the pace of the stretch before it"
+    assert {key: found["next"][key] for key in ("sweeps", "then", "running", "left_seconds", "gone_seconds", "since")} == {"sweeps": 4000, "then": 8000, "running": 1, "left_seconds": 5.0, "gone_seconds": 5.0, "since": {"sweeps": 2000, "seconds": 110.0}} and [row["running"] for row in found["rows"]] == [0, 1]
+    assert W.decisions_of(dict(saved, moves=20_000, seconds=110.0), {"dynamics": {"sweeps": 250}}, {})["next"]["left_seconds"] < 20.0, "saved at a decision, by the stretches before it, whose sweeps cost less and less"
 
 
 def test_the_words_a_run_leaves_of_what_still_changed_are_told_a_node_and_in_plain_words():

@@ -11,6 +11,8 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
+from graph_scale_dynamics.operations import next_decision
+
 CONTRACT = "gsd-run-window-2"
 AT_ONCE, EVERY_PAIR_TO, READ_TO = 1024, 4096, 65536
 POINTS = 320
@@ -23,7 +25,7 @@ NOT_IN_THIS_BUILD = "one run cannot be paused or ended by itself in this build y
 DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute or two at 65,536"
 SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
-        "running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle")
+        "running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle. When it decides next is told ahead: {next_decision.SAID}")
 ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
            "gsd-sheet-moves": ("sheet", "the quiet engine's runs, for graphs of 256 nodes at the most, in the processor's widest registers"),
            "gsd-babe-moves": ("babe", "the quiet engine's runs, for the law a283415b and those beside it: after a change only what stands near it is weighed again"),
@@ -43,6 +45,8 @@ _GRAPHS: OrderedDict[tuple, dict] = OrderedDict()
 _SURFACES: OrderedDict[tuple, dict] = OrderedDict()
 _LAID: OrderedDict[tuple, dict] = OrderedDict()
 _BUSY: set[tuple] = set()
+_SAVES: OrderedDict[str, OrderedDict] = OrderedDict()
+RUNS_FOLLOWED, SAVES_KEPT = 64, 512
 
 
 def _kept(shelf: OrderedDict, key: tuple, read):
@@ -258,7 +262,7 @@ def why_of(row: dict, n: int) -> str:
     return "; ".join(dict.fromkeys(said))
 
 
-def decisions_of(saved: dict, spec: dict, asked: dict | None = None) -> dict:
+def decisions_of(saved: dict, spec: dict, asked: dict | None = None, past=()) -> dict:
     n, declared, needs = int(saved["n"]), int((spec.get("dynamics") or {}).get("sweeps") or 1), max(1, int((asked or {}).get("required_consecutive_passes") or 1))
     multiplier, rows, running = int(saved["multiplier"]), [], 0
     for row in saved["history"]:
@@ -267,10 +271,30 @@ def decisions_of(saved: dict, spec: dict, asked: dict | None = None) -> dict:
     if not multiplier:
         return {"rows": rows, "needs": needs, "next": None}
     coming, at, spent = declared * multiplier, saved["moves"] / n, float(saved["seconds"])
-    since = next(((row["sweeps"], row["seconds"]) for row in reversed(rows) if row["sweeps"] < at and row["seconds"] < spent), (0, 0.0))
-    pace = (at - since[0]) / (spent - since[1]) if spent > since[1] else 0.0
-    last = saved.get("cap") is not None and multiplier >= int(saved["cap"])
-    return {"rows": rows, "needs": needs, "next": {"sweeps": coming, "then": None if last else 2 * coming, "running": int(saved["consecutive"]), "left_seconds": round(max(0.0, coming - at) / pace, 1) if pace > 0 else None}}
+    told = next_decision.told(rows, at, spent, coming, past) or {}
+    pace, last = told.pop("pace", None), saved.get("cap") is not None and multiplier >= int(saved["cap"])
+    return {"rows": rows, "needs": needs, "next": {"sweeps": coming, "then": None if last else 2 * coming, "running": int(saved["consecutive"]), "left_seconds": None, **told, "picture": picture_after(saved, at, coming, pace)}}
+
+
+def picture_after(saved: dict, at: float, coming: float, pace: float | None) -> dict | None:
+    from graph_scale_dynamics.scaleflow.one_shot import SAVE_EVERY_UNITS
+    counted = [(0, 0), *((int(row.get("cumulative_sweeps") or 0), int(row.get("work_units") or 0)) for row in saved["history"])][-2:]
+    if not pace or len(counted) < 2 or counted[1][0] <= counted[0][0] or counted[1][1] <= counted[0][1]:
+        return None
+    apart = SAVE_EVERY_UNITS * (counted[1][0] - counted[0][0]) / (counted[1][1] - counted[0][1])
+    return {"sweeps": round(min(coming, at + apart)), "left_seconds": round((min(coming, at + apart) - at) / pace, 1), "every_seconds": round(apart / pace, 1), "with_the_decision": at + apart >= coming}
+
+
+def saves_seen(job_id: str, at: float, spent: float) -> list[tuple[float, float]]:
+    with _LOCK:
+        held = _SAVES.setdefault(str(job_id), OrderedDict())
+        _SAVES.move_to_end(str(job_id))
+        held[at] = spent
+        while len(held) > SAVES_KEPT:
+            held.popitem(last=False)
+        while len(_SAVES) > RUNS_FOLLOWED:
+            _SAVES.popitem(last=False)
+        return list(held.items())
 
 
 def engine_said(contract: str) -> dict:
@@ -408,7 +432,7 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, hav
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
     key = (run["job_id"], saved["graph"])
-    return dict(out, graph=graph_of(saved, n, key, have), curves=curves(saved["trajectory"], n, saved), decisions=decisions_of(saved, spec, asked_of(run)), engines=engines_of(saved, studys_engine(repo, run)))
+    return dict(out, graph=graph_of(saved, n, key, have), curves=curves(saved["trajectory"], n, saved), decisions=decisions_of(saved, spec, asked_of(run), saves_seen(run["job_id"], saved["moves"] / n, float(saved["seconds"]))), engines=engines_of(saved, studys_engine(repo, run)))
 
 
 def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:
