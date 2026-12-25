@@ -79,7 +79,8 @@ function overview(more) {
     const rows = () => page.evaluate(() => document.querySelectorAll('#explorerBody tbody tr').length);
     await page.waitForFunction((laws) => document.querySelectorAll('#explorerBody tbody tr').length === laws, LAWS, { timeout: 30000 });
     await page.evaluate(() => { document.querySelectorAll('#explorerBody tbody tr').forEach((tr) => { tr.__first = true; }); });
-    await page.waitForTimeout(400);
+    const AT_REST_MS = 2500;
+    await page.waitForTimeout(AT_REST_MS);
     const lists = () => asked.filter((where) => /exploration=1/.test(where)).length;
     const feeds = () => asked.filter((where) => /explorer\/changes/.test(where)).length;
     expect(lists() === 1, `the whole list was asked ${lists()} times to open the page`);

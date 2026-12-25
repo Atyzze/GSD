@@ -69,7 +69,7 @@ def opening(spec: dict, n: int, seed: int, given: dict, sweeps: int) -> list[dic
     out = []
 
     def seen(at, state, energy, proposed, accepted) -> None:
-        out.append({"sweeps": at / n, "edges": np.array(state.edge_list, dtype=np.int64).reshape(-1, 2), "energy": float(energy),
+        out.append({"sweeps": at / n, "edges": np.array(state.edge_list, dtype=np.int64).reshape(-1, 2), "energy": float(energy), "swaps": int((accepted or {}).get("swap") or 0),
                     **{side: sum(int(v) for v in (held or {}).values()) for side, held in (("proposed", proposed), ("accepted", accepted))}})
 
     runner, draws, name = runner_of(seed)

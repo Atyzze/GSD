@@ -30,7 +30,7 @@
   const W = 460, H = 180, PAD = { l: 58, r: 14, t: 26, b: 24 };
   const BAND = { study: '#5b6672', 'gsd-quiet-moves': '#3987e5', 'gsd-babe-draws': '#d95926', 'gsd-sheet-moves': '#199e70', 'gsd-babe-moves': '#9085e9' }, SEVERAL = '#7d6a9c';
   const SHOWN = 6, GLIDE_MS = 700;
-  let last = null, said = '', busy = false, hovered = null, every = false, wide = 900, stood = null, gliding = 0;
+  let last = null, said = '', busy = false, hovered = null, every = false, wide = 900, stood = null, gliding = 0, asked = null;
   const painted = new WeakMap();
 
   const ago = (utc) => { const at = S.parseUtc(utc); return at == null ? '?' : time(Math.max(0, (Date.now() - +at) / 1000)); };
@@ -164,7 +164,7 @@
   function draw() {
     const p = last, host = document.getElementById('runPage'); if (!p) return;
     document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
-    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<div class="run-law" data-key="badge">${window.GSD_BADGE.html(p.spec, { title: p.name })}</div>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
+    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<div class="run-law" data-key="badge">${window.GSD_BADGE.html(p.spec, { title: p.name, law: p.law })}</div>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
     measured();
     paintGraph(p); S.playOn(host.querySelector('.videos-all'));
     host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
@@ -195,6 +195,10 @@
     const next = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}${held ? `&have=${encodeURIComponent(held.drawn)}` : ''}`);
     if (next.graph && next.graph.same && held) Object.assign(next.graph, { place: held.place, degrees: held.degrees, edges: held.edges });
     last = next; draw();
+    if (asked == null && last.law) { asked = 0; becomes(last.law, last.campaign); }
+  }
+  async function becomes(law, campaign) {
+    try { const found = await S.getJson(`/api/focus/law?law=${encodeURIComponent(law)}&campaign=${encodeURIComponent(campaign || '')}`); window.GSD_BADGE.tell(law, found.surfaces); if (found.surfaces && found.surfaces.left && (asked += 1) < 6) setTimeout(() => becomes(law, campaign), 5000); } catch (_e) { return; }
   }
   setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); const left = document.querySelector('[data-run-left]'); if (left) left.textContent = inSaid(leftOf(last)); }, 1000);
   addEventListener('resize', () => { if (last) { paintGraph(last); measured(); } });

@@ -13,13 +13,13 @@ const uiDir = process.argv[2], read = (name) => fs.readFileSync(path.join(uiDir,
 const LAW = { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }, { op: 'a <i>new</i> term', params: {}, coeff: { c0: -1, scale: 'one' } }], dynamics: { beta: 4, locality: 0.4, move_mix: { add: 0.4, delete: 0.4, swap: 0.2 } } };
 
 async function opened(browser, options) {
-  const context = await browser.newContext(options), page = await context.newPage();
+  const context = await browser.newContext({ acceptDownloads: true, ...options }), page = await context.newPage();
   await page.setContent(`<html data-theme="dark"><head><style>${read('system.css')}</style></head><body style="padding:140px 0 1600px"><div id="left" style="width:300px"></div><div id="right" style="width:180px;margin-left:auto"></div><p id="away">away</p></body></html>`);
   for (const name of ['term_visual.js', 'law_badge.js']) await page.addScriptTag({ content: read(name) });
-  await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law, { small: true }); }, LAW);
+  await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law, { small: true }); }, LAW);
   return page;
 }
-const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.firstChild.textContent, text: box.lastChild.textContent, top: at.top, bottom: at.bottom, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
+const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.firstChild.textContent, text: box.lastChild.textContent, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
 
 async function main() {
   const playwright = loadPlaywright();
@@ -41,17 +41,48 @@ async function main() {
     await page.hover('#away');
     expect(await told(page) === null, 'and it goes when the pointer leaves');
     await page.hover('#left [data-badge-where] [data-tip]');
-    expect((await told(page)).head === 'Near: 40%', 'the bar above says how many stay near');
-    const badge = await page.locator('#left .law-badge').boundingBox(), low = await told(page);
-    await page.hover('#left [data-badge-term="degree_anchor"]');
-    expect(low.top >= badge.y + badge.height && (await told(page)).bottom <= badge.y + 12, 'what is told of a bar stands under the badge and what is told of a sign over it, so neither covers the rest');
-    await page.evaluate(() => window.scrollTo(0, 60));
-    await page.waitForFunction(() => document.querySelector('.law-tip').hidden, null, { timeout: 3000 }).catch(() => failures.push('and it does not hang where the badge no longer is'));
+    expect((await told(page)).head === 'Near: 40%', 'the bar at the top says how many stay near');
+    await page.click('#left [data-badge-moves] [data-tip]:nth-child(3)');
+    const swap = await page.evaluate(() => { const box = document.querySelector('.law-tip'), drawn = [...box.querySelectorAll('svg g')]; return { pieces: drawn.map((g) => [g.querySelectorAll('line.new').length, g.querySelectorAll('circle').length]), words: box.textContent }; });
+    expect(JSON.stringify(swap.pieces) === '[[2,4],[2,4]]' && swap.words.includes('Cuts two links and ties the same four dots together the other way'), `a swap is drawn as it is, two links before and two others after, on four dots: ${JSON.stringify(swap)}`);
+    await page.mouse.move(700, 590);
+    expect(((await told(page)) || {}).head === 'Swap: 20%', 'one that was tapped stays when the pointer leaves');
+    await page.hover('#left [data-badge-heat]');
+    expect((await told(page)).head === 'Swap: 20%', 'and when it passes another');
+    await page.click('#left [data-badge-moves] [data-tip]:nth-child(3)');
+    expect(await told(page) === null, 'a second tap puts it away');
+    await page.click('#left [data-badge-heat]'); await page.click('.law-tip');
+    expect(await told(page) === null, 'as does a tap on what is told');
+    await page.click('#left [data-badge-heat]'); await page.keyboard.press('Escape');
+    expect(await told(page) === null, 'and so does Escape');
+    await page.click('#left [data-badge-heat]');
+    const gap = () => page.evaluate(() => Math.round(document.querySelector('#left [data-badge-heat]').getBoundingClientRect().top - document.querySelector('.law-tip').getBoundingClientRect().bottom)), before = await gap();
+    await page.evaluate(() => window.scrollTo(0, 60)); await page.waitForTimeout(100);
+    expect(await told(page) !== null && await gap() === before, 'it goes along with its sign when the page is scrolled');
+    await page.keyboard.press('Escape'); await page.evaluate(() => window.scrollTo(0, 0));
+
+    const becomes = () => page.evaluate(() => [...document.querySelectorAll('#left [data-badge-end]')].map((one) => `${one.dataset.badgeEnd} ${one.querySelector('text').textContent}`));
+    expect((await becomes()).length === 0, 'what it becomes is open at first');
+    await page.evaluate(() => window.GSD_BADGE.tell('ab12'.repeat(16), { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 35, square: 8 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 9 } }] }] }));
+    expect(JSON.stringify(await becomes()) === '["torus:35 80%","Klein bottle:9 20%"]', `and told on the card that stands there once it is known: ${JSON.stringify(await becomes())}`);
+    expect(await page.evaluate((law) => window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }).includes('data-badge-end="torus:35"'), LAW), 'and on every card of that law made after');
+    const saved = async (press) => { const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), press()]); return [file.suggestedFilename(), fs.readFileSync(await file.path())]; };
+    const [name, text] = await saved(() => page.click('#left [data-badge-do="json"]')), law = JSON.parse(text);
+    expect(name === 'ab12ab12.json' && law.law === 'ab12'.repeat(16) && JSON.stringify(law.spec) === JSON.stringify(LAW), `the law is saved whole: ${name}`);
+    await page.evaluate(() => { window.GSD_BADGE.file = () => 'the page has a better one'; });
+    expect(String((await saved(async () => { await page.focus('#left [data-badge-do="json"]'); await page.keyboard.press('Enter'); }))[1]) === 'the page has a better one', 'as the page keeps it where it does, by the keyboard too');
+    const [picture, png] = await saved(() => page.click('#left [data-badge-do="picture"]')), box = await page.locator('#left svg').first().evaluate((svg) => svg.getAttribute('viewBox').split(' ').map(Number));
+    expect(picture === 'ab12ab12.png' && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === Math.round(3 * box[2]) && png.readUInt32BE(20) === Math.round(3 * box[3]), `and the card as a picture: ${picture}, ${png.readUInt32BE(16)} by ${png.readUInt32BE(20)}`);
+    const seen = await page.evaluate(async (bytes) => { const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])), canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = image.width; canvas.height = image.height; pen.drawImage(image, 0, 0); const at = (x, y) => [...pen.getImageData(Math.round(x * image.width), Math.round(y * image.height), 1, 1).data].join(); return { near: at(0.35, 0.02), swap: at(0.95, 0.99), corner: at(0, 0) }; }, [...png]);
+    expect(seen.near === '144,133,233,255' && seen.swap === '57,135,229,255' && seen.corner === '0,0,0,0', `with its own colours and round corners: ${JSON.stringify(seen)}`);
+
     const phone = await opened(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await phone.tap('#left [data-badge-heat]');
     expect(((await told(phone)) || {}).head === 'Temperature: 0.25 (beta 4)', 'on a phone a tap tells it');
-    await phone.tap('#away');
-    expect(await told(phone) === null, 'and a tap elsewhere puts it away');
+    await phone.tap('#left [data-badge-heat]');
+    expect(await told(phone) === null, 'and a second tap puts it away');
+    await phone.tap('#left [data-badge-heat]'); await phone.tap('#away');
+    expect(await told(phone) === null, 'as does a tap elsewhere');
   } finally { await browser.close(); }
   if (failures.length) { console.log('FAIL\n' + failures.join('\n')); process.exitCode = 1; } else console.log('OK');
 }
