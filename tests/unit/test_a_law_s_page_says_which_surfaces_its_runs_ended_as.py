@@ -63,8 +63,7 @@ def test_a_law_with_many_runs_is_read_a_part_at_a_time_and_says_how_many_are_lef
 def test_a_sheet_is_told_at_every_size_a_study_buys_that_asks_for_it(study):
     from graph_scale_dynamics import PROJECT_ROOT
     design = SD.design_for(PROJECT_ROOT, study)
-    largest = max(int(n) for n in design["ladder"]["base"])
-    assert design["limits"]["run_report"] and largest <= C.READ_TO
-    side = 64
-    found = C.ending(side * side, _torus(side, side))
-    assert found["closed"] is True and found["words"] == "a closed sheet of squares: a torus, 64 steps round and 64 long"
+    assert design["limits"]["run_report"]
+    for n in design["ladder"]["base"]:
+        side = round(int(n) ** 0.5)
+        assert C.ending(int(n), _torus(side, side))["words"] == f"a closed sheet of squares: a torus, {side} steps round and {side} long"

@@ -83,4 +83,66 @@ def test_an_ending_says_its_sheets_and_how_far_from_one_a_graph_is():
     assert both["closed"] is True and [one["nodes"] for one in both["sheets"]] == [64, 49] and both["words"].startswith("2 closed sheets apart: squares: a torus")
     assert C.ending(64, [])["closed"] is False and C.ending(64, [])["pieces"] == 64 and len(C.ending(64, [])["sheets"]) == C.PIECES_NAMED
     dense = [(u, v) for u in range(64) for v in range(u + 1, 64)]
-    assert C.ending(64, dense)["closed"] is None and C.ending(C.READ_TO + 1, edges)["closed"] is None, "not read, and said so"
+    assert C.ending(64, dense)["closed"] is None, "not read, and said so"
+
+
+def _by_every_way(n: int, edges) -> int:
+    adj = C._near(n, edges)
+    beside, best = C._rings(n, adj, C._faces(adj, C.SQUARES)), n
+    for begin in range(n):
+        first = min(adj[begin])
+        for turn in (0, 1):
+            seen, edge, steps = {(0, 0)}, [((0, 0), begin, first, beside[begin][first][turn])], 0
+            while edge and (steps := steps + 1) < best:
+                further = []
+                for (x, y), node, right, up in edge:
+                    left, down = next(other for other in adj[node] if other not in (right, *beside[node][right])), next(other for other in beside[node][right] if other != up)
+                    for (dx, dy), to, side, sideways in (((1, 0), right, up, True), ((-1, 0), left, up, True), ((0, 1), up, right, False), ((0, -1), down, right, False)):
+                        if (x + dx, y + dy) in seen:
+                            continue
+                        seen.add((x + dx, y + dy))
+                        corner = next(other for other in beside[to][node] if other in adj[side])
+                        on = next(other for other in adj[to] if other != node and other not in beside[to][node])
+                        further.append(((x + dx, y + dy), to, (on if dx > 0 else node) if sideways else corner, corner if sideways else (on if dy > 0 else node)))
+                        if to == begin:
+                            best = steps
+                edge = further
+    return best
+
+
+def _on_a_slant(a: int, b: int, c: int):
+    reach = 3 * (abs(a) + abs(b) + c)
+    part = {(x, y): (x, y) for x in range(-reach, reach + 1) for y in range(-reach, reach + 1)}
+
+    def of(at):
+        while part[at] != at:
+            part[at] = part[part[at]]
+            at = part[at]
+        return at
+    for x, y in list(part):
+        for to in ((y + a, x + b), (x + c, y - c)):
+            if to in part:
+                part[of((x, y))] = of(to)
+    inside = [(x, y) for x, y in part if max(abs(x), abs(y)) <= reach // 3]
+    names = {one: at for at, one in enumerate(sorted({of(at) for at in inside}))}
+    links = {tuple(sorted((names[of((x, y))], names[of(to)]))) for x, y in inside for to in ((x + 1, y), (x, y + 1)) if of(to) in names and of(to) != of((x, y))}
+    return len(names), sorted(links)
+
+
+def test_one_pass_over_a_sheet_tells_the_shortest_way_round_that_every_node_would():
+    told = {"torus": 0, "Klein bottle": 0}
+    rolled = [_sheet(a, b, shift, turned=turned) for a in (5, 6, 7, 9, 12) for b in (3, 5, 6, 8) for shift in (0, 1, 3) for turned in (False, True) if a * b <= 72]
+    for at, (n, edges) in enumerate([*rolled, *(_on_a_slant(a, b, c) for a in (-3, 0, 2, 5) for b in (4, 5, 7) for c in (5, 6))]):
+        found = C.read(*_shuffled(n, edges, at))
+        if found is not None and found["flat"] and found["faces"] == C.SQUARES:
+            told[found["name"]] += 1
+            assert found["width"] == _by_every_way(n, edges), (at, n, found["name"])
+            assert found["left_stays_left"] == C._left_stays_left(C._faces(C._near(n, edges), C.SQUARES))
+    assert min(told.values()) >= 20, told
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_a_large_sheet_is_read_too_whether_or_not_it_is_a_klein_bottle(turned):
+    n, edges = _sheet(181, 181, turned=turned)
+    found = C.ending(n, edges)
+    assert found["closed"] is True and found["words"] == f"a closed sheet of squares: a {'Klein bottle' if turned else 'torus'}, 181 steps round and 181 long"
