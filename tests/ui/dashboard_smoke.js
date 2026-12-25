@@ -4770,7 +4770,7 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
     { step: 'bounds', key: 'zone', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'each zone searched' },
     { step: 'push', key: 'push', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'the central laws pushed' },
     { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.67, done: 47, held: 45, settled: 2, pushed: 4, of: 70, owed: 120, under_way: 6, waits: 3,
-      cannot: [{ law: 'ab12cd34ef56aa', n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
+      cannot: [{ law: 'ab12cd34ef56aa'.padEnd(64, '7'), n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
       sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" }] };
   const page = (s) => Object.assign({}, FOCUS_PAGE, { strip: s, sync: { contract: 'gsd-dex-groups-4', level: 16384, seeds: 3, running: 0, phases: [], timeline } });
   map.render(page(strip));
@@ -4782,7 +4782,7 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
                       'class="dex-step dex-step-ahead" title="each zone searched"', '<span class=muted>not begun</span>',
                       '<b>classify now</b>: N=4,096: 352 of 352 · N=16,384 on 3 seeds: 40 of 100',
                       '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 sizes waiting for the law\'s own seeds (4 laws put on the push list for them)',
-                      '2 settled with a reading that cannot be made', 'ab12cd34ef56 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
+                      '2 settled with a reading that cannot be made', 'ab12~77777777~7777 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
     if (!html.includes(want)) throw new Error(`the strip lacks "${want}": ${html.slice(0, 2400)}`);
   }
   if ((html.match(/class="dex-step /g) || []).length !== 6) throw new Error('one step a box of the strip');
@@ -5683,7 +5683,7 @@ check('1029: the page of the work is the register: what it is doing (1070: no me
     chosen: { missed: [{ law: 'e983637bc1de874a4403bfee57a5721f', class: 'C9', told: ['dark', 'dark'], read: ['full', 'dark'] }] } } }) }));
   const gated = registerHtml();
   for (const want of ['id=mapEarlyGate', '<b>The early gate, measured</b>: 257 laws read at N=1,024 and at 4,096', 'measured only, the gate holds nothing',
-                      '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983637bc1de874a</code> C9: told dark | dark; read full | dark']) {
+                      '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983~874a4403~721f</code> C9: told dark | dark; read full | dark']) {
     if (!gated.includes(want)) throw new Error(`the early gate is not said: "${want}" in ${gated.slice(gated.indexOf('mapEarlyGate') - 30, gated.indexOf('mapEarlyGate') + 1500)}`);
   }
   const sync = getElementById('mapSync').innerHTML;
