@@ -563,6 +563,7 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .law-videos .videos-press { width: auto; padding: 2px 9px; font: 600 12px/1.5 inherit; background: none; border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line2)); border-radius: 4px; color: var(--green2); white-space: nowrap; cursor: pointer; }
 .law-videos .videos-press:hover:not(:disabled) { border-color: var(--green); }
 .law-videos .videos-press.videos-stop { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line2)); }
+.law-videos .videos-press.videos-stop:hover:not(:disabled) { border-color: var(--amber); }
 .videos-none-start { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 8px; align-items: start; }
 .videos-start-name { white-space: nowrap; line-height: 17px; }
 .videos-start-seeds { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .videos-start-seeds details { display: contents; } .videos-start-seeds summary { cursor: pointer; color: var(--muted); font-size: 12px; }
