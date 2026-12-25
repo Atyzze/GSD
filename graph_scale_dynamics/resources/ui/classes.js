@@ -208,7 +208,7 @@
     if(box.hidden)return;
     const laws=sheets.laws||[],shown=laws.slice(0,SHEETS_SHOWN);
     if(count)count.textContent=laws.length?num(laws.length):'';
-    const row=l=>l.sizes.map((s,at)=>`<tr data-key="s${esc(l.law)}:${esc(s.n)}"><td>${at?'':lawLink(l.law)}</td><td>${num(s.n)}</td>${ofRuns((s.grown||{}).empty)}${ofRuns((s.grown||{}).random)}${ofRuns([s.closed,s.ended])}<td>${s.kinds.filter(k=>k.kind==='closed'||k.kind==='apart').map(sheetChip).join(' ')}</td></tr>`).join('');
+    const row=l=>l.sizes.map((s,at)=>`<tr data-key="s${esc(l.law)}:${esc(s.n)}"><td>${at?'':lawLink(l.law)}</td><td>${num(s.n)}</td>${ofRuns((s.grown||{}).empty)}${ofRuns((s.grown||{}).given)}${ofRuns([s.closed,s.ended])}<td>${s.kinds.filter(k=>k.kind==='closed'||k.kind==='apart').map(sheetChip).join(' ')}</td></tr>`).join('');
     const rest=[laws.length>shown.length?`and ${num(laws.length-shown.length)} more, not listed`:'',sheets.none?`of ${num(sheets.none)} other law${sheets.none===1?'':'s'} no run closed`:'',sheets.left?`${num(sheets.left)} ended runs still to be read`:''].filter(Boolean).join('; ');
     SYS.patchHtml(host,`<div title="${esc(sheets.said||'')}">${laws.length?`<table class=cls-table><thead><tr><th>law</th><th>N</th><th title="runs that began with no links and ended closed">from empty</th><th title="runs that began with links at random and ended closed">from random</th><th title="ended runs that are closed, from every start">all starts</th><th>what they are</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`:'<div class=empty>no ended run has closed up yet</div>'}${rest?`<div class=muted>${esc(rest)}.</div>`:''}</div>`)}
   async function refreshSheets(){

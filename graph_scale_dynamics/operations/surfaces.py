@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 import time
 
+from graph_scale_dynamics.domain.names import TWINS
 from graph_scale_dynamics.research import closed_sheets
 from graph_scale_dynamics.services.worker import quiet_phase
 
 CONTRACT, FOLDER_CONTRACT = "gsd-law-surfaces-1", "gsd-folder-surfaces-1"
-GROWN = ("empty", "random")
 READ_SECONDS = 1.5
 CLOSED, APART, NONE, UNREAD = "closed", "apart", "none", "unread"
 SAID = ("what the last graph of each ended run is, told from its links alone (research/closed_sheets.py): a torus, a Klein bottle, another closed sheet, several closed sheets apart, or none, "
@@ -76,9 +76,9 @@ def of_law(repo, blobs, law: str, *, folder: str = "", clock=time.monotonic) -> 
 
 
 def grown_of(size: dict) -> dict:
-    closed = {start: sum(one["starts"].get(start, 0) for one in size["kinds"] if one["kind"] in (CLOSED, APART)) for start in GROWN}
-    ended = {start: sum(one["starts"].get(start, 0) for one in size["kinds"]) for start in GROWN}
-    return {start: [closed[start], ended[start]] for start in GROWN if ended[start]}
+    closed = {start: sum(one["starts"].get(start, 0) for one in size["kinds"] if one["kind"] in (CLOSED, APART)) for start in TWINS}
+    ended = {start: sum(one["starts"].get(start, 0) for one in size["kinds"]) for start in TWINS}
+    return {start: [closed[start], ended[start]] for start in TWINS if ended[start]}
 
 
 def asked(repo) -> bool:
@@ -104,4 +104,4 @@ def of_folder(repo, blobs, *, folder: str = "", clock=time.monotonic) -> dict:
     return dict(out, laws=sorted(closing, key=rank), left=left, none=len(laws) - len(closing))
 
 
-__all__ = ["APART", "CLOSED", "CONTRACT", "FOLDER_CONTRACT", "FOLDER_SQL", "GROWN", "JOBS_SQL", "NONE", "READ_SECONDS", "SAID", "UNREAD", "asked", "grouped", "grown_of", "of_folder", "of_law", "of_report"]
+__all__ = ["APART", "CLOSED", "CONTRACT", "FOLDER_CONTRACT", "FOLDER_SQL", "JOBS_SQL", "NONE", "READ_SECONDS", "SAID", "UNREAD", "asked", "grouped", "grown_of", "of_folder", "of_law", "of_report"]

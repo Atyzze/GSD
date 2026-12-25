@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "tests" / "ui" / "law_edges_check.js"
 UI_DIR = ROOT / "graph_scale_dynamics" / "resources" / "ui"
 SEEDED, GROWN, WEB = "a" * 64, "b" * 64, "c" * 64
-RUNS = [(SEEDED, 64, "square", "torus")] * 5 + [(SEEDED, 64, "empty", "none")] + [(GROWN, 64, "empty", "torus"), (GROWN, 64, "empty", "bottle"), (GROWN, 64, "random", "apart"), (GROWN, 64, "random", "none"), (GROWN, 256, "empty", "none")] + [(WEB, 64, "empty", "none")] * 2
+RUNS = [(SEEDED, 64, "square", "torus")] * 5 + [(SEEDED, 64, "empty", "none")] + [(GROWN, 64, "empty", "torus"), (GROWN, 64, "empty", "bottle"), (GROWN, 64, "given", "apart"), (GROWN, 64, "given", "none"), (GROWN, 256, "empty", "none")] + [(WEB, 64, "empty", "none")] * 2
 
 node = shutil.which("node")
 
@@ -33,7 +33,7 @@ def test_the_laws_that_close_out_of_nothing_come_first_and_those_that_never_clos
     found = S.of_folder(_repo({"run_report": "gsd-run-report-1"}), _Blobs(), folder="three")
     assert [one["law"] for one in found["laws"]] == [GROWN, SEEDED] and (found["none"], found["left"], found["asked"]) == (1, 0, True)
     [small, large] = found["laws"][0]["sizes"]
-    assert small["grown"] == {"empty": [2, 2], "random": [1, 2]} and large["grown"] == {"empty": [0, 1]}
+    assert small["grown"] == {"empty": [2, 2], "given": [1, 2]} and large["grown"] == {"empty": [0, 1]}
     assert (small["closed"], small["ended"], large["closed"]) == (3, 4, 0) and found["laws"][1]["sizes"][0]["grown"] == {"empty": [0, 1]}
 
 
