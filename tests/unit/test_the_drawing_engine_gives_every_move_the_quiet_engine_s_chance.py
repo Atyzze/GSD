@@ -152,7 +152,31 @@ def test_a_node_holds_eight_links_and_a_graph_with_more_is_not_begun():
     assert D.covers(BABE, 1 << 20) and not D.covers(BABE, D.LARGEST + 1)
 
 
+def _energy(n, edges):
+    near = [set() for _ in range(n)]
+    for a, b in edges:
+        near[a].add(b)
+        near[b].add(a)
+    shared: dict = {}
+    for links in near:
+        for pair in itertools.combinations(sorted(links), 2):
+            shared[pair] = shared.get(pair, 0) + 1
+    whole = 5 * sum((len(links) - 4) ** 2 for links in near)
+    for (a, c), count in shared.items():
+        if count > 1 and c not in near[a]:
+            whole -= 3 * sum(y not in near[x] for x, y in itertools.combinations(near[a] & near[c], 2))
+    for a, b in edges:
+        squares = sum(len(near[u] & near[b]) - (a in near[u]) for u in near[a] if u != b)
+        whole += squares * (squares - 1) // 2
+    return whole
+
+
 @NEEDS_IT
-def test_a_change_costs_no_more_among_a_hundred_thousand_nodes_than_its_neighbourhood_asks():
-    made = D.run(BABE, 100_000, [], 1, moves_to=300_000.0)
-    assert made["ended"] == "target" and made["events"] > 100_000 and sum(made["drawn"].values()) < 1.2 * made["events"]
+def test_a_hundred_thousand_nodes_end_at_the_energy_their_changes_add_up_to():
+    n, energy, made = 100_000, 80 * 100_000, {"edges": [], "last": 0.0}
+    for until in (2.0, 12.0):
+        made = D.run(BABE, n, made["edges"], 1, moves_to=until * n, last=made["last"])
+        energy += made["energy_change"]
+    edges = [tuple(pair) for pair in made["edges"].tolist()]
+    assert made["ended"] == "target" and made["events"] > 100_000 and len({tuple(sorted(pair)) for pair in edges}) == len(edges)
+    assert _energy(n, edges) == energy
