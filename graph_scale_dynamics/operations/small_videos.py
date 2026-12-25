@@ -115,7 +115,8 @@ def make(var, name: str, film: Path, stop: threading.Event) -> bool:
 
 def one(var, video, stop: threading.Event) -> str | None:
     films, place = films_in(video), folder_of(var)
-    tidied(var, films)
+    if video is not None and Path(video).is_dir():
+        tidied(var, films)
     for name, film in films.items():
         if name in _REFUSED or all((place / f"{name}{kind}").is_file() for kind in (FILM, PICTURE)):
             continue
@@ -132,7 +133,7 @@ def keep_ready(var_of, video_of, stop: threading.Event, *, every: float = EVERY_
         try:
             var = var_of()
             made = None if var is None else one(var, video_of(), stop)
-        except OSError:
+        except Exception:  # noqa: BLE001
             made = None
 
 
