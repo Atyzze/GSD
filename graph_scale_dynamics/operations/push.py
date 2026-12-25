@@ -578,9 +578,13 @@ def waiting_seeds(repo, law: str, start: str, n: int, count: int) -> list[dict]:
 
 def put_first(repo, rows: list[dict], n: int, by: str) -> int:
     from graph_scale_dynamics.db.decision_store import queue_priority
-    return sum(int(repo.conn.execute(
+    from graph_scale_dynamics.scheduling import pressed
+    put = sum(int(repo.conn.execute(
         "UPDATE jobs SET requested_by=?,priority=?,next_attempt_utc=NULL,updated_utc=? WHERE job_id=? AND status='queued'",
         (by, queue_priority(0, int(n)), utc_now(), row["job_id"])).rowcount or 0) for row in rows)
+    if put:
+        pressed.note_put_first(repo, [row["job_id"] for row in rows])
+    return put
 
 
 def short_of(ran: dict, starts: dict[str, str], n: int) -> dict[str, str]:

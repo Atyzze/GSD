@@ -363,6 +363,7 @@ def in_shares(allocation: list[dict], given: dict[str, float]) -> list[dict] | N
 
 
 def reading(repo) -> dict:
+    from graph_scale_dynamics.scheduling import pressed
     given, system = shares(repo), system_cpus(repo)
     every = os_cpus()
     shared = {cpu: mates for cpu, mates in siblings(system).items() if set(mates) - system}
@@ -377,11 +378,11 @@ def reading(repo) -> dict:
                       "queued run waits on an idle worker (998). It takes its work in one order, runs and probes alike: "
                       "the zone of the law in focus, the Dex laws read again (only to the level they are verified at), "
                       "the blind draw, earlier laws' leftovers; each takes a worker only when the ones before it have "
-                      "nothing queued, and a run under way is never stopped for one before it but one of the blind "
+                      "nothing queued, and a run under way is stopped for none of these but one of the blind "
                       "draw, which gives its slot, its seed saved, to a run of the zone that waits with no worker "
                       "free. Elsewhere each group with work is given slots "
                       "toward its share. Every simulation and analysis runs only on the work CPUs, never on the "
-                      "system's, a running one moved off them within five seconds of a change")}
+                      "system's, a running one moved off them within five seconds of a change. Before all of these, " + pressed.SAID)}
 
 
 def command(repo, split: str | None, system: str | None) -> tuple[int, str]:

@@ -971,7 +971,7 @@ and the degree cap. Nothing is recorded before its end, so nothing is refused as
 **A long run shares.** A run counts as long once it has gone for ten minutes and three times the seconds its size's work is priced at, over all its turns (`longer_runs.long_from`, `running`, `BEFORE_SQL`). No more long runs go at a time than the share of the
 workers on the System page while anything else can be taken; with nothing else to take they may have every worker. Where they are over their share and others wait, as many give way as others wait for, the one that has run longest first, none before it has had two
 minutes; and once a turn has lasted an hour a long run gives its place to one that has run less (`makes_way`, asked every two seconds by the worker that holds the run, as the other reasons to give way are). Its state is saved and it goes on from that very move; of
-those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this.
+those that wait the one that has run least goes first (`waiting`), and no chain keeps another waiting for good. A seed pressed for gives way to none of this, only to a newer press and to the turns of its own (1151).
 Whether a run was ever taken is asked of its lease's generation, not of its `attempts`, which a run that gives its slot up gets back: until 1147 such a run counted as fresh, was first in the line and was taken again within the second (201's log of 2026-12-24: the runs of two laws, 426 turns of about two minutes, 5,700 runs waiting).
 
 ## The quiet phase (`services/worker/quiet_phase.py`, `gsd-quiet-phase-1`; `research/quiet_moves.py`, `gsd-quiet-moves-2`; 1146, cheaper from 1147)
@@ -1806,6 +1806,11 @@ active and with workers, its law not in an end state, its next attempt due, and 
 (`focus._behind` raises a left law's runs by `work_groups.BEHIND`, and a claim takes those only after the blind draw).
 192 gave 42,326 blind slots back in eight hours, a median 2.8 s after each began, the freed worker taking the blind
 draw again each time (1065's notes).
+**Since 1151 what the operator starts goes before all else, the newest first** (`pressed.order`, `PressTimes`; the operator, 2026-12-24 18:07 and 19:19): a press, a law they push, a file they put into `import/`. With no worker free, what they did not start gives its slot first, then the oldest of what they did; each is saved and goes on later, and
+none gives way to a run started before it. The runs of one press take turns of fifteen minutes (`pressed.TURN_SECONDS`; `GSD_PRESS_TURN_SECONDS`): one that has had its place that long gives it to one that has not had a turn, or whose last one is longest ago. The runs that look for how far a file's law can go count as that file's (`law_edges.mother_of`) and go before its other runs.
+**One run can be paused, gone on with or ended by hand** (`operations/held_runs.py`, on its page and by `POST {do: 'run'}`), and a paused one stays paused over a stop. Where the paragraphs below say otherwise of a press or a push, this stands.
+**The blob** (1151, `operations/blob.py`): at every stop of the fleet and every pause, `export/blob_<study>_<time>.zip` holds the unfinished runs, each with who asked for it and the state it goes on from. Put into another folder's `import/`, each goes on from its very move and ends as the run never moved; a state no engine there can take up is said by name and its run
+begins again. The dex says what is known of the laws, the log how the fleet worked, the blob what is unfinished. How far a law can go is not in it: the search begins again there, and counts the blob's runs.
 **Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
 `gsd-pressed-3`, `gsd-fleet-mode-4`; the operator, 2026-12-12 10:24). **Since 1081 a central law's reading keeps its
 slot against the mode** (`pressed.one_unit`: a job asked by `central_work.BY`): its replay is one unit of work that
@@ -1813,7 +1818,7 @@ starts over when it is cut, so the mode's yield leaves it running, and a press t
 operator pushed (its list entry `by` the operator), the mode carries `pressed`: the law and how many of its seeds fit
 at once (`at_once`, kept on the push's `depth_now` when its ladder queues a rung, the plan's count by memory, three at
 most). Its queued seeds in the push's campaign, three seconds old and as many as fit beside its running ones, are
-asked for in `makes_room` beside the presses: the newest run of any other work gives its slot up, its seed saved, the
+asked for in `makes_room` beside the presses: the newest run of what the operator did not start gives its slot up first, its seed saved, the
 zone's and the dex's work included, and the freed worker's claim takes the push's seed first
 (`claim_depth_for_owner`). A push the folder made (a scout, a zone's central law, a class's) still waits for a free
 worker. A seed the push counts from another campaign (a twin, `kept_runs`) is claimed first but makes no room. **And a

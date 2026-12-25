@@ -7,8 +7,8 @@ from graph_scale_dynamics.db.repo import Repo
 from graph_scale_dynamics.services.api import dashboard_limit, snapshots
 
 REPORT_ROOT: Path | None = None
-SHELF, OPERATIONS, EXPORT = "study", "operations", "export"
-REREAD_SECONDS = {OPERATIONS: 60.0, EXPORT: 2.0}
+SHELF, OPERATIONS, EXPORT, BLOB = "study", "operations", "export", "blob"
+REREAD_SECONDS = {OPERATIONS: 60.0, EXPORT: 2.0, BLOB: 15.0}
 PATHS = "use GET /api/study-bundles, or POST /api/study-bundles/export or /api/study-bundles/delete"
 NO_FOLDER = "this runtime has no folder to write into, so no study bundles"
 
@@ -20,8 +20,10 @@ def delete(base: Path, filename: str) -> dict:
 
 def read(db_path: str, key: str) -> dict:
     from graph_scale_dynamics.observability import study_operations
-    from graph_scale_dynamics.operations import study_export
+    from graph_scale_dynamics.operations import blob, study_export
     with Repo(db_path) as repo:
+        if key == BLOB:
+            return blob.reading(repo, Path(REPORT_ROOT).parent) if REPORT_ROOT else {}
         return study_export.state(repo) if key == EXPORT else study_operations.reading(repo)
 
 

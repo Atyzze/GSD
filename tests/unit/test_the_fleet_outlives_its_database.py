@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import threading
 
 import pytest
 
@@ -375,6 +376,7 @@ def test_an_executor_gives_back_a_claim_whose_reply_was_lost(monkeypatch, tmp_pa
         def close(self):
             pass
 
+    monkeypatch.setattr(executor, "_STOP_REQUESTED", threading.Event())
     monkeypatch.setattr(executor, "Repo", _Repo)
     monkeypatch.setattr(executor.time, "sleep", lambda _s: None)
     monkeypatch.setattr(executor.signal, "signal", lambda *a: None)

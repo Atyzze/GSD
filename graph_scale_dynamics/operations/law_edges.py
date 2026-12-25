@@ -25,17 +25,29 @@ _SEEN: dict[str, dict] = {}
 _LOOKED: dict[str, float] = {}
 
 
+def named(law: str) -> str:
+    return str(law)[:16]
+
+
+def mother_of(job: dict | None) -> str | None:
+    by = str((job or {}).get("requested_by") or "")
+    return by[len(BY) + 1:].partition(",")[0] if by.startswith(f"{BY} ") else None
+
+
 def is_its(job: dict | None) -> bool:
-    return str((job or {}).get("requested_by") or "").startswith(f"{BY} ")
+    return mother_of(job) is not None
 
 
-def waiting(repo, at_most: int = 64) -> list[str]:
+def waiting(repo, at_most: int = 64, laws=None) -> list[str]:
     if getattr(repo, "conn", None) is None:
         return []
+    from graph_scale_dynamics.db.lane_yield import not_held
     from graph_scale_dynamics.scheduling import longer_runs
+    free, held = not_held(repo)
+    whose = [f"{BY} %"] if laws is None else [f"{BY} {named(law)},%" for law in laws]
     return [str(row["job_id"]) for row in repo.conn.execute(
-        f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='queued' AND j.requested_by LIKE ? AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {longer_runs.not_longer_sql(repo)} "
-        f"ORDER BY j.n, j.created_utc, j.candidate_id, j.job_id LIMIT {int(at_most)}", (f"{BY} %", utc_now())).fetchall()]
+        f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='queued' AND j.requested_by LIKE ANY(?) AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {free} AND {longer_runs.not_longer_sql(repo)} "
+        f"ORDER BY j.n, j.created_utc, j.candidate_id, j.job_id LIMIT {int(at_most)}", (whose, utc_now(), *held)).fetchall()]
 
 
 def problems(limits: dict) -> list[str]:
@@ -53,7 +65,7 @@ def document(repo) -> dict:
 
 
 def asked_by(mother: str, law: str) -> str:
-    return f"{BY} {mother[:16]}, law {law[:16]}"
+    return f"{BY} {named(mother)}, law {named(law)}"
 
 
 def mapped(repo, state: dict | None) -> list[tuple[str, dict]]:
@@ -310,4 +322,4 @@ def shown(repo) -> dict:
     return {"contract": CONTRACT, "said": SAID, "asked": asked(repo), "laws": out}
 
 
-__all__ = ["AT_N", "is_its", "CONTRACT", "DONE", "FLAG", "KEY", "SAID", "asked", "asked_by", "begin_there", "document", "mapped", "problems", "runs_of", "shown", "tallies", "tick", "told", "waiting"]
+__all__ = ["AT_N", "is_its", "mother_of", "named", "CONTRACT", "DONE", "FLAG", "KEY", "SAID", "asked", "asked_by", "begin_there", "document", "mapped", "problems", "runs_of", "shown", "tallies", "tick", "told", "waiting"]

@@ -5781,6 +5781,20 @@ check('an export is started and stopped by the admin alone, says its step, and i
   app.renderStudy();
   if (!/not made: the disk filled/.test(box()) || !/<button[^>]*studyExportStart[^>]* disabled[^>]*>make the log now</.test(box()) || !box().includes('needs the admin link or the passphrase in this tab')) throw new Error(`1147: a viewer sees the button, not to be pressed, and why: ${box()}`);
   if (/data-study-delete/.test(getElementById('studyBundles').innerHTML)) throw new Error('a viewer is offered to delete an archive');
+  if (/Unfinished work/.test(getElementById('studyBundles').innerHTML)) throw new Error('a page whose server says nothing of a blob speaks of one');
+  const blob = { said: 'the unfinished work of this folder', last: { filename: 'blob_201_b.zip', made_utc: '2026-12-24T20:09:01Z', why: 'the fleet was stopped', said: '1,110 unfinished runs; 6 go on from where they were saved' },
+                 files: [{ filename: 'blob_201_b.zip', bytes: 3681008, modified: 1766606941 }, { filename: 'blob_201_a.zip', bytes: 1024, modified: 1766600000 }],
+                 read_in: [{ file: 'blob_200_<x>.zip', read_utc: '2026-12-24T08:00:00Z', left: 1, said: '3 unfinished runs of study 200, build 1147: 2 go on from where they were saved, 1 could not be taken' }] };
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { blob });
+  app.renderStudy();
+  const shown = getElementById('studyBundles').innerHTML;
+  for (const want of ['Unfinished work', 'blob_201_b.zip', '3.5 MiB', 'the fleet was stopped: 1,110 unfinished runs; 6 go on', 'blob_201_a.zip', 'study-blob-read warn', 'blob_200_&lt;x&gt;.zip', '1 could not be taken', 'import/']) {
+    if (!shown.includes(want)) throw new Error(`the blob beside the log lacks "${want}": ${shown.slice(-2200)}`);
+  }
+  if (!shown.includes('log_196_x.zip')) throw new Error('the log is gone from its place');
+  app.studyForTest = Object.assign({}, STUDY_ANSWER, { blob: { said: 'x', last: null, files: [], read_in: [] } });
+  app.renderStudy();
+  if (!getElementById('studyBundles').innerHTML.includes('one is written at every stop and every pause')) throw new Error('an empty folder does not say when a blob is written');
   app.studyForTest = null;
 });
 
