@@ -25,4 +25,4 @@ The operator's console filled with tracebacks from the dashboard's web process o
 
 ## Verification
 
-GATE_RESULT
+6160 passed in 2768.41s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.55s (0:03:03)
