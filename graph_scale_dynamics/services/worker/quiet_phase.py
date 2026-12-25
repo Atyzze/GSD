@@ -33,7 +33,7 @@ SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run
         f"keyed by the state of the run's own source. The looks stand at sweeps fixed beforehand, so a run stopped, saved or filmed is the same run. For graphs to {LARGEST:,} nodes. And no run ends for having stood still "
         f"while its graph can still move and stands above the lowest energy of its law: it goes on, to {LONGEST:.0e} moves at the most, as its refused moves cost nothing. {SOONER} is the same but for what a change is taken to be worth, since "
         f"the sheet engine makes one at far less: {SOON_TRIES} tries a node, or a try a node for every {SOON_NODES} nodes, whichever is more, to {SOON_TO} nodes, and {SOON_LARGER} above, for a graph of mean degree {SOON_DEGREE:g} at the most ({SOON_DEGREE_OVERLAP:g} "
-        f"where the law counts the overlap of squares); denser ones as before. And below {PROBED_FROM} nodes, where no probe gives a number, a run is not probed along its way. {DRAWN} is the second, and for graphs above 256 nodes of the laws the babe engines cover what services/worker/drawn_stretches.py says of itself, to 32,768 nodes")
+        f"where the law counts the overlap of squares); denser ones as before. And below {PROBED_FROM} nodes, where no probe gives a number, a run is not probed along its way. {DRAWN} is the second, and for graphs from 256 nodes on of the laws the babe engines cover what services/worker/drawn_stretches.py says of itself, to 32,768 nodes")
 
 
 def asked(one_shot: dict | None) -> bool:

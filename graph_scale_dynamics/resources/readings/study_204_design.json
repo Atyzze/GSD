@@ -15,7 +15,7 @@
   "report": "limits.run_report, as in 202",
   "lowest": "limits.lowest_by, as in 202",
   "gates": "none stops a law",
-  "engine": "203's to N=256. Above it a run is made without its refused moves from its first look on, at 1,000 sweeps (gsd-quiet-phase-3, services/worker/drawn_stretches.py): by the engine that draws its moves with random numbers of its own (research/babe_draws.py), or by the one that weighs every change (research/babe_moves.py) where nearly all it draws would be refused; which of the two is told from the graph at each look. Both take every move at the study's engine's own chance, shown move by move on small graphs",
+  "engine": "203's to N=64. From N=256 on a run is made without its refused moves from its first look on, at 1,000 sweeps (gsd-quiet-phase-3, services/worker/drawn_stretches.py): by the engine that draws its moves with random numbers of its own (research/babe_draws.py), or by the one that weighs every change (research/babe_moves.py; at 256 the sheet engine) where nearly all it draws would be refused; which of the two is told from the graph at each look. Both take every move at the study's engine's own chance, shown move by move on small graphs",
   "sizes": "64 to 4,096. N=16,384 is a press on the law's page, once 4,096 has been read",
   "by_hand": "a press on a law's page or the Custom page runs before everything else",
   "films": "as in 201"

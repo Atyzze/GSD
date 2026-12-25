@@ -41,7 +41,7 @@ def test_from_its_first_look_on_a_run_is_made_by_drawing_and_its_record_adds_up(
     assert made["peak_edge_count"] >= len(made["edge_list"])
 
 
-@pytest.mark.parametrize("n, sweeps", [(300, 9_000), (1100, 2_500)])
+@pytest.mark.parametrize("n, sweeps", [(256, 9_000), (300, 9_000), (1100, 2_500)])
 def test_a_run_cut_anywhere_is_the_same_run(n, sweeps):
     whole, draw, checkpoint = _run(n, 7, sweeps), random.Random(3), None
     for cut in sorted({draw.randrange(1, sweeps) for _ in range(9)} | {sweeps}):
@@ -62,7 +62,7 @@ def test_a_run_stopped_by_its_file_goes_on_as_if_it_had_not_been(tmp_path):
 def test_smaller_graphs_and_the_older_contracts_are_made_as_they_were():
     for n in (64, 200):
         assert _told(_run(n, 3, 4_000)) == _told(_run(n, 3, 4_000, contract=P.SOONER))
-    assert not W.covers(_spec(), W.ABOVE) and not W.covers(_spec(beta=3.0), 1024) and W.covers(_spec(), 4096) and not W.covers(_spec(), W.LARGEST + 1)
+    assert not W.covers(_spec(), W.LEAST - 1) and W.covers(_spec(), W.LEAST) and not W.covers(_spec(beta=3.0), 1024) and W.covers(_spec(), 4096) and not W.covers(_spec(), W.LARGEST + 1)
     ctx = SimpleNamespace(n=4096, proposal_locality=0.0, candidate_spec=_spec())
     assert [P.covers(ctx, contract) for contract in P.CONTRACTS] == [False, False, True]
 

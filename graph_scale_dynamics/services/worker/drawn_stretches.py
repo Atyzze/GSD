@@ -12,18 +12,18 @@ from graph_scale_dynamics.research import babe_draws as D
 from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.services.worker import quiet_phase as P
 
-ABOVE, LARGEST = 256, B.LARGEST
+LEAST, LARGEST = 256, B.LARGEST
 DRAWS_A_CHANGE = 5000
 AT_A_TIME, SECONDS_AT_A_TIME = 1 << 16, 2.0
 BY, BY_DRAWS, BY_LISTS = "by", "draws", "lists"
 STEP = np.array([1 if name.startswith("added") else -1 if name.startswith("deleted") else 0 for name in D.KINDS])
 OF_KIND = np.array([0 if name.startswith("added") else 1 if name.startswith("deleted") else 2 for name in D.KINDS])
-SAID = (f"for graphs of more than {ABOVE} nodes, to {LARGEST:,}, a run of a law the babe engines cover is made without its refused moves from its first look on, whatever they cost. At each look it is told which engine goes on: the one that draws its moves with random numbers "
-        f"of its own (research/babe_draws.py) while it draws no more than {DRAWS_A_CHANGE:,} moves for each it takes, else the one that weighs every change (research/babe_moves.py), which is dearer a change and never draws in vain. Both take every move at the study's engine's own chance")
+SAID = (f"for graphs of {LEAST} to {LARGEST:,} nodes, a run of a law the babe engines cover is made without its refused moves from its first look on, whatever they cost. At each look it is told which engine goes on: the one that draws its moves with random numbers "
+        f"of its own (research/babe_draws.py) while it draws no more than {DRAWS_A_CHANGE:,} moves for each it takes, else the one that weighs every change (research/babe_moves.py, or the sheet engine to 256 nodes), which is dearer a change and never draws in vain. Both take every move at the study's engine's own chance")
 
 
 def covers(spec: dict, n: int) -> bool:
-    return ABOVE < int(n) <= LARGEST and B.covers(spec, n) and D.covers(spec, n)
+    return LEAST <= int(n) <= LARGEST and B.covers(spec, n) and D.covers(spec, n)
 
 
 def goes_on_by(spec: dict, n: int, edges) -> str:
@@ -141,4 +141,4 @@ def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, p
     return ended, dict(stands, at=done, last=kept["last"]), ended is None and done < to
 
 
-__all__ = ["ABOVE", "AT_A_TIME", "BY", "BY_DRAWS", "BY_LISTS", "DRAWS_A_CHANGE", "LARGEST", "SAID", "Since", "covers", "goes_on_by", "pairs", "stretch"]
+__all__ = ["AT_A_TIME", "BY", "BY_DRAWS", "BY_LISTS", "DRAWS_A_CHANGE", "LARGEST", "LEAST", "SAID", "Since", "covers", "goes_on_by", "pairs", "stretch"]

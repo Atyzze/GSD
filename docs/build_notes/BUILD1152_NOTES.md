@@ -15,7 +15,7 @@ The engines before it hold a price for every pair of links, so a change costs mo
 
 - **Shown by its session**: on 30 random graphs every move's chance is the quiet engine's to twelve figures; 12,000 first changes and the waits for them fall as those chances say; whole runs end alike.
 - **Shown here**: 260 million changes at 4,096 nodes, its energy counted afresh and its next 200 changes the same as those of an engine begun anew; runs cut anywhere, stopped and gone on with are the same runs.
-- **A study asks for it** (`gsd-quiet-phase-3`): above 256 nodes a run goes over to it after 1,000 sweeps, and to the babe engine of 1151 while nearly everything it draws would be refused.
+- **A study asks for it** (`gsd-quiet-phase-3`): from 256 nodes on a run goes over to it after 1,000 sweeps, and back to the engines of 1149 and 1151 while nearly everything it draws would be refused. At N=256 a seed that only shook between graphs alike was 11 times sooner.
 
 ## What it showed at once: a larger sheet asks for a colder law
 

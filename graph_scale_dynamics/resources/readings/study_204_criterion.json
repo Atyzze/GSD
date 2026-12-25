@@ -4,7 +4,7 @@
  "committed_utc": "2026-12-25T03:26:27Z",
  "committed_before": "study 204's first start. Its seeds count up from 0; none of them was run under its rules. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run",
  "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
- "design_sha256": "966dec0f2f342b950238d71ff8736a8bcb81639830eb0deca89759f954266001",
+ "design_sha256": "e35d64fdeae12622b5f09f48450a38949a339677825db4ee6afd44cac4f071b4",
  "laws": {
   "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe": 4.0,
   "b5bf27a6ff7104a471f45046c4167a35efca613728dee56c65ce22f7e663a8b8": 4.5,
