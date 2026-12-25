@@ -198,7 +198,7 @@ def test_a_free_worker_takes_its_runs_after_a_press_and_before_the_dex_s_own(iso
         assert mode_yield_reason(repo, second), "but to the operator's push it does"
         repo.set_flag(modes.FLAG, json.dumps({"mode": modes.BLIND, "campaigns": ["another"]}))
         monkeypatch.setattr(modes, "first_campaigns", lambda _mode: ("another",))
-        monkeypatch.setattr(pressed, "waiting", lambda *_a, campaigns=None, **_k: [{"job_id": "x"}] * 3 if campaigns else [])
+        monkeypatch.setattr(pressed, "waiting", lambda *_a, campaigns=None, **_k: [{"job_id": "x", "campaign_id": "another", "candidate_id": "y", "requested_by": "decider"}] * 3 if campaigns else [])
         monkeypatch.setattr(pressed, "free_workers", lambda *_a: 0)
         assert pressed.makes_room(repo) == [], "nor does it make room for the runs of the campaign the fleet turns to first"
         repo.conn.execute("UPDATE jobs SET requested_by='decider' WHERE job_id=?", (str(second["job_id"]),))

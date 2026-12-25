@@ -1044,10 +1044,12 @@ def _claim_of_file(repo: Repo, owner: str, file: dict) -> dict | None:
         below = int(job["n"])
 
 
+LOOKS_HOW_FAR = "a run that looks for how far a law can go"
 CLAIMED = {pressed.PRESS: "a pressed seed", pressed.PUSH: "a seed of the N-push", pressed.FILE: "a run of a file put into the import folder"}
 
 
 def claim_asked_for_owner(repo: Repo, owner: str, why: dict | None = None, *, presses_alone: bool = False) -> dict | None:
+    from graph_scale_dynamics.operations import law_edges
     if getattr(repo, "conn", None) is None:
         return None
     for one in pressed.order(repo):
@@ -1059,7 +1061,7 @@ def claim_asked_for_owner(repo: Repo, owner: str, why: dict | None = None, *, pr
                else _claim_of_file(repo, owner, one))
         if job is not None:
             if why is not None:
-                why["claim"] = CLAIMED[one["kind"]]
+                why["claim"] = LOOKS_HOW_FAR if law_edges.is_its(job) else CLAIMED[one["kind"]]
             return job
     return None
 
@@ -1094,7 +1096,7 @@ def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None, *, la
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
         if job is not None:
             if why is not None:
-                why["claim"] = "a run that looks for how far a law can go"
+                why["claim"] = LOOKS_HOW_FAR
             return job if _admitted(repo, owner, job, None) else None
     return None
 
