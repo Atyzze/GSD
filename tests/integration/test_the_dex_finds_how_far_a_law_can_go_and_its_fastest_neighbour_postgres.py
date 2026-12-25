@@ -211,6 +211,40 @@ def test_a_free_worker_takes_its_runs_after_a_press_and_before_the_dex_s_own(iso
         repo.close()
 
 
+def test_the_search_s_runs_are_their_file_s_go_before_its_others_and_give_way_only_to_what_is_newer(isolated_postgres_schema, tmp_path, monkeypatch):
+    from graph_scale_dynamics.operations import focus, hand_crafted, held_runs, study_seed
+    from graph_scale_dynamics.operations import law_edges as E
+    from graph_scale_dynamics.scheduling import pressed
+    from graph_scale_dynamics.services.worker import main as W
+    repo = _started(isolated_postgres_schema.dsn, tmp_path / "203" / "var", {"a.json": _spec()})
+    try:
+        monkeypatch.setattr(E, "runs_of", lambda *_a, **_k: [])
+        monkeypatch.setattr(W, "_admitted", lambda *_a: True)
+        E._LOOKED.clear()
+        assert E.tick(repo, object())["queued"] == 64
+        home = str(study_seed.campaign_of(focus.load(repo)))
+        [(law, _spec_of_it)] = E.mapped(repo, focus.load(repo))
+        pressed.note_files(repo, [{"name": "a.json", "campaign": home, "asked": "2026-12-01T00:00:00Z", "laws": [law]}])
+        edge = str(repo.conn.execute("SELECT job_id FROM jobs WHERE requested_by LIKE ? ORDER BY job_id LIMIT 1", (f"{E.BY}%",)).fetchone()["job_id"])
+        held_runs.pause(repo, edge)
+        said: dict = {}
+        taken = [W.claim_simulation_for_owner(repo, f"w{at}", said) for at in range(63)]
+        assert all(E.is_its(job) and E.mother_of(job) == law[:16] for job in taken) and edge not in {str(job["job_id"]) for job in taken} and E.waiting(repo) == []
+        times = pressed.PressTimes(repo)
+        assert {times.asked(row) for row in pressed.running(repo)} == {"2026-12-01T00:00:00Z"}
+        monkeypatch.setattr(pressed, "free_workers", lambda *_a: 0)
+        monkeypatch.setattr(pressed, "WAIT_SECONDS", -5.0)
+        assert [row for row in pressed.makes_room(repo) if E.is_its(row)] == [], "the file's own other runs wait for them"
+        hand_crafted.press(repo, {"spec": _spec(beta=3.0), "sizes": [64], "starts": ["empty", "bcc"], "seeds": 1})
+        gives = pressed.makes_room(repo)
+        assert len(gives) == 2 and all(E.is_its(row) and row["reason"] == pressed.YIELD_REASON for row in gives), "a newer press takes a place of theirs for each of its runs"
+        assert E.waiting(repo, laws=[law]) == [] == E.waiting(repo, laws=["0" * 64])
+        held_runs.go_on(repo, edge)
+        assert E.waiting(repo, laws=[law]) == [edge] and E.waiting(repo, laws=["0" * 64]) == []
+    finally:
+        repo.close()
+
+
 def test_a_few_runs_that_come_too_late_fail_or_are_stopped_by_hand_hold_nothing_up(isolated_postgres_schema, tmp_path, monkeypatch):
     _on_few_seeds(monkeypatch)
     repo = _started(isolated_postgres_schema.dsn, tmp_path / "203" / "var", {"a.json": _spec()})
