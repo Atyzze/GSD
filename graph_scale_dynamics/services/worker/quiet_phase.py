@@ -8,6 +8,7 @@ import numpy as np
 
 from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.research import quiet_moves as Q
+from graph_scale_dynamics.services.worker import quiet_engines
 
 KEY, CONTRACT = "quiet_phase", "gsd-quiet-phase-1"
 LARGEST = 1024
@@ -77,7 +78,8 @@ class Effort:
             held[key] = held.get(key, 0) + value
 
     def said(self) -> dict:
-        return {"cpu_seconds": round(self.before + time.process_time() - self.since, 3), "quiet": {name: {key: round(value, 3) for key, value in row.items()} for name, row in sorted(self.quiet.items())}}
+        why = quiet_engines.left()
+        return {**({} if why is None else {"left_out": why}), "cpu_seconds": round(self.before + time.process_time() - self.since, 3), "quiet": {name: {key: round(value, 3) for key, value in row.items()} for name, row in sorted(self.quiet.items())}}
 
 
 SPENT = Effort()
@@ -290,8 +292,8 @@ class QuietPhase:
         if stretch_from(ctx.n, at) < WEIGHED_IN * tries:
             return None, False
         begun = time.process_time()
-        chance = Q.chance(ctx.candidate_spec, ctx.n, edges.listed, enough=tries, stop_file=stop_file)
-        SPENT.add(made_with(Q.CONTRACT), looks=1, looking_seconds=time.process_time() - begun)
+        chance, engine = quiet_engines.chance(ctx.candidate_spec, ctx.n, edges.listed, enough=tries, stop_file=stop_file)
+        SPENT.add(made_with(engine), looks=1, looking_seconds=time.process_time() - begun)
         if chance is None:
             return stands, True
         if not is_quiet(chance, tries):
@@ -346,7 +348,7 @@ class QuietPhase:
         mark, changed = mark_after(at), True
         while ended is None and mark < to:
             begun = time.process_time()
-            made = Q.run(spec, n, edges.listed, key, moves_to=float(to), last=float(last), most=AT_A_TIME, most_edges=cap, seconds=SECONDS_AT_A_TIME, stop_file=stop_file, log=True)
+            made = quiet_engines.run(spec, n, edges.listed, key, moves_to=float(to), last=float(last), most=AT_A_TIME, most_edges=cap, seconds=SECONDS_AT_A_TIME, stop_file=stop_file, log=True)
             SPENT.add(made_with(made["contract"]), changes=len(made["log"]), changing_seconds=time.process_time() - begun)
             for when, change, (kind, a, b, c, d) in made["log"]:
                 while mark < to and mark + 1 < when:
@@ -420,7 +422,7 @@ def stands_still(envelope: dict, spec: dict, one_shot: dict) -> bool:
     lowest = settled.lowest_of(spec, n)
     if lowest is not None and float(chain["energy"]) <= lowest + settled.SAME * max(1.0, abs(lowest)):
         return False
-    return Q.chance(spec, n, chain["edge_list"], enough=math.inf) > 0
+    return quiet_engines.chance(spec, n, chain["edge_list"], enough=math.inf)[0] > 0
 
 
 def to_its_end(run, spec: dict, *, one_shot: dict, resume: dict | None, on_chunk=None) -> dict:
