@@ -75,6 +75,7 @@ REQUIRED_RELEASE_PATHS = {
     "graph_scale_dynamics/resources/ui/system.js",
     "graph_scale_dynamics/resources/ui/term_visual.js",
     "graph_scale_dynamics/resources/ui/law_badge.js",
+    "graph_scale_dynamics/resources/ui/run_motion.js",
     "graph_scale_dynamics/resources/ui/map.js",
     "graph_scale_dynamics/resources/ui/classes.js", "graph_scale_dynamics/resources/ui/engines.js", "graph_scale_dynamics/resources/ui/custom.js",
     "graph_scale_dynamics/resources/ui/selection.js",

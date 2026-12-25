@@ -93,7 +93,7 @@ def test_the_page_tells_a_run_as_it_was_last_saved(folder):
     saved = found["saved"]
     assert (saved["moves"], saved["sweeps"], saved["energy"], saved["edges"]) == (moves, 1300, energy, len(edges)) and saved["h"] == energy / N
     assert found["lowest"] == -4.0 and saved["above"] == pytest.approx(energy / N + 4.0) and saved["above"] > 0
-    assert {tuple(sorted(edge)) for edge in found["graph"]["edges"]} == edges and len(found["graph"]["place"]) == N and sum(one["nodes"] for one in found["graph"]["key"]) == N
+    assert {tuple(sorted(edge)) for edge in found["graph"]["edges"]} == edges and (found["graph"]["sweeps"], found["graph"]["energy"]) == (moves / N, energy / N) and found["in_motion"] is True and "place" not in found["graph"]
     assert found["graph"]["sheets"]["whole"] is False and found["graph"]["sheets"]["said"].startswith("no closed sheet yet")
     curves = found["curves"]
     assert curves["sweeps"] == sorted(curves["sweeps"]) and curves["sweeps"][-1] == pytest.approx(moves / N, abs=1e-3) and curves["h"][-1] == pytest.approx(energy / N, abs=1e-6) and curves["mean_degree"][-1] == pytest.approx(saved["mean_degree"], abs=1e-5) and len({len(line) for line in curves.values()}) == 1
@@ -149,33 +149,47 @@ def test_a_video_whose_run_made_again_ends_on_another_graph_is_refused(folder, m
     assert made["status"] == films.REFUSED and "link for link" in made["error"] and not folder.video.exists()
 
 
-def test_the_three_presses_stand_greyed_until_the_build_can_do_them_and_then_do(folder, monkeypatch):
-    from graph_scale_dynamics.operations import run_window
+def test_a_run_that_waits_can_be_started_now_from_its_page_and_nothing_else(folder):
+    from graph_scale_dynamics.operations import held_runs
     from graph_scale_dynamics.services.api import focus_route
-    monkeypatch.setattr(run_window, "holding", lambda: None)
-    found = _read(folder)
-    assert {press: one["why"] for press, one in found["presses"].items()} == dict.fromkeys(("pause", "go_on", "end"), run_window.NOT_IN_THIS_BUILD)
-    with pytest.raises(ValueError, match="cannot be paused or ended by itself in this build"):
-        focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "pause"})
-    state, told = ["running"], []
+    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": False}, "while it runs there is nothing to press"
+    folder.repo.conn.execute("UPDATE jobs SET status='queued', lease_owner=NULL WHERE job_id=?", (JOB,))
+    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": True}
+    pressed = focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "start_now"})["run"]
+    assert pressed["changed"] and "first in line" in pressed["said"] and _read(folder)["line"] == {"first": True, "but": None, "start_now": False}
+    held_runs.pause(folder.repo, JOB)
+    assert (_read(folder)["state"], _read(folder)["line"]["start_now"]) == ("paused", True)
+    focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "start_now"})
+    assert (_read(folder)["state"], _read(folder)["line"]["first"]) == ("waiting", True)
+    for press in ("pause", "end", "go_on", None):
+        with pytest.raises(ValueError, match="a run is told to start_now, not"):
+            focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": press})
+    folder.repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (JOB,))
+    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": False}
 
-    def does(word, then):
-        def press(_repo, job):
-            told.append((word, job))
-            state[0] = then
-            return {"said": f"it is {then}", "job_id": job, "state": then, "changed": True}
-        return press
-    held = SimpleNamespace(state_of=lambda _repo, _job: state[0], pause=does("pause", "paused"), go_on=does("go_on", "waiting"), end=does("end", "ended"))
-    monkeypatch.setattr(run_window, "holding", lambda: held)
-    shown = lambda: [press for press, one in _read(folder)["presses"].items() if one["shown"] and one["why"] is None]  # noqa: E731
-    assert shown() == ["pause", "end"]
-    assert focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "pause"})["run"]["said"] == "it is paused" and shown() == ["go_on", "end"]
-    focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "end"})
-    assert shown() == ["go_on"]
-    state[0] = "over"
-    assert shown() == [] and told == [("pause", JOB), ("end", JOB)]
-    with pytest.raises(ValueError, match="a run is told to pause, go_on, end"):
-        focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "delete"})
+
+def test_the_page_is_given_the_way_the_saved_graph_came(folder):
+    import base64
+    import time
+
+    from graph_scale_dynamics.operations import run_window
+    from graph_scale_dynamics.research import motion as M
+    way = lambda **more: run_window.way_of(folder.repo, JOB, var=folder.root.parent, blob_root=folder.root, **more)  # noqa: E731
+    assert way() == {"contract": "gsd-run-motion-1", "state": None, "count": 0}, "nothing is saved yet, so there is nothing to show"
+    moves = N * 1300 + 11
+    path, edges, _energy = _saved(folder, moves)
+    before = path.read_bytes()
+    found, ends = way(), time.monotonic() + 120
+    while found["state"] == "making" and time.monotonic() < ends:
+        time.sleep(0.5)
+        found = way()
+    assert (found["state"], found["goal"], found["ended"]) == ("whole", moves / N, False), found["why"]
+    n, frames = M.split(M.HEAD.pack(M.MARK, N, 2) + base64.b64decode(found["frames"]))
+    assert len(frames) == found["count"] > 60 and M.sweeps_of(frames[0]) == 0.0 and M.sweeps_of(frames[-1]) == M.marks(N, 1300)[-1]
+    assert way(held=found["reel"], after=found["count"])["frames"] == "" and path.read_bytes() == before, "and the run is as it was"
+    folder.repo.conn.execute("UPDATE jobs SET n=16384 WHERE job_id=?", (JOB,))
+    with pytest.raises(ValueError, match="more than 4,096 nodes"):
+        way()
 
 
 def test_the_law_s_page_knows_which_of_its_seeds_run_and_which_have_a_video_so_far(folder, monkeypatch):

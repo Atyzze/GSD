@@ -9,17 +9,18 @@ import threading
 from collections import OrderedDict
 from pathlib import Path
 
+from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.operations import next_decision
+from graph_scale_dynamics.research import motion
 
 CONTRACT = "gsd-run-window-3"
-AT_ONCE, EVERY_PAIR_TO, READ_TO = 1024, 4096, 65536
+READ_TO = 65536
 POINTS = 320
 KEPT_STATES = 6
-RELAID_EVERY, BETTER_BY = 6, 0.97
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
 START_NOW, STARTED_FROM = "start_now", (WAITS, SAVING, PAUSED, ENDED)
-DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute or two at 65,536"
-SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
+DRAWING = "its graph is being drawn: a minute or two at 65,536 nodes"
+SAID = (f"a run under way as it was last saved: to {motion.LARGEST:,} nodes the way its graph came there (operations/run_motion.py), above that a still picture of it laid out by the distances to some of its nodes (research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
         f"running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle. When it decides next is told ahead: {next_decision.SAID}")
 ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
@@ -39,6 +40,7 @@ _LOCK = threading.Lock()
 _STATES: OrderedDict[tuple, dict] = OrderedDict()
 _GRAPHS: OrderedDict[tuple, dict] = OrderedDict()
 _SURFACES: OrderedDict[tuple, dict] = OrderedDict()
+_LOOKS: OrderedDict[tuple, dict] = OrderedDict()
 _LAID: OrderedDict[tuple, dict] = OrderedDict()
 _BUSY: set[tuple] = set()
 _SAVES: OrderedDict[str, OrderedDict] = OrderedDict()
@@ -136,31 +138,10 @@ def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[st
     return out
 
 
-def pulled(edges, place) -> float:
-    import numpy as np
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import shortest_path
-    from scipy.spatial.distance import cdist
-    far = shortest_path(coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(len(place), len(place))), unweighted=True, directed=False)
-    held = np.isfinite(far) & (far > 0)
-    ratio = cdist(place, place)[held] / far[held]
-    return float(1.0 - ratio.sum() ** 2 / max(1e-12, len(ratio) * (ratio ** 2).sum()))
-
-
 def laid_after(edges, energy: float, n: int, before: dict | None) -> dict:
-    import numpy as np
     from graph_scale_dynamics.research import film as F
     stage = [{"edges": edges, "energy": energy, "sweeps": 1, "proposed": 1, "accepted": 0}]
-    if before is None:
-        return dict(F.layouts(stage, n, far_from=EVERY_PAIR_TO)[0], turn=0, kept=None)
-    found = F.layouts(stage, n, far_from=EVERY_PAIR_TO, after=before)[0]
-    turn = before["turn"] + 1 if found["kept"] >= F.MORPH_KEPT else 0
-    if turn and turn % RELAID_EVERY == 0 and n <= EVERY_PAIR_TO:
-        anew = F.layouts(stage, n)[0]
-        if pulled(edges, anew["place"]) < BETTER_BY * pulled(edges, found["place"]):
-            every = np.arange(n)
-            found = dict(anew, kept=found["kept"], place=F.turned_onto(anew["place"], every, (every, found["place"])))
-    return dict(found, turn=turn)
+    return dict(F.layouts(stage, n, far_from=motion.LARGEST, **({} if before is None else {"after": before}))[0], **({"kept": None} if before is None else {}))
 
 
 def drawn(saved: dict, n: int, key: tuple) -> dict:
@@ -172,13 +153,12 @@ def drawn(saved: dict, n: int, key: tuple) -> dict:
             before = _LAID.get(key[:1])
         laid = laid_after(edges, saved["energy"], int(n), before)
         with _LOCK:
-            _LAID[key[:1]] = {"edges": edges, "place": laid["place"], "turn": laid["turn"]}
+            _LAID[key[:1]] = {"edges": edges, "place": laid["place"]}
             _LAID.move_to_end(key[:1])
             while len(_LAID) > KEPT_STATES:
                 _LAID.popitem(last=False)
         counts = np.bincount(laid["degrees"]) if int(n) else []
-        return {"drawn": saved["graph"], "sweeps": saved["moves"] // int(n), "edges": saved["edges"], "place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "kept": None if laid["kept"] is None else round(laid["kept"], 4),
-                "moves_on": laid["kept"] is not None and laid["kept"] >= F.MORPH_KEPT and int(n) <= EVERY_PAIR_TO, "degrees": [int(degree) for degree in laid["degrees"]],
+        return {"drawn": saved["graph"], "sweeps": saved["moves"] // int(n), "edges": saved["edges"], "place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "kept": None if laid["kept"] is None else round(laid["kept"], 4), "degrees": [int(degree) for degree in laid["degrees"]],
                 "key": [{"degree": degree, "nodes": int(count), "colour": F.colour_of(degree)} for degree, count in enumerate(counts) if count]}
     return _kept(_GRAPHS, key, lay)
 
@@ -202,8 +182,14 @@ def drawn_beside(saved: dict, n: int, key: tuple, *, begin=lambda work: threadin
     return before
 
 
+def in_motion(saved: dict, n: int, key: tuple, have: str | None, degree: int | None) -> dict:
+    from graph_scale_dynamics.research import shape_so_far
+    looks = _kept(_LOOKS, key, lambda: shape_so_far.read(n, saved["edges"], degree))
+    return {"drawn": saved["graph"], "sweeps": saved["moves"] / n, "energy": saved["energy"] / n, **looks, "same": saved["graph"] == have, **({} if saved["graph"] == have else {"edges": saved["edges"]}), "sheets": surface(saved, n, key)}
+
+
 def graph_of(saved: dict, n: int, key: tuple, have: str | None) -> dict:
-    found = drawn(saved, n, key) if n <= AT_ONCE else drawn_beside(saved, n, key)
+    found = drawn_beside(saved, n, key)
     if found is None:
         return {"none": DRAWING, "sheets": surface(saved, n, key)}
     parts = ("place", "degrees", "edges")
@@ -398,14 +384,14 @@ def videos_of(repo, run: dict, video: Path | None) -> dict:
 
 def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, have: str | None = None) -> dict:
     from graph_scale_dynamics.operations import films, held_runs, law_code, names
-    from graph_scale_dynamics.research import degree_screen
+    from graph_scale_dynamics.research import degree_screen, shape_so_far
     run = run_of(repo, job_id)
     law, n = str(run["candidate_id"]), int(run["n"])
     held = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (law,)).fetchone()
     spec, state = json.loads(held["spec_json"]) if held is not None else {}, held_runs.state_of(repo, run["job_id"])
     saved = None if state == OVER else saved_of(blob_root, run["job_id"], n)
     lowest = degree_screen.floor_per_node(spec, n) if spec else None
-    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "spec": spec or None, "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
+    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "spec": spec or None, "n": n, "start": str(run["start"]), "seed": int(run["seed"]), "in_motion": n <= motion.LARGEST,
            "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "line": line_of(repo, run["job_id"], state),
            "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "decisions": None, "engines": None, "ended": None, "videos": videos_of(repo, run, video)}
     if state == OVER:
@@ -416,7 +402,23 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, hav
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
     key = (run["job_id"], saved["graph"])
-    return dict(out, graph=graph_of(saved, n, key, have), curves=curves(saved["trajectory"], n, saved), decisions=decisions_of(saved, spec, asked_of(run), saves_seen(run["job_id"], saved["moves"] / n, float(saved["seconds"]))), engines=engines_of(saved, studys_engine(repo, run)))
+    return dict(out, graph=in_motion(saved, n, key, have, shape_so_far.degree_of(spec)) if n <= motion.LARGEST else graph_of(saved, n, key, have), curves=curves(saved["trajectory"], n, saved), decisions=decisions_of(saved, spec, asked_of(run), saves_seen(run["job_id"], saved["moves"] / n, float(saved["seconds"]))), engines=engines_of(saved, studys_engine(repo, run)))
+
+
+def way_of(repo, job_id: str, *, var: Path | None, blob_root=None, held: str | None = None, after: int = 0) -> dict:
+    from graph_scale_dynamics.operations import films, held_runs, run_motion
+    run = run_of(repo, job_id)
+    law, n, start, seed = str(run["candidate_id"]), int(run["n"]), str(run["start"]), int(run["seed"])
+    if n > motion.LARGEST:
+        raise ValueError(f"a graph of more than {motion.LARGEST:,} nodes is not shown in motion")
+    over = held_runs.state_of(repo, run["job_id"]) == OVER
+    found = films.record_of(repo, law, n, start, seed) if over else saved_of(blob_root, run["job_id"], n)
+    spec = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (law,)).fetchone()
+    if var is None or spec is None or found is None or int(found.get("moves") or 0) < n:
+        return {"contract": run_motion.CONTRACT, "state": None, "count": 0}
+    engine, rules = films.maker_on(repo, seed, run["job_id"])
+    goal = {"moves": int(found["moves"]), **({"record": {key: found.get(key) for key in films.RECORD_KEPT}} if over else {"graph": found["graph"]})}
+    return run_motion.reading(var, {"spec": dsl.normalize(json.loads(spec["spec_json"])), "n": n, "seed": seed, "start": start, "label": found.get("init"), "engine": engine, "rules": rules, "goal": goal}, held=held, after=after)
 
 
 def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> dict:
@@ -428,4 +430,4 @@ def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = Non
     return dict(found, said=f"a video of the run as far as sweep {found['sweep']:,} is asked for; the run goes on" if found["asked"] else f"the video as far as sweep {found['sweep']:,} is there already, or on its way: the run has saved nothing since")
 
 
-__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "READ_TO", "SAID", "ask_for_video", "curves", "decisions_of", "drawn", "drawn_beside", "ended_as", "engines_of", "graph_of", "line_of", "press", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "studys_engine", "surface", "told_course", "videos_of", "worked_out"]
+__all__ = ["CONTRACT", "DRAWING", "READ_TO", "SAID", "ask_for_video", "curves", "decisions_of", "drawn", "drawn_beside", "ended_as", "engines_of", "graph_of", "in_motion", "line_of", "press", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "studys_engine", "surface", "told_course", "videos_of", "way_of", "worked_out"]

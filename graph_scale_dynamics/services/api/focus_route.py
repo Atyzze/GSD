@@ -366,6 +366,8 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 return handler._json(surfaces_of_the_folder(repo))
             if parts[-1] == "run":
                 from graph_scale_dynamics.operations import run_window
+                if asked.get("way"):
+                    return handler._json(run_window.way_of(repo, (asked.get("job") or [""])[0], var=var_folder(), blob_root=blobs_of(folder_root()), held=asked["way"][0], after=int((asked.get("after") or ["0"])[0])))
                 return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder(), have=(asked.get("have") or [None])[0]))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted

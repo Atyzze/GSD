@@ -873,7 +873,7 @@ a folder that holds many videos has them all only after a while: those of the pa
 once the dex has confirmed it: one settled seed from every start, to N=1,024; "show" plays them there, all at once and looping (1147; elsewhere, play on one plays all that stand beside it). The buttons set the share of the workers that make them (one in eight at first, off lets go of those that wait). A law comes in once the folder has written its dex with it, which it does
 at least once an hour, or at once with "write the dex now". One you cancel or delete is not made again by itself.
 
-**A run under way** (1150): a press on a running seed's bar, or on "evolving" on Home, opens its page: its graph as last saved, its curves, how far it stands above the lowest energy, and "make a video so far", which makes one up to the last save without touching the run.
+**A run under way** (1150): a press on a running seed's bar, or on "evolving" on Home, opens its page: how its graph came to be from the first move to the last save, over and over and turning (drag it to turn it yourself, press or drag on the line under it to go to a moment), its curves, and how far it stands above the lowest energy. A run that waits, is paused or was ended has one button, "start now": it goes before everything else, and with no worker free another run saves itself, gives up its place and goes on later. Above 4,096 nodes the graph is a still picture.
 
 Home is the blind map (1006): in the study's view the landscape, its counts, the Top 100 and the fleet ladder's
 candidates are the blind campaigns' alone, and a law the dex has classed is out of the Top 100. A campaign chosen on
