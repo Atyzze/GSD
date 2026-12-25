@@ -61,12 +61,6 @@ In this order, and first how the study stands against its criterion:
 3. **Where the time goes**: `tools/fleet_reading.py`, which runs were longest, and the videos asked for with how often each gave way (`evidence/operations.json`).
 4. **What the draw finds**: its classes against the dex's, and whether a law scores from nothing.
 
-**Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
-temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
-enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
-
-**One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
-
 ## The studies committed, newest first
 
 | study | its design (`study_<n>_design.json`) | its criterion and its reader (`tools/study_<n>_reading.py <log>`, held by the freeze) |

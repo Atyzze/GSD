@@ -87,6 +87,12 @@ size where the 13 laws were made to lock at N=4,096 (`lattice_locks.AT_N`): the 
 
 **The dashboard's passphrase login** (2026-12-23 19:30: a press answered "refused: not found"): on 1146 all six addresses the pages press take the passphrase, so it could not be shown again; a refusal now names the address it was asked at. Ask for that line if it comes back.
 
+**Then step 1 of the operator's order**, with these already known not to work or not to be worth it: a rule that ends a run on its own looks alone (528 wrong of 6,368 on 195); any rule tried at a finite
+temperature; capping a run at two to four times its told length (it spares 1 to 3 of 422 core hours). What is open: an ETA that states its range and keeps it; a forecast by class once a class has laws
+enough; the length of a start that goes on moving, which is where the hours are (229 of 280 certified core hours at 65,536 in 195).
+
+**One switch waits on their word**, in a design's `limits`: `runs_end_as_told` (1130; 196's Q2 rules it out there). `proved_starts_run_short` (1128) is on in 197.
+
 **Whether the terms decide the ending**, asked on 2026-12-22 at 20:03 and read the same evening on the 822 laws of dex 195 at zero temperature, each ending as the study of dex 195 worded it. The balance of the
 couplings decides, more than which terms there are. Write a node's energy as a function of its degree alone (the terms of `degree_screen.node_terms`); where it is least at degree 0 the law empties, at 1 it
 ends in pieces, at 2 in strings, at 3 or more in a web. With nothing fitted that is right for 78% (76 of the 81 laws made of degree terms alone); the commonest word is right for 42%, which terms and with

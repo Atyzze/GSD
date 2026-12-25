@@ -58,7 +58,7 @@ Mended on the way: a video of a run saved between two of its first 64 sweeps was
 
 - The planner on made-up laws whose edges are known: both edges of every parameter found to within a twenty-fifth, in under a dozen rounds and 110 laws, also where one seed in ten ends otherwise.
 - The whole of it on a database, with made-up ends: from the law's file to its fastest neighbour at N=256; stopped in the middle and gone on with, no run asked for twice; laws that never end given up and their runs ended; a law whose seeds end unlike left alone; runs that come late, fail or are stopped by hand hold nothing up (four ways of getting stuck were found so and mended).
-- TRIAL
+- On a real fleet of two workers, a neighbour of `a283415b` (beta 3.5, swaps 50%) with few seeds and coarse steps: from its file through its edges, the fastest law and more seeds of it to N=256 in 262 runs and about half an hour, stopped and started again on the way. It showed what no made-up fleet had: the search's runs gave their workers back to the dex's own work after seconds; two runs that came too late held both workers for good, since a law was only left once half its seeds were late; and an ended run kept its worker for up to a minute. All three are mended and tested. So is a law none of whose first six seeds does it now left at once.
 - The box on the Dex page in a real browser.
 
 ## What it does not do yet
