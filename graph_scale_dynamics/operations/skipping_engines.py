@@ -11,7 +11,7 @@ from graph_scale_dynamics.operations import run_window
 
 LEAD = ("These pass over the refused moves instead of making them one by one, so they pay once nearly every try is refused: late in a run, or in a cold one. Each is a program of its own, not a part of an engine above: the engine above begins a run and hands its graph over, "
         "and which one goes on is told by the law, the graph's size and how rarely it still changes.")
-PLAIN, WIDE = "C", "C with AVX-512"
+PLAIN, WIDE, ON_QUIET = "plain C, no assembly", "C that calls AVX-512 instructions itself, no assembly", "C that calls AVX-512 instructions itself, on top of Quiet's C, no assembly"
 ANY, OF_SQUARES = "almost any", "one family: laws that reward squares, rings of four links"
 INCLUDED = re.compile(r'^#include "([^"]+)"', re.M)
 SAID = ("a run begins with the study's engine, which makes every move, the refused ones too. Where a study asks for it, one of these goes on once few moves are taken. Every move keeps its chance, but the random numbers are others, so these runs are not the study's engine's to the bit and "
@@ -26,7 +26,7 @@ BEST["gsd-babe-late"] = BEST["gsd-babe-draws"]
 def _rows() -> tuple:
     from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
     of_squares = f"laws that count induced squares at {babe_moves.WEIGHTS['induced_square_count']:+g} and overlaps of squares at {babe_moves.WEIGHTS['square_edge_overlap']:+g}, whatever a node's links cost, at beta 3.75 or colder"
-    return ((sheet_moves, WIDE, ANY, f"laws at equilibrium made of {len(heat_bath.TERMS) - 1} of the {len(heat_bath.TERMS)} terms Quiet can price", sheet_moves.NEEDS), (babe_moves, WIDE, OF_SQUARES, of_squares, babe_moves.NEEDS),
+    return ((sheet_moves, ON_QUIET, ANY, f"laws at equilibrium made of {len(heat_bath.TERMS) - 1} of the {len(heat_bath.TERMS)} terms Quiet can price", sheet_moves.NEEDS), (babe_moves, ON_QUIET, OF_SQUARES, of_squares, babe_moves.NEEDS),
             (babe_draws, WIDE, OF_SQUARES, of_squares, babe_draws.NEEDS), (babe_late, WIDE, OF_SQUARES, of_squares, babe_late.NEEDS), (quiet_moves, PLAIN, ANY, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()))
 
 

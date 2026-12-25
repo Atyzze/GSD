@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -8,8 +10,10 @@ from graph_scale_dynamics.operations import engine_bench as B
 from graph_scale_dynamics.operations import run_window as W
 from graph_scale_dynamics.operations import skipping_engines as K
 from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
+from graph_scale_dynamics.services.worker import engine_registry as R
 from graph_scale_dynamics.services.worker import quiet_phase as P
 
+ROOT = Path(__file__).resolve().parents[2]
 STUDY = {"engine": "study", "name": "vector", "does": W.STUDY_S}
 ENGINES = (quiet_moves, sheet_moves, babe_moves, babe_draws, babe_late)
 
@@ -57,6 +61,19 @@ def test_each_engine_that_makes_every_move_says_what_it_is_best_for():
     assert len(set(B.BEST.values())) == len(B.BEST) and "the same run to the last bit" in B.LEAD
 
 
+def test_the_list_says_what_each_engine_is_made_of_and_its_sources_bear_it_out():
+    rows = {row["engine"]: row for row in K.here()}
+    for engine in ENGINES:
+        said, files = rows[W.engine_said(engine.CONTRACT)["engine"]]["written_in"], K.sources(engine.SOURCE)
+        text = "".join(path.read_text(encoding="utf-8") for path in files)
+        assert "no assembly" in said and {path.suffix for path in files} == {".c"} and not re.search(r'asm[^"\n]*"[^"\n]+"', text)
+        assert ("AVX-512" in said) == ("_mm512_" in text) and ("Quiet's" in said) == (engine is not quiet_moves and quiet_moves.SOURCE in files)
+    for name in R.ENGINES:
+        files = [path for pattern in R.ENGINES[name].sources for path in ROOT.glob(pattern)]
+        kernels = [len(re.findall(r"^\s*\.globl", path.read_text(encoding="utf-8"), re.M)) for path in files if path.suffix == ".S"]
+        assert [int(found) for found in re.findall(r"(\d+) inner loops", B.WRITTEN_IN[name])] == kernels and ("assembly" in B.WRITTEN_IN[name]) == bool(kernels)
+
+
 def test_an_engine_this_processor_cannot_run_is_listed_with_what_it_lacks(monkeypatch):
     monkeypatch.setattr(sheet_moves, "lacking", lambda needs=sheet_moves.NEEDS, **_given: tuple(one for one in needs if one == "bmi2"))
     rows = {row["engine"]: row for row in K.here()}
@@ -77,7 +94,7 @@ def test_a_fingerprint_changes_with_the_engine_s_source_and_with_every_source_it
 
 def test_sheet_and_tally_make_quiet_s_runs_and_the_sampler_its_own():
     rows = {row["engine"]: row for row in K.here()}
-    assert {name for name, row in rows.items() if "Quiet's to the bit" in row["does"]} == {"gsd-sheet-moves", "gsd-babe-moves"} and {name for name, row in rows.items() if "AVX-512" not in row["written_in"]} == {"gsd-quiet-moves"}
+    assert {name for name, row in rows.items() if "Quiet's to the bit" in row["does"]} == {"gsd-sheet-moves", "gsd-babe-moves"}
     law = {"dsl_version": 1, "init": "empty", "terms": [{"op": op, "params": params, "coeff": {"c0": c0, "scale": "one"}} for op, params, c0 in (("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0))],
            "dynamics": {"kind": "equilibrium", "beta": 4.0, "sweeps": 250, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}}}
     if not sheet_moves.lacking(needs=babe_draws.NEEDS):

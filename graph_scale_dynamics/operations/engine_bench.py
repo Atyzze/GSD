@@ -21,10 +21,10 @@ MAIN = ("python", "rust", "c", "base_asm", "vector")
 KEPT = 12
 ASKED_AT_ONCE = 160
 BASE = "rust"
-WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "C with x86-64 assembly (SSE2)", "vector": "C with AVX-512 assembly"}
+WRITTEN_IN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "the C of Vector, with its 12 inner loops in SSE2 assembly", "vector": "C, with its 12 inner loops in AVX-512 assembly"}
 SHOWN = {"python": "Python", "rust": "Rust", "c": "C", "base_asm": "Base assembly", "vector": "Vector", "asm": "Assembly, the first five terms (to 1144)"}
-BEST = {"python": "checking the others: the plain version they all have to match, and by far the slowest", "rust": "any processor; the others' speed is told against it", "c": "any processor: the same job as Rust, somewhat faster",
-        "base_asm": "any x86-64 processor: the same program as Vector, its innermost loops in instructions all of them have", "vector": "processors with AVX-512, where it is the fastest of the five: a C program whose innermost loops are assembly"}
+BEST = {"python": "checking the others: the plain version they all have to match, and by far the slowest", "rust": "checking the fleet's engine at every start, being written apart from it; any processor; the others' speed is told against it", "c": "any processor: the same job as Rust, somewhat faster",
+        "base_asm": "x86-64 processors without AVX-512, where it is the fastest of the five", "vector": "processors with AVX-512, where it is the fastest of the five"}
 LEAD = "These make every move a run tries, the refused ones too. All five make the same run to the last bit, so only their speed differs. Every run begins with one of them, and they are at their best while a graph still changes a lot: early in a run, or in a hot one."
 SECONDS_BEFORE_ANY = {64: 0.14, 256: 0.22, 1024: 0.81, 4096: 3.4, 16384: 13.5, 65536: 64.8}
 TIMES_BEFORE_ANY = {"python": {64: 10.0, 256: 27.0, 1024: 45.0}, "rust": {64: 1.0}, "c": {64: 0.95, 1024: 0.88, 4096: 0.75}, "asm": {64: 1.1}, "base_asm": {64: 0.85, 256: 0.87, 1024: 0.81, 4096: 0.78},
