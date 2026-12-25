@@ -66,6 +66,16 @@ def test_a_graph_the_babe_engine_cannot_hold_is_run_on_by_the_quiet_engine():
 
 
 @NEEDS_IT
+def test_a_run_of_more_changes_than_its_marks_can_count_is_still_the_same_run():
+    given = {"moves_to": 1e18, "most": 270_000}
+    made, known = (engine.run(BABE, 16, [], 4, **given) for engine in (B, S))
+    assert made["events"] == 270_000 and made["handed_back"] == 0
+    for key in ("last", "energy_change", "events", "chance_left", "taken", "ended"):
+        assert made[key] == known[key], key
+    assert {tuple(sorted(pair)) for pair in made["edges"]} == {tuple(sorted(pair)) for pair in known["edges"]}
+
+
+@NEEDS_IT
 def test_the_chance_of_the_next_move_is_the_quiet_engine_s():
     draw = random.Random(3)
     for n in (12, 40, 90):

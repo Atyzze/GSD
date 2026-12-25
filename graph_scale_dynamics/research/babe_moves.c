@@ -11,6 +11,7 @@
 #define DEEPEST 15000
 #define REACH 2
 #define TOUCHED_MOST 4096
+#define MARKS_MOST (1 << 30)
 #define SPLIT 32
 #define ENDED_FOR_ROOM 6
 #define ROW_MOST (2 * NEAR_MOST * SLOTS + 64)
@@ -422,9 +423,17 @@ static void deletes(Babe *b) {
     }
 }
 
+static void marks_moved_on(Babe *b) {
+    if (b->marks > MARKS_MOST) {
+        memset(b->mark, 0, sizeof *b->mark * (size_t)b->w->n);
+        b->marks = 1;
+    }
+    b->marks += TOUCHED_MOST;
+}
+
 static void around_these(Babe *b, const spot *these, int count) {
     const World *w = b->w;
-    b->marks += TOUCHED_MOST;
+    marks_moved_on(b);
     int head = 0, tail = 0;
     for (int i = 0; i < count; i++) if (b->mark[these[i]] < b->marks) { b->mark[these[i]] = b->marks + tail; b->around[tail++] = these[i]; }
     for (int step = 0; step < REACH; step++) for (int end = tail; head < end; head++) EACH(k, w->used[b->around[head]]) {
@@ -751,7 +760,7 @@ static void tallied_afresh(Babe *b) {
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) { named_link(b, a * SLOTS + (int)k); if (!listed(b, a * SLOTS + (int)k, w->price[a][k], 1)) return; }
     int32_t seen = 0;
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) b->stamp[a * SLOTS + (int)k] = ++seen;
-    b->marks += TOUCHED_MOST;
+    marks_moved_on(b);
     for (spot a = 0; a < w->n; a++) b->mark[a] = b->marks + a;
     for (spot a = 0; a < w->n; a++) {
         b->links = 0;
