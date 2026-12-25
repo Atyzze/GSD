@@ -53,12 +53,14 @@ def test_the_frames_are_the_run_s_own_graphs_from_the_start_to_the_last_one_save
     at = [M.sweeps_of(frame) for frame in frames]
     assert at[0] == 0.0 and at == sorted(set(at)) and at[-1] == M.marks(n, 1300)[-1]
     assert M.graph_after(frames[:1]) == (set() if which.get("start") is None else M.pairs_of(F.film_pace.opening(SPEC, n, SEED, _chain(**which).given, 1)[0]["edges"]))
-    for sweeps in (int(at[-1]), int(at[-20])):
+    whole = [int(sweeps) for sweeps in at if sweeps and sweeps == int(sweeps)]
+    assert 64 in whole
+    for sweeps in (*(sweeps for sweeps in whole if sweeps <= 64), whole[-20], whole[-1]):
         chain = _chain(**which)
         assert M.graph_after(frames[:at.index(sweeps) + 1]) == M.pairs_of(chain.to(sweeps)["edges"]), f"at sweep {sweeps}"
 
 
-def test_a_film_left_halfway_goes_on_and_is_the_film_made_in_one_go(tmp_path):
+def test_a_film_left_halfway_goes_on_and_is_the_film_made_in_one_go(tmp_path, monkeypatch):
     goal, further = _goal(700, 3), _goal(3000)
     whole = M.Reel(tmp_path / "whole.reel", N, 4)
     M.follow(_chain(), whole, further)
@@ -69,6 +71,7 @@ def test_a_film_left_halfway_goes_on_and_is_the_film_made_in_one_go(tmp_path):
     assert 0 < left < len(_frames(whole))
     with open(parts.path, "ab") as out:
         out.write(b"a frame cut short")
+    monkeypatch.setattr(M, "opening", lambda *_given: pytest.fail("it is not begun again"))
     again = M.Reel(parts.path, N, 4)
     M.follow(_chain(), again, goal)
     assert left < len(_frames(again)) < len(_frames(whole))
