@@ -9,7 +9,7 @@ import time
 from copy import deepcopy
 from pathlib import Path
 
-from graph_scale_dynamics.dsl.dsl import fingerprint, validate
+from graph_scale_dynamics.dsl.dsl import fingerprint
 from graph_scale_dynamics.research import cooled_moves
 from graph_scale_dynamics.research import temperature_profile as T
 from graph_scale_dynamics.resources import committed
@@ -18,7 +18,7 @@ CONTRACT = "gsd-temperature-search-1"
 CRITERION = "temperature_1_criterion.json"
 SIZES = (64, 256)
 CARRIED = 6
-LARGER = {"walk": {"seeds": 16, "more": 32}, "late": 6.0, "profiles": {"rungs": [[12, 8], [4, 24], [2, 48]]}, "sure": {"seeds": 60}}
+LARGER = {"walk": {"seeds": 16, "halvings": 1, "more": 32}, "late": 6.0, "profiles": {"rungs": [[12, 8], [4, 24], [2, 48]]}, "sure": {"seeds": 60}}
 SAID = ("the temperature a law is run at, found for one law at a time: python3 -m graph_scale_dynamics.research.temperature_search queue <the law's file> ... --rows <folder>. Each law's runs are kept as they end, so a stop loses nothing and the same command goes on; what is owed next is worked out from the runs alone. "
         "At the first size every kind of profile is tried; the best of them, in units of the best steady temperature and of the time it needs, go first at the next")
 
@@ -35,18 +35,13 @@ def plan_of(n: int, more: dict | None = None) -> dict:
 
 
 def law_in(path) -> dict:
+    from graph_scale_dynamics.operations import hand_fed
     found = json.loads(Path(path).read_text(encoding="utf-8"))
-    while isinstance(found, dict) and "terms" not in found:
-        inner = next((found[key] for key in ("spec", "candidate_spec", "law", "candidate") if isinstance(found.get(key), dict)), None)
-        if inner is None and isinstance(found.get("laws"), list) and len(found["laws"]) == 1:
-            inner = found["laws"][0]
-        if inner is None:
-            raise ValueError(f"{path} holds no law: no terms were found in it")
-        found = inner
-    problems = validate(found)
-    if problems:
-        raise ValueError(f"{path}: {'; '.join(problems)}")
-    return found
+    specs = [found] if isinstance(found, dict) and "terms" in found else hand_fed.specs_of(found)
+    if len(specs) != 1:
+        raise ValueError(f"{path} holds {len(specs)} laws, where a file of one is read")
+    hand_fed.law_of(specs[0])
+    return specs[0]
 
 
 def refused(spec: dict, n: int) -> str | None:

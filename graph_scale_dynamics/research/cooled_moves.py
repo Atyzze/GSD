@@ -23,6 +23,7 @@ ENDED = (*Q.ENDED, "room", "held", "busy")
 HELD, ROOM, AT_REST, TARGET, EVENTS, BUSY, DEAR = "held", "room", "at_rest", "target", "events", "busy", "dear"
 MEMORY, DRAWS, ENGINES = "memory", "draws", "engines"
 WORTH, LOOKED_AGAIN, STAYS = 3000, 1 << 11, 1 << 15
+NEVER_BUSY = 1 << 62
 AS_COLD_AS, SWAPS_TO = 4.0, 8
 ONE_BY_ONE, FEWEST, AT_A_TIME, SAME = 32, 64, 1 << 14, 1e-6
 BY_THE_ENGINES_TO = 128
@@ -52,7 +53,7 @@ def _library() -> ctypes.CDLL:
     if S.lacking():
         raise RuntimeError(f"this engine needs a processor with {', '.join(S.lacking())}, which this one has not")
     library, whole, real, at, long = shuttled.built(SOURCE, B.SOURCE, B.CORE, Q.SOURCE, flags=B.FLAGS), ctypes.c_int, ctypes.c_double, ctypes.POINTER, ctypes.c_int64
-    library.gsd_cooled_run.argtypes = [whole, whole, _WHOLE, _REAL, _REAL, _REAL, _REAL, ctypes.c_uint64, whole, _REAL, _REAL, real, real, real, real, whole, real, ctypes.c_char_p, whole, whole, long, at(real), at(real), at(real), _REAL, at(long),
+    library.gsd_cooled_run.argtypes = [whole, whole, _WHOLE, _REAL, _REAL, _REAL, _REAL, ctypes.c_uint64, whole, _REAL, _REAL, real, real, real, real, whole, real, ctypes.c_char_p, whole, whole, long, long, at(real), at(real), at(real), _REAL, at(long),
                                        _REAL, _WHOLE, at(whole), _WHOLE, at(whole), _LONG, at(whole)]
     return library
 
@@ -71,7 +72,7 @@ class _Went:
         self.there, self.left_it, self.stage, self.told, self.ended = np.zeros(2), 0, np.zeros((stages, 5)), np.zeros(3, dtype=np.int64), None
 
 
-def _remembering(went: _Went, spec: dict, key: int, until, beta, goal, held_times, held_least, target, most_edges, seconds, stop_file, remembered, check, quiet_to) -> None:
+def _remembering(went: _Went, spec: dict, key: int, until, beta, goal, held_times, held_least, target, most_edges, seconds, stop_file, remembered, check, quiet_to, most) -> None:
     n, room = went.n, np.zeros(8 * went.n + 16, dtype=np.int32)
     law = heat_bath._graph(spec, n, [], B.LARGEST)
     mix = np.array([float(spec["dynamics"]["move_mix"].get(kind) or 0.0) for kind in ("add", "delete", "swap")])
@@ -79,7 +80,7 @@ def _remembering(went: _Went, spec: dict, key: int, until, beta, goal, held_time
     last, energy, first, left_it = ctypes.c_double(went.last), ctypes.c_double(went.energy), ctypes.c_double(went.first), ctypes.c_int64(0)
     m, m_first, why, told, stage = ctypes.c_int(), ctypes.c_int(-1), ctypes.c_int(), np.zeros(3, dtype=np.int64), np.zeros(went.stage.size)
     _library().gsd_cooled_run(n, len(went.edges), given, *law[3:], mix / mix.sum(), int(key) & (1 << 64) - 1, len(until), until, beta, float(goal), float(held_times), float(held_least), float(target), int(most_edges), float(seconds),
-                              None if stop_file is None else os.fsencode(str(stop_file)), int(remembered), int(check), int(quiet_to), ctypes.byref(last), ctypes.byref(energy), ctypes.byref(first), went.there, ctypes.byref(left_it), stage, room, ctypes.byref(m),
+                              None if stop_file is None else os.fsencode(str(stop_file)), int(remembered), int(check), int(quiet_to), int(most), ctypes.byref(last), ctypes.byref(energy), ctypes.byref(first), went.there, ctypes.byref(left_it), stage, room, ctypes.byref(m),
                               first_edges, ctypes.byref(m_first), told, ctypes.byref(why))
     if why.value < 0:
         raise ArithmeticError("the moves held after going on from a remembered graph are not those of the whole graph")
@@ -116,7 +117,7 @@ def _by_draws(spec: dict, n: int, edges: np.ndarray, key: int, *, moves_to: floa
     return {"when": what[:2 * made:2].copy(), "price": what[1:2 * made:2].copy(), "who": who[:5 * made].reshape(-1, 5), "edges": out[:2 * count.value].reshape(-1, 2).copy(), "ended": DEAR if dear else D.ENDED[why.value]}
 
 
-def _change_by_change(went: _Went, spec: dict, key: int, until, beta, goal, held_times, held_least, target, most_edges, seconds, stop_file, made_by, most: int | None = None) -> None:
+def _change_by_change(went: _Went, spec: dict, key: int, until, beta, goal, held_times, held_least, target, most_edges, seconds, stop_file, made_by, most: int | None = None, in_all: int = heat_bath.NO_LIMIT) -> None:
     from graph_scale_dynamics.research.race import followed
     made, went.ended, clock, at_a_time = 0, None, processor_clock(), FEWEST
     while went.ended is None and (most is None or made < most):
@@ -150,7 +151,7 @@ def _change_by_change(went: _Went, spec: dict, key: int, until, beta, goal, held
         went.edges = part["edges"] if kept == len(whens) else np.array(followed(given.tolist(), [tuple(map(int, one)) for one in who[:kept]]), dtype=np.int32).reshape(-1, 2)
         went.first, went.last, went.energy = first, end, float(energies[kept])
         if went.ended is None:
-            went.ended = HELD if first >= 0 and end >= held_to else TARGET if end >= target else part["ended"] if part["ended"] not in (EVENTS, TARGET, AT_REST) else None
+            went.ended = HELD if first >= 0 and end >= held_to else TARGET if end >= target else EVENTS if went.told[0] >= in_all else part["ended"] if part["ended"] not in (EVENTS, TARGET, AT_REST) else None
 
 
 def processor_clock():
@@ -165,7 +166,7 @@ def left_out_at_most(spec: dict, stage: np.ndarray, beta) -> float:
 
 
 def run(spec: dict, n: int, edges, key: int, *, stages, goal: float, held_times: float = 0.0, held_least: float = 0.0, target: float = math.inf, cap: float | None = None, seconds: float = heat_bath.FOREVER, stop_file=None,
-        remembered: int = REMEMBERED, check: bool = False, by_engines: bool | None = None) -> dict:
+        remembered: int = REMEMBERED, check: bool = False, most: int = heat_bath.NO_LIMIT, only: str | None = None) -> dict:
     if not covers(spec, n):
         raise ValueError(f"no engine here makes this law's runs at {int(n):,} nodes")
     until, beta = _stages(stages)
@@ -175,16 +176,19 @@ def run(spec: dict, n: int, edges, key: int, *, stages, goal: float, held_times:
     given = (until, beta, float(goal), float(held_times), held_least, target, most_edges)
     if abs(went.energy - goal) < SAME:
         went.first, went.first_edges = 0.0, went.edges
-    by_memory = remembers(spec, n) and not (int(n) <= BY_THE_ENGINES_TO if by_engines is None else by_engines)
-    by, quiet_to, dear_before = DRAWS if by_memory else ENGINES, 0, False
+    by_memory = remembers(spec, n) and (int(n) > BY_THE_ENGINES_TO if only is None else only != ENGINES)
+    by, quiet_to, dear_before = only or (DRAWS if by_memory else ENGINES), NEVER_BUSY if only == MEMORY else 0, False
     while went.ended is None:
         key_here, left = (int(key) * 0x9E3779B97F4A7C15 + part) & (1 << 64) - 1, seconds - clock()
         if by == MEMORY:
-            _remembering(went, spec, key_here, *given, left, stop_file, remembered, check, quiet_to)
+            _remembering(went, spec, key_here, *given, left, stop_file, remembered, check, quiet_to, int(most) - int(went.told[0]))
         else:
-            _change_by_change(went, spec, key_here, *given, left, stop_file, _by_draws if by == DRAWS else _by_the_engines, ONE_BY_ONE if by_memory and by == ENGINES else None)
+            _change_by_change(went, spec, key_here, *given, left, stop_file, _by_draws if by == DRAWS else _by_the_engines, ONE_BY_ONE if by_memory and by == ENGINES else None, int(most))
         if by_memory and went.ended in (None, ROOM, BUSY, DEAR):
-            by, quiet_to, dear_before = (ENGINES if went.ended == ROOM else MEMORY if went.ended == DEAR else DRAWS), STAYS if went.ended == DEAR and dear_before else 0, went.ended == DEAR or dear_before
+            if only is None:
+                by, quiet_to, dear_before = (ENGINES if went.ended == ROOM else MEMORY if went.ended == DEAR else DRAWS), STAYS if went.ended == DEAR and dear_before else 0, went.ended == DEAR or dear_before
+            else:
+                by = ENGINES if went.ended == ROOM else only
             went.ended = None
         part += 1
     first = None if went.first < 0 else went.first / n
@@ -194,4 +198,4 @@ def run(spec: dict, n: int, edges, key: int, *, stages, goal: float, held_times:
             "stages": [{"beta": at, "sweeps": row[0] / n, "held": None if row[0] <= 0 else row[1] / row[0], "above": None if row[0] <= 0 else row[2] / row[0], "changes": int(row[3]), "first_here": bool(row[4])} for at, row in zip(beta.tolist(), went.stage.tolist(), strict=True)]}
 
 
-__all__ = ["CONTRACT", "ENDED", "REMEMBERED", "SAID", "at_beta", "covers", "left_out_at_most", "remembers", "run"]
+__all__ = ["CONTRACT", "DRAWS", "ENDED", "ENGINES", "MEMORY", "REMEMBERED", "SAID", "at_beta", "covers", "left_out_at_most", "remembers", "run"]

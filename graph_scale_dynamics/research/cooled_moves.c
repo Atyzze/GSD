@@ -135,7 +135,7 @@ static Passed *place_for(Passed *table, uint64_t sets, Name name, int *known, ui
 }
 
 int gsd_cooled_run(int n, int m, const int *edges, const double *coupling, const double *degree_change, const double *degree_size, const double *mix, uint64_t key, int stages, const double *until, const double *beta, double goal,
-                   double held_times, double held_least, double target, int most_edges, double seconds, const char *stop_file, int remembered, int check, int64_t quiet_to, double *last_at, double *energy_at, double *first_at, double *there, int64_t *left_it,
+                   double held_times, double held_least, double target, int most_edges, double seconds, const char *stop_file, int remembered, int check, int64_t quiet_to, int64_t most, double *last_at, double *energy_at, double *first_at, double *there, int64_t *left_it,
                    double *stage_told, int *edges_out, int *m_out, int *edges_first, int *m_first, int64_t *told, int *ended) {
     double began = (double)clock() / CLOCKS_PER_SEC, polled = began, last = *last_at, energy = *energy_at, first = *first_at, held_to = first >= 0 ? first + (held_times * first > held_least ? held_times * first : held_least) : INFINITY;
     uint64_t sets = 1;
@@ -228,6 +228,7 @@ int gsd_cooled_run(int n, int m, const int *edges, const double *coupling, const
             if (!brought_along(b, path, &steps)) { *ended = ENDED_FOR_ROOM; break; }
             base = l.name;
         }
+        if (changes >= most) { *ended = ENDED_BY_EVENTS; break; }
         if (changes % A_WINDOW == 0) {
             if (changes >= quiet_to && 10 * (weighed - weighed_before) > 7 * A_WINDOW) { *ended = ENDED_BUSY; break; }
             weighed_before = weighed;
