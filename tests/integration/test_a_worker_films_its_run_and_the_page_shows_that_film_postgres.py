@@ -38,8 +38,8 @@ def test_a_run_s_page_plays_the_film_its_worker_made_and_nothing_is_computed_aga
     found = way(folder, done["job_id"])
     frames = _frames(found)
     assert found["state"] == "whole" and found["ended"] and found["count"] == len(frames) >= 60 and not way.made_again
-    chain = folder.blobs.get_json(done["result_artifact"])["sampling_checkpoint"]["chains"][0] if "sampling_checkpoint" in folder.blobs.get_json(done["result_artifact"]) else None
-    assert chain is None or M.graph_after(frames) == M.pairs_of(chain["edge_list"])
+    [chain] = folder.blobs.get_json(done["result_artifact"])["sampling_checkpoint"]["chains"]
+    assert M.graph_after(frames) == M.pairs_of(chain["edge_list"]), "it ends on the graph the run ended on"
     assert _frames(way(folder, done["job_id"], held=found["reel"], after=found["count"] - 2)) == frames[-2:], "only what the page lacks is sent"
     assert run_window.reading(folder.repo, done["job_id"], blob_root=folder.blobs.root)["in_motion"]
     run_films.file_of(folder.blobs.root, done["job_id"]).unlink()
@@ -64,6 +64,17 @@ def test_the_film_stands_in_the_saved_run_goes_along_to_another_folder_and_ends_
     films = [run_films.film_of(folder.blobs.root, row["job_id"]) for folder, row in ((whole, never), (new, moved))]
     assert films[0] is not None and films[0] == films[1] and whole.ended(never["job_id"]) == new.ended(moved["job_id"])
     assert M.split(films[0])[1][:found["count"]] == _frames(found) and not way.made_again
+
+
+def test_a_run_that_no_quick_engine_takes_over_is_filmed_too(folders, way, monkeypatch):
+    from graph_scale_dynamics.operations import run_films
+    from graph_scale_dynamics.services.worker import quiet_phase
+    monkeypatch.setattr(quiet_phase, "asked", lambda one_shot: False)
+    folder = folders()
+    folder.press(LAW, [64], seeds=1)
+    done = folder.run()
+    frames = M.split(run_films.film_of(folder.blobs.root, done["job_id"]))[1]
+    assert done["status"] == "done" and len(frames) >= 60 and way(folder, done["job_id"])["count"] == len(frames) and not way.made_again
 
 
 def test_a_run_begun_before_there_was_a_camera_is_made_again_for_its_page(folders, way, monkeypatch):

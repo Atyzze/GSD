@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -58,7 +59,19 @@ def _without_the_clock(value):
 
 
 def _said(envelopes) -> str:
-    return json.dumps(_without_the_clock(envelopes), sort_keys=True)
+    return hashlib.sha256(json.dumps(_without_the_clock(envelopes), sort_keys=True).encode()).hexdigest()
+
+
+def _as_it_was(frames: list[bytes], again: F.Chain) -> set:
+    held = set()
+    for frame in frames:
+        move, (came, went) = round(M.sweeps_of(frame) * again.n), M.changes_of(frame)
+        assert not held & set(came) and set(went) <= held
+        held = held - set(went) | set(came)
+        if move:
+            stage = again.to(move // again.n) if move % again.n == 0 else again.until(move)
+            assert M.pairs_of(stage["edges"]) == held and M.FRAME.unpack_from(frame)[1] == pytest.approx(stage["energy"] / again.n, abs=1e-4), f"at move {move}"
+    return held
 
 
 WAYS = {"every move, in python": (BABE, "python", None, [250], {}), "every move, in rust": (BABE, "rust", None, [250, 500], {}), "near moves": (NEAR, "rust", None, [200, 400], {}), "quiet": (BABE, "rust", "gsd-quiet-phase-1", [250, 500, 1000, 2000, 4000], {}),
@@ -75,16 +88,24 @@ def test_its_record_is_the_same_with_the_camera_and_without_and_every_frame_is_t
     at = [round(M.sweeps_of(frame) * n) for frame in frames]
     assert at[0] == 0 and at == sorted(set(at)) and len(frames) >= 60, "one graph after the other, from the first"
     apart = [later / earlier for earlier, later in zip(at, at[1:]) if earlier >= 2 * n]
-    assert max(apart) < 1.45, f"no gap in it: {max(apart)}"
-    again, held = _chain(spec, engine, contract, n, start, more.get("label")), set()
-    for move, frame in zip(at, frames, strict=True):
-        came, went = M.changes_of(frame)
-        assert not held & set(came) and set(went) <= held
-        held = held - set(went) | set(came)
-        if move:
-            stage = again.to(move // n) if move % n == 0 else again.until(move)
-            assert M.pairs_of(stage["edges"]) == held and M.FRAME.unpack_from(frame)[1] == pytest.approx(stage["energy"] / n, abs=1e-4), f"at move {move}"
+    assert max(apart) < (1.45 if contract is None else 1.2), f"no gap in it: {max(apart)}"
+    held = _as_it_was(frames, _chain(spec, engine, contract, n, start, more.get("label")))
     assert held == M.pairs_of(filmed[-1]["sampling_checkpoint"]["chains"][0]["edge_list"]), "and it ends on the last graph"
+
+
+@pytest.fixture
+def many_graphs_and_short_pieces(monkeypatch):
+    from graph_scale_dynamics.services.worker import drawn_at_every_size as D
+    monkeypatch.setattr(D, "LISTED_AGAIN", 5)
+    monkeypatch.setattr(D, "DRAWN_AGAIN_A_NODE", 0)
+    monkeypatch.setattr(M, "A_DECADE", 400)
+
+
+def test_between_two_recorded_points_too_a_graph_is_the_one_of_its_move(many_graphs_and_short_pieces):
+    [filmed] = _run(BABE, "rust", "gsd-quiet-phase-4", [250], filmed=True)
+    frames = M.split(CAMERA.whole(filmed))[1]
+    assert len(frames) > 800
+    _as_it_was(frames, _chain(BABE, "rust", "gsd-quiet-phase-4"))
 
 
 @pytest.mark.parametrize("limit", [{"work_budget": 3_000}, {"work_budget": 70_000}, {"work_budget": 400_000}, {"work_budget": 2_500_000}, {"mean_degree_cap": 1.0}, {"mean_degree_cap": 3.9}], ids=str)
@@ -96,11 +117,21 @@ def test_a_run_that_its_limits_end_ends_at_the_same_move(limit, contract):
     assert M.graph_after(M.split(CAMERA.whole(filmed[-1]))[1]) == M.pairs_of(filmed[-1]["sampling_checkpoint"]["chains"][0]["edge_list"])
 
 
+def test_a_budget_that_runs_out_where_two_parts_meet_ends_the_run_there():
+    total = 250 * 64
+    marks = [mark for mark in sorted({M.moves_at(64, at) for at in range(120)}) if mark <= 3 * total // 4]
+    [end, *_more] = [end for end, _from, _count in camera.parts_of(0, 0, total, 240, marks) if end % E.WORK_CHECK_MOVES == 0]
+    budget = _chain(BABE, "rust", None, 64).until(end)["work"]
+    plain, filmed = (_run(BABE, "rust", None, [250], filmed=on, n=64, work_budget=budget) for on in (False, True))
+    assert plain[-1]["termination"]["reason"] == "work_budget" and int(plain[-1]["termination"]["at_move"]) == end - 1
+    assert _said(plain) == _said(filmed)
+
+
 @pytest.mark.parametrize("contract", [None, "gsd-quiet-phase-1", "gsd-quiet-phase-4"])
-def test_stopped_in_the_middle_and_taken_up_by_another_worker_it_is_the_same_run_and_the_same_film(contract, tmp_path, monkeypatch):
+def test_stopped_in_the_middle_and_taken_up_by_another_worker_it_is_the_same_run_and_the_same_film(contract, tmp_path, monkeypatch, many_graphs_and_short_pieces):
     ends = [250, 500, 1000, 2000]
     never = _run(BABE, "rust", contract, ends, filmed=True)
-    whole, stop, at = CAMERA.whole(never[-1]), tmp_path / "stop", M.moves_at(N, 105)
+    whole, stop, at = CAMERA.whole(never[-1]), tmp_path / "stop", 1185 * N
     shot = camera.Camera.shot
 
     def and_stop(self, moves, edges, energy):
@@ -138,6 +169,19 @@ def test_a_fault_in_the_camera_ends_the_film_and_not_the_run(monkeypatch):
     filmed = _run(BABE, "rust", "gsd-quiet-phase-3", [250, 500], filmed=True)
     assert _said(plain) == _said(filmed) and len(times) == 21 and CAMERA.fault == "OSError: no room"
     assert CAMERA.kept({"checkpoint": filmed[-1]["sampling_checkpoint"]}) == {} and CAMERA.whole(filmed[-1]) is None
+    for broken in ({}, {"sampling_checkpoint": {"chains": [], "cumulative_moves": 5}}):
+        CAMERA.roll(BABE, N)
+        assert CAMERA.whole(broken) is None and CAMERA.fault, "nor does a record it cannot read"
+
+
+def test_a_saved_run_holds_its_film_as_far_as_it_was_saved_and_no_further():
+    CAMERA.roll(BABE, N)
+    for moves, edges in ((0, []), (40, [(0, 1)]), (90, [(0, 1), (1, 2)])):
+        CAMERA.shot(moves, edges, 0.0)
+    for saved, wanted in ((39, 1), (40, 2), (89, 2), (90, 3), (5000, 3)):
+        for checkpoint in ({"cumulative_moves": saved}, {"cumulative_moves": 0, "in_segment": {"next_move": saved}}):
+            kept = CAMERA.kept({"checkpoint": checkpoint})
+            assert len(M.split(camera.unpacked(kept[camera.KEY]))[1]) == wanted, checkpoint
 
 
 def test_which_runs_are_filmed():

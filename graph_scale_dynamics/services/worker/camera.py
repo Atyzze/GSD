@@ -102,10 +102,14 @@ class Camera:
             return {}
 
     def whole(self, envelope: dict) -> bytes | None:
-        chains = envelope["sampling_checkpoint"]["chains"]
-        if not self.on or len(chains) != 1:
+        try:
+            return self._ended(envelope["sampling_checkpoint"]) if self.on else None
+        except Exception as failed:  # noqa: BLE001
+            self.on, self.fault = False, f"{type(failed).__name__}: {failed}"[:200]
             return None
-        [chain], moves = chains, moves_of({"checkpoint": envelope["sampling_checkpoint"]})
+
+    def _ended(self, checkpoint: dict) -> bytes | None:
+        [chain], moves = checkpoint["chains"], moves_of({"checkpoint": checkpoint})
         self.film = bytearray(up_to(bytes(self.film), moves))
         self.links = M.graph_after(M.split(bytes(self.film))[1])
         if M.pairs_of(chain["edge_list"]) != self.links:
