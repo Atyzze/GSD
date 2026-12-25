@@ -208,7 +208,8 @@ def times_as_fast(values, ended, other_values, other_ended, share: float, sure: 
 def judge(rows: list[dict], criterion: dict) -> dict:
     beside = criterion.get("against", QUIET)
     sure, bar, wanted = criterion["sure"], criterion["faster"]["p_below"], criterion["faster"]["times_at_the_middle"]
-    laws, ways = list(dict.fromkeys(row["law"] for row in rows)), list(dict.fromkeys(row["way"] for row in rows))
+    known = list(dict.fromkeys(way for entered in (criterion.get("entered") or {}).values() for way in entered))
+    laws, ways = list(dict.fromkeys(row["law"] for row in rows)), sorted(dict.fromkeys(row["way"] for row in rows), key=lambda way: known.index(way) if way in known else len(known))
     held = {(name, way): sorted((row for row in rows if row["law"] == name and row["way"] == way), key=lambda row: row["seed"]) for name in laws for way in ways}
     cells, asked = [], []
     for (name, way), mine in held.items():
@@ -217,7 +218,8 @@ def judge(rows: list[dict], criterion: dict) -> dict:
         ended = [row["ended"] for row in mine]
         cell = {"law": name, "way": way, "keeps": mine[0]["keeps"], "seeds": len(mine), "ended": sum(ended), "time_given": mine[0]["time_given"], "floor_told_by": mine[0]["floor_told_by"]}
         for what in ("seconds", "changes"):
-            cell[what] = {"middle": quantile([row[what] for row in mine], ended, MIDDLE, sure), "slowest_tenth": quantile([row[what] for row in mine], ended, SLOWEST_TENTH, sure)}
+            told = [row["time_given"] if what == "seconds" and not row["ended"] else row[what] for row in mine]
+            cell[what] = {"middle": quantile(told, ended, MIDDLE, sure), "slowest_tenth": quantile(told, ended, SLOWEST_TENTH, sure)}
         cell["sheets"] = {}
         for row in mine:
             if row["ended"]:
@@ -261,6 +263,8 @@ def _told(found: dict) -> str:
 
 def _times(found: dict) -> str:
     low, high = found["at_least"], found["at_most"]
+    if low == 0 and high is None:
+        return "cannot be told"
     middle = f"over {low:.3g}" if high is None else f"{low:.3g}" if math.isclose(low, high, rel_tol=1e-9) else f"under {high:.3g}" if low == 0 else f"{low:.3g} to {high:.3g}"
     return f"{middle} ({found['from']:.3g} to {'any' if found['to'] is None else format(found['to'], '.3g')})"
 
