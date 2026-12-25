@@ -1,8 +1,22 @@
-**Type: what the operator starts goes first, one run can be paused by hand, and unfinished work moves to another folder. No run, reading or class moves: only which run goes when.**
+**Type: what the operator starts goes first, one run can be paused by hand, unfinished work moves to another folder, and `a283415b` has an engine of its own at 1,024 nodes. No run, reading or class moves: only which run goes when, and how fast.**
 
-# Build 1151: your work first, and nothing lost at a stop
+# Build 1151: your work first, nothing lost at a stop, and babe at 1,024 nodes
 
-The operator, 2026-12-25 01:00: "I want everything merged and this list empty and at least 1 new build waiting for me that has all the new goodies in it". On top of 1150 this takes in the four pull requests that were left.
+The operator, 2026-12-25 01:00: "I want everything merged and this list empty and at least 1 new build waiting for me that has all the new goodies in it"; 2026-12-24 23:34: "is there no way to get benefits at 1024 then?". On top of 1150 this takes in the pull requests that were left: 169, 176, 179, 181 and 186.
+
+## An engine for `a283415b` above 256 nodes (186)
+
+It knows one law, `a283415b`, and those that differ from it only in what a node's links cost, colder than beta 3.75. After a change it weighs only what stands near it, where the quiet engine goes over the whole graph.
+
+| a change, one sandbox core | quiet engine | this engine |
+|---|---|---|
+| N=1,024, after 1,000 sweeps | 20.8 to 25.1 ms | 0.36 ms |
+| N=1,024, after 64,000 sweeps | 13.6 to 17.3 ms | 0.29 ms |
+
+- **It switches itself on** for graphs of 257 to 1,024 nodes, in any study that has the quiet phase (201 to 203): the same runs to the last bit. As with the sheet engine, each run makes its first 24 changes with both and says so if they are apart.
+- **Checked by whoever merges**: 61 runs on draws of its own, 260 to 1,024 nodes, 17,856 changes, none apart (453 s with the quiet engine, 11 s with this one).
+- **What it does not make faster**: how many changes a graph needs. At N=256 a run of `a283415b` takes some 100,000 to 900,000 and at 64 a few thousand, so at 1,024 count on many hours a seed still.
+- **Beside it, used by nothing yet**: `research/babe_draws.py`, with random numbers of its own, at any size: 35 microseconds a change at 1,024 nodes in a trial here, 1 to 2 at 4,096 while the graph is still busy. It needs its proof (the same chances for every move) and a study that asks for it. Its session goes on.
 
 ## Your work first (pull request 176)
 
@@ -17,12 +31,23 @@ At every stop and every pause the folder writes `export/blob_<study>_<time>.zip`
 
 Not in it: the push list, and what is known so far of how far a law can go. That search begins again in a new folder (it keeps the runs the blob brings), so leave 203 in its own folder and lay a new build over it.
 
-## Two races, not run
+## Fewer changes for the same end (179): the first race is read
 
-Both add programs and rules of their own, and nothing the fleet uses:
+Thirty seeds of each law at N=64, from nothing to the lowest energy, 300 s of a core at most. The rule was committed before any seed ran (`race_1_criterion.json`; `race_1_judged.json`).
 
-- **Fewer changes for the same end** (179, unfinished): going back and forth worked out in one step, a move that turns a link, copies at several temperatures. The rule that says what counts as faster is committed (`race_1_criterion.json`); the race itself was not run.
-- **Their fixed-link model beside the lattice law** (169): six predictions committed, the race not run. It needs about four core hours and your word.
+| way | `a283415b` | `ad81c988`, the law of triangles |
+|---|---|---|
+| the quiet engine | 30 of 30, middle 6.0 s | 12 of 30 |
+| back and forth worked out in one | no difference | no difference |
+| a move that turns a link in its sheet | 2.7 times slower | 21 of 30, middle 18 s |
+| copies at several temperatures that trade places | 1.5 times faster | none |
+| both | 4.5 times slower | **30 of 30, middle 6.2 s: at least 48 times sooner** |
+
+So the operator's own `ad81c988` has a way to its end that takes seconds. These ways keep the ends of a law, not the time it takes to get there: they may be used to find where a law ends, never to say how fast. Nothing in the fleet uses them yet. A second race, beside the sheet engine, has its rule committed and is not read.
+
+## The fixed-link model beside the lattice law (169), not run
+
+Its programs and six predictions are in the tree. The race needs about four core hours and the operator's word.
 
 ## Verification
 
