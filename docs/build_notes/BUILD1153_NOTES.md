@@ -38,4 +38,4 @@ The operator, 2026-12-25 01:05, asked whether the newest dex should go first: "h
 
 ## Verification
 
-GATE_RESULT
+6061 passed in 2651.60s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.77s (0:03:03)
