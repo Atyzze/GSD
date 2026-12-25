@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from graph_scale_dynamics.operations import engine_bench as B
 from graph_scale_dynamics.operations import run_window as W
 from graph_scale_dynamics.operations import skipping_engines as K
 from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
@@ -48,6 +49,12 @@ def test_a_reader_is_told_when_each_is_good_and_when_it_is_not_without_the_names
     words = " ".join([said["lead"], *(row[key] for row in said["engines"] for key in ("best", "weak", "does", "laws"))])
     assert all(row["best"] and row["weak"] and row["best"] != row["weak"] for row in said["engines"])
     assert not [name for name in ("induced", "anchor", "overlap", "beta", "babe", "a283415b", *heat_bath.TERMS) if name in words]
+
+
+def test_each_engine_that_makes_every_move_says_what_it_is_best_for():
+    rows = B.engines_here()
+    assert {row["engine"] for row in rows} == set(B.WRITTEN_IN) == set(B.BEST) and all(row["best"] == B.BEST[row["engine"]] for row in rows)
+    assert len(set(B.BEST.values())) == len(B.BEST) and "the same run to the last bit" in B.LEAD
 
 
 def test_an_engine_this_processor_cannot_run_is_listed_with_what_it_lacks(monkeypatch):
