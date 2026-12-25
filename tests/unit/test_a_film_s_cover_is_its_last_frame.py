@@ -47,8 +47,10 @@ def _boxes(path) -> list[str]:
     return found
 
 
-def test_a_film_s_index_stands_before_its_pictures_so_it_begins_before_its_end_has_come(tmp_path):
+def test_a_film_s_index_stands_before_its_pictures_so_it_begins_before_its_end_has_come(tmp_path, monkeypatch):
+    monkeypatch.delenv("IMAGEIO_FFMPEG_EXE", raising=False)
     film = _film(tmp_path / "a.mp4")
+    assert (made := _boxes(film)).index("mdat") < made.index("moov"), "as the package's own ffmpeg writes it"
     F.cover(film)
     boxes = _boxes(film)
     assert boxes.index("moov") < boxes.index("mdat"), boxes
