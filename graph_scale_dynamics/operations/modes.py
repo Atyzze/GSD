@@ -96,8 +96,8 @@ def _compute(repo, state: dict | None) -> dict | None:
     return {"mode": BLIND, "campaigns": held + by[BLIND], "laws": [], "why": f"no law is pushed and no zone has work{also}"}
 
 
-PRESSED_WORDS = (", pushed by the operator: its seeds take a slot within seconds as a press does, the newest run of "
-                 "any other work giving its slot up, its seed saved")
+PRESSED_WORDS = (", pushed by the operator: its seeds take a slot within seconds as a press does: what they did not start gives its slot "
+                 "up first, the newest run of it, then the oldest of what they did, each saved")
 
 
 def pressed_push(state: dict | None, law: str) -> dict | None:

@@ -1,0 +1,124 @@
+{
+ "contract": "gsd-fixed-links-criterion-1",
+ "committed_utc": "2026-12-23T19:31:38Z",
+ "question": "Do the model of Kelly, Trugenberger and Biancalana (2019, two dimensions: four fixed links a node, two sides, no two nodes of a side sharing more than two neighbours) and the lattice law (links appear and vanish, from an empty graph or a random one) both close into a complete flat square lattice of 64 nodes when each is given the same number of proposals a node, and how do their times compare?",
+ "before_the_run": "Committed before any seed from 1000 up was run. Informed by a pilot on seeds 3 to 10 in a sandbox on 2026-12-23, given below, and by the runs of the lattice law at 36 and 64 nodes made the same day.",
+ "design": {
+  "beta": 0.37,
+  "first_seed": 1000,
+  "sizes": [
+   {
+    "n": 64,
+    "seeds": 24,
+    "proposals_a_node": 36000000
+   }
+  ],
+  "finish": "every node has four links and every link lies in exactly two squares, none of them with a diagonal: a closed flat square lattice, plain or twisted. It is zero action in their model and -4 a node in ours, the least either can reach",
+  "clock": "proposals a node, refused ones counted. Their run is stopped at the very proposal it finishes; ours is looked at on marks a tenth apart, so its time is read up to a tenth too long",
+  "temperature": "theirs is held at the inverse temperature that did best in the pilot, so it is given its best chance; ours is held at beta 4, the value of control P2 since build 538, and was not tuned here",
+  "moves": "theirs switches the ends of two links; ours adds a link, removes one or swaps, by the law's own shares. A proposal of one is not the same work as a proposal of the other"
+ },
+ "pilot": {
+  "fixed links, 64 nodes, to 600 million proposals, six seeds: runs that finished, by inverse temperature": {
+   "0.30": 1,
+   "0.32": 4,
+   "0.34": 6,
+   "0.37": 6,
+   "0.45": 2,
+   "0.70": 0,
+   "warmed and cooled over and over, 0.22 to 0.80": 3
+  },
+  "fixed links, 64 nodes, at 0.37: millions of proposals to the finish": [
+   46.94,
+   524.4,
+   201.95,
+   91.97,
+   100.55,
+   406.56
+  ],
+  "fixed links, 64 nodes, at 0.37: in one piece": 4,
+  "fixed links, 36 nodes, to 50 million proposals, eight seeds, at 0.37: finished": 8,
+  "free links, 64 nodes, two seeds from empty and two from random, to 8 million proposals a node: finished": 4,
+  "free links, 64 nodes: millions of proposals a node to the finish, empty then random": [
+   [
+    4.09,
+    2.79
+   ],
+   [
+    4.09,
+    3.07
+   ]
+  ]
+ },
+ "predictions": [
+  {
+   "id": "F1",
+   "claim": "with its links fixed, their model finishes in at least 85% of runs",
+   "arm": "fixed links, from random",
+   "n": 64,
+   "reading": "share",
+   "between": [
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "from an empty graph, the lattice law finishes in at least 85% of runs",
+   "arm": "free links, from empty",
+   "n": 64,
+   "reading": "share",
+   "between": [
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "from a random graph, the lattice law finishes in at least 85% of runs",
+   "arm": "free links, from random",
+   "n": 64,
+   "reading": "share",
+   "between": [
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "from empty, the lattice law's middle time is between half and five times theirs",
+   "arm": "free links, from empty",
+   "n": 64,
+   "reading": "middle",
+   "over": "fixed links, from random",
+   "between": [
+    0.5,
+    5.0
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "where the lattice law finishes from empty, it is one piece in at least 90% of runs",
+   "arm": "free links, from empty",
+   "n": 64,
+   "reading": "one_piece",
+   "between": [
+    0.9,
+    1.0
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "where their model finishes, 40% to 90% of runs are one piece and the others are two or more separate lattices",
+   "arm": "fixed links, from random",
+   "n": 64,
+   "reading": "one_piece",
+   "between": [
+    0.4,
+    0.9
+   ]
+  }
+ ],
+ "what_it_can_say": "F1 and F2 both held: the same lattice is reached with the links fixed and with the links free, from nothing. Their model cannot be started from an empty graph, since every node has four links at every moment, so an empty start is not a race it loses.",
+ "what_it_cannot_say": "Nothing about larger graphs, about other temperatures of either model, or about which is quicker on a machine. The lattice law is told that four links cost least; that number is not found by the run."
+}

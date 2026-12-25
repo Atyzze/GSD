@@ -1,4 +1,4 @@
-# The next build is 1151
+# The next build is 1152
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,9 +11,9 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1151 and on: the laws that fold sheets, first faster, then mapped whole
+## 1152 and on: the laws that fold sheets, first faster, then mapped whole
 
-**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). Ready and next: 176 (the operator's work first), then 181 (the blob).
+**The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). **Next: `babe_draws` asked for by a study at 1,024 nodes and more, and the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64).
 
 The operator, 2026-12-24 17:09: "thats a massive massive lead to follow and exhaust completely before returning to blind searches or back to the dexes, this law and its variations/phase-boundaries deserves to be fully mapped first". So no dex and no blind draw until this is done. Two laws to work on: `a283415b` (sheets of squares) and theirs, `ad81c988` (sheets of triangles:
 `docs/agent/HANDOVER_1147.md`, "4b. The law of triangles").
@@ -23,7 +23,7 @@ information find the best/fastest law that gives the same observations". **1150 
 `research/limit_sweep.py` (1138), which walks at N=1,024 for 1,000 sweeps and knows no closed sheet; a term put in that the law lacks; two parameters moved together; sizes above 256. Words for the ends on the dex's pages and in its classes (21:31): torus, Klein bottle, another closed sheet, sheets apart, told by the links; two dimensions confirmed where the links say closed
 and the probes read two.
 
-**Faster ways to the same ends** (a session of its own, 179; `docs/agent/briefs/FEWER_CHANGES.md`): a move that turns a link in its sheet, copies at several temperatures that trade places, back and forth worked out in one step. One that keeps only how often each graph is passed may be used for where a law ends, never to say how long it takes to get there.
+**Faster ways to the same ends** (in the tree at 1151 as far as they are: `research/race.py`, `shuttled.py`, `turned_links.py`, `tempered_copies.py`, rule `race_1_criterion.json`; two races are read, no study asks for them; `docs/agent/briefs/FEWER_CHANGES.md`): a move that turns a link in its sheet, copies at several temperatures that trade places, back and forth worked out in one step. One that keeps only how often each graph is passed may be used for where a law ends, never to say how long it takes to get there.
 
 **The map**: 202 asks for many seeds of `a283415b`, 203 for its edges and those of any law beside it; larger sizes after them. A sandbox's first sweep: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
 
@@ -39,7 +39,7 @@ come later (its probes' readings, a decision, a class), so that a file is only e
 - **End a run that goes round**, at zero temperature: `research/level_shapes.py` proves it over, thirty to sixty times earlier than today's rule on the one law tried. It needs a study of its own.
 - **Class `a283415b` by itself**: read a class at the largest size where all starts have settled, and let the sheet reader stand beside the probes.
 - **Runs at a very low finite temperature that had not settled after an hour and a half**, which does not say they never will: `20a19e01` (beta 72) and `e7a28ea0` (beta 13) at N=64, 14 runs, eleven of them past 100 minutes. What do they do all that time? If they go round among a few shapes as `8c17~d9612e26~d484` does at zero, `level_shapes` can say so there, though not prove an end.
-- **Sizes above 256 on the sheet engine** (asked at 23:34; `BRIEF_sheet-engine-1024`, a session of its own), and a cheaper look: one weighing at N=256 costs 1.25 ms.
+- **A cheaper look**: one weighing at N=256 costs 1.25 ms.
 - **What the dex asks of a law** (23:34): four base sizes, 64 to 4,096, larger ones where they can be had, in place of N=16,384; the operator sees what it changes before it goes in.
 
 **201's first log** (2026-12-24 16:28) is read in 1147's notes. **Read first, if a later one or one of 200 has come**: `tools/study_201_reading.py`, `tools/study_200_reading.py`, then which chains ran longest and what they did all that time ("Long runs", System page); which laws of the dex changed their class; how `a283415b` ends at N=256 (from empty one seed of one was a closed sheet) and at 1,024, from every start.

@@ -20,7 +20,7 @@ from graph_scale_dynamics.operations.folder_guard import (
     FLEET_PID_FILE, SERVE_PID_FILE, live_fleet, live_in_folder, on_record, postgres_running, record_this_process,
     reap_orphaned_fleet_lock as _reap_orphaned_fleet_lock, unlink_if_ours,
 )
-from graph_scale_dynamics.operations import campaign_control, power_sidecar
+from graph_scale_dynamics.operations import blob, campaign_control, power_sidecar
 from graph_scale_dynamics.operations.process_ownership import interrupt_on, owned_env
 from graph_scale_dynamics.scheduling.campaign_limits import campaign_wall_seconds
 from graph_scale_dynamics.db.connection import (
@@ -1874,6 +1874,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
         ramp_state = {"meter": HostCpuMeter(), "spawned": args.workers,
                       "stepped_at": time.monotonic(), "limiter": None}
         pause_observed = initially_paused
+        paused_work = blob.Watch(repo, service_database_reference(db), var.parent, var)
         database_waits: dict[str, float] = {}
         while True:
             try:
@@ -1922,6 +1923,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                             f"{cancelled.get('rebuilds_user_cancelled', 0)} rebuild lease(s) returned to queue; "
                             f"suspended {count} compute supervisor(s)"
                         )
+                        print(blob.written_at(repo, var, blob.AT_A_PAUSE), flush=True)
                     else:
                         repo.set_flag("compute_active_slots", str(worker_count.resumed(repo, slot_most, args.workers)))
                         repo.set_flag("resource_governor_phase", "host_managed")
@@ -1929,6 +1931,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
                                        "limiter": None}
                         count = resume_group("compute")
                         print(f"resume: restarted {count} suspended compute process(es)")
+                paused_work.look(paused_now)
                 worker_target = worker_count.tick(repo, services=services, state=ramp_state, most=slot_most,
                                                   paused=paused_now, launch=launch, spawn=_spawn_executor, now=now)
                 if now >= next_ramp_tick and not paused_now and worker_target is None:
@@ -2014,6 +2017,7 @@ def _cmd_run_locked(args, repo: Repo, db: str, blobs: Path, var: Path, calibrati
         exit_code = 1
     finally:
         drain()
+        print(blob.written_at(repo, var, blob.AT_A_STOP), flush=True)
         if dashboard_admin_file is not None:
             dashboard_admin_file.unlink(missing_ok=True)
         if internal_api_file is not None:

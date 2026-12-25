@@ -83,7 +83,7 @@ def _dex_pass(repo: Repo, log: Log, root: Path, blobs: Path | None) -> None:
     for found in imports.settle(repo, root / imports.FOLDER):
         did = next((word for word in ("let_go", "replaced", "taken_again") if found.get(word)), "read_in")
         log.write("import_settled", did=did, bundle=str(found.get("bundle"))[:80], laws=found.get("laws_added"),
-                  standing=found.get("laws_standing"), runs_let_go=found.get("runs_let_go"), refused=found.get("refused"), scan=found.get("scan"))
+                  standing=found.get("laws_standing"), runs_let_go=found.get("runs_let_go"), refused=found.get("refused"), scan=found.get("scan"), said=found.get("said"))
     level = dex_level.keep(repo)
     if level and (level["set"] or level["let_go"] or level["opened"]):
         log.write("dex_level", n=level["n"], queued_let_go=level["let_go"], judged_again=level["again"], opened=level["opened"])

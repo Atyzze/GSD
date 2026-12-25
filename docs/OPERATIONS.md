@@ -630,6 +630,10 @@ take is set on the page of the videos. `python3 tools/study_202_reading.py <log>
 degree its anchor asks for, its temperature, its shares of swaps, additions and deletions and its locality the two values between which that is lost, and the fastest law found. Some 100 to 250 laws are run at N=64, 32 to 128 runs each, by the fleet's ordinary runs: an hour or two of sixteen workers for `a283415b`, and then the edges once more at N=256, most of a day (told from what one of its runs costs, not from a whole search). A stop loses
 nothing. A law whose runs take fifteen times as long as the law as drawn is given up, and its edge says "not there in time". `python3 tools/study_203_reading.py <log>` reads E1 to E4 and prints the edges and the fastest laws.
 
+**Unfinished work goes along** (1151): at every stop and pause the folder writes `export/blob_<study>_<time>.zip`, the newest three kept. To go on in a new folder, on the same build or a later one: stop the old fleet, put its newest `blob_...zip` into the new folder's `import/`, beside the dex. Each run goes on from the move it was saved at. "Unfinished work" on the System page names the file.
+
+**Your work first** (1151): the newest press, push or file goes before everything else, the older ones wait their turn, saved. The runs of one press take turns of fifteen minutes. On a run's own page: pause, go on, end.
+
 **A file taken out of `import/`** takes its laws out of the work: from 1146 on their waiting runs are let go too and the ones under way end (until then the 13 laws above kept 312 runs waiting at N=64 alone). What they have run stays. Put back, the file's laws go on where they were.
 
 **The Custom page** (1143; its files from 1146; to 32 seeds a press from 1147): write a law from any other, and "save" gives it as a `.json` that can be put into any folder's `import/`; "save all" gives every law written here in one file. "upload" opens such a file, or the file a law's page saves. The search field finds a law by any part of its name:

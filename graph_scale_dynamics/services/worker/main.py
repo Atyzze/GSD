@@ -14,7 +14,7 @@ from graph_scale_dynamics.db.repo import (
 )
 from graph_scale_dynamics.db.connection import DatabaseOperationalError
 from graph_scale_dynamics.db.write_outcome import job_commit_landed
-from graph_scale_dynamics.db.lane_yield import lane_yield_reason, mode_yield_reason, release_defer_seconds
+from graph_scale_dynamics.db.lane_yield import lane_yield_reason, mode_yield_reason, not_held, release_defer_seconds
 from graph_scale_dynamics.artifact_store.blobstore import BlobStore
 from graph_scale_dynamics.artifact_store.envelope import RAW_ENVELOPE_SCHEMA
 from graph_scale_dynamics.observability import attempt_cost, oom_evidence
@@ -30,7 +30,7 @@ from graph_scale_dynamics.operations.campaign_control import (
 from graph_scale_dynamics.operations.subprocesses import terminate_child
 from graph_scale_dynamics.operations.central_work import store_of
 from graph_scale_dynamics.operations.graph_keep import archive_of
-from graph_scale_dynamics.operations import process_resources, ready_children
+from graph_scale_dynamics.operations import blob, process_resources, ready_children
 from graph_scale_dynamics.operations.ready_children import LOOKED_AT_EVERY_SECONDS
 from graph_scale_dynamics.db.fenced_operations import RETRY, LeaseOutage, retry_fenced_write, unless_the_database_is_away
 from graph_scale_dynamics.observability.child_diagnostics import (
@@ -40,7 +40,7 @@ from graph_scale_dynamics.measurements.version import ANALYSIS_VERSION
 from graph_scale_dynamics.artifact_store.resume_state import (
     STOP_GRACE_SECONDS, discard_resume_state, resume_path, resume_saved_at, stop_file_for)
 from graph_scale_dynamics.services.worker import engine_race
-from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, run_length_floor, told_ends, work_groups
+from graph_scale_dynamics.scheduling import fleet_halves, memory_hold, pressed, run_length_floor, told_ends, work_groups
 from graph_scale_dynamics.scheduling.memory import (
     RUNAWAY,
     hard_process_limit_bytes,
@@ -363,13 +363,13 @@ def run_one(repo: Repo, blobs: BlobStore, log: Log, owner: str, job: dict, *,
                         code = 0
                         break
                     wall = time.monotonic() - started
-                    released = repo.release_job(job["job_id"], owner, generation,
-                                                defer_seconds=release_defer_seconds(stop_reason))
                     resource, _ = captured_resource(child.returncode)
                     repo.close_attempt(attempt_id, -9, peak_rss, wall,
                                        f"preempted: {stop_reason or preempt}", resource,
                                        error_class=interrupted(pause_attempt_class(stop_reason) or preempt, ended,
                                                                resource))
+                    released = repo.release_job(job["job_id"], owner, generation,
+                                                defer_seconds=release_defer_seconds(stop_reason))
                     attempt_closed = True
                     if released:
                         repo.emit("job_preempted", {"job_id": job["job_id"],
@@ -711,7 +711,10 @@ class KeptFloor:
 
 def keep_the_floor(repo, job: dict, job_file: Path) -> bool:
     try:
-        kept = run_length_floor.keep(repo, job, job_file)
+        kept, brought = run_length_floor.keep(repo, job, job_file), blob.floor_of(repo, job)
+        if brought is not None:
+            kept = dict(kept or {}, **brought)
+            run_length_floor.write(run_length_floor.file_for(job_file), kept)
         told = told_ends.told_for(repo, job)
         if told is not None:
             run_length_floor.write(run_length_floor.file_for(job_file), dict(kept or {"floor": None, "waiting": 0}, told=told))
@@ -963,13 +966,13 @@ def offers(allocation: list[dict], shares: dict | None = None,
     return out + next_size + [(rest, None, {})]
 
 
-def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
+def claim_depth_for_owner(repo: Repo, owner: str, *, alone: str | None = None) -> dict | None:
     from graph_scale_dynamics.operations import modes
     order = modes.pushing(repo)
     if order is None:
         return None
     campaign = str(order["campaign"])
-    for law in order["laws"]:
+    for law in order["laws"] if alone is None else [alone]:
         found = pushed_seed_queued(repo, campaign, str(law))
         if found is None or not modes.pushed_may_run(order, str(law), int(found["n"])):
             continue
@@ -983,13 +986,14 @@ def claim_depth_for_owner(repo: Repo, owner: str) -> dict | None:
 def pushed_seed_queued(repo: Repo, campaign: str, law: str) -> dict | None:
     from graph_scale_dynamics.operations import kept_runs
     now = utc_now()
+    free, held = not_held(repo, "job_id")
     row = repo.conn.execute(
         "SELECT job_id, n FROM jobs WHERE campaign_id=? AND candidate_id=? AND kind='simulate' AND status='queued' "
-        "AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) ORDER BY n, created_utc, job_id LIMIT 1",
-        (campaign, law, now)).fetchone()
+        f"AND (next_attempt_utc IS NULL OR next_attempt_utc<=?) AND {free} ORDER BY n, created_utc, job_id LIMIT 1",
+        (campaign, law, now, *held)).fetchone()
     own = None if row is None else {"job_id": str(row["job_id"]), "n": int(row["n"]), "campaign_id": str(campaign)}
     elsewhere = [str(seed["job_id"]) for seeds in kept_runs.elsewhere(repo, campaign, law, in_flight=True).values()
-                 for seed in seeds if str(seed.get("status")) == "queued"]
+                 for seed in seeds if str(seed.get("status")) == "queued" and str(seed["job_id"]) not in held]
     if not elsewhere:
         return own
     marks = ",".join("?" for _ in elsewhere)
@@ -1007,20 +1011,77 @@ def in_mode(offered: list, allowed: tuple[str, ...]) -> list:
             for campaigns, under, bounds in offered]
 
 
+def _claim_runs(repo: Repo, owner: str, rows: list[dict]) -> dict | None:
+    below = None
+    for row in rows:
+        if below is not None and int(row["n"]) >= below:
+            continue
+        job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=str(row["job_id"]))
+        if job is not None and _admitted(repo, owner, job, None):
+            return job
+        below = below if job is None else int(row["n"])
+    return None
+
+
+def _claim_of_file(repo: Repo, owner: str, file: dict) -> dict | None:
+    from graph_scale_dynamics.scheduling import longer_runs
+    before = claim_carried_for_owner(repo, owner, file=file) or claim_edges_for_owner(repo, owner, laws=file["laws"])
+    if before is not None:
+        return before
+    verifying = work_groups.verifying(repo)
+    sizes = work_groups.claim_bounds(work_groups.DEX_TIER, verifying) + ([work_groups.above_the_open_size(verifying)] if verifying else [])
+    below = None
+    while True:
+        job = None
+        for bounds in sizes:
+            most = min((n for n in (bounds.get("max_n"), None if below is None else below - 1) if n is not None), default=None)
+            job = job or repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, campaigns=(file["campaign"],), laws=tuple(file["laws"]), under=work_groups.BEHIND,
+                                        **{**bounds, "max_n": most})
+        if job is None:
+            return _claim_runs(repo, owner, [dict(row, n=0) for row in longer_runs.waiting(repo, file)]) if below is None else None
+        if _admitted(repo, owner, job, None):
+            return job
+        below = int(job["n"])
+
+
+LOOKS_HOW_FAR = "a run that looks for how far a law can go"
+CLAIMED = {pressed.PRESS: "a pressed seed", pressed.PUSH: "a seed of the N-push", pressed.FILE: "a run of a file put into the import folder"}
+
+
+def claim_asked_for_owner(repo: Repo, owner: str, why: dict | None = None, *, presses_alone: bool = False) -> dict | None:
+    from graph_scale_dynamics.operations import law_edges
+    if getattr(repo, "conn", None) is None:
+        return None
+    for one in pressed.order(repo):
+        if presses_alone and one["kind"] != pressed.PRESS:
+            if pressed.has_work(repo, one):
+                return None
+            continue
+        job = (_claim_runs(repo, owner, one["runs"]) if one["kind"] == pressed.PRESS else claim_depth_for_owner(repo, owner, alone=one["law"]) if one["kind"] == pressed.PUSH
+               else _claim_of_file(repo, owner, one))
+        if job is not None:
+            if why is not None:
+                why["claim"] = LOOKS_HOW_FAR if law_edges.is_its(job) else CLAIMED[one["kind"]]
+            return job
+    return None
+
+
 def claim_pressed_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
-    from graph_scale_dynamics.scheduling import pressed
-    job = None if getattr(repo, "conn", None) is None else pressed.claim(
-        repo, owner, lambda jid: repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=jid),
-        lambda job: _admitted(repo, owner, job, None))
-    if job is not None and why is not None:
-        why["claim"] = "a pressed seed"
-    return job
+    return claim_asked_for_owner(repo, owner, why, presses_alone=True)
 
 
-def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
+def _of_its_laws(repo: Repo, job_ids: list[str], file: dict | None) -> list[str]:
+    if file is None or not job_ids:
+        return job_ids
+    law_of = {str(row["job_id"]): str(row["candidate_id"]) for row in repo.conn.execute(
+        f"SELECT job_id, candidate_id FROM jobs WHERE job_id IN ({','.join('?' for _ in job_ids)})", tuple(job_ids)).fetchall()}
+    return [job for job in job_ids if law_of.get(job) in file["laws"]]
+
+
+def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None, *, file: dict | None = None) -> dict | None:
     from graph_scale_dynamics.operations import to_the_end
     from graph_scale_dynamics.scheduling import longer_runs
-    for job_id in [*to_the_end.waiting(repo), *(str(row["job_id"]) for row in longer_runs.waiting(repo))] if not longer_runs.held_back(repo) else ():
+    for job_id in [*_of_its_laws(repo, to_the_end.waiting(repo), file), *(str(row["job_id"]) for row in longer_runs.waiting(repo, file))] if not longer_runs.held_back(repo) else ():
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
         if job is not None and _admitted(repo, owner, job, None):
             if why is not None:
@@ -1029,13 +1090,13 @@ def claim_carried_for_owner(repo: Repo, owner: str, why: dict | None = None) -> 
     return None
 
 
-def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
+def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None, *, laws=None) -> dict | None:
     from graph_scale_dynamics.operations import law_edges
-    for job_id in law_edges.waiting(repo):
+    for job_id in law_edges.waiting(repo, laws=laws):
         job = repo.claim_job(owner, ("simulate",), lease_seconds=SIM_LEASE_SECONDS, job_id=job_id)
         if job is not None:
             if why is not None:
-                why["claim"] = "a run that looks for how far a law can go"
+                why["claim"] = LOOKS_HOW_FAR
             return job if _admitted(repo, owner, job, None) else None
     return None
 
@@ -1043,7 +1104,7 @@ def claim_edges_for_owner(repo: Repo, owner: str, why: dict | None = None) -> di
 def claim_simulation_for_owner(repo: Repo, owner: str, why: dict | None = None) -> dict | None:
     from graph_scale_dynamics.operations import films, modes
     said = why if why is not None else {}
-    job = claim_pressed_for_owner(repo, owner, said)
+    job = claim_asked_for_owner(repo, owner, said)
     if job is not None:
         return job
     mode = modes.here(repo)
