@@ -18,16 +18,21 @@
 #define LEAST_BETA 1
 #define IN_TRIANGLE 0x08080808
 #define NEAR_A_CROWD 0x10
-#define CROWDS(n) (8 + (n) / 512)
 #define QUIET_FROM 25
 #define KEPT_FOR 256
 #define UNTOLD (-1000)
+#define HUBS 256
+#define SELDOM __attribute__((noinline, cold))
 #define TOGETHER 8
 
 typedef struct { uint8_t code[SIDES], mask[SIDES]; int32_t next[4]; int8_t price[4]; uint8_t s[4]; int8_t mid[4]; uint8_t back[4]; } __attribute__((aligned(64))) Seen;
 
+typedef struct { spot a[MOST_LINKS * MOST_LINKS]; uint8_t k[MOST_LINKS * MOST_LINKS], code[MOST_LINKS * MOST_LINKS]; int count; } Half;
+typedef struct { int middle; uint32_t held, rows[MOST_LINKS * MOST_LINKS]; const uint8_t *table; Half left, right; } Hub;
+
 typedef struct {
     World *w;
+    Hub *hubs;
     Seen *at;
     uint16_t *ring;
     uint8_t *rings;
@@ -204,8 +209,6 @@ static double cross_rate(const Late *t, const Pick *f) {
 
 static inline int crossing_from(const World *w, spot y, spot x, spot d, spot c) { return (y < x ? y : x) < (d < c ? d : c) && linked(w, d, c); }
 
-typedef struct { spot a[MOST_LINKS * MOST_LINKS]; uint8_t k[MOST_LINKS * MOST_LINKS], code[MOST_LINKS * MOST_LINKS]; int count; } Half;
-
 static inline int shared_by(const World *w, spot a, spot b) {
     const __m256i mine = _mm256_and_si256(_mm256_load_si256((const __m256i *)w->at[a].to), _mm256_set1_epi32(~7));
     int count = 0;
@@ -237,41 +240,50 @@ static inline const uint8_t *table_by_a_crowd(const Late *t, spot y, int k) {
     return t->beside[shared_by(t->w, y, next_to(t->w, y, k)) ? WILD : s > 5 ? 5 : s];
 }
 
-static uint32_t crowded_weight(const Late *t, spot y, int k) {
+static SELDOM Hub *hub_of(const Late *t, spot y, int k, int afresh) {
     const World *w = t->w;
     const spot x = next_to(w, y, k);
-    const uint8_t *table = table_by_a_crowd(t, y, k);
-    Half left, right;
-    uint32_t held = 0;
-    half_told(w, y, x, &left);
-    half_told(w, x, y, &right);
-    for (int l = 0; l < left.count; l++) for (int r = 0; r < right.count; r++) held += table[left.code[l] + right.code[r]];
+    Hub *f = t->hubs + (((uint32_t)(y * 4 + k) * 0x9E3779B1u) >> 24);
+    if (!afresh && f->middle == y * 4 + k + 1) return f;
+    f->middle = y * 4 + k + 1;
+    f->table = table_by_a_crowd(t, y, k);
+    f->held = 0;
+    half_told(w, y, x, &f->left);
+    half_told(w, x, y, &f->right);
+    for (int l = 0; l < f->left.count; l++) {
+        uint32_t here = 0;
+        for (int r = 0; r < f->right.count; r++) here += f->table[f->left.code[l] + f->right.code[r]];
+        f->held += f->rows[l] = here;
+    }
+    return f;
+}
+
+static SELDOM uint32_t crowded_weight(const Late *t, spot y, int k) {
+    const World *w = t->w;
+    const spot x = next_to(w, y, k);
+    uint32_t held = hub_of(t, y, k, 1)->held;
     for (int h = 0; h < w->at[x].many; h++) if (next_to(w, x, h) != y) for (int i = 0; i < w->at[y].many; i++) if (i != k) held += ONES * (uint32_t)crossing_from(w, y, x, next_to(w, y, i), next_to(w, x, h));
     return 2 * held;
 }
 
-static void picked_by_a_crowd(const Late *t, spot y, int k, uint32_t pick, Pick *f) {
+static SELDOM void picked_by_a_crowd(const Late *t, spot y, int k, uint32_t pick, Pick *f) {
     const World *w = t->w;
     const spot x = next_to(w, y, k);
-    const uint8_t *table = table_by_a_crowd(t, y, k);
-    Half left, right;
-    half_told(w, y, x, &left);
-    half_told(w, x, y, &right);
+    const Hub *hub = hub_of(t, y, k, 0);
     pick /= 2;
-    f->crossed = 0;
-    for (int l = 0; l < left.count; l++) for (int r = 0; r < right.count; r++) {
-        const uint32_t held = table[left.code[l] + right.code[r]];
-        if (pick < held) {
-            f->a = left.a[l];
-            f->k = left.k[l];
-            f->c = right.a[r];
-            f->l = right.k[r];
-            f->value = (int)held;
-            goto told;
-        }
-        pick -= held;
+    f->crossed = pick >= hub->held;
+    if (!f->crossed) {
+        int l = 0, r = 0;
+        while (pick >= hub->rows[l]) pick -= hub->rows[l++];
+        for (uint32_t held; pick >= (held = hub->table[hub->left.code[l] + hub->right.code[r]]); r++) pick -= held;
+        f->a = hub->left.a[l];
+        f->k = hub->left.k[l];
+        f->c = hub->right.a[r];
+        f->l = hub->right.k[r];
+        f->value = hub->table[hub->left.code[l] + hub->right.code[r]];
+        goto told;
     }
-    f->crossed = 1;
+    pick -= hub->held;
     f->value = ONES;
     f->a = y;
     f->k = k;
@@ -288,7 +300,7 @@ told:
     f->o = back_of(w, f->c, f->l);
 }
 
-static inline uint32_t near_a_crowd(const Late *t, const Seen *a) {
+static SELDOM uint32_t near_a_crowd(const Late *t, const Seen *a) {
     uint32_t found = 0;
     for (int k = 0; k < 4; k++) found |= (uint32_t)(by_a_crowd(t->at + a->next[k]) != 0) << k;
     return to_nibbles(found);
@@ -511,7 +523,7 @@ static int64_t crowds_in(const World *w) {
     return many;
 }
 
-static void known_afresh(Late *t) {
+static SELDOM void known_afresh(Late *t) {
     const spot n = t->w->n;
     t->crowds = t->w->highest > 4;
     for (spot x = 0; x < n; x++) tail_told(t, x);
@@ -737,24 +749,45 @@ static double held_on(const Late *t, spot a, int k, spot c, int l) {
     return held;
 }
 
-static double held_by_a_crowd(const Late *t, spot a, int k, spot c, int l, int *least) {
-    const World *w = t->w;
-    int at[64][3], count = 0;
-    uint32_t held = 0;
+typedef struct { int at[64][3], count; } Walks;
+
+static void walks_told(const World *w, spot a, int k, spot c, int l, Walks *f) {
+    f->count = 0;
     for (int i = 0; i < w->at[a].many; i++) if (i != k) for (int h = 0; h < w->at[c].many; h++) if (h != l) {
         const int q = slot_of(w, next_to(w, a, i), next_to(w, c, h));
-        if (q >= 0) { at[count][0] = i; at[count][1] = q; at[count++][2] = h; }
+        if (q >= 0) { f->at[f->count][0] = i; f->at[f->count][1] = q; f->at[f->count++][2] = h; }
     }
-    for (int p = 0; p < count; p++) {
-        int with = 0;
-        for (int o = 0; o < count; o++) with |= o != p && (at[o][0] == at[p][0] || at[o][2] == at[p][2]);
-        const spot y = next_to(w, a, at[p][0]), x = next_to(w, y, at[p][1]), b = next_to(w, a, k), d = next_to(w, c, l);
-        const int wild = shared_by(w, y, x) + shared_by(w, a, y) + shared_by(w, c, x) > 0;
-        *least -= wild ? 20 : 6 - (w->at[a].s[at[p][0]] - shared_by(w, b, y) + 1) - (w->at[y].s[at[p][1]] - linked(w, b, x) - linked(w, d, y)) - (w->at[c].s[at[p][2]] - shared_by(w, d, x) + 1);
-        held += held_by(t, a, k, at[p][0], at[p][1], c, l, at[p][2], with || by_a_crowd(t->at + a) || by_a_crowd(t->at + c));
+}
+
+static SELDOM double held_by_a_crowd(const Late *t, spot a, int k, spot c, int l) {
+    Walks f;
+    uint32_t held = 0;
+    walks_told(t->w, a, k, c, l, &f);
+    for (int p = 0; p < f.count; p++) {
+        int with = by_a_crowd(t->at + a) || by_a_crowd(t->at + c);
+        for (int o = 0; o < f.count; o++) with |= o != p && (f.at[o][0] == f.at[p][0] || f.at[o][2] == f.at[p][2]);
+        held += held_by(t, a, k, f.at[p][0], f.at[p][1], c, l, f.at[p][2], with);
     }
-    *least += two(count);
     return held;
+}
+
+static int least_by_a_crowd(const World *w, spot a, int k, spot c, int l) {
+    Walks f;
+    walks_told(w, a, k, c, l, &f);
+    int least = two(f.count);
+    const spot b = next_to(w, a, k), d = next_to(w, c, l);
+    for (int p = 0; p < f.count; p++) {
+        const spot y = next_to(w, a, f.at[p][0]), x = next_to(w, y, f.at[p][1]);
+        const int wild = shared_by(w, y, x) + shared_by(w, a, y) + shared_by(w, c, x) > 0;
+        least -= wild ? 20 : 6 - (w->at[a].s[f.at[p][0]] - shared_by(w, b, y) + 1) - (w->at[y].s[f.at[p][1]] - linked(w, b, x) - linked(w, d, y)) - (w->at[c].s[f.at[p][2]] - shared_by(w, d, x) + 1);
+    }
+    return least;
+}
+
+static SELDOM int least_near_a_crowd(const Late *t, const Pick *f) {
+    const World *w = t->w;
+    if (linked(w, f->a, f->d) && linked(w, f->b, f->c)) return UNTOLD;
+    return w->at[f->a].price[f->k] + w->at[f->c].price[f->l] + least_by_a_crowd(w, f->a, f->k, f->c, f->l) + least_by_a_crowd(w, f->b, f->j, f->d, f->o);
 }
 
 static double through(Late *t, Move *v, const Pick *f, double u, int keep, int *least_told) {
@@ -769,18 +802,23 @@ static double through(Late *t, Move *v, const Pick *f, double u, int keep, int *
     const double alone = weight_of(w, node(w, v->a)->price[v->k] + node(w, v->c)->price[v->l]);
     if (alone >= 1) return 0;
     const int crowded = by_a_crowd(A) | by_a_crowd(B) | by_a_crowd(C) | by_a_crowd(D), crossing = linked(w, f->a, f->d) && linked(w, f->b, f->c);
-    int least = crossing ? UNTOLD : node(w, v->a)->price[v->k] + node(w, v->c)->price[v->l];
-    const double held = crowded ? held_by_a_crowd(t, f->a, f->k, f->c, f->l, &least) + held_by_a_crowd(t, f->b, f->j, f->d, f->o, &least) : held_on(t, f->a, f->k, f->c, f->l) + held_on(t, f->b, f->j, f->d, f->o);
+    const double held = crowded ? held_by_a_crowd(t, f->a, f->k, f->c, f->l) + held_by_a_crowd(t, f->b, f->j, f->d, f->o) : held_on(t, f->a, f->k, f->c, f->l) + held_on(t, f->b, f->j, f->d, f->o);
     const double rate = held / ONES + (crossing ? cross_rate(t, f) : 0);
-    if (!crowded) least = least_of(t, f);
+    const int least = crowded ? least_near_a_crowd(t, f) : least_of(t, f);
     if (least_told) *least_told = least;
     if (weight_of(w, least) - alone <= u * rate) return 0;
     return exchange_made(w, v, alone, rate, u, keep, BESIDE);
 }
 
+static SELDOM int hopeless_near_a_crowd(const Late *t, const Pick *f, double u) {
+    if (!(by_a_crowd(t->at + f->a) | by_a_crowd(t->at + f->b) | by_a_crowd(t->at + f->c) | by_a_crowd(t->at + f->d))) return 0;
+    const int least = least_near_a_crowd(t, f);
+    return least != UNTOLD && weight_of(t->w, least) - weight_of(t->w, node(t->w, f->a)->price[f->k] + node(t->w, f->c)->price[f->l]) <= u * f->value * (1.0 / ONES);
+}
+
 static inline int hopeless(const Late *t, const Pick *f, double u) {
     const int least = least_of(t, f);
-    if (__builtin_expect(least == UNTOLD, 0)) return 0;
+    if (__builtin_expect(least == UNTOLD, 0)) return hopeless_near_a_crowd(t, f, u);
     const int sum = t->at[f->a].price[f->k] + t->at[f->c].price[f->l];
     return banned(t, f) | (weight_of(t->w, least) - weight_of(t->w, sum) <= u * f->value * (1.0 / ONES));
 }
@@ -796,6 +834,7 @@ static void late_closed(Late *t) {
     free(t->sums);
     free(t->ring);
     free(t->rings);
+    free(t->hubs);
     free(t->marked);
     free(t->at);
     free(t->stamp);
@@ -806,6 +845,7 @@ static Late *late_opened(World *w) {
     Late *t = cleared(sizeof *t);
     t->w = w;
     t->at = cleared(((size_t)w->n + 1) * sizeof(Seen));
+    t->hubs = cleared(HUBS * sizeof(Hub));
     t->rings = cleared(((size_t)w->n + 1) * 64);
     t->stamp = cleared(((size_t)w->n + 1) * 4);
     t->marked = cleared(((size_t)w->n + 1) * 16);
@@ -845,7 +885,7 @@ static void ways_told(Late *t) {
     World *w = t->w;
     bounds(w);
     if (w->full) { t->known = t->late = 0; return; }
-    if (w->start[3 - LOWEST] <= w->m / QUIET_FROM && crowds_in(w) <= CROWDS(w->n) && holds(w)) { late_ways(t); return; }
+    if (w->start[3 - LOWEST] + 2 * crowds_in(w) <= w->m / QUIET_FROM && holds(w)) { late_ways(t); return; }
     t->late = 0;
     if (!fits(w) || t->idle++ > KEPT_FOR) t->known = 0;
 }

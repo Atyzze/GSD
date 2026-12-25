@@ -9,6 +9,9 @@ import pytest
 from graph_scale_dynamics.research import babe_draws as D
 from graph_scale_dynamics.research import babe_late as L
 from graph_scale_dynamics.research import sheet_moves as S
+from graph_scale_dynamics.services.worker import drawn_at_every_size as A
+from graph_scale_dynamics.services.worker import engine_registry as R
+from graph_scale_dynamics.services.worker import quiet_phase as P
 from tests.unit.test_the_drawing_engine_gives_every_move_the_quiet_engine_s_chance import BABE, _name, _near, _of_the_quiet_engine, _start
 
 pytestmark = pytest.mark.skipif(bool(S.lacking(needs=L.NEEDS)), reason=f"this processor lacks {', '.join(S.lacking(needs=L.NEEDS))}")
@@ -127,3 +130,44 @@ def test_a_processor_without_its_instructions_is_told_so(monkeypatch):
     with pytest.raises(RuntimeError, match="avx512vbmi"):
         L.run(BABE, 64, [], 1, moves_to=10.0)
     L._library.cache_clear()
+
+
+def _study_run(sweeps, checkpoint=None, contract=A.SETTLED, n=300):
+    return A.over(R.REFERENCE, contract)(BABE, n, 11, target_sweeps=sweeps, resume_checkpoint=checkpoint, mean_degree_cap=32.0, only="empty")
+
+
+def _ends(envelope):
+    [chain] = envelope["sampling_checkpoint"]["chains"]
+    return {key: chain[key] for key in ("edge_list", "energy", "rng_state", "attempted", "accepted", "peak_edge_count")} | {"parts": chain["accounting"]["parts"], "counts": chain["accounting"]["counts"], "energies": chain["trajectory"][-1]["energy"]}
+
+
+def test_a_study_s_run_is_made_with_it_under_a_setting_of_its_own_and_cut_anywhere_is_the_same_run(monkeypatch):
+    made_by, run = [], L.run
+    monkeypatch.setattr(L, "run", lambda *given, **more: made_by.append(run(*given, **more)) or made_by[-1])
+    whole, cut = _study_run(400_000), None
+    assert {made["late"] for made in made_by} == {True, False} and {made["contract"] for made in made_by} == {L.CONTRACT}
+    for sweeps in (1_000, 100_000, 233_333, 400_000):
+        cut = _study_run(sweeps, None if cut is None else cut["sampling_checkpoint"])
+    assert _ends(cut) == _ends(whole)
+    made_by.clear()
+    before = _study_run(400_000, contract=A.CONTRACT)
+    assert not made_by and _ends(before) != _ends(whole)
+
+
+def test_a_processor_without_its_instructions_makes_the_setting_s_runs_with_the_first_engine(monkeypatch):
+    assert A.drawing(A.SETTLED, BABE, 1024) is L and A.drawing(A.CONTRACT, BABE, 1024) is D
+    monkeypatch.setattr(L, "covers", lambda _spec, _n: False)
+    assert A.drawing(A.SETTLED, BABE, 1024) is D and _ends(_study_run(50_000)) == _ends(_study_run(50_000, contract=A.CONTRACT))
+
+
+def test_a_draw_of_the_new_way_is_weighed_as_what_it_costs():
+    law, edges = _settled(200, 1, 100000)
+    asked = L.run(law, 200, edges, 0, moves_to=0.0, most=1)
+    assert asked["late"] and asked["events"] == 0
+    chance = sum(chance for _price, chance in L.told(law, 200, edges)["moves"].values())
+    least = asked["most_chance"] * L.DEAR / chance
+    given = {"bound": asked["dear"], "changes": 0, "engine": L}
+    for draws, expected in ((least * 1.01, A.DRAWS), (least * 0.99, A.LISTS)):
+        with pytest.MonkeyPatch.context() as patched:
+            patched.setattr(A, "worth", lambda _n, draws=draws: draws)
+            assert A.goes_on_by(law, 200, edges, 4, **given) == A.goes_on_by(law, 200, edges, 4, engine=L) == expected
