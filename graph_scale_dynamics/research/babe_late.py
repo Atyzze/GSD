@@ -9,7 +9,7 @@ from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.research import sheet_moves as S
 
 CONTRACT = "gsd-babe-late-1"
-SOURCE = Path(__file__).with_suffix(".c")
+SOURCE, CORE = Path(__file__).with_suffix(".c"), D.SOURCE
 SMALLEST, LARGEST, FULLEST = D.SMALLEST, D.LARGEST, D.FULLEST
 NEEDS, FLAGS = (*D.NEEDS, "avx512vbmi"), (*D.FLAGS, "-mavx512vbmi")
 ENDED, KINDS, LOGGED, LOGGED_AS_ARRAYS, WAYS = D.ENDED, D.KINDS, D.LOGGED, D.LOGGED_AS_ARRAYS, D.WAYS
@@ -25,7 +25,7 @@ def covers(spec: dict, n: int) -> bool:
 
 @functools.lru_cache(maxsize=None)
 def _library() -> ctypes.CDLL:
-    library = D.compiled(SOURCE, NEEDS, FLAGS, (D.SOURCE,))
+    library = D.compiled(SOURCE, NEEDS, FLAGS, (CORE,))
     library.gsd_draws_late.argtypes, library.gsd_draws_late.restype = [], ctypes.c_int
     return library
 

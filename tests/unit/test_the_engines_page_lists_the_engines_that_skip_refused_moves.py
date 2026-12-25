@@ -6,11 +6,11 @@ import pytest
 
 from graph_scale_dynamics.operations import run_window as W
 from graph_scale_dynamics.operations import skipping_engines as K
-from graph_scale_dynamics.research import babe_draws, babe_moves, heat_bath, quiet_moves, sheet_moves
+from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
 from graph_scale_dynamics.services.worker import quiet_phase as P
 
 STUDY = {"engine": "study", "name": "vector", "does": W.STUDY_S}
-ENGINES = (quiet_moves, sheet_moves, babe_moves, babe_draws)
+ENGINES = (quiet_moves, sheet_moves, babe_moves, babe_draws, babe_late)
 
 
 @pytest.fixture(autouse=True)
@@ -49,11 +49,15 @@ def test_a_fingerprint_changes_with_the_engine_s_source(tmp_path):
     assert first.startswith("gsd-an-engine-1+") and K.fingerprint(engine) != first
 
 
+def test_the_late_engine_s_fingerprint_covers_the_source_it_stands_on():
+    assert babe_late.CORE == babe_draws.SOURCE and f'#include "{babe_draws.SOURCE.name}"' in babe_late.SOURCE.read_text(encoding="utf-8")
+
+
 def test_the_page_says_whether_the_folder_s_study_asks_for_them_and_from_when():
     assert K.reading(_repo(None, None))["asked"] is None
     asked = K.reading(_repo(None, P.DRAWN))["asked"]
     assert asked["setting"] == P.DRAWN and asked["from_sweep"] == P.FROM_SWEEPS and asked["said"] == P.SAID
-    assert K.reading(_repo(P.EVERY_SIZE))["asked"]["from_sweep"] == 0
+    assert [K.reading(_repo(setting))["asked"]["from_sweep"] for setting in (P.EVERY_SIZE, P.SETTLED)] == [0, 0], "both draw from the first move"
 
 
 def _saved(course, **more):

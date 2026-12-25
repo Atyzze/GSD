@@ -13,8 +13,8 @@ SAID = ("a run begins with the study's engine, which makes every move, the refus
 
 
 def _rows() -> tuple:
-    from graph_scale_dynamics.research import babe_draws, babe_moves, heat_bath, quiet_moves, sheet_moves
-    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, OF_BABE, babe_moves.NEEDS), (babe_draws, OF_BABE, babe_draws.NEEDS))
+    from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
+    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, OF_BABE, babe_moves.NEEDS), (babe_draws, OF_BABE, babe_draws.NEEDS), (babe_late, OF_BABE, babe_late.NEEDS))
 
 
 def fingerprint(engine) -> str:
@@ -36,7 +36,7 @@ def here() -> tuple[dict, ...]:
 def asked(repo) -> dict | None:
     from graph_scale_dynamics.services.worker import quiet_phase as P
     setting = next((found for row in repo.active_campaigns() if (found := ((row.get("spec") or {}).get("limits") or {}).get(P.KEY))), None)
-    return None if setting is None else {"setting": str(setting), "from_sweep": 0 if setting == P.EVERY_SIZE else P.FROM_SWEEPS, "said": P.SAID}
+    return None if setting is None else {"setting": str(setting), "from_sweep": 0 if setting in (P.EVERY_SIZE, P.SETTLED) else P.FROM_SWEEPS, "said": P.SAID}
 
 
 def reading(repo) -> dict:
