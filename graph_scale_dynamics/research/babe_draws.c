@@ -19,13 +19,16 @@
 #define POLL 0.25
 #define INDUCED (-6)
 #define AT_ONCE 8
+#define SUMS 64
+#define PATHS 162
 
 enum { ENDED_AT_TARGET, ENDED_BY_EVENTS, ENDED_BY_CAP, ENDED_BY_SECONDS, ENDED_AT_REST, ENDED_BY_STOP, ENDED_FOR_ROOM, ENDED_WRONG = -2 };
 enum { ADDED, DELETED, SWAPPED, ADDED_NEAR, DELETED_NEAR, KINDS };
-enum { BY_PATHS, BY_WALKS, FAR_PAIRS, BY_SQUARES, FAR_ADDS, DELETES, WAYS };
+enum { BY_PATHS, FAR_PAIRS, BY_BARE, BY_SQUARES, BY_CROWDS, BY_WALKS, FAR_ADDS, DELETES, WAYS };
 
 typedef int32_t spot;
 typedef unsigned __int128 wide;
+static inline int two(int x) { return x * (x - 1) / 2; }
 typedef struct { int32_t to[SLOTS]; int16_t price[SLOTS]; uint8_t s[SLOTS]; uint8_t many, fresh, ring; } __attribute__((aligned(64))) Node;
 typedef struct { int32_t e; int s; } Note;
 typedef struct { int32_t e; int price; } Item;
@@ -41,7 +44,7 @@ typedef struct {
     int start[CLASSES + 1];
     double beta, mix[3], step_given[SLOTS], edge_given;
     int step[SLOTS], edge;
-    double swap[TURNS], add[TURNS], gone[TURNS], share_swap, walk_rate;
+    double swap[TURNS], add[TURNS], gone[TURNS], given_to[SUMS][SLOTS], share_swap, each_add, walk_rate;
     int64_t with_links[SLOTS + 1], deletes[TURNS];
     spot turned[2];
     Few few[SLOTS + 1];
@@ -53,13 +56,14 @@ typedef struct {
     int64_t tried[WAYS], taken[WAYS];
 } World;
 
-static const double from_link[4] = {1, 0.5, 0.25, 1.0 / 6};
-static const int group_from[5] = {0, 3 - LOWEST, 4 - LOWEST, 9 - LOWEST, CLASSES};
+static const double from_link[4] = {0.75, 7.0 / 12, 5.0 / 12, 0.25};
+static const int group_from[5] = {0, 3 - LOWEST, 4 - LOWEST, 6 - LOWEST, CLASSES};
+static const double bare_share[4] = {1, 2.0 / 3, 1.0 / 3, 0};
 
-static inline int two(int x) { return x * (x - 1) / 2; }
 static inline int class_at(int price) { int c = price - LOWEST; return c < CLASSES - 1 ? c : CLASSES - 1; }
 static inline int turn(int p) { return p < LEAST_TURN ? 0 : p - LEAST_TURN < TURNS ? p - LEAST_TURN : TURNS - 1; }
-static inline double rate_from(int price) { return price < 3 ? 1 : price < 4 ? 0.5 : price < 9 ? 0.25 : 1.0 / 6; }
+static inline double rate_from(int price) { return from_link[(price > 2) + (price > 3) + (price > 5)]; }
+static inline int spread(int x) { return two(x / 2) + two(x - x / 2); }
 static inline Node *node(const World *w, spot x) { return w->at + x; }
 static inline spot next_to(const World *w, spot x, int k) { return w->at[x].to[k] >> 3; }
 static inline int back_of(const World *w, spot x, int k) { return w->at[x].to[k] & 7; }
@@ -376,22 +380,18 @@ static void exchange_kept(World *w, const Move *v, int one, int other, int at_on
 
 static inline double weight_of(const World *w, int p) { return w->swap[turn(p)]; }
 
-static double exchange_told(World *w, Move *v, double u, int keep, int near) {
-    const Node *a = node(w, v->a), *c = node(w, v->c);
-    v->b = a->to[v->k] >> 3;
-    v->j = a->to[v->k] & 7;
-    v->d = c->to[v->l] >> 3;
-    v->o = c->to[v->l] & 7;
+static void given(World *w, Move *v) {
+    v->b = next_to(w, v->a, v->k);
+    v->j = back_of(w, v->a, v->k);
+    v->d = next_to(w, v->c, v->l);
+    v->o = back_of(w, v->c, v->l);
     v->kind = SWAPPED;
-    if (v->a == v->c || v->a == v->d || v->b == v->c || v->b == v->d || linked(w, v->a, v->c) || linked(w, v->b, v->d)) return 0;
-    const int one = a->price[v->k], other = c->price[v->l], sum = one + other;
-    const double alone = weight_of(w, sum);
-    double rate = alone;
-    if (near) {
-        const int crossing = linked(w, v->a, v->d) && linked(w, v->b, v->c), found = walks(w, v->a, v->k, v->c, v->l) + walks(w, v->b, v->j, v->d, v->o);
-        rate = found * (rate_from(one) + rate_from(other)) + 2 * crossing;
-        if (weight_of(w, sum + INDUCED * (found + 2 * crossing)) <= u * rate) return 0;
-    }
+}
+
+static inline int barred(const World *w, const Move *v) { return v->a == v->c || v->a == v->d || v->b == v->c || v->b == v->d || linked(w, v->a, v->c) || linked(w, v->b, v->d); }
+
+static double exchange_made(World *w, Move *v, double alone, double rate, double u, int keep, int near) {
+    const int one = node(w, v->a)->price[v->k], other = node(w, v->c)->price[v->l];
     const int at_one = w->pos[v->a < v->b ? v->a * SLOTS + v->k : v->b * SLOTS + v->j], at_other = w->pos[v->c < v->d ? v->c * SLOTS + v->l : v->d * SLOTS + v->o];
     Was was;
     v->price = exchanged(w, v, &was);
@@ -402,6 +402,98 @@ static double exchange_told(World *w, Move *v, double u, int keep, int near) {
     }
     exchange_kept(w, v, one, other, at_one, at_other);
     return chance;
+}
+
+static void corners_beside(const World *w, spot a, int k, int *many) {
+    const Node *from = node(w, a);
+    const spot b = from->to[k] >> 3;
+    for (int i = 0; i < from->many; i++) many[i] = 0;
+    const Node *to = node(w, b);
+    if (__builtin_expect(!crowded(w, from), 1)) {
+        const __m512i rows = four_rows(w, from);
+        for (int h = 0; h < to->many; h++) {
+            const spot v = to->to[h] >> 3;
+            if (v == a) continue;
+            unsigned hit = _mm512_cmpeq_epi32_mask(rows, _mm512_set1_epi32(v)) & ~(0xfu << 4 * k);
+            for (; hit; hit &= hit - 1) many[__builtin_ctz(hit) >> 2]++;
+        }
+        return;
+    }
+    for (int i = 0; i < from->many; i++) if (i != k) for (int h = 0; h < to->many; h++) if (to->to[h] >> 3 != a) many[i] += linked(w, from->to[i] >> 3, to->to[h] >> 3);
+}
+
+typedef struct { int crossing, many[2][SLOTS], ad, bc; } Beside;
+
+static int gain_of(const World *w, const Move *v, const Beside *f, int i, int q, int h) {
+    const spot y = next_to(w, v->a, i), x = next_to(w, v->c, h);
+    if (x == v->b || y == v->d) return 6;
+    const int first = node(w, v->a)->s[i] - f->many[0][i] - (f->ad && linked(w, y, v->c)), last = node(w, v->c)->s[h] - f->many[1][h] - (f->bc && linked(w, x, v->a));
+    const int middle = node(w, y)->s[q] - linked(w, v->b, x) - linked(w, v->d, y) - (linked(w, v->a, x) && linked(w, v->b, y)) - (linked(w, v->c, y) && linked(w, v->d, x));
+    return 6 - first - middle - last;
+}
+
+static inline double given_to(const World *w, int sum, int gain) { return sum >= SUMS ? 0 : w->given_to[sum][gain < 0 ? 0 : gain]; }
+
+static int walks_weighed(const World *w, const Move *v, const Beside *f, int sum, double *rate, int *gains) {
+    const Node *a = node(w, v->a), *c = node(w, v->c);
+    int count = 0;
+    for (int i = 0; i < a->many; i++) if (i != v->k) for (int h = 0; h < c->many; h++) if (h != v->l) {
+        const int q = slot_of(w, a->to[i] >> 3, c->to[h] >> 3);
+        if (q < 0) continue;
+        const int gain = gain_of(w, v, f, i, q, h);
+        *rate += given_to(w, sum, gain);
+        *gains += gain;
+        count++;
+    }
+    return count;
+}
+
+static double exchange_near(World *w, Move *v, int sum, double alone, double u, int keep) {
+    const int found = walks(w, v->a, v->k, v->c, v->l), others = walks(w, v->b, v->j, v->d, v->o);
+    Beside f = {.ad = linked(w, v->a, v->d), .bc = linked(w, v->b, v->c)};
+    f.crossing = f.ad && f.bc;
+    double rate = f.crossing;
+    int gains = 0;
+    if (found) {
+        corners_beside(w, v->a, v->k, f.many[0]);
+        corners_beside(w, v->c, v->l, f.many[1]);
+        walks_weighed(w, v, &f, sum, &rate, &gains);
+    }
+    if (others) {
+        const Move back = {.a = v->b, .b = v->a, .c = v->d, .d = v->c, .k = v->j, .j = v->k, .l = v->o, .o = v->l};
+        Beside g = {.ad = f.bc, .bc = f.ad};
+        corners_beside(w, v->b, v->j, g.many[0]);
+        corners_beside(w, v->d, v->o, g.many[1]);
+        walks_weighed(w, &back, &g, sum, &rate, &gains);
+    }
+    const double most = f.crossing ? 1 : weight_of(w, sum + two(found) + two(others) - gains);
+    if (most - alone <= u * rate) return 0;
+    return exchange_made(w, v, alone, rate, u, keep, 1);
+}
+
+static double exchange_by_path(World *w, Move *v, int i, int q, int h, double u, int keep) {
+    given(w, v);
+    const int one = node(w, v->a)->price[v->k], other = node(w, v->c)->price[v->l], sum = one + other;
+    const double alone = weight_of(w, sum), whole = rate_from(one) + rate_from(other);
+    if (alone >= 1 || barred(w, v)) return 0;
+    Beside f = {.ad = linked(w, v->a, v->d), .bc = linked(w, v->b, v->c)};
+    corners_beside(w, v->a, v->k, f.many[0]);
+    corners_beside(w, v->c, v->l, f.many[1]);
+    const double rate = given_to(w, sum, gain_of(w, v, &f, i, q, h));
+    if (rate <= u * whole) return 0;
+    return exchange_near(w, v, sum, alone, u * whole / rate, keep) * (keep ? 1 : rate / whole);
+}
+
+static double exchange_by_square(World *w, Move *v, double u, int keep) {
+    given(w, v);
+    const int sum = node(w, v->a)->price[v->k] + node(w, v->c)->price[v->l];
+    const double alone = weight_of(w, sum);
+    return alone >= 1 || barred(w, v) ? 0 : exchange_near(w, v, sum, alone, u, keep);
+}
+
+static double exchange_far(World *w, Move *v, double u, int keep) {
+    given(w, v);
+    return barred(w, v) ? 0 : exchange_made(w, v, weight_of(w, node(w, v->a)->price[v->k] + node(w, v->c)->price[v->l]), 0, u, keep, 0);
 }
 
 static void few_changed(World *w, spot x, int d, int sign) {
@@ -438,9 +530,18 @@ static double link_told(World *w, Move *v, double u, int keep, int near) {
     const double alone = w->add[turn(base)];
     double rate = alone;
     if (near) {
-        const int found = walks(w, a, -1, b, -1);
-        rate = found * w->walk_rate;
-        if (w->add[turn(base + INDUCED * found + two(found))] <= u * rate) return 0;
+        const Node *from = node(w, a), *to = node(w, b);
+        int found = 0, gains = 0;
+        rate = 0;
+        for (int i = 0; i < from->many; i++) for (int h = 0; h < to->many; h++) {
+            const int q = slot_of(w, from->to[i] >> 3, to->to[h] >> 3);
+            if (q < 0) continue;
+            const int squares = from->s[i] + to->s[h] + node(w, from->to[i] >> 3)->s[q];
+            rate += w->walk_rate + (squares < 3 ? w->each_add * bare_share[squares] : 0);
+            gains += 6 - squares;
+            found++;
+        }
+        if (w->add[turn(base + two(found) - gains)] - alone <= u * rate) return 0;
     }
     w->notes = 0;
     v->price = base + put_on(w, a, v->k, b, v->j);
@@ -537,20 +638,25 @@ static void bounds(World *w) {
         }
         w->highest = 0;
         for (int d = 0; d <= MOST_LINKS; d++) if (w->with_links[d]) w->highest = d;
+        w->each_add = each_add;
         w->walk_rate = 0;
-        for (int d = 0; d <= MOST_LINKS; d++) for (int e = 0; e <= d; e++) if (w->with_links[d] && w->with_links[e]) for (int many = 1; many <= 13; many++) {
+        for (int d = 0; d <= MOST_LINKS; d++) for (int e = 0; e <= d; e++) if (w->with_links[d] && w->with_links[e]) for (int many = 1; many <= 13; many++) for (int short_by = 0; short_by <= 3 * many; short_by++) {
             const int base = w->edge + w->step[d] + w->step[e];
-            const double more = (w->add[turn(base + INDUCED * many + two(many))] - w->add[turn(base)]) / many;
+            const double more = (w->add[turn(base - 3 * many + two(many) - short_by)] - w->add[turn(base)] - each_add * short_by / 3) / many;
             if (more > w->walk_rate) w->walk_rate = more;
         }
     }
     const double on = w->highest - 1, squared = on * on;
     double links = 0;
     for (int g = 0; g < 4; g++) links += from_link[g] * (w->start[group_from[g + 1]] - w->start[group_from[g]]);
-    w->way[BY_PATHS] = w->share_swap * 2 * squared * squared * links;
+    double crowds = 0;
+    for (int d = 5; d <= MOST_LINKS; d++) crowds += (double)w->with_links[d] * d * (d - 4);
+    w->way[BY_PATHS] = w->share_swap * PATHS * links;
+    w->way[BY_CROWDS] = w->share_swap * from_link[0] * 4 * on * on * on * crowds;
     w->way[BY_WALKS] = w->walk_rate * squared * w->m;
+    w->way[BY_BARE] = w->each_add * 3 * squared * w->start[1 - LOWEST];
     w->way[FAR_PAIRS] = w->share_swap * far_pairs(w, -1, 0, 0);
-    w->way[BY_SQUARES] = w->share_swap * squared * w->m;
+    w->way[BY_SQUARES] = w->share_swap * squared * w->m / 2;
     w->way[FAR_ADDS] = far_adds(w, -1, 0, 0);
     w->way[DELETES] = 0;
     for (int i = 0; i < TURNS - 1; i++) if (w->deletes[i]) w->way[DELETES] += (double)w->deletes[i] * w->gone[i];
@@ -566,21 +672,74 @@ static inline int drawn(uint64_t *r, int q) {
 
 static inline int onward(const World *w, spot x, int from, int t) { return t >= w->at[x].many - 1 ? -1 : t + (t >= from); }
 
-static double by_path(World *w, Move *v, int32_t start, const int *t, double u, int keep) {
+static double by_path(World *w, Move *v, int32_t start, const int *t, int least, double u, int keep) {
     v->a = start >> 3;
     v->k = start & 7;
-    const int one = onward(w, v->a, v->k, t[0]);
-    if (one < 0) return 0;
-    const int32_t second = w->at[v->a].to[one];
-    const int two_on = onward(w, second >> 3, second & 7, t[1]);
-    if (two_on < 0) return 0;
-    const int32_t third = w->at[second >> 3].to[two_on];
-    const int three_on = onward(w, third >> 3, third & 7, t[2]);
-    if (three_on < 0) return 0;
-    const int32_t fourth = w->at[third >> 3].to[three_on];
+    const int i = onward(w, v->a, v->k, t[0]);
+    if (i < 0) return 0;
+    const int32_t second = w->at[v->a].to[i];
+    const int q = onward(w, second >> 3, second & 7, t[1]);
+    if (q < 0) return 0;
+    const int32_t third = w->at[second >> 3].to[q];
+    const int p = onward(w, third >> 3, third & 7, t[2]);
+    if (p < 0) return 0;
+    const int32_t fourth = w->at[third >> 3].to[p];
     v->c = fourth >> 3;
     v->l = onward(w, v->c, fourth & 7, t[3]);
-    return v->l < 0 ? 0 : exchange_told(w, v, u, keep, 1);
+    (void)least;
+    return v->l < 0 ? 0 : exchange_by_path(w, v, i, q, fourth & 7, u, keep);
+}
+
+static double by_crowd(World *w, Move *v, spot h, int at, int in, int rank, const int *t, double u, int keep) {
+    int32_t into[5], out[5];
+    int ranks[4], many = 0;
+    into[at] = h * SLOTS + in;
+    out[at] = h * SLOTS + rank + (rank >= in);
+    for (int i = at; i > 0; i--) {
+        out[i - 1] = other_side(w, into[i]);
+        const int slot = onward(w, out[i - 1] >> 3, out[i - 1] & 7, t[i - 1]);
+        if (slot < 0) return 0;
+        into[i - 1] = (out[i - 1] & ~7) | slot;
+    }
+    for (int i = at; i < 3; i++) {
+        into[i + 1] = other_side(w, out[i]);
+        const int slot = onward(w, into[i + 1] >> 3, into[i + 1] & 7, t[i]);
+        if (slot < 0) return 0;
+        out[i + 1] = (into[i + 1] & ~7) | slot;
+    }
+    for (int i = 0; i < 4; i++) { ranks[i] = (out[i] & 7) - ((out[i] & 7) > (into[i] & 7)); many += ranks[i] > 2; }
+    v->a = into[0] >> 3;
+    v->k = into[0] & 7;
+    v->c = out[3] >> 3;
+    v->l = out[3] & 7;
+    const double share = rate_from(w->at[v->a].price[v->k]) / (from_link[0] * many);
+    if (u >= share) return 0;
+    return exchange_by_path(w, v, out[0] & 7, out[1] & 7, into[3] & 7, u / share, keep) * (keep ? 1 : share);
+}
+
+static double by_bare(World *w, Move *v, int32_t start, int way, const int *t, double u, int keep) {
+    if (way == 2) start = other_side(w, start);
+    if (squares_through(w, start)) return 0;
+    int32_t middle = start;
+    int first = 0;
+    const int32_t from = way ? other_side(w, start) : start;
+    const int slot = onward(w, from >> 3, from & 7, t[0]);
+    if (slot < 0) return 0;
+    if (way) {
+        v->a = start >> 3;
+        middle = (from & ~7) | slot;
+    } else {
+        v->a = next_to(w, start >> 3, slot);
+        first = node(w, start >> 3)->s[slot];
+    }
+    const int32_t beyond = other_side(w, middle);
+    const int last = onward(w, beyond >> 3, beyond & 7, t[1]);
+    if (last < 0) return 0;
+    v->b = next_to(w, beyond >> 3, last);
+    const int second = squares_through(w, middle), third = node(w, beyond >> 3)->s[last], squares = first + second + third;
+    if (squares > 2) return 0;
+    const double share = bare_share[squares] / (!first + !second + !third);
+    return u >= share ? 0 : link_told(w, v, u / share, keep, 1) * (keep ? 1 : share);
 }
 
 static double by_walk(World *w, Move *v, int32_t start, const int *t, double u, int keep) {
@@ -600,7 +759,7 @@ static double by_square(World *w, Move *v, int32_t start, const int *t, double u
     if (one < 0 || other < 0) return 0;
     v->c = next_to(w, back >> 3, other);
     v->l = slot_of(w, v->c, next_to(w, v->a, one));
-    return v->l < 0 ? 0 : exchange_told(w, v, u, keep, 1);
+    return v->l < 0 ? 0 : exchange_by_square(w, v, u, keep);
 }
 
 static double by_pair(World *w, Move *v, int32_t one, int32_t other, int turned, double u, int keep) {
@@ -609,7 +768,7 @@ static double by_pair(World *w, Move *v, int32_t one, int32_t other, int turned,
     v->k = one & 7;
     v->c = other >> 3;
     v->l = other & 7;
-    return exchange_told(w, v, u, keep, 0);
+    return exchange_far(w, v, u, keep);
 }
 
 static spot node_with(const World *w, int d, uint64_t *r) {
@@ -676,15 +835,17 @@ static void drawn_ahead(Draws *d) {
     for (int i = 0; i < 3; i++) _mm512_storeu_si512(d->bits[i], part[i + 1]);
 }
 
-static double candidate(World *w, Move *v, double pick, uint64_t r, uint64_t more, int *way) {
+static inline double below_one(double u) { return u < 1 ? u : 0x1.fffffffffffffp-1; }
+
+static double candidate(World *w, Move *v, double pick, uint64_t r, int *way) {
     int by = 0;
     while (by < WAYS - 1 && pick >= w->way[by]) pick -= w->way[by++];
+    while (by > 0 && w->way[by] <= 0) by--;
     *way = by;
-    double u = pick / w->way[by];
-    if (u >= 1) u = 0x1.fffffffffffffp-1;
     w->tried[by]++;
     const int on = w->highest - 1;
     int t[4], one = 0, other = 0;
+    double u = below_one(pick / w->way[by]);
     if (by == BY_PATHS) {
         double links = 0, part[4];
         for (int g = 0; g < 4; g++) links += part[g] = from_link[g] * (w->start[group_from[g + 1]] - w->start[group_from[g]]);
@@ -693,32 +854,46 @@ static double candidate(World *w, Move *v, double pick, uint64_t r, uint64_t mor
         while (g < 3 && links >= part[g]) links -= part[g++];
         while (g > 0 && part[g] == 0) g--;
         const int from = w->start[group_from[g]], count = w->start[group_from[g + 1]] - from;
-        u = links / part[g];
-        if (u >= 1) u = 0x1.fffffffffffffp-1;
         int32_t start = w->order[from + drawn(&r, count)];
         if (drawn(&r, 2)) start = other_side(w, start);
-        for (int i = 0; i < 4; i++) t[i] = drawn(&r, on);
-        return by_path(w, v, start, t, u, 1);
-    }
-    if (by == BY_WALKS || by == BY_SQUARES) {
-        const int32_t start = w->order[drawn(&r, w->m)];
-        t[0] = drawn(&r, on);
-        t[1] = drawn(&r, on);
-        return by == BY_WALKS ? by_walk(w, v, start, t, u, 1) : by_square(w, v, start, t, u, 1);
+        for (int i = 0; i < 4; i++) t[i] = drawn(&r, 3);
+        return by_path(w, v, start, t, 0, below_one(links / part[g]), 1);
     }
     if (by == FAR_PAIRS) {
         const double at = pick / w->share_swap, before = far_pairs(w, at, &one, &other);
-        (void)before;
         const int from = w->start[one], here = w->start[one + 1] - from, there = w->start[other + 1] - w->start[other];
+        const double all = weight_of(w, one + other + 2 * LOWEST) * (one == other ? (double)here * (here - 1) : 2.0 * here * there);
         const int i = drawn(&r, here), j = drawn(&r, one == other ? there - 1 : there);
-        return by_pair(w, v, w->order[from + i], w->order[w->start[other] + j + (one == other && j >= i)], drawn(&r, 2), (double)(more >> 11) * 0x1p-53, 1);
+        u = at > before ? below_one((at - before) / all) : 0;
+        return by_pair(w, v, w->order[from + i], w->order[w->start[other] + j + (one == other && j >= i)], drawn(&r, 2), u, 1);
+    }
+    if (by == BY_BARE || by == BY_WALKS || by == BY_SQUARES) {
+        const int32_t start = w->order[drawn(&r, by == BY_BARE ? w->start[1 - LOWEST] : w->m)];
+        t[0] = drawn(&r, on);
+        t[1] = drawn(&r, on);
+        return by == BY_BARE ? by_bare(w, v, start, drawn(&r, 3), t, u, 1) : by == BY_WALKS ? by_walk(w, v, start, t, u, 1) : by_square(w, v, start, t, u, 1);
+    }
+    if (by == BY_CROWDS) {
+        double crowds = 0;
+        for (int d = 5; d <= MOST_LINKS; d++) crowds += (double)w->with_links[d] * d * (d - 4);
+        crowds *= u;
+        int d = 5;
+        double here;
+        while (crowds >= (here = (double)w->with_links[d] * d * (d - 4)) && d < MOST_LINKS) { crowds -= here; d++; }
+        while (w->with_links[d] == 0) d--;
+        here = (double)w->with_links[d] * d * (d - 4);
+        const spot h = w->few[d].x[drawn(&r, w->few[d].count)];
+        const int at = drawn(&r, 4), in = drawn(&r, d), rank = 3 + drawn(&r, d - 4);
+        for (int i = 0; i < 3; i++) t[i] = drawn(&r, on);
+        return by_crowd(w, v, h, at, in, rank, t, below_one(crowds / here), 1);
     }
     if (by == FAR_ADDS) {
-        far_adds(w, pick, &one, &other);
+        const double before = far_adds(w, pick, &one, &other), here = (double)w->with_links[one], there = (double)w->with_links[other];
+        const double all = w->add[turn(w->edge + w->step[one] + w->step[other])] * (one == other ? here * (here - 1) / 2 : here * there);
+        uint64_t again = (r ^ r >> 31) * 0x9E3779B97F4A7C15ull;
         v->a = node_with(w, one, &r);
-        uint64_t again = more * 0x9E3779B97F4A7C15ull ^ r;
         do v->b = node_with(w, other, &again); while (v->b == v->a);
-        return link_told(w, v, (double)(more >> 11) * 0x1p-53, 1, 0);
+        return link_told(w, v, pick > before ? below_one((pick - before) / all) : 0, 1, 0);
     }
     for (int i = 0; i < TURNS - 1; i++) {
         const double here = (double)w->deletes[i] * w->gone[i];
@@ -779,6 +954,12 @@ static World *world_opened(int n, int m, const int32_t *edges, const double *ste
         const double x = i == TURNS - 1 ? 0 : lost(w, i + LEAST_TURN);
         w->swap[i] = x < LEAST ? 0 : x < 1 ? x : 1;
         if (w->swap[i] > 0) w->last_swap = i + LEAST_TURN;
+    }
+    for (int sum = 1; sum < SUMS; sum++) for (int gain = 0; gain < SLOTS; gain++) {
+        const int by = sum < 17 ? 1 : sum < 28 ? 2 : 3, under = sum - (by == 1 ? 2 : by == 2 ? 6 : 12);
+        const double least = lost(w, gain ? sum - 2 : sum), share = gain <= by ? (gain && under <= 0) : under <= 0 ? 1 : (double)(gain - by) / under;
+        const double held = share > least ? share : least;
+        w->given_to[sum][gain] = held > 1 ? 1 : held < LEAST / 8 ? 0 : held;
     }
     w->at = cleared(N * sizeof(Node));
     w->order = cleared(4 * ((size_t)n * SLOTS / 2 + 8));
@@ -897,7 +1078,7 @@ int gsd_draws_run(int n, int m, const int32_t *edges, const double *step, double
             const int i = AT_ONCE - d.left--;
             to += floor(d.wait[i] * slower) + 1;
             if (to > target) { *ended = ENDED_AT_TARGET; break; }
-            if (candidate(w, &v, (double)(d.bits[0][i] >> 11) * 0x1p-53 * total, d.bits[1][i], d.bits[2][i], &way) > 0) break;
+            if (candidate(w, &v, (double)(d.bits[0][i] >> 11) * 0x1p-53 * total, d.bits[1][i], &way) > 0) break;
         }
         while (next < marks && mark[next] < to && mark[next] <= target) { seen[2 * next] = *ended >= 0 || v.kind == SWAPPED ? w->m : v.kind == ADDED ? w->m - 1 : w->m + 1; seen[2 * next + 1] = energy; next++; }
         if (*ended >= 0) break;
@@ -951,16 +1132,18 @@ int64_t gsd_draws_told(int n, int m, const int32_t *edges, const double *step, d
     for (int i = 0; i < w->m; i++) for (int turned = 0; turned < 2; turned++) {
         const int32_t e = w->order[i], start = turned ? other_side(w, e) : e;
         const double each = w->share_swap * rate_from(w->at[e >> 3].price[e & 7]);
-        for (int t = 0; t < on * on * on * on; t++) {
+        for (int t = 0; t < 81; t++) {
             Move v = {0};
-            const double chance = by_path(w, &v, start, (const int[4]){t % on, t / on % on, t / on / on % on, t / on / on / on}, 0, 0);
+            const double chance = by_path(w, &v, start, (const int[4]){t % 3, t / 3 % 3, t / 9 % 3, t / 27}, 0, 0, 0);
             count = said(count, room, who, what, &v, each * chance);
             if (chance > 1 + 1e-12) count = -(1ll << 60);
         }
-        if (!turned) for (int t = 0; t < on * on; t++) for (int square = 0; square < 2; square++) {
+        if (!turned) for (int t = 0; t < on * on; t++) for (int way = 0; way < 5; way++) {
             Move v = {0};
-            const double chance = square ? by_square(w, &v, e, (const int[2]){t % on, t / on}, 0, 0) : by_walk(w, &v, e, (const int[2]){t % on, t / on}, 0, 0);
-            count = said(count, room, who, what, &v, (square ? w->share_swap : w->walk_rate) * chance);
+            if (way < 3 && i >= w->start[1 - LOWEST]) continue;
+            const int slots[2] = {t % on, t / on};
+            const double chance = way < 3 ? by_bare(w, &v, e, way, slots, 0, 0) : way == 3 ? by_square(w, &v, e, slots, 0, 0) : by_walk(w, &v, e, slots, 0, 0);
+            count = said(count, room, who, what, &v, (way < 3 ? w->each_add : way == 3 ? w->share_swap / 2 : w->walk_rate) * chance);
             if (chance > 1 + 1e-12) count = -(1ll << 60);
         }
         for (int j = 0; j < i; j++) {
@@ -969,6 +1152,12 @@ int64_t gsd_draws_told(int n, int m, const int32_t *edges, const double *step, d
             const double alone = weight_of(w, w->at[e >> 3].price[e & 7] + w->at[f >> 3].price[f & 7]);
             if (alone > 0) count = said(count, room, who, what, &v, w->share_swap * alone * by_pair(w, &v, e, f, turned, 0, 0));
         }
+    }
+    for (int d = 5; d <= MOST_LINKS; d++) for (int i = 0; i < w->few[d].count; i++) for (int in = 0; in < d; in++) for (int rank = 3; rank < d - 1; rank++) for (int t = 0; t < 4 * on * on * on; t++) {
+        Move v = {0};
+        const double chance = by_crowd(w, &v, w->few[d].x[i], t % 4, in, rank, (const int[3]){t / 4 % on, t / 4 / on % on, t / 4 / on / on}, 0, 0);
+        count = said(count, room, who, what, &v, w->share_swap * from_link[0] * chance);
+        if (chance > 1 + 1e-12) count = -(1ll << 60);
     }
     for (spot a = 0; a < n; a++) for (spot b = a + 1; b < n; b++) {
         const double alone = w->add[turn(w->edge + w->step[w->at[a].many] + w->step[w->at[b].many])];
