@@ -1,0 +1,59 @@
+{
+ "contract": "gsd-temperature-as-run-1",
+ "of": "temperature_1_criterion.json",
+ "search": {
+  "64": {
+   "walk": {
+    "seeds": 24,
+    "more": 72
+   },
+   "late": 6.0,
+   "profiles": {
+    "rungs": [
+     [
+      60,
+      16
+     ],
+     [
+      20,
+      48
+     ],
+     [
+      5,
+      160
+     ]
+    ]
+   },
+   "sure": {
+    "seeds": 1000
+   },
+   "far": 1000000000000.0
+  },
+  "256": {
+   "walk": {
+    "seeds": 16,
+    "halvings": 1,
+    "more": 32
+   },
+   "late": 6.0,
+   "far": 3.0,
+   "profiles": {
+    "few": 4,
+    "rungs": [
+     [
+      12,
+      8
+     ],
+     [
+      3,
+      24
+     ]
+    ]
+   },
+   "sure": {
+    "seeds": 60
+   }
+  }
+ },
+ "changed": []
+}

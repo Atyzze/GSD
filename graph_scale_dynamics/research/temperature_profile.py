@@ -16,7 +16,7 @@ PIECES, DOUBLINGS_BACK, A_DOUBLING, ROUNDS, A_ROUND, FIGURES = 32, 10, 4, 24, 12
 SLOWEST, SURE, DRAWS, SAME = 0.25, 0.9, 4000, 1e-6
 SEARCH_SEEDS, SURE_SEEDS = 0, 1 << 20
 WALK, PROFILES, SURELY, DONE, NOT_THERE = "the steady temperatures", "the profiles", "on fresh seeds", "done", "no temperature brings it there"
-PLAN = {"walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
+PLAN = {"far": 3.0, "walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
         "profiles": {"few": 4, "rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
         "bars": {"there": 0.9, "held": 0.9, "faster": 1.1, "p_below": 0.05}}
 SAID = ("a law's temperature is part of it, and it decides how soon its graph comes to its final form and whether it stays there. Steady temperatures are tried first, from the law's own outwards for as long as it gets better, then finer round the best; a temperature counts only where nine seeds in ten come to the "
@@ -230,9 +230,13 @@ class Search:
     def longest(self, best: float | None) -> float:
         return self.plan["longest"] if best is None else min(self.plan["longest"], self.plan["late"] * best)
 
-    def look(self, beta: float, seeds: int, best: float | None) -> dict | None:
+    def hopeless(self, few: list[dict], typical: float | None) -> bool:
+        found = told(few)
+        return not serves(found, {"there": 0.5, "held": 0.5}) or (typical is not None and found["typical"] > self.plan["far"] * typical)
+
+    def look(self, beta: float, seeds: int, best: float | None, typical: float | None = None) -> dict | None:
         few = self.ask(steady(beta), min(seeds, self.plan["walk"]["few"]), self.longest(best))
-        if few is None or not serves(told(few), {"there": 0.5, "held": 0.5}):
+        if few is None or self.hopeless(few, typical):
             return None if few is None else told(few)
         rows = self.ask(steady(beta), seeds, self.longest(best))
         return None if rows is None else told(rows)
@@ -246,12 +250,13 @@ class Search:
         cost = lambda beta: found[beta]["slow"] if serves(found[beta], bars) else math.inf
         best = lambda: min(found, key=cost)
         shortest = lambda: min((cost(beta) for beta in found), default=math.inf)
+        limits = lambda: (shortest(), found[best()]["typical"]) if math.isfinite(shortest()) else (None, None)
         room = self.own * rule["step"]
         for way in (-1, 1):
             at, waits = 1, False
             while at <= rule["steps"]:
                 beta = rounded(self.own + way * at * room)
-                here = self.look(beta, rule["seeds"], shortest() if math.isfinite(shortest()) else None)
+                here = self.look(beta, rule["seeds"], *limits())
                 if here is None:
                     waits = True
                     break
@@ -265,21 +270,21 @@ class Search:
             self.phase = NOT_THERE
             return None
         for halving in range(1, rule["halvings"] + 1):
-            middle, limit = best(), shortest()
+            middle = best()
             near = [rounded(middle + way * room / 2 ** halving) for way in (-1, 1)]
-            looked = {beta: self.look(beta, rule["more"], limit) for beta in (*near, middle)}
+            looked = {beta: self.look(beta, rule["more"], *limits()) for beta in (*near, middle)}
             if None in looked.values():
                 return None
             found.update(looked)
         return best(), found
 
-    def raced(self, best: dict, slow: float) -> list[dict] | None:
+    def raced(self, best: dict, slow: float, typical: float) -> list[dict] | None:
         field, longest = drawn_profiles(best, slow, self.plan, self.carried), self.longest(slow)
         rungs, few = self.plan["profiles"]["rungs"], self.plan["profiles"]["few"]
         looked = {name_of(profile): self.ask(profile, min(few, rungs[0][1]), longest) for profile in field}
         if None in looked.values():
             return None
-        lost = [profile for profile in field if not serves(told(looked[name_of(profile)]), {"there": 0.5, "held": 0.5})]
+        lost = [profile for profile in field if self.hopeless(looked[name_of(profile)], typical)]
         self.card["left_at_once"] = [name_of(profile) for profile in lost]
         field = [profile for profile in field if profile not in lost] or field
         for place, (_count, seeds) in enumerate(rungs):
@@ -307,7 +312,7 @@ class Search:
         best, slow = steady(beta), found[beta]["slow"]
         self.card = {"steady": best, "walk": {f"{at:g}": found[at] for at in sorted(found)}}
         self.phase = PROFILES
-        ranked = self.raced(best, slow)
+        ranked = self.raced(best, slow, found[beta]["typical"])
         if ranked is None:
             return self.told()
         self.phase, first = SURELY, ranked[0]
