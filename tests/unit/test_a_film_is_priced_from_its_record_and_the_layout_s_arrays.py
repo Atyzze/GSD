@@ -126,3 +126,13 @@ def test_the_layout_holds_no_more_than_its_price():
     held = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()
     assert 24 * n * n < held < films.LAYOUT_BYTES_PER_NODE_PAIR * n * n, held / n / n
+
+
+def test_a_run_made_again_whose_later_sweeps_cost_nothing_is_told_from_its_record_and_not_from_its_first_sweeps():
+    import calendar
+    clock = calendar.timegm((2026, 12, 24, 19, 0, 0, 0, 0, 0))
+    film = {"status": "running", "started_utc": "2026-12-24T18:59:50Z", "phases": {"replay": "2026-12-24T18:59:50Z"}, "progress": {"phase": "replay", "done": 10_000, "of": 1_000_000}}
+    plan = {"replay": 60.0, "layout": 100.0, "frames": 50.0}
+    assert films.left_of(film, plan, clock)["left_seconds"] == 50.0 + 100.0 + 50.0, "at the pace of its first sweeps it would be 990 s"
+    late = dict(film, phases={"replay": "2026-12-24T18:58:20Z"}, progress={"phase": "replay", "done": 500_000, "of": 1_000_000})
+    assert films.left_of(late, plan, clock)["left_seconds"] == 100.0 + 100.0 + 50.0, "past the time of its record its own pace is all there is"

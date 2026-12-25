@@ -31,6 +31,7 @@ GENERIC_FAULT = "internal server error"
 
 CLASS_PAGE = re.compile(r"/class/[0-9]+/?")
 LAW_PAGE = re.compile(r"/law/[0-9a-f]+/?")
+RUN_PAGE = re.compile(r"/run/[A-Za-z0-9_.-]{1,160}/?")
 SPA_SHELL_PATHS = frozenset({
     "/", "/index.html", "/home", "/map", "/dex", "/dex/work", "/top", "/custom", "/engines", "/explorer", "/reports", "/calibration", "/campaigns", "/system",
 })
@@ -335,6 +336,8 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._serve_index()
             elif path in ("/candidate", "/candidate.html") or LAW_PAGE.fullmatch(path):
                 self._serve_ui_page("candidate.html")
+            elif RUN_PAGE.fullmatch(path):
+                self._serve_ui_page("run.html")
             elif path == "/assets/system.css":
                 self._serve_ui_asset("system.css", "text/css; charset=utf-8")
             elif path == "/assets/system.js":

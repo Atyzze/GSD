@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import math
 from functools import lru_cache
-from graph_scale_dynamics.domain.names import PROBES
 
 CONTRACT = "gsd-law-place-7"
 
@@ -60,27 +58,6 @@ def settled_of(found: dict | None, refs: dict | None = None) -> dict | None:
             "did": R.sub_words(found), "projection_916": R.projection(found), "anchors": anchors,
             "unsettled": [name for name, word in zip(C.ORDER, key, strict=True) if word == R.UNSETTLED],
             "rule": R.RULE["class"]}
-
-
-def curves_of(repo, law: str, campaign: str | None, references: dict | None = None) -> dict[str, list[dict]]:
-    from graph_scale_dynamics.observability import starts_reading as SR
-    from graph_scale_dynamics.operations import rows
-    if campaign is None or not hasattr(repo, "conn"):
-        return {}
-    refs = SR.table_references() if references is None else references
-    out: dict[str, list[dict]] = {}
-    for row in rows.rung_readings(repo, law=str(law), campaign=str(campaign)):
-        by_n = refs.get(SR.NAMED.get(str(row["start"]))) or {}
-        control = None
-        if by_n:
-            near = min(by_n, key=lambda size: abs(math.log(size / int(row["n"]))))
-            start = by_n[near].get("start") or {}
-            control = {"n": int(near), **{probe: (start.get(probe) or {}).get("mean") for probe in PROBES}}
-        out.setdefault(str(row["start"]), []).append({
-            "n": int(row["n"]), "d_s": [row["d_s"], row["d_s_se"]], "d_V": [row["d_v"], row["d_v_se"]],
-            "d_B": [row["d_b"], row["d_b_se"]], "d_w": [row["d_w"], row["d_w_se"]],
-            "mean_degree": row["mean_degree"], "giant_fraction": row["giant_fraction"], "control": control})
-    return out
 
 
 def _listed(names: list[str]) -> str:
@@ -228,7 +205,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
             "terms": terms_of(spec), "notes": law_notes.of_entry(law, None), "limits": limit_sweeps.shown(repo, law, spec),
             "settled": (settled := settled_of(found)), "class": class_of(found), "conditions_from": source,
-            "unclassed": unclassed_of(repo, law, campaign, settled), "curves": curves_of(repo, law, campaign),
+            "unclassed": unclassed_of(repo, law, campaign, settled),
             "dex": held, "place": focus.place_of(state, law) if state else None,
             "zones": zones_of(repo, state, law, spec) if state else [],
             "push": pushed_of(state, law),
@@ -247,5 +224,5 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "focus": state is not None}
 
 
-__all__ = ["CONTRACT", "census_limits", "class_of", "climbed_of", "curves_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of",
+__all__ = ["CONTRACT", "census_limits", "class_of", "climbed_of", "push_campaign_of", "conditions_of", "pushed_of", "ranges_of",
            "lacks_of", "reading", "settled_of", "unclassed_of", "zones_of"]

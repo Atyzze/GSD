@@ -3529,7 +3529,9 @@ check('954: NOW RESEARCHING puts the law running longest first and the one runni
   const payload = (order) => ({ paused: false, compute_utilization: {}, rung_distribution: [],
     active: order.map(([c, rows]) => ({ candidate_id: id(c), ensemble_code: c.toUpperCase(), compute_seconds: 10, rungs: [], running: rows, probing: [] })) });
   sandbox.GSD_APP.renderLive(payload([['p', [lease(256, 0, 6.8)]], ['q', [lease(4096, 0, 40.8), lease(4096, 1, 41.8)]],
-                                      ['r', [lease(65536, 0, 644.8)]], ['s', [lease(64, 1, 3.8)]]]));
+                                      ['r', [{ ...lease(65536, 0, 644.8), job_id: 'job-r 1' }]], ['s', [lease(64, 1, 3.8)]]]));
+  const verb = (c) => serialize(liveLeases(id(c)).children[0].children[1]);
+  if (!/<a class="lease-watch" href="[^"]*\/run\/job-r%201"/.test(verb('r')) || !/evolving/.test(verb('r')) || /lease-watch/.test(verb('s'))) throw new Error(`1150: "evolving" leads to the run's own page: ${verb('r')} | ${verb('s')}`);
   const shown = () => getElementById('live').children.find((c) => /live-grid/.test(c.className)).children
     .find((c) => /live-body/.test(c.className)).children.map((c) => c.dataset.law).filter((c) => ['p', 'q', 'r', 's'].map(id).includes(c)).map((c) => c[0]);
   if (shown().join('') !== 'rqps') throw new Error(`the laws are not longest first: ${shown().join('')}`);

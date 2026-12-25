@@ -55,3 +55,16 @@ def test_what_was_kept_of_another_run_or_was_cut_in_half_is_not_taken_up(tmp_pat
     fresh = _chain()
     assert F.taken_up(kept, fresh, F.marks(SWEEPS, STAGES), "a") == [] and fresh.at == 0 and fresh.checkpoint is None
     assert F.taken_up(tmp_path / "none.npz", fresh, F.marks(SWEEPS, STAGES), "a") == []
+
+
+def test_a_run_made_again_in_a_thousand_pieces_holds_no_more_than_in_one(tmp_path):
+    from graph_scale_dynamics.engine import engine as E
+    whole = E.run_simulation(LAW, N, SEED, target_sweeps=1000, only=F.EMPTY)["sampling_checkpoint"]["chains"][0]
+    chain, sizes = _chain(), []
+    for sweeps in range(1, 1001):
+        stage = chain.to(sweeps)
+        if sweeps in (10, 1000):
+            F.keep(tmp_path / f"{sweeps}.npz", chain, [stage], "a")
+            sizes.append((tmp_path / f"{sweeps}.npz").stat().st_size)
+    assert sorted(map(tuple, stage["edges"].tolist())) == sorted(map(tuple, whole["edge_list"])) and stage["energy"] == whole["energy"] and stage["accepted"] == sum(whole["accepted"].values())
+    assert len(chain.checkpoint["chains"][0]["trajectory"]) == 1 and sizes[1] < 1.2 * sizes[0], f"what is kept of it grew from {sizes[0]} to {sizes[1]} bytes"

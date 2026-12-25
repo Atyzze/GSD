@@ -202,12 +202,10 @@ function dexLaw(id) {
       `1137: a law's note stands under its class, with who says so: ${JSON.stringify(noted)}`);
     const says = await tab.evaluate(() => ({
       control: (document.getElementById('lawControlSaid') || {}).textContent || '',
-      heads: [...document.querySelectorAll('.start-curves')].map((t) => `${t.getAttribute('data-start')}:${(t.querySelector('th') || {}).textContent}`),
-      summary: (document.querySelector('.law-start-curves summary') || {}).textContent || '' }));
+      tables: document.querySelectorAll('.law-start-curves').length }));
     expect(says.control.startsWith('hand fed P1 of campaign 8:') && says.control.includes('one from empty and one started at its answer, the square lattice'),
       `a control's page says it is one and names its two starts: ${says.control}`);
-    expect(!says.heads.some((h) => h.endsWith(':random')), `no start of a control is called random: ${says.heads.join(', ')} | ${says.summary}`);
-    expect(!says.heads.some((h) => h.startsWith('given:')) || says.heads.includes('given:the square lattice'), `the chain at its answer is named by it: ${says.heads.join(', ')}`);
+    expect(says.tables === 0, `1150: no table of each start over N: ${says.tables}`);
 
     await tab.click('#gsdSignOut');
     await settled(tab, 'none');

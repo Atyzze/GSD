@@ -77,6 +77,14 @@ class HeldWork:
             ended, _none = self._cancel_work("requested_by=? AND kind='simulate'", (by,), reason=reason, classed="user_cancelled", queues=(RUNS,))
         return ended - under_way, under_way
 
+    def end_runs(self, jobs, *, reason: str) -> int:
+        ids = sorted({str(job) for job in jobs})
+        if not ids:
+            return 0
+        with self.transaction():
+            self.conn.execute("SELECT job_id FROM jobs WHERE job_id=ANY(?) FOR UPDATE", (ids,)).fetchall()
+            return self._cancel_work("job_id=ANY(?) AND kind='simulate'", (ids,), reason=reason, classed="user_cancelled", queues=(RUNS,))[0]
+
     def give_work_back(self, campaign_id: str | None = None, *, reason: str, run_class: str) -> tuple[int, int, int]:
         held = "status='leased'" + ("" if campaign_id is None else " AND campaign_id=?")
         values = () if campaign_id is None else (str(campaign_id),)

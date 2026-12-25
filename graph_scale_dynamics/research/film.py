@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -13,17 +14,17 @@ import numpy as np
 
 from graph_scale_dynamics.research import film_pace
 
-CONTRACT = "gsd-film-8"
+CONTRACT = "gsd-film-9"
 STAGES = 220
 QUIET = 1000
 DOUBLINGS = 5
 NOISE = 2.0
 STEADY = 1.5
 FEWEST_STAGES = 6
-UNSETTLED = "unsettled"
+UNSETTLED, SO_FAR = "unsettled", "so far"
 ENDS = {"empty": "the end: no edge is left", "lowest": "the end: no graph has a lower energy under this law",
         "quiet": "the end: no move taken for the last {quiet:,} sweeps", "settled": "the end: it only shakes about one level now",
-        UNSETTLED: "the run ends here, still changing"}
+        UNSETTLED: "the run ends here, still changing", SO_FAR: "the run as far as it had come when it was saved; whether it settles is not known"}
 SAME = 1e-9
 STEPS = 8
 FADE = 3
@@ -33,6 +34,7 @@ FULL_AT, SMALLEST = 0.25, 0.25
 ENCODER_THREADS = 2
 FPS = 30
 PIECE_SECONDS, KEPT_EVERY_SECONDS, KEPT_SHARE = 1.0, 30.0, 0.05
+POINTS_A_PIECE = 2
 MORPH_KEPT = 0.5
 SETTLE = 40
 LAID_FROM = 12
@@ -40,8 +42,11 @@ PIECES_APART = 1.0
 TURNS = 64
 FOLLOW = 12
 AT_A_TIME = 256
-WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1350, 900, 172, 160, 24
-ROWS_FROM, COUNTERS = 140, (1092, 1113, 1135)
+WIDTH, HEIGHT, PLOT, TOP, STRIP, EDGE = 1080, 1350, 900, 172, 186, 24
+ROWS_FROM, COUNTERS = 140, (1067, 1088, 1110)
+UNDER, SWEEP_AT, MARKS_AT, BUILD_AT = 54, 1316, 1335, 18
+SWEEP_SIZE, MARK_SIZE, MARKS_APART, POINTER, TICK = 12.5, 9.5, 16, 5, 26
+QUARTERS = (0.25, 0.5, 0.75)
 LABEL_PREFIX = "family_"
 SHOWN = {"given": "random"}
 CALLED_BEFORE = {"tesseract": "4D"}
@@ -57,7 +62,8 @@ SAID = ("a film of one chain of a law: its seed run again by the engine from its
         "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
         "between stages that keep at least half their edges, else a cut with a "
-        "short fade; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from; the last frame is the file's cover, which a file manager shows")
+        "short fade; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from, and the build that drew it in the corner; the sweep stands under the curves and goes along with their upright line, and beside it, from the first frame on, "
+        "the sweeps at a quarter, half and three quarters of their logarithmic width and the last sweep at its end; the last frame is the file's cover, which a file manager shows")
 
 
 @lru_cache(maxsize=256)
@@ -100,11 +106,40 @@ def _told(progress, phase: str, done: int, of: int) -> None:
         progress(phase, int(done), int(of))
 
 
+class Until:
+    def __init__(self, runner, move: int):
+        self.runner, self.move = runner, int(move)
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["runner"], name)
+
+    def __call__(self, ctx, rng, state, energy, points, *, start_move=0, **more):
+        whole = int(ctx.total_moves)
+        if not int(start_move) < self.move < whole:
+            return self.runner(ctx, rng, state, energy, points, start_move=start_move, **more)
+        ctx.total_moves = self.move
+        try:
+            *held, ended = self.runner(ctx, rng, state, energy, points, start_move=start_move, **more)
+        finally:
+            ctx.total_moves = whole
+        return *held, ended or {"reason": "stop_requested", "at_move": self.move - 1}
+
+
+def by_the_reference(wrapped):
+    from graph_scale_dynamics.engine import engine
+    return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
+
+
+def without_its_course(checkpoint: dict) -> dict:
+    return dict(checkpoint, chains=[dict(chain, trajectory=(chain.get("trajectory") or [])[-1:]) for chain in checkpoint["chains"]])
+
+
 class Chain:
 
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
         from graph_scale_dynamics.engine import engine as default_engine
         self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
+        self.with_runner = getattr(engine, "with_runner", by_the_reference)
         self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
         self.checkpoint, self.at, self.pace = None, 0, None
 
@@ -117,16 +152,24 @@ class Chain:
             told(self.at)
         return stage
 
+    def until(self, moves: int) -> dict:
+        run = self.with_runner(lambda runner: Until(runner, moves))
+        envelope = run(self.spec, self.n, self.seed, target_sweeps=int(moves) // self.n + 1, resume_checkpoint=self.checkpoint, **self.given)
+        return self._stage(envelope["sampling_checkpoint"], int(moves) / self.n)
+
     def _on(self, sweeps: int) -> dict:
-        from graph_scale_dynamics.engine.engine import units_of_an_accounting
         began, before = time.monotonic(), self.at
-        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, **self.given)
-        self.checkpoint, self.at = envelope["sampling_checkpoint"], int(sweeps)
+        envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, record_points=POINTS_A_PIECE, **self.given)
+        self.checkpoint, self.at = without_its_course(envelope["sampling_checkpoint"]), int(sweeps)
         self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
-        block = next((c for c in self.checkpoint["chains"] if c.get("start") == self.start), None)
+        return self._stage(self.checkpoint, int(sweeps))
+
+    def _stage(self, checkpoint: dict, sweeps) -> dict:
+        from graph_scale_dynamics.engine.engine import units_of_an_accounting
+        block = next((c for c in checkpoint["chains"] if c.get("start") == self.start), None)
         if block is None:
             raise ValueError(f"the run has no chain from the {self.start} start")
-        return {"sweeps": int(sweeps), "edges": np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2), "energy": float(block["energy"]),
+        return {"sweeps": sweeps, "edges": np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2), "energy": float(block["energy"]),
                 "work": units_of_an_accounting(block.get("accounting"), self.given["work_weights"]),
                 **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
 
@@ -179,7 +222,7 @@ def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dic
 
 
 def with_its_opening(spec: dict, chain: Chain, run: list[dict], stages: int = STAGES) -> list[dict]:
-    same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS), key=lambda stage: stage["sweeps"], default=run[0])
+    same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS and float(stage["sweeps"]).is_integer()), key=lambda stage: stage["sweeps"], default=run[0])
     fine = film_pace.opening(spec, chain.n, chain.seed, chain.given, same["sweeps"])
     if sorted(map(tuple, same["edges"].tolist())) != sorted(map(tuple, fine[-1]["edges"].tolist())):
         raise ValueError("the opening's moves are not the run's")
@@ -283,6 +326,11 @@ def differs(made: dict, record: dict) -> list[str]:
     if histogram is not None and {str(k): int(v) for k, v in histogram.items()} != made["sizes"]:
         said.append(f"pieces {made['sizes']} where the record's are {histogram}")
     return said
+
+
+def graph_digest(edges) -> str:
+    pairs = sorted((min(int(u), int(v)), max(int(u), int(v))) for u, v in edges)
+    return hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def kept_share(before: np.ndarray, after: np.ndarray, n: int) -> float:
@@ -479,16 +527,17 @@ def start_said(start: str, label: str | None) -> str:
 
 def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int,
            init: str | None = None) -> dict:
+    from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
     return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
-            "lowest": degree_screen.floor_per_node(spec, int(n))}
+            "lowest": degree_screen.floor_per_node(spec, int(n)), "build": BUILD_NUMBER}
 
 
-def file_name(name: str, n: int, start: str, seed: int, *, shown: dict = SHOWN) -> str:
-    return f"{str(name).replace(' ', '_')}_N{int(n)}_{shown.get(str(start), str(start))}_seed{int(seed)}.mp4"
+def file_name(name: str, n: int, start: str, seed: int, sweep: int | None = None, *, shown: dict = SHOWN) -> str:
+    return f"{str(name).replace(' ', '_')}_N{int(n)}_{shown.get(str(start), str(start))}_seed{int(seed)}{'' if sweep is None else f'_sweep{int(sweep)}'}.mp4"
 
 
 def names_before(law: str, n: int, start: str, seed: int) -> list[str]:
@@ -509,6 +558,25 @@ def wide(text: str, size: float) -> float:
 
 def fitting(text: str, size: float, room: float = WIDTH - 2 * EDGE) -> float:
     return min(size, room / max(1, len(text)) / MONO_WIDE)
+
+
+def inside(middle: float, text: str, size: float) -> dict:
+    half = wide(text, size) / 2
+    if middle - half < EDGE:
+        return {"x": EDGE / WIDTH, "ha": "left"}
+    return {"x": 1 - EDGE / WIDTH, "ha": "right"} if middle + half > WIDTH - EDGE else {"x": middle / WIDTH, "ha": "center"}
+
+
+def quarters(first: float, last: float) -> list[tuple[float, str]]:
+    told: dict[str, float] = {}
+    for share in QUARTERS:
+        told.setdefault(swept(round(10 ** (first + share * (last - first)), 6)), share)
+    return [(share, said) for said, share in told.items()]
+
+
+def last_said(sweeps: float, so_far: bool) -> str:
+    said = swept(sweeps)
+    return f"{said} so far" if so_far else f"{said} sweep{'' if said == '1' else 's'}"
 
 
 def colour_of(degree: int) -> str:
@@ -554,6 +622,8 @@ class Screen:
         self.board.axis("off")
         self.lines = [self.board.add_collection(LineCollection([], linewidths=0.8, animated=True)) for _ in range(3)]
         self.dots = None
+        if head.get("build") is not None:
+            self._write(WIDTH - EDGE, BUILD_AT, f"B{head['build']}", color="#777c8a", fontsize=8, ha="right")
         self._write(EDGE, 44, head["name"], color="#f2f5fa", fontsize=22)
         self._write(EDGE + wide(head["name"], 22) + 40, 44, f"from {head['start']} \u00b7 N = {head['n']:,} \u00b7 seed {head['seed']}",
                     color="#b3b8c7", fontsize=11.5)
@@ -567,15 +637,24 @@ class Screen:
         self.state = [self._write(EDGE, y, "", color="#f2f5fa", fontsize=11, animated=True) for y in COUNTERS[:2]]
         self.wiring = self._write(EDGE, COUNTERS[2], "", fontsize=10, animated=True)
         self.key = [self._write(EDGE, HEIGHT - STRIP - 32, "", fontsize=9.5, animated=True) for _ in range(KEY_MOST + 2)]
-        strip = figure.add_axes((EDGE / WIDTH, EDGE / HEIGHT, 1 - 2 * EDGE / WIDTH, (STRIP - EDGE) / HEIGHT), facecolor=BACKGROUND)
+        strip = figure.add_axes((EDGE / WIDTH, UNDER / HEIGHT, 1 - 2 * EDGE / WIDTH, (STRIP - UNDER) / HEIGHT), facecolor=BACKGROUND)
         sweeps = np.log10([max(film_pace.FIRST_LOOK, c["sweeps"]) for c in course])
-        first, last = float(sweeps.min()), float(sweeps.max()) if sweeps.max() > sweeps.min() else float(sweeps.min()) + 1
+        last = float(sweeps.max())
+        first = float(sweeps.min()) if sweeps.min() < last else last - 1
+        self.scale = first, last
         most, decades = max([c["mean_degree"] for c in course] + [1e-9]), decades_of(course)
         strip.plot(sweeps, [max(0.0, 1 + math.log10(c["accepted"]) / decades) if c["accepted"] > 0 else 0.0 for c in course],
                    color=ACCEPTED, linewidth=1.4)
         strip.plot(sweeps, [c["largest"] for c in course], color=PIECE, linewidth=1.6)
         strip.plot(sweeps, [c["mean_degree"] / most for c in course], color=DEGREE, linewidth=1.8)
-        self.now = strip.axvline(0.0, color="#e6e6f2", linewidth=1.2, animated=True)
+        marked, end, room = quarters(first, last), last_said(max(c["sweeps"] for c in course), bool(head.get("so_far"))), WIDTH - 2 * EDGE
+        size = min(MARK_SIZE, *(((1 - share) * room - MARKS_APART) / (len(said) / 2 + len(end)) / MONO_WIDE for share, said in marked))
+        for share, said in marked:
+            strip.axvline(first + share * (last - first), ymin=-TICK / (STRIP - UNDER), color="#40444f", linewidth=1, zorder=0, clip_on=False)
+            self._write(EDGE + share * room, MARKS_AT, said, color="#999ead", fontsize=size, ha="center")
+        self._write(WIDTH - EDGE, MARKS_AT, end, color="#d1d6e0", fontsize=size, ha="right")
+        self.now = strip.axvline(0.0, ymin=-POINTER / (STRIP - UNDER), color="#e6e6f2", linewidth=1.2, clip_on=False, animated=True)
+        self.counter = self._write(EDGE, SWEEP_AT, "", color="#f2f5fa", fontsize=SWEEP_SIZE, animated=True, bbox={"facecolor": BACKGROUND, "edgecolor": "none", "pad": 1})
         strip.set_xlim(first, last)
         strip.set_ylim(-0.03, 1.05)
         strip.set_xticks([])
@@ -584,7 +663,7 @@ class Screen:
             side.set_color("#40444f")
         across, floor = EDGE, f"{100 * 10.0 ** -decades:.{max(0, decades - 2)}f}%"
         for text, colour in ((f"mean degree, 0 to {most:.2f}", DEGREE), ("largest piece, 0 to all nodes", PIECE),
-                             (f"moves accepted, {floor} to 100%, log", ACCEPTED), ("across: sweeps, log", "#999ead")):
+                             (f"moves accepted, {floor} to 100%, log", ACCEPTED)):
             self._write(across, HEIGHT - STRIP - 9, text, color=colour, fontsize=9.5)
             across += wide(text, 9.5) + 26
         self.canvas.draw()
@@ -592,6 +671,19 @@ class Screen:
 
     def _write(self, x: float, y: float, text: str, **style):
         return self.figure.text(x / WIDTH, 1 - y / HEIGHT, text, **MONO, **style)
+
+    def _stand_at(self, sweep: float, renderer) -> None:
+        at, (first, last), said = math.log10(max(film_pace.FIRST_LOOK, sweep)), self.scale, f"sweep {swept(sweep)}"
+        self.now.set_xdata([at] * 2)
+        self.counter.set(text=said, **inside(EDGE + (at - first) / (last - first) * (WIDTH - 2 * EDGE), said, SWEEP_SIZE))
+        self.now.draw(renderer)
+        self.counter.draw(renderer)
+
+    def standing_at(self, picture: np.ndarray, sweep: float) -> np.ndarray:
+        self.canvas.restore_region(self.still)
+        self._stand_at(sweep, self.canvas.get_renderer())
+        curves = HEIGHT - STRIP
+        return np.concatenate([picture[:curves], np.asarray(self.canvas.buffer_rgba())[curves:, :, :3]])
 
     def draw(self, laid: dict, place: np.ndarray, edges: list[tuple[np.ndarray, float]], sweep: float) -> np.ndarray:
         renderer = self.canvas.get_renderer()
@@ -608,7 +700,7 @@ class Screen:
         self.dots.set_facecolor(colours)
         self.dots.draw(renderer)
         lowest = f" (lowest {self.head['lowest']:.3f})" if self.head.get("lowest") is not None else ""
-        self.state[0].set_text(f"sweep {swept(sweep)}  mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
+        self.state[0].set_text(f"mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
         self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
                                f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
         moved = laid["kept"] >= MORPH_KEPT
@@ -620,9 +712,9 @@ class Screen:
         for held, (text, colour) in zip(self.key, said + [("", BACKGROUND)] * (len(self.key) - len(said)), strict=True):
             held.set(text=text, color=colour, x=across / WIDTH, fontsize=size)
             across += wide(text, size) + 16
-        self.now.set_xdata([math.log10(max(film_pace.FIRST_LOOK, sweep))] * 2)
-        for artist in (self.now, *self.state, self.wiring, *self.key):
+        for artist in (*self.state, self.wiring, *self.key):
             artist.draw(renderer)
+        self._stand_at(sweep, renderer)
         return np.asarray(self.canvas.buffer_rgba())[:, :, :3].copy()
 
 
@@ -658,7 +750,7 @@ def frames(head: dict, stages: list[dict], laid: list[dict], paces: list[int] | 
             second = still(nxt)
             for step in range(fade):
                 share = (step + 1) / (fade + 1)
-                yield ((1 - share) * first + share * second).astype(np.uint8)
+                yield screen.standing_at(((1 - share) * first + share * second).astype(np.uint8), between(laid[at]["sweeps"], laid[nxt]["sweeps"], share))
     last = still(len(stages) - 1)
     for _ in range(HOLD):
         yield last
@@ -671,7 +763,7 @@ def between(one: float, other: float, share: float) -> float:
 
 
 def swept(sweeps: float) -> str:
-    return f"{sweeps:,.0f}" if sweeps >= 100 or sweeps == int(sweeps) else f"{sweeps:.1f}" if sweeps >= 10 else f"{sweeps:.2f}"
+    return f"{int(sweeps):,}" if sweeps >= 100 or sweeps == int(sweeps) else f"{sweeps:.1f}" if sweeps >= 10 else f"{sweeps:.2f}"
 
 
 def frames_of(stages: int) -> int:
@@ -742,6 +834,9 @@ def cover(path: Path, *, keep: Path | None = None) -> None:
         part.unlink(missing_ok=True)
 
 
+TOO_SHORT = "the run had not made one sweep of its nodes when it was saved: there is nothing to draw yet"
+
+
 def refusal(record: dict, n: int) -> str | None:
     moves = int(record.get("moves") or 0)
     if moves <= 0 or moves % int(n):
@@ -752,25 +847,29 @@ def refusal(record: dict, n: int) -> str | None:
 
 
 def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, seed: int, record: dict, out: Path,
-         stages: int = STAGES, engine=None, progress=None, kept: Path | None = None, key: str = "") -> dict:
+         stages: int = STAGES, engine=None, progress=None, kept: Path | None = None, key: str = "", so_far: dict | None = None) -> dict:
     from graph_scale_dynamics.dsl import dsl
     spec = dsl.normalize(spec)
-    refused = refusal(record, n)
+    moves = int((so_far or record).get("moves") or 0)
+    refused = refusal(record, n) if so_far is None else None if moves >= int(n) else TOO_SHORT
     if refused:
         raise ValueError(refused)
-    moves = int(record.get("moves") or 0)
     clock = {"began": time.monotonic()}
     chain = Chain(spec, n, seed, start, record.get("init"), engine)
     run = replay(chain, moves // int(n), stages, progress=progress, kept=kept, key=key)
     if kept is not None:
         keep(kept, chain, run, key)
+    if moves % int(n):
+        run.append(chain.until(moves))
     made = end_of(run[-1]["edges"], n)
-    wrong = differs(made, record)
+    if so_far is not None and graph_digest(run[-1]["edges"]) != so_far["graph"]:
+        raise ValueError("the last graph of the run made again is not the one that was saved, link for link")
+    wrong = [] if so_far is not None else differs(made, record)
     if wrong:
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     head = header(law, class_number, spec, start=start, n=n, seed=seed, init=record.get("init"))
-    ends = ends_as(run, head["lowest"], n, settled=bool(record.get("certified")))
-    head.update(end_said=end_said(run, ends))
+    ends = SO_FAR if so_far is not None else ends_as(run, head["lowest"], n, settled=bool(record.get("certified")))
+    head.update(end_said=end_said(run, ends), so_far=so_far is not None)
     clock["replay"] = time.monotonic()
     drawn = with_its_opening(spec, chain, run, stages)
     paces = film_pace.paces(drawn, n, frames=(len(marks(moves // int(n), stages)) - 1) * STEPS, fps=FPS) + [STEPS] * RESTS
@@ -783,7 +882,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     cover(out, keep=out.with_suffix(".jpg"))
     clock["frames"] = time.monotonic()
     said = {"contract": CONTRACT, "said": SAID, "law": law, "name": head["name"], "start": start, "n": int(n), "seed": int(seed),
-            "moves": moves, "stages": len(drawn), "opening": len(drawn) - len(run) - RESTS, "rests": RESTS, "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
+            "moves": moves, **({"so_far": moves // int(n)} if so_far is not None else {}), "stages": len(drawn), "opening": len(drawn) - len(run) - RESTS, "rests": RESTS, "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
             "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
                         "frames": round(clock["frames"] - clock["layout"], 3)},
             "course": {key: [round(float(one[key]), 8) for one in laid[:-RESTS]]
@@ -792,7 +891,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     return said
 
 
-__all__ = ["CONTRACT", "between", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "STAGES", "STEPS", "Screen", "UNSETTLED",
+__all__ = ["CONTRACT", "between", "Chain", "DOUBLINGS", "ENCODER_THREADS", "ENDS", "FADE", "HOLD", "MORPH_KEPT", "QUIET", "SAID", "SHOWN", "SO_FAR", "STAGES", "STEPS", "Screen", "TOO_SHORT", "UNSETTLED", "Until",
            "cover", "decades_of", "differs", "drawn_of", "dynamics_rows", "encode", "end_of", "end_said", "ends_as", "family_of", "file_name", "film", "fitting", "frames",
-           "frames_of", "has_cover", "header", "how_it_ends", "keep", "last_frame", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
+           "frames_of", "graph_digest", "has_cover", "header", "how_it_ends", "inside", "keep", "last_frame", "last_said", "kept_share", "layouts", "lowest_for", "marks", "names_before", "quarters", "quiet_for", "refusal", "replay", "scaled", "settled", "share_said", "start_said", "starts_for",
            "still_changing", "swept", "taken_up", "wide", "with_its_opening"]
