@@ -186,7 +186,7 @@ def beside(rows: list[dict], others: list[dict], seed: int = 1) -> dict:
     return {"sooner": found["share"], "p_sooner": found["p_sooner"], "p_later": found["p_later"], **{f"{name}_times": float(at) for name, (at, _again) in ratios.items()}, **{f"{name}_in": interval(again) for name, (_at, again) in ratios.items()}}
 
 
-def bottom(betas, columns: list[np.ndarray], *, of=_typical_log, width: int = 5, seed: int = 1, draws: int = 2000) -> dict:
+def bottoms(betas, columns: list[np.ndarray], *, of=_typical_log, width: int = 5, seed: int = 1, draws: int = 2000) -> tuple[float, np.ndarray]:
     betas = np.asarray(betas, dtype=float)
     order = np.argsort(betas)
     betas, columns = betas[order], [np.asarray(columns[at], dtype=float) for at in order]
@@ -199,8 +199,26 @@ def bottom(betas, columns: list[np.ndarray], *, of=_typical_log, width: int = 5,
         curve = np.polyfit(x - betas[at], y, 2)
         return float(np.clip(betas[at] - curve[1] / (2 * curve[0]), x[0], x[-1])) if curve[0] > 0 else float(betas[at])
     whole = np.array([float(of(held)) for held in columns])
-    again = np.array([lowest(np.array([float(of(held[draw.integers(len(held), size=len(held))])) for held in columns])) for _ in range(draws)])
-    return {"beta": lowest(whole), "in": interval(again)}
+    return lowest(whole), np.array([lowest(np.array([float(of(held[draw.integers(len(held), size=len(held))])) for held in columns])) for _ in range(draws)])
+
+
+def bottom(betas, columns: list[np.ndarray], **how) -> dict:
+    whole, again = bottoms(betas, columns, **how)
+    return {"beta": whole, "in": interval(again)}
+
+
+def follows_size(found: dict[int, tuple[float, np.ndarray]], sizes=(), at: int = 256) -> dict:
+    ns = sorted(found)
+    x, whole, again = np.log(np.array(ns) / at), np.array([found[n][0] for n in ns]), np.array([found[n][1] for n in ns])
+    weights = 1.0 / np.maximum(again.std(axis=1), 1e-9)
+    out = {"at": at, "sizes": ns}
+    for name, seen, back in (("plus_log_N", lambda beta: beta, lambda value: value), ("power", np.log, np.exp)):
+        weigh = weights if name == "plus_log_N" else weights * whole
+        (rate, own), (rates, owns) = np.polyfit(x, seen(whole), 1, w=weigh), np.polyfit(x, seen(again), 1, w=weigh)
+        out[name] = {"rate": float(rate), "rate_in": interval(rates), "beta": float(back(own)), "beta_in": interval(back(owns)),
+                     "off_the_line": {str(n): float(whole[i] - back(own + rate * x[i])) for i, n in enumerate(ns)},
+                     "says": {str(n): {"beta": float(back(own + rate * math.log(n / at))), "in": interval(back(owns + rates * math.log(n / at)))} for n in sizes}}
+    return out
 
 
 def by_arm(rows: list[dict], *, sure: bool = False, start: str = "empty") -> dict[str, list[dict]]:
@@ -341,5 +359,5 @@ class Search:
         return {"contract": CONTRACT, "phase": self.phase, "own_beta": self.own, "owed": len(self.asks), "plan": self.plan, **self.card}
 
 
-__all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "by_arm", "drawn_profiles",
+__all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "bottoms", "by_arm", "drawn_profiles", "follows_size",
            "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "still_to_wait", "times_of", "told"]

@@ -17,6 +17,8 @@ CONTRACT, ROWS = "gsd-temperature-reading-1", "gsd-temperature-rows-1"
 AS_RUN = "temperature_1_as_run.json"
 KEPT, DIGITS = ("seed", "first", "ran", "held", "changes"), 12
 AT_LEAST = 12
+SAYS_AT = (512, 1024, 4096, 16384, 65536, 1048576)
+BY = (("slow", T._slow_log), ("typical", T._typical_log))
 A_TENTH = 0.1
 SAID = ("every number here is counted again from the committed rows: python3 -m graph_scale_dynamics.research.temperature_reading. Beta is one over the temperature, so a low beta is hot. In brackets: where the 90% interval begins and ends")
 
@@ -62,11 +64,27 @@ def held_from(betas: list[float], shares: list[float], bar: float) -> float | No
     return found
 
 
-def of_size(n: int, rows: list[dict], stays: list[dict], bars: dict) -> dict:
+def steady_arms(n: int, rows: list[dict]) -> dict[float, list[dict]]:
     arms: dict[float, list[dict]] = defaultdict(list)
     for row in rows:
         if row["n"] == n and row["start"] == "empty" and row["profile"]["shape"] == T.STEADY and row["seed"] < T.SURE_SEEDS:
             arms[row["profile"]["to_beta"]].append(row)
+    return dict(sorted(arms.items()))
+
+
+def curve_of(arms: dict[float, list[dict]], bars: dict) -> tuple[list[float], list[np.ndarray]]:
+    betas = [beta for beta, held in arms.items() if len(held) >= AT_LEAST and T.serves(T.told(held, sure=True), bars)]
+    return betas, [T.times_of(arms[beta])[0] for beta in betas]
+
+
+def with_size(sizes: list[int], rows: list[dict], bars: dict) -> dict | None:
+    curves = {n: curve_of(steady_arms(n, rows), bars) for n in sizes}
+    curves = {n: (betas, times) for n, (betas, times) in curves.items() if len(betas) >= 4}
+    return {name: T.follows_size({n: T.bottoms(betas, times, of=of, seed=n) for n, (betas, times) in curves.items()}, sizes=SAYS_AT) for name, of in BY} if len(curves) >= 2 else None
+
+
+def of_size(n: int, rows: list[dict], stays: list[dict], bars: dict) -> dict:
+    arms = steady_arms(n, rows)
     table = {beta: T.told(arms[beta], sure=True) for beta in sorted(arms)}
     served = [beta for beta, found in table.items() if T.serves(found, bars)]
     best = min(served, key=lambda beta: table[beta]["slow"])
@@ -76,10 +94,9 @@ def of_size(n: int, rows: list[dict], stays: list[dict], bars: dict) -> dict:
         if row["n"] == n:
             put[row["profile"]["to_beta"]].append(row["held"])
     shares = {beta: {"seeds": len(put[beta]), "held": float(np.mean(put[beta])), "least": float(min(put[beta])), "most": float(max(put[beta]))} for beta in sorted(put)}
-    curve = [beta for beta in served if len(arms[beta]) >= AT_LEAST]
-    times = [T.times_of(arms[beta])[0] for beta in curve]
+    curve, times = curve_of(arms, bars)
     return {"n": n, "table": {f"{beta:g}": found for beta, found in table.items()}, "best": best, "best_beside": {f"{beta:g}": found for beta, found in against.items()},
-            "bottom": {name: T.bottom(curve, times, of=of) for name, of in (("slow", T._slow_log), ("typical", T._typical_log))} if len(curve) >= 4 else None,
+            "bottom": {name: T.bottom(curve, times, of=of) for name, of in BY} if len(curve) >= 4 else None,
             "still_to_wait": {f"{beta:g}": T.still_to_wait(held) for beta, held in sorted(arms.items()) if len(held) >= 24 and table[beta]["there"] >= bars["there"] * len(held)}, "put_there": {f"{beta:g}": found for beta, found in shares.items()}, "stays_from": held_from(list(shares), [one["held"] for one in shares.values()], bars["held"])}
 
 
@@ -116,7 +133,7 @@ def judge(criterion: dict, as_run: dict, rows: dict[str, list[dict]]) -> dict:
         told["P4"] = first["near_the_best_steady"] > 0.5
     if cards.get("256", {}).get("phase") == T.DONE:
         told["P2"] = cards["256"]["chosen"] == "steady"
-    return {"contract": CONTRACT, "criterion": criterion["contract"], "law": criterion["law"], "said": SAID + ". k, M and B are thousands, millions and billions of sweeps", "changed": as_run["changed"], "sizes": sizes, "searches": cards, "cooled": cooled(rows, cards), "starts": from_other_starts(rows["map"]), "predictions": {name: {"held": bool(told[name]), "said": criterion["predictions"][name]} for name in criterion["predictions"] if name in told}}
+    return {"contract": CONTRACT, "criterion": criterion["contract"], "law": criterion["law"], "said": SAID + ". k, M and B are thousands, millions and billions of sweeps", "changed": as_run["changed"], "sizes": sizes, "with_size": with_size([int(n) for n in sizes], mapped, bars), "searches": cards, "cooled": cooled(rows, cards), "starts": from_other_starts(rows["map"]), "predictions": {name: {"held": bool(told[name]), "said": criterion["predictions"][name]} for name in criterion["predictions"] if name in told}}
 
 
 def cooled(rows: dict[str, list[dict]], cards: dict) -> list[dict]:
@@ -155,6 +172,10 @@ def _between(pair) -> str:
     return f"({_number(pair[0])} to {_number(pair[1])})"
 
 
+def _two(pair) -> str:
+    return f"({pair[0]:.2f} to {pair[1]:.2f})"
+
+
 def page(judged: dict, criterion: dict, notes: str = "") -> str:
     lines = [f"# {criterion['question']}", "", f"{judged['said'][0].upper()}{judged['said'][1:]}.", "", *([notes.strip(), ""] if notes.strip() else []), *(["What was not done as the criterion says:", "", *(f"- {one}" for one in judged["changed"]), ""] if judged["changed"] else [])]
     for size in judged["sizes"].values():
@@ -168,6 +189,14 @@ def page(judged: dict, criterion: dict, notes: str = "") -> str:
                   *([] if bottom is None else [f"The bottom of the curve: beta {bottom['slow']['beta']:.2f} ({bottom['slow']['in'][0]:.2f} to {bottom['slow']['in'][1]:.2f}) by the slowest quarter, {bottom['typical']['beta']:.2f} ({bottom['typical']['in'][0]:.2f} to {bottom['typical']['in'][1]:.2f}) by the geometric mean of all seeds."]), "",
                   "How much longer a run waits, on average, once it has waited longer than so many of the others (looked at after the runs, no bar):", "", "| beta | at the start | " + " | ".join(f"after {one['share']:.0%}" for one in next(iter(waits.values()))[1:]) + " |", "|---|" + "---|" * len(next(iter(waits.values()))),
                   *(f"| {beta} | " + " | ".join(f"{_number(one['rest'])} {_between(one['in'])}" for one in found) + " |" for beta, found in waits.items() if float(beta) in (size["best"], 4.0) or beta == list(waits)[-1]), ""]
+    if judged["with_size"]:
+        by, sizes = judged["with_size"]["slow"], judged["sizes"]
+        line, power = by["plus_log_N"], by["power"]
+        lines += ["## How the best steady temperature follows the size", "", f"A line through the bottoms at N={', '.join(map(str, by['sizes']))}, by the slowest quarter: beta {line['beta']:.2f} at N={by['at']} ({line['beta_in'][0]:.2f} to {line['beta_in'][1]:.2f}) and {line['rate']:+.2f} x ln(N/{by['at']}) ({line['rate_in'][0]:.2f} to {line['rate_in'][1]:.2f}), "
+                  f"which is {line['rate'] * math.log(2):+.2f} at every doubling. By the geometric mean of all seeds the rate is {judged['with_size']['typical']['plus_log_N']['rate']:.2f} ({judged['with_size']['typical']['plus_log_N']['rate_in'][0]:.2f} to {judged['with_size']['typical']['plus_log_N']['rate_in'][1]:.2f}). As a power it is {power['beta']:.2f} x (N/{by['at']})^{power['rate']:.3f} ({power['rate_in'][0]:.3f} to {power['rate_in'][1]:.3f}). "
+                  "Past the largest size run, each row is what the line says and not what was seen.", "", "| N | the bottom seen | the line in ln N | the power |", "|---|---|---|---|",
+                  *(f"| {n} | {sizes[str(n)]['bottom']['slow']['beta']:.2f} {_two(sizes[str(n)]['bottom']['slow']['in'])} | {sizes[str(n)]['bottom']['slow']['beta'] - line['off_the_line'][str(n)]:.2f} | {sizes[str(n)]['bottom']['slow']['beta'] - power['off_the_line'][str(n)]:.2f} |" for n in by["sizes"]),
+                  *(f"| {int(n):,} | not run | {said['beta']:.2f} {_two(said['in'])} | {power['says'][n]['beta']:.2f} {_two(power['says'][n]['in'])} |" for n, said in line["says"].items()), ""]
     for card in judged["searches"].values():
         lines += [f"## Changing temperatures at N={card['n']}", ""]
         if card["phase"] != T.DONE:
@@ -226,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["AS_RUN", "CONTRACT", "ROWS", "SAID", "held_from", "judge", "of_size", "packed", "page", "unpacked", "within_a_tenth"]
+__all__ = ["AS_RUN", "CONTRACT", "ROWS", "SAID", "SAYS_AT", "curve_of", "held_from", "judge", "of_size", "packed", "page", "steady_arms", "unpacked", "with_size", "within_a_tenth"]
 
 
 if __name__ == "__main__":
