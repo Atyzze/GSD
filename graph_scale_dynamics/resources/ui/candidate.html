@@ -382,6 +382,7 @@ function surfacesLine(found){
     size.kinds.forEach(one=>{ const starts=Object.entries(one.starts||{}).map(([start,k])=>`${sizeName(start)} ${k}`).join(', '), sizes=Object.entries(one.sizes||{}).sort((a,b)=>b[1]-a[1]).map(([said,k])=>`${k} of ${said}`).join('; ');
       const name=one.kind==='closed'?`${one.runs} ${one.runs===1?one.name:SURFACES_MANY[one.name]||one.name}${one.faces==='triangles'?' of triangles':''}`:`${one.runs} ${one.kind==='apart'?'as '+one.name:one.name}`;
       row.append(el('span',{class:one.kind==='closed'||one.kind==='apart'?'dex-chip good':'dex-chip','data-surface':one.name,title:`from ${starts}${sizes?`; steps: ${sizes}`:''}`},name,one.betti?el('small',{class:'muted'},` Betti ${one.betti.join(' ')}`):''),' '); });
+    if(size.probes) row.append(el('span',{class:'muted','data-surfaces-read':''},`the probes read ${window.GSD_SYSTEM.sheetsRead(size.probes)}`));
     line.append(row); });
   if(found.left) line.append(el('span',{class:'muted'},`${found.left} more being read`));
   return line;

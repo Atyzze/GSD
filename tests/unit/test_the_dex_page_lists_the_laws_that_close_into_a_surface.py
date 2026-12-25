@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from graph_scale_dynamics.operations import surfaces as S
-from tests.unit.test_a_law_s_page_says_which_surfaces_its_runs_ended_as import _Blobs
+from tests.unit.test_a_law_s_page_says_which_surfaces_its_runs_ended_as import ENDS, _Blobs, _torus
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECK = ROOT / "tests" / "ui" / "law_edges_check.js"
@@ -21,7 +21,7 @@ node = shutil.which("node")
 
 
 def _repo(limits, runs=RUNS):
-    rows, asked = [{"job_id": str(at), "law": law, "n": n, "start": start, "seed": at, "compact": end} for at, (law, n, start, end) in enumerate(runs)], []
+    rows, asked = [{"job_id": str(at), "law": law, "n": n, "start": start, "seed": at, "artifact": f"a{at}", "compact": end} for at, (law, n, start, end) in enumerate(runs)], []
 
     def execute(sql, given=()):
         asked.append(sql)
@@ -35,6 +35,27 @@ def test_the_laws_that_close_out_of_nothing_come_first_and_those_that_never_clos
     [small, large] = found["laws"][0]["sizes"]
     assert small["grown"] == {"empty": [2, 2], "given": [1, 2]} and large["grown"] == {"empty": [0, 1]}
     assert (small["closed"], small["ended"], large["closed"]) == (3, 4, 0) and found["laws"][1]["sizes"][0]["grown"] == {"empty": [0, 1]}
+
+
+def _measured(d_s, chain="given", **more):
+    read = {"d_s": {"value": d_s}, "d_V": {"value": 1.98}, "d_B": {"refusal": "WINDOW_TOO_SHORT"}, **more}
+    return {"version": "analysis", "census": {}, "empty": read if chain == "empty" else None, "chains": {} if chain == "empty" else {chain: read}}
+
+
+def test_beside_the_links_stands_what_the_probes_read_on_the_same_run(monkeypatch):
+    from graph_scale_dynamics.reporting import study_tables
+    monkeypatch.setitem(ENDS, "wide", (256, _torus(16, 16)))
+    monkeypatch.setitem(ENDS, "tube", (320, _torus(5, 64)))
+    runs = [(GROWN, 256, "empty", "wide"), (GROWN, 256, "given", "wide"), (GROWN, 256, "cubic", "tube"), (GROWN, 256, "bcc", "wide"), (GROWN, 64, "empty", "torus")]
+    held, asked = {"a0": _measured(1.9, "empty"), "a1": _measured(2.0), "a2": _measured(0.97, "cubic")}, []
+    monkeypatch.setattr(study_tables, "seed_values", lambda _repo, artifacts: asked.append(list(artifacts)) or {name: held[name] for name in artifacts if name in held})
+    repo = _repo({"run_report": "gsd-run-report-1"}, runs)
+    [law] = S.of_folder(repo, _Blobs(), folder="ten")["laws"]
+    assert "probes" not in law["sizes"][0], "below the size the probes begin at nothing is asked"
+    assert law["sizes"][1]["probes"] == {"wide": {"runs": 2, "d_s": [1.9, 1.95, 2.0, 2], "d_V": [1.98, 1.98, 1.98, 2]}, "long": {"runs": 1, "d_s": [0.97, 0.97, 0.97, 1], "d_V": [1.98, 1.98, 1.98, 1]}}
+    held["a3"] = _measured(2.1, "bcc")
+    again = S.of_law(repo, _Blobs(), GROWN, folder="ten")
+    assert asked == [["a0", "a1", "a2", "a3"], ["a3"]] and again["sizes"][1]["probes"]["wide"]["runs"] == 3 and again["left"] == 0, "a run not read yet is asked again, one that is read is not"
 
 
 def test_a_folder_whose_study_asks_for_no_such_reading_is_not_searched():
@@ -60,10 +81,13 @@ def test_the_box_says_from_where_they_closed_and_as_what(tmp_path):
         return json.loads(json.dumps(S.of_folder(_repo(*of), _Blobs(), folder=name)))
     where = {"from": "/api/focus/surfaces", "box": "dexSheetsBox", "inside": "dexSheets"}
     many = [(f"{at:064x}", 64, "empty", "torus") for at in range(45)]
+    read = given("eleven", asks, [(GROWN, 64, "empty", "torus")] * 2)
+    read["laws"][0]["sizes"][0]["probes"] = {"wide": {"runs": 1, "d_s": [2.0, 2.0, 2.0, 1], "d_V": [1.98, 1.98, 1.98, 1]}, "long": {"runs": 1, "d_s": [0.97, 0.97, 0.97, 1]}}
     answers = {"some": {**where, "given": given("six", asks), "says": ["from empty from random all starts", "64 2 of 2 1 of 2 3 of 4 1 Klein bottle 1 torus 1 as 2 closed sheets apart", "256 0 of 1", "64 0 of 1 \u2014 5 of 6 5 tori",
                                                                         "of 1 other law no run closed."]},
                "many": {**where, "given": given("seven", asks, many), "says": ["and 5 more, not listed."]},
                "none": {**where, "given": given("eight", asks, []), "says": ["no ended run has closed up yet"]},
+               "read": {**where, "given": read, "says": ["2 tori the probes read 1 wide: d_s 2.00, d_V 1.98; 1 long, thin: d_s 0.97"]},
                "not_asked": {**where, "given": given("nine", {}), "says": [], "hidden": True}}
     (tmp_path / "answers.json").write_text(json.dumps(answers))
     result = subprocess.run([node, str(CHECK), str(UI_DIR), str(tmp_path / "answers.json"), str(tmp_path / "box")], capture_output=True, text=True, timeout=180)
