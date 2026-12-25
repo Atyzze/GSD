@@ -84,13 +84,13 @@ def test_a_run_that_two_engines_made_by_turns_says_so_and_claims_no_order():
                                                                                    "gsd-quiet-phase-3, build 1153": {"looks": 9, "looking_seconds": 0.1}}},
              "trajectory": [{"move": 0}, {"move": 256 * 1500, P.SINCE: 256000}, {"move": 256 * 4000 - 1, P.SINCE: 256000, P.STANDS: {"by": "draws"}}]}
     found = W.engines_of(saved, STUDY)
-    assert [(row["name"], row["from"]) for row in found["rows"]] == [("vector", 0), ("babe draws and sheet", 1000.0)] and found["rows"][1]["why"] == W.ITS_OWN and found["now"] == "babe draws"
+    assert [(row["name"], row["from"]) for row in found["rows"]] == [("vector", 0), ("sampler and sheet", 1000.0)] and found["rows"][1]["why"] == W.ITS_OWN and found["now"] == "sampler"
     saved["trajectory"][-1][P.STANDS] = {"by": "lists"}
     assert W.engines_of(saved, STUDY)["now"] == "sheet"
     course = [{"by": "babe draws", "from": 2000.0, "to": 2500.0, "changes": 5, "seconds": 1.0}, {"by": "babe", "from": 2500.0, "to": 3000.0, "changes": 1, "seconds": 2.0}, {"by": "babe draws", "from": 3000.0, "to": 4000.0, "changes": 4, "seconds": 0.5}]
     later = W.engines_of(dict(saved, effort=dict(saved["effort"], course=course)), STUDY)
-    assert later["recorded"] is False and later["told_from"] == 2000.0 and [(row["name"], row["from"]) for row in later["rows"]] == [("vector", 0), ("babe draws and sheet", 1000.0), ("babe draws", 2000.0), ("babe", 2500.0), ("babe draws", 3000.0)]
-    assert [row["why"] for row in later["rows"][-2:]] == [W.FEW, W.MANY] and later["now"] == "babe draws" and [(one["name"], one["sweeps"], one["changes"], one["seconds"], one["times"]) for one in later["made"]] == [("babe draws", 1500, 9, 1.5, 2), ("babe", 500, 1, 2.0, 1)]
+    assert later["recorded"] is False and later["told_from"] == 2000.0 and [(row["name"], row["from"]) for row in later["rows"]] == [("vector", 0), ("sampler and sheet", 1000.0), ("sampler", 2000.0), ("tally", 2500.0), ("sampler", 3000.0)]
+    assert [row["why"] for row in later["rows"][-2:]] == [W.FEW, W.MANY] and later["now"] == "sampler" and [(one["name"], one["sweeps"], one["changes"], one["seconds"], one["times"]) for one in later["made"]] == [("sampler", 1500, 9, 1.5, 2), ("tally", 500, 1, 2.0, 1)]
 
 
 def _torus(side):

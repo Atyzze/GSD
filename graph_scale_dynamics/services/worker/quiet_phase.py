@@ -12,8 +12,8 @@ from graph_scale_dynamics.research import quiet_moves as Q
 from graph_scale_dynamics.services.worker import quiet_engines
 from graph_scale_dynamics.services.worker.camera import CAMERA, Filmed
 
-KEY, CONTRACT, SOONER, DRAWN, EVERY_SIZE = "quiet_phase", "gsd-quiet-phase-1", "gsd-quiet-phase-2", "gsd-quiet-phase-3", "gsd-quiet-phase-4"
-CONTRACTS = (CONTRACT, SOONER, DRAWN, EVERY_SIZE)
+KEY, CONTRACT, SOONER, DRAWN, EVERY_SIZE, SETTLED = "quiet_phase", "gsd-quiet-phase-1", "gsd-quiet-phase-2", "gsd-quiet-phase-3", "gsd-quiet-phase-4", "gsd-quiet-phase-5"
+CONTRACTS = (CONTRACT, SOONER, DRAWN, EVERY_SIZE, SETTLED)
 LARGEST = 1024
 FROM_SWEEPS, LOOKS_A_DOUBLING = 1000, 8
 FEWEST_TRIES, SQUARE_TRIES, OTHER_TRIES = 40, 8, 1
@@ -27,7 +27,7 @@ RECORDED, FROM_SWEEP = "quiet", "quiet_from_sweep"
 REPORT_KEY, REPORT_CONTRACT = "run_report", "gsd-run-report-1"
 LOWEST_KEY = "lowest_by"
 REPORT, EFFORT, COURSE = "report", "effort", "course"
-NAMES = {"gsd-quiet-moves-2": "quiet", "gsd-sheet-moves-1": "sheet", "gsd-babe-moves-1": "babe", "gsd-babe-draws-1": "babe draws"}
+NAMES = {"gsd-quiet-moves-2": "quiet", "gsd-sheet-moves-1": "sheet", "gsd-babe-moves-1": "babe", "gsd-babe-draws-1": "babe draws", "gsd-babe-late-1": "babe late"}
 SAME_ENERGY = 1e-9
 PARTS = ("add", "delete", "swap", "made", "near_add", "near_delete", "near_none")
 SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run, the chance that its next move is taken is worked out from its graph; where the study's engine would refuse more moves before the next one than "
@@ -36,7 +36,7 @@ SAID = (f"from {FROM_SWEEPS:,} sweeps on, eight times in every doubling of a run
         f"keyed by the state of the run's own source. The looks stand at sweeps fixed beforehand, so a run stopped, saved or filmed is the same run. For graphs to {LARGEST:,} nodes. And no run ends for having stood still "
         f"while its graph can still move and stands above the lowest energy of its law: it goes on, to {LONGEST:.0e} moves at the most, as its refused moves cost nothing. {SOONER} is the same but for what a change is taken to be worth, since "
         f"the sheet engine makes one at far less: {SOON_TRIES} tries a node, or a try a node for every {SOON_NODES} nodes, whichever is more, to {SOON_TO} nodes, and {SOON_LARGER} above, for a graph of mean degree {SOON_DEGREE:g} at the most ({SOON_DEGREE_OVERLAP:g} "
-        f"where the law counts the overlap of squares); denser ones as before. And below {PROBED_FROM} nodes, where no probe gives a number, a run is not probed along its way. {DRAWN} is the second, and for graphs from 256 nodes on of the laws the babe engines cover what services/worker/drawn_stretches.py says of itself, to 32,768 nodes. {EVERY_SIZE} is what services/worker/drawn_at_every_size.py says of itself")
+        f"where the law counts the overlap of squares); denser ones as before. And below {PROBED_FROM} nodes, where no probe gives a number, a run is not probed along its way. {DRAWN} is the second, and for graphs from 256 nodes on of the laws the babe engines cover what services/worker/drawn_stretches.py says of itself, to 32,768 nodes. {EVERY_SIZE} and {SETTLED} are what services/worker/drawn_at_every_size.py says of itself")
 
 
 def asked(one_shot: dict | None) -> bool:
@@ -57,7 +57,7 @@ def of_limits(spec: dict | None) -> dict:
 
 
 def without_probes_none_reads(spec: dict | None, n: int) -> dict:
-    return {"probe_share_along": 0.0} if of_limits(spec).get(KEY) in (SOONER, DRAWN, EVERY_SIZE) and int(n) < PROBED_FROM else {}
+    return {"probe_share_along": 0.0} if of_limits(spec).get(KEY) in (SOONER, DRAWN, EVERY_SIZE, SETTLED) and int(n) < PROBED_FROM else {}
 
 
 def problems(limits: dict) -> list[str]:
@@ -157,7 +157,7 @@ def is_quiet(chance: float, tries: float) -> bool:
 
 
 def drawn(spec: dict, n: int, contract: str) -> bool:
-    if contract == EVERY_SIZE:
+    if contract in (EVERY_SIZE, SETTLED):
         from graph_scale_dynamics.services.worker import drawn_at_every_size
         return drawn_at_every_size.covers(spec, n)
     if contract != DRAWN:
@@ -508,10 +508,10 @@ class QuietPhase:
 
 
 def phase_of(runner, contract: str, name: str = "engine"):
-    if contract != EVERY_SIZE:
+    if contract not in (EVERY_SIZE, SETTLED):
         return QuietPhase(runner, contract, name)
     from graph_scale_dynamics.services.worker import drawn_at_every_size
-    return drawn_at_every_size.AtEverySize(runner, name)
+    return drawn_at_every_size.AtEverySize(runner, name, contract)
 
 
 def in_place_of(runner, one_shot: dict | None):
@@ -538,7 +538,7 @@ def stands_still(envelope: dict, spec: dict, one_shot: dict) -> bool:
     lowest = settled.lowest_of(spec, n)
     if lowest is not None and float(chain["energy"]) <= lowest + settled.SAME * max(1.0, abs(lowest)):
         return False
-    if one_shot.get(KEY) == EVERY_SIZE and larger:
+    if one_shot.get(KEY) in (EVERY_SIZE, SETTLED) and larger:
         from graph_scale_dynamics.services.worker import drawn_at_every_size
         return drawn_at_every_size.can_move(spec, n, chain["edge_list"])
     return quiet_engines.chance(spec, n, chain["edge_list"], enough=math.inf)[0] > 0
@@ -600,4 +600,4 @@ def simulate_of(name: str, one_shot: dict | None, plain=None):
     return over(name, one_shot[KEY]) if asked(one_shot) else plain or R.simulate_of(name)
 
 
-__all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "DRAWN", "EVERY_SIZE", "drawn", "phase_of", "made_of_swaps", "in_place_of", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "COURSE", "NAMES", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]
+__all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "DRAWN", "EVERY_SIZE", "SETTLED", "drawn", "phase_of", "made_of_swaps", "in_place_of", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "COURSE", "NAMES", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

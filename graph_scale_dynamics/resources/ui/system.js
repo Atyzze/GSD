@@ -703,29 +703,25 @@
   const VIDEOS = '.cls-films', GOING_ON = new WeakSet();
   const videosOf = group => group && typeof group.querySelectorAll === 'function' ? [...group.querySelectorAll('video')] : [];
   const onAPhone = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-  const videoSize = url => onAPhone ? `${url}&size=small` : url;
+  const NO_SMALL_YET = new Set();
+  const videoSize = url => onAPhone && !NO_SMALL_YET.has(url) ? `${url}&size=small` : url;
   const isSmallVideo = video => /[?&]size=small(&|$)/.test(String(video && video.getAttribute && video.getAttribute('src') || ''));
-  const SMALL_TRIES = new WeakMap(), SMALL_WAITING = new WeakSet(), SMALL_TRIES_MOST = 200, SMALL_WAITS_MS = 3000;
-  function smallVideoAgain(event) {
-    const video = event.target, tries = SMALL_TRIES.get(video) || 0;
-    if (!isSmallVideo(video) || tries >= SMALL_TRIES_MOST) return;
-    SMALL_TRIES.set(video, tries + 1);
-    if (!video.paused) SMALL_WAITING.add(video);
-    setTimeout(() => {
-      if (!video.isConnected || !video.error) return;
-      video.load();
-      if (SMALL_WAITING.delete(video)) startVideo(video);
-    }, SMALL_WAITS_MS);
+  function videoItselfInstead(event) {
+    const video = event.target;
+    if (!isSmallVideo(video)) return;
+    const itself = video.getAttribute('src').replace(/&size=small$/, ''), going = !video.paused;
+    NO_SMALL_YET.add(itself);
+    video.src = itself;
+    if (going) startVideo(video);
   }
   function startVideo(video) {
     if (!video.paused) return;
-    if (video.error && isSmallVideo(video)) video.load();
     video.muted = true;
     const started = video.play();
     if (started && started.catch) started.catch(() => {});
   }
   const IN_SIGHT = typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) => isIntersecting ? startVideo(target) : (SMALL_WAITING.delete(target), target.pause()))) : null;
+    ? new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) => isIntersecting ? startVideo(target) : target.pause())) : null;
   function playTogether(group) {
     if (!group) return;
     GOING_ON.add(group);
@@ -744,11 +740,7 @@
       const group = event.target && typeof event.target.closest === 'function' ? event.target.closest(VIDEOS) : null;
       if (group && videosOf(group).every(video => video === event.target || video.paused)) playTogether(group);
     }, true);
-    document.addEventListener('error', smallVideoAgain, true);
-    document.addEventListener('pause', event => {
-      const group = event.target && !event.target.error && typeof event.target.closest === 'function' ? event.target.closest(VIDEOS) : null;
-      if (group && videosOf(group).every(video => video.paused)) videosOf(group).forEach(video => SMALL_WAITING.delete(video));
-    }, true);
+    document.addEventListener('error', videoItselfInstead, true);
   } catch (_) {}
   const NAMES = {laws: {}, codes: {}, at: 0, asked: null};
   const NAMES_EVERY_MS = 60000;
