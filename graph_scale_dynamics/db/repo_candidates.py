@@ -289,12 +289,13 @@ class CandidateStore:
                 for row in rows]
 
     def slots_at_work(self) -> dict[str, int]:
-        from graph_scale_dynamics.operations import films, limit_sweeps
+        from graph_scale_dynamics.operations import films, limit_sweeps, temperature_profiles
         return dict(self.conn.execute(
             "SELECT (SELECT COUNT(*) FROM jobs WHERE kind='simulate' AND status='leased') AS simulation, "
             "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS film, "
-            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS limits",
-            (films.WORK_KIND, films.RUNNING, limit_sweeps.WORK_KIND, limit_sweeps.RUNNING)).fetchone())
+            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS limits, "
+            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS temperature",
+            (films.WORK_KIND, films.RUNNING, limit_sweeps.WORK_KIND, limit_sweeps.RUNNING, temperature_profiles.WORK_KIND, temperature_profiles.RUNNING)).fetchone())
 
     def active_analysis_claims(self) -> int:
         now = utc_now()
