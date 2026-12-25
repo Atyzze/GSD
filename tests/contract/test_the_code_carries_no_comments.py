@@ -80,7 +80,7 @@ def rust_comments(source: str) -> list[int]:
 
 
 def test_no_rust_source_of_the_engine_carries_a_comment():
-    found = [f"{path.relative_to(ROOT).as_posix()}:{line}" for path in sorted((ROOT / "engine_rs" / "src").glob("*.rs"))
+    found = [f"{path.relative_to(ROOT).as_posix()}:{line}" for path in sorted((ROOT / "engines" / "engine_rs" / "src").glob("*.rs"))
              for line in rust_comments(path.read_text(encoding="utf-8"))]
     assert not found, "say it in a name, or in docs/ARCHITECTURE.md: " + ", ".join(found[:20])
 

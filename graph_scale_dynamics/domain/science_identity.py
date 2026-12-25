@@ -12,7 +12,7 @@ FROZEN_TREES = (
     "graph_scale_dynamics/engine",
     "graph_scale_dynamics/resources/configs",
     "graph_scale_dynamics/resources/calibration",
-    "engine_rs/src",
+    "engines/engine_rs/src",
     "graph_scale_dynamics/decisions",
 )
 
@@ -27,6 +27,7 @@ FROZEN_FILES = (
 )
 
 FROZEN_SUFFIXES = (".py", ".json", ".rs", ".toml")
+MOVED_INTO = "engines/"
 READER_FILES = (
     "graph_scale_dynamics/research/behaviours.py",
     "graph_scale_dynamics/observability/conditions.py",
@@ -71,13 +72,17 @@ def reader_paths() -> list[str]:
     return sorted(name for name in READER_FILES if (ROOT / name).is_file())
 
 
+def filed_as(relative: str) -> str:
+    return relative.removeprefix(MOVED_INTO)
+
+
 def digest(relative: str) -> str:
     return hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
 
 
 def science_fingerprint() -> str:
     try:
-        joined = "\n".join(f"{rel}:{digest(rel)}" for rel in frozen_paths())
+        joined = "\n".join(f"{filed_as(rel)}:{digest(rel)}" for rel in frozen_paths())
     except OSError:
         return "unavailable"
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()[:16]

@@ -19,7 +19,7 @@ BY, BY_DRAWS, BY_LISTS = "by", "draws", "lists"
 STEP = np.array([1 if name.startswith("added") else -1 if name.startswith("deleted") else 0 for name in D.KINDS])
 OF_KIND = np.array([0 if name.startswith("added") else 1 if name.startswith("deleted") else 2 for name in D.KINDS])
 SAID = (f"for graphs of {LEAST} to {LARGEST:,} nodes, a run of a law the babe engines cover is made without its refused moves from its first look on, whatever they cost. At each look it is told which engine goes on: the one that draws its moves with random numbers "
-        f"of its own (research/babe_draws.py) while it draws no more than {DRAWS_A_CHANGE:,} moves for each it takes, else the one that weighs every change (research/babe_moves.py, or the sheet engine to 256 nodes), which is dearer a change and never draws in vain; that one's graph is weighed again after every {WEIGHED_AGAIN:,} changes, and goes over to the first at once where it pays. Both take every move at the study's engine's own chance")
+        f"of its own (research/babe_draws.py) while it draws no more than {DRAWS_A_CHANGE:,} moves for each it takes, else the one that weighs every change (research/babe_moves.py), which is dearer a change and never draws in vain; that one's graph is weighed again after every {WEIGHED_AGAIN:,} changes, and goes over to the first at once where it pays. Both take every move at the study's engine's own chance")
 
 
 def covers(spec: dict, n: int) -> bool:

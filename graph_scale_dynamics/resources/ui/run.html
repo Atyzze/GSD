@@ -8,12 +8,18 @@
 .run-body{display:grid;grid-template-columns:minmax(320px,640px) minmax(420px,1fr);gap:18px;align-items:start}@media (max-width:1000px){.run-body{grid-template-columns:minmax(0,1fr)}}
 .run-graph{margin:0}.run-graph canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line2);border-radius:6px}.run-graph .run-none{display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:12%;text-align:center;border:1px dashed var(--line2);border-radius:6px;color:var(--muted)}
 .run-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px}.run-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}.run-engines svg{display:block;width:100%;height:12px;margin:3px 0 5px;border-radius:3px}.run-engines i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.run-about{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;align-items:start}.run-law{display:block;margin:0 0 12px;max-width:380px}@media (min-width:1360px){.run-about{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}.run-law{order:2}}
+.run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}
 .run-curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}.run-curve{position:relative}.run-curve svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-curve text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-curve .run-label{font-size:12px}.run-curve .run-grid{stroke:#243129;stroke-width:1}.run-curve .run-floor{stroke:#ff8d8d;stroke-dasharray:5 4;stroke-width:1.2}.run-curve .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
-.run-videos h2{margin:14px 0 6px;font-size:15px}.run-videos .videos-all{display:block}.run-videos .videos-tiles{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
+.run-across{margin:4px 0 0;font-size:11px;color:var(--muted)}#runMade{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:12px}.run-mark-made{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}#runMade b{color:var(--text)}
+.run-course{margin:14px 0 0}.run-course h2,.run-videos h2{margin:0 0 6px;font-size:15px}.run-course svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-course text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-course .run-in{fill:#fff}.run-course .run-in.dark{fill:#0b0b0b}.run-course .run-grid{stroke:#243129;stroke-width:1}.run-course .run-gone{stroke:#5b6672;stroke-width:2}.run-course .run-ahead{stroke:#5b6672;stroke-width:1.5;stroke-dasharray:3 4;fill:none}.run-course .run-went{fill:#000;stroke:#d0a13b;stroke-width:2}.run-course .run-settled{fill:#63d58a;stroke:#000;stroke-width:2}.run-course .run-chosen{stroke:#fff}.run-course .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
+.run-key2{display:flex;flex-wrap:wrap;gap:2px 16px;margin:5px 0 0;font-size:11px;color:var(--muted)}.run-key2 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}.run-key2 i.ring{border:2px solid #d0a13b}
+.run-told{border-collapse:collapse;text-align:left;margin:8px 0 0;width:100%;font-size:12px}.run-told th:first-child{text-align:right}.run-told th{font-weight:400;color:var(--muted);padding:2px 14px 4px 0;border-bottom:1px solid var(--line2);white-space:nowrap}.run-told td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}.run-told td:first-child{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.run-told td:nth-child(2),.run-told td:nth-child(3){white-space:nowrap}.run-told tr.chosen td{background:color-mix(in srgb,var(--text) 9%,transparent)}.run-told .run-mark{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid #d0a13b}.run-told .run-mark.settled{background:var(--green);border-color:var(--green)}.run-told .run-mark.engine{border-radius:2px;border:0}@media (max-width:640px){.run-told td:nth-child(2),.run-told th:nth-child(2){display:none}.run-told td:nth-child(3){white-space:normal}}
+.run-more{margin:6px 0 0}.run-pips{letter-spacing:2px}.run-way{display:block;height:4px;max-width:420px;margin:5px 0 2px;border-radius:2px;background:var(--line2);overflow:hidden}.run-way i{display:block;height:100%;background:var(--evolve)}
+.run-videos h2{margin-top:14px}.run-videos .videos-all{display:block}.run-videos .videos-tiles{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
 </style></head><body><div id="gsdSystemHeader"></div><main class="run-page"><div id="runPage"><p class="muted">reading the run…</p></div></main>
 <script>window.GSD_UI_CONFIG={basePath:__GSD_BASE_PATH_JSON__,buildNumber:"__GSD_BUILD_NUMBER__",runtimeFingerprint:"__GSD_RUNTIME_FINGERPRINT__",runtimeShort:"__GSD_RUNTIME_SHORT__",devMode:__GSD_DEV_MODE__,homeHref:"/"};</script>
-<script src="__GSD_HOME_HREF__assets/system.js?v=__GSD_BUILD_NUMBER__"></script>
+<script src="__GSD_HOME_HREF__assets/system.js?v=__GSD_BUILD_NUMBER__"></script><script src="__GSD_HOME_HREF__assets/term_visual.js?v=__GSD_BUILD_NUMBER__"></script><script src="__GSD_HOME_HREF__assets/law_badge.js?v=__GSD_BUILD_NUMBER__"></script>
 <script>
 (() => {
   const S = window.GSD_SYSTEM, esc = S.esc, JOB = decodeURIComponent((/\/run\/([^/]+)\/?$/.exec(location.pathname) || [])[1] || '');
@@ -22,7 +28,9 @@
   const PRESS = { pause: ['pause', 'it saves where it stands and gives its worker up; it goes on from that very move when you say so'], go_on: ['go on', 'it goes on from where it was saved'], end: ['end', 'it stops for good and is recorded nowhere; what was saved of it is kept, so it can still be gone on with'] };
   const LINE = { h: '#79c0ff', mean_degree: '#4dd9bf', largest: '#ffb340', taken: '#c79bff' };
   const W = 460, H = 180, PAD = { l: 58, r: 14, t: 26, b: 24 };
-  let last = null, said = '', busy = false, hovered = null;
+  const BAND = { study: '#5b6672', 'gsd-quiet-moves': '#3987e5', 'gsd-babe-draws': '#d95926', 'gsd-sheet-moves': '#199e70', 'gsd-babe-moves': '#9085e9' }, SEVERAL = '#7d6a9c';
+  const SHOWN = 6, GLIDE_MS = 700;
+  let last = null, said = '', busy = false, hovered = null, every = false, wide = 900, stood = null, gliding = 0;
   const painted = new WeakMap();
 
   const ago = (utc) => { const at = S.parseUtc(utc); return at == null ? '?' : time(Math.max(0, (Date.now() - +at) / 1000)); };
@@ -39,7 +47,9 @@
     const make = video ? `<button type="button" class="gsd-control run-video-press" id="runVideo" data-admin-write${there || busy ? ' disabled' : ''} title="${esc(there ? 'the run has saved nothing since the video that is there, or on its way' : `the run made again from its first move to sweep ${num(p.saved.sweeps)}, where it was saved, and drawn; the run itself goes on untouched. Making it again takes about as long as it took: ${time(p.saved.seconds)}, and the drawing some minutes`)}">make a video so far, to sweep ${num(p.saved.sweeps)}</button>` : '';
     return `<div class="run-presses">${press}${make}${!can && p.state !== 'over' ? `<span class="muted">${esc(why)}</span>` : ''}${said ? `<span id="runSaid">${esc(said)}</span>` : ''}</div>`;
   }
-  const stillSaid = (text) => { const parts = String(text).split('; '); return (parts.find((part) => part.startsWith('its energy')) || parts[0]).replace(/, ([\d.]+) of its own errors$/, ', $1 times its own error'); };
+  const leftOf = (p) => { const next = p.decisions && p.decisions.next; return !next || next.left_seconds == null || p.state !== 'running' ? null : next.left_seconds - Math.max(0, (Date.now() - +S.parseUtc(p.saved.at)) / 1000); };
+  const inSaid = (left) => left == null ? '' : left < 5 ? ', any moment now' : `, in about ${time(left)}`;
+  const upper = (words) => words.charAt(0).toUpperCase() + words.slice(1);
   function factsHtml(p) {
     const s = p.saved, rows = [];
     rows.push(['time', `<b data-run-clock>${esc(time(spent(p)))}</b> of computing${p.asked_utc ? `, asked for ${esc(S.clockLocal(p.asked_utc, { date: true }))}` : ''}`]);
@@ -48,55 +58,82 @@
       rows.push(['energy a node', `<b>${s.h.toFixed(4)}</b>, ${s.above == null ? 'the lowest any graph has under this law is not known' : s.above < 5e-7 ? `<span class="run-closed">the lowest any graph has under this law</span>` : `<b>${s.above.toFixed(4)}</b> above the lowest any graph has under this law, ${p.lowest.toFixed(4)}`}`]);
       rows.push(['links', `mean degree <b>${s.mean_degree.toFixed(3)}</b>, ${num(s.edges)} links`]);
       if (p.graph && p.graph.sheets) rows.push(['surface', `<span class="${p.graph.sheets.whole ? 'run-closed' : ''}">${esc(p.graph.sheets.said)}</span>`]);
-      const look = (p.looks.rows || []).slice(-1)[0];
-      if (look) rows.push(['last look', `at sweep ${num(look.sweeps)} ${look.settled ? `it looked settled, ${num(p.looks.settled_running)} time${p.looks.settled_running === 1 ? '' : 's'} running` : `<span title="${esc(look.still || '')}">it was still changing${look.still ? `: ${esc(stillSaid(look.still))}` : ''}</span>`}`]);
-      if ((p.engines || []).length) rows.push(['engines', enginesHtml(p.engines)]);
-      if (p.looks.next && p.state !== 'ended') rows.push(['next look', `at sweep ${num(p.looks.next)}; whether it settles is not known`]);
+      const e = p.engines, d = p.decisions;
+      if (e && e.rows.length) { const now = e.rows[e.rows.length - 1]; const since = now.from >= 1 ? `since sweep ${num(Math.floor(now.from))}` : 'from the first move on'; rows.push(['engine', now.engine === 'several' ? `${e.now ? `<b>${esc(e.now)}</b> now; ` : ''}${esc(now.name)} by turns ${since}` : `<b title="${esc(now.does)}">${esc(now.name)}</b> ${since}`]); }
+      if (d) {
+        const was = d.rows[d.rows.length - 1], next = d.next;
+        if (was) rows.push(['last decision', `at sweep ${num(was.sweeps)}: ${was.settled ? `<span class="run-closed">it looked settled</span>${next ? ', and it went on to be sure' : ''}` : `not settled yet, so it went on to twice as many: ${esc(was.why.split('; ')[0])}`}`]);
+        if (next && p.state !== 'ended') {
+          rows.push(['next decision', `at sweep <b>${num(next.sweeps)}</b><span data-run-left>${esc(inSaid(leftOf(p)))}</span>: ${next.then == null ? 'it ends there, settled or not' : `finish, or go on to ${num(next.then)}`}<span class="run-way" title="how far it has come since the last decision"><i style="width:${(100 * Math.max(0, Math.min(1, (s.moves / p.n - (was ? was.sweeps : 0)) / Math.max(1, next.sweeps - (was ? was.sweeps : 0))))).toFixed(1)}%"></i></span>`]);
+          rows.push(['to finish', `<span title="or at once, where it has stood on the lowest energy of its law for a fifth of its run, or has taken no move for as long as it had run before"><span class="run-pips">${'\u25cf'.repeat(Math.min(d.needs, next.running))}${'\u25cb'.repeat(Math.max(0, d.needs - next.running))}</span> settled at ${num(next.running)} of the ${num(d.needs)} decisions in a row it takes</span>`]);
+        }
+      }
     }
     if (p.ended) {
       const e = p.ended;
       if (e.words) rows.push(['ended as', `<span class="${e.closed ? 'run-closed' : ''}">${esc(e.words)}</span>`]);
       if (e.energy != null) rows.push(['energy a node', `<b>${(e.energy / p.n).toFixed(4)}</b>${e.above == null ? '' : e.above < 1e-6 ? ', <span class="run-closed">the lowest any graph has under this law</span>' : `, ${(e.above / p.n).toFixed(4)} above the lowest`}${e.there_from == null ? '' : `, there from sweep ${num(Math.round(e.there_from))}`}`]);
-      if ((e.engines || []).length) rows.push(['engines', enginesHtml(e.engines)]);
     }
     return `<table class="run-facts"><tbody>${rows.map(([key, text]) => `<tr><th>${key}</th><td>${text}</td></tr>`).join('')}</tbody></table>`;
-  }
-  const ENGINE = { vector: '#8e9aa7', rust: '#8e9aa7', python: '#8e9aa7', quiet: '#79c0ff', sheet: '#4dd9bf', babe: '#ffb340', 'babe draws': '#c79bff' };
-  const ENGINE_WORDS = { vector: 'the engine that makes every move, refused ones too', rust: 'the engine that makes every move, refused ones too', python: 'the reference engine', quiet: 'the quiet engine: no refused moves, any law', sheet: 'the sheet engine: no refused moves, to 256 nodes', babe: 'the babe engine: no refused moves, every change weighed', 'babe draws': 'the babe engine that draws its moves' };
-  function enginesHtml(course) {
-    const end = Math.max(10, course[course.length - 1].to), X = (v) => 600 * Math.log10(Math.max(1, v)) / Math.log10(end), by = new Map();
-    course.forEach((one) => { const held = by.get(one.by) || { sweeps: 0, changes: 0, seconds: 0, times: 0 }; held.sweeps += one.to - one.from; held.changes += one.changes; held.seconds += one.seconds; held.times += 1; by.set(one.by, held); });
-    const strip = course.map((one) => `<rect x="${X(one.from).toFixed(2)}" width="${Math.max(0.6, X(one.to) - X(one.from)).toFixed(2)}" y="0" height="12" fill="${ENGINE[one.by] || '#fff'}"><title>${esc(`${one.by}: sweep ${num(Math.round(one.from))} to ${num(Math.round(one.to))}, ${num(one.changes)} change${one.changes === 1 ? '' : 's'}, ${time(one.seconds)}`)}</title></rect>`).join('');
-    const rows = [...by].map(([name, held]) => `<div data-engine="${esc(name)}" title="${esc(ENGINE_WORDS[name] || '')}"><i style="background:${ENGINE[name] || '#fff'}"></i><b>${esc(name)}</b>: ${num(Math.round(held.sweeps))} sweeps, ${num(held.changes)} changes, ${esc(time(held.seconds))}${held.times > 1 ? `, in ${num(held.times)} parts` : ''}</div>`).join('');
-    return `<div class="run-engines" id="runEngines"><svg viewBox="0 0 600 12" preserveAspectRatio="none" role="img" aria-label="which engine made which sweeps, by powers of ten">${strip}</svg>${rows}${course[0].from > 1 ? `<div class="muted" id="runEnginesBefore">its first ${num(Math.round(course[0].from))} sweeps were made on a build that did not note this</div>` : ''}</div>`;
   }
   const xOf = (sweeps) => { const lo = Math.log10(Math.max(1, sweeps[0])), hi = Math.max(lo + 0.1, Math.log10(Math.max(1, sweeps[sweeps.length - 1]))); return (v) => PAD.l + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
   const short = (v) => v >= 1e9 ? `${+(v / 1e9).toPrecision(3)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(+(+v).toPrecision(3));
   function ticksOf(lo, hi) { const step = 10 ** Math.floor(Math.log10((hi - lo) / 3 || 1)), by = [1, 2, 5, 10].map((k) => k * step).find((k) => (hi - lo) / k <= 4) || step, out = []; for (let v = Math.ceil(lo / by) * by; v <= hi + 1e-12; v += by) out.push(+v.toPrecision(8)); return out; }
-  function chart(key, label, sweeps, values, { colour, floor = null, log = false, lo = null, hi = null, show = (v) => String(+v.toPrecision(5)) }) {
-    const X = xOf(sweeps), late = values.filter((v, at) => v != null && sweeps[at] >= sweeps[sweeps.length - 1] / 1000), seen = (late.length > 1 ? late : values.filter((v) => v != null)).filter((v) => !log || v > 0);
+  const nearest = (sweeps, wanted) => { let best = 0; sweeps.forEach((v, at) => { if (Math.abs(Math.log(Math.max(1, v)) - Math.log(wanted)) < Math.abs(Math.log(Math.max(1, sweeps[best])) - Math.log(wanted))) best = at; }); return best; };
+  function towards(floor, values) {
+    const least = Math.min(...values), late = values.slice(-Math.max(2, Math.ceil(values.length / 6))), under = floor != null ? floor : least - Math.max(1e-3, 0.05 * (Math.max(...late) - least));
+    const apart = values.map((v) => v - under).filter((v) => v > 1e-7), near = apart.length ? Math.min(...apart) : 1, far = Math.max(near * 10, ...apart) * 1.15, close = Math.max(1e-6, 10 ** Math.floor(Math.log10(near) - 0.15));
+    const ticks = []; for (let power = Math.floor(Math.log10(close)); power <= Math.log10(far); power += 1) for (const part of [1, 3]) ticks.push(under + part * 10 ** power);
+    return { bottom: close, f: (v) => Math.log10(Math.max(close, v - under)), low: Math.log10(close), high: Math.log10(far), ticks: [under, ...ticks.filter((v) => v - under > close * 1.6 && v - under < far)] };
+  }
+  function chart(key, label, sweeps, values, { colour, floor = null, log = false, stretched = false, lo = null, hi = null, show = (v) => String(+v.toPrecision(5)) }) {
+    const X = xOf(sweeps), seen = values.filter((v) => v != null && (!log || v > 0));
     if (!seen.length) return '';
-    let bottom = lo != null ? lo : Math.min(...seen, ...(floor == null ? [] : [floor])), top = hi != null ? hi : Math.max(...seen);
-    if (log) { bottom = 10 ** Math.floor(Math.log10(bottom)); top = 1; } else if (top - bottom < 1e-9) { top += 0.5; bottom -= 0.5; } else if (lo == null) { const room = 0.06 * (top - bottom); bottom -= room; top += room; }
-    const f = log ? Math.log10 : (v) => v, Y = (v) => H - PAD.b - (f(v) - f(bottom)) / (f(top) - f(bottom)) * (H - PAD.t - PAD.b);
-    const ys = log ? Array.from({ length: Math.round(Math.log10(top / bottom)) + 1 }, (_v, at) => bottom * 10 ** at).filter((_v, at, all) => all.length < 6 || at % 2 === 0) : ticksOf(bottom, top);
+    const scale = stretched ? towards(floor, seen) : null;
+    let bottom = lo != null ? lo : Math.min(...seen), top = hi != null ? hi : Math.max(...seen);
+    if (log) { bottom = 10 ** Math.floor(Math.log10(bottom)); top = 1; } else if (top - bottom < 1e-9) { top += 0.5; bottom -= 0.5; } else if (lo == null || hi == null) { const room = 0.06 * (top - bottom); if (lo == null) bottom -= room; if (hi == null) top += room; }
+    const f = scale ? scale.f : log ? Math.log10 : (v) => v, low = scale ? scale.low : f(bottom), high = scale ? scale.high : f(top), Y = (v) => H - PAD.b - (f(v) - low) / (high - low) * (H - PAD.t - PAD.b);
+    const ys = scale ? scale.ticks : log ? Array.from({ length: Math.round(Math.log10(top / bottom)) + 1 }, (_v, at) => bottom * 10 ** at).filter((_v, at, all) => all.length < 6 || at % 2 === 0) : ticksOf(bottom, top);
     const xs = Array.from({ length: 12 }, (_v, at) => 10 ** at).filter((v) => v >= Math.max(1, sweeps[0]) && v <= sweeps[sweeps.length - 1]);
     const grid = ys.map((v) => `<line class="run-grid" x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${PAD.l - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(show(v))}</text>`).join('') + xs.map((v) => `<line class="run-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/><text x="${X(v).toFixed(1)}" y="${H - 8}" text-anchor="middle">${short(v)}</text>`).join('');
     const parts = []; let part = []; values.forEach((v, at) => { if (v == null || (log && v <= 0)) { if (part.length) parts.push(part); part = []; } else part.push(`${X(sweeps[at]).toFixed(1)},${Y(v).toFixed(1)}`); }); if (part.length) parts.push(part);
     const under = floor == null ? '' : `<line class="run-floor" x1="${PAD.l}" x2="${W - PAD.r}" y1="${Y(floor).toFixed(1)}" y2="${Y(floor).toFixed(1)}"/>`;
-    const at = hovered == null ? values.reduce((last, v, k) => v == null ? last : k, 0) : Math.max(0, Math.min(sweeps.length - 1, hovered)), value = values[at];
-    return `<div class="run-curve" data-key="curve-${key}" data-run-curve="${key}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><clipPath id="clip-${key}"><rect x="${PAD.l}" y="${PAD.t - 2}" width="${W - PAD.l - PAD.r}" height="${H - PAD.t - PAD.b + 4}"/></clipPath>${grid}${under}${parts.map((points) => `<polyline clip-path="url(#clip-${key})" points="${points.join(' ')}" fill="none" stroke="${colour}" stroke-width="1.8"/>`).join('')}${hovered == null ? '' : `<line class="run-now" x1="${X(sweeps[at]).toFixed(1)}" x2="${X(sweeps[at]).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/>`}<text class="run-label" x="10" y="17" style="fill:${colour}">${esc(label)}</text><text x="${W - PAD.r}" y="17" text-anchor="end">${value == null ? '' : `${esc(show(value))} at sweep ${num(Math.floor(sweeps[at]))}`}</text></svg></div>`;
+    const at = hovered == null ? values.reduce((last, v, k) => v == null ? last : k, 0) : nearest(sweeps, hovered), value = values[at];
+    return `<div class="run-curve" data-key="curve-${key}" data-run-curve="${key}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${grid}${under}${parts.map((points) => `<polyline points="${points.join(' ')}" fill="none" stroke="${colour}" stroke-width="1.8" stroke-linejoin="round"/>`).join('')}${hovered == null ? '' : `<line class="run-now" x1="${X(sweeps[at]).toFixed(1)}" x2="${X(sweeps[at]).toFixed(1)}" y1="${PAD.t}" y2="${H - PAD.b}"/>`}<text class="run-label" x="10" y="17" style="fill:${colour}">${esc(label)}</text><text x="${W - PAD.r}" y="17" text-anchor="end">${value == null ? '' : `${esc(show(value))} at sweep ${num(Math.floor(sweeps[at]))}`}</text></svg></div>`;
   }
   function curvesHtml(p) {
     const c = p.curves; if (!c || !(c.sweeps || []).length) return '';
-    const percent = (v) => v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : `${+(100 * v).toPrecision(2)}%`;
-    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
+    const percent = (v) => !v ? '0%' : v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : v >= 0.99e-6 ? `${+(100 * v).toPrecision(2)}%` : `${(100 * v).toExponential(1).replace('.0e', 'e')}%`;
+    return `<div class="run-curves">${chart('h', `energy a node${p.lowest == null ? '' : ', lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest, stretched: true })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree, lo: 0 })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div><p class="run-across">Across, in all of them: sweeps, by powers of ten, from the first one on. The energy's scale opens up towards ${p.lowest == null ? 'its least' : 'the lowest'}, so the start and the last small steps both fit.</p>`;
+  }
+  const bandOf = (e) => BAND[e.engine] || SEVERAL;
+  const decisionsOf = (p) => p.decisions || { rows: [], needs: 1, next: null };
+  function momentsOf(p) {
+    const out = [];
+    p.engines.rows.forEach((row, at) => out.push({ kind: 'engine', sweeps: row.from, colour: bandOf(row), what: at ? `${row.name} take${/ and /.test(row.name) ? '' : 's'} over` : `${row.name} begins`, why: row.why, does: row.does }));
+    decisionsOf(p).rows.forEach((row, at, all) => { const to = at + 1 < all.length ? all[at + 1].sweeps : decisionsOf(p).next ? decisionsOf(p).next.sweeps : null; out.push({ kind: row.settled ? 'settled' : 'went', sweeps: row.sweeps, seconds: row.seconds, what: `${row.settled ? 'settled' : 'not settled'}${to ? `, on to ${num(to)}` : ''}`, why: row.settled ? `${row.why}: ${num(row.running)} of the ${num(decisionsOf(p).needs)} in a row it takes${row.running >= decisionsOf(p).needs && to ? ', and a longer run is asked of it' : ''}` : row.why }); });
+    return out.sort((a, b) => a.sweeps - b.sweeps || (a.kind === 'engine' ? 1 : -1));
+  }
+  function courseHtml(p) {
+    if (!p.engines || !(p.saved || p.ended)) return '';
+    const next = decisionsOf(p).next, now = p.saved ? p.saved.moves / p.n : p.ended.sweeps, end = Math.max(now, next ? next.sweeps : 0), L = 78, R = 16, T = 16, tall = 126, inner = wide - L - R, hi = Math.max(0.5, Math.log10(Math.max(2, end)));
+    const X = (v) => L + Math.log10(Math.max(1, v)) / hi * inner, marks = momentsOf(p).filter((m) => m.kind !== 'engine'), chosen = hovered == null || !marks.length ? null : marks[nearest(marks.map((m) => m.sweeps), hovered)];
+    const grid = Array.from({ length: 13 }, (_v, at) => 10 ** at).filter((v) => v <= end).map((v) => `<line class="run-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${T}" y2="${tall - 24}"/><text x="${X(v).toFixed(1)}" y="${tall - 8}" text-anchor="middle">${short(v)}</text>`).join('');
+    const bands = p.engines.rows.map((row, at, all) => { const from = X(row.from), to = X(at + 1 < all.length ? all[at + 1].from : now), room = to - from - 2, fits = room > row.name.length * 6.8 + 12; return `<g><title>${esc(`${row.name}, from sweep ${num(Math.floor(row.from))}: ${row.why}. ${upper(row.does)}`)}</title><rect data-run-engine="${esc(row.engine)}" x="${from.toFixed(1)}" y="${T + 2}" width="${Math.max(1, room).toFixed(1)}" height="22" rx="3" fill="${bandOf(row)}"/>${fits ? `<text class="run-in" x="${(from + 8).toFixed(1)}" y="${T + 17}">${esc(row.name)}</text>` : ''}</g>`; }).join('');
+    const ahead = next && next.sweeps > now ? `<rect class="run-ahead" x="${(X(now) + 1).toFixed(1)}" y="${T + 3}" width="${Math.max(1, X(next.sweeps) - X(now) - 1).toFixed(1)}" height="20" rx="3"/><line class="run-ahead" x1="${X(now).toFixed(1)}" x2="${X(next.sweeps).toFixed(1)}" y1="${T + 56}" y2="${T + 56}"/><circle class="run-ahead" cx="${X(next.sweeps).toFixed(1)}" cy="${T + 56}" r="6"><title>the next decision, at sweep ${num(next.sweeps)}</title></circle>` : '';
+    const dots = marks.map((m) => `<circle class="${m.kind === 'settled' ? 'run-settled' : 'run-went'}${m === chosen ? ' run-chosen' : ''}" data-run-decision="${m.sweeps}" cx="${X(m.sweeps).toFixed(1)}" cy="${T + 56}" r="${m === chosen ? 7 : 5}"><title>${esc(`sweep ${num(m.sweeps)}, ${m.what}: ${m.why}`)}</title></circle>`).join('');
+    const line = hovered == null ? '' : `<line class="run-now" x1="${X(hovered).toFixed(1)}" x2="${X(hovered).toFixed(1)}" y1="${T}" y2="${tall - 24}"/>`;
+    const rows = momentsOf(p).reverse(), seen = every ? rows : rows.slice(0, SHOWN), shown = chosen && !seen.includes(rows.find((m) => m.sweeps === chosen.sweeps && m.kind === chosen.kind)) ? [...seen.slice(0, -1), rows.find((m) => m.sweeps === chosen.sweeps && m.kind === chosen.kind)] : seen;
+    const table = `<table class="run-told"><thead><tr><th>sweep</th><th>after</th><th>what</th><th>why</th></tr></thead><tbody>${shown.map((m) => `<tr class="${chosen && m.kind === chosen.kind && m.sweeps === chosen.sweeps ? 'chosen' : ''}"><td>${num(Math.floor(m.sweeps))}</td><td class="muted">${m.seconds == null ? '' : esc(time(m.seconds))}</td><td><span class="run-mark ${m.kind}"${m.kind === 'engine' ? ` style="background:${m.colour}"` : ''}></span>${esc(m.what)}</td><td${m.does ? ` title="${esc(m.does)}"` : ''}>${esc(m.why)}</td></tr>`).join('')}</tbody></table>${rows.length > SHOWN ? `<button type="button" class="gsd-control run-more" id="runMore">${every ? 'the latest only' : `all ${num(rows.length)}, from the first sweep on`}</button>` : ''}`;
+    const made = p.engines.made || [], turns = made.length ? `<p class="run-across" id="runMade">${made.map((one) => `<span data-made="${esc(one.name)}" title="${esc(one.does || '')}"><i class="run-mark-made" style="background:${bandOf(one)}"></i><b>${esc(one.name)}</b>: ${one.sweeps == null ? '' : `${num(one.sweeps)} sweeps, `}${num(one.changes)} change${one.changes === 1 ? '' : 's'}, ${esc(time(one.seconds))}${one.times > 1 ? `, in ${num(one.times)} parts` : ''}</span>`).join('')}${p.engines.recorded ? '' : p.engines.told_from == null ? '<span>which of them made which stretch was not kept by this run</span>' : `<span id="runToldFrom">kept from sweep ${num(Math.round(p.engines.told_from))} on: before, it ran on a build that did not note it</span>`}</p>` : '';
+    return `<section class="run-course" data-key="course"><h2>Engines and decisions</h2><svg viewBox="0 0 ${wide} ${tall}" role="img" aria-label="which engine made the run, and each time it decided whether to go on, over its sweeps">${grid}<text x="8" y="${T + 17}">engine</text><text x="8" y="${T + 60}">decision</text>${bands}<line class="run-gone" x1="${L}" x2="${X(now).toFixed(1)}" y1="${T + 56}" y2="${T + 56}"/>${ahead}${dots}${line}</svg><div class="run-key2"><span><i class="ring"></i>not settled yet: it went on to twice as many sweeps</span><span><i style="background:#63d58a"></i>it looked settled</span><span><i class="ring" style="border:1.5px dashed #8e9aa7"></i>the next decision</span></div>${turns}${table}</section>`;
   }
   function graphHtml(p) {
     const s = p.saved, g = p.graph;
     if (!s || !g || !g.place) return `<figure class="run-graph" data-key="graph"><div class="run-none">${esc(p.state === 'over' ? 'this run is over: its videos and readings are on the page of its law' : !s ? `${p.not_saved || ''}` : g.none || '')}</div></figure>`;
-    return `<figure class="run-graph" data-key="graph"><canvas id="runGraph" data-drawn="${esc(g.drawn)}" role="img" aria-label="the graph as it was saved at sweep ${num(g.sweeps)}"></canvas><figcaption class="run-key">${g.drawn === s.graph ? '' : `<span class="muted" id="runDrawnAt">as it was at sweep ${num(g.sweeps)}; the last one saved is drawn next</span>`}<span class="muted">nodes by their links</span>${g.key.map((k) => `<span><i style="background:${esc(k.colour)}"></i>${k.degree}: ${num(k.nodes)}</span>`).join('')}</figcaption></figure>`;
+    return `<figure class="run-graph" data-key="graph"><canvas id="runGraph" data-drawn="${esc(g.drawn)}" role="img" aria-label="the graph as it was saved at sweep ${num(g.sweeps)}"></canvas><figcaption class="run-key">${g.drawn === s.graph ? '' : `<span class="muted" id="runDrawnAt">as it was at sweep ${num(g.sweeps)}; the last one saved is drawn next</span>`}<span class="muted">nodes by their links</span>${g.key.map((k) => `<span><i style="background:${esc(k.colour)}"></i>${k.degree}: ${num(k.nodes)}</span>`).join('')}${g.kept == null ? '' : `<span class="muted" title="the picture is drawn anew each time the run saves itself. Where at least half of its links are still there the nodes move to their new places; where fewer are, it is another graph and it is cut to">${share(g.kept)} of its links were there in the picture before</span>`}</figcaption></figure>`;
   }
+  const share = (v) => v >= 0.9995 ? 'all' : `${+(100 * v).toPrecision(v >= 0.1 ? 3 : 2)}%`;
   const PHASES = { replay: 'running it again', layout: 'placing its nodes', frames: 'drawing' };
   function videosHtml(p) {
     const kept = p.videos.kept, going = p.videos.films.filter((f) => ['running', 'submitted'].includes(f.status)), lost = p.videos.films.filter((f) => f.error);
@@ -110,30 +147,43 @@
     const canvas = document.getElementById('runGraph'); if (!canvas || !canvas.getContext || !p.graph || !p.graph.place) return;
     const side = Math.round((canvas.clientWidth || 600) * (window.devicePixelRatio || 1)), drawn = `${p.graph.drawn}:${side}`;
     if (painted.get(canvas) === drawn) return;
-    canvas.width = canvas.height = side; painted.set(canvas, drawn);
-    const ctx = canvas.getContext('2d'), widest = Math.max(0.1, ...p.graph.place.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))), at = ([x, y]) => [side / 2 + x / widest * side * 0.47, side / 2 - y / widest * side * 0.47], colours = new Map(p.graph.key.map((k) => [k.degree, k.colour]));
+    const from = p.graph.moves_on && stood && stood.job === p.job && stood.graph !== p.graph.drawn && stood.place.length === p.graph.place.length && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches ? stood.place : null;
+    canvas.width = canvas.height = side; painted.set(canvas, drawn); cancelAnimationFrame(gliding);
+    stood = { job: p.job, graph: p.graph.drawn, place: p.graph.place };
+    if (!from) { picture(canvas, side, p, p.graph.place); return; }
+    const begun = performance.now(), step = (now) => { const gone = Math.max(0, Math.min(1, (now - begun) / GLIDE_MS)), eased = gone * gone * (3 - 2 * gone); picture(canvas, side, p, p.graph.place.map(([x, y], node) => [from[node][0] + (x - from[node][0]) * eased, from[node][1] + (y - from[node][1]) * eased])); if (gone < 1 && canvas.isConnected) gliding = requestAnimationFrame(step); };
+    step(begun);
+  }
+  function picture(canvas, side, p, place) {
+    const ctx = canvas.getContext('2d'), widest = Math.max(0.1, ...place.map(([x, y]) => Math.max(Math.abs(x), Math.abs(y)))), at = ([x, y]) => [side / 2 + x / widest * side * 0.47, side / 2 - y / widest * side * 0.47], colours = new Map(p.graph.key.map((k) => [k.degree, k.colour]));
     ctx.clearRect(0, 0, side, side); ctx.lineWidth = Math.max(1, side / 900); ctx.strokeStyle = 'rgba(191,204,230,.55)'; ctx.beginPath();
-    p.graph.edges.forEach(([u, v]) => { ctx.moveTo(...at(p.graph.place[u])); ctx.lineTo(...at(p.graph.place[v])); }); ctx.stroke();
+    p.graph.edges.forEach(([u, v]) => { ctx.moveTo(...at(place[u])); ctx.lineTo(...at(place[v])); }); ctx.stroke();
     const dot = Math.max(1.6, side / 100 * Math.min(1, Math.sqrt(64 / p.n)) * 0.75);
-    p.graph.place.forEach((where, node) => { ctx.fillStyle = colours.get(p.graph.degrees[node]) || '#fff'; ctx.beginPath(); ctx.arc(...at(where), dot, 0, 7); ctx.fill(); });
+    place.forEach((where, node) => { ctx.fillStyle = colours.get(p.graph.degrees[node]) || '#fff'; ctx.beginPath(); ctx.arc(...at(where), dot, 0, 7); ctx.fill(); });
   }
   function draw() {
     const p = last, host = document.getElementById('runPage'); if (!p) return;
     document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
-    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side">${factsHtml(p)}<div id="runCurves">${curvesHtml(p)}</div>${videosHtml(p)}</div></div>`);
+    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<div class="run-law" data-key="badge">${window.GSD_BADGE.html(p.spec, { title: p.name })}</div>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
+    measured();
     paintGraph(p); S.playOn(host.querySelector('.videos-all'));
     host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
     const video = document.getElementById('runVideo'); if (video) video.onclick = () => post({ do: 'film', so_far: JOB }, (out) => out.said);
     host.querySelectorAll('[data-film-cancel]').forEach((b) => { b.onclick = () => post({ do: 'film', cancel: b.dataset.filmCancel }, (out) => out.said); });
-    const curves = document.getElementById('runCurves');
-    if (curves && !curves.onpointermove) { curves.onpointermove = (event) => hover(event); curves.onpointerleave = () => { if (hovered != null) { hovered = null; redrawCurves(); } }; }
+    for (const [id, sweepAt] of [['runCurves', overCurves], ['runCourse', overCourse]]) {
+      const host = document.getElementById(id);
+      if (host && !host.onpointermove) { host.onpointermove = (event) => { const found = sweepAt(event); if (found != null && found !== hovered) { hovered = found; redrawCurves(); } }; host.onpointerleave = () => { if (hovered != null) { hovered = null; redrawCurves(); } }; }
+      if (host) host.onclick = (event) => { if (event.target.id === 'runMore') { every = !every; redrawCurves(); } };
+    }
   }
-  function redrawCurves() { const curves = document.getElementById('runCurves'); if (curves && last) S.patchHtml(curves, curvesHtml(last)); }
-  function hover(event) {
-    const svg = event.target.closest && event.target.closest('svg'); if (!svg || !last || !last.curves) return;
-    const box = svg.getBoundingClientRect(), x = (event.clientX - box.left) / box.width * W, X = xOf(last.curves.sweeps);
-    let best = 0; last.curves.sweeps.forEach((v, at) => { if (Math.abs(X(v) - x) < Math.abs(X(last.curves.sweeps[best]) - x)) best = at; });
-    if (best !== hovered) { hovered = best; redrawCurves(); }
+  function measured() { const host = document.getElementById('runCourse'), found = host ? Math.max(330, Math.round(host.clientWidth)) : wide; if (found !== wide) { wide = found; redrawCurves(); } }
+  function redrawCurves() { if (last) for (const [id, html] of [['runCurves', curvesHtml], ['runCourse', courseHtml]]) { const host = document.getElementById(id); if (host) S.patchHtml(host, html(last)); } }
+  function under(event, width) { const svg = event.target.closest && event.target.closest('svg'); if (!svg || !last) return null; const box = svg.getBoundingClientRect(); return (event.clientX - box.left) / box.width * width; }
+  function overCurves(event) { const x = under(event, W); if (x == null || !last.curves) return null; const X = xOf(last.curves.sweeps); return last.curves.sweeps.reduce((best, v) => Math.abs(X(v) - x) < Math.abs(X(best) - x) ? v : best, last.curves.sweeps[0]); }
+  function overCourse(event) {
+    const x = under(event, wide); if (x == null || x < 70 || !last.decisions || !last.decisions.rows.length) return null;
+    const next = last.decisions.next, hi = Math.max(0.5, Math.log10(Math.max(2, last.saved ? last.saved.moves / last.n : last.ended.sweeps, next ? next.sweeps : 0))), sweeps = 10 ** ((x - 78) / (wide - 94) * hi), rows = last.decisions.rows.map((row) => row.sweeps);
+    return rows[nearest(rows, Math.max(1, sweeps))];
   }
   async function post(body, words) {
     if (busy) return; busy = true; said = ''; draw();
@@ -146,8 +196,8 @@
     if (next.graph && next.graph.same && held) Object.assign(next.graph, { place: held.place, degrees: held.degrees, edges: held.edges });
     last = next; draw();
   }
-  setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); }, 1000);
-  addEventListener('resize', () => { if (last) paintGraph(last); });
+  setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); const left = document.querySelector('[data-run-left]'); if (left) left.textContent = inSaid(leftOf(last)); }, 1000);
+  addEventListener('resize', () => { if (last) { paintGraph(last); measured(); } });
   window.GSD_RUN = { load, draw, get last() { return last; } };
   load().catch((error) => { document.getElementById('runPage').textContent = `this run could not be read: ${(error && error.message) || error}`; }).then(() => S.every(`run:${JOB}`, load, { now: false }));
 })();

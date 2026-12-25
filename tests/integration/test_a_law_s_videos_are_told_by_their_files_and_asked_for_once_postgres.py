@@ -56,6 +56,7 @@ def _way(repo, law):
 
 class _Answer:
     sent = download = json = None
+    headers: dict = {}
 
     def _send_file(self, path, content_type, code=200, *, download=None):
         self.sent, self.download = (Path(path), content_type), download
@@ -135,6 +136,26 @@ def test_one_press_asks_for_every_seed_that_has_none_and_a_second_for_nothing(fo
     assert press()["asked"] == 1 and _way(repo, law)[(64, "given", 1)] == films.SUBMITTED, "one deleted from the folder can be asked for again, without waiting for anything to notice"
     with pytest.raises(ValueError, match="no run of this law"):
         focus_route.act(repo, {"do": "film", "law": _other, "every_seed": True})
+
+
+def test_one_for_each_start_asks_for_one_settled_seed_where_a_start_has_none_and_only_once(folder):
+    from graph_scale_dynamics.operations import films
+    from graph_scale_dynamics.services.api import focus_route
+    repo, campaign, law, _other, video = folder
+    for start, seed in (("empty", 1), ("empty", 2), ("given", 4), ("given", 3), ("fcc", 7), ("fcc", 8)):
+        _ran(repo, campaign, law, start, seed)
+    _ran(repo, campaign, law, "empty", 1, n=256)
+    for number, (start, seed) in enumerate((("given", 1), ("square", 5))):
+        repo.insert_job(job_id=f"goes-on-{number}", campaign_id=campaign, candidate_id=law, kind="simulate", stage="base", n=64, seed=seed, spec={}, priority=0, start=start)
+        repo.conn.execute("UPDATE jobs SET status='leased', lease_generation=1 WHERE job_id=?", (f"goes-on-{number}",))
+    (video / _named(law, "N64_fcc_seed8")).write_bytes(b"x")
+    press = lambda **more: focus_route.act(repo, {"do": "film", "law": law, "every_seed": True, "each": True, **more})  # noqa: E731
+    first = press(n=64)
+    asked = {cell for cell, status in _way(repo, law).items() if status == films.SUBMITTED}
+    assert first["asked"] == 3 and asked == {(64, "empty", 1), (64, "given", 3), (64, "square", 5)}, "a settled seed before one that runs, the first of them; fcc has a video already; the other size is left alone"
+    again = press(n=64)
+    assert again["asked"] == 0 and again["said"] == "every start at N=64 has a video or one on its way: nothing is asked for"
+    assert focus_route.act(repo, {"do": "film", "law": law, "cancel": True, "n": 64})["cancelled"] == 3 and press()["asked"] == 4, "without a size, one for each start of each size"
 
 
 def test_two_presses_at_once_leave_a_video_that_is_being_made_alone(folder, monkeypatch):

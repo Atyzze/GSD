@@ -47,7 +47,7 @@ def live_serve(var: Path) -> str | None:
 def live_in_folder(root: Path, *names: str) -> str | None:
     root, names = Path(root), names or (FLEET_PID_FILE, SERVE_PID_FILE)
     skip = {"instance", ".git", "blobs", "build", "wheel", "node_modules", "__pycache__", ".venv", "graph_scale_dynamics",
-            "tests", "docs", "tools", "engine_rs"}
+            "tests", "docs", "tools", "engines"}
     for directory, children, files in os.walk(Path(root)):
         depth = len(Path(directory).relative_to(root).parts)
         children[:] = [] if depth >= 3 else [c for c in children if c not in skip]

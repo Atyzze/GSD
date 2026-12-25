@@ -88,7 +88,7 @@ elif [ "$CHECK" = 1 ]; then todo "copy $ROOT_UV to $BIN/uv"
 else install -D -m 755 "$ROOT_UV" "$BIN/uv" && done_ "copied $BIN/uv"; fi
 
 step "5  The venv, from the lock, with the Rust engine"
-crate="$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$TREE/engine_rs/pyproject.toml" | head -1)"
+crate="$(sed -n 's/^version *= *"\(.*\)"/\1/p' "$TREE/engines/engine_rs/pyproject.toml" | head -1)"
 venv_ok() {
   [ -x "$VENV/bin/python" ] && [ -x "$VENV/bin/maturin" ] && "$VENV/bin/python" - "$crate" <<'EOF' 2>/dev/null
 import sys, importlib.metadata as m

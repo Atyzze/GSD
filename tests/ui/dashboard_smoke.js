@@ -190,6 +190,7 @@ function check(label, fn) {
 
 check('load system.js', () => load('system.js'));
 check('load term_visual.js', () => load('term_visual.js'));
+check('load law_badge.js', () => load('law_badge.js'));
 check('load map.js', () => load('map.js'));
 check('load classes.js', () => load('classes.js'));
 check('load engines.js', () => load('engines.js'));
