@@ -101,7 +101,9 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
     whole = {"contract": CONTRACT, "edges": out[:2 * count.value].reshape(-1, 2).copy(), "last": at.value, "energy_change": change.value, "events": made, "most_chance": bound.value, "taken": dict(zip(KINDS, kinds.tolist(), strict=True)),
              "ended": ENDED[why.value], "drawn": dict(zip(WAYS, ways[:len(WAYS)].tolist(), strict=True)), "kept": dict(zip(WAYS, ways[len(WAYS):].tolist(), strict=True)),
              "seen": [{"moves": mark, "edges": int(m), "energy_change": e} for mark, (m, e) in zip(asked.tolist(), seen.reshape(-1, 2).tolist(), strict=True) if len(marks) and m == m]}
-    if log:
+    if log == "arrays":
+        whole["arrays"] = (what[:2 * made:2].copy(), what[1:2 * made:2].copy(), who[:5 * made:5].copy())
+    elif log:
         whole["log"] = list(zip(what[:2 * made:2].tolist(), what[1:2 * made:2].tolist(), map(tuple, who[:5 * made].reshape(-1, 5).tolist()), strict=True))
     return whole
 
