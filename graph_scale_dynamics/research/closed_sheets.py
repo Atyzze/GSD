@@ -7,7 +7,7 @@ SQUARES, TRIANGLES = "squares", "triangles"
 FLAT_DEGREE = {SQUARES: 4, TRIANGLES: 6}
 NAMES = {(2, True): "sphere", (1, False): "projective plane", (0, True): "torus", (0, False): "Klein bottle"}
 LONG_FROM = 4.0
-READ_TO, LINKS_A_NODE_AT_MOST, PIECES_NAMED = 1024, 6, 8
+READ_TO, LINKS_A_NODE_AT_MOST, PIECES_NAMED = 32768, 6, 8
 A_PRIME = 2 ** 31 - 1
 SAID = ("a graph is a closed sheet of squares (or of triangles) where every link lies in exactly two of them and the faces round every node close into one ring: it then has two dimensions at every node, with no edge and no branch, "
         "whatever its size. Its nodes less its links plus its faces, and whether left stays left all the way round, say which closed sheet it is. A flat one, four links a node (six for triangles), is unrolled onto the plane: "

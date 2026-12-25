@@ -1818,6 +1818,15 @@ async function pageChecks() {
   const presses = (page) => Object.fromEntries(nodesWhere(page, (n) => (n.attributes || {})['data-videos-press']).map((n) => [n.attributes['data-videos-press'], n]));
   const seedButtons = (page) => nodesWhere(page, (n) => n.tagName === 'BUTTON' && n.attributes['data-seed-video']);
   const seedAt = (page, key) => seedButtons(page).find((n) => n.attributes['data-seed-video'] === key);
+  placePayload.surfaces = { contract: 'gsd-law-surfaces-1', said: 'what the last graph of each ended run is', left: 0, sizes: [{ n: 64, ended: 9, closed: 8, kinds: [
+    { kind: 'closed', name: 'torus', faces: 'squares', runs: 6, betti: [1, 2, 1], starts: { empty: 4, given: 2 }, sizes: { '4 round, 16 long': 2, '8 round, 8 long': 4 } },
+    { kind: 'closed', name: 'Klein bottle', faces: 'squares', runs: 1, betti: [1, 1, 0], starts: { empty: 1 }, sizes: {} },
+    { kind: 'apart', name: '2 closed sheets apart', faces: null, runs: 1, betti: null, starts: { bcc: 1 }, sizes: {} }, { kind: 'none', name: 'no closed sheet', faces: null, runs: 1, betti: null, starts: { given: 1 }, sizes: {} }] }] };
+  const surfaced = byId(await filmPage(), 'lawSurfaces'), surfacesNamed = nodesWhere(surfaced, (n) => (n.attributes || {})['data-surface']);
+  if (!String(surfaced.textContent).startsWith('surfaces N=64: 8 of 9 ended runs closed ') || surfacesNamed.map((n) => String(n.textContent)).join('|') !== '6 tori Betti 1 2 1|1 Klein bottle Betti 1 1 0|1 as 2 closed sheets apart|1 no closed sheet') throw new Error(`1153: the law's page names the surfaces its runs ended as: ${surfaced.textContent}`);
+  if (surfacesNamed[0].attributes.title !== 'from empty 4, random 2; steps: 4 of 8 round, 8 long; 2 of 4 round, 16 long') throw new Error(`1153: from which starts, and how many steps round and long: ${surfacesNamed[0].attributes.title}`);
+  delete placePayload.surfaces;
+  if (byId(await filmPage(), 'lawSurfaces')) throw new Error('1153: a law whose runs say nothing of it has no such line');
   let filmed = await filmPage();
   const stands = (filmed.children || []).map((n) => (n.attributes || {}).id || (n.attributes || {}).class);
   if (stands.indexOf('lawVideos') !== stands.indexOf('law-class-card') + 1 || stands.indexOf('lawControls') !== stands.indexOf('lawVideos') + 1) throw new Error(`1150: the videos stand between the class and the controls: ${stands.join(' ')}`);

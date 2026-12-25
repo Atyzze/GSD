@@ -45,6 +45,14 @@ def with_its_videos(found: dict, law: str) -> dict:
     return dict(found, stamp=f"{found['stamp']}.{films.digest_of(video, law)}", **({"films": films.with_its_files(offered, law, video)} if offered else {}))
 
 
+def with_its_surfaces(repo, found: dict, law: str) -> dict:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import surfaces
+    root = blobs_of(folder_root())
+    said = surfaces.of_law(repo, None if root is None else BlobStore.reader(root), law, folder=str(root))
+    return found if said is None else dict(found, surfaces=said)
+
+
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
@@ -258,7 +266,7 @@ def law(repo, query: dict) -> dict:
         return dict(law_place.reading(repo, state, given, campaign),
                     **({"retired": {key: kept.get(key) for key in ("why", "again")}} if kept else {}))
 
-    return with_its_videos(law_now.kept(repo, given, campaign, read), given)
+    return with_its_surfaces(repo, with_its_videos(law_now.kept(repo, given, campaign, read), given), given)
 
 
 def law_as_it_stands(repo, query: dict) -> dict:

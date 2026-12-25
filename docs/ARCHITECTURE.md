@@ -997,6 +997,8 @@ motion with random numbers of its own, nothing held for a pair, so that a change
 `babe_draws`, which draws its moves with random numbers of its own, while it draws no more than 5,000 moves for each it takes (a millionth of a second a change at 4,096 nodes, 5 to 40 at 1,024); else `babe_moves`, a third of a millisecond at 1,024 and more above. A run meets both as its graph asks, and a run cut anywhere is the same run: the choice hangs on the graph alone, the draws on the state of the run's own
 source. Its course is recorded where a run's course is, its counts are added up from arrays and not change by change, and the share of swaps that can be made is counted sparsely (`made_of_swaps`). A graph in which a node would get more than eight links goes on by the other engine from the last point recorded. At 256 nodes the sheet engine takes `babe_moves`' place: runs that shook between graphs alike were 11 and 48 times sooner drawn, one that waits four times sooner by the sheet engine. So a stretch by lists is weighed again after every 2,048 changes, and goes over to drawing at that change where it pays (`_by_lists`); how many it has made since its look is saved with the run. Below 256 nodes, and for other laws, it is the second contract. No run ends for standing still short of 4.5 x 10^15 tries. A limit of work, which every run of a study has, ends or saves it at the next point recorded.
 
+**The surfaces on a law's page** (1153, `operations/surfaces.py`, `gsd-law-surfaces-1`). The report a run writes at its end (`limits.run_report`) names what its last graph is, from its links alone (`research/closed_sheets.py`, since 1153 to 32,768 nodes: 2 seconds there; to 1,024 before, so a run that ended larger on an older build says "not read"). The law's page counts them by size: tori, Klein bottles, other closed sheets, sheets apart, none, with their Betti numbers; over each, from which starts and how many steps round and long. Each run's record is read once, 1.5 seconds' worth an answer, and the page asks again until all are in. No vote in a class or a score.
+
 **When a run goes over.** From 1,000 sweeps on, at eight sweeps fixed beforehand in every doubling (`looks`), the chance that the next move is taken is worked out from the graph. Where the study's engine would refuse more moves before the next one than weighing one change is worth, the run goes on to the next look without
 refused moves, else by the study's engine. So a run goes over and comes back as its graph asks, and where it does is a matter of its graph alone: not of the clock, the machine, or where it was stopped. To N=1,024 (`LARGEST`); above that a change costs too much.
 
@@ -2543,13 +2545,13 @@ returns them to not begun.
 `--heal` merges `heal.applied`, the rule `heal.at_write` keeps at each write. `class_pushes.waiting` holds the laws a
 class put on the push list (`class_pushes.is_class_push`) while `dex_check.unjudged` is not empty; `push.listed` and
 `push_ladder.beside` pass them over, `push.listing` marks them `waits`.
-**A dex read in later keeps its workers; one dex at a time; the heal at every write** (1027). `dex_check.unjudged`
+**A dex read in later keeps its workers, and goes first; the heal at every write** (1027, 1153). `dex_check.unjudged`
 counts, from the focus state alone, each selected dex's laws without a verdict (laws let go and laws that cannot run
 here apart); while any is owed, `modes.zone_work` says the zone has work, so `modes.compute` keeps every zone-kind
 campaign, the dex campaign among them, in the fleet's mode and first; on 1026 a dex read in after the zones were
 searched left the mode the N-push or the blind draw alone and its runs queued unclaimed. `dex_check.in_hand` names the
-dex being verified, classed and its first zone chosen, or sampled; `dex.absorb` then reads no other dex and at most
-one a pass (the hand-fed answers apart), and the Dex page's register says so (`im.in_hand`, the row "import"). `dex.healed_at_write`, in `of_folder_and_export`, reads each record taken as
+newest dex being verified, classed and its first zone chosen, or sampled. A dex put in meanwhile is read in at once and its laws go first, the newest file before the older (1153, the operator's answer of 2026-12-25 01:05, in place of one dex at a time);
+the one before it goes on after, and the first zone is chosen once all are checked. The Dex page's register says so (`im.in_hand`, the row "import"). `dex.healed_at_write`, in `of_folder_and_export`, reads each record taken as
 unverified prior again seed by seed against the folder's own part (`heal.at_write`, the reading `tools/dex.py heal`
 prints), writes the logs under `heals` and a line in `changes`, and adds the laws with a seed that differs to those
 held back, the folder's own part of them too (`dex_export.kept_part`). The Dex page prices a dex by

@@ -1,4 +1,4 @@
-# Where we are, at build 1152
+# Where we are, at build 1153
 
 The whole project on one page, in plain words; the detail is in `docs/agent/HANDOFF.md`.
 
@@ -79,7 +79,7 @@ stops it at small sizes: told each edge of a known graph by the energy, the chai
 
 ## The decision in front of you
 
-**Start study 203, then 204** (`a283415b` colder, at 1,024 and 4,096 nodes; a new, empty folder, the same file in its `import/`). 203: a new, empty folder on 1152, with only `a283415b`'s file in its `import/` (`docs/OPERATIONS.md`, "Study 203"). 202, many seeds of that law to larger sizes, may run before or after it, and its folder and 201's may take 1152 over them: its runs go on as they were, to the bit, and the dex check moves again. Two more words are asked: whether to run the race of the fixed-link model beside the lattice law here, about four core hours (`research/fixed_links.py`), and whether four base sizes, 64 to 4,096, are to do for the dex in place of 16,384. 195's folder stays on 1122 and may be kept as it is.
+**Start study 203, then 204** (`a283415b` colder, at 1,024 and 4,096 nodes; a new, empty folder on 1153, not on 1152, which names no sheet above 1,024 nodes; the same file in its `import/`). 203: a new, empty folder on 1153, with only `a283415b`'s file in its `import/` (`docs/OPERATIONS.md`, "Study 203"). 202, many seeds of that law to larger sizes, may run before or after it, and its folder and 201's may take 1153 over them: its runs go on as they were, to the bit, and the dex check moves again. Two more words are asked: whether to run the race of the fixed-link model beside the lattice law here, about four core hours (`research/fixed_links.py`), and whether four base sizes, 64 to 4,096, are to do for the dex in place of 16,384. 195's folder stays on 1122 and may be kept as it is.
 
 ## Words you will see
 
