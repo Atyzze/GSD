@@ -3814,12 +3814,12 @@ checkAsync('the Custom page opens a law as it is, sends what was changed, and sh
   try {
     sandbox.GSD_ACTIVE_PAGE = 'custom';
     await C.refresh();
-    needs('customTerms', ['data-cst-weight="0" value="5"', 'data-cst-weight="1" value="-6"', 'as it was', '<option value="wedge_count">wedge</option>']);
-    needs('customDynamics', ['id=customT value="0.25"', 'id=customBeta value="4"', 'id=customSwap value="0.15"']);
+    needs('customFrom', ['as it was']);
+    needs('customTerms', ['data-part="term:degree_anchor" role="slider" tabindex="0" aria-label="4 links a dot" aria-valuetext="5"', 'data-part="term:induced_square_count" role="slider" tabindex="0" aria-label="Clean squares" aria-valuetext="-6"', 'data-part="term:wedge_count" role="slider" tabindex="0" aria-label="Corners" aria-valuetext="off"', 'data-badge-heat="0.25"', 'data-badge-moves="add:0.4250 swap:0.1500 delete:0.4250"', '>a283~d3182851~babe<']);
     needs('customLaws', ['no hand-crafted law in this folder yet']);
     C.draft().terms[1].coeff.c0 = -14;
     C.render();
-    needs('customTerms', ['was -6']);
+    needs('customTerms', ['aria-label="Clean squares" aria-valuetext="-14"']);
     const timed = sandbox.setTimeout;
     let checked;
     sandbox.setTimeout = (fn) => { checked = fn(); return 0; };
@@ -3827,6 +3827,7 @@ checkAsync('the Custom page opens a law as it is, sends what was changed, and sh
     sandbox.setTimeout = timed;
     await checked;
     needs('customCheck', ['new to this folder', 'no graph goes below -20 a node']);
+    needs('customTerms', ['>ffff~ffffffff~ffff<']);
     needs('customRunBox', ['6 runs, before the fleet', 'data-cst-size="64" checked', 'data-cst-start="square" checked']);
     if (/id=customRun[^>]* disabled/.test(said('customRunBox'))) throw new Error('a law that is one cannot be run');
     laws = [{ law: made, from: base, changed: ['induced_square_count -6 to -14'], note: 'space?', made_utc: '2026-12-23T17:00:00Z', films: true, going: true, runs: [

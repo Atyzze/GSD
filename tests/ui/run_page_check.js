@@ -69,7 +69,7 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
     expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
     await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
-    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === '#a1a1a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
