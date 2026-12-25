@@ -75,4 +75,4 @@ Mended on the way: a video of a run saved between two of its first 64 sweeps was
 
 ## Verification
 
-GATE_RESULT
+5796 passed in 3297.48s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.91s (0:03:03)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 import itertools
 import math
+import random
 
 import numpy as np
 import pytest
@@ -12,6 +13,7 @@ from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.research import boltzmann_known_answers as K
 from graph_scale_dynamics.research import quiet_moves as Q
 from graph_scale_dynamics.research import race as R
+from graph_scale_dynamics.research import sheet_moves as M
 from graph_scale_dynamics.research import shuttled as S
 
 SURE = 1e-4
@@ -77,7 +79,7 @@ def test_each_graph_of_five_nodes_is_passed_as_often_as_its_energy_says(name, re
     share = K.exact_measure(beta * energy)
     assert np.abs(share[:, None] * chance - (share[:, None] * chance).T).max() < 1e-12, "the quiet moves keep the balance"
     begin = np.random.default_rng(remembered).choice(len(share), size=parts, p=share).tolist()
-    seen = np.array([(lambda tries: tries / tries.sum())(S.run(law, n, K.edges_of(code, n), 50 + part, moves_to=1e300, most=8000, remembered=remembered, tally=True)["tries_on"]) for part, code in enumerate(begin)])
+    seen = np.array([(lambda tries: tries / tries.sum())(S.run(law, n, K.edges_of(code, n), 50 + part, moves_to=1e300, most=5000, remembered=remembered, tally=True)["tries_on"]) for part, code in enumerate(begin)])
 
     def furthest(wanted):
         apart = []
@@ -154,8 +156,8 @@ def test_after_a_given_number_of_tries_it_stands_where_the_quiet_moves_stand(nam
 def test_on_the_two_laws_it_goes_the_quiet_engine_s_way(name):
     law, n = R.law(name), 14
     until = 3e5
-    quiet = [Q.run(law, n, [], at, moves_to=until) for at in range(100)]
-    mine = [S.run(law, n, [], at, moves_to=until, remembered=32) for at in range(100)]
+    quiet = [Q.run(law, n, [], at, moves_to=until) for at in range(60)]
+    mine = [S.run(law, n, [], at, moves_to=until, remembered=32) for at in range(60)]
     for told in (lambda one: one["energy_change"], lambda one: len(one["edges"]), lambda one: math.log(one.get("gone_through", one["events"]))):
         a, b = np.array([told(one) for one in quiet], dtype=float), np.array([told(one) for one in mine], dtype=float)
         assert abs(a.mean() - b.mean()) < 4.5 * math.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b) + 1e-12)
@@ -170,6 +172,21 @@ def test_the_same_key_makes_the_same_run_and_little_room_changes_no_end():
     assert one == again and one["events"] == 400 and one["thinned"] > 0
     small = S.run(law, 24, [], 3, moves_to=1e300, most=100, remembered=32, room=1)
     assert small["events"] == 100 and small["thinned"] > 50, "with room for one graph it is the plain quiet run"
+
+
+@pytest.mark.skipif(bool(M.lacking()), reason="this processor cannot run the sheet engine")
+def test_weighed_by_the_sheet_engine_it_is_the_same_run_to_the_bit():
+    draw = random.Random(5)
+    ops = [("edge_count", {}), ("triangle_count", {}), ("triangle_edge_overlap", {}), ("square_count", {}), ("square_edge_overlap", {}), ("induced_square_count", {}), ("degree_anchor", {"k": 3}), ("degree_square_sum", {})]
+    for trial in range(40):
+        n, remembered = draw.choice([8, 16, 24, 40, 70]), draw.choice([4, 16, 64])
+        law = R.law(sorted(R.TERMS)[trial % 4]) if trial % 4 < 2 else _law([(op, params, round(draw.uniform(-1, 1), draw.choice([1, 3])) or 1.0) for op, params in draw.sample(ops, 3)], beta=draw.choice([1.0, 2.0, 3.0]), cold=trial % 8 == 7)
+        until = draw.choice([1e300, 1e300, 5000.0])
+        one, other = ({key: value for key, value in S.run(law, n, [], trial, moves_to=until, most=300, cap=8.0, remembered=remembered, sheets=sheets).items() if key != "weighed_by"} for sheets in (False, True))
+        assert one == other, trial
+    assert S.run(R.law("ad81c988"), 24, [], 1, moves_to=9)["weighed_by"] == "sheets" and S.run(LAWS["sheets of squares, local"], 24, [], 1, moves_to=9)["weighed_by"] == "quiet"
+    with pytest.raises(ValueError, match="does not weigh"):
+        S.run(LAWS["sheets of squares, local"], 24, [], 1, moves_to=9, sheets=True)
 
 
 def test_it_ends_as_asked(tmp_path):

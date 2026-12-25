@@ -1,0 +1,73 @@
+{
+ "contract": "gsd-race-criterion-1",
+ "question": "Now that the sheet engine makes the quiet engine's runs to the bit and takes its place (build 1149), which of the ways of the first race reach the end sooner than it, and which are worth nothing beside it?",
+ "written": "after the first race was read and before the sheet engine was run on any of its seeds",
+ "against": "sheet",
+ "seen_before": "all rows of the first race. The sheet engine's runs are the quiet engine's, so it must end every seed the quiet engine ended, after as many changes and tries. How long it takes is not known; its own pull request gives 17 to 77 microseconds a change on these laws at 64 nodes",
+ "laws": [
+  "a283415b",
+  "ad81c988"
+ ],
+ "n": 64,
+ "seeds": {
+  "first": 1000001,
+  "count": 30
+ },
+ "seconds": 300,
+ "clock": "the processor's seconds of the way's own process, from the empty graph to the end. Starting Python and building the C are not counted",
+ "order": "the rows of the first race stand. The sheet engine is run after them, on the same machine and the same two cores, two seeds at a time. The quiet engine is run once more on the 30 seeds of a283415b, into a file of its own, to see whether the machine is as fast as it was: those rows are told and not judged",
+ "end": "the lowest energy, counted again by the race from the last graph's links, on a graph whose pieces are all closed flat sheets; or the time given. The program knows the lowest energy of both laws since build 1148 (degree_screen.chords_counted), the same as was given by hand in the first race",
+ "longer_than": "a seed that did not end within the time given is longer than it. It is never counted as ended at that time, and two such seeds are neither sooner nor later than each other",
+ "sure": 0.9,
+ "faster": {
+  "p_below": 0.05,
+  "comparisons": 13,
+  "times_at_the_middle": 1.25,
+  "words": "as in the first race, with the sheet engine in the quiet engine's place, and p multiplied by thirteen, for seven ways on a283415b and six on ad81c988, the quiet engine among them",
+  "where_neither_ends": "where fewer than half the seeds end by both ways and the way keeps the same way, the tries passed in the time given stand for the seconds: both run the same law, so who has passed more is faster. Not for a way that keeps only the ends, whose tries are other tries"
+ },
+ "slowest_tenth": "the time by which nine seeds in ten ended is told beside the middle seed, each with its 90% interval from the order of the seeds. With 30 seeds the slowest tenth is three seeds: it is told and does not decide the verdict",
+ "worth_nothing": "a way that is faster on neither law",
+ "keeps": {
+  "shuttled": "the same way: every graph passed as often and after as many tries",
+  "turned": "the same ends: each graph as often in the long run, by other moves",
+  "tempered": "the same ends",
+  "plain": "the same way, try by try",
+  "tempered_turned": "the same ends",
+  "sheet": "the same way, the quiet engine's runs to the bit",
+  "shuttled_sheets": "the same way"
+ },
+ "not_told_by_it": "how long a law takes, by a way that keeps only the ends; and by such a way which sheet a law's runs end on first, since the first sheet reached is not a draw from the long run",
+ "entered": {
+  "a283415b": [
+   "quiet",
+   "sheet",
+   "shuttled",
+   "shuttled_sheets",
+   "plain",
+   "turned",
+   "tempered",
+   "tempered_turned"
+  ],
+  "ad81c988": [
+   "quiet",
+   "sheet",
+   "shuttled",
+   "shuttled_sheets",
+   "turned",
+   "tempered",
+   "tempered_turned"
+  ]
+ },
+ "predictions": {
+  "Q1": "on a283415b nothing is faster than the sheet engine, and tempered, the fastest there, is slower",
+  "Q2": "on ad81c988 the sheet engine ends at least 25 of 30 seeds",
+  "Q3": "tempered_turned is still faster than the sheet engine on ad81c988",
+  "Q4": "shuttled_sheets takes about half the sheet engine's time on ad81c988 (replayed over the changes of seeds 900001 and 900003 it would weigh 47,000 and 44,000 graphs for the engine's 43,000 and 41,000 and be spared 6 million changes each), and 30 seeds are too few to show that by the rule; on a283415b no difference is shown"
+ },
+ "changed": {
+  "way_added": "shuttled_sheets, back and forth worked out in one with the sheet engine to weigh the graphs, after the sheet engine's 30 seeds were run and read and before this way was run on any of them. The sheet engine's rows showed about half its time or more on ad81c988 going into changes back to graphs it remembers, which is what this way leaves out",
+  "comparisons": "thirteen instead of eleven",
+  "settings_chosen_on": "seeds 900001 to 900004, not in the race: 256 graphs remembered, as before"
+ }
+}
