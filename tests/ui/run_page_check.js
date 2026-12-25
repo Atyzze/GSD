@@ -21,13 +21,14 @@ const decisions = { rows: decided(9, [7]), needs: 3, next: { sweeps: 128000, the
 const engines = { recorded: false, made: [{ engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', changes: 5, seconds: 1 }], now: 'babe draws', rows: [{ engine: 'study', name: 'vector', does: 'makes every move', why: 'every run begins with it', from: 0 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', why: 'this law has engines of its own', from: 1000 }] };
 let run = { contract: 'gsd-run-window-2', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
   spent: { before: 600, since: null }, presses: greyed('one run cannot be paused in this build yet'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
-const posted = [], asked = [];
+const posted = [], asked = [], became = [];
 const answer = (have) => {
   asked.push(have);
   if (!run.graph || !run.graph.place || run.graph.drawn !== have) return run;
   const { place, degrees, edges, ...rest } = run.graph;
   return { ...run, graph: { ...rest, same: true } };
 };
+const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9, square: 3 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 1 } }] }], left: 0 };
 
 (async () => {
   const playwright = loadPlaywright();
@@ -56,6 +57,7 @@ const answer = (have) => {
       if (url.pathname.startsWith('/run/')) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/film') return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) });
       if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(answer(url.searchParams.get('have'))) : json({ error: 'no such run' }, 400);
+      if (url.pathname === '/api/focus/law') { became.push(url.searchParams.get('law')); return json({ surfaces }); }
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); return json({ ok: true, said: 'asked for', run: { said: 'it is paused' } }); }
       if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
       return json({ error: 'not found' }, 404);
@@ -66,6 +68,8 @@ const answer = (have) => {
     expect(await until('.run-none', 'nothing of this run is saved yet'), 'before anything is saved the page says so');
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
     expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
+    await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
@@ -74,7 +78,9 @@ const answer = (have) => {
       curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
     expect(await until('.run-facts', '100,000'), 'how far it has come');
     const facts = await text('.run-facts');
-    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', 'at sweep 128,000, in about 7 min: finish, or go on to 256,000', 'settled at 0 of the 3 decisions in a row it takes', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    const coming = await text('#runNext');
+    for (const want of ['at sweep 128,000: finish, or go on to 256,000', 'settled at 0 of the 3 in a row it takes']) expect(coming.includes(want), `the way to the next decision lacks "${want}": ${coming}`);
     const lit = () => page.evaluate(() => { const c = document.querySelector('#runGraph'), data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let count = 0; for (let at = 3; at < data.length; at += 4) if (data[at]) count += 1; return count; });
     const first = await lit();
     expect(first > 500, `the graph is drawn: ${first} points`);
@@ -144,6 +150,7 @@ const answer = (have) => {
     const over = await text('.run-facts');
     for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001']) expect(over.includes(want), `an ended run says what it became: ${over}`);
     expect(await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length === 4 && document.querySelectorAll('[data-run-decision]').length === 9), 'and by which engines and decisions it came there');
+    expect(became.length === 1 && became[0] === LAW, `which is asked once, however often the page looks again: ${became.length}`);
   } finally {
     await browser.close();
   }
