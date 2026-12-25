@@ -21,7 +21,14 @@ The engines before it hold a price for every pair of links, so a change costs mo
 
 One seed each, the engine alone, from nothing at N=1,024 (a pilot, no finding):
 
-PILOT
+| beta | after 3 x 10^7 sweeps | 3 x 10^8 | 10^9 | when stopped |
+|---|---|---|---|---|
+| 4 | -3.70 | -3.70 | -3.71 | -3.71 at 1.35 x 10^9, level |
+| 4.5 | | -3.87 | | -3.86 at 5 x 10^8 |
+| 5 | -3.76 | -3.86 | -3.94 | -3.957 at 1.8 x 10^9, falling |
+| 6 | -3.74 | -3.78 | -3.86 | -3.884 at 1.6 x 10^9, falling |
+
+The sheet has -4. None had come to it in some minutes of a core each; the study gives a run as long as it needs.
 
 A sheet put there stays: -3.996 a node over 9 x 10^9 sweeps at beta 4. So at 1,024 nodes babe at its own temperature levels off above its sheet, and a little colder it goes on. On paper that is what to expect: a fault costs the same at any size, but the pairs of links that can make one grow as the square of the nodes. The cold that holds a sheet has to grow with the logarithm of the size, by about a half in beta a step of the ladder.
 

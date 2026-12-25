@@ -4,7 +4,7 @@
  "committed_utc": "2026-12-25T03:26:27Z",
  "committed_before": "study 204's first start. Its seeds count up from 0; none of them was run under its rules. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run",
  "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
- "design_sha256": "4748a7ca60daea4eddaa58507dfb2414ff55fa181139f58eef6d70862524b6ad",
+ "design_sha256": "966dec0f2f342b950238d71ff8736a8bcb81639830eb0deca89759f954266001",
  "laws": {
   "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe": 4.0,
   "b5bf27a6ff7104a471f45046c4167a35efca613728dee56c65ce22f7e663a8b8": 4.5,
@@ -48,7 +48,7 @@
    ]
   }
  },
- "bars_from": "the pilot of the design, one seed at two temperatures, and the count on paper beside it. H3 is a guess of a different kind: that a colder run is not frozen in place before it gets there. At N=64 the same law far colder does freeze; a run that stands still here goes on for as long as its graph can move",
+ "bars_from": "the pilot of the design, one seed at four temperatures, none of which had come to the sheet when it was stopped, and the count on paper beside it. H3 is a guess of a different kind: that a colder run is not frozen in place before it gets there. At N=64 the same law far colder does freeze; a run that stands still here goes on for as long as its graph can move",
  "error": "eight seeds a temperature from the two starts of H2 and H3: a share of one half is known to about a third either way. The bars ask for shares far apart",
  "no": "H2 fails: the size alone does not ask for a lower temperature, and the pilot's level was a stop on the way. H3 fails: the sheet at 1,024 nodes is out of reach by cooling alone, and the ways of research/turned_links.py and tempered_copies.py, or a slow cooling, are next. H4 fails: the sheet is not where the law wants to be at that size and temperature",
  "reported": {
