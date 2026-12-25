@@ -7,6 +7,7 @@ from graph_scale_dynamics.scheduling import pressed
 
 CONTRACT = "gsd-held-runs-1"
 PUT_FIRST = "put first"
+ALL_ELSEWHERE = "every worker makes a video or reads a graph: it starts once one of them is free"
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
 UNFINISHED = ("queued", "leased")
 
@@ -111,11 +112,25 @@ def keeps_it_waiting(repo, job_id: str) -> str | None:
     return None if row["its_turn"] else "a smaller size of its law has not ended yet, and how long this one runs is read from that"
 
 
+def _a_worker_comes(repo, runs: list[dict]) -> bool:
+    from graph_scale_dynamics.operations import films
+    if runs:
+        return True
+    probes = int(repo.conn.execute("SELECT COUNT(*) AS c FROM analysis_queue WHERE status='leased'").fetchone()["c"])
+    others = int(repo.conn.execute("SELECT COUNT(*) AS c FROM auxiliary_attempts WHERE status='running'").fetchone()["c"])
+    return films.slots(repo) > probes + others
+
+
 def in_line(repo, job_id: str) -> dict | None:
     since = pressed.put_first(repo).get(str(job_id))
     if since is None:
         return None
-    return {"ahead": sum(1 for row in pressed.waiting(repo) if str(row["job_id"]) != str(job_id) and row["asked"] > since), "but": keeps_it_waiting(repo, job_id)}
+    times = pressed.PressTimes(repo)
+    runs = [dict(row, asked=times.asked(row)) for row in pressed.running(repo)]
+    ahead = any(row["asked"] is not None and row["asked"] >= since for row in runs) or any(
+        any(str(row["job_id"]) != str(job_id) for row in one["runs"]) if one["kind"] == pressed.PRESS else pressed.has_work(repo, one)
+        for one in pressed.order(repo) if one["asked"] >= since)
+    return {"first": not ahead, "but": keeps_it_waiting(repo, job_id) or (None if _a_worker_comes(repo, runs) else ALL_ELSEWHERE)}
 
 
 def to_the_front(repo, job_id: str) -> dict:
@@ -132,7 +147,7 @@ def to_the_front(repo, job_id: str) -> dict:
             repo.requeue_cancelled_job(str(run["job_id"]), int(run["priority"]))
         repo.put_first(run["job_id"], _asked_by(run["requested_by"]))
         pressed.note_put_first(repo, [run["job_id"]])
-    but = keeps_it_waiting(repo, job_id)
+    but = in_line(repo, job_id)["but"]
     return _answer(run, f"{_named(run)} is first in line: " + (f"but {but}" if but else "a worker takes it within seconds. With none free, another run saves itself, gives up its place and goes on later"), WAITS, True)
 
 

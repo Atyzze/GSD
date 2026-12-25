@@ -27,7 +27,7 @@ def test_a_run_started_now_has_a_worker_within_seconds_and_keeps_it(host):
     last = design[5]
     said = held_runs.to_the_front(repo, last)
     assert said["changed"] and said["state"] == held_runs.WAITS and "first in line" in said["said"] and "within seconds" in said["said"]
-    assert held_runs.in_line(repo, last) == {"ahead": 0, "but": None} and held_runs.in_line(repo, design[4]) is None
+    assert held_runs.in_line(repo, last) == {"first": True, "but": None} and held_runs.in_line(repo, design[4]) is None
     clock.on(1)
     [moved] = fleet.settles()
     assert moved["took"] == last and moved["gave"] in older, "with every worker on what they started, the oldest of it makes room"
@@ -37,7 +37,7 @@ def test_a_run_started_now_has_a_worker_within_seconds_and_keeps_it(host):
         fleet.settles()
         assert last in fleet.runs(), "and it gives its place to nothing started before it"
     [newest] = press(1)
-    assert held_runs.in_line(repo, last) == {"ahead": 1, "but": None}
+    assert held_runs.in_line(repo, last) == {"first": False, "but": None}
     clock.on(4)
     assert [row["took"] for row in fleet.settles()] == [newest]
 
@@ -54,6 +54,44 @@ def test_what_they_did_not_start_makes_room_first(host):
     clock.on(4)
     [moved] = fleet.settles()
     assert moved["took"] == waits and moved["gave"] in design and set(pressed) < set(fleet.runs())
+
+
+def test_of_runs_put_first_by_one_press_none_is_first_in_line_until_it_is_put_there_itself(host):
+    from graph_scale_dynamics.operations import held_runs, run_window
+    from graph_scale_dynamics.scheduling import pressed
+    repo, clock, fleet, _queue, press = host
+    fleet = fleet(2)
+    all_of_a_size = press(5)
+    clock.on(100)
+    pressed.note_put_first(repo, all_of_a_size)
+    clock.on(4)
+    fleet.settles()
+    waits = [job for job in all_of_a_size if job not in fleet.runs()]
+    line = lambda job: run_window.line_of(repo, job, held_runs.state_of(repo, job))  # noqa: E731
+    assert len(waits) == 3 and [line(job) for job in waits] == [{"first": False, "but": None, "press": "to_the_front"}] * 3
+    clock.on(60)
+    assert fleet.settles() == [], "they take turns with the two that run, of a quarter of an hour each"
+    held_runs.to_the_front(repo, waits[2])
+    assert line(waits[2]) == {"first": True, "but": None, "press": None} and line(waits[0])["press"] == "to_the_front"
+    clock.on(4)
+    [moved] = fleet.settles()
+    assert moved["took"] == waits[2] and moved["gave"] in all_of_a_size
+    held_runs.to_the_front(repo, waits[0])
+    clock.on(1)
+    held_runs.to_the_front(repo, waits[1])
+    assert [line(job)["first"] for job in waits[:2]] == [False, True], "the one put there last"
+
+
+def test_where_every_worker_makes_a_video_it_is_not_told_that_one_comes_within_seconds(host):
+    from graph_scale_dynamics.operations import films, held_runs
+    repo, clock, _fleet, queue, _press = host
+    [waits] = queue(1)
+    for at in range(films.slots(repo)):
+        repo.conn.execute("INSERT INTO auxiliary_attempts(auxiliary_attempt_id,campaign_id,work_kind,status,started_utc,metadata_json) SELECT ?,campaign_id,?,?,?,? FROM jobs WHERE job_id=?", (f"film-{at}", films.WORK_KIND, "running", clock.stamp(), "{}", waits))
+    said = held_runs.to_the_front(repo, waits)
+    assert "first in line: but every worker makes a video" in said["said"] and held_runs.in_line(repo, waits) == {"first": True, "but": held_runs.ALL_ELSEWHERE}
+    repo.conn.execute("DELETE FROM auxiliary_attempts WHERE auxiliary_attempt_id='film-0'")
+    assert held_runs.in_line(repo, waits) == {"first": True, "but": None}
 
 
 def test_who_asked_for_a_run_is_not_lost_when_it_is_put_first(host):

@@ -368,7 +368,7 @@ def spent_on(repo, job_id: str, status: str) -> dict:
 def line_of(repo, job_id: str, state: str) -> dict:
     from graph_scale_dynamics.operations import held_runs
     found = held_runs.in_line(repo, job_id) if state == WAITS else None
-    first = found is not None and not found["ahead"]
+    first = found is not None and found["first"]
     return {"first": first, "but": None if found is None else found["but"], "press": None if first else PRESS_AT.get(state)}
 
 
