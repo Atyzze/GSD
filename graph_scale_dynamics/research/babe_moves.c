@@ -11,6 +11,9 @@
 #define DEEPEST 15000
 #define REACH 2
 #define TOUCHED_MOST 4096
+#ifndef MARKS_MOST
+#define MARKS_MOST (1 << 30)
+#endif
 #define SPLIT 32
 #define ENDED_FOR_ROOM 6
 #define ROW_MOST (2 * NEAR_MOST * SLOTS + 64)
@@ -424,6 +427,7 @@ static void deletes(Babe *b) {
 
 static void around_these(Babe *b, const spot *these, int count) {
     const World *w = b->w;
+    if (b->marks > MARKS_MOST) { memset(b->mark, 0, sizeof *b->mark * (size_t)w->n); b->marks = 1; }
     b->marks += TOUCHED_MOST;
     int head = 0, tail = 0;
     for (int i = 0; i < count; i++) if (b->mark[these[i]] < b->marks) { b->mark[these[i]] = b->marks + tail; b->around[tail++] = these[i]; }
