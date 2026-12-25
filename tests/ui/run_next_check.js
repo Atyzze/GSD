@@ -62,10 +62,11 @@ async function main() {
     await page.close();
 
     page = await opened(run({}, { picture: { sweeps: 1, left_seconds: 40, every_seconds: 40, with_the_decision: false } }));
-    for (let at = 40; at <= 160; at += 40) { await go(page, 30); now = run({ saved: { ...now.saved, at: utc(at), graph: `g${at}` } }, { picture: { sweeps: 1, left_seconds: 40, every_seconds: 40, with_the_decision: false } }, at); }
+    for (let at = 40; at <= 160; at += 40) { await go(page, (+START + 1000 * (at + 4) - await page.evaluate(() => Date.now())) / 1000 - 1.1); now = run({ saved: { ...now.saved, at: utc(at), graph: `g${at}` } }, { picture: { sweeps: 1, left_seconds: 40, every_seconds: 40, with_the_decision: false } }, at); }
+    await go(page, 8);
     const late = await page.evaluate(() => { const shown = /Next picture in (\d+) s/.exec(document.querySelector('#runNext').innerText.replace(/\s+/g, ' ')); return shown && +shown[1]; });
     const age = await page.evaluate(() => (Date.now() - Date.parse(window.GSD_RUN.last.saved.at)) / 1000);
-    expect(late == null || late > 40 - age, `a picture reaches the page a little after it was saved, and that is reckoned with: ${late}, ${age}`);
+    expect(late > 40 - age + 3, `a picture reaches the page a little after it was saved, and that is reckoned with: ${late}, ${age}`);
     await page.close();
 
     for (const [state, words] of [['waiting', 'of computing, once a worker is free'], ['paused', 'of computing, once it goes on']]) {
