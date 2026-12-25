@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from graph_scale_dynamics.research import babe_draws, babe_moves, quiet_moves, sheet_moves
+from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, quiet_moves, sheet_moves
 from graph_scale_dynamics.services.worker import drawn_stretches as W
 from graph_scale_dynamics.services.worker import engine_registry as R
 from graph_scale_dynamics.services.worker import quiet_phase as P
@@ -24,7 +24,7 @@ def _whole(course, sweeps, changes):
 
 
 def test_every_name_is_that_of_an_engine_there_is():
-    assert set(P.NAMES) == {engine.CONTRACT for engine in (quiet_moves, sheet_moves, babe_moves, babe_draws)}
+    assert set(P.NAMES) == {engine.CONTRACT for engine in (quiet_moves, sheet_moves, babe_moves, babe_draws, babe_late)}
 
 
 @needs_the_registers
