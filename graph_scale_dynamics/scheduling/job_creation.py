@@ -219,9 +219,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         raise ValueError("budget_scale must be a positive number")
     budget = int(work_budget(spec, n) * float(budget_scale))
     created = kept = 0
-    revived: list[str] = []
     from graph_scale_dynamics.operations import kept_runs
-    from graph_scale_dynamics.scheduling import pressed
     stage = f"{stage_prefix}_n{n}" + ("" if sweeps_multiplier == 1 else f"_x{sweeps_multiplier}")
     overrides = dict(execution_overrides or {})
     policy = overrides.pop("one_shot", one_shot)
@@ -263,9 +261,6 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
         elif revive_cancelled and repo.requeue_cancelled_job(
                 jid, int(queue_priority) if queue_priority is not None else n, by=requested_by or ""):
             created += 1
-            revived.append(jid)
-    if revived and pressed.is_pressed({"requested_by": requested_by}):
-        pressed.note_put_first(repo, revived)
     if created:
         log.write("jobs_enqueued", candidate=candidate["candidate_id"][:12], n=n, count=created,
                   **({"kept": kept} if kept else {}))

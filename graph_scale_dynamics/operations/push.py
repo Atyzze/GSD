@@ -576,6 +576,27 @@ def waiting_seeds(repo, law: str, start: str, n: int, count: int) -> list[dict]:
         (str(law), str(start), int(n), *TERMINAL_STATES, int(count))).fetchall()]
 
 
+def ended_seeds(repo, law: str, start: str, n: int) -> list[dict]:
+    from graph_scale_dynamics.db.lane_yield import ENDED_REASON
+    from graph_scale_dynamics.db.repo_shared import TERMINAL_STATES, runnable_candidate_sql
+    return [dict(row) for row in repo.conn.execute(
+        "SELECT DISTINCT ON (j.seed) j.job_id, j.campaign_id, j.seed FROM jobs j JOIN campaigns c ON c.campaign_id=j.campaign_id JOIN campaign_candidates cc ON "
+        "cc.campaign_id=j.campaign_id AND cc.candidate_id=j.candidate_id WHERE j.candidate_id=? AND j.start=? AND j.n=? AND j.kind='simulate' AND j.seed IS NOT NULL "
+        f"AND j.status='cancelled' AND j.error=? AND c.status='active' AND c.workers_target IS DISTINCT FROM 0 AND {runnable_candidate_sql('cc.state')} "
+        "AND NOT EXISTS (SELECT 1 FROM jobs k WHERE k.candidate_id=j.candidate_id AND k.start=j.start AND k.n=j.n AND k.seed=j.seed AND k.kind='simulate' "
+        "AND k.status<>'cancelled') ORDER BY j.seed, j.created_utc, j.job_id",
+        (str(law), str(start), int(n), ENDED_REASON, *TERMINAL_STATES)).fetchall()]
+
+
+def take_up(repo, rows: list[dict], n: int, by: str) -> int:
+    from graph_scale_dynamics.db.decision_store import queue_priority
+    from graph_scale_dynamics.scheduling import pressed
+    taken = [row["job_id"] for row in rows if repo.requeue_cancelled_job(row["job_id"], queue_priority(0, int(n)), by=by)]
+    if taken:
+        pressed.note_put_first(repo, taken)
+    return len(taken)
+
+
 def put_first(repo, rows: list[dict], n: int, by: str) -> int:
     from graph_scale_dynamics.db.decision_store import queue_priority
     from graph_scale_dynamics.scheduling import pressed
@@ -621,7 +642,6 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
         raise ValueError("name the law to give more seeds")
     law, home = _found(repo, state, str(law).strip(), campaign)
     ran = seeds_ran(repo, law)
-    began = any(at == int(n) for _start, at in ran)
     spec = (repo.campaign(str(home)) or {}).get("spec") or {}
     names = start_names(spec)
     asked, short = {start: names[start] for start in starts_asked(spec, starts)}, {}
@@ -629,6 +649,8 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
         asked, short = every_start_at(ran, asked, int(n))
     else:
         one_past(ran, asked, int(n))
+    ended = {start: ended_seeds(repo, law, start, int(n)) for start in asked}
+    began = any(at == int(n) for _start, at in ran) or any(ended.values())
     campaign = press_campaign(repo, state, str(law), str(home), int(n)) if began else opened_at(repo, state, law, home)
     reach = push_reach.reading(repo, law, seed_sizes(repo, law, state), [int(n)])
     refused = push_reach.judge(reach, int(n), push_reach.BOTH)
@@ -647,9 +669,13 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     by = pressed.BY + (f"; {pressed.MAY_PAUSE}" if may_pause else "")
     waited = {start: waiting_seeds(repo, law, start, int(n), count) for start in asked}
     ahead = sum(put_first(repo, rows, int(n), by) for rows in waited.values())
-    fresh = {start: next_seeds(ran, start, int(n), count - len(waited[start]), fleet_engine.source_asked(repo)) if count > len(waited[start]) else [] for start in asked}
-    seeds = {start: [int(row["seed"]) for row in waited[start]] + fresh[start] for start in asked}
-    made = ahead + sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which, starts=[start], by=by) or 0)
+    again = {start: ended[start][:count - len(waited[start])] for start in asked}
+    back = take_up(repo, [row for rows in again.values() for row in rows], int(n), by)
+    held = {start: waited[start] + again[start] for start in asked}
+    ran = seeds_ran(repo, law) if back else ran
+    fresh = {start: next_seeds(ran, start, int(n), count - len(held[start]), fleet_engine.source_asked(repo)) if count > len(held[start]) else [] for start in asked}
+    seeds = {start: [int(row["seed"]) for row in held[start]] + fresh[start] for start in asked}
+    made = ahead + back + sum(int(store.enqueue_seeds(str(campaign), str(law), int(n), seeds=len(which), queue_order=0, named=which, starts=[start], by=by) or 0)
                        for start, which in fresh.items() if which)
     blocked = None if may_pause else pressed.blocked_by_the_push(repo)
     if blocked is not None:
@@ -657,9 +683,9 @@ def more_seeds(repo, law: str, n: int, *, campaign: str | None = None, count: in
     state.setdefault("events", []).append({"at": utc_now(), "more_seeds": focus.label(repo, home, law),
                                            "n": int(n), "seeds": seeds, "in": str(campaign)})
     focus.save(repo, state)
-    return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made, "put_first": ahead,
+    return {"law": law, "campaign": str(campaign), "home": str(home), "n": int(n), "seeds": seeds, "queued": made, "put_first": ahead, "taken_up": back,
             "runs_now": blocked is None, "side_by_side": fits, "blocked": blocked,
-            "said": (f"{made} seed{'' if made == 1 else 's'} {'put first' if ahead == made and made else 'queued'} at N={int(n):,} ("
+            "said": (f"{made} seed{'' if made == 1 else 's'} {'put first' if ahead == made and made else 'taken up again' if back == made and made else 'queued'} at N={int(n):,} ("
                      + "; ".join(f"{asked[start]} {', '.join(str(seed) for seed in which)}" for start, which in seeds.items()) + "), "
                      + (f"to start once a worker is free: every worker runs {blocked['label']}, first on the push list"
                         if blocked else "first in the queue: the next free worker takes them, within seconds")
