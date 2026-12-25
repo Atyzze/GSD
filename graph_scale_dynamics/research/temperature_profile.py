@@ -15,6 +15,7 @@ MOVING = (STRAIGHT, FACTORS, DOUBLINGS, ONE_STEP, AGAIN)
 PIECES, DOUBLINGS_BACK, A_DOUBLING, ROUNDS, A_ROUND, FIGURES = 32, 10, 4, 24, 12, 4
 SLOWEST, SURE, DRAWS, SAME = 0.25, 0.9, 4000, 1e-6
 SEARCH_SEEDS, SURE_SEEDS = 0, 1 << 20
+AT_LEAST, SAYS_AT = 12, (512, 1024, 4096, 16384, 65536, 1048576)
 WALK, PROFILES, SURELY, DONE, NOT_THERE = "the steady temperatures", "the profiles", "on fresh seeds", "done", "no temperature brings it there"
 PLAN = {"far": 3.0, "walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
         "profiles": {"few": 4, "rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
@@ -89,7 +90,10 @@ def start_edges(name: str, n: int, seed: int) -> list[tuple[int, int]]:
         draw = np.random.default_rng([int(n), int(seed), 77])
         pairs = np.argwhere(np.triu(draw.random((n, n)) < draw.uniform(1.0, 7.0) / (n - 1), 1))
         return [tuple(map(int, pair)) for pair in pairs]
-    return [(min(int(u), int(v)), max(int(u), int(v))) for u, v in start.edges(n)]
+    edges = start.edges(n)
+    if edges is None:
+        raise ValueError(f"the {name} start cannot be made at {n:,} nodes")
+    return [(min(int(u), int(v)), max(int(u), int(v))) for u, v in edges]
 
 
 def key_of(n: int, start: str, arm: str, seed: int) -> int:
@@ -219,6 +223,28 @@ def follows_size(found: dict[int, tuple[float, np.ndarray]], sizes=(), at: int =
                      "off_the_line": {str(n): float(whole[i] - back(own + rate * x[i])) for i, n in enumerate(ns)},
                      "says": {str(n): {"beta": float(back(own + rate * math.log(n / at))), "in": interval(back(owns + rates * math.log(n / at)))} for n in sizes}}
     return out
+
+
+BY = (("slow", _slow_log), ("typical", _typical_log))
+
+
+def steady_arms(n: int, rows: list[dict]) -> dict[float, list[dict]]:
+    arms: dict[float, list[dict]] = defaultdict(list)
+    for row in rows:
+        if row["n"] == n and row["start"] == "empty" and row["profile"]["shape"] == STEADY and row["seed"] < SURE_SEEDS:
+            arms[row["profile"]["to_beta"]].append(row)
+    return dict(sorted(arms.items()))
+
+
+def curve_of(arms: dict[float, list[dict]], bars: dict) -> tuple[list[float], list[np.ndarray]]:
+    betas = [beta for beta, held in arms.items() if len(held) >= AT_LEAST and serves(told(held, sure=True), bars)]
+    return betas, [times_of(arms[beta])[0] for beta in betas]
+
+
+def with_size(sizes: list[int], rows: list[dict], bars: dict) -> dict | None:
+    curves = {n: curve_of(steady_arms(n, rows), bars) for n in sizes}
+    curves = {n: (betas, times) for n, (betas, times) in curves.items() if len(betas) >= 4}
+    return {name: follows_size({n: bottoms(betas, times, of=of, seed=n) for n, (betas, times) in curves.items()}, sizes=SAYS_AT) for name, of in BY} if len(curves) >= 2 else None
 
 
 def by_arm(rows: list[dict], *, sure: bool = False, start: str = "empty") -> dict[str, list[dict]]:
@@ -359,5 +385,5 @@ class Search:
         return {"contract": CONTRACT, "phase": self.phase, "own_beta": self.own, "owed": len(self.asks), "plan": self.plan, **self.card}
 
 
-__all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "bottoms", "by_arm", "drawn_profiles", "follows_size",
-           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "still_to_wait", "times_of", "told"]
+__all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "bottoms", "by_arm", "curve_of", "drawn_profiles", "follows_size",
+           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "steady_arms", "still_to_wait", "times_of", "told", "with_size"]

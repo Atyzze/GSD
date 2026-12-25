@@ -14,7 +14,8 @@ from graph_scale_dynamics.resources import committed
 
 CONTRACT = "gsd-temperature-map-1"
 INK, GREY, WARM = "#1B1B1B", "#6B6B6B", "#C2410C"
-OF_SIZE = {64: ("#0F766E", "o"), 256: ("#7C3AED", "s")}
+OF_SIZE = {64: ("#0F766E", "o"), 128: ("#2563EB", "^"), 256: ("#7C3AED", "s"), 1024: ("#9D174D", "D")}
+MAPPED, LARGEST_SHOWN = (64, 256), 4096
 OF_ARM = {"own": ("#6B6B6B", (0, (4, 2))), "steady": ("#0F766E", "-"), "moving": ("#C2410C", (0, (6, 1.5, 1.2, 1.5)))}
 STYLE = {"font.size": 10, "axes.titlesize": 11, "axes.labelsize": 11, "xtick.labelsize": 9, "ytick.labelsize": 9, "legend.fontsize": 9, "axes.titlelocation": "left", "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "savefig.dpi": 200}
 
@@ -54,9 +55,10 @@ def steady_map(judged: dict, rows: list[dict]):
     matplotlib.use("Agg", force=False)
     import matplotlib.pyplot as plt
     plt.rcParams.update(STYLE)
-    figure, panels = plt.subplots(2, 2, figsize=(9.4, 8.2), layout="constrained")
-    for panel, (name, size) in zip(panels[0], judged["sizes"].items(), strict=False):
-        n, arms = int(name), _arms(rows, int(name))
+    figure = plt.figure(figsize=(11.0, 8.6), layout="constrained")
+    placed = figure.subplot_mosaic([["small"] * 3 + ["large"] * 3, ["stays"] * 2 + ["slower"] * 2 + ["size"] * 2], height_ratios=[1.25, 1.0])
+    for panel, n in zip((placed["small"], placed["large"]), MAPPED, strict=True):
+        size, arms = judged["sizes"][str(n)], _arms(rows, n)
         betas = list(arms)
         low = min(min(T.times_of(held)[0]) for held in arms.values())
         high = max(size["table"][f"{beta:g}"]["slow_in"][1] for beta in betas) * 1.2
@@ -83,20 +85,22 @@ def steady_map(judged: dict, rows: list[dict]):
         panel.set_ylabel("sweeps from the empty graph")
         for spine in ("top", "right"):
             panel.spines[spine].set_visible(True)
-    figure.colorbar(drawn, ax=list(panels[0]), shrink=0.9, label="share of seeds at the sheet by then")
+    figure.colorbar(drawn, ax=[placed["small"], placed["large"]], shrink=0.9, label="share of seeds at the sheet by then")
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
-    handles, _labels = panels[0][0].get_legend_handles_labels()
+    handles, _labels = placed["small"].get_legend_handles_labels()
     figure.legend(handles=[*handles, Line2D([], [], color=WARM, linewidth=1.6, label="the best steady beta"), Line2D([], [], color=GREY, linewidth=1.0, linestyle=(0, (2, 2)), label="as drawn, beta 4"),
-                           Patch(facecolor="none", edgecolor=GREY, hatch="///", linewidth=0.0, label="a finished sheet does not stay"), Patch(facecolor="#D9D9D9", label="not run so long")], loc="outside upper center", ncols=3, columnspacing=1.6, handlelength=1.8)
-    stays, slower = panels[1]
-    for name, size in judged["sizes"].items():
+                           Patch(facecolor="none", edgecolor=GREY, hatch="///", linewidth=0.0, label="a finished sheet does not stay"), Patch(facecolor="#D9D9D9", label="not run so long")], loc="outside upper center", ncols=4, columnspacing=1.6, handlelength=1.8)
+    stays, slower = placed["stays"], placed["slower"]
+    for name, found in judged["put_there"].items():
         color, marker = OF_SIZE.get(int(name), (INK, "^"))
-        put = size["put_there"]
+        put = found["shares"]
         betas = [float(beta) for beta in put]
         middle = np.array([one["held"] for one in put.values()])
         stays.vlines(betas, [one["least"] for one in put.values()], [one["most"] for one in put.values()], color=color, linewidth=1.0, alpha=0.6)
-        stays.plot(betas, middle, color=color, marker=marker, markersize=5, linewidth=1.6, label=f"N = {name}")
+        stays.plot(betas, middle, color=color, marker=marker, markersize=5, linewidth=1.6, label=f"N = {int(name):,}")
+    for name, size in judged["sizes"].items():
+        color, marker = OF_SIZE.get(int(name), (INK, "^"))
         found = [(float(beta), one) for beta, one in size["best_beside"].items() if size["table"][beta]["there"] >= 0.9 * size["table"][beta]["seeds"]]
         times = np.array([one["slow_times"] for _beta, one in found] + [1.0])
         sides = np.abs(np.array([one["slow_in"] for _beta, one in found] + [[1.0, 1.0]]).T - times)
@@ -112,11 +116,35 @@ def steady_map(judged: dict, rows: list[dict]):
     slower.set_yscale("log")
     slower.set_yticks([1, 2, 5, 10, 30, 100, 300, 1000], ["1", "2", "5", "10", "30", "100", "300", "1000"])
     slower.minorticks_off()
-    slower.set_title("How much slower than the best steady beta?")
+    slower.set_title("How much slower than the best?")
     slower.set_xlabel("beta")
-    slower.set_ylabel("times as many sweeps (slowest quarter)")
-    slower.legend(loc="upper left")
+    slower.set_ylabel("times as many sweeps")
+    slower.legend(loc="upper center")
+    _with_size(placed["size"], judged)
     return figure
+
+
+def _with_size(panel, judged: dict) -> None:
+    line = judged["with_size"]["slow"]["plus_log_N"]
+    seen = [(int(n), size["bottom"]["slow"]) for n, size in judged["sizes"].items() if size["bottom"]]
+    said = [(int(n), one) for n, one in line["says"].items() if int(n) <= LARGEST_SHOWN]
+    whole = lambda n: line["beta"] + line["rate"] * np.log(n / judged["with_size"]["slow"]["at"])
+    largest = max(n for n, _one in seen)
+    panel.plot([seen[0][0], largest], [whole(seen[0][0]), whole(largest)], color=WARM, linewidth=1.8)
+    panel.plot([largest, LARGEST_SHOWN], [whole(largest), whole(LARGEST_SHOWN)], color=WARM, linewidth=1.8, linestyle=(0, (3, 1.5)), label=f"{line['beta']:.2f} {'+' if line['rate'] >= 0 else '-'} {abs(line['rate']):.2f} ln(N/256)")
+    panel.fill_between([largest, *(n for n, _one in said)], [whole(largest), *(one["in"][0] for _n, one in said)], [whole(largest), *(one["in"][1] for _n, one in said)], color=WARM, alpha=0.15, linewidth=0.0)
+    middle = np.array([one["beta"] for _n, one in seen])
+    panel.errorbar([n for n, _one in seen], middle, yerr=np.abs(np.array([one["in"] for _n, one in seen]).T - middle), color=WARM, marker="o", markersize=5, linestyle="none", elinewidth=1.2, label="best steady beta, seen")
+    held = [(int(n), found["from"]) for n, found in judged["put_there"].items() if found["from"]]
+    panel.plot([n for n, _beta in held], [beta for _n, beta in held], color=GREY, marker="v", markerfacecolor="white", markersize=5, linewidth=1.2, label="hottest at which a sheet stays, seen")
+    panel.set_xscale("log", base=2)
+    panel.set_xticks([64, 128, 256, 512, 1024, 2048, 4096], ["64", "128", "256", "512", "1024", "2048", "4096"], rotation=40)
+    panel.minorticks_off()
+    panel.set_ylim(2.6, 7.4)
+    panel.set_title("Where the best beta goes with N")
+    panel.set_xlabel("N, nodes")
+    panel.set_ylabel("beta")
+    panel.legend(loc="upper left", handlelength=1.8)
 
 
 def _against_the_valley(panel, judged: dict, rows: list[dict], n: int) -> None:

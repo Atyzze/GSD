@@ -59,21 +59,6 @@
  "beside": "runs added after N=64's race and its fresh seeds were seen, so no bar rests on them: three profiles that are plainly cooled, on as many fresh seeds as the race's winner had, since that winner was all but steady; and the other starts",
  "stays": [
   {
-   "n": 128,
-   "start": "square",
-   "betas": [
-    2.9,
-    3.0,
-    3.1,
-    3.2,
-    3.3,
-    3.5,
-    3.75
-   ],
-   "seeds": 8,
-   "sweeps": 120000000.0
-  },
-  {
    "n": 1024,
    "start": "square",
    "betas": [
@@ -190,7 +175,8 @@
   "From about 18:20 on 2026-12-25 a run was also cut after five million changes. That cuts runs at N=256 at beta 3.75 and hotter only, and each counts as as long as it ran.",
   "Fewer seeds than the criterion's: at N=64 79 at beta 5, 60 at 2.9, 5.5 and 6, 72 at 2.75 and 6 at 2.5 (these two are the search's own runs, cut sooner); at N=256 12 of 32 at beta 3.75, 6 of 8 at 3.5, 12 of 24 at 5.5.",
   "The runs were to be made from a copy of the code set apart. Until 20:57 some or all were made from the tree being worked on, whose bookkeeping changed meanwhile and whose moves did not. 78 of those rows, drawn at random over both sizes, steady and changing, were run again with the code as it stood at 20:44: all 78 the same to the last digit.",
-  "At N=128 beta 3.25 was stopped after 12 of 60 seeds, whose slowest quarter took about four times as long as at 3.5; 3.375 and 3.625 were added after 3.25, 3.5 and 3.75 were seen, to place the bottom."
+  "At N=128 beta 3.25 was stopped after 12 of 60 seeds, whose slowest quarter took about four times as long as at 3.5; 3.375 and 3.625 were added after 3.25, 3.5 and 3.75 were seen, to place the bottom.",
+  "No sheet was put down at N=128: the square start is made for square numbers only. Runs that came to the sheet there stood on it for 85% of the time at beta 3.25, which is why 3.25 does not count at that size."
  ],
  "said_of_128": "written 2026-12-25 before any run at N=128: if the best steady beta moves by the logarithm of the size, 3.25 at 64 and 4.0 at 256 put it at 3.62 at 128, half way",
  "said_of_staying": "written 2026-12-25 23:12, before any sheet was put down at N=128 or 1,024: a sheet stays for nine tenths of the time from beta 2.94 at N=64 and 3.38 at N=256; by the logarithm of the size that is 3.16 at 128 and 3.82 at 1,024"

@@ -42,6 +42,18 @@ def test_a_wait_with_no_memory_is_told_from_one_that_grows():
     assert grows[0] < grows[2] < grows[3] < grows[5] and grows[5] > 3
 
 
+def test_a_best_temperature_that_moves_with_the_logarithm_of_the_size_is_read_as_that_line():
+    draw, best = np.random.default_rng(4), lambda n: 4.0 + 0.5 * np.log(n / 256)
+    rows = [_row(n, T.steady(round(best(n) + off, 4)), seed, float(draw.exponential(1e6 * np.exp(3.0 * off * off)))) for n in (64, 128, 256) for off in (-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75) for seed in range(300)]
+    rows += [_row(128, T.steady(2.0), seed, 1.0, held=0.1) for seed in range(300)]
+    for found in T.with_size([64, 128, 256], rows, T.PLAN["bars"]).values():
+        line = found["plus_log_N"]
+        assert line["rate_in"][0] < 0.5 < line["rate_in"][1] and line["rate"] == pytest.approx(0.5, abs=0.12) and line["beta"] == pytest.approx(4.0, abs=0.12)
+        assert line["says"]["1024"]["beta"] == pytest.approx(line["beta"] + line["rate"] * np.log(4)) and abs(line["off_the_line"]["128"]) < 0.15
+        assert "none of which was run" in S.follows({"slow": found})
+    assert T.with_size([64], rows, T.PLAN["bars"]) is None, "one size gives no line"
+
+
 @pytest.mark.skipif(not committed.path("temperature_1_judged.json").is_file(), reason="the study's reading is not filed yet")
 def test_the_filed_reading_is_what_its_rows_say():
     read = lambda name: json.loads(committed.path(name).read_text(encoding="utf-8"))
