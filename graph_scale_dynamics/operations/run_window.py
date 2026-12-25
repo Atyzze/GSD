@@ -21,7 +21,7 @@ WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "
 STOP, START, TO_THE_FRONT = "stop", "start", "to_the_front"
 PRESS_AT = {RUNS_NOW: STOP, SAVING: START, PAUSED: START, ENDED: START, WAITS: TO_THE_FRONT}
 DRAWING = "its graph is being drawn: a minute or two at 65,536 nodes"
-SAID = (f"a run under way as it was last saved: to {motion.LARGEST:,} nodes the way its graph came there (operations/run_motion.py), above that a still picture of it laid out by the distances to some of its nodes (research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
+SAID = (f"a run under way as it was last saved: to {motion.LARGEST:,} nodes the way its graph came there, as its worker filmed it (services/worker/camera.py), above that a still picture of it laid out by the distances to some of its nodes (research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
         f"running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle. When it decides next is told ahead: {next_decision.SAID}")
 ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
@@ -97,6 +97,7 @@ def read_state(path: Path) -> dict | None:
     from graph_scale_dynamics.artifact_store.resume_state import unpacking
     from graph_scale_dynamics.research import film as F
     from graph_scale_dynamics.scaleflow.one_shot import RESUME_CONTRACT
+    from graph_scale_dynamics.services.worker import camera
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         state = json.load(handle, object_hook=unpacking({}))
     if state.get("contract") != RESUME_CONTRACT or len(state["checkpoint"].get("chains") or []) != 1:
@@ -106,7 +107,7 @@ def read_state(path: Path) -> dict | None:
     return {"at": state.get("saved_utc"), "n": int(state["checkpoint"]["n"]), "moves": int(inside.get("next_move") or state["checkpoint"]["cumulative_moves"]), "seconds": float(state.get("seconds_spent") or 0.0), "edges": edges, "graph": F.graph_digest(edges),
             "energy": float(chain["energy"]), "peak_edges": int(chain.get("peak_edge_count") or len(edges)), "init": chain.get("init"), "start": chain.get("start"), "trajectory": chain.get("trajectory") or [],
             "history": state.get("history") or [], "multiplier": int(state.get("multiplier") or 0), "consecutive": int(state.get("consecutive") or 0), "cap": state.get("cap"),
-            "effort": state.get("effort") or {}}
+            "effort": state.get("effort") or {}, "film": camera.unpacked(state.get(camera.KEY))}
 
 
 def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[str, list]:
@@ -409,13 +410,17 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, hav
 
 
 def way_of(repo, job_id: str, *, var: Path | None, blob_root=None, held: str | None = None, after: int = 0) -> dict:
-    from graph_scale_dynamics.operations import films, held_runs, run_motion
+    from graph_scale_dynamics.operations import films, held_runs, run_films, run_motion
     run = run_of(repo, job_id)
     law, n, start, seed = str(run["candidate_id"]), int(run["n"]), str(run["start"]), int(run["seed"])
     if n > motion.LARGEST:
         raise ValueError(f"a graph of more than {motion.LARGEST:,} nodes is not shown in motion")
     over = held_runs.state_of(repo, run["job_id"]) == OVER
-    found = films.record_of(repo, law, n, start, seed) if over else saved_of(blob_root, run["job_id"], n)
+    found = None if over else saved_of(blob_root, run["job_id"], n)
+    film = run_films.film_of(blob_root, run["job_id"]) if over and blob_root is not None else (found or {}).get("film")
+    if film and (frames := motion.split(film)[1]):
+        return run_motion.told(f"filmed-{run['job_id']}", n, frames, motion.sweeps_of(frames[-1]) if over else found["moves"] / n, held=held, after=after, ended=over, state="whole")
+    found = films.record_of(repo, law, n, start, seed) if over else found
     spec = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (law,)).fetchone()
     if var is None or spec is None or found is None or int(found.get("moves") or 0) < n:
         return {"contract": run_motion.CONTRACT, "state": None, "count": 0}

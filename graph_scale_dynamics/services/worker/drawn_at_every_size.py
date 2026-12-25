@@ -14,6 +14,7 @@ from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.services.worker import drawn_stretches as W
 from graph_scale_dynamics.services.worker import quiet_engines
 from graph_scale_dynamics.services.worker import quiet_phase as P
+from graph_scale_dynamics.services.worker.camera import CAMERA
 
 CONTRACT = "gsd-quiet-phase-4"
 EARLY = (0, 8, 32, 128, 512)
@@ -272,6 +273,7 @@ class AtEverySize(P.QuietPhase):
             known = len(marks) if stopped_by in ("target", "at_rest") else int(np.searchsorted(marks + 1, made["last"], side="left" if capped else "right"))
             told = np.append(marks[:known], made["last"] - 1) if capped else marks[:known]
             energies, links = np.append(energy, energy + np.cumsum(made["price"])), np.append(len(edges), len(edges) + np.cumsum(W.STEP[made["kind"]]))
+            CAMERA.along(edges, made["when"], made["who"], energies, max(int(made["last"]), int(told[-1]) + 1 if len(told) else 0), after)
             by_kind = np.zeros((events + 1, 3), dtype=np.int64)
             by_kind[np.arange(1, events + 1), W.OF_KIND[made["kind"]]] = 1
             by_kind = tally + np.cumsum(by_kind, axis=0)
