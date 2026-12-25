@@ -126,7 +126,7 @@ def mapped(criterion: dict, path, *, cores: int, say=None, only=None) -> None:
             continue
         for start in part.get("starts", ["empty"]):
             for profile in part["profiles"]:
-                asks = [{"profile": profile, "seed": seed, "longest": part["longest"], "start": start} for seed in range(part["seeds"]) if (T.ROW, part["n"], start, T.name_of(profile), seed) not in have]
+                asks = [{"profile": profile, "seed": seed, "longest": part["longest"], "start": start} for seed in range(part.get("first", 0), part.get("first", 0) + part["seeds"]) if (T.ROW, part["n"], start, T.name_of(profile), seed) not in have]
                 begun = time.time()
                 rows = made(spec, part["n"], asks, path, cores) if asks else []
                 if say is not None and rows:

@@ -14,7 +14,7 @@ import numpy as np
 
 from graph_scale_dynamics.research import film_pace
 
-CONTRACT = "gsd-film-9"
+CONTRACT = "gsd-film-10"
 STAGES = 220
 QUIET = 1000
 DOUBLINGS = 5
@@ -55,6 +55,8 @@ BACKGROUND = "#000000"
 COLOURS = ("#73737f", "#5999ff", "#4dd9bf", "#ffb340", "#ff594d")
 MORE_COLOURS = ("#8a5cff", "#d7ff3d", "#ffffff", "#ff8ad8")
 KEY_MOST = 14
+KEYS_APART = 24
+CHANGES_ENOUGH = 20
 SAID = ("a film of one chain of a law: its seed run again by the engine from its start to the moves its record ran, the graph read at "
         "stages spaced evenly in the logarithm of the sweeps, its first 64 sweeps in steps of a few moves and slower the more its degrees change (research/film_pace.py); refused where the stage at the record's last move is not "
         "the record's end, and no sweep is run past it: after it the drawing alone has four seconds to come to rest, and the last frame is the graph the probes read. No words mark the end on the picture: its curves lie flat. How the run ended is kept beside the film: no edge is left, "
@@ -62,7 +64,7 @@ SAID = ("a film of one chain of a law: its seed run again by the engine from its
         "at the least, it settled, or it was still changing; a dot's colour is its node's degree, counted in a key; "
         "each piece of twelve nodes or more laid out until it settles, the smaller ones on a ring round them, the dots moved only "
         "between stages that keep at least half their edges, else a cut with a "
-        "short fade; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from, and the build that drew it in the corner; the sweep stands under the curves and goes along with their upright line, and beside it, from the first frame on, "
+        "short fade; under the graph four curves over its sweeps, the mean degree, the largest piece, the share of moves accepted and, dashed, the share of swaps among the last 20 of those or more; the law page's name, composition and rows at the top, the share of its moves that are local always among them, with the dimension and the mean degree of the graph it starts from, and the build that drew it in the corner; the sweep stands under the curves and goes along with their upright line, and beside it, from the first frame on, "
         "the sweeps at a quarter, half and three quarters of their logarithmic width and the last sweep at its end; the last frame is the file's cover, which a file manager shows")
 
 
@@ -171,7 +173,7 @@ class Chain:
             raise ValueError(f"the run has no chain from the {self.start} start")
         return {"sweeps": sweeps, "edges": np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2), "energy": float(block["energy"]),
                 "work": units_of_an_accounting(block.get("accounting"), self.given["work_weights"]),
-                **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
+                "swaps": int((block.get("accepted") or {}).get("swap") or 0), **{side: sum(int(v) for v in (block.get(side) or {}).values()) for side in ("proposed", "accepted")}}
 
 
 def replay(chain: Chain, sweeps: int, stages: int = STAGES, *, progress=None, kept: Path | None = None, key: str = "") -> list[dict]:
@@ -254,6 +256,14 @@ def _falls(line_of, late: list[dict]) -> bool:
 def shares_taken(run: list[dict], doublings: int = DOUBLINGS) -> list[float]:
     ends = [next((stage for stage in reversed(run) if 2 ** back * stage["sweeps"] <= run[-1]["sweeps"]), run[0]) for back in range(doublings + 1)]
     return [(now["accepted"] - then["accepted"]) / max(1, now["proposed"] - then["proposed"]) for now, then in zip(ends, ends[1:], strict=False)]
+
+
+def swapped_of(stages: list[dict], at: int) -> float | None:
+    now, nothing = stages[at], {"accepted": 0, "swaps": 0}
+    if now.get("swaps") is None or not now["accepted"]:
+        return None
+    since = next((before for before in reversed(stages[:at]) if before.get("swaps") is not None and now["accepted"] - before["accepted"] >= CHANGES_ENOUGH), nothing)
+    return (now["swaps"] - since["swaps"]) / (now["accepted"] - since["accepted"])
 
 
 def moves_unsteady(run: list[dict]) -> bool:
@@ -496,7 +506,7 @@ def layouts(stages: list[dict], n: int, *, progress=None, far_from: int | None =
         since = next((stages[at] for at in range(place_in_run - 1, -1, -1) if stage["sweeps"] - stages[at]["sweeps"] >= 1), stages[0]) if place_in_run else {"proposed": 0, "accepted": 0}
         proposed, accepted = stage["proposed"] - since["proposed"], stage["accepted"] - since["accepted"]
         out.append({"place": place * scale, "degrees": degrees, "kept": kept, "pieces": int(len(sizes)),
-                    "accepted": accepted / proposed if proposed > 0 else 0.0,
+                    "accepted": accepted / proposed if proposed > 0 else 0.0, "swapped": swapped_of(stages, place_in_run),
                     "largest": float(len(nodes)) / n, "mean_degree": 2.0 * len(edges) / n, "junctions": int((degrees >= 3).sum()),
                     "h": stage["energy"] / n, "sweeps": stage["sweeps"]})
     return out
@@ -557,7 +567,7 @@ def names_before(law: str, n: int, start: str, seed: int) -> list[str]:
 MONO = {"family": "DejaVu Sans Mono"}
 MONO_WIDE = 0.6021 * 100 / 72
 LINE_COLOUR = (0.75, 0.8, 0.9)
-DEGREE, PIECE, ACCEPTED = "#4dd9bf", "#ffb340", "#c79bff"
+DEGREE, PIECE, ACCEPTED, SWAPPED = "#4dd9bf", "#ffb340", "#c79bff", "#3987e5"
 
 
 def wide(text: str, size: float) -> float:
@@ -655,6 +665,7 @@ class Screen:
                    color=ACCEPTED, linewidth=1.4)
         strip.plot(sweeps, [c["largest"] for c in course], color=PIECE, linewidth=1.6)
         strip.plot(sweeps, [c["mean_degree"] / most for c in course], color=DEGREE, linewidth=1.8)
+        strip.plot(sweeps, [math.nan if c.get("swapped") is None else c["swapped"] for c in course], color=SWAPPED, linewidth=2.0, linestyle=(0, (3.2, 1.6)))
         marked, end, room = quarters(first, last), last_said(max(c["sweeps"] for c in course), bool(head.get("so_far"))), WIDTH - 2 * EDGE
         size = min(MARK_SIZE, *(((1 - share) * room - MARKS_APART) / (len(said) / 2 + len(end)) / MONO_WIDE for share, said in marked))
         for share, said in marked:
@@ -670,10 +681,11 @@ class Screen:
         for side in strip.spines.values():
             side.set_color("#40444f")
         across, floor = EDGE, f"{100 * 10.0 ** -decades:.{max(0, decades - 2)}f}%"
-        for text, colour in ((f"mean degree, 0 to {most:.2f}", DEGREE), ("largest piece, 0 to all nodes", PIECE),
-                             (f"moves accepted, {floor} to 100%, log", ACCEPTED)):
-            self._write(across, HEIGHT - STRIP - 9, text, color=colour, fontsize=9.5)
-            across += wide(text, 9.5) + 26
+        keys = ((f"mean degree, 0 to {most:.2f}", DEGREE), ("largest piece, 0 to all nodes", PIECE), (f"moves accepted, {floor} to 100%, log", ACCEPTED), ("swaps among them, 0 to 100%", SWAPPED))
+        size = fitting("".join(text for text, _ in keys), 9.5, WIDTH - 2 * EDGE - KEYS_APART * (len(keys) - 1))
+        for text, colour in keys:
+            self._write(across, HEIGHT - STRIP - 9, text, color=colour, fontsize=size)
+            across += wide(text, size) + KEYS_APART
         self.canvas.draw()
         self.still = self.canvas.copy_from_bbox(figure.bbox)
 
@@ -709,7 +721,7 @@ class Screen:
         self.dots.draw(renderer)
         lowest = f" (lowest {self.head['lowest']:.3f})" if self.head.get("lowest") is not None else ""
         self.state[0].set_text(f"mean degree {laid['mean_degree']:.3f}  H per node {laid['h']:.3f}{lowest}")
-        self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}  largest piece "
+        self.state[1].set_text(f"junctions {laid['junctions']:,}  moves accepted {share_said(laid['accepted'])}{'' if laid.get('swapped') is None or not laid['accepted'] else f", {100 * laid['swapped']:.0f}% of them swaps"}  largest piece "
                                f"{100 * laid['largest']:.1f}%  pieces {laid['pieces']:,}")
         moved = laid["kept"] >= MORPH_KEPT
         self.wiring.set_text(f"edges kept from the stage before: {100 * laid['kept']:.1f}%"
@@ -893,8 +905,8 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
             "moves": moves, **({"so_far": moves // int(n)} if so_far is not None else {}), "stages": len(drawn), "opening": len(drawn) - len(run) - RESTS, "rests": RESTS, "frames": count, "film": str(out), "end": made, "ends": ends, "end_said": head["end_said"],
             "seconds": {"replay": round(clock["replay"] - clock["began"], 3), "layout": round(clock["layout"] - clock["replay"], 3),
                         "frames": round(clock["frames"] - clock["layout"], 3)},
-            "course": {key: [round(float(one[key]), 8) for one in laid[:-RESTS]]
-                       for key in ("sweeps", "mean_degree", "h", "junctions", "accepted", "largest", "pieces", "kept")}}
+            "course": {key: [None if one.get(key) is None else round(float(one[key]), 8) for one in laid[:-RESTS]]
+                       for key in ("sweeps", "mean_degree", "h", "junctions", "accepted", "swapped", "largest", "pieces", "kept")}}
     out.with_suffix(".json").write_text(json.dumps(said, indent=1) + "\n", encoding="utf-8")
     return said
 

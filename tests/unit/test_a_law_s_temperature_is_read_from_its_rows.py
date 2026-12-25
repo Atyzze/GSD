@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 
+import numpy as np
 import pytest
 
 from graph_scale_dynamics.research import temperature_profile as T
@@ -33,11 +34,19 @@ def test_how_long_a_profile_stands_near_a_temperature_is_counted_over_its_stages
     assert R.within_a_tenth(T.steady(4.3), 4.0, 10.0) == 1.0 and R.within_a_tenth(T.steady(4.5), 4.0, 10.0) == 0.0
 
 
+def test_a_wait_with_no_memory_is_told_from_one_that_grows():
+    draw = np.random.default_rng(1)
+    rest = lambda times: [one["rest"] / np.mean(times) for one in T.still_to_wait([_row(64, T.steady(3.0), seed, float(time)) for seed, time in enumerate(times)])]
+    assert np.allclose(rest(draw.exponential(1e6, 20000)), 1.0, atol=0.1)
+    grows = rest(np.exp(2.0 * draw.standard_normal(20000)) * 1e6)
+    assert grows[0] < grows[2] < grows[3] < grows[5] and grows[5] > 3
+
+
 @pytest.mark.skipif(not committed.path("temperature_1_judged.json").is_file(), reason="the study's reading is not filed yet")
 def test_the_filed_reading_is_what_its_rows_say():
     read = lambda name: json.loads(committed.path(name).read_text(encoding="utf-8"))
     criterion, filed = read(S.CRITERION), read("temperature_1_judged.json")
-    again = json.loads(json.dumps(R.judge(criterion, R.unpacked(read("temperature_1_rows.json")))))
+    again = json.loads(json.dumps(R.judge(criterion, read(R.AS_RUN), R.unpacked(read("temperature_1_rows.json")))))
     assert again["predictions"] == filed["predictions"]
     for n, size in filed["sizes"].items():
         assert again["sizes"][n]["best"] == size["best"] and again["sizes"][n]["table"] == size["table"]

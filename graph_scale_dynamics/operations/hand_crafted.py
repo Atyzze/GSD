@@ -89,6 +89,14 @@ def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: 
     return out
 
 
+def uneven(mix: dict) -> bool:
+    return abs(float(mix["add"]) - float(mix["delete"])) > 1e-9
+
+
+def mix_said(mix: dict) -> str:
+    return f"{100 * mix['add']:g}% add, {100 * mix['delete']:g}% cut, {100 * mix.get('swap', 0.0):g}% swap"
+
+
 def changed(before: dict | None, after: dict) -> list[str]:
     if before is None:
         return []
@@ -108,7 +116,7 @@ def changed(before: dict | None, after: dict) -> list[str]:
         if was.get(key) == now.get(key):
             continue
         if key == "move_mix":
-            said.append(f"swaps {was[key].get('swap', 0.0):g} to {now[key].get('swap', 0.0):g}")
+            said.append(f"moves {mix_said(was[key])} to {mix_said(now[key])}" if uneven(was[key]) or uneven(now[key]) else f"swaps {was[key].get('swap', 0.0):g} to {now[key].get('swap', 0.0):g}")
         elif isinstance(was.get(key), (int, float)) and isinstance(now.get(key), (int, float)) and not isinstance(now.get(key), bool):
             said.append(f"{key} {was[key]:g} to {now[key]:g}")
         else:

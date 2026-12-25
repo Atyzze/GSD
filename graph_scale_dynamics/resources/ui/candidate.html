@@ -373,6 +373,7 @@ function zoneNamed(name,scope=document,law=null){
   }catch(_e){ return; }
 }
 let PLACE_LIVE=null, SURFACES_AGAIN=0;
+const LAW_BADGE={law:null}; if(window.GSD_BADGE) window.GSD_BADGE.file=law=>law===LAW_BADGE.law&&typeof LAW_NOW.file==='string'?LAW_NOW.file:null;
 const SURFACES_MANY={'torus':'tori','Klein bottle':'Klein bottles','sphere':'spheres','projective plane':'projective planes'};
 function surfacesLine(found){
   if(!found||!(found.sizes||[]).length) return null;
@@ -381,6 +382,7 @@ function surfacesLine(found){
     size.kinds.forEach(one=>{ const starts=Object.entries(one.starts||{}).map(([start,k])=>`${sizeName(start)} ${k}`).join(', '), sizes=Object.entries(one.sizes||{}).sort((a,b)=>b[1]-a[1]).map(([said,k])=>`${k} of ${said}`).join('; ');
       const name=one.kind==='closed'?`${one.runs} ${one.runs===1?one.name:SURFACES_MANY[one.name]||one.name}${one.faces==='triangles'?' of triangles':''}`:`${one.runs} ${one.kind==='apart'?'as '+one.name:one.name}`;
       row.append(el('span',{class:one.kind==='closed'||one.kind==='apart'?'dex-chip good':'dex-chip','data-surface':one.name,title:`from ${starts}${sizes?`; steps: ${sizes}`:''}`},name,one.betti?el('small',{class:'muted'},` Betti ${one.betti.join(' ')}`):''),' '); });
+    if(size.probes) row.append(el('span',{class:'muted','data-surfaces-read':''},`the probes read ${window.GSD_SYSTEM.sheetsRead(size.probes)}`));
     line.append(row); });
   if(found.left) line.append(el('span',{class:'muted'},`${found.left} more being read`));
   return line;
@@ -419,7 +421,7 @@ function placeBlock(law,campaign,again=false){
     else if(!p.unclassed) classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine,el('div',{class:'candidate-place-line',id:'lawScoreLine'},...scoreLine(LAW_NOW.score,numbered==null)));
     for(const note of p.notes||[]) box.append(el('div',{class:'candidate-place-line law-note','data-law-note':note.kind,title:note.by||''},el('b',{},'noted'),`: ${note.kind}: ${note.seen}`,note.status?el('span',{class:'muted'},` \u00b7 ${note.status}`):''));
-    const surfaces=surfacesLine(p.surfaces); if(surfaces) box.append(surfaces);
+    const surfaces=surfacesLine(p.surfaces); if(surfaces) box.append(surfaces); if(window.GSD_BADGE&&p.surfaces) window.GSD_BADGE.tell(law,p.surfaces);
     if(p.surfaces&&p.surfaces.left&&!SURFACES_AGAIN){ SURFACES_AGAIN=setTimeout(()=>{ SURFACES_AGAIN=0; load(); },1500); }
     if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
       if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
@@ -1958,8 +1960,8 @@ function lawDynamicsOf(c,d){
     sweeps:given.sweeps!=null?given.sweeps:dyn.sweeps, cooling:given.cooling||dyn.cooling||null,
     init:given.init||((c||{}).spec||{}).init};
 }
-function lawMakeup(spec,exact,name){ const grammar=window.GSD_TERMS, badge=window.GSD_BADGE, terms=(spec||{}).terms||[], safe=v=>String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  return `${badge&&terms.length?`<div class="law-makeup-badge">${badge.html(spec,{title:name})}</div>`:''}<div class="law-makeup-words"><div class="candidate-composition-summary">Hamiltonian composition \u00b7 ${grammar.summary(terms)}</div>${badge?'':grammar.html(terms)}${exact?`<div class="candidate-exact-law">${safe(exact)}</div>`:''}</div>`; }
+function lawMakeup(spec,exact,name,law){ const grammar=window.GSD_TERMS, badge=window.GSD_BADGE, terms=(spec||{}).terms||[], safe=v=>String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  return `${badge&&terms.length?`<div class="law-makeup-badge">${badge.html(spec,{title:name,law})}</div>`:''}<div class="law-makeup-words"><div class="candidate-composition-summary">Hamiltonian composition \u00b7 ${grammar.summary(terms)}</div>${badge?'':grammar.html(terms)}${exact?`<div class="candidate-exact-law">${safe(exact)}</div>`:''}</div>`; }
 function lawDynamicsBlock(c,d){
   const x=lawDynamicsOf(c,d), pc=v=>`${(100*v).toFixed(1)}%`, num=v=>(v==null||!isFinite(+v))?'\u2013':String(+(+v).toPrecision(6));
   const rows=[];
@@ -2181,7 +2183,7 @@ async function dexOnlyView(id,root){
       mine.length?`run here to N=${placeNumber(Math.max(...mine.map(g=>+g.to_n||0)))}, read in the dex to N=${placeNumber(p.to_n)}`:`not run in this folder: read in the dex to N=${placeNumber(p.to_n)}`,
       (p.codes||[]).length>1||((p.codes||[])[0]&&(p.codes||[])[0]!==name)?`its codes ${(p.codes||[]).join(', ')}`:null].filter(Boolean).join(' \u00b7 ');
     const grammar=window.GSD_TERMS, spec=p.spec||{};
-    if(grammar&&(spec.terms||[]).length) terms.innerHTML=lawMakeup(spec,null,name);
+    if(grammar&&(spec.terms||[]).length) terms.innerHTML=lawMakeup(spec,null,name,LAW_BADGE.law=id);
     if(spec.dynamics) (terms.lastElementChild||terms).append(lawDynamicsBlock({spec,regime:spec.dynamics.zero_temperature?'zero_temperature':'equilibrium'},{}));
     return p; }));
   await Promise.allSettled(waits);
@@ -2247,7 +2249,7 @@ async function candidateView(id,into=null){
   const beforeIdentity=app; app.append(identityFold); app=identityFold;
   if(lawIdentity) app.append(lawIdentity);
   const grammar=window.GSD_TERMS;
-  if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=lawMakeup(c.spec,c.law,name); (composition.lastElementChild||composition).append(lawDynamicsBlock(c,d)); app.append(composition); }
+  if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=lawMakeup(c.spec,c.law,name,LAW_BADGE.law=c.candidate_id); (composition.lastElementChild||composition).append(lawDynamicsBlock(c,d)); app.append(composition); }
   else app.append(el('p',{class:'law'},c.law),lawDynamicsBlock(c,d));
   app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||''),!!into));
   app=beforeIdentity;

@@ -16,8 +16,8 @@ PIECES, DOUBLINGS_BACK, A_DOUBLING, ROUNDS, A_ROUND, FIGURES = 32, 10, 4, 24, 12
 SLOWEST, SURE, DRAWS, SAME = 0.25, 0.9, 4000, 1e-6
 SEARCH_SEEDS, SURE_SEEDS = 0, 1 << 20
 WALK, PROFILES, SURELY, DONE, NOT_THERE = "the steady temperatures", "the profiles", "on fresh seeds", "done", "no temperature brings it there"
-PLAN = {"walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
-        "profiles": {"rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
+PLAN = {"far": 3.0, "walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
+        "profiles": {"few": 4, "rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
         "bars": {"there": 0.9, "held": 0.9, "faster": 1.1, "p_below": 0.05}}
 SAID = ("a law's temperature is part of it, and it decides how soon its graph comes to its final form and whether it stays there. Steady temperatures are tried first, from the law's own outwards for as long as it gets better, then finer round the best; a temperature counts only where nine seeds in ten come to the "
         "final form and stand on it for nine tenths of as long again. Then temperatures that change along the run, drawn round the best steady one: cooled evenly, by equal factors, by the same step at every doubling of the sweeps, in one step, or again and again in longer rounds, and some of them warmed instead; the slower "
@@ -163,6 +163,16 @@ def told(rows: list[dict], *, sure: bool = False) -> dict:
     return out
 
 
+def still_to_wait(rows: list[dict], shares=(0.0, 0.1, 0.25, 0.5, 0.75, 0.9), draws: int = 1000) -> list[dict]:
+    times, _there = times_of(rows)
+    draw, out = np.random.default_rng(1), []
+    for share in shares:
+        waited = float(np.quantile(times, share)) if share else 0.0
+        rest = times[times > waited] - waited
+        out.append({"share": share, "waited": waited, "seeds": len(rest), "rest": float(rest.mean()), "in": interval(rest[draw.integers(len(rest), size=(draws, len(rest)))].mean(axis=1))})
+    return out
+
+
 def serves(found: dict, bars: dict) -> bool:
     return found["there"] >= bars["there"] * found["seeds"] and found["held"] is not None and found["held"] >= bars["held"]
 
@@ -230,9 +240,13 @@ class Search:
     def longest(self, best: float | None) -> float:
         return self.plan["longest"] if best is None else min(self.plan["longest"], self.plan["late"] * best)
 
-    def look(self, beta: float, seeds: int, best: float | None) -> dict | None:
+    def hopeless(self, few: list[dict], typical: float | None) -> bool:
+        found = told(few)
+        return not serves(found, {"there": 0.5, "held": 0.5}) or (typical is not None and found["typical"] > self.plan["far"] * typical)
+
+    def look(self, beta: float, seeds: int, best: float | None, typical: float | None = None) -> dict | None:
         few = self.ask(steady(beta), min(seeds, self.plan["walk"]["few"]), self.longest(best))
-        if few is None or not any(row["first"] is not None for row in few):
+        if few is None or self.hopeless(few, typical):
             return None if few is None else told(few)
         rows = self.ask(steady(beta), seeds, self.longest(best))
         return None if rows is None else told(rows)
@@ -246,12 +260,13 @@ class Search:
         cost = lambda beta: found[beta]["slow"] if serves(found[beta], bars) else math.inf
         best = lambda: min(found, key=cost)
         shortest = lambda: min((cost(beta) for beta in found), default=math.inf)
+        limits = lambda: (shortest(), found[best()]["typical"]) if math.isfinite(shortest()) else (None, None)
         room = self.own * rule["step"]
         for way in (-1, 1):
             at, waits = 1, False
             while at <= rule["steps"]:
                 beta = rounded(self.own + way * at * room)
-                here = self.look(beta, rule["seeds"], shortest() if math.isfinite(shortest()) else None)
+                here = self.look(beta, rule["seeds"], *limits())
                 if here is None:
                     waits = True
                     break
@@ -265,17 +280,23 @@ class Search:
             self.phase = NOT_THERE
             return None
         for halving in range(1, rule["halvings"] + 1):
-            middle, limit = best(), shortest()
+            middle = best()
             near = [rounded(middle + way * room / 2 ** halving) for way in (-1, 1)]
-            looked = {beta: self.look(beta, rule["more"], limit) for beta in (*near, middle)}
+            looked = {beta: self.look(beta, rule["more"], *limits()) for beta in (*near, middle)}
             if None in looked.values():
                 return None
             found.update(looked)
         return best(), found
 
-    def raced(self, best: dict, slow: float) -> list[dict] | None:
+    def raced(self, best: dict, slow: float, typical: float) -> list[dict] | None:
         field, longest = drawn_profiles(best, slow, self.plan, self.carried), self.longest(slow)
-        rungs = self.plan["profiles"]["rungs"]
+        rungs, few = self.plan["profiles"]["rungs"], self.plan["profiles"]["few"]
+        looked = {name_of(profile): self.ask(profile, min(few, rungs[0][1]), longest) for profile in field}
+        if None in looked.values():
+            return None
+        lost = [profile for profile in field if self.hopeless(looked[name_of(profile)], typical)]
+        self.card["left_at_once"] = [name_of(profile) for profile in lost]
+        field = [profile for profile in field if profile not in lost] or field
         for place, (_count, seeds) in enumerate(rungs):
             held = {name_of(profile): self.ask(profile, seeds, longest) for profile in field}
             if None in held.values():
@@ -301,7 +322,7 @@ class Search:
         best, slow = steady(beta), found[beta]["slow"]
         self.card = {"steady": best, "walk": {f"{at:g}": found[at] for at in sorted(found)}}
         self.phase = PROFILES
-        ranked = self.raced(best, slow)
+        ranked = self.raced(best, slow, found[beta]["typical"])
         if ranked is None:
             return self.told()
         self.phase, first = SURELY, ranked[0]
@@ -321,4 +342,4 @@ class Search:
 
 
 __all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "by_arm", "drawn_profiles",
-           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "times_of", "told"]
+           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "still_to_wait", "times_of", "told"]

@@ -53,6 +53,13 @@ def with_its_surfaces(repo, found: dict, law: str) -> dict:
     return found if said is None else dict(found, surfaces=said)
 
 
+def surfaces_of_the_folder(repo) -> dict:
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.operations import surfaces
+    root = blobs_of(folder_root())
+    return surfaces.of_folder(repo, None if root is None else BlobStore.reader(root), folder=str(root))
+
+
 def dex_reading(repo) -> dict:
     from graph_scale_dynamics.operations import central_work, dex
     root = folder_root()
@@ -310,10 +317,10 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                      ["api", "focus", "dex-laws"], ["api", "focus", "fold"], ["api", "focus", "landscape"], ["api", "focus", "film"],
                      ["api", "focus", "classes"], ["api", "focus", "class"], ["api", "focus", "class-films"], ["api", "focus", "dex-progress"],
                      ["api", "focus", "engines"], ["api", "focus", "craft"], ["api", "focus", "craft-check"], ["api", "focus", "to-the-end"],
-                     ["api", "focus", "own-films"], ["api", "focus", "law-edges"], ["api", "focus", "run"]):
+                     ["api", "focus", "own-films"], ["api", "focus", "law-edges"], ["api", "focus", "surfaces"], ["api", "focus", "run"]):
         return handler._json({"error": "use /api/focus, /api/focus/top, /api/focus/law, /api/focus/law-now, /api/focus/dex-law, "
                                        "/api/focus/dex-laws, /api/focus/landscape, /api/focus/film, /api/focus/fold, /api/focus/classes, "
-                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/law-edges, /api/focus/run, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
+                                       "/api/focus/class, /api/focus/class-films, /api/focus/engines, /api/focus/craft, /api/focus/craft-check, /api/focus/own-films, /api/focus/law-edges, /api/focus/surfaces, /api/focus/run, /api/focus/to-the-end or /api/focus/dex-progress"}, 404)
     asked = parse_qs(urlparse(handler.path).query)
     try:
         with Repo(db_path) as repo:
@@ -339,6 +346,8 @@ def get(handler, db_path: str, parts: list[str]) -> None:
             if parts[-1] == "law-edges":
                 from graph_scale_dynamics.operations import law_edges
                 return handler._json(law_edges.shown(repo))
+            if parts[-1] == "surfaces":
+                return handler._json(surfaces_of_the_folder(repo))
             if parts[-1] == "run":
                 from graph_scale_dynamics.operations import run_window
                 return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder(), have=(asked.get("have") or [None])[0]))

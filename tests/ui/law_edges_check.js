@@ -30,6 +30,7 @@ const [uiDir, answerPath, picture] = process.argv.slice(2);
       .replace(/__GSD_HOME_HREF__/g, '/').replace(/__GSD_DEV_MODE__/g, 'false');
     const answers = JSON.parse(fs.readFileSync(answerPath, 'utf8'));
     for (const [name, answer] of Object.entries(answers)) {
+      const { from = '/api/focus/law-edges', box = 'dexEdgesBox', inside = 'dexEdges' } = answer;
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       page.on('pageerror', (error) => failures.push(`${name}, an error in the page: ${String(error.message || error).slice(0, 200)}`));
       await page.route('**/*', async (route) => {
@@ -39,15 +40,15 @@ const [uiDir, answerPath, picture] = process.argv.slice(2);
         if (url.pathname.startsWith('/assets/') && fs.existsSync(file)) return route.fulfill({ path: file });
         if (!url.pathname.startsWith('/api/')) return route.fulfill({ contentType: 'text/html', body: html });
         if (url.pathname === '/api/events') return route.abort();
-        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(url.pathname === '/api/focus/law-edges' ? answer.given : {}) });
+        return route.fulfill({ contentType: 'application/json', body: JSON.stringify(url.pathname === from ? answer.given : {}) });
       });
       await page.goto('http://gsd.test/dex');
       if (answer.hidden) await page.waitForTimeout(2500);
-      else await page.waitForSelector('#dexEdgesBox:not([hidden])', { timeout: 15000 });
-      expect(await page.evaluate(() => document.getElementById('dexEdgesBox').hidden) === Boolean(answer.hidden), `${name}: the box is ${answer.hidden ? 'shown' : 'hidden'}`);
-      const text = (await page.evaluate(() => document.getElementById('dexEdges').innerText)).replace(/\s+/g, ' ');
+      else await page.waitForSelector(`#${box}:not([hidden])`, { timeout: 15000 });
+      expect(await page.evaluate((id) => document.getElementById(id).hidden, box) === Boolean(answer.hidden), `${name}: the box is ${answer.hidden ? 'shown' : 'hidden'}`);
+      const text = (await page.evaluate((id) => document.getElementById(id).innerText, inside)).replace(/\s+/g, ' ');
       for (const said of answer.says) expect(text.includes(said), `${name}: no "${said}" in: ${text.slice(0, 1500)}`);
-      if (picture && !answer.hidden) await (await page.$('#dexEdgesBox')).screenshot({ path: `${picture}_${name}.png` });
+      if (picture && !answer.hidden) await (await page.$(`#${box}`)).screenshot({ path: `${picture}_${name}.png` });
       await page.close();
     }
   } finally {
