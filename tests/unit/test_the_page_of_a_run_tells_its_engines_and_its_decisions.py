@@ -58,7 +58,7 @@ def test_the_words_a_run_leaves_of_what_still_changed_are_told_a_node_and_in_pla
     both = settled.reading(course(lambda at: 3.0 * at, lambda at: 400 - at), 10)["moving"]
     assert [words.split(" by ")[0] for words in W.still_moving(list(reversed(both)), 10)] == ["its energy rose", next(words for words in W.still_moving(both, 10) if "links" in words)] and "it lost" in " ".join(W.still_moving(both, 10))
     row = {"passed": False, "failures": [{"code": "ESS", "detail": "the chain from empty's effective samples 4.19 < 16"}, {"code": "DRIFT", "detail": "persistent late energy drift in the chain from empty: 9 of its own errors"}]}
-    assert W.why_of(row, 64) == "too little to tell by yet: its course counts as 4.2 independent readings, and it takes 16; its energy still drifts"
+    assert W.why_of(row, 64) == "too little to tell yet: its course counts as 4.2 independent readings, and it takes 16; its energy still drifts"
     assert W.why_of({"passed": True, "certificate": {"settled": {"empty": {"settled": True, "how": "lowest"}}}}, 64) == W.HOW["lowest"]
 
 

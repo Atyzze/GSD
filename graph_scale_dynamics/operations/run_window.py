@@ -225,7 +225,7 @@ def why_of(row: dict, n: int) -> str:
     for failure in row.get("failures") or []:
         told = str(failure.get("detail") or failure.get("code"))
         few = TOO_FEW.search(told)
-        said.append(f"too little to tell by yet: its course counts as {float(few[1]):.2g} independent readings, and it takes {float(few[2]):g}" if few else "its energy still drifts" if "late energy drift" in told else told)
+        said.append(f"too little to tell yet: its course counts as {float(few[1]):.2g} independent readings, and it takes {float(few[2]):g}" if few else "its energy still drifts" if "late energy drift" in told else told)
     return "; ".join(dict.fromkeys(said))
 
 
