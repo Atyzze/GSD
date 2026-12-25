@@ -73,12 +73,12 @@ def test_what_is_held_after_every_change_is_what_a_fresh_count_gives(n, seed, sw
 
 def test_a_run_cut_anywhere_and_begun_again_is_the_same_run():
     whole = L.run(BABE, 100, [], 7, moves_to=1e18, most=2600, log=True, marks=[5.0, 3000.0, 3e6])
-    late, first = 0, {"edges": [], "last": 0.0, "log": []}
-    for most in (300, 700, 900, 1, 1, 598, 100):
+    late, first, pieces = 0, {"edges": [], "last": 0.0, "log": []}, (300, 700, *(2,) * 700, 200)
+    for most in pieces:
         part = L.run(BABE, 100, first["edges"], 7, moves_to=1e18, most=most, last=first["last"], log=True)
         L.let_go()
         first, late = {"edges": part["edges"], "last": part["last"], "log": first["log"] + part["log"]}, late + part["late"]
-    assert 0 < late < 7 and whole["log"] == first["log"] and (whole["edges"] == first["edges"]).all()
+    assert 100 < late < len(pieces) - 100 and whole["log"] == first["log"] and (whole["edges"] == first["edges"]).all()
     for row in whole["seen"]:
         assert row["energy_change"] == sum(change for when, change, _who in whole["log"] if when <= row["moves"])
 
