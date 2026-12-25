@@ -152,6 +152,26 @@ def test_a_node_holds_eight_links_and_a_graph_with_more_is_not_begun():
     assert D.covers(BABE, 1 << 20) and not D.covers(BABE, D.LARGEST + 1)
 
 
+@NEEDS_IT
+def test_a_graph_that_cannot_move_is_at_rest_as_in_the_quiet_engine():
+    law = copy.deepcopy(BABE)
+    law["dynamics"]["zero_temperature"] = True
+    for n, seed in ((10, 3), (24, 4)):
+        made = D.run(law, n, [], seed, moves_to=1e18)
+        known = Q.run(law, n, [tuple(pair) for pair in made["edges"].tolist()], seed, moves_to=1e18, most=1)
+        assert (made["ended"], made["drawn"]["whole_lists"]) == ("at_rest", 1) and (known["ended"], known["events"]) == ("at_rest", 0)
+
+
+@NEEDS_IT
+def test_where_nearly_everything_is_refused_a_change_is_drawn_from_the_list_of_all_moves():
+    old = D.run(BABE, 32, [], 1, moves_to=32 * 64000.0)
+    given = {"moves_to": 1e18, "last": old["last"], "log": True}
+    whole = D.run(BABE, 32, old["edges"], 1, most=60, check=True, **given)
+    assert whole["events"] == 60 and whole["kept"]["whole_lists"] > 0
+    cut = D.run(BABE, 32, old["edges"], 1, most=30, **given)
+    assert cut["log"] + D.run(BABE, 32, cut["edges"], 1, **{**given, "last": cut["last"]}, most=30)["log"] == whole["log"]
+
+
 def _energy(n, edges):
     near = [set() for _ in range(n)]
     for a, b in edges:
