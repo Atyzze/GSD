@@ -76,6 +76,10 @@ def test_a_pace_that_swings_widens_the_give_or_take_and_a_steady_one_does_not():
     assert calm["within_seconds"] == blind["within_seconds"] and wild["within_seconds"] / wild["left_seconds"] > 2 * calm["within_seconds"] / calm["left_seconds"], (calm, wild, blind)
 
 
+def test_what_the_page_s_answer_says_of_itself_is_filled_in():
+    assert W.SAID.endswith(D.SAID) and "{" not in W.SAID + D.SAID, W.SAID
+
+
 def test_the_give_or_take_never_promises_the_second():
     last = D.told(_rows([(1_000_000, 100.0), (2_000_000, 200.0)]), 3_960_000, 396.0, 4_000_000)
     assert abs(last["left_seconds"] - 4.0) < 0.1 and last["within_seconds"] == D.SECONDS_AT_LEAST == 10.0, last
