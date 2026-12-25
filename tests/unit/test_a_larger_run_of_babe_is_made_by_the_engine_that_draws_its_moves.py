@@ -50,6 +50,24 @@ def test_a_run_cut_anywhere_is_the_same_run(n, sweeps):
     assert _told(part) == _told(whole)
 
 
+def test_a_run_with_a_limit_of_work_as_a_study_s_runs_have_is_drawn_too_and_ends_and_goes_on_at_it():
+    weights, drew = [241, 1889, 0, 10, 19, 39], []
+    for n, sweeps in ((256, 6_000), (300, 6_000), (1100, 2_500)):
+        whole, checkpoint, stops = _run(n, 7, sweeps), None, 0
+        P.SPENT.begin()
+        assert _told(_run(n, 7, sweeps, work_budget=2 ** 60, work_weights=weights)) == _told(whole)
+        drew.append(P.SPENT.said()["quiet"].get(P.made_with(D.CONTRACT), {}).get("changes", 0) > 100)
+        while True:
+            made = _run(n, 7, sweeps, checkpoint, work_budget=241 * n * sweeps * (stops + 1) // 9 + 1, work_weights=weights)
+            checkpoint = made["sampling_checkpoint"]
+            if not made.get("stopped"):
+                break
+            stops += 1
+            assert made["termination"]["reason"] == "work_budget"
+        assert stops >= 4 and _told(made) == _told(whole)
+    assert drew == [True] * 3
+
+
 def test_a_run_stopped_by_its_file_goes_on_as_if_it_had_not_been(tmp_path):
     whole, stop = _run(300, 9, 6_000), tmp_path / "stop"
     begun = _run(300, 9, 3_000)

@@ -78,7 +78,7 @@ def pairs(edges) -> list[tuple[int, int]]:
     return [(a, b) if a < b else (b, a) for a, b in np.asarray(edges).reshape(-1, 2).tolist()]
 
 
-def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, points, stop_file, enforce_limits, arm):
+def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, points, stop_file, enforce_limits, arm, work_room=None, work_weights=None):
     n, spec, key = int(ctx.n), ctx.candidate_spec, P.key_of(rng)
     course = P.Course(ctx, phase.runner, held["trajectory"], stop_file)
     energy, last, peak = held["energy"], int(stands["last"]), held["peak"]
@@ -109,6 +109,9 @@ def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, p
         kept.update(move=move, edges=listed, energy=energy, peak=peak, last=last)
         since = Since()
 
+    def spent(move: int) -> int:
+        return held["spent"] + int(work_weights[0]) * (move + 1 - at)
+
     mark = min(from_ + every * (-(-(at - from_) // every)), to - 1)
     while ended is None and mark < to:
         if stop_file is not None and os.path.exists(stop_file):
@@ -124,6 +127,8 @@ def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, p
             edges, energy, last = made["edges"], energy + made["energy_change"], int(made["last"])
         if made["ended"] in ("target", "at_rest"):
             recorded(mark)
+            if work_room is not None and mark < to - 1 and spent(mark) >= int(work_room):
+                ended = {"reason": "work_budget", "at_move": mark, "units": spent(mark)}
             mark = min(from_ + every * ((mark - from_) // every + 1), to - 1) if mark < to - 1 else to
         elif made["ended"] == "mean_degree_cap":
             recorded(last - 1)
@@ -134,6 +139,7 @@ def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, p
             break
     done = kept["move"] + 1
     attempted, proposed, accepted = counts(done)
+    held["spent"] = held["spent"] if work_room is None else spent(kept["move"])
     whole.counted(part, stands["shares"], stands["look"], at, done)
     now = set(kept["edges"])
     held.update(state=course.state(kept["edges"], held["state"]), energy=kept["energy"], attempted=attempted, proposed=proposed, accepted=accepted, peak=kept["peak"],

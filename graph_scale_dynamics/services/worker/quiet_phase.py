@@ -281,7 +281,7 @@ class QuietPhase:
     def __call__(self, ctx, rng, state, energy, points, *, start_move=0, attempted=None, proposed=None, accepted=None, trajectory=None, late_change=None, peak_edge_count=None, late_from_move=None,
                  enforce_limits=False, segment_start=None, stop_file=None, accounting=None, work_room=None, work_weights=None):
         begin, total, start = start_move if segment_start is None else int(segment_start), int(ctx.total_moves), int(start_move)
-        if start >= total or not covers(ctx, self.contract) or work_room is not None and int(ctx.n) > LARGEST:
+        if start >= total or not covers(ctx, self.contract):
             return self.runner(ctx, rng, state, energy, points, start_move=start_move, attempted=attempted, proposed=proposed, accepted=accepted, trajectory=trajectory, late_change=late_change,
                                peak_edge_count=peak_edge_count, late_from_move=late_from_move, enforce_limits=enforce_limits, segment_start=segment_start, stop_file=stop_file, accounting=accounting,
                                **({} if work_room is None else {"work_room": work_room, "work_weights": work_weights}))
@@ -345,12 +345,10 @@ class QuietPhase:
             return None, False
         return {"at": at, "look": at, "since": at if stands is None else stands["since"], "last": at if stands is None else stands["last"], "shares": shares_of(ctx, edges)}, False
 
-    def _drawn(self, part: dict, stands: dict, *, work_room, work_weights, **given):
+    def _drawn(self, part: dict, stands: dict, **given):
         from graph_scale_dynamics.services.worker import drawn_stretches
-        if work_room is not None:
-            return self._without_refusals(part, stands, work_room=work_room, work_weights=work_weights, **given)
         ended, stands, left = drawn_stretches.stretch(self, part, stands, **given)
-        return self._without_refusals(part, stands, work_room=None, work_weights=work_weights, **{**given, "at": int(stands["at"]), "arm": None}) if left else (ended, stands)
+        return self._without_refusals(part, stands, **{**given, "at": int(stands["at"]), "arm": None}) if left else (ended, stands)
 
     def _by_lists(self, part: dict, stands: dict, **given):
         ended, stands = self._without_refusals(part, stands, **given)
@@ -387,7 +385,7 @@ class QuietPhase:
 
         tally, listed, over_to_draws = E._counter(), int(stands.get("listed", 0)), False
         weighed = None
-        if stands.get("by") == "lists" and work_room is None:
+        if stands.get("by") == "lists":
             from graph_scale_dynamics.services.worker import drawn_stretches as weighed
 
         def counts(done: int) -> tuple:
