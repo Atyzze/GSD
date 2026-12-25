@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1150
+# Handoff: the state of GSD at build 1151
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.
@@ -11,20 +11,20 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **Next are the laws that fold sheets**, `a283415b` and the operator's own `ad81c988`: made faster first, then mapped whole, no dex and no blind draw before that (their word of 2026-12-24 15:45 and 17:09; `docs/agent/NEXT_BUILD.md`). 203's runs go over to the sheet engine at their first look (`gsd-quiet-phase-2`, 1150): a run of `a283415b` at N=64 takes 1 to 2 seconds of a core.
 - **The sheet engine makes the quiet stretches from 1149** (`services/worker/quiet_engines.py`), to 256 nodes, on a processor with AVX-512, the quiet engine's runs to the bit; every run compares the two over its first 24 changes and says in its record where it fell back.
 - **Study 203 is committed at 1150 and waits for its start**: the dex maps a law by itself (`operations/law_edges.py`, `research/edges_of_a_law.py`): its own seeds say what it does, each parameter is moved until that is lost, then the fastest law between those edges is looked for (the operator, 2026-12-24 22:22). Any law's file in `import/` is mapped, one after the other. No other study asks for it.
-- **Study 202 is committed at 1148 and waits for its start**: `a283415b` alone on 64 seeds from every start at N=64 and 256, three on to 1,024 (`docs/build_notes/BUILD1148_NOTES.md`). Made by sessions of their own (`docs/agent/briefs/SIDE_BY_SIDE.md`), each going in by a build of the session that merges: the operator's work first and `blob.zip` (176, 181, ready), the race (179).
+- **Study 202 is committed at 1148 and waits for its start**: `a283415b` alone on 64 seeds from every start at N=64 and 256, three on to 1,024 (`docs/build_notes/BUILD1148_NOTES.md`). From 1151 the operator's work goes first, the newest first, one run can be paused, gone on with or ended by hand, and every stop writes the unfinished runs as `export/blob_...zip` (`docs/OPERATIONS.md`, "Your work first").
 - **Study 201 runs since 2026-12-24 13:38** (1146); its log of 16:28 is read in 1147's notes: its dex check stood still from 14:00, first by a fault of how long runs share (mended at 1147), then by a law pressed for. It is 200 with `limits.quiet_phase`. To N=1,024 a run makes no refused move while nearly all would be refused (`services/worker/quiet_phase.py`), and none ends for standing still above the lowest energy of its law (`docs/ARCHITECTURE.md`, "The quiet phase").
 - **Study 200 runs since 2026-12-24 07:40** (1145): 199's rules and dex check, each seed one run to its own end (`scheduling/one_run.py`); long runs share a quarter of the workers while anything else can be taken. Known of it: it ends about one in fifteen of `a283415b`'s seeds at N=64 too early.
 - **Before it**: 199 (1144) had 198's draw and dex check with no budget; 198 (1139) is stopped, its log read at 1145; 197 was never started; 196 closed on 2026-12-23 on its only bundle (`docs/agent/past/STUDY_196_READING.md`); 195 ended and holds its eight bars
   (`study_195_reading.json`): 754 dex laws run again, none differing from its record. Builds 1133 to 1142: `docs/HISTORY.md`.
 - **Another session studies the dex** and sends new files by pull requests that are not builds (`CLAUDE.md`, "Several workers, one repository", item 7): list the open ones before a piece of work and before a gate. It has shown that one run says exactly for which other laws it stands
   (`docs/roadmap/science/known_before_it_runs.md`); what the fleet would need for that waits on two words of the operator.
-- **What waits on the operator**: to start 203 (and 202); to say whether 169's race runs in the sandbox, about 4 core hours (their fixed-link model beside the lattice law, a draft that adds four files). The second sampler, the heat bath, is 166 and is in the tree since 1143.
+- **What waits on the operator**: to start 203 (and 202); to say whether the race of their fixed-link model beside the lattice law is run, about 4 core hours (`research/fixed_links.py`, in the tree from 1151, not run). The second sampler, the heat bath, is 166 and is in the tree since 1143.
 
 ## What a new context must know of the last ten builds
 
 - **A job is one start** (1123): one law, size, start and seed, with its own certificate, budget, length and ending. A seed is its starts joined where it is read
   (`observability/seed_of_starts.py`); whether two starts agree is a reading and stops nothing.
-- **A free slot takes**, in order: a seed pressed for, a film, a law pushed, a dex read in, the blind draw (`scheduling/work_groups.py`).
+- **A free slot takes**, in order: what the operator started, the newest first (a press, a push, a file in `import/`; 1151), a chain carried on, a run of a law's edges, a film, a dex read in, the blind draw (`scheduling/work_groups.py`).
 - **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
 - **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
   the dex's work is `/dex/work`.
