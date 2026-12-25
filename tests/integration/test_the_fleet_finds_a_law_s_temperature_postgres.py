@@ -30,11 +30,13 @@ def folder(isolated_postgres_schema, monkeypatch):
     from graph_scale_dynamics.operations import limit_sweeps, names, study_map, temperature_profiles
     from graph_scale_dynamics.operations import study_design as SD
     from graph_scale_dynamics.research import race
+    from graph_scale_dynamics.research import temperature_profile as T
     from graph_scale_dynamics.research import temperature_search as S
     init_db(isolated_postgres_schema.dsn)
     for held in (limit_sweeps, temperature_profiles):
         monkeypatch.setattr(held, "_SEEN", {})
     monkeypatch.setattr(temperature_profiles, "LOOKED_EVERY_SECONDS", 0.0)
+    monkeypatch.setattr(T, "AT_LEAST", 6)
     plan = S.plan_of
     monkeypatch.setattr(S, "plan_of", lambda n, more=None: plan(n, S.merged(SMALL, more or {})))
     with Repo(isolated_postgres_schema.dsn) as repo:
@@ -81,8 +83,10 @@ def test_a_law_goes_from_nothing_to_its_profile_at_both_sizes_and_a_law_with_non
     assert _until_done(repo) > 60 and TP.owed(repo) == []
     found = TP.readings(repo)
     assert [card["n"] for card in found[one]["sizes"]] == [64, 256] and all(card["phase"] == T.DONE and abs(card["steady"]["to_beta"] - 3.4) <= 0.26 for card in found[one]["sizes"])
+    assert abs(found[one]["with_size"]["slow"]["plus_log_N"]["rate"]) < 0.3 and found[two]["with_size"] is None, "the same temperature is best at both sizes here"
     assert found[two]["sizes"][0]["phase"] == "refused" and "zero temperature" in found[two]["sizes"][0]["why"]
     shown = TP.shown(repo, one)
+    assert "none of which was run" in shown["with_size_words"]
     assert shown["status"] == "done" and all("times sooner than at beta 4 as drawn" in size["words"] for size in shown["sizes"])
     rows = [json.loads(row["metadata_json"]).get("rows") or [] for row in repo.conn.execute("SELECT metadata_json FROM auxiliary_attempts WHERE work_kind='temperature'").fetchall()]
     named = [(row["n"], row["arm"], row["seed"], row["longest"]) for held in rows for row in held]

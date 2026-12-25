@@ -115,7 +115,7 @@ def stands(repo, law: str, spec: dict) -> dict:
         cards.append(card)
         if card["phase"] != T.DONE:
             break
-    return {"card": None, "cards": cards, "asks": []}
+    return {"card": None, "cards": cards, "asks": [], "with_size": T.with_size([card["n"] for card in cards if card["phase"] == T.DONE], S.latest(rows), T.PLAN["bars"])}
 
 
 def batch_of(found: dict) -> list[dict]:
@@ -140,9 +140,9 @@ def room(repo, share: float, slots: int) -> int:
     return max(1, int(share * slots)) - len(_rows(repo, None, RUNNING)) if share > 0 else 0
 
 
-def _written(repo, law: str, home: str, cards: list[dict]) -> None:
+def _written(repo, law: str, home: str, found: dict) -> None:
     from graph_scale_dynamics.research import temperature_profile as T
-    reading = {"contract": CONTRACT, "law": law, "made_utc": utc_now(), "sizes": cards}
+    reading = {"contract": CONTRACT, "law": law, "made_utc": utc_now(), "sizes": found["cards"], "with_size": found["with_size"]}
     repo.conn.execute("INSERT INTO auxiliary_attempts(auxiliary_attempt_id,campaign_id,candidate_id,work_kind,status,submitted_utc,finished_utc,metadata_json) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(auxiliary_attempt_id) DO NOTHING",
                       (card_id(law), home, law, WORK_KIND, DONE, utc_now(), utc_now(), json.dumps({"contract": CONTRACT, "made_as": T.CONTRACT, "reading": reading})))
     _SEEN.pop("owed", None)
@@ -163,7 +163,7 @@ def claim(repo, owner: str, *, slots: int, build: int | None = None, alive=_aliv
             continue
         found = stands(repo, law, spec)
         if found["card"] is None:
-            _written(repo, law, home, found["cards"])
+            _written(repo, law, home, found)
             continue
         asks = batch_of(found)
         if asks:
@@ -250,7 +250,7 @@ def shown(repo, law: str) -> dict:
     from graph_scale_dynamics.research import temperature_search as S
     reading = reading_of(repo, law)
     if reading is not None:
-        return {"contract": CONTRACT, "status": DONE, "said": SAID, "sizes": [dict(card, words=S.words(card)) for card in reading["sizes"]]}
+        return {"contract": CONTRACT, "status": DONE, "said": SAID, "sizes": [dict(card, words=S.words(card)) for card in reading["sizes"]], **({"with_size": reading["with_size"], "with_size_words": S.follows(reading["with_size"])} if reading.get("with_size") else {})}
     _home, spec = _spec(repo, law)
     rows = [one for row in _rows(repo, law, DONE, RUNNING) for one in _meta(row).get("rows") or []]
     return {"contract": CONTRACT, "status": RUNNING if rows else SUBMITTED if law in asked(repo) else None, "said": SAID, "runs": len(rows), "sizes": []} if spec is not None else {"contract": CONTRACT, "status": None, "said": SAID, "sizes": []}
