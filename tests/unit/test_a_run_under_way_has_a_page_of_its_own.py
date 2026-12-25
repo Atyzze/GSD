@@ -63,12 +63,17 @@ def _saved(side: int, name: str) -> dict:
     return {"edges": edges, "graph": name, "energy": -4.0 * side * side, "moves": 7 * side * side}
 
 
-def test_a_larger_graph_is_drawn_beside_the_page_and_sent_once(monkeypatch):
+def test_a_graph_shown_in_motion_is_sent_as_its_links_and_what_it_looks_like_and_only_once():
+    one = _saved(8, "small")
+    told = run_window.in_motion(one, 64, ("job-s", "small"), None, 4)
+    assert (told["drawn"], told["sweeps"], told["energy"], told["looks"], told["right"], told["same"]) == ("small", 7.0, -4.0, "torus", 1.0, False) and len(told["edges"]) == 128 and told["sheets"]["whole"]
+    again = run_window.in_motion(one, 64, ("job-s", "small"), "small", 4)
+    assert again["same"] is True and "edges" not in again and again["looks"] == "torus"
+
+
+def test_a_graph_too_large_to_move_is_drawn_beside_the_page_and_sent_once(monkeypatch):
     waiting = []
-    monkeypatch.setattr(run_window, "AT_ONCE", 100)
     monkeypatch.setattr(run_window, "drawn_beside", lambda saved, n, key, real=run_window.drawn_beside: real(saved, n, key, begin=waiting.append))
-    small = run_window.graph_of(_saved(8, "small"), 64, ("job-s", "small"), None)
-    assert len(small["place"]) == 64 and small["same"] is False and small["sheets"]["whole"] and not waiting, "a small one at once"
     one, two = (_saved(12, "one"), 144, ("job-l", "one")), (_saved(12, "two"), 144, ("job-l", "two"))
     first = run_window.graph_of(*one, None)
     assert first["none"] == run_window.DRAWING and "a torus" in first["sheets"]["said"] and run_window.graph_of(*one, None)["none"] and len(waiting) == 1, "asked for once"

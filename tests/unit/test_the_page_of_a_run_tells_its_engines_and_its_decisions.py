@@ -101,20 +101,12 @@ def _torus(side):
 def test_a_picture_goes_on_from_the_one_before_while_half_its_links_are_there_and_is_another_one_otherwise():
     edges, n = _torus(8), 64
     first = W.laid_after(edges, 0.0, n, None)
-    before = {"edges": edges, "place": first["place"], "turn": first["turn"]}
+    before = {"edges": edges, "place": first["place"]}
     near = np.array(sorted([*map(tuple, edges[:-2]), (0, 27), (5, 44)]), dtype=np.int64)
     then = W.laid_after(near, 0.0, n, before)
-    assert first["kept"] is None and then["kept"] == pytest.approx(126 / 128) and then["turn"] == 1
+    assert first["kept"] is None and then["kept"] == pytest.approx(126 / 128)
     moved = np.linalg.norm(then["place"] - first["place"], axis=1).mean()
     assert moved < 0.5 * np.linalg.norm(then["place"] - F.layouts([{"edges": near, "energy": 0.0, "sweeps": 1, "proposed": 1, "accepted": 0}], n)[0]["place"][::-1], axis=1).mean() and moved < 0.25
     other = np.array(sorted({tuple(sorted(pair)) for pair in np.random.RandomState(1).randint(0, n, (160, 2)).tolist() if pair[0] != pair[1]}), dtype=np.int64)
-    another = W.laid_after(other, 0.0, n, {"edges": near, "place": then["place"], "turn": 4})
-    assert another["kept"] < F.MORPH_KEPT and another["turn"] == 0
-
-
-def test_a_picture_stuck_in_a_worse_place_is_laid_out_anew_now_and_then(monkeypatch):
-    edges, n = _torus(8), 64
-    crumpled = {"edges": edges, "place": np.random.RandomState(3).uniform(-1, 1, (n, 2)), "turn": W.RELAID_EVERY - 1}
-    monkeypatch.setattr(F, "FOLLOW", 1)
-    follows, relaid = W.laid_after(edges, 0.0, n, dict(crumpled, turn=0)), W.laid_after(edges, 0.0, n, crumpled)
-    assert W.pulled(edges, relaid["place"]) < W.BETTER_BY * W.pulled(edges, follows["place"]) and relaid["kept"] == 1.0
+    another = W.laid_after(other, 0.0, n, {"edges": near, "place": then["place"]})
+    assert another["kept"] < F.MORPH_KEPT

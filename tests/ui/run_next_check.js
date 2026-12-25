@@ -12,8 +12,8 @@ function loadPlaywright() {
 const uiDir = process.argv[2], N = 1024, START = new Date('2026-12-25T15:00:00Z');
 const utc = (seconds) => new Date(+START + 1000 * seconds).toISOString().replace(/\.\d+Z$/, 'Z');
 const next = { sweeps: 134217728000, then: 268435456000, running: 1, since: { sweeps: 67108864000, seconds: 9600 }, gone_seconds: 6000, left_seconds: 4000, within_seconds: 400, picture: { sweeps: 1, left_seconds: 600, every_seconds: 600, with_the_decision: false } };
-const run = (more = {}, then = {}, savedAt = 0) => ({ job: 'j', law: 'a1'.repeat(32), name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: null, n: N, start: 'empty', seed: 5, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: utc(-20000), spent: { before: 0, since: utc(-16000) },
-  presses: { pause: { shown: true, why: null }, go_on: { shown: false, why: null }, end: { shown: true, why: null } }, lowest: -4, not_saved: null, graph: { none: 'its graph is being drawn' }, curves: null, engines: null, ended: null, videos: { kept: [], films: [] },
+const run = (more = {}, then = {}, savedAt = 0) => ({ job: 'j', law: 'a1'.repeat(32), name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: null, n: N, start: 'empty', seed: 5, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: utc(-20000), spent: { before: 0, since: utc(-16000) }, in_motion: false,
+  line: { press: null, first: false, but: null }, lowest: -4, not_saved: null, graph: { none: 'its graph is being drawn' }, curves: null, engines: null, ended: null, videos: { kept: [], films: [] },
   saved: { at: utc(savedAt), moves: 105416840533 * N, sweeps: 105416840533, seconds: 15600, energy: -3812, h: -3.7227, above: 0.2773, edges: 2048, mean_degree: 4, graph: 'g', video: 'v' },
   decisions: { rows: [{ sweeps: 67108864000, seconds: 9600, settled: false, running: 0, why: 'too little to tell yet' }], needs: 3, next: { ...next, ...then } }, ...more });
 
@@ -69,10 +69,10 @@ async function main() {
     expect(late > 40 - age + 3, `a picture reaches the page a little after it was saved, and that is reckoned with: ${late}, ${age}`);
     await page.close();
 
-    for (const [state, words] of [['waiting', 'of computing, once a worker is free'], ['paused', 'of computing, once it goes on']]) {
+    for (const [state, words] of [['waiting', 'of computing, once a worker is free'], ['paused', 'of computing, once it is started']]) {
       page = await opened(run({ state, spent: { before: 15600, since: null } }, {}, -1800)); was = await read(page); await go(page, 60);
       const stood = await read(page);
-      expect(was.left === '1 h 6 min' && stood.share === was.share && stood.left === was.left && was.said.includes(words) && was.kind.includes('held') && was.said.includes('The picture stands still till it runs again.') && !/ at \d\d:\d\d/.test(was.said), `${state} it stands, and names no hour: ${JSON.stringify([was, stood])}`);
+      expect(was.left === '1 h 6 min' && stood.share === was.share && stood.left === was.left && was.said.includes(words) && was.kind.includes('held') && !/picture/.test(was.said) && !/ at \d\d:\d\d/.test(was.said), `${state} it stands, and names no hour: ${JSON.stringify([was, stood])}`);
       await page.close();
     }
     page = await opened(run({ spent: { before: 15600, since: utc(-60) } }, {}, -1800)); was = await read(page);
