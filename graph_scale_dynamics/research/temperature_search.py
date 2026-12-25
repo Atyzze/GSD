@@ -31,6 +31,7 @@ def merged(plan: dict, more: dict) -> dict:
 
 
 def plan_of(n: int, more: dict | None = None) -> dict:
+    more = (more or {}).get(str(int(n)), {}) if any(str(key).isdigit() for key in more or {}) else more
     return merged(merged(T.PLAN, {} if int(n) <= SIZES[0] else LARGER), more or {})
 
 
@@ -59,7 +60,7 @@ def kept(path) -> list[dict]:
     if not path.is_file():
         return []
     whole = path.read_text(encoding="utf-8").split("\n")
-    return [json.loads(line) for line in whole[:-1] if line]
+    return [row for line in whole[:-1] if line and (row := json.loads(line))["contract"] in (T.ROW, T.STAYS)]
 
 
 def _one(job: tuple) -> dict:
@@ -100,7 +101,7 @@ def carried_over(cards: list[dict]) -> list[dict]:
 def search(spec: dict, n: int, path, *, cores: int, plan: dict | None = None, carried=(), say=None) -> dict:
     plan = plan_of(n, plan)
     while True:
-        looked = T.Search(float(spec["dynamics"]["beta"]), latest([row for row in kept(path) if row["n"] == n]), plan, carried=carried)
+        looked = T.Search(float(spec["dynamics"]["beta"]), latest([row for row in kept(path) if row["n"] == n and row["contract"] == T.ROW]), plan, carried=carried)
         card = looked.run()
         if not looked.asks:
             return dict(card, law=fingerprint(spec), n=n)
@@ -170,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     whole, study = parts.add_parser("queue"), parts.add_parser("map")
     whole.add_argument("law", nargs="+", help="the file a law's page saves")
     whole.add_argument("--n", type=int, action="append")
-    whole.add_argument("--plan", help="a json file with what differs from the plan written here")
+    whole.add_argument("--plan", help="a json file with what differs from the plan written here, for every size or under the size it is for")
     study.add_argument("--criterion", default=str(committed.path(CRITERION)))
     study.add_argument("--n", type=int)
     for part in (whole, study):
