@@ -150,10 +150,19 @@ def queue(files, folder, *, cores: int, sizes=SIZES, plan: dict | None = None, s
             say(f"{law[:8]} N={n}: " + words(card))
             if card["phase"] != T.DONE:
                 break
-        card = {"contract": CONTRACT, "law": law, "made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sizes": cards}
+        found = T.with_size([one["n"] for one in cards if one["phase"] == T.DONE], latest(kept(Path(folder) / f"{law[:16]}.jsonl")), T.PLAN["bars"])
+        if found is not None:
+            say(f"{law[:8]}: " + follows(found))
+        card = {"contract": CONTRACT, "law": law, "made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sizes": cards, "with_size": found}
         (Path(folder) / f"{law[:16]}_card.json").write_text(json.dumps(card, indent=1) + "\n", encoding="utf-8")
         out.append(card)
     return out
+
+
+def follows(found: dict) -> str:
+    line = found["slow"]["plus_log_N"]
+    return (f"the best steady temperature follows the size as beta {line['beta']:.2f} {line['rate']:+.2f} x ln(N/{found['slow']['at']}) ({line['rate_in'][0]:.2f} to {line['rate_in'][1]:.2f}), a line through N={', '.join(map(str, found['slow']['sizes']))}: "
+            + ", ".join(f"{said['beta']:.2f} at {int(n):,}" for n, said in list(line["says"].items())[:3]) + ", none of which was run")
 
 
 def words(card: dict) -> str:
@@ -186,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["CONTRACT", "CRITERION", "SAID", "SIZES", "carried_over", "kept", "latest", "law_in", "made", "mapped", "merged", "plan_of", "queue", "refused", "search", "words"]
+__all__ = ["CONTRACT", "CRITERION", "SAID", "SIZES", "carried_over", "follows", "kept", "latest", "law_in", "made", "mapped", "merged", "plan_of", "queue", "refused", "search", "words"]
 
 
 if __name__ == "__main__":

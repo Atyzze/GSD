@@ -17,7 +17,7 @@ def tag_of(stat: os.stat_result) -> str:
     return f'"{stat.st_size:x}-{stat.st_mtime_ns:x}"'
 
 
-def part_of(asked: str | None, size: int) -> tuple[int, int] | None:
+def part_of(asked: str | None, size: int, most: int = PART_BYTES) -> tuple[int, int] | None:
     found = ASKED.fullmatch(str(asked or "").strip())
     if found is None or not any(found.groups()):
         return None
@@ -28,15 +28,15 @@ def part_of(asked: str | None, size: int) -> tuple[int, int] | None:
         begin, end = int(first), size if not last else min(size, int(last) + 1)
         if last and int(last) < begin:
             return None
-    return begin, min(end, begin + PART_BYTES)
+    return begin, min(end, begin + most)
 
 
-def send(handler, path: Path, content_type: str, *, download: str | None, whole) -> bool:
+def send(handler, path: Path, content_type: str, *, download: str | None, whole, most: int = PART_BYTES) -> bool:
     asked = handler.headers.get("Range")
     try:
         with Path(path).open("rb") as source:
             stat = os.fstat(source.fileno())
-            part, tag = part_of(asked, stat.st_size), tag_of(stat)
+            part, tag = part_of(asked, stat.st_size, most), tag_of(stat)
             if part is None or handler.headers.get("If-Range") not in (None, tag):
                 return whole(path, content_type, download=download)
             begin, end = part
