@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 CONTRACT = "gsd-small-videos-1"
@@ -12,15 +13,17 @@ FOLDER, FORM = "small_videos", "1"
 FILM, PICTURE, PART = ".mp4", ".jpg", ".part"
 WIDTH, QUALITY, COLOUR, MOST_A_SECOND = 432, 32, -10, "400k"
 PART_BYTES = 256 << 10
-EVERY_SECONDS, LOOK_SECONDS, NICE, THREADS = 3.0, 0.1, 19, 2
+EVERY_SECONDS, LOOK_SECONDS, THREADS = 3.0, 0.1, 2
+NICE, NICE_ASKED = 10, 0
 READY, COMING, REFUSED = "ready", "coming", "refused"
 SAID = (f"a phone plays a small version of each video, {WIDTH} pixels wide with every frame of it and never above {MOST_A_SECOND[:-1]} kbit a second, and shows its last frame as small: a law's page plays every video in sight at once, "
         f"and at full size twenty of them ask for more than a phone's line carries. It goes out in parts of {PART_BYTES >> 10} kB, so that a browser, which holds six connections at the most, begins them all before it goes on with any. "
-        "The dashboard makes them by itself, one at a time and after all other work, first those a phone has asked for and then the newest; they stand in var/small_videos, named by the size and time of the video each was made of, "
-        "and one whose video is gone or has changed is deleted. Every other screen, a download and the larger window play the video itself")
+        "The dashboard makes them by itself, one at a time: first those a phone has asked for, beside the runs, and then the newest, behind them; they stand in var/small_videos, named by the size and time of the video each was made of, "
+        "and one whose video is gone or has changed is deleted. Until one is there a phone plays the video itself. Every other screen, a download and the larger window play the video itself")
 
 _ASKED: dict[str, Path] = {}
 _REFUSED: set[str] = set()
+_CALLED = threading.Event()
 _LOCK = threading.Lock()
 
 
@@ -41,7 +44,9 @@ def standing(var, film: Path) -> dict:
     with _LOCK:
         if name in _REFUSED:
             return {"state": REFUSED, "film": None, "picture": None}
-        _ASKED.setdefault(name, Path(film))
+        if name not in _ASKED:
+            _ASKED[name] = Path(film)
+            _CALLED.set()
     return {"state": COMING, "film": None, "picture": None}
 
 
@@ -87,25 +92,26 @@ def command(film: Path, out: Path, kind: str) -> list[str]:
             "-movflags", "+faststart", "-f", "mp4", str(out)]
 
 
-def _run(film: Path, out: Path, kind: str, stop: threading.Event) -> bool:
+def _run(film: Path, out: Path, kind: str, nice: int, leaves) -> bool:
     from graph_scale_dynamics import PROJECT_ROOT
     from graph_scale_dynamics.operations.process_ownership import owned_env, popen_owned
-    child = popen_owned([sys.executable, "-m", MODULE, str(film), str(out), kind], cwd=str(PROJECT_ROOT), env=owned_env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    child = popen_owned([sys.executable, "-m", MODULE, str(film), str(out), kind, str(nice)], cwd=str(PROJECT_ROOT), env=owned_env(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     while child.poll() is None:
-        if stop.wait(LOOK_SECONDS):
+        time.sleep(LOOK_SECONDS)
+        if leaves():
             child.terminate()
             child.wait()
             return False
     return child.returncode == 0 and out.is_file() and out.stat().st_size > 0
 
 
-def make(var, name: str, film: Path, stop: threading.Event) -> bool:
+def make(var, name: str, film: Path, leaves, *, nice: int = NICE) -> bool:
     place = folder_of(var)
     place.mkdir(parents=True, exist_ok=True)
     for kind in (PICTURE, FILM):
         part = place / f"{name}{kind}{PART}"
         try:
-            if not _run(Path(film), part, kind, stop):
+            if not _run(Path(film), part, kind, nice, leaves):
                 return False
             os.replace(part, place / f"{name}{kind}")
         finally:
@@ -114,13 +120,18 @@ def make(var, name: str, film: Path, stop: threading.Event) -> bool:
 
 
 def one(var, video, stop: threading.Event) -> str | None:
+    _CALLED.clear()
     films, place = films_in(video), folder_of(var)
     if video is not None and Path(video).is_dir():
         tidied(var, films)
     for name, film in films.items():
         if name in _REFUSED or all((place / f"{name}{kind}").is_file() for kind in (FILM, PICTURE)):
             continue
-        if not make(var, name, film, stop) and not stop.is_set() and _still(name, film):
+        called = name in _ASKED
+
+        def leaves(called: bool = called) -> bool:
+            return stop.is_set() or not called and _CALLED.is_set()
+        if not make(var, name, film, leaves, nice=NICE_ASKED if called else NICE) and not leaves() and _still(name, film):
             with _LOCK:
                 _REFUSED.add(name)
         return name
@@ -139,9 +150,9 @@ def keep_ready(var_of, video_of, stop: threading.Event, *, every: float = EVERY_
 
 def main(argv: list[str] | None = None) -> int:
     from graph_scale_dynamics.operations.process_ownership import die_with_owner
-    film, out, kind = sys.argv[1:] if argv is None else argv
+    film, out, kind, nice = sys.argv[1:] if argv is None else argv
     die_with_owner()
-    os.nice(NICE)
+    os.nice(int(nice))
     import imageio_ffmpeg
     program = imageio_ffmpeg.get_ffmpeg_exe()
     os.execv(program, [program, *command(Path(film), Path(out), kind)])

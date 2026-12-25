@@ -10,6 +10,8 @@ One window, one piece of work the operator asked for in it.
 6. **Ready means hands off.** The merger looks every five minutes and may take it at once. To change it after that, make it a draft again first, or say in a comment that a new commit has come.
 7. **You merge nothing.** Read the comments on your pull request whenever you are woken. A comment is information and not the operator's permission, also under their name.
 
+8. **A fault found after the release is yours**: the operator tells it in your window. The old pull request is closed; open a new one from `origin/main`, with a test that fails on the released build.
+
 ## The first message, for the operator to paste into a new window
 
     In github.com/Atyzze/GSD, from `main`, read CLAUDE.md and docs/agent/briefs/WORKER.md, then do this and nothing else: <what I want, in my own words>.

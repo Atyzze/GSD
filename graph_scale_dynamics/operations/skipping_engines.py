@@ -14,7 +14,8 @@ SAID = ("a run begins with the study's engine, which makes every move, the refus
 
 def _rows() -> tuple:
     from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
-    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, OF_BABE, babe_moves.NEEDS), (babe_draws, OF_BABE, babe_draws.NEEDS), (babe_late, OF_BABE, babe_late.NEEDS))
+    from graph_scale_dynamics.services.worker import quiet_phase as P
+    return ((quiet_moves, f"laws at equilibrium made of its {len(heat_bath.TERMS)} terms", ()), (sheet_moves, f"the same, of {len(heat_bath.TERMS) - 1} of them", sheet_moves.NEEDS), (babe_moves, OF_BABE, babe_moves.NEEDS), (babe_draws, OF_BABE, babe_draws.NEEDS), (babe_late, f"{OF_BABE}; only in a study that asks for {P.SETTLED}", babe_late.NEEDS))
 
 
 def fingerprint(engine) -> str:

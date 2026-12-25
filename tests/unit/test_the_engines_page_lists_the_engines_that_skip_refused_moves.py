@@ -31,6 +31,7 @@ def test_every_engine_a_run_s_record_can_name_is_listed_by_the_name_the_run_s_pa
     for engine, row in zip(ENGINES, rows, strict=True):
         assert row["does"] == W.engine_said(engine.CONTRACT)["does"] and row["largest"] == engine.LARGEST and row["laws"]
     assert f"{len(heat_bath.TERMS)} terms" in rows[0]["laws"] and rows[3]["laws"] == K.OF_BABE
+    assert rows[4]["laws"].startswith(K.OF_BABE) and rows[4]["laws"].endswith(P.SETTLED), "no other setting lets the late engine take over"
 
 
 def test_an_engine_this_processor_cannot_run_is_listed_with_what_it_lacks(monkeypatch):
