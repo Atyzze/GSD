@@ -340,7 +340,7 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 return handler._json(law_edges.shown(repo))
             if parts[-1] == "run":
                 from graph_scale_dynamics.operations import run_window
-                return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder()))
+                return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder(), have=(asked.get("have") or [None])[0]))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))
