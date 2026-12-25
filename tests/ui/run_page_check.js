@@ -75,6 +75,7 @@ const answer = (have) => {
     expect(engines.length === 3 && engines[0].startsWith('vector: 1,000 sweeps, 3,114 changes') && engines[1].startsWith('babe: 1,125 sweeps, 8 changes') && engines[1].endsWith('in 2 parts'), `each engine with its sweeps, changes and time: ${engines.join(' | ')}`);
     const strip = await page.evaluate(() => [...document.querySelectorAll('#runEngines rect title')].map((one) => one.textContent));
     expect(strip.length === 4 && strip[2].startsWith('babe draws: sweep 1,125 to 99,000, 30,000 changes'), `and every switch in the strip: ${strip.join(' | ')}`);
+    expect(!(await page.$('#runEnginesBefore')), 'told from its first sweep, nothing is missing');
     const lit = () => page.evaluate(() => { const c = document.querySelector('#runGraph'), data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let count = 0; for (let at = 3; at < data.length; at += 4) if (data[at]) count += 1; return count; });
     const first = await lit();
     expect(first > 500, `the graph is drawn: ${first} points`);
@@ -109,10 +110,10 @@ const answer = (have) => {
     expect(await until('#runSaid', 'it is paused') && JSON.stringify(posted[1]) === JSON.stringify({ do: 'run', job: JOB, press: 'go_on' }), `the press goes with its run, and the answer is shown: ${JSON.stringify(posted)}`);
     run = { ...run, graph: { none: 'its graph is being drawn', sheets: { whole: false, said: 'no closed sheet yet' } } };
     expect(await until('.run-none', 'its graph is being drawn') && await until('.run-facts', 'no closed sheet yet'), 'until the first one is drawn it says so, and names the surface');
-    run = { ...run, state: 'over', saved: null, graph: null, curves: null, looks: null, engines: [], ended: { words: 'a closed sheet of squares: a Klein bottle, 8 steps round and 8 long', closed: true, energy: -256, above: 0, there_from: 64000.5, seconds: 60, engines: [{ by: 'vector', from: 0, to: 1000, changes: 5, seconds: 1 }, { by: 'sheet', from: 1000, to: 80000, changes: 9, seconds: 2 }] } };
+    run = { ...run, state: 'over', saved: null, graph: null, curves: null, looks: null, engines: [], ended: { words: 'a closed sheet of squares: a Klein bottle, 8 steps round and 8 long', closed: true, energy: -256, above: 0, there_from: 64000.5, seconds: 60, engines: [{ by: 'sheet', from: 1000, to: 80000, changes: 9, seconds: 2 }] } };
     expect(await until('.run-none', 'this run is over') && await presses() === '' && !(await page.$('#runVideo')), 'a run that is over has nothing left to press');
     const over = await text('.run-facts');
-    for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001', 'sheet: 79,000 sweeps, 9 changes']) expect(over.includes(want), `an ended run says what it became, and by which engines: ${over}`);
+    for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001', 'sheet: 79,000 sweeps, 9 changes', 'its first 1,000 sweeps were made on a build that did not note this']) expect(over.includes(want), `an ended run says what it became, and by which engines: ${over}`);
   } finally {
     await browser.close();
   }

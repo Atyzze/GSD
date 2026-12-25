@@ -68,7 +68,7 @@
     course.forEach((one) => { const held = by.get(one.by) || { sweeps: 0, changes: 0, seconds: 0, times: 0 }; held.sweeps += one.to - one.from; held.changes += one.changes; held.seconds += one.seconds; held.times += 1; by.set(one.by, held); });
     const strip = course.map((one) => `<rect x="${X(one.from).toFixed(2)}" width="${Math.max(0.6, X(one.to) - X(one.from)).toFixed(2)}" y="0" height="12" fill="${ENGINE[one.by] || '#fff'}"><title>${esc(`${one.by}: sweep ${num(Math.round(one.from))} to ${num(Math.round(one.to))}, ${num(one.changes)} change${one.changes === 1 ? '' : 's'}, ${time(one.seconds)}`)}</title></rect>`).join('');
     const rows = [...by].map(([name, held]) => `<div data-engine="${esc(name)}" title="${esc(ENGINE_WORDS[name] || '')}"><i style="background:${ENGINE[name] || '#fff'}"></i><b>${esc(name)}</b>: ${num(Math.round(held.sweeps))} sweeps, ${num(held.changes)} changes, ${esc(time(held.seconds))}${held.times > 1 ? `, in ${num(held.times)} parts` : ''}</div>`).join('');
-    return `<div class="run-engines" id="runEngines"><svg viewBox="0 0 600 12" preserveAspectRatio="none" role="img" aria-label="which engine made which sweeps, by powers of ten">${strip}</svg>${rows}</div>`;
+    return `<div class="run-engines" id="runEngines"><svg viewBox="0 0 600 12" preserveAspectRatio="none" role="img" aria-label="which engine made which sweeps, by powers of ten">${strip}</svg>${rows}${course[0].from > 1 ? `<div class="muted" id="runEnginesBefore">its first ${num(Math.round(course[0].from))} sweeps were made on a build that did not note this</div>` : ''}</div>`;
   }
   const xOf = (sweeps) => { const lo = Math.log10(Math.max(1, sweeps[0])), hi = Math.max(lo + 0.1, Math.log10(Math.max(1, sweeps[sweeps.length - 1]))); return (v) => PAD.l + (Math.log10(Math.max(1, v)) - lo) / (hi - lo) * (W - PAD.l - PAD.r); };
   const short = (v) => v >= 1e9 ? `${+(v / 1e9).toPrecision(3)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(+(+v).toPrecision(3));
@@ -90,7 +90,7 @@
   function curvesHtml(p) {
     const c = p.curves; if (!c || !(c.sweeps || []).length) return '';
     const percent = (v) => v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : `${+(100 * v).toPrecision(2)}%`;
-    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', the lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
+    return `<div class="run-curves" title="across: sweeps, by powers of ten. The scale up is that of the last thousandth of the run on">${chart('h', `energy a node${p.lowest == null ? '' : ', lowest dashed'}`, c.sweeps, c.h, { colour: LINE.h, floor: p.lowest })}${chart('mean_degree', 'mean degree', c.sweeps, c.mean_degree, { colour: LINE.mean_degree })}${chart('largest', 'largest piece, of all nodes', c.sweeps, c.largest, { colour: LINE.largest, lo: 0, hi: 1, show: percent })}${chart('taken', 'moves taken', c.sweeps, c.taken, { colour: LINE.taken, log: true, show: percent })}</div>`;
   }
   function graphHtml(p) {
     const s = p.saved, g = p.graph;
