@@ -1,7 +1,7 @@
 (function(){
   const SYS=window.GSD_SYSTEM, TERMS=window.GSD_TERMS, esc=SYS.esc;
   const num=v=>Number(v).toLocaleString('en-US'), fine=v=>String(+Number(v).toPrecision(12));
-  const GOING_MS=3000,STILL_MS=15000,CHECK_AFTER_MS=250;
+  const NEVER={ran:{ended:{},under_way:0}},GOING_MS=3000,STILL_MS=15000,CHECK_AFTER_MS=250;
   const START_NAME={given:'random',triangular:'triangular',square:'square',empty:'empty',cubic:'cubic',bcc:'BCC',fcc:'FCC',tesseract:'tesseract'};
   let held=null,asked=undefined,draft=null,base=null,check=null,checking=0,said='',acting=false,timer=null;
   let sizes=null,starts=null,seeds=1,film=true,note='',choices=null,finding=0,findTimer=null,card=null,known=null;
@@ -16,10 +16,10 @@
     if(!card)card=window.GSD_BADGE.edit(host,{spec:()=>draft,was:()=>base&&base.law?base.spec:null,rules:()=>held,name:named,changed:look});
     card.draw()}
   async function became(law){
-    const mine=(held.laws||[]).find(one=>one.law===law),ended=mine?mine.runs.filter(run=>run.status==='done').length:0;
+    const mine=(held.laws||[]).find(one=>one.law===law),ended=mine?mine.runs.map(run=>run.status).join():'';
     if(!law||told.get(law)===ended)return;
     told.set(law,ended);
-    try{window.GSD_BADGE.tell(law,(await SYS.getJson('/api/focus/law?law='+encodeURIComponent(law))).surfaces)}catch(_){told.delete(law)}}
+    try{const found=await SYS.getJson('/api/focus/seen?law='+encodeURIComponent(law));window.GSD_BADGE.tell(law,found);if((found.surfaces||{}).left)told.delete(law)}catch(_){told.delete(law)}}
 
   function checkHtml(){
     if(checking&&!check)return '<span class=muted>checking it</span>';
@@ -131,7 +131,7 @@
       try{found=await SYS.getJson('/api/focus/craft-check?spec='+encodeURIComponent(JSON.stringify(draft)))}
       catch(err){found={error:String(err&&err.message||err),problems:[]}}
       if(mine!==checking)return;
-      checking=0;check=found;if(found.law)known=found.law;drawCard();drawCheck();drawRun();if(found.here)became(found.law)},CHECK_AFTER_MS)}
+      checking=0;check=found;if(found.law)known=found.law;drawCard();drawCheck();drawRun();if(found.here)became(found.law);else if(found.law)window.GSD_BADGE.tell(found.law,NEVER)},CHECK_AFTER_MS)}
   async function act(body){
     if(acting)return;
     acting=true;said='';drawRun();

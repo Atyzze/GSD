@@ -1,14 +1,13 @@
 <!doctype html><html><head><meta charset="utf-8"><title>A run · Build __GSD_BUILD_NUMBER__</title>
 <link rel="stylesheet" href="__GSD_HOME_HREF__assets/system.css?v=__GSD_BUILD_NUMBER__"><style>
 .run-page{max-width:1720px;margin:auto;padding:8px 14px 48px}
-.run-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:14px 0 4px}.run-head h1{margin:0}
+.run-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:2px 0 4px}.run-head h1{margin:0;font-size:16px;font-weight:400}
 .run-state{padding:1px 9px;border:1px solid var(--line2);border-radius:10px;font-size:12px;color:var(--muted)}.run-state.running{color:var(--evolve);border-color:color-mix(in srgb,var(--evolve) 55%,var(--line2))}.run-state.paused,.run-state.saving{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,var(--line2))}
 .run-presses{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}.run-presses .gsd-control:disabled{color:var(--muted);border-color:var(--line2);cursor:default}
 .run-video-press:not(:disabled){border-color:var(--visual);color:var(--visual)}
 .run-body{display:grid;grid-template-columns:minmax(320px,640px) minmax(420px,1fr);gap:18px;align-items:start}@media (max-width:1000px){.run-body{grid-template-columns:minmax(0,1fr)}}
 .run-graph{margin:0}.run-graph canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line2);border-radius:6px}.run-graph .run-none{display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:12%;text-align:center;border:1px dashed var(--line2);border-radius:6px;color:var(--muted)}
 .run-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px}.run-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.run-about{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;align-items:start}.run-law{display:block;margin:0 0 12px;max-width:380px}@media (min-width:1360px){.run-about{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}.run-law{order:2}}
 .run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}
 .run-curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}.run-curve{position:relative}.run-curve svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-curve text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-curve .run-label{font-size:12px}.run-curve .run-grid{stroke:#243129;stroke-width:1}.run-curve .run-floor{stroke:#ff8d8d;stroke-dasharray:5 4;stroke-width:1.2}.run-curve .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
 .run-across{margin:4px 0 0;font-size:11px;color:var(--muted)}#runMade{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:12px}.run-mark-made{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}#runMade b{color:var(--text)}
@@ -33,8 +32,8 @@
   const LINE = { h: '#79c0ff', mean_degree: '#4dd9bf', largest: '#ffb340', taken: '#c79bff' };
   const W = 460, H = 180, PAD = { l: 58, r: 14, t: 26, b: 24 };
   const BAND = { study: '#5b6672', 'gsd-quiet-moves': '#3987e5', 'gsd-babe-draws': '#d95926', 'gsd-sheet-moves': '#199e70', 'gsd-babe-moves': '#9085e9' }, SEVERAL = '#7d6a9c';
-  const SHOWN = 6, GLIDE_MS = 700;
-  let last = null, said = '', busy = false, hovered = null, every = false, wide = 900, stood = null, gliding = 0, asked = null;
+  const SHOWN = 6, GLIDE_MS = 700, SEEN_AGAIN_MS = 60000, MORE_MS = 5000;
+  let last = null, said = '', busy = false, hovered = null, every = false, wide = 900, stood = null, gliding = 0, asked = '';
   const painted = new WeakMap();
 
   const ago = (utc) => { const at = S.parseUtc(utc); return at == null ? '?' : time(Math.max(0, (Date.now() - +at) / 1000)); };
@@ -42,7 +41,7 @@
   const filmUrl = (x, part) => S.api(x.file && part === 'film' ? `/api/focus/film?law=${encodeURIComponent(last.law)}&file=${encodeURIComponent(x.file)}` : `/api/focus/film?attempt=${encodeURIComponent(x.attempt)}&part=${part}`);
 
   function headHtml(p) {
-    return `<div class="run-head"><h1><a class="candidate-link" href="${esc(S.lawHref(p.law, p.campaign))}" title="the page of this law">${esc(p.name)}</a></h1><span><b>N=${num(p.n)}</b> from ${esc(START(p.start))}, seed ${num(p.seed)}</span><span class="run-state ${esc(p.state)}">${esc(STATE[p.state] || p.state)}</span></div>`;
+    return `<div class="run-head"><h1>${p.spec ? '' : `<a class="candidate-link" href="${esc(S.lawHref(p.law, p.campaign))}" title="the page of this law">${esc(S.shortName(p.law))}</a> `}<b>N=${num(p.n)}</b> from ${esc(START(p.start))}, seed ${num(p.seed)}</h1><span class="run-state ${esc(p.state)}">${esc(STATE[p.state] || p.state)}</span></div>`;
   }
   function pressesHtml(p) {
     const can = Object.values(p.presses).every((one) => !one.why), why = (Object.values(p.presses).find((one) => one.why) || {}).why;
@@ -191,7 +190,7 @@
   function draw() {
     const p = last, host = document.getElementById('runPage'); if (!p) return;
     document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
-    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<div class="run-law" data-key="badge">${window.GSD_BADGE.html(p.spec, { title: p.name, law: p.law })}</div>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
+    S.patchHtml(host, `<div class="${p.spec ? 'law-top' : 'run-top'}" data-key="top">${p.spec ? `<div class="run-law" data-key="card">${window.GSD_BADGE.html(p.spec, { law: p.law })}</div>` : ''}<div data-key="beside">${headHtml(p)}${pressesHtml(p)}</div></div><div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side">${factsHtml(p)}<div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
     measured();
     paintGraph(p); S.playOn(host.querySelector('.videos-all'));
     host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
@@ -222,10 +221,12 @@
     const next = await S.getJson(`/api/focus/run?job=${encodeURIComponent(JOB)}${held ? `&have=${encodeURIComponent(held.drawn)}` : ''}`);
     if (next.graph && next.graph.same && held) Object.assign(next.graph, { place: held.place, degrees: held.degrees, edges: held.edges });
     last = next; draw();
-    if (asked == null && last.law) { asked = 0; becomes(last.law, last.campaign); }
+    const now = `${last.law}:${last.state === 'over'}`; if (last.law && asked !== now) { asked = now; becomes(last.law, now); }
   }
-  async function becomes(law, campaign) {
-    try { const found = await S.getJson(`/api/focus/law?law=${encodeURIComponent(law)}&campaign=${encodeURIComponent(campaign || '')}`); window.GSD_BADGE.tell(law, found.surfaces); if (found.surfaces && found.surfaces.left && (asked += 1) < 6) setTimeout(() => becomes(law, campaign), 5000); } catch (_e) { return; }
+  async function becomes(law, now) {
+    let left = 0;
+    try { if (!document.hidden) { const found = await S.getJson(`/api/focus/seen?law=${encodeURIComponent(law)}`); if (found.ran && last.saved) found.ran.under_way = found.ran.under_way || 1; window.GSD_BADGE.tell(law, found); left = (found.surfaces || {}).left; } } catch (_e) { left = 0; }
+    setTimeout(() => { if (asked === now) becomes(law, now); }, left ? MORE_MS : SEEN_AGAIN_MS);
   }
   setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); const left = document.querySelector('[data-run-left]'); if (left) left.textContent = inSaid(leftOf(last)); }, 1000);
   addEventListener('resize', () => { if (last) { paintGraph(last); measured(); } });
