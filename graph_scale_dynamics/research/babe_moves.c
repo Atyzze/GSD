@@ -13,10 +13,15 @@
 #define TOUCHED_MOST 4096
 #define SPLIT 32
 #define ENDED_FOR_ROOM 6
+#define ROW_MOST (2 * NEAR_MOST * SLOTS + 64)
+#define NONE 127
 
 typedef struct { int count, room; int32_t *link; uint16_t *low, *first, *second[2]; } List;
 typedef struct { int count, room; uint32_t *name; int16_t *price; } Adds;
 typedef struct { __m512i part[3]; } Limbs;
+typedef struct { int count, room; uint32_t *held; } Row;
+typedef struct { spot y; int16_t price, far_price; } Joined;
+typedef struct { int count, room; Joined *held; } JoinedRow;
 
 typedef struct {
     World *w;
@@ -33,15 +38,21 @@ typedef struct {
     whole swap_weight[CLASSES], add_weight[TILTS], delete_weight[TILTS], bucket[BUCKETS];
     spot around[TOUCHED_MOST], from[TOUCHED_MOST];
     int slot[TOUCHED_MOST], arounds, links, *mark, marks;
-    Ego *ego;
+    Ego **ego;
     int32_t *ego_of;
     int egos, ego_room;
     long weighed;
+    Row *row;
+    JoinedRow *joined;
+    uint8_t *code_at;
+    int32_t *joined_at;
+    int16_t *delete_at;
+    uint32_t out[ROW_MOST];
 } Babe;
 
 static inline uint64_t first_name(uint64_t a, uint64_t b) { return (1ull << 63 | a << 48 | b << 32) * NAMING; }
 static inline uint64_t second_name(uint64_t c, uint64_t d) { return (c << 16 | d) * NAMING; }
-static inline int32_t canonical(const World *w, spot a, int k) { spot b = w->nb[a][k]; return a < b ? a * SLOTS + k : b * SLOTS + w->back[a][k]; }
+static inline int32_t canonical(const World *w, spot a, int k) { spot b = w->nb[a][k]; return a < b ? a * SLOTS + k : w->rev[a][k]; }
 static inline int tilt(int p) { return (p < LEAST_TILT ? LEAST_TILT : p) - LEAST_TILT; }
 static inline int class_of(int p) { return p < 0 ? 0 : p; }
 
@@ -179,34 +190,106 @@ static void add_held(Babe *b, uint64_t name, int p, int sign) {
 }
 
 static const Ego *ego_at(Babe *b, spot x) {
-    if (b->ego_of[x] >= 0) return b->ego + b->ego_of[x];
+    if (b->ego_of[x] >= 0) return b->ego[b->ego_of[x]];
     if (b->egos == b->ego_room) {
+        int before = b->ego_room;
         b->ego_room = 2 * b->ego_room + 64;
-        b->ego = realloc(b->ego, sizeof(Ego) * (size_t)b->ego_room);
+        b->ego = realloc(b->ego, sizeof *b->ego * (size_t)b->ego_room);
+        for (int i = before; i < b->ego_room; i++) b->ego[i] = cleared(sizeof(Ego));
     }
-    Ego *e = b->ego + b->egos;
-    ego_of(b->w, x, e, 0);
-    ego_done(b->w, e, 0);
-    b->ego_of[x] = b->egos++;
-    return e;
+    ego_of(b->w, x, b->ego[b->egos]);
+    b->ego_of[x] = b->egos;
+    return b->ego[b->egos++];
 }
 
 static void egos_gone(Babe *b) {
-    for (int i = 0; i < b->egos; i++) b->ego_of[b->ego[i].a] = -1;
+    for (int i = 0; i < b->egos; i++) b->ego_of[b->ego[i]->a] = -1;
     b->egos = 0;
 }
 
-static void ego_open(const World *w, const Ego *e, int which) {
-    int32_t *at = w->at[which];
-    at[e->a] = -2;
-    EACH(k, w->used[e->a]) at[w->nb[e->a][k]] = -2;
-    for (int i = 0; i < e->count; i++) at[e->c[i]] = i;
+static inline void corrected(Babe *b, int32_t i, uint32_t entry, int sign) {
+    const int32_t *rev = (const int32_t *)b->w->rev;
+    int32_t e = (int32_t)(entry >> 8), there = rev[e], j = e < there ? e : there;
+    unsigned held = entry & 15, far_ = entry >> 4 & 15;
+    int low = b->low[i], other = b->low[j];
+    if (low == other) return;
+    unsigned at = (unsigned)((low < other ? low : other) >> b->shift) << 11 | (unsigned)(exact_name(b, i, j, e != j) >> 56);
+    if (far_ < NOT_HELD) b->tally[at | far_ << 8] -= (uint32_t)sign;
+    if (held < NOT_HELD) b->tally[at | held << 8] += (uint32_t)sign;
 }
 
-static void nearby(Babe *b, int sign) {
+static inline int place_of_partner(const Row *r, int32_t e) {
+    const __m512i wanted = _mm512_set1_epi32(e);
+    for (int i = 0; i < r->count; i += 16) {
+        uint32_t found = _mm512_cmpeq_epi32_mask(_mm512_srli_epi32(_mm512_loadu_si512(r->held + i), 8), wanted);
+        if (found) { int at = i + __builtin_ctz(found); return at < r->count ? at : -1; }
+    }
+    return -1;
+}
+
+static void row_room(Row *r, int count) {
+    if (count <= r->room) return;
+    r->room = count + 48;
+    r->held = realloc(r->held, 4 * (size_t)(r->room + 32));
+}
+
+static void told_partner(Babe *b, int32_t i, int32_t e, uint32_t code) {
+    const int32_t *rev = (const int32_t *)b->w->rev;
+    int32_t there = rev[e], j = e < there ? e : there, seen = e == j ? i : rev[i];
+    Row *r = b->row + j;
+    int at = place_of_partner(r, seen);
+    if (at < 0) {
+        if (!code) return;
+        row_room(r, r->count + 1);
+        at = r->count++;
+    } else if (!code) {
+        r->held[at] = r->held[--r->count];
+        return;
+    }
+    r->held[at] = (uint32_t)seen << 8 | code;
+}
+
+static void row_replaced(Babe *b, int32_t i, const uint32_t *now, int count) {
+    const int32_t *rev = (const int32_t *)b->w->rev;
+    Row *r = b->row + i;
+    int mine = b->stamp[i];
+    uint8_t *code = b->code_at;
+    for (int q = 0; q < count; q++) code[now[q] >> 8] = (uint8_t)now[q];
+    for (int q = 0; q < r->count; q++) {
+        uint32_t old = r->held[q];
+        int32_t e = (int32_t)(old >> 8), there = rev[e], j = e < there ? e : there;
+        uint8_t then = code[e];
+        code[e] = 0;
+        if (then == (uint8_t)old) continue;
+        if (!b->stamp[j]) told_partner(b, i, e, then);
+        else if (b->stamp[j] < mine) continue;
+        corrected(b, i, old, -1);
+        if (then) corrected(b, i, (uint32_t)e << 8 | then, 1);
+    }
+    for (int q = 0; q < count; q++) {
+        int32_t e = (int32_t)(now[q] >> 8), there = rev[e], j = e < there ? e : there;
+        if (!code[e]) continue;
+        code[e] = 0;
+        if (!b->stamp[j]) told_partner(b, i, e, now[q] & 255);
+        else if (b->stamp[j] < mine) continue;
+        corrected(b, i, now[q], 1);
+    }
+    row_room(r, count);
+    memcpy(r->held, now, 4 * (size_t)count);
+    r->count = count;
+}
+
+static void row_gone(Babe *b, int32_t i) {
+    Row *r = b->row + i;
+    for (int q = 0; q < r->count; q++) {
+        corrected(b, i, r->held[q], -1);
+        told_partner(b, i, (int32_t)(r->held[q] >> 8), 0);
+    }
+    r->count = 0;
+}
+
+static void nearby(Babe *b) {
     World *w = b->w;
-    Partner out[8192];
-    for (int q = 0; q < b->links; q++) { ego_at(b, b->from[q]); ego_at(b, w->nb[b->from[q]][b->slot[q]]); }
     spot open = -1;
     const Ego *ea = 0;
     for (int q = 0; q < b->links; q++) {
@@ -218,48 +301,80 @@ static void nearby(Babe *b, int sign) {
             ego_open(w, ea, 0);
             open = a;
         }
-        spot z = w->nb[a][k];
-        const Ego *eb = ego_at(b, z);
+        const Ego *eb = ego_at(b, w->nb[a][k]);
         ego_open(w, eb, 1);
-        int count = row_of(w, a, k, ea, eb, out), price = w->price[a][k], reversed = a > z;
-        int32_t i = canonical(w, a, k), mine = b->stamp[i];
+        int count = row_of(w, a, k, ea, eb, b->last_swap, b->out, 0, 0);
         ego_done(w, eb, 1);
-        for (int r = 0; r < count; r++) {
-            Partner one = out[r];
-            spot d = w->nb[one.c][one.slot];
-            int turned = one.c > d;
-            int32_t j = turned ? d * SLOTS + w->back[one.c][one.slot] : one.c * SLOTS + one.slot;
-            if (j == i || (b->stamp[j] && b->stamp[j] < mine)) continue;
-            int sum = price + w->price[one.c][one.slot], p = sum + one.part, ahead = b->low[i] < b->low[j];
-            int by_default = sum <= b->last_swap && b->low[i] != b->low[j], held = !one.off && p <= b->last_swap;
-            if (!(by_default | held)) continue;
-            unsigned at = (unsigned)((ahead ? b->low[i] : b->low[j]) >> b->shift) << 11 | (unsigned)(exact_name(b, i, j, reversed ^ turned) >> 56);
-            if (by_default) b->tally[at | (unsigned)class_of(sum) << 8] -= (uint32_t)sign;
-            if (held) b->tally[at | (unsigned)class_of(p) << 8] += (uint32_t)sign;
-        }
+        row_replaced(b, a * SLOTS + k, b->out, count);
     }
     if (ea) ego_done(w, ea, 0);
 }
 
-static void nearby_adds(Babe *b, int sign) {
+static void joined_corrected(Babe *b, spot x, Joined one, int sign) {
+    if (one.far_price != NONE) { b->added[tilt(one.far_price)][bucket_of(toggle_name(b, x, one.y))] -= (uint32_t)sign; b->added_in[tilt(one.far_price)] -= (uint32_t)sign; }
+    if (one.price != NONE) add_held(b, toggle_name(b, x, one.y), one.price, sign);
+}
+
+static void joined_room(JoinedRow *r, int count) {
+    if (count <= r->room) return;
+    r->room = count + 16;
+    r->held = realloc(r->held, sizeof(Joined) * (size_t)r->room);
+}
+
+static void told_node(Babe *b, spot x, spot y, int price, int far_price) {
+    JoinedRow *r = b->joined + y;
+    int at = 0;
+    while (at < r->count && r->held[at].y != x) at++;
+    if (price == far_price) {
+        if (at < r->count) r->held[at] = r->held[--r->count];
+        return;
+    }
+    if (at == r->count) { joined_room(r, at + 1); r->count++; }
+    r->held[at] = (Joined){x, (int16_t)price, (int16_t)far_price};
+}
+
+static void nearby_adds(Babe *b) {
     World *w = b->w;
+    Joined now[NEAR_MOST + SLOTS];
     for (int q = 0; q < b->arounds; q++) {
         spot x = b->around[q];
         const Ego *e = ego_at(b, x);
-        int base = b->step[__builtin_popcount(w->used[x])] + b->edge, mine = b->mark[x];
+        JoinedRow *r = b->joined + x;
+        int base = b->step[degree_of(w, x)] + b->edge, mine = b->mark[x], count = 0;
         for (int i = 0; i < e->count; i++) {
-            spot y = e->c[i];
-            if (!e->f[i] || (b->mark[y] >= b->marks && b->mark[y] < mine)) continue;
-            int p = base + b->step[__builtin_popcount(w->used[y])];
-            if (p <= b->most_add) { unsigned in = bucket_of(toggle_name(b, x, y)); b->added[tilt(p)][in] -= (uint32_t)sign; b->added_in[tilt(p)] -= (uint32_t)sign; }
-            if (p + e->f[i] <= b->most_add) add_held(b, toggle_name(b, x, y), p + e->f[i], sign);
+            if (!e->f[i]) continue;
+            int p = base + b->step[degree_of(w, e->c[i])], near = p + e->f[i];
+            now[count] = (Joined){e->c[i], (int16_t)(near <= b->most_add ? near : NONE), (int16_t)(p <= b->most_add ? p : NONE)};
+            count += now[count].price != now[count].far_price;
         }
         EACH(k, w->used[x]) {
-            spot y = w->nb[x][k];
-            if (b->mark[y] >= b->marks && b->mark[y] < mine) continue;
-            int p = base + b->step[__builtin_popcount(w->used[y])];
-            if (p <= b->most_add) { b->added[tilt(p)][bucket_of(toggle_name(b, x, y))] -= (uint32_t)sign; b->added_in[tilt(p)] -= (uint32_t)sign; }
+            int p = base + b->step[degree_of(w, w->nb[x][k])];
+            now[count] = (Joined){w->nb[x][k], NONE, (int16_t)p};
+            count += p <= b->most_add;
         }
+        for (int i = 0; i < count; i++) b->joined_at[now[i].y] = i + 1;
+        for (int i = 0; i < r->count; i++) {
+            Joined old = r->held[i];
+            int at = b->joined_at[old.y] - 1;
+            b->joined_at[old.y] = 0;
+            if (at >= 0 && now[at].price == old.price && now[at].far_price == old.far_price) continue;
+            int seen = b->mark[old.y] >= b->marks;
+            if (!seen) told_node(b, x, old.y, at >= 0 ? now[at].price : NONE, at >= 0 ? now[at].far_price : NONE);
+            else if (b->mark[old.y] < mine) continue;
+            joined_corrected(b, x, old, -1);
+            if (at >= 0) joined_corrected(b, x, now[at], 1);
+        }
+        for (int i = 0; i < count; i++) {
+            if (!b->joined_at[now[i].y]) continue;
+            b->joined_at[now[i].y] = 0;
+            int seen = b->mark[now[i].y] >= b->marks;
+            if (!seen) told_node(b, x, now[i].y, now[i].price, now[i].far_price);
+            else if (b->mark[now[i].y] < mine) continue;
+            joined_corrected(b, x, now[i], 1);
+        }
+        joined_room(r, count);
+        memcpy(r->held, now, sizeof(Joined) * (size_t)count);
+        r->count = count;
     }
 }
 
@@ -268,13 +383,19 @@ static int price_of_delete(const Babe *b, spot a, int k) {
     return w->price[a][k] - b->edge - b->step[__builtin_popcount(w->used[a]) - 1] - b->step[__builtin_popcount(w->used[w->nb[a][k]]) - 1];
 }
 
-static void deletes(Babe *b, int sign) {
+static void delete_counted(Babe *b, int32_t i, int p) {
+    int old = b->delete_at[i];
+    if (old == p) return;
+    unsigned in = bucket_of(toggle_name(b, i / SLOTS, b->w->nb[i / SLOTS][i % SLOTS]));
+    if (old != NONE) { b->deleted[tilt(old)][in]--; b->deleted_in[tilt(old)]--; }
+    if (p != NONE) { b->deleted[tilt(p)][in]++; b->deleted_in[tilt(p)]++; }
+    b->delete_at[i] = (int16_t)p;
+}
+
+static void deletes(Babe *b) {
     for (int q = 0; q < b->links; q++) {
-        spot a = b->from[q];
-        int p = price_of_delete(b, a, b->slot[q]);
-        if (p > TILTS - 1 + LEAST_TILT) continue;
-        b->deleted[tilt(p)][bucket_of(toggle_name(b, a, b->w->nb[a][b->slot[q]]))] += (uint32_t)sign;
-        b->deleted_in[tilt(p)] += (uint32_t)sign;
+        int p = price_of_delete(b, b->from[q], b->slot[q]);
+        delete_counted(b, b->from[q] * SLOTS + b->slot[q], p > TILTS - 1 + LEAST_TILT ? NONE : p);
     }
 }
 
@@ -298,11 +419,22 @@ static void links_around(Babe *b) {
         EACH(k, w->used[a]) {
             int32_t i = canonical(w, a, (int)k);
             if (b->stamp[i]) continue;
-            b->from[b->links] = a;
-            b->slot[b->links++] = (int)k;
+            b->from[b->links] = i / SLOTS;
+            b->slot[b->links++] = i % SLOTS;
             b->stamp[i] = b->links;
         }
     }
+}
+
+static void links_in_order(Babe *b) {
+    for (int q = 1; q < b->links; q++) {
+        spot a = b->from[q];
+        int k = b->slot[q], r = q;
+        for (; r > 0 && b->from[r - 1] > a; r--) { b->from[r] = b->from[r - 1]; b->slot[r] = b->slot[r - 1]; }
+        b->from[r] = a;
+        b->slot[r] = k;
+    }
+    for (int q = 0; q < b->links; q++) b->stamp[b->from[q] * SLOTS + b->slot[q]] = q + 1;
 }
 
 static void links_gone(Babe *b) { for (int q = 0; q < b->links; q++) b->stamp[canonical(b->w, b->from[q], b->slot[q])] = 0; }
@@ -428,7 +560,6 @@ static Could swap_picked(Babe *b, unsigned in, whole *pick) {
     }
     long room = 4096;
     Could *could = malloc(sizeof *could * (size_t)room), found = {0};
-    Partner out[8192];
     const __m512i wanted = _mm512_set1_epi16((short)in), byte = _mm512_set1_epi16(255);
     int end = (g + 1) << b->shift, done = 0;
     if (end > w->n) end = w->n;
@@ -464,24 +595,18 @@ static Could swap_picked(Babe *b, unsigned in, whole *pick) {
                 }
             }
             far_ones = count;
-            const Ego *ea = ego_at(b, a);
-            ego_at(b, z);
-            ea = ego_at(b, a);
-            const Ego *eb = ego_at(b, z);
-            ego_open(w, ea, 0);
-            ego_open(w, eb, 1);
-            int near = row_of(w, a, k, ea, eb, out);
-            ego_done(w, ea, 0);
-            ego_done(w, eb, 1);
-            for (int r = 0; r < near; r++) {
-                spot c = out[r].c, d = w->nb[c][out[r].slot];
-                if (c <= a || d <= a || (b->first[i] + second_name((uint64_t)c, (uint64_t)d)) >> 56 != in) continue;
+            const Row *near = b->row + i;
+            const int32_t *rev = (const int32_t *)w->rev;
+            for (int r = 0; r < near->count; r++) {
+                int32_t x = (int32_t)(near->held[r] >> 8), there = rev[x], j = x < there ? x : there;
+                if (b->low[j] <= a || (b->first[i] + b->second[x != j][j]) >> 56 != in) continue;
+                spot c = x / SLOTS, d = w->nb[c][x % SLOTS];
                 uint64_t name = (uint64_t)c << 32 | (uint64_t)d;
-                for (long f = 0; f < far_ones; f++) if (could[f].name == name) { could[f].weight = 0; break; }
-                int p = price + w->price[c][out[r].slot] + out[r].part;
-                if (out[r].off || p > b->last_swap) continue;
+                unsigned held = near->held[r] & 15;
+                if ((near->held[r] >> 4 & 15) < NOT_HELD) for (long f = 0; f < far_ones; f++) if (could[f].name == name) { could[f].weight = 0; break; }
+                if (held >= NOT_HELD) continue;
                 if (count == room) could = realloc(could, sizeof *could * (size_t)(room *= 2));
-                could[count++] = (Could){name, b->swap_weight[class_of(p)], a, z, c, d, p, 1};
+                could[count++] = (Could){name, b->swap_weight[held], a, z, c, d, 0, 2};
             }
             long kept = 0;
             for (long f = 0; f < count; f++) if (could[f].weight) could[kept++] = could[f];
@@ -489,6 +614,15 @@ static Could swap_picked(Babe *b, unsigned in, whole *pick) {
         }
     }
     free(could);
+    int slot = slot_of(w, found.a, found.b), sum = w->price[found.a][slot], to = slot_of(w, found.c, found.d);
+    const Ego *ea = ego_at(b, found.a), *eb = ego_at(b, found.b);
+    ego_open(w, ea, 0);
+    ego_open(w, eb, 1);
+    found.price = sum + w->price[found.c][to];
+    row_of(w, found.a, slot, ea, eb, b->last_swap, b->out, &found.price, found.c * SLOTS + to);
+    ego_done(w, ea, 0);
+    ego_done(w, eb, 1);
+    found.swap = 1;
     return found;
 }
 
@@ -504,8 +638,8 @@ static Could babe_picked(Babe *b, whole sum, double u, double *left) {
 
 static void refreshed(Babe *b) {
     World *w = b->w;
-    for (int q = 0; q < b->arounds; q++) if (b->mark[b->around[q]] - b->marks < b->arounds) { corners(w, b->around[q]); triangles_on(w, b->around[q]); }
-    for (int q = 0; q < b->arounds; q++) two_away(w, b->around[q]);
+    for (int q = 0; q < b->arounds; q++) { corners(w, b->around[q]); triangles_on(w, b->around[q]); }
+    for (int q = 0; q < b->arounds; q++) { two_away(w, b->around[q]); EACH(k, w->used[b->around[q]]) squares_kept(w, b->around[q], (int)k); }
 }
 
 static int changed(Babe *b, const spot (*pair)[2], int count) {
@@ -516,10 +650,6 @@ static int changed(Babe *b, const spot (*pair)[2], int count) {
     for (int i = 0; i < sources; i++) before[i] = __builtin_popcount(w->used[these[i]]);
     around_these(b, these, sources);
     links_around(b);
-    nearby(b, -1);
-    nearby_adds(b, -1);
-    deletes(b, -1);
-    egos_gone(b);
     int32_t was[TOUCHED_MOST];
     int16_t price[TOUCHED_MOST];
     int old = b->links;
@@ -528,6 +658,8 @@ static int changed(Babe *b, const spot (*pair)[2], int count) {
     for (int i = 0; i < count; i++) if (slot_of(w, pair[i][0], pair[i][1]) >= 0) {
         w->triangles -= common_of(w, pair[i][0], pair[i][1]);
         int32_t gone = canonical(w, pair[i][0], slot_of(w, pair[i][0], pair[i][1]));
+        row_gone(b, gone);
+        delete_counted(b, gone, NONE);
         for (int q = 0; q < old; q++) if (was[q] == gone) { listed(b, gone, price[q], -1); was[q] = -1; }
         link_off(w, pair[i][0], pair[i][1]);
     } else {
@@ -545,16 +677,17 @@ static int changed(Babe *b, const spot (*pair)[2], int count) {
         spot a = b->from[q];
         int k = b->slot[q], p = price_of_removal(w, a, k);
         if (p > DEEPEST) { b->full = 1; return 0; }
-        w->price[a][k] = w->price[w->nb[a][k]][w->back[a][k]] = (int16_t)p;
+        w->price[a][k] = ((int16_t *)w->price)[w->rev[a][k]] = (int16_t)p;
     }
     for (int q = 0; q < old; q++) if (was[q] >= 0) {
         int now = w->price[was[q] / SLOTS][was[q] % SLOTS];
         if (now != price[q]) { if (!listed(b, was[q], price[q], -1)) return 0; b->list_of[was[q]] = -1; }
     }
     for (int q = 0; q < b->links; q++) { int32_t i = canonical(w, b->from[q], b->slot[q]); if (b->list_of[i] < 0 && !listed(b, i, w->price[i / SLOTS][i % SLOTS], 1)) return 0; }
-    nearby(b, 1);
-    nearby_adds(b, 1);
-    deletes(b, 1);
+    links_in_order(b);
+    nearby(b);
+    nearby_adds(b);
+    deletes(b);
     egos_gone(b);
     links_gone(b);
     b->weighed++;
@@ -572,7 +705,8 @@ static void tallied_afresh(Babe *b) {
     for (int i = 0; i < LISTS; i++) b->list[i].count = 0;
     for (int i = 0; i <= SLOTS; i++) b->nodes[i].count = 0;
     for (int i = 0; i < BUCKETS; i++) b->adds[i].count = 0;
-    for (spot x = 0; x < w->n; x++) node_listed(b, x, __builtin_popcount(w->used[x]), 1);
+    for (spot a = 0; a < w->n; a++) { b->joined[a].count = 0; for (int k = 0; k < SLOTS; k++) { b->row[a * SLOTS + k].count = 0; b->delete_at[a * SLOTS + k] = NONE; } }
+    for (spot x = 0; x < w->n; x++) node_listed(b, x, degree_of(w, x), 1);
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) { named_link(b, a * SLOTS + (int)k); if (!listed(b, a * SLOTS + (int)k, w->price[a][k], 1)) return; }
     int32_t seen = 0;
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) b->stamp[a * SLOTS + (int)k] = ++seen;
@@ -581,11 +715,11 @@ static void tallied_afresh(Babe *b) {
     for (spot a = 0; a < w->n; a++) {
         b->links = 0;
         EACH(k, w->used[a]) if (w->nb[a][k] > a) { b->from[b->links] = a; b->slot[b->links++] = (int)k; }
-        nearby(b, 1);
-        deletes(b, 1);
+        nearby(b);
+        deletes(b);
         b->arounds = 1;
         b->around[0] = a;
-        nearby_adds(b, 1);
+        nearby_adds(b);
         egos_gone(b);
     }
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) b->stamp[a * SLOTS + (int)k] = 0;
@@ -594,11 +728,15 @@ static void tallied_afresh(Babe *b) {
 
 static void babe_closed(Babe *b) {
     if (!b) return;
+    for (int i = 0; i < b->w->n * SLOTS; i++) free(b->row[i].held);
+    for (int i = 0; i < b->w->n; i++) free(b->joined[i].held);
+    free(b->row); free(b->joined); free(b->code_at); free(b->joined_at); free(b->delete_at);
     world_free(b->w);
     for (int i = 0; i < LISTS; i++) list_free(b->list + i);
     for (int i = 0; i <= SLOTS; i++) list_free(b->nodes + i);
     for (int i = 0; i < BUCKETS; i++) { free(b->adds[i].name); free(b->adds[i].price); }
-    free(b->first); free(b->second[0]); free(b->second[1]); free(b->low); free(b->list_of); free(b->at_in); free(b->stamp); free(b->degree); free(b->node_at); free(b->mark); free(b->ego); free(b->ego_of);
+    free(b->first); free(b->second[0]); free(b->second[1]); free(b->low); free(b->list_of); free(b->at_in); free(b->stamp); free(b->degree); free(b->node_at); free(b->mark); for (int i = 0; i < b->ego_room; i++) free(b->ego[i]);
+    free(b->ego); free(b->ego_of);
     free(b->law.degree_change); free(b->law.degree_size);
     free(b);
 }
@@ -623,6 +761,7 @@ static Babe *babe_opened(int n, int m, const int *edges, const double *coupling,
     b->w = world_new(n);
     b->first = calloc(E, 8); b->second[0] = calloc(E, 8); b->second[1] = calloc(E, 8);
     b->low = calloc(E, 4); b->list_of = calloc(E, 4); b->at_in = calloc(E, 4); b->stamp = calloc(E, 4);
+    b->row = calloc(E + SLOTS, sizeof *b->row); b->joined = calloc(N, sizeof *b->joined); b->code_at = calloc(E + SLOTS, 1); b->joined_at = calloc(N, 4); b->delete_at = calloc(E, 2);
     b->node_at = calloc(N, 4); b->mark = calloc(N, 4); b->ego_of = malloc(4 * N);
     memset(b->ego_of, 0xff, 4 * N);
     b->marks = 1;
