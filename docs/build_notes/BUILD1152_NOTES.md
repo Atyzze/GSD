@@ -41,6 +41,7 @@ A sheet put there stays: -3.996 a node over 9 x 10^9 sweeps at beta 4. So at 1,0
 ## What moved
 
 - New: `services/worker/drawn_stretches.py`, `tools/study_204_reading.py`, two committed readings, two tests. Changed: `services/worker/quiet_phase.py` (a third contract; the first two to the bit), `research/babe_draws.py` (its changes as arrays), `services/worker/main.py` and `operations/law_edges.py` (203's edges at N=256 wait until the law as drawn has its own runs under way).
+- Pins: `tests/fixtures/committed_readings.json` holds 204's two readings and `studies.json`, which lists it.
 
 ## Checked
 
