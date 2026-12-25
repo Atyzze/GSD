@@ -29,7 +29,7 @@ page**: where the two disagree the data wins, and the page is mended in the same
 - **A run is a fork of a process kept ready** (`operations/ready_children.py`, 1124), not a new Python.
 - **A class is its number** (1126, 1127): `/dex` lists them, `/class/<n>` is one's page (`classes/pages.py`, `classes/nearest.py`); a law with a start that was not read waits outside. The page of
   the dex's work is `/dex/work`.
-- **A film** (`research/film.py`, `gsd-film-10`) is a seed run again on the fleet's engine, no sweep past its run, slower where its degree distribution changes most (`research/film_pace.py`), refused where its end is not its record's. It stops and goes on, can be cancelled, and gives its place only to a seed that can start now; the
+- **A film** (`research/film.py`, `gsd-film-11`) is a seed run again on the fleet's engine, no sweep past its run, slower where its degree distribution changes most (`research/film_pace.py`), refused where its end is not its record's. It stops and goes on, can be cancelled, and gives its place only to a seed that can start now; the
   folder makes those of each class's central law by itself once the dex has confirmed it (`operations/own_films.py`, 1150). Any name in `video/` that ends as it was named counts.
 - **A law written on the Custom page** is saved and uploaded as a file `import/` reads, and joins the dex by itself where no law ends as it does at N=1,024 (1146). A file taken out of `import/` stops its runs. No study from 201 on puts a law there. To 32 seeds a press (1147).
 - **What is told of a run before it runs** (1128 to 1130, `operations/told_ahead.py`): that its start cannot move, how long it needs, how much time it takes, where it could end sooner. Every
