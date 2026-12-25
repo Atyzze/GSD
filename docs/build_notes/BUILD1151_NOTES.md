@@ -15,6 +15,7 @@ It knows one law, `a283415b`, and those that differ from it only in what a node'
 
 - **It switches itself on** for graphs of 257 to 1,024 nodes, in any study that has the quiet phase (201 to 203): the same runs to the last bit. As with the sheet engine, each run makes its first 24 changes with both and says so if they are apart.
 - **Checked by whoever merges**: 61 runs on draws of its own, 260 to 1,024 nodes, 17,856 changes, none apart (453 s with the quiet engine, 11 s with this one).
+- **One fault found so and mended**: after 262,144 changes in one go a counter ran over and the run went astray, which the first 24 changes cannot show. It is tested now, and a run of more than 500,000 changes at 1,024 nodes stands where a fresh count puts it.
 - **What it does not make faster**: how many changes a graph needs. At N=256 a run of `a283415b` takes some 100,000 to 900,000 and at 64 a few thousand, so at 1,024 count on many hours a seed still.
 - **Beside it, used by nothing yet**: `research/babe_draws.py`, with random numbers of its own, at any size: 35 microseconds a change at 1,024 nodes in a trial here, 1 to 2 at 4,096 while the graph is still busy. It needs its proof (the same chances for every move) and a study that asks for it. Its session goes on.
 
@@ -31,19 +32,20 @@ At every stop and every pause the folder writes `export/blob_<study>_<time>.zip`
 
 Not in it: the push list, and what is known so far of how far a law can go. That search begins again in a new folder (it keeps the runs the blob brings), so leave 203 in its own folder and lay a new build over it.
 
-## Fewer changes for the same end (179): the first race is read
+## Fewer changes for the same end (179): two races read
 
-Thirty seeds of each law at N=64, from nothing to the lowest energy, 300 s of a core at most. The rule was committed before any seed ran (`race_1_criterion.json`; `race_1_judged.json`).
+Thirty seeds of each law at N=64, from nothing to the lowest energy, 300 s of a core at most. Each rule was committed before its seeds ran (`race_1_criterion.json`, `race_2_criterion.json`).
 
-| way | `a283415b` | `ad81c988`, the law of triangles |
+| way | `a283415b`, middle seed | `ad81c988`, the law of triangles |
 |---|---|---|
-| the quiet engine | 30 of 30, middle 6.0 s | 12 of 30 |
-| back and forth worked out in one | no difference | no difference |
-| a move that turns a link in its sheet | 2.7 times slower | 21 of 30, middle 18 s |
-| copies at several temperatures that trade places | 1.5 times faster | none |
-| both | 4.5 times slower | **30 of 30, middle 6.2 s: at least 48 times sooner** |
+| the quiet engine | 6.0 s | 12 of 30 came there |
+| **the sheet engine** (in use since 1149) | **0.23 s** | 28 of 30, middle 23 s |
+| the same, back and forth worked out in one | 0.16 s, no difference shown | 29 of 30, 23 s |
+| a move that turns a link in its sheet | 17 s | 21 of 30, 18 s |
+| copies at several temperatures that trade places | 4.0 s | none |
+| both of these | 27 s | **30 of 30, middle 6.2 s** |
 
-So the operator's own `ad81c988` has a way to its end that takes seconds. These ways keep the ends of a law, not the time it takes to get there: they may be used to find where a law ends, never to say how fast. Nothing in the fleet uses them yet. A second race, beside the sheet engine, has its rule committed and is not read.
+For `a283415b` nothing beats the sheet engine: 26 times the quiet one. For the operator's own `ad81c988` turning links and trading temperatures together is 3.8 times sooner still, and every seed came there. Such a way keeps where a law ends, not how long it takes, so it may be used to find ends and never to say how fast. Nothing in the fleet uses it yet.
 
 ## The fixed-link model beside the lattice law (169), not run
 
