@@ -84,7 +84,7 @@ def test_another_engine_after_an_update_is_still_told_apart():
 def test_every_name_a_record_holds_is_shown_as_its_engine_and_the_record_stays_as_it_is():
     course = [{"by": noted, "from": 1000.0 * at, "to": 1000.0 * (at + 1), "changes": 1, "seconds": 1.0} for at, noted in enumerate(["vector", *P.NAMES.values()])]
     kept = [dict(one) for one in course]
-    assert [row["name"] for row in W.told_course(course, STUDY)["rows"]] == ["vector", "quiet", "sheet", "tally", "sampler"] and course == kept
+    assert [row["name"] for row in W.told_course(course, STUDY)["rows"]] == ["vector", "quiet", "sheet", "tally", "sampler", "settled sampler"] and course == kept
 
 
 @pytest.mark.skipif(bool(sheet_moves.lacking(needs=babe_draws.NEEDS)), reason="this processor lacks what the engine needs")
