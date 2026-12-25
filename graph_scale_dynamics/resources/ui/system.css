@@ -558,8 +558,14 @@ tr.map-role.dex-side-scouting td:first-child { box-shadow: inset 3px 0 0 rgba(86
 .video-frame .muted { color: #8e9aa7; }
 .video-bar { width: 70%; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--visual) 22%, transparent); overflow: hidden; }
 .video-bar > span { display: block; height: 100%; background: var(--visual); transition: width .8s; }
-.videos-none { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; }
-.videos-none-start { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; } .videos-none-start > .muted { margin-right: 3px; } details.videos-none-start { display: block; } details.videos-none-start > summary { cursor: pointer; color: var(--muted); }
+.videos-none { display: grid; gap: 4px; margin-top: 8px; }
+.videos-size-head { flex-wrap: wrap; }
+.law-videos .videos-press { width: auto; padding: 2px 9px; font: 600 12px/1.5 inherit; background: none; border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line2)); border-radius: 4px; color: var(--green2); white-space: nowrap; cursor: pointer; }
+.law-videos .videos-press:hover:not(:disabled) { border-color: var(--green); }
+.law-videos .videos-press.videos-stop { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 55%, var(--line2)); }
+.videos-none-start { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 8px; align-items: start; }
+.videos-start-name { white-space: nowrap; line-height: 17px; }
+.videos-start-seeds { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .videos-start-seeds details { display: contents; } .videos-start-seeds summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .seed-more.seed-goes-on { border-style: dashed; }
 a.seed-watched { display: inline-flex; width: max-content; color: inherit; } a.seed-watched:hover .push-seed { outline: 1px solid var(--evolve); }
 .seed-more.seed-so-far { width: auto; padding: 0 6px; display: inline-flex; align-items: center; background: none; border: 1px solid color-mix(in srgb, var(--evolve) 55%, var(--line2)); border-radius: 3px; color: var(--evolve); text-decoration: none; font-size: 12px; font-weight: 400; }
