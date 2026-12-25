@@ -1376,7 +1376,7 @@ async function pageChecks() {
   const data = { campaign_id: '1',
     candidate: { candidate_id: id, campaign_id: '1', state: 'stabilizing', candidate_number: 3, ensemble_code: 'G-3',
       law: 'H = 1.0 * edges', fingerprint_verified: true, dynamics: 'equilibrium', complexity: 1,
-      spec: { init: 'empty', terms: [], dynamics: { kind: 'equilibrium', beta: 1, sweeps: 30, move_mix: {} } } },
+      spec: { init: 'empty', terms: [{ op: 'edge_count', params: {}, coeff: { c0: 1, scale: 'one' } }], dynamics: { kind: 'equilibrium', beta: 1, sweeps: 30, move_mix: {} } } },
     rungs: sizes.map((n) => ({ n, summary: { seeds: 3, mean_degree: block(4), connected_fraction: block(1), census: censusOf(4e-3, 64, n) },
       compute: { jobs: 3, attempts: 3, core_seconds: 30, cumulative_core_seconds: 60 },
       channels: ['d_s', 'd_V', 'd_B', 'd_w'].map((channel) => ({ channel, mean: 2, se: 0.02, valid_fraction: 1, n_seeds: 3 })) })),
@@ -1466,7 +1466,7 @@ async function pageChecks() {
     return Promise.resolve({ ok: body !== null, status: body === null ? structureStatus : 200, json: () => Promise.resolve(body || {}) });
   };
   vm.runInContext("currentCampaign='1'", sandbox);
-  vm.runInContext(fs.readFileSync(path.join(uiDir, 'term_visual.js'), 'utf8'), sandbox, { filename: 'term_visual.js' });
+  for (const name of ['term_visual.js', 'law_badge.js']) vm.runInContext(fs.readFileSync(path.join(uiDir, name), 'utf8'), sandbox, { filename: name });
   const settle = async () => { for (let i = 0; i < 40; i += 1) await new Promise((r) => setImmediate(r)); };
   const draw = async () => {
     const root = documentStub.getElementById('app');
@@ -1672,6 +1672,8 @@ async function pageChecks() {
   if (String(tableCell(root, 'mean_degree', 'given', top_n).textContent) !== '5.500 ± 0.010') throw new Error('the given chain’s own mean degree is not in the table');
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');
   if (!String(tableOf(root).textContent).includes('◌ 1.727')) throw new Error('a withheld probe of a further chain is not drawn hollow in the table');
+  const makeup = nodesWhere(root, (n) => hasClass(n, 'candidate-composition'));
+  if (makeup.length !== 1 || !/law-badge[\s\S]*data-badge-heat[\s\S]*candidate-exact-law/.test(String(makeup[0].innerHTML)) || !nodesWhere(makeup[0], (n) => hasClass(n, 'law-dynamics')).length) throw new Error(`1154: a law\u2019s page shows its badge, and beside it its formula and how it moves in words: ${makeup.map((n) => String(n.innerHTML).slice(0, 200)).join('|')}`);
   const dynamics = nodesWhere(root, (n) => n.tagName === 'TABLE' && hasClass(n, 'law-dynamics'));
   if (dynamics.length !== 1 || !String(dynamics[0].textContent).includes('locality')) throw new Error('the law page has no dynamics table');
   const firstH2 = nodesWhere(root, (n) => n.tagName === 'H2')[0];
@@ -1871,8 +1873,11 @@ async function pageChecks() {
   if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', law: id, n: 4096, start: 'bcc', seed: 8 })) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(posted[posted.length - 1])}`);
   const drawnSeeds = placePayload.films.seeds;
   placePayload.films.seeds = [...drawnSeeds, ...[20, 21, 22].map((number) => seed(4096, 'bcc', number)), ...[1, 2, 3].map((number) => seed(4096, 'empty', number))];
-  const many = nodesWhere(await filmPage(), (n) => hasClass(n, 'videos-none-start') && n.tagName === 'DETAILS');
-  if (many.length !== 1 || many[0].attributes['data-start'] !== 'bcc' || !String(many[0].children[0].textContent).includes('bcc: 4 seeds')) throw new Error(`1150: more than three seeds of a start without a video are a number to open, not a row of buttons: ${many.map((n) => n.textContent).join('|')}`);
+  const lines = nodesWhere(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-videos-n'] === '4096')[0], (n) => hasClass(n, 'videos-none-start'));
+  if (lines.map((n) => `${n.attributes['data-start']} ${seedButtons(n).length}`).join('|') !== 'empty 4|given 1|bcc 5' || lines.some((n) => n.tagName !== 'DIV')) throw new Error(`1154: each start has a line of its own, from empty on, with all of its seeds: ${lines.map((n) => n.textContent).join('|')}`);
+  placePayload.films.seeds = [...drawnSeeds, ...Array.from({ length: 40 }, (_v, at) => seed(4096, 'bcc', 100 + at))];
+  const long = nodesWhere(await filmPage(), (n) => n.tagName === 'DETAILS' && String((n.attributes || {})['data-key']).startsWith('more-'));
+  if (long.length !== 1 || !String(long[0].children[0].textContent).includes('and 18 more') || seedButtons(long[0]).length !== 18) throw new Error(`1154: only a line of more than 24 seeds keeps the rest behind a number: ${long.map((n) => n.textContent).join('|')}`);
   placePayload.films.seeds = drawnSeeds;
   filmed = await filmPage();
   byId(filmed, 'videosFold').onclick();
