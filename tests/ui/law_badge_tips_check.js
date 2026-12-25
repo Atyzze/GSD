@@ -19,7 +19,7 @@ async function opened(browser, options) {
   await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law, { small: true }); }, LAW);
   return page;
 }
-const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.firstChild.textContent, text: box.lastChild.textContent, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
+const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.children[0].textContent, text: box.children[2].textContent, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
 
 async function main() {
   const playwright = loadPlaywright();
@@ -42,14 +42,16 @@ async function main() {
     expect(await told(page) === null, 'and it goes when the pointer leaves');
     await page.hover('#left [data-badge-where] [data-tip]');
     expect((await told(page)).head === 'Near: 40%', 'the bar at the top says how many stay near');
-    await page.click('#left [data-badge-moves] [data-tip]:nth-child(3)');
+    await page.click('#left [data-badge-moves] [data-tip]:nth-child(2)');
     const swap = await page.evaluate(() => { const box = document.querySelector('.law-tip'), drawn = [...box.querySelectorAll('svg g')]; return { pieces: drawn.map((g) => [g.querySelectorAll('line.new').length, g.querySelectorAll('circle').length]), words: box.textContent }; });
     expect(JSON.stringify(swap.pieces) === '[[2,4],[2,4]]' && swap.words.includes('Cuts two links and ties the same four dots together the other way'), `a swap is drawn as it is, two links before and two others after, on four dots: ${JSON.stringify(swap)}`);
     await page.mouse.move(700, 590);
     expect(((await told(page)) || {}).head === 'Swap: 20%', 'one that was tapped stays when the pointer leaves');
     await page.hover('#left [data-badge-heat]');
     expect((await told(page)).head === 'Swap: 20%', 'and when it passes another');
-    await page.click('#left [data-badge-moves] [data-tip]:nth-child(3)');
+    const asked = () => page.evaluate(() => { const link = document.querySelector('.law-tip:not([hidden]) .law-ask'); return link && [link.getAttribute('href'), link.textContent]; });
+    expect(((await asked()) || [])[0] === `/custom?law=${'ab12'.repeat(16)}` && (await asked())[1].includes('This one is locked'), `and asks whether to change it on the Custom page, since it cannot be changed here: ${JSON.stringify(await asked())}`);
+    await page.click('#left [data-badge-moves] [data-tip]:nth-child(2)');
     expect(await told(page) === null, 'a second tap puts it away');
     await page.click('#left [data-badge-heat]'); await page.click('.law-tip');
     expect(await told(page) === null, 'as does a tap on what is told');
@@ -60,6 +62,9 @@ async function main() {
     await page.evaluate(() => window.scrollTo(0, 60)); await page.waitForTimeout(100);
     expect(await told(page) !== null && await gap() === before, 'it goes along with its sign when the page is scrolled');
     await page.keyboard.press('Escape'); await page.evaluate(() => window.scrollTo(0, 0));
+    await page.click('#right [data-badge-heat]');
+    expect(await asked() === null, 'a card that does not know its law asks nothing');
+    await page.keyboard.press('Escape');
 
     const becomes = () => page.evaluate(() => [...document.querySelectorAll('#left [data-badge-end]')].map((one) => `${one.dataset.badgeEnd} ${one.querySelector('text').textContent}`));
     expect((await becomes()).length === 0, 'what it becomes is open at first');
@@ -68,13 +73,13 @@ async function main() {
     expect(await page.evaluate((law) => window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }).includes('data-badge-end="torus:35"'), LAW), 'and on every card of that law made after');
     const saved = async (press) => { const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), press()]); return [file.suggestedFilename(), fs.readFileSync(await file.path())]; };
     const [name, text] = await saved(() => page.click('#left [data-badge-do="json"]')), law = JSON.parse(text);
-    expect(name === 'ab12ab12.json' && law.law === 'ab12'.repeat(16) && JSON.stringify(law.spec) === JSON.stringify(LAW), `the law is saved whole: ${name}`);
+    expect(name === 'ab12~ab12ab12~ab12.json' && law.law === 'ab12'.repeat(16) && JSON.stringify(law.spec) === JSON.stringify(LAW), `the law is saved whole: ${name}`);
     await page.evaluate(() => { window.GSD_BADGE.file = () => 'the page has a better one'; });
     expect(String((await saved(async () => { await page.focus('#left [data-badge-do="json"]'); await page.keyboard.press('Enter'); }))[1]) === 'the page has a better one', 'as the page keeps it where it does, by the keyboard too');
     const [picture, png] = await saved(() => page.click('#left [data-badge-do="picture"]')), box = await page.locator('#left svg').first().evaluate((svg) => svg.getAttribute('viewBox').split(' ').map(Number));
-    expect(picture === 'ab12ab12.png' && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === Math.round(3 * box[2]) && png.readUInt32BE(20) === Math.round(3 * box[3]), `and the card as a picture: ${picture}, ${png.readUInt32BE(16)} by ${png.readUInt32BE(20)}`);
-    const seen = await page.evaluate(async (bytes) => { const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])), canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = image.width; canvas.height = image.height; pen.drawImage(image, 0, 0); const at = (x, y) => [...pen.getImageData(Math.round(x * image.width), Math.round(y * image.height), 1, 1).data].join(); return { near: at(0.35, 0.02), swap: at(0.95, 0.99), corner: at(0, 0) }; }, [...png]);
-    expect(seen.near === '144,133,233,255' && seen.swap === '57,135,229,255' && seen.corner === '0,0,0,0', `with its own colours and round corners: ${JSON.stringify(seen)}`);
+    expect(picture === 'ab12~ab12ab12~ab12.png' && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === Math.round(3 * box[2]) && png.readUInt32BE(20) === Math.round(3 * box[3]), `and the card as a picture: ${picture}, ${png.readUInt32BE(16)} by ${png.readUInt32BE(20)}`);
+    const seen = await page.evaluate(async (bytes) => { const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])), canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = image.width; canvas.height = image.height; pen.drawImage(image, 0, 0); const at = (x, y) => [...pen.getImageData(Math.round(x * image.width), Math.round(y * image.height), 1, 1).data].join(); return { near: at(0.35, 0.02), last: at(0.95, 0.99), corner: at(0, 0) }; }, [...png]);
+    expect(seen.near === '144,133,233,255' && seen.last === '217,89,38,255' && seen.corner === '0,0,0,0', `with its own colours and round corners: ${JSON.stringify(seen)}`);
 
     const phone = await opened(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await phone.tap('#left [data-badge-heat]');
