@@ -46,7 +46,7 @@ def _library() -> ctypes.CDLL:
                 raise RuntimeError(f"the program that counts a run's points did not compile: {done.stderr.strip()[:2000]}")
             made.replace(built)
     library, whole, long = ctypes.CDLL(str(built)), ctypes.c_int, ctypes.c_int64
-    library.gsd_course.argtypes = [whole, long, _WHOLE, long, _REAL, _WHOLE, _SMALL, whole, _REAL, _ASKED, whole, _LONG, _LONG]
+    library.gsd_course.argtypes = [whole, long, _WHOLE, long, _REAL, _WHOLE, _SMALL, whole, _REAL, _ASKED, whole, whole, _LONG, _LONG]
     library.gsd_course.restype = whole
     return library
 
@@ -60,13 +60,13 @@ def degrees_to(most: int) -> np.ndarray:
     return np.arange(most, dtype=np.int64)
 
 
-def told(n: int, edges, whens=(), who=(), upto=(0.0,), asked=(SHAPES | WHOLE,)) -> tuple[np.ndarray, np.ndarray]:
+def told(n: int, edges, whens=(), who=(), upto=(0.0,), asked=(SHAPES | WHOLE,), afresh: bool = False) -> tuple[np.ndarray, np.ndarray]:
     links = np.ascontiguousarray(np.asarray(edges, dtype=np.int32).reshape(-1, 2))
     when, moves, marks, what = np.ascontiguousarray(np.asarray(whens, dtype=np.float64)), np.ascontiguousarray(np.asarray(who, dtype=np.int32).reshape(-1, 5)), np.asarray(upto, dtype=np.float64), np.asarray(asked, dtype=np.uint8)
     rows, degrees = np.zeros((len(marks), len(TOLD)), dtype=np.int64), np.zeros((len(marks), most_links(n)), dtype=np.int64)
     if len(when) != len(moves) or len(what) != len(marks):
         raise ValueError("a change has one time and one move, and a point one question")
-    if not _library().gsd_course(int(n), len(links), links, len(when), when, moves, STEP, len(marks), marks, what, most_links(n), rows, degrees):
+    if not _library().gsd_course(int(n), len(links), links, len(when), when, moves, STEP, len(marks), marks, what, most_links(n), int(afresh), rows, degrees):
         raise ArithmeticError("a change takes off a link that is not there, or the squares of a point do not add up")
     if degrees[:, -1].any():
         raise ValueError(f"a node of this graph has {MOST_LINKS:,} links or more, which is more than are counted here")

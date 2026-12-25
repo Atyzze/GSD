@@ -3,7 +3,7 @@
 #include <string.h>
 
 enum { LINKS, CHANGES, SQUARES, INDUCED, OVERLAP, TRIANGLES, BESIDE, PIECES, LARGEST_PIECE, TOLD };
-enum { SHAPES = 1, WHOLE = 2 };
+enum { WHOLE = 2, FEW = 16, FOLLOWED_TO = 8 };
 
 typedef struct { int n, wide; int32_t *to, *many; int64_t links; } Graph;
 typedef struct { int32_t *shared, *met, *stack; } Room;
@@ -103,42 +103,123 @@ static void pieces_told(const Graph *g, const Room *room, int64_t *told) {
     told[LARGEST_PIECE] = largest;
 }
 
-int gsd_course(int n, int64_t m, const int32_t *edges, int64_t changes, const double *when, const int32_t *who, const int8_t *step, int marks, const double *upto, const uint8_t *asked, int most_links, int64_t *told, int64_t *degrees) {
-    Graph g = {n, 16, malloc(sizeof(int32_t) * (size_t)n * 16), calloc(n, sizeof(int32_t)), 0};
-    const Room room = {calloc(n, sizeof(int32_t)), malloc(sizeof(int32_t) * (size_t)n), malloc(sizeof(int32_t) * (size_t)n)};
-    int fine = g.to && g.many && room.shared && room.met && room.stack;
-    for (int64_t i = 0; fine && i < m; i++) fine = added(&g, edges[2 * i], edges[2 * i + 1]);
-    int64_t at = 0, squares_at = -1, pieces_at = -1;
-    int squares_in = 0, pieces_in = 0;
-    for (int k = 0; fine && k < marks; k++) {
-        int64_t *here = told + (size_t)k * TOLD, *of = degrees + (size_t)k * most_links;
-        for (; fine && at < changes && when[at] <= upto[k]; at++) {
-            const int32_t *v = who + 5 * at;
-            if (step[v[0]] > 0) fine = added(&g, v[1], v[2]);
-            else if (step[v[0]] < 0) fine = dropped(&g, v[1], v[2]);
-            else fine = dropped(&g, v[1], v[2]) && dropped(&g, v[3], v[4]) && added(&g, v[1], v[3]) && added(&g, v[2], v[4]);
-        }
-        here[LINKS] = g.links;
-        here[CHANGES] = at;
-        if (asked[k] & SHAPES) {
-            if (squares_at == at) {
-                memcpy(here + SQUARES, told + (size_t)squares_in * TOLD + SQUARES, sizeof(int64_t) * (BESIDE - SQUARES + 1));
-                memcpy(of, degrees + (size_t)squares_in * most_links, sizeof(int64_t) * most_links);
-            } else {
-                squares_told(&g, &room, here);
-                for (int x = 0; x < n; x++) of[g.many[x] < most_links ? g.many[x] : most_links - 1]++;
-            }
-            squares_at = at;
-            squares_in = k;
-            if (here[SQUARES] < 0) fine = 0;
-        }
-        if (asked[k] & WHOLE) {
-            if (pieces_at == at) memcpy(here + PIECES, told + (size_t)pieces_in * TOLD + PIECES, 2 * sizeof(int64_t));
-            else pieces_told(&g, &room, here);
-            pieces_at = at;
-            pieces_in = k;
+typedef struct { int32_t a, b; int64_t in; } Touched;
+
+static int64_t squares_on(const Graph *g, int a, int b) {
+    const int32_t *near = row(g, a), *far = row(g, b);
+    int64_t on = 0;
+    for (int k = 0; k < g->many[a]; k++) if (near[k] != b)
+        for (int l = 0; l < g->many[b]; l++) if (far[l] != a && far[l] != near[k]) on += linked(g, near[k], far[l]);
+    return on;
+}
+
+static int touched(Touched *held, int count, int a, int b) {
+    for (int i = 0; i < count; i++) if ((held[i].a == a && held[i].b == b) || (held[i].a == b && held[i].b == a)) { held[i].in++; return count; }
+    held[count] = (Touched){a, b, 1};
+    return count + 1;
+}
+
+static int64_t paired(int64_t x) { return x * (x - 1) / 2; }
+
+static int followed(const Graph *g, int a, int b, int sign, int64_t *told) {
+    if (g->many[a] > FEW || g->many[b] > FEW) return 0;
+    const int32_t *near = row(g, a), *far = row(g, b);
+    Touched held[3 * FEW * FEW];
+    int32_t common[FEW];
+    int count = 0, both = 0;
+    int64_t on = 0, induced = 0, over = 0, beside = (int64_t)(g->many[a] - 1) * (g->many[b] - 1);
+    for (int k = 0; k < g->many[a]; k++) {
+        const int x = near[k];
+        if (x == b) continue;
+        const int closes = linked(g, x, b);
+        if (closes) common[both++] = x;
+        beside += g->many[x] - 1;
+        for (int l = 0; l < g->many[b]; l++) {
+            const int y = far[l];
+            if (y == a || y == x || !linked(g, x, y)) continue;
+            on++;
+            induced += !closes && !linked(g, a, y);
+            count = touched(held, count, a, x);
+            count = touched(held, count, x, y);
+            count = touched(held, count, y, b);
         }
     }
+    for (int l = 0; l < g->many[b]; l++) if (far[l] != a) beside += g->many[far[l]] - 1;
+    for (int k = 0; k < both; k++) for (int l = k + 1; l < both; l++) induced -= !linked(g, common[k], common[l]);
+    over = paired(on);
+    for (int i = 0; i < count; i++) {
+        const int64_t with = squares_on(g, held[i].a, held[i].b);
+        over += paired(with) - paired(with - held[i].in);
+    }
+    told[SQUARES] += sign * on;
+    told[INDUCED] += sign * induced;
+    told[OVERLAP] += sign * over;
+    told[TRIANGLES] += sign * both;
+    told[BESIDE] += sign * beside;
+    return 1;
+}
+
+typedef struct { int64_t told[TOLD], *degrees; int most, known; } Now;
+
+static void degree_moved(Now *now, const Graph *g, int x, int by) {
+    const int d = g->many[x], last = now->most - 1;
+    now->degrees[d - by < last ? d - by : last]--;
+    now->degrees[d < last ? d : last]++;
+}
+
+static int toggled(Graph *g, Now *now, int a, int b, int adds, int follow) {
+    if (adds) {
+        if (!added(g, a, b)) return 0;
+        if (follow) now->known = now->known && followed(g, a, b, 1, now->told);
+    } else {
+        if (follow) now->known = now->known && followed(g, a, b, -1, now->told);
+        if (!dropped(g, a, b)) return 0;
+    }
+    degree_moved(now, g, a, adds ? 1 : -1);
+    degree_moved(now, g, b, adds ? 1 : -1);
+    return 1;
+}
+
+int gsd_course(int n, int64_t m, const int32_t *edges, int64_t changes, const double *when, const int32_t *who, const int8_t *step, int marks, const double *upto, const uint8_t *asked, int most_links, int whole, int64_t *told, int64_t *degrees) {
+    Graph g = {n, 16, malloc(sizeof(int32_t) * (size_t)n * 16), calloc(n, sizeof(int32_t)), 0};
+    Now now = {.degrees = calloc(most_links, sizeof(int64_t)), .most = most_links, .known = 0};
+    const Room room = {calloc(n, sizeof(int32_t)), malloc(sizeof(int32_t) * (size_t)n), malloc(sizeof(int32_t) * (size_t)n)};
+    int fine = g.to && g.many && now.degrees && room.shared && room.met && room.stack;
+    for (int64_t i = 0; fine && i < m; i++) fine = added(&g, edges[2 * i], edges[2 * i + 1]);
+    if (fine) for (int x = 0; x < n; x++) now.degrees[g.many[x] < most_links ? g.many[x] : most_links - 1]++;
+    int64_t at = 0, pieces_at = -1;
+    for (int k = 0; fine && k < marks; k++) {
+        int64_t *here = told + (size_t)k * TOLD, end = at;
+        while (end < changes && when[end] <= upto[k]) end++;
+        const int follow = !whole && end - at < n / FOLLOWED_TO;
+        if (follow && end > at && !now.known) {
+            squares_told(&g, &room, now.told);
+            now.known = 1;
+        }
+        for (; fine && at < end; at++) {
+            const int32_t *v = who + 5 * at;
+            if (step[v[0]] > 0) fine = toggled(&g, &now, v[1], v[2], 1, follow);
+            else if (step[v[0]] < 0) fine = toggled(&g, &now, v[1], v[2], 0, follow);
+            else fine = toggled(&g, &now, v[1], v[2], 0, follow) && toggled(&g, &now, v[3], v[4], 0, follow) && toggled(&g, &now, v[1], v[3], 1, follow) && toggled(&g, &now, v[2], v[4], 1, follow);
+            if (!follow) now.known = 0;
+        }
+        if (!fine) break;
+        if (!now.known) {
+            squares_told(&g, &room, now.told);
+            now.known = 1;
+        }
+        if (now.told[SQUARES] < 0) fine = 0;
+        if (asked[k] & WHOLE && pieces_at != at) {
+            pieces_told(&g, &room, now.told);
+            pieces_at = at;
+        }
+        now.told[LINKS] = g.links;
+        now.told[CHANGES] = at;
+        memcpy(here, now.told, sizeof now.told);
+        if (!(asked[k] & WHOLE)) here[PIECES] = here[LARGEST_PIECE] = 0;
+        memcpy(degrees + (size_t)k * most_links, now.degrees, sizeof(int64_t) * most_links);
+    }
+    free(now.degrees);
     free(g.to);
     free(g.many);
     free(room.shared);

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import math
 import random
 from types import SimpleNamespace
@@ -67,6 +68,35 @@ def test_a_graph_s_squares_overlaps_and_pieces_are_those_of_the_engine_s_own_led
         near[b].add(a)
     assert {"components": found["components"], "largest_component": found["largest_component"], "triangles": found["triangle_count"]} == E.trajectory_structure(near, n)
     assert C.exchanges_made(found, degrees) == P.made_of_swaps(n, edges) and C.most_of(degrees) == max(len(one) for one in near)
+
+
+@pytest.mark.parametrize("n, dense, seed", [(40, 0.1, 1), (40, 0.45, 2), (200, 0.02, 3), (900, 0.004, 4), (16, 0.9, 5)])
+def test_counting_change_by_change_gives_what_counting_afresh_gives(n, dense, seed):
+    draw = random.Random(seed)
+    edges = [pair for pair in itertools.combinations(range(n), 2) if draw.random() < dense]
+    held, who, start = set(edges), [], list(edges)
+    while len(who) < 1500:
+        a, b = sorted(draw.sample(range(n), 2))
+        kind = draw.choice(("added", "deleted", "swapped"))
+        if kind == "added" and (a, b) not in held and len(held) < 1.3 * len(edges) + 9:
+            held.add((a, b))
+            who.append((0, a, b, 0, 0))
+        elif kind == "deleted" and held:
+            a, b = draw.choice(sorted(held)) if len(who) % 3 else next(iter(sorted(held)))
+            held.remove((a, b))
+            who.append((1, b, a, 0, 0))
+        elif kind == "swapped" and len(held) > 1:
+            (a, b), (c, d) = (draw.sample(pair, 2) for pair in draw.sample(sorted(held), 2))
+            new = [tuple(sorted(pair)) for pair in ((a, c), (b, d))]
+            if len({a, b, c, d}) == 4 and not held & set(new):
+                held -= {tuple(sorted(pair)) for pair in ((a, b), (c, d))}
+                held |= set(new)
+                who.append((2, a, b, c, d))
+    whens, upto = np.arange(1, 1501, dtype=float), np.unique([draw.randrange(0, 1501) for _ in range(400)] + [1500]).astype(float)
+    asked = [3 if place % 20 == 0 else 1 for place in range(len(upto))]
+    followed, afresh = (C.told(n, start, whens, who, upto, asked, afresh=way) for way in (False, True))
+    assert np.array_equal(followed[0], afresh[0]) and np.array_equal(followed[1], afresh[1]) and len(np.unique(followed[0][:, C.TOLD.index("square_count")])) > 4
+    assert np.array_equal(C.told(n, sorted(held))[0][0, 2:7], followed[0][-1, 2:7]) and followed[0][-1, 0] == len(held)
 
 
 @NEEDS_IT
@@ -230,3 +260,14 @@ def test_whether_a_graph_can_still_move_is_told_at_any_size(monkeypatch, largest
     cold = _law(zero_temperature=True)
     rest = _chain(_run(12, 3, 40_000, law=cold))["edge_list"]
     assert A.can_move(_law(), 12, rest) and A.can_move(cold, 12, []) and not A.can_move(_law(zero_temperature=True, move_mix={"add": 1.0, "delete": 0.0, "swap": 0.0}), 64, _grid(8, 8))
+
+
+def test_a_stretch_s_changes_are_tallied_as_they_were():
+    draw = np.random.default_rng(3)
+    for many, least in ((1, 5), (400, -30), (50, 0), (0, 0)):
+        given = draw.integers(0, len(D.KINDS), many), draw.integers(least, least + 40, many).astype(float), np.arange(3, 3 + many, dtype=float)
+        was, now = A.W.Since(), A.Since()
+        for one in (was, now):
+            one.add(*given)
+            one.add(*(part[: many // 2] for part in given))
+        assert {**vars(was), "kinds": was.kinds.tolist()} == {**vars(now), "kinds": now.kinds.tolist()}

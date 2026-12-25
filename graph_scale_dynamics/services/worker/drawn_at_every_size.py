@@ -105,6 +105,25 @@ def marks_of(from_: int, at: int, to: int, points: int) -> np.ndarray:
     return np.append(np.arange(first, to - 1, every, dtype=np.int64), np.int64(to - 1))
 
 
+class Since(W.Since):
+    def add(self, kinds: np.ndarray, prices: np.ndarray, whens: np.ndarray) -> None:
+        if not len(kinds):
+            return
+        whole = prices.astype(np.int64)
+        least, of = int(whole.min()), W.OF_KIND[kinds]
+        wide = int(whole.max()) - least + 1
+        counted = np.bincount(of * wide + whole - least, minlength=3 * wide).reshape(3, wide)
+        self.changes += len(kinds)
+        self.kinds += counted.sum(1)
+        for kind, place in np.argwhere(counted).tolist():
+            count, price = int(counted[kind, place]), float(place + least)
+            for held, name in ((self.signs, (kind, int(np.sign(price)))), (self.prices, E.delta_h_bin(price))):
+                held[name] = held.get(name, 0) + count
+        falls = np.flatnonzero(whole < 0)
+        if len(falls):
+            self.last_decrease = int(whens[falls[-1]]) - 1
+
+
 class Held(dict):
     def edges_now(self) -> np.ndarray:
         if self.get("edges") is None:
@@ -219,7 +238,7 @@ class AtEverySize(P.QuietPhase):
                 budgeted = {"reason": "work_budget", "at_move": int(marks[-1]), "units": held["spent"] + int(work_weights[0]) * (int(marks[-1]) + 1 - at)}
         first = P.asked_and_made(P.tries_of(stands["shares"], at - stands["look"]))
         base = [E._counter(held[side]) for side in ("attempted", "proposed", "accepted")]
-        whole, pending, tally = W.Since(), W.Since(), np.zeros(3, dtype=np.int64)
+        whole, pending, tally = Since(), Since(), np.zeros(3, dtype=np.int64)
         edges, energy, last, peak = held.edges_now(), held["energy"], int(stands["last"]), held["peak"]
         by, weighed, changes = stands[BY], int(stands["weighed"]), int(stands["changes"])
         kept = {"move": at - 1, "edges": edges, "energy": energy, "peak": peak, "last": last, BY: by, "weighed": weighed, "changes": changes, "again": None}
@@ -253,7 +272,7 @@ class AtEverySize(P.QuietPhase):
                 until = int(rows[-1, 1])
                 whole.take(pending)
                 whole.add(made["kind"][:until], made["price"][:until], made["when"][:until])
-                pending = W.Since()
+                pending = Since()
                 kept = {"move": int(told[-1]), "edges": None, "energy": float(energies[until]), "peak": max(peak, int(links[:until + 1].max())), "last": int(made["when"][until - 1]) if until else last, BY: by, "weighed": weighed, "changes": changes + until,
                         "again": None if until == events else (edges, dict(given, goal=int(told[-1]) + 1))}
                 marks = marks[known:]
