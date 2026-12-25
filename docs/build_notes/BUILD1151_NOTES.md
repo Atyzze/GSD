@@ -53,4 +53,4 @@ Its programs and six predictions are in the tree. The race needs about four core
 
 ## Verification
 
-GATE_RESULT
+6035 passed in 6461.16s (3 lanes at once); the capacity lane, alone after it: 6 passed in 186.32s (0:03:06)
