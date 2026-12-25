@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--profiles")
     args = parser.parse_args(argv)
     held = R.unpacked(json.loads(Path(args.rows).read_text(encoding="utf-8")))
-    judged = R.judge(committed.read(S.CRITERION), committed.read(R.AS_RUN), held)
+    judged = R.judge(committed.read(committed.path(S.CRITERION)), committed.read(committed.path(R.AS_RUN)), held)
     if args.map:
         steady_map(judged, held["map"]).savefig(args.map)
     if args.profiles:
