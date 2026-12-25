@@ -173,7 +173,7 @@ Every entry carries the same fields, whatever its kind, so the register reads as
 
 **A test keeps it honest.** Every value a bundle or dex carries is named in the register; every entry points at code that exists; no name belongs to two entries.
 
-**What is frozen.** `measurements/`, with `scaleflow/`, `engine/`, `decisions/`, `dsl/`, the shipped configs and calibration and `engine_rs/src`, is part of the science fingerprint (`domain/science_identity.py`). Any change to those files gives a new fingerprint, and by the append-only rule new readings are filed under it beside the old ones. So:
+**What is frozen.** `measurements/`, with `scaleflow/`, `engine/`, `decisions/`, `dsl/`, the shipped configs and calibration and `engines/engine_rs/src`, is part of the science fingerprint (`domain/science_identity.py`). Any change to those files gives a new fingerprint, and by the append-only rule new readings are filed under it beside the old ones. So:
 
 1. The register itself points at the code where it lives now, so listing everything moves no frozen file.
 2. Moving frozen measurement code into the register's shape is allowed by the operator's word of 2026-12-11. It is its own build, proven to change no value: every calibration cell, the engines' conformance vectors and a dex's readings re-measured to the same bytes.

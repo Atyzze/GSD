@@ -19,7 +19,7 @@ def test_scrub_leaves_the_repository_var_and_toolchain_caches(tmp_path, monkeypa
         tmp_path / ".git" / "HEAD",
         tmp_path / "var" / "release_journal.json",
         tmp_path / "var" / "wheels" / "engine.whl",
-        tmp_path / "engine_rs" / "target" / "release" / "lib.so",
+        tmp_path / "engines" / "engine_rs" / "target" / "release" / "lib.so",
         tmp_path / ".venv" / "bin" / "python",
         tmp_path / "graph_scale_dynamics" / "a.py",
         tmp_path / "var" / "build" / "keep.txt",

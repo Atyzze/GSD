@@ -135,7 +135,7 @@ the recommended one first with its cost.
 
 **The rules a build keeps**: no schema change without need (`init_db` holds a folder to the schema's checksum); every
 build says which outputs move (`python3 tools/outputs_of_a_law.py --write <file>` on the untouched tree, `--against
-<file>` after); nothing under `decisions/`, `scaleflow/`, `measurements/`, `engine/` or `engine_rs/` moves without
+<file>` after); nothing under `decisions/`, `scaleflow/`, `measurements/`, `engine/` or `engines/engine_rs/` moves without
 saying why; the lock holds: no file of the table's key changes without the operator's word
 (`docs/agent/HANDOFF.md`, "The instrument on known answers"). The fleet ladder carries a mouse-over on its headers only,
 one fixed line each (787); a new number goes into a cell or a header's line.
@@ -185,8 +185,8 @@ call.
    closure are not edited** without the operator's word (the table's key). A build that moves
    `tests/fixtures/committed_readings.json` names it in its notes, or the release refuses. After a new seed: `python3
    tools/calibrate_margins.py --write`, `python3 tools/finite_size_tolerance.py --write`, the fits' rows written into
-   the shipped spec's `engine.policy.finite_size_fits`, and the freeze again. If `engine_rs/src` changed, bump the crate
-   version in `engine_rs/Cargo.toml`, `engine_rs/pyproject.toml`, `engine_rs/Cargo.lock` and the `gsd-engine-rs` entry
+   the shipped spec's `engine.policy.finite_size_fits`, and the freeze again. If `engines/engine_rs/src` changed, bump the crate
+   version in `engines/engine_rs/Cargo.toml`, `engines/engine_rs/pyproject.toml`, `engines/engine_rs/Cargo.lock` and the `gsd-engine-rs` entry
    of `uv.lock` together, and run `tools/build_engine.sh` before any lane. If a size-ratchet bound moved, move the code
    or raise the bound deliberately and say so in the notes: both are allowed, silence is not.
 3. Write the build's notes as `docs/build_notes/BUILD<N>_NOTES.md`. They open with a `**Type: ...` line, "consolidation"

@@ -441,7 +441,7 @@ reading as a flag), about 2 hours on 8 workers:
 
 ## A new term from the literature
 
-The same arithmetic in both engines (`engine/engine.py`, `engine_rs/src/graph.rs`, named in `engine_rs/src/lib.rs`'s
+The same arithmetic in both engines (`engine/engine.py`, `engines/engine_rs/src/graph.rs`, named in `engines/engine_rs/src/lib.rs`'s
 `op_name`); its cost in `dsl/dsl.py`; its short name in `services/api/overview.py` (`OP_SHORT`),
 `services/api/landscape_worker.py` and `research/hamiltonian_preflight.py`; tested by
 `tests/scientific/test_engine_parity.py` and against a direct count (as `tests/scientific/test_the_curvature_term.py`).
@@ -449,7 +449,7 @@ Bump the crate version ("A build that changes the Rust engine"); the packager re
 
 ## A build that changes the Rust engine
 
-`main.py run` compares `gsd_engine_rs.FINGERPRINT` with the crate version in `engine_rs/Cargo.toml` and rebuilds with
+`main.py run` compares `gsd_engine_rs.FINGERPRINT` with the crate version in `engines/engine_rs/Cargo.toml` and rebuilds with
 `tools/build_engine.sh` (about a minute); the fleet refuses to start if that fails. By hand: `./tools/build_engine.sh`,
 then `uv run python -c "import gsd_engine_rs; print(gsd_engine_rs.FINGERPRINT)"`.
 

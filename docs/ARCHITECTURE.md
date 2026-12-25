@@ -77,7 +77,7 @@ term out of its pool (`terms_left_out`: the campaign's `operator_whitelist` lack
 **A law's dynamics** is drawn the same way (`draw_dynamics`: `localities`, `local_moves`, `zero_temperature`,
 `swap_shares`) into the `dynamics` block (`locality`, `local_move`, `zero_temperature`, `move_mix`), written only when
 not the default so a law at the defaults keeps its id. Both engines run them draw for draw (`run_chain` in
-`engine/engine.py` and `engine_rs/src/lib.rs`): a local move toggles the edge between two neighbours of a node; zero
+`engine/engine.py` and `engines/engine_rs/src/lib.rs`): a local move toggles the edge between two neighbours of a node; zero
 temperature accepts exactly the moves that do not raise the energy. `dsl.dynamics_regime` derives the regime,
 equilibrium or zero temperature, and `dsl.dynamics_record` resolves every axis for a reader. The toggle is the one local
 move (`dsl.LOCAL_MOVES`); a law or a grid that names another is refused as not one of them. A grid's `local_moves`, now
@@ -384,11 +384,11 @@ its own and in the page's own order, empty, random, square, triangular, cubic, b
 `research/structure_reading.law_structure`, and for every chain's kept curves a size at a time,
 `/api/curves/<campaign>/<law>/<N>`, thinned to 120 points a curve).
 
-**A term** is updated by the engine on every proposed move: written in `engine/engine.py` and `engine_rs/src/graph.rs`
-(named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
+**A term** is updated by the engine on every proposed move: written in `engine/engine.py` and `engines/engine_rs/src/graph.rs`
+(named in `engines/engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_base_asm/`, `engine_vector/`, `engine_watch/`)
+## The engines (`engine/`, `engines/engine_rs/`, `engines/engine_c/`, `engines/engine_base_asm/`, `engines/engine_vector/`, `engines/engine_watch/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -556,14 +556,14 @@ the reference (`tests/scientific/test_engine_parity.py`), and both doors give ev
 (`tests/scientific/test_the_engine_contract.py`). The curvature probe calls the crate on its own until the
 recalibration, its source being in the calibration table's key.
 
-**The C engine** (876, `engine_c/`): the Rust engine ported to C, the second of the reference set
+**The C engine** (876, `engines/engine_c/`): the Rust engine ported to C, the second of the reference set
 (`docs/agent/APPEND_ONLY_PLAN.md`, R3), answering through the C door only. The registry compiles it the first time it
 is asked for (`engine_registry.library_path`: `cc -std=gnu99 -O2 -ffp-contract=off`, into `var/engines/` under the
 hash of its sources) and reports it unavailable on a host with no C compiler. Its version and science version are in
-`engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
+`engines/engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
 the parity lane and the contract hold it to that. The default engine stays Rust in process.
 
-**The base assembly engine** (1145, `engine_base_asm/kernel.S`; 877 to 1144 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
+**The base assembly engine** (1145, `engines/engine_base_asm/kernel.S`; 877 to 1144 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
 instructions every such processor has (SSE2), so the engine is that C with these kernels and no term is written twice. It draws from both random sources. It is an appended engine: its sources are hashed by themselves. Every chain is the reference's to the bit
 (`tests/scientific/test_a_seed_names_its_random_source_and_every_engine_that_has_it_makes_the_same_run.py`, the parity lane and the contract), and no instruction in it is newer than 2003 (the same test reads the source). An engine may still declare that it covers
 a part of the terms (`Engine.covers`); none does.
@@ -574,13 +574,13 @@ an engine that is not Rust first makes 56 short runs beside Rust in a process of
 the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
 Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
 
-**The watching form of an engine** (1142, `engine_watch/watch.c`): the vector engine's own source, or the C engine's where the fleet runs on another, read in whole and unchanged, with two of its calls passed through a few lines
+**The watching form of an engine** (1142, `engines/engine_watch/watch.c`): the vector engine's own source, or the C engine's where the fleet runs on another, read in whole and unchanged, with two of its calls passed through a few lines
 that keep, for each weight of the law, between which values not one move taken so far would have been refused and not one refused would have been taken. It is no engine of the fleet: it is not in `ENGINES`, no run of the dex
 is made on it and no fingerprint moves with it (`engine_registry.WATCHES`, `library_of`). `research/watched_runs.py` calls it, at zero temperature alone; where it cannot be compiled the sweep runs as before.
 
-**The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
-its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
-(`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
+**The vector engine** (`engines/engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
+its own beside `engines/engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
+(`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engines/engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
 on a random number: a neighbour's place in a list in one masked compare (`gsd_v_find`); the Mersenne Twister's block twisted and tempered sixteen words at
 once (`gsd_v_refill`), and a node drawn by testing sixteen candidates and taking the first below N (`gsd_v_below`), since N is a power of two and half of all
 words are refused; the acceptance decided from the bits of the random number, `log` called only where its bounds do not settle it (`gsd_v_accept`); squares
@@ -616,14 +616,14 @@ a run's length in moves, its memory and its probes' reading, is still read from 
 **The engines' memory** (875): the Rust graph keeps each edge's slot beside its ends' neighbour lists and its square
 and cycle counts in arrays by slot, no hash map per edge; the in-process door shares one Python number per node; a
 run's Python state (`engine_rs.RanInRust`) keeps its edges and degrees and builds the rest only if asked. The crate's
-version moves with its code and its science version (`engine_rs/Cargo.toml`, `[package.metadata.gsd] science`) only
+version moves with its code and its science version (`engines/engine_rs/Cargo.toml`, `[package.metadata.gsd] science`) only
 when a chain can come out different; the science hash reads the second.
 
-**The same bits on both engines.** The Rust crate (`engine_rs/src`, built by `tools/build_engine.sh`) owns the move
+**The same bits on both engines.** The Rust crate (`engines/engine_rs/src`, built by `tools/build_engine.sh`) owns the move
 loop (`run_chain`), the checkpoint rebuild (`rebuild_graph`) and the two initialisers (`init_random_graph`,
 `init_declared`), behind the boundary above, and everything else is the Python engine's. They agree to the last bit
 because: the generator is MT19937 exactly as CPython's `random.Random`
-drives it (`engine_rs/src/mt.rs`: seeding by `init_by_array` from the integer's 32-bit words, `random()` from two
+drives it (`engines/engine_rs/src/mt.rs`: seeding by `init_by_array` from the integer's 32-bit words, `random()` from two
 draws, `getrandbits` and `randrange` by rejection on the bit length), and its state crosses as `getstate()`'s 624 words
 and index, so a chain begun on one engine continues on the other; every draw is made in the same order, each
 neighbour list walked ascending; every ledger change is an integer held in a float, so the order a neighbourhood is

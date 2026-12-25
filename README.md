@@ -125,7 +125,7 @@ says whether you moved it; the lane runs its freeze and calibration checks
 
 ## Layout
 
-    graph_scale_dynamics/engine/         the Metropolis engine (Rust in engine_rs/)
+    graph_scale_dynamics/engine/         the Metropolis engine (Rust in engines/engine_rs/)
     graph_scale_dynamics/measurements/   the four probes; estimators.py is the fingerprint
     graph_scale_dynamics/scheduling/     spec validation, limits, admission, continuation
     graph_scale_dynamics/services/       proposer, controller, executor, worker, analyzer, maintenance,

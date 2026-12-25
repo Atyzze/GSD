@@ -1170,6 +1170,9 @@ def cmd_run(args):
             print(f"could not record the fleet pid in {var / FLEET_PID_FILE}; an orphaned lock from this run will "
                   "need `tools/postgres_instance.py` or a wait to clear")
         owns_folder_runtime = os.environ.get("GSD_INTEGRATION_TEST") != "1"
+        from graph_scale_dynamics.operations import moved_folders
+        for said in moved_folders.cleared(ROOT):
+            print(said, flush=True)
         try:
             if getattr(args, "study", None) is not None:
                 from graph_scale_dynamics.operations.study import study_choice
@@ -2205,7 +2208,7 @@ def _serve(args, db, blobs: Path, var: Path, *, owns_folder_runtime: bool):
             _stop_folder_postgres()
 
 
-SHIPPED_PARTS = ("docs", "graph_scale_dynamics", "tools", "tests", "engine_rs", "runtime", "calibration", ".git",
+SHIPPED_PARTS = ("docs", "graph_scale_dynamics", "tools", "tests", "engines", "runtime", "calibration", ".git",
                  "README.md", "LICENSE", "BUILD_NUMBER", "pyproject.toml", "uv.lock", "main.py", "setup.py")
 
 
