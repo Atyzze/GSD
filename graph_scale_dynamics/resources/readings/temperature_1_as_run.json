@@ -114,7 +114,35 @@
      "to_beta": 4.0
     }
    ]
+  },
+  {
+   "n": 128,
+   "seeds": 60,
+   "longest": 20000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 3.5
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.75
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.25
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.0
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.25
+    }
+   ]
   }
  ],
- "changed": []
+ "changed": [],
+ "said_of_128": "written 2026-12-25 before any run at N=128: if the best steady beta moves by the logarithm of the size, 3.25 at 64 and 4.0 at 256 put it at 3.62 at 128, half way"
 }
