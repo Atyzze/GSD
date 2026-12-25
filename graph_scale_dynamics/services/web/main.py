@@ -149,6 +149,12 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
             self.connection.settimeout(SOCKET_TIMEOUT_SECONDS)
             self._requests_served = 0
 
+        def handle(self):
+            try:
+                super().handle()
+            except CLIENT_DISCONNECTS:
+                self.close_connection = True
+
         def handle_one_request(self):
             if self._requests_served:
                 self.connection.settimeout(KEEPALIVE_IDLE_SECONDS)

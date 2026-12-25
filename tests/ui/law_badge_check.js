@@ -28,6 +28,7 @@ for (const spec of laws) for (const small of [false, true]) {
   if (!whole(where) || Math.abs((where.near || 0) - near) > 1e-4) { failures.push(`one bar says how many of its tries stay near: ${JSON.stringify([where, spec.dynamics])}`); break; }
   if (!whole(moves) || ['add', 'delete', 'swap'].some((kind) => Math.abs((moves[kind] || 0) - mix[kind] / all) > 1e-4)) { failures.push(`and the other what the rest of them try: ${JSON.stringify([moves, spec.dynamics])}`); break; }
   const order = ['data-badge-where', 'data-badge-term', 'data-badge-heat', 'data-badge-moves'].map((name) => html.indexOf(name));
+  if (Object.keys(moves).join() !== ['add', 'swap', 'delete'].filter((kind) => mix[kind] > 0).join()) { failures.push(`a swap stands between a new link and a cut: ${Object.keys(moves)}`); break; }
   if (order.some((at, i) => at < 0 || i && at < order[i - 1])) { failures.push(`near or anywhere comes first, then the terms and the heat, and the moves close it: ${order}`); break; }
   const shown = [...html.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).join(' ').match(/[a-zA-Z]{2,}/g) || [];
   if (shown.some((word) => !['near', 'anywhere'].includes(word))) { failures.push(`near and anywhere are the only words on it: ${shown}`); break; }
@@ -45,7 +46,7 @@ const strange = B.html(law([['a_new_term"><b>', 1]]));
 expect(strange.includes('a_new_term&quot;&gt;&lt;b&gt;') && !strange.includes('<b>'), 'a term it does not know has a place at the end, and its name is only text');
 expect(B.html({ terms: [] }) === '' && B.html(null) === '', 'a law without terms has none');
 const words = B.words(law([['degree_anchor', 5, 4], ['triangle_count', -0.5, null, { scale: 'power', p: -0.3 }]], { locality: 0.4 }));
-for (const want of ['degree anchor k=4: a node whose links are not 4 in number', 'costs 5', 'triangle: a triangle pays 0.5 times N to the power -0.3', 'beta 4, a temperature of 0.25', '40% of its moves are near, a toggle between two neighbours of one node', 'of the rest, anywhere in the graph, 42.5% a link more, 42.5% a link less, 15% two links exchange their ends']) expect(words.includes(want), `in words it lacks "${want}": ${words}`);
+for (const want of ['degree anchor k=4: a node whose links are not 4 in number', 'costs 5', 'triangle: a triangle pays 0.5 times N to the power -0.3', 'beta 4, a temperature of 0.25', '40% of its moves are near, a toggle between two neighbours of one node', 'of the rest, anywhere in the graph, 42.5% a link more, 15% two links exchange their ends, 42.5% a link less']) expect(words.includes(want), `in words it lacks "${want}": ${words}`);
 
 const plainly = (text) => text.replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 const tipsOf = (html) => [...html.matchAll(/data-tip-head="([^"]*)" data-tip="([^"]*)"/g)].map(([, head, text]) => [plainly(head), plainly(text)]);
@@ -66,8 +67,9 @@ const kept = { terms: BABE.terms, dynamics: BABE.dynamics }, colder = { ...BABE.
 expect(B.row(kept.terms, kept.dynamics) === B.html(kept, { small: true }) && B.row(kept.terms, kept.dynamics) === B.row(kept.terms, kept.dynamics), 'a row of the Explorer has the small one');
 expect(B.row(kept.terms, colder) === B.html({ terms: kept.terms, dynamics: colder }, { small: true }), 'and another as soon as its temperature is another');
 const HASH = 'a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe', named = B.html(BABE, { law: HASH }), size = (n, kinds) => ({ n, kinds: kinds.map(([kind, name, starts]) => ({ kind, name, starts })) });
-expect(named.includes(`data-badge-law="${HASH}"`) && />#a283415b</.test(named) && tipsOf(named).some(([head, text]) => head === '#a283415b' && text.startsWith(HASH)), 'it carries the hash of its law, short on the card and whole when asked');
-expect(tipsOf(named).some(([head]) => head === 'What it becomes: not known yet') && ['json', 'picture'].every((kind) => named.includes(`data-badge-do="${kind}" role="button" tabindex="0"`)), 'with a place for what it becomes and two buttons');
+expect(named.includes(`data-badge-law="${HASH}"`) && />a283~d3182851~babe</.test(named) && tipsOf(named).some(([head, text]) => head === 'a283~d3182851~babe' && text.startsWith(HASH)), 'it carries the name of its law, four, eight and four of its hash, and the whole of it when asked');
+expect(tipsOf(named).some(([head]) => head === 'What it becomes: not known yet') && [...named.matchAll(/data-badge-do="(\w+)"/g)].map((m) => m[1]).join() === 'custom,json,picture' && named.includes(`<a href="/custom?law=${HASH}" data-badge-do="custom"`), 'with a place for what it becomes, and three buttons: the Custom page, the file, the picture');
+expect(!/data-part=|class="(handle|knob|grip)"/.test(named), 'and nothing on it to take hold of');
 for (const plainly of [first, B.html(BABE, { law: '"><b>' }), B.html(BABE, { law: HASH, small: true })]) expect(!plainly.includes('data-badge-hash') && !plainly.includes('data-badge-do') && !plainly.includes('data-badge-ends'), 'without a hash, or small, it has none of these');
 const ends = (...sizes) => B.endsOf({ sizes });
 expect(JSON.stringify(ends(size(64, [['closed', 'torus', { empty: 20, square: 3 }], ['closed', 'Klein bottle', { random: 5 }], ['unread', 'not read', { empty: 9 }]]))) === JSON.stringify({ n: 64, runs: 25, kinds: [['torus', 20], ['Klein bottle', 5]] }), 'what its runs became is counted, without those that began as a square grid and those not read');

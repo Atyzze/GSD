@@ -69,7 +69,7 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
     expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
     await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
-    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === '#a1a1a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
@@ -78,7 +78,9 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
       curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
     expect(await until('.run-facts', '100,000'), 'how far it has come');
     const facts = await text('.run-facts');
-    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', 'at sweep 128,000, in about 7 min: finish, or go on to 256,000', 'settled at 0 of the 3 decisions in a row it takes', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    const coming = await text('#runNext');
+    for (const want of ['at sweep 128,000: finish, or go on to 256,000', 'settled at 0 of the 3 in a row it takes']) expect(coming.includes(want), `the way to the next decision lacks "${want}": ${coming}`);
     const lit = () => page.evaluate(() => { const c = document.querySelector('#runGraph'), data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let count = 0; for (let at = 3; at < data.length; at += 4) if (data[at]) count += 1; return count; });
     const first = await lit();
     expect(first > 500, `the graph is drawn: ${first} points`);
