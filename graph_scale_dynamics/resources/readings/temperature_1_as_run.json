@@ -70,7 +70,15 @@
      "from_beta": 2.561,
      "to_beta": 3.272,
      "over_sweeps": 126600.0
-    },
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "seeds": 500,
+   "first": 1048576,
+   "longest": 17000000000.0,
+   "profiles": [
     {
      "shape": "by doublings",
      "from_beta": 2.731,
@@ -87,7 +95,7 @@
   },
   {
    "n": 64,
-   "seeds": 100,
+   "seeds": 60,
    "longest": 17000000000.0,
    "starts": [
     "random",
