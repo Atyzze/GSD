@@ -32,7 +32,7 @@
 
   const AT = 256, BY_SIZE = [64, 256, 1024, 4096], TIMES_FOUR = Math.log(4);
   const SHAPED = { log_N: (n) => Math.log(n), inv_log_N: (n) => 1 / Math.log(n), inv_N: (n) => 1 / n, inv_sqrt_N: (n) => 1 / Math.sqrt(n), power: (n, given) => n ** +given.p };
-  const PLUS = 'plus_log_N';
+  const PLUS = 'plus_log_N', LABEL_ASIDE = 6;
   function followsOf(d) { const given = d.beta_scale; if (!given || d.zero_temperature || !(+d.beta > 0)) return null; return given.scale === PLUS ? +given.r ? given : null : SHAPED[given.scale] && (given.scale !== 'power' || +given.p) ? given : null; }
   function betaAt(d, n) { const given = followsOf(d); return !given ? +d.beta : given.scale === PLUS ? +d.beta + given.r * Math.log(n / AT) : +d.beta * SHAPED[given.scale](n, given) / SHAPED[given.scale](AT, given); }
   const colder = (d) => Math.sign(betaAt(d, BY_SIZE[3]) - betaAt(d, BY_SIZE[0]));
@@ -72,8 +72,9 @@
   const growing = (term) => way(term) ? ` Counts for ${way(term) > 0 ? 'more' : 'less'} in a bigger graph: ${grows(term)[0]}.` : '';
   const columnTip = (place) => { if (!place.own.length) return tip(...simply(place.op, null)); const all = place.own.map((term) => [term, simply(place.op, term)]); return tip(all.map(([term, [name]]) => `${name}: ${signed(weight(term))}`).join(', '), all.map(([term, [, text]]) => text + growing(term)).join(' ')); };
   const dynamicsOf = (law) => ({ beta: law.beta, beta_scale: law.follows });
-  const bySize = (law) => { const d = dynamicsOf(law), [small, , ...larger] = BY_SIZE, said = (n) => plain(betaAt(d, n)); return ` A bigger graph is ${colder(d) > 0 ? 'colder' : 'hotter'}: beta ${said(small)} at ${small} dots, ${larger.map((n) => `${said(n)} at ${many(n)}`).join(', ')}.`; };
-  const heatTip = (law) => law.zero ? tip('Temperature: zero', 'Frozen. It never takes a step that costs energy.') : tip(law.beta ? `Temperature: ${plain(1 / law.beta)} (beta ${plain(law.beta)})${law.follows ? ` at ${AT} dots` : ''}` : 'Temperature: not given', `Hot: it often takes steps that cost energy, so it wanders. Cold: it rarely does, so it settles.${law.follows ? bySize(law) : ''}`);
+  const bySize = (law) => { const d = dynamicsOf(law), [small, , ...larger] = BY_SIZE, said = (n) => plain(betaAt(d, n)); return `: beta ${said(small)} at ${small} dots, ${larger.map((n) => `${said(n)} at ${many(n)}`).join(', ')}`; };
+  const heatSaid = (law, brief = false) => law.zero ? ['Temperature: zero', 'Frozen. It never takes a step that costs energy.'] : [law.beta ? `Temperature: ${plain(1 / law.beta)} (beta ${plain(law.beta)})${law.follows ? ` at ${AT} dots` : ''}` : 'Temperature: not given', `Hot: it often takes steps that cost energy, so it wanders. Cold: it rarely does, so it settles.${law.follows ? ` A bigger graph is ${colder(dynamicsOf(law)) > 0 ? 'colder' : 'hotter'}${brief ? '' : bySize(law)}.` : ''}`];
+  const heatTip = (law) => tip(...heatSaid(law));
 
   const dot = (x, y, r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" class="fill"/>`, line = (x1, y1, x2, y2, more = '') => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"${more}/>`;
   const spokes = (count, from, to) => Array.from({ length: count }, (_v, at) => { const turn = -Math.PI / 2 + 2 * Math.PI * at / count; return line(from * Math.cos(turn), from * Math.sin(turn), to * Math.cos(turn), to * Math.sin(turn)); }).join('');
@@ -121,8 +122,8 @@
     return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="off"'}${columnTip(place)}${edit ? spot({ edit, part: `term:${place.op}`, name: simply(place.op, place.own[0])[0], value: many ? place.own.map((term) => plain(weight(term), 6)).join(', ') : 'off', chosen: edit.chosen === `term:${place.op}` }) : ''}><rect class="hit" x="${f(place.x - SLOT / 2)}" y="${f(middle - MARK / 2 - REACH - TAGS)}" width="${SLOT}" height="${f(MARK + 2 * REACH + 2 * TAGS)}"/>${bars}<g transform="translate(${f(place.x)} ${f(middle)})" style="--own:${esc(colour)}" class="glyph">${mark}</g></g>`;
   }
   function followed(law, x, top, high) {
-    const d = dynamicsOf(law), warmth = (n) => 1 / Math.max(1e-9, betaAt(d, n)), [small, , , large] = BY_SIZE, begins = high(warmth(small)), ends = high(warmth(large)), way = ends < begins ? -1 : 1, till = Math.abs(ends - begins) < 5 ? begins + 5 * way : ends, at = x - 8.5, up = colder(d) > 0, y = top - 4, aside = x + 6 + plain(law.beta).length * 2.9;
-    return `<g data-badge-follows="${BY_SIZE.map((n) => `${n}:${plain(betaAt(d, n), 6)}`).join(' ')}"><path d="M${f(at)} ${f(begins)}V${f(till)}m-2.3 ${f(-2.6 * way)}l2.3 ${f(2.6 * way)}l2.3 ${f(-2.6 * way)}" class="scale"/><path d="${up ? `M${f(aside)} ${f(y)}l4.6 -4.6m-3.2 0h3.2v3.2` : `M${f(aside)} ${f(y - 5)}l4.6 4.6m-3.2 0h3.2v-3.2`}" class="scale"/></g>`;
+    const d = dynamicsOf(law), warmth = (n) => 1 / Math.max(1e-9, betaAt(d, n)), [small, , , large] = BY_SIZE, begins = high(warmth(small)), ends = high(warmth(large)), way = ends < begins ? -1 : 1, till = Math.abs(ends - begins) < 5 ? begins + 5 * way : ends, at = x - 8.5, up = colder(d) > 0, y = top - 4, aside = x - LABEL_ASIDE + (plain(law.beta).length + 2) * 2.9 + 1.5;
+    return `<path data-badge-follows="${BY_SIZE.map((n) => `${n}:${plain(betaAt(d, n), 6)}`).join(' ')}" d="M${f(at)} ${f(begins)}V${f(till)}m-2.3 ${f(-2.6 * way)}l2.3 ${f(2.6 * way)}l2.3 ${f(-2.6 * way)}${up ? `M${f(aside)} ${f(y)}l4.6 -4.6m-3.2 0h3.2v3.2` : `M${f(aside)} ${f(y - 5)}l4.6 4.6m-3.2 0h3.2v-3.2`}" class="scale"/>`;
   }
   function thermometer(law, x, top, tall, edit = null) {
     const least = Math.log10(COLD), most = Math.log10(HOT), t = law.zero ? 0 : law.beta ? 1 / law.beta : null, share = t ? Math.max(0.03, Math.min(1, (Math.log10(t) - least) / (most - least))) : 0;
@@ -196,7 +197,7 @@
   function lawHtml(spec, id, edit = null) {
     const law = read(spec), g = laid(law, edit ? edit.ops : []), { middle, end, stand, wide } = g;
     const signs = `<text x="4" y="${f(middle - MARK / 2 - 8)}" text-anchor="middle" class="sign"${tip('Up: costs energy', 'The graph tries to avoid these. A longer bar counts for more.')}>+</text><text x="4" y="${f(middle + MARK / 2 + 15)}" text-anchor="middle" class="sign"${tip('Down: gives energy back', 'The graph likes to make these. A longer bar counts for more.')}>\u2212</text>`;
-    const label = !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(law.follows ? stand - 3 : stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
+    const label = !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(law.follows ? stand - LABEL_ASIDE : stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
     return { wide, html: `<svg class="law-is" viewBox="0 0 ${f(wide)} ${f(g.tall)}" role="group" aria-label="${esc(`${id ? `${inFour(id)}. ` : ''}${words(spec)}`)}">${titleHtml(id, wide, edit)}${law.told ? parts('where', WHERE, law.where, TITLE, wide, g.deep, '', edit) : ''}<g transform="translate(${EDGE} 0)">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${g.out.map((place) => column(place, middle, edit)).join('')}${law.told ? `${thermometer(law, stand, g.heat.top, g.heat.tall, edit)}${label}` : ''}</g>${law.told ? parts('moves', MOVES, law.mix, g.low, wide, g.deep, law.where.near > 0 ? ' A share of the tries that pick from anywhere.' : '', edit) : ''}</svg>` };
   }
   function html(spec, { law: hash = '', edit = null } = {}) {
@@ -326,7 +327,7 @@
       if (event.key === 'Escape') { if (box && !box.hidden) hide(); else shut(); return; } if (event.key !== 'Enter' && event.key !== ' ') return;
       const room = roomOf(event), button = partOf(event); if (room && event.target === room) { event.preventDefault(); opened(room); } else if (button && button.hasAttribute('data-badge-do') && button.getAttribute('data-badge-do') !== 'custom') pressed(event, button);
     });
-    document.addEventListener('scroll', (event) => { if (event.target !== document) hide(); }, { capture: true, passive: true });
+    document.addEventListener('scroll', (event) => { if (event.target !== document && !(box && box.contains(event.target))) hide(); }, { capture: true, passive: true });
   }
   if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => { if (!pinned) hide(); });
   if (typeof window.addEventListener === 'function') window.addEventListener('gsd:names', () => { if (typeof document.querySelectorAll === 'function') document.querySelectorAll(SEEN).forEach(again); });
@@ -363,6 +364,7 @@
       me.chosen = key; draw(); const part = partAt(key); if (!part) return;
       show(part, fieldsOf(key), host.querySelector('.law-badge'), ['pinned', 'edit']); pinned = true;
       if (key === 'moves' || key === 'where') { box.children[0].textContent = key === 'moves' ? 'How it moves' : 'Where it tries'; box.children[1].innerHTML = ''; box.children[2].textContent = key === 'moves' ? 'A new link, a swap, or a cut. A law needs a little of each of the outer two, so that every step can be undone.' : 'Near: two neighbours of one dot. Anywhere: the whole graph. All near is not allowed: nothing could grow from empty.'; stand(part, host.querySelector('.law-badge')); }
+      if (key === 'heat') { told(dynamics()); stand(part, host.querySelector('.law-badge')); }
       wire(key);
     }
     const number = (set, value, words, wide = 5) => `<label>${words} <input data-set="${set}" value="${esc(value)}" inputmode="decimal" size="${wide}"></label>`;
@@ -374,13 +376,13 @@
     }
     const byN = (d) => followsOf(d) ? BY_SIZE.map((n) => { const beta = betaAt(d, n); return `<span${beta > 0 ? '' : ' class="none"'}><i>N=${many(n)}</i> \u03b2 ${beta > 0 ? plain(beta) : 'under 0'}</span>`; }).join('') : '';
     function fieldsOf(key) {
-      if (key === 'heat') { const d = dynamics(); return `<div class="law-set">${number('T', d.beta ? plain(1 / d.beta, 6) : '', 'T')}${number('beta', d.beta ? plain(d.beta, 6) : '', '\u03b2')}${followsOf(d) ? `<span class="law-swap">at N=${AT}</span>` : ''}<button type="button" data-set="freeze" aria-pressed="${!!d.zero_temperature}">\u2744\ufe0e ${d.zero_temperature ? 'frozen' : 'freeze'}</button></div>${d.zero_temperature ? '' : followFields(d)}`; }
+      if (key === 'heat') { const d = dynamics(); return `<div class="law-set">${number('T', d.beta ? plain(1 / d.beta, 6) : '', 'T', 7)}${number('beta', d.beta ? plain(d.beta, 6) : '', '\u03b2', 7)}${followsOf(d) ? `<span class="law-swap">at N=${AT}</span>` : ''}<button type="button" data-set="freeze" aria-pressed="${!!d.zero_temperature}">\u2744\ufe0e ${d.zero_temperature ? 'frozen' : 'freeze'}</button></div>${followFields(d)}`; }
       if (key === 'where') return `<div class="law-set">${number('near', plain(100 * (+dynamics().locality || 0), 6), 'near')} %</div>`;
       if (key === 'moves') { const mix = read(spec()).mix; return `<div class="law-set">${number('add', plain(100 * mix.add, 6), '+')}<span class="law-swap">\u21c4 <b data-say="swap">${percent(mix.swap)}</b></span>${number('delete', plain(100 * mix.delete, 6), '\u2212')}<button type="button" data-set="even" title="as many cuts as new links">+ = \u2212</button></div>`; }
       const op = key.slice(5), lit = own(op), span = (((rules().operators || []).find((one) => one.op === op) || {}).params || {}).k;
       return `${lit.map((term, at) => `<div class="law-set">${number(`weight:${at}`, term.coeff.c0, '\u2195')}${span ? number(`k:${at}`, (term.params || {}).k, 'links', 3) : ''}<select data-set="scale:${at}" title="how it goes with the size of the graph">${(rules().scales || ['one']).map((name) => `<option value="${esc(name)}"${name === (term.coeff.scale || 'one') ? ' selected' : ''}>${esc(SCALES[name] || name)}</option>`).join('')}</select>${term.coeff.scale === 'power' ? number(`p:${at}`, term.coeff.p ?? 0, 'p', 4) : ''}${wasOf(term)}</div>`).join('')}<div class="law-set"><button type="button" data-set="toggle">${lit.length ? 'off' : 'on'}</button>${span && lit.length ? '<button type="button" data-set="another" title="a second one, for another number of links">+ one more</button>' : ''}</div>`;
     }
-    const told = (d) => { const place = box.querySelector('[data-say="by-n"]'); if (place) place.innerHTML = byN(d); };
+    const told = (d) => { const place = box.querySelector('[data-say="by-n"]'); if (place) place.innerHTML = byN(d); [box.children[0].textContent, box.children[2].textContent] = heatSaid(read({ dynamics: d }), true); };
     function scaled(name) { const d = dynamics(); if (name === 'one') delete d.beta_scale; else d.beta_scale = { scale: name, ...(name === PLUS ? { r: exact(+(FIRST_RISE * (d.beta || 1)).toPrecision(2)) } : name === 'power' ? { p: FIRST_POWER } : {}) }; }
     const typed = (text) => { const said = String(text).trim().replace(',', '.'); return said === '' || !Number.isFinite(+said) ? null : +said; };
     function wire(key) {

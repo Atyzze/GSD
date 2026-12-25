@@ -7,7 +7,7 @@ const sandbox = { window: {} };
 vm.createContext(sandbox);
 for (const name of ['term_visual.js', 'law_badge.js']) vm.runInContext(fs.readFileSync(path.join(uiDir, name), 'utf8'), sandbox, { filename: name });
 const B = sandbox.window.GSD_BADGE, failures = [], expect = (ok, what) => { if (!ok) failures.push(what); };
-const { operators, laws } = JSON.parse(fs.readFileSync(given, 'utf8'));
+const { operators, laws, follows } = JSON.parse(fs.readFileSync(given, 'utf8'));
 
 const law = (terms, dynamics) => ({ terms: terms.map(([op, c0, k, more]) => ({ op, params: k == null ? {} : { k }, coeff: { c0, scale: 'one', ...more } })), dynamics: { beta: 4, move_mix: { add: 0.425, delete: 0.425, swap: 0.15 }, ...dynamics } });
 const BABE = law([['degree_anchor', 5, 4], ['induced_square_count', -6], ['square_edge_overlap', 1]]);
@@ -61,6 +61,14 @@ expect(tipOf(first, 'degree_anchor').join(' | ') === '4 links a dot: +5 | Every 
 expect(tipOf(first, 'induced_square_count')[1].endsWith('This law wants many of them.') && tipOf(first, 'square_edge_overlap')[1].endsWith('This law wants few of them.') && tipOf(first, 'triangle_count')[1].endsWith('Not in this law.'), 'and whether it wants many of a thing, few, or does not ask');
 const grown = (scale, p) => tipOf(B.html(law([['triangle_count', 1, null, { scale, ...(p == null ? {} : { p }) }]])), 'triangle_count')[1];
 expect(grown('log_N').includes('more in a bigger graph') && grown('power', 0.4).includes('more in a bigger graph') && grown('inv_log_N').includes('less in a bigger graph') && grown('power', -0.4).includes('less in a bigger graph') && !grown('one').includes('bigger graph'), 'and whether it counts for more or for less in a bigger graph');
+for (const { spec, betas } of follows) {
+  const html = B.html(spec), told = Object.fromEntries((/data-badge-follows="([^"]*)"/.exec(html) || ['', ''])[1].split(' ').filter(Boolean).map((one) => one.split(':').map(Number))), up = betas[4096] > betas[64], [head, text] = tipsOf(html).find(([name]) => name.startsWith('Temperature')), how = JSON.stringify(spec.dynamics.beta_scale);
+  if (Object.entries(betas).some(([n, beta]) => Math.abs(B.betaAt(spec.dynamics, +n) / beta - 1) > 1e-9 || Math.abs(told[n] / beta - 1) > 1e-4)) failures.push(`the card reckons the beta of each size as the law's own language does, ${how}: ${JSON.stringify([told, betas])}`);
+  if (head !== 'Temperature: 0.246 (beta 4.07) at 256 dots' || !text.includes(`A bigger graph is ${up ? 'colder' : 'hotter'}: beta ${+betas[64].toPrecision(3)} at 64 dots, ${+betas[1024].toPrecision(3)} at 1,024`) || text.split(/[.] /).some((line) => line.split(' ').length > 18)) failures.push(`and says it in words, ${how}: ${head} | ${text}`);
+  const plainly = B.html({ ...spec, dynamics: { ...spec.dynamics, beta_scale: undefined } });
+  if (without(html).replace(/<text x="[\d.]+"([^>]*)><\/text>/g, '') !== without(plainly).replace(/<text x="[\d.]+"([^>]*)><\/text>/g, '') || plainly.includes('data-badge-follows') || !B.words(spec).includes('for 256 nodes; at N beta is that')) failures.push(`on the thermometer and nowhere else, ${how}`);
+}
+expect(follows.length === 8 && ![{ scale: 'one' }, { scale: 'power', p: 0 }].some((same) => B.html({ ...BABE, dynamics: { ...BABE.dynamics, beta_scale: same } }).includes('data-badge-follows')) && !B.html({ ...BABE, dynamics: { ...BABE.dynamics, zero_temperature: true, beta_scale: { scale: 'log_N' } } }).includes('data-badge-follows'), 'and a law whose temperature does not follow its size says nothing of it');
 expect(tipsOf(zero).some(([head, text]) => head === 'Temperature: zero' && text.startsWith('Frozen')) && tipsOf(first).some(([head]) => head === 'Temperature: 0.25 (beta 4)'), 'and how hot it is');
 
 const HASH = 'a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe', named = B.html(BABE, { law: HASH }), size = (n, kinds) => ({ n, kinds: kinds.map(([kind, name, starts]) => ({ kind, name, starts })) });

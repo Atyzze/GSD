@@ -22,7 +22,9 @@ node = shutil.which("node")
 def test_the_law_above_is_the_same_whatever_is_seen_of_it_below_and_every_term_has_its_place(tmp_path):
     laws = heat_bath_beside.drawn(150, 5, zero_temperature=False) + heat_bath_beside.drawn(20, 6, zero_temperature=True)
     given = tmp_path / "laws.json"
-    given.write_text(json.dumps({"operators": sorted(dsl.OPERATORS), "laws": laws}))
+    follows = [dict(laws[at], dynamics=dict(laws[at]["dynamics"], beta=4.07, beta_scale=dict({"scale": scale}, **({dsl.BETA_NUMBERS[scale]: value} if value else {}))))
+               for at, (scale, value) in enumerate([("plus_log_N", 0.593), ("plus_log_N", -0.3), ("power", 0.14), ("power", -0.2), ("log_N", None), ("inv_log_N", None), ("inv_N", None), ("inv_sqrt_N", None)])]
+    given.write_text(json.dumps({"operators": sorted(dsl.OPERATORS), "laws": laws, "follows": [{"spec": spec, "betas": {str(n): dsl.beta_at(spec, n) for n in (64, 256, 1024, 4096)}} for spec in follows]}))
     result = subprocess.run([node, str(ROOT / "tests" / "ui" / "law_badge_check.js"), str(UI_DIR), str(given)], capture_output=True, text=True, timeout=120)
     assert result.returncode == 0 and result.stdout.strip() == "OK", result.stdout[-3000:] + result.stderr[-2000:]
 
