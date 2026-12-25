@@ -14,7 +14,7 @@ deeper. The question, the method and what is known: `docs/WHERE_WE_ARE.md` (one 
 but this repository brings it up by `docs/agent/ENVIRONMENT.md`, section 10, "From the repository" (859).
 
 The loop, each part with its section of `docs/ARCHITECTURE.md`: the proposer draws laws; the fleet runs their chains
-on the engines (`engine/` in Python, `engine_rs/` in Rust, the same chain to the bit); the probes read each chain
+on the engines (`engine/` in Python, `engines/engine_rs/` in Rust, the same chain to the bit); the probes read each chain
 (`measurements/`, keyed by the calibration table); the score and the decisions (`observability/`, `decisions/`)
 choose what runs deeper; a study's bundle is read by `docs/agent/NEXT_BUILD.md`, "Reading a study's bundle". The
 instrument's known answers (the calibration table, the dimension test, the Boltzmann check) are checks of the
@@ -64,7 +64,7 @@ with full hash in the shared datablob", with others validating it against their 
 - **Agreement is filed, not assumed**: another host re-measures a cell and files an attestation (`tools/ledger.py
   attest`); two views are compared by their roots (`tools/ledger.py snapshot`).
 - **The reference set is four implementations of the engine**: Python and Rust today, C and x86-64 assembly registered beside them
-  (`engine_c/`, `engine_base_asm/`, not yet references), and more appendable, each registered by its source hash and admitted
+  (`engines/engine_c/`, `engines/engine_base_asm/`, not yet references), and more appendable, each registered by its source hash and admitted
   by the conformance vectors it reproduces to the bit. The plan, build by build: `docs/agent/APPEND_ONLY_PLAN.md`.
 
 ## How code is written here

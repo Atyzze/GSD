@@ -82,7 +82,7 @@ def test_smaller_graphs_and_the_older_contracts_are_made_as_they_were():
         assert _told(_run(n, 3, 4_000)) == _told(_run(n, 3, 4_000, contract=P.SOONER))
     assert not W.covers(_spec(), W.LEAST - 1) and W.covers(_spec(), W.LEAST) and not W.covers(_spec(beta=3.0), 1024) and W.covers(_spec(), 4096) and not W.covers(_spec(), W.LARGEST + 1)
     ctx = SimpleNamespace(n=4096, proposal_locality=0.0, candidate_spec=_spec())
-    assert [P.covers(ctx, contract) for contract in P.CONTRACTS] == [False, False, True]
+    assert [P.covers(ctx, contract) for contract in P.CONTRACTS] == [False, False, True, True]
 
 
 def test_which_engine_goes_on_is_told_from_the_graph_and_a_node_with_too_many_links_goes_to_the_lists():

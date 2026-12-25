@@ -68,6 +68,6 @@ def test_the_science_is_the_engine_s_science_version_and_the_crate_moves_on_its_
     assert rust_source_version(ROOT) == "0.875.0" and rust_science_version(ROOT) == "0.840.0", (
         "the diet changed the binary, not one chain: the science stays where 840 put it")
     assert science_contract.parts()[0]["engine"] == rust_science_version()
-    (tmp_path / "engine_rs").mkdir()
-    (tmp_path / "engine_rs" / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
+    (tmp_path / "engines" / "engine_rs").mkdir(parents=True)
+    (tmp_path / "engines" / "engine_rs" / "Cargo.toml").write_text('[package]\nname = "x"\nversion = "1.2.3"\n', encoding="utf-8")
     assert rust_science_version(tmp_path) == "1.2.3", "without a science version the crate's stands for it"

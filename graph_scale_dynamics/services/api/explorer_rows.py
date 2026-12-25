@@ -29,7 +29,7 @@ def node(candidate: dict, *, identity: dict, coupling: str, status: dict | None,
     terms, proposed = spec.get("terms") or [], state == PROPOSED
     return {
         "candidate_id": candidate["candidate_id"], "ensemble_code": code, "candidate_number": number, **identity,
-        "lineage_parent": candidate["lineage_parent"], "law": law, "terms": terms, "state": state,
+        "lineage_parent": candidate["lineage_parent"], "law": law, "terms": terms, "dynamics": spec.get("dynamics"), "state": state,
         "state_reason": candidate.get("state_reason"), **({} if status is None else {"status": status}),
         "coupling_stratum": coupling, "scaling_profile": scaling_profile(spec),
         "coefficient_scales": sorted({str((term.get("coeff") or {}).get("scale") or "one") for term in terms}),

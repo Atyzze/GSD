@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+sys.path.insert(0, str(HERE.parents[2]))
 from graph_scale_dynamics.research import quiet_moves as Q  # noqa: E402
 
 TOLD = ("toggles", "swaps", "different_changes", "most_squares_on_a_link", "most_triangles_on_a_link", "most_links_on_a_node", "swaps_to_weigh")

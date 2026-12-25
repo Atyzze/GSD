@@ -2,12 +2,12 @@
 # Build and install the Rust engine extension (gsd_engine_rs) into the
 # project's Python. Build 321. Idempotent; needs cargo and maturin on PATH
 # (tools/setup_host.sh on the research host, tools/prepare_environment.sh in
-# the sandbox). Run after every apply_build that changes engine_rs/.
+# the sandbox). Run after every apply_build that changes engines/engine_rs/.
 #
 #   ./tools/build_engine.sh            release build, install, print fingerprint
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT/engine_rs"
+cd "$ROOT/engines/engine_rs"
 OUT="$ROOT/var/wheels"
 mkdir -p "$OUT"
 # Build against the project's interpreter, never the system one: on an Arch

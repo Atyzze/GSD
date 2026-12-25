@@ -61,3 +61,11 @@ def test_the_numbers_it_marks_places_with_begin_anew_before_they_run_out(monkeyp
     finally:
         B.let_go()
         B._library.cache_clear()
+
+
+def test_where_both_can_the_sheet_engine_makes_the_smaller_graphs_and_the_babe_engine_the_larger(monkeypatch):
+    monkeypatch.setattr(S, "lacking", lambda *a, **k: ())
+    W.forget()
+    assert [W.of(_law(), n) for n in (64, 128, 129, 256, 257, 1024)] == [S, S, B, B, B, B]
+    other = _law(more=[_term("triangle_count", -1.0)])
+    assert not B.covers(other, 256) and W.of(other, 256) is (S if S.covers(other, 256) else Q)

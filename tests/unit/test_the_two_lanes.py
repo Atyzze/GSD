@@ -24,7 +24,7 @@ def test_the_fast_lane_runs_what_touches_the_change_and_the_release_s_checks():
 def test_the_fast_lane_is_refused_where_the_science_or_the_database_moves():
     assert suite.fast_refusal(["graph_scale_dynamics/services/api/host.py", "docs/ROADMAP.md"]) is None
     for path in ("graph_scale_dynamics/decisions/engine.py", "graph_scale_dynamics/measurements/estimators.py",
-                 "graph_scale_dynamics/resources/schema/schema.sql", "engine_rs/src/lib.rs"):
+                 "graph_scale_dynamics/resources/schema/schema.sql", "engines/engine_rs/src/lib.rs"):
         assert suite.fast_refusal([path]), path
 
 

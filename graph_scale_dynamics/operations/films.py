@@ -607,7 +607,14 @@ def due(repo) -> list[str]:
     return ready
 
 
-def of_every_seed(repo, law: str, n: int | None = None, *, video: Path | None = None, blobs=None) -> dict:
+def one_for_each(seeds: list[dict]) -> list[dict]:
+    first, there = {}, {(int(seed["n"]), str(seed["start"])) for seed in seeds if seed.get("made") or seed.get("status")}
+    for seed in sorted(filter(is_owed, seeds), key=lambda seed: (seed["job"] is not None, int(seed["seed"]))):
+        first.setdefault((int(seed["n"]), str(seed["start"])), seed)
+    return [seed for where, seed in first.items() if where not in there]
+
+
+def of_every_seed(repo, law: str, n: int | None = None, *, each: bool = False, video: Path | None = None, blobs=None) -> dict:
     from graph_scale_dynamics.operations import law_code, names
     law = str(law or "")
     if video is not None:
@@ -615,13 +622,14 @@ def of_every_seed(repo, law: str, n: int | None = None, *, video: Path | None = 
     records = longest_runs(repo, law)
     if not records and not under_way(repo, law):
         raise ValueError("no run of this law to make a video of yet")
-    owed = [seed for seed in with_its_files(offers(repo, law, records=records), law, video)["seeds"] if is_owed(seed) and (n is None or int(seed["n"]) == int(n))]
+    seeds = [seed for seed in with_its_files(offers(repo, law, records=records), law, video)["seeds"] if n is None or int(seed["n"]) == int(n)]
+    owed = one_for_each(seeds) if each else [seed for seed in seeds if is_owed(seed)]
     name = law_code.name(law, names.law_numbers(repo).get(law))
     found = [order(repo, law=law, n=seed["n"], start=seed["start"], seed=seed["seed"], record=records.get(_cell(seed)[:3]), job=seed["job"], name=name) for seed in owed]
     asked, refused = sum(1 for one in found if one.get("asked")), [one["refused"] for one in found if one.get("refused")]
     where = "" if n is None else f" at N={int(n):,}"
     return {"asked": asked, "refused": refused, "status": SUBMITTED if asked else None,
-            "said": (f"{asked} video{'' if asked == 1 else 's'} asked for{where}" if asked else f"every seed{where} has its video or one on its way: nothing is asked for")
+            "said": (f"{asked} video{'' if asked == 1 else 's'} asked for{where}" if asked else f"every {'start' if each else 'seed'}{where} has {'a' if each else 'its'} video or one on its way: nothing is asked for")
                     + (f"; {len(refused)} refused: {refused[0]}" if refused else "")}
 
 
@@ -641,7 +649,7 @@ def pressed(repo, body: dict, *, video: Path | None = None, blobs=None) -> dict:
             raise ValueError("no such video is on its way: it is made already, or was cancelled")
         return {"cancelled": gone, "said": f"{gone} video{'' if gone == 1 else 's'} cancelled"}
     if body.get("every_seed") is True:
-        return of_every_seed(repo, body.get("law"), body.get("n"), video=video, blobs=blobs)
+        return of_every_seed(repo, body.get("law"), body.get("n"), each=body.get("each") is True, video=video, blobs=blobs)
     seed = body.get("seed")
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise ValueError("seed is a whole number")
@@ -1124,6 +1132,6 @@ __all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "o
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
            "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "ask_so_far", "NOT_SAVED", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
            "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_behind", "left_of", "made_here", "make", "making", "needed_bytes",
-           "in_video", "is_owed", "longest_runs", "next_that_fits", "NOT_TIMED", "of_every_seed", "offers", "order", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
+           "in_video", "is_owed", "longest_runs", "next_that_fits", "NOT_TIMED", "of_every_seed", "one_for_each", "offers", "order", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
            "digest_of", "served", "served_by_name", "shelf", "shown", "slots", "tell", "timed", "told_by_name", "under_way", "unsettled", "with_its_files"]

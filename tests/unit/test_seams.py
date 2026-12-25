@@ -86,7 +86,7 @@ class TestRustEngineIdentity:
         from graph_scale_dynamics.domain.science_identity import frozen_paths
 
         frozen = frozen_paths()
-        assert any(path.startswith("engine_rs/src") and path.endswith(".rs") for path in frozen), (
+        assert any(path.startswith("engines/engine_rs/src") and path.endswith(".rs") for path in frozen), (
             "the Rust sampler can move a published number but is not declared science-sensitive"
         )
 
