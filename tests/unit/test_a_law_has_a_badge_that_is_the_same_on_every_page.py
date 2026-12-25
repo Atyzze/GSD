@@ -19,7 +19,7 @@ node = shutil.which("node")
 
 
 @pytest.mark.skipif(node is None, reason="node is not installed")
-def test_every_term_has_its_place_and_two_laws_can_be_laid_beside_each_other(tmp_path):
+def test_the_law_above_is_the_same_whatever_is_seen_of_it_below_and_every_term_has_its_place(tmp_path):
     laws = heat_bath_beside.drawn(150, 5, zero_temperature=False) + heat_bath_beside.drawn(20, 6, zero_temperature=True)
     given = tmp_path / "laws.json"
     given.write_text(json.dumps({"operators": sorted(dsl.OPERATORS), "laws": laws}))
