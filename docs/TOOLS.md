@@ -460,6 +460,13 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
     python3 tools/study_194_reading.py <bundle folder | .zip> [--json <file>]
 
+## tools/study_203_reading.py
+
+Study 203's four bars (`study_203_criterion.json`, committed at 1150 before any start) on its log: **E1** no run is recorded before its end; **E2** law a283415b as drawn ends as a flat closed sheet in nine seeds of ten at N=64; **E3** no weight holds the sheet beyond where paper says another graph has less energy; **E4** a law between the edges gets there three times
+sooner. Then, for every law that was mapped, both edges of each parameter with what its seeds do beyond, the five fastest laws, and the fastest at N=256.
+
+    python3 tools/study_203_reading.py <log's folder | .zip> [--json <file>]
+
 ## tools/study_202_reading.py
 
 Study 202's five bars (`study_202_criterion.json`, committed at 1148 before any start) on its log: **B1** no run is recorded before it has settled or hit the degree cap; **B2** law a283415b alone ran, and each run says what it ended as; **B3** at N=64 at least 95 in 100 seeds end as one closed sheet of squares; **B4** at N=64 half of them stand

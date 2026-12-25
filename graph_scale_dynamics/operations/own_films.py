@@ -14,9 +14,9 @@ OPEN_AT_MOST = 24
 LOOKED_EVERY_SECONDS = 30.0
 LISTED = 200
 SAID = ("a law is even at a size when the runs of two of its starts or more settled there on one piece in which every node has the same number of links, the same from both, as a closed sheet "
-        "or a lattice has, and one of them moved to get there. For such a law, once it is in the dex this folder writes, the folder makes a video by itself of one settled seed from every "
-        "start, also from the starts that ended otherwise, up to N=1,024: the law most of whose starts ended so first, and no more of these videos at a time than this share of the workers. "
-        "One that was cancelled or deleted is not made again unless it is asked for")
+        "or a lattice has, and one of them moved to get there; this box lists those of the dex this folder writes. The folder makes a video by itself only of the central law of each class, once the "
+        "dex check has run that law again here and nothing of it differed from its record: one settled seed from every start, at the largest size up to N=1,024 where the most starts have settled, and no "
+        "more of these videos at a time than this share of the workers. One that was cancelled or deleted is not made again unless it is asked for; any other law's video is made when it is pressed for")
 ENDED_SQL = """
 SELECT s.candidate_id AS law, s.n AS n, s.start AS start, s.seed AS seed, s.job_id AS job, s.created_utc AS at, (c.value #>> '{final,max_degree}')::bigint AS most,
        (c.value #>> '{final,edge_count}')::bigint AS edges, COALESCE((c.value ->> 'accepted_moves')::bigint, 0) AS moved
@@ -92,6 +92,26 @@ def even(cells: dict) -> list[dict]:
     return sorted(out, key=lambda one: (-len(one["starts"]), one["n"], one["law"]))
 
 
+def confirmed(state: dict | None, law: str) -> bool:
+    from graph_scale_dynamics.operations import dex_check
+    from graph_scale_dynamics.operations import zone_choice as Z
+    entry = (((state or {}).get(dex_check.STATE) or {}).get("laws") or {}).get(str(law)) or {}
+    return entry.get("verdict") in (Z.CONFIRMED, Z.UNMATCHED, Z.READ) and not int(entry.get("differ") or 0)
+
+
+def central(repo) -> list[str]:
+    from graph_scale_dynamics.operations import central_work, focus
+    centres = central_work.centres(repo)
+    state = focus.load(repo) if centres else None
+    return list(dict.fromkeys(one["law"] for one in centres if confirmed(state, one["law"])))
+
+
+def size_for(cells: dict, law: str, begun: set[int]) -> int | None:
+    sizes = {n: len(starts) for (held, n), starts in cells.items() if held == law}
+    chosen = {n: starts for n, starts in sizes.items() if n in begun} or sizes
+    return max(chosen, key=lambda n: (chosen[n], n), default=None)
+
+
 def _folder(repo) -> str:
     from graph_scale_dynamics.operations import dex
     return str(dex.folder_id(repo) or "")
@@ -114,17 +134,18 @@ def tick(repo, blobs=None, *, clock=time.monotonic) -> dict | None:
     made = {(str(film["law"]), int(film["n"]), str(film["start"])): film for film in films.films_of(repo)}
     room = OPEN_AT_MOST - sum(1 for film in made.values() if film[films.OWN] and film["status"] in films.OPEN)
     asked, laws, refused = 0, set(), dict(held.get("refused") or {})
-    for one in found if float(held["share"]) > 0 else ():
-        for start in one["settled"]:
-            key = f"{one['law']}:{one['n']}:{start}"
-            if asked >= room or (one["law"], one["n"], start) in made or key in refused:
+    for law in central(repo) if float(held["share"]) > 0 else ():
+        n = size_for(cells, law, {film["n"] for film in made.values() if film["law"] == law and film[films.OWN]})
+        for start in sorted(cells[(law, n)]) if n is not None else ():
+            key = f"{law}:{n}:{start}"
+            if asked >= room or (law, n, start) in made or key in refused:
                 continue
-            said = films.ask(repo, law=one["law"], n=one["n"], start=start, seed=min(cells[(one["law"], one["n"])][start]), own=True)
+            said = films.ask(repo, law=law, n=n, start=start, seed=min(cells[(law, n)][start]), own=True)
             if said.get("refused"):
                 refused[key] = str(said["refused"])[:300]
             elif said.get("asked"):
                 asked += 1
-                laws.add(one["law"])
+                laws.add(law)
     now = dict(held, laws=found[:LISTED], count=len(found), refused=refused)
     if now != held:
         ControlDocument(repo, FLAG).write(now, sort_keys=True)
@@ -165,4 +186,4 @@ def reading(repo) -> dict:
             "made": counts[films.DONE], "count": int(held.get("count") or 0), "laws": laws, "refused": len(held.get("refused") or {})}
 
 
-__all__ = ["CONTRACT", "FLAG", "SAID", "SHARE", "SHARES", "at_once", "document", "even", "in_the_dex", "links_of", "press", "reading", "settled", "tick"]
+__all__ = ["CONTRACT", "FLAG", "SAID", "SHARE", "SHARES", "at_once", "central", "confirmed", "document", "even", "in_the_dex", "links_of", "press", "reading", "settled", "size_for", "tick"]

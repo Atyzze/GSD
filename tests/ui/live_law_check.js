@@ -202,7 +202,7 @@ function answersAt(dump, minute) {
                lacks: [...document.querySelectorAll('#twoChains .tc-run-lacks')].map((c) => c.textContent).join('|'),
                starts: [...document.querySelectorAll('#twoChains .tc-chart[data-quantity=d_s] polyline.dex-line')].map((l) => l.getAttribute('data-start') + ':' + l.getAttribute('data-here')).join(','),
                reach: (document.querySelector('#lawDex .dex-starts-reach') || {}).textContent || '',
-               tables: [...document.querySelectorAll('#lawDex .dex-start-table')].map((t) => t.getAttribute('data-start') + ':' + t.querySelectorAll('tbody tr').length).join(','),
+               tables: document.querySelectorAll('#lawDex .law-start-curves').length,
                place: !!document.querySelector('#candidateIdentity .candidate-place') };
     });
     expect(opened.rows === 9 && opened.asked === '1048576', `a law never run here opens on its dex readings at N=1,048,576: ${JSON.stringify(opened)}`);
@@ -214,7 +214,7 @@ function answersAt(dump, minute) {
     expect(opened.none === 'triangles_per_node,squares_per_node,kappa,energy_per_node', `1095: a number the dex does not hold is said to be missing from the dex, not unmeasured: ${opened.none}`);
     expect(opened.lacks === Array(3).fill('N=64, 256, 1,024, 4,096: not in the dex').join('|'), `1095: the sizes whose run this dex did not keep are named: ${opened.lacks}`);
     expect(opened.reach.includes('each start is read to N=4,096; above it, to N=1,048,576, the dex holds the chain from empty alone'), `956: the page says where each start's numbers end: ${opened.reach}`);
-    expect(opened.tables === 'empty:8,given:4,square:4', `956: a table a start, to its deepest reading: ${opened.tables}`);
+    expect(opened.tables === 0, `1150: no table of each start over N beside the plots: ${opened.tables}`);
 
 
     const bare = await browser.newPage();

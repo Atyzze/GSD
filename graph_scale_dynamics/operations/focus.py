@@ -1500,7 +1500,7 @@ def studies(repo) -> list[dict]:
     return [{"study": study, "campaigns": count} for study, count in sorted(found.items())]
 
 
-def act(repo, body: dict, *, tree=None) -> dict:
+def act(repo, body: dict, *, tree=None, video=None, blobs=None) -> dict:
     from graph_scale_dynamics.scheduling import work_groups
     do = str((body or {}).get("do") or "")
     if do not in DOS:
@@ -1547,7 +1547,7 @@ def act(repo, body: dict, *, tree=None) -> dict:
             count=body.get("count"), may_pause=body.get("may_pause") is True, starts=body.get("starts"))}
     elif do == "film":
         from graph_scale_dynamics.operations import films
-        return {"ok": True, "did": do, **films.pressed(repo, body)}
+        return {"ok": True, "did": do, **films.pressed(repo, body, video=video, blobs=blobs)}
     elif do == "let_press_pause":
         from graph_scale_dynamics.operations import push
         return {"ok": True, "did": do, **push.let_pause(repo, str(body.get("law") or ""), int(body.get("n") or 0))}

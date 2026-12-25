@@ -179,6 +179,10 @@ def finish_pass(repo: Repo, log: Log, active: list[dict], *, root: Path | None =
     alike = ticks.run(repo, log, ticks.OWN_FILMS, lambda: own_films.tick(repo, None if blobs is None else BlobStore.reader(blobs)), event="own_films_failed")
     if alike and alike.get("asked"):
         log.write("own_films", asked=alike["asked"], laws=alike["laws"])
+    from graph_scale_dynamics.operations import law_edges
+    walked = ticks.run(repo, log, ticks.EDGES, lambda: law_edges.tick(repo, None if blobs is None else BlobStore.reader(blobs), folder=str(root)), event="law_edges_failed")
+    if walked and (walked["queued"] or walked["turned"] or walked["given_up"]):
+        log.write("law_edges", **walked)
     from graph_scale_dynamics.operations import to_the_end
     carried = ticks.run(repo, log, ticks.TO_THE_END, lambda: to_the_end.tick(repo), event="to_the_end_failed")
     if carried:

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from graph_scale_dynamics.domain.model import utc_now
 
-CONTRACT = "gsd-films-6"
+CONTRACT = "gsd-films-7"
 WORK_KIND = "film"
 PASSED_BY_SECONDS = 600.0
 UNFIT_SECONDS = 60.0
@@ -30,6 +30,10 @@ PHASES = ("replay", "layout", "frames")
 VIDEO_FOLDER = "video"
 CLASS_IN_FRONT = re.compile(r"C(\d+) ")
 CLASS_AT_THE_END = re.compile(r"(?:^|(?<=_))C\d+_$")
+CLASS_IN_FRONT_OF = re.compile(r"(?:C\d+_)?$")
+CALLED = r"_N(?P<n>\d+)_(?P<start>[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*?)_seed(?P<seed>\d+)(?:_sweep(?P<sweep>\d+))?\.mp4$"
+NOT_SAVED = "nothing of this run is saved yet: a run is saved once it has computed for 20 seconds and come to the end of a stretch, and whenever it is paused or stopped"
+ENDED_EARLY = "its run was ended before it had settled, so there is no end to draw to"
 SAID = ("a film is a chain's seed run again by the fleet's engine, the graph read at stages spaced evenly in the logarithm of the "
         "sweeps, laid out, drawn and dropped; it is asked for one law, size, start and seed of this folder's own runs, priced from "
         "that seed's own record (its memory and its chains' seconds) and the layout's arrays (40 bytes a pair of nodes); it adds no sweep to that run, and where the run has not "
@@ -52,15 +56,15 @@ class Cancelled(Exception):
     pass
 
 
-def attempt_id(law: str, n: int, start: str, seed: int) -> str:
-    return f"film-{str(law)[:16]}-{start}-n{int(n)}-s{int(seed)}"
+def attempt_id(law: str, n: int, start: str, seed: int, sweep: int | None = None) -> str:
+    return f"film-{str(law)[:16]}-{start}-n{int(n)}-s{int(seed)}{'' if sweep is None else f'-w{int(sweep)}'}"
 
 
 def file_of(film: dict) -> str:
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import film as F
     drawn = CLASS_IN_FRONT.match(str(film.get("name")))
-    return F.file_name(law_code.name(film["law"], drawn and drawn[1]), int(film["n"]), str(film["start"]), int(film["seed"]))
+    return F.file_name(law_code.name(film["law"], drawn and drawn[1]), int(film["n"]), str(film["start"]), int(film["seed"]), film.get("sweep"))
 
 
 def video_of(var) -> Path:
@@ -119,7 +123,7 @@ def called_as_now(video: Path, film: dict) -> Path | None:
     from graph_scale_dynamics.research import film as F
     name = file_of(film)
     there = named_for(video, name)
-    if there is not None:
+    if there is not None or film.get("sweep") is not None:
         return there
     for tail in F.names_before(film["law"], int(film["n"]), str(film["start"]), int(film["seed"])):
         old = named_for(video, tail)
@@ -156,6 +160,68 @@ def moved_out(blobs, video: Path, film: dict) -> dict:
         return {"file": name, "video": None, "video_error": f"{type(exc).__name__}: {exc}"[:300]}
 
 
+def told_by_name(name: str, law: str) -> dict | None:
+    from graph_scale_dynamics.operations import law_code
+    from graph_scale_dynamics.research import film as F
+    found = re.search(re.escape(law_code.short(law)) + CALLED, str(name))
+    if found is None:
+        return None
+    starts = {said: start for start, said in (*F.SHOWN.items(), *F.CALLED_BEFORE.items())}
+    return {"n": int(found["n"]), "start": starts.get(found["start"], found["start"]), "seed": int(found["seed"]),
+            "sweep": None if found["sweep"] is None else int(found["sweep"])}
+
+
+def in_video(video: Path, law: str) -> list[dict]:
+    out = []
+    for path in sorted(Path(video).iterdir()):
+        told = None if path.name.startswith(".") else told_by_name(path.name, law)
+        if told is None:
+            continue
+        try:
+            size = path.stat()
+        except OSError:
+            continue
+        out.append({"file": path.name, **told, "bytes": size.st_size, "at": size.st_mtime_ns})
+    return out
+
+
+def _cell(one: dict) -> tuple:
+    return int(one["n"] or 0), str(one["start"]), int(one["seed"] or 0), one.get("sweep")
+
+
+def shelf(films: list[dict], files: list[dict] | None) -> list[dict]:
+    made = {_cell(film): film for film in films if film["status"] == DONE and film.get("film")}
+    out = []
+    for file in files or []:
+        film = made.get(_cell(file)) or {}
+        out.append({**{key: file[key] for key in ("file", "n", "start", "seed", "sweep", "bytes")}, "attempt": film.get("attempt"),
+                    "cover": bool((film.get("cover") or {}).get("artifact")), "end_said": film.get("end_said")})
+    there = {_cell(one) for one in out}
+    for cell, film in made.items():
+        if cell not in there and (files is None or film["film"].get("artifact")):
+            out.append({"file": None, "n": cell[0], "start": cell[1], "seed": cell[2], "sweep": cell[3], "bytes": film["film"].get("bytes"),
+                        "attempt": film["attempt"], "cover": bool((film.get("cover") or {}).get("artifact")), "end_said": film.get("end_said")})
+    return sorted(out, key=lambda one: (one["n"], one["start"], one["seed"], one["sweep"] is not None, one["sweep"] or 0, one["file"] or ""))
+
+
+def with_its_files(found: dict, law: str, video: Path | None) -> dict:
+    kept = shelf(found["films"], None if video is None or not Path(video).is_dir() else in_video(video, law))
+    whole = {_cell(one) for one in kept if one["sweep"] is None}
+    seeds = [dict(seed, made=_cell(seed) in whole) for seed in found["seeds"]]
+    return dict(found, kept=kept, seeds=seeds, owed=sum(1 for seed in seeds if is_owed(seed)))
+
+
+def digest_of(video: Path | None, law: str) -> str:
+    import hashlib
+    if video is None or not Path(video).is_dir():
+        return "none"
+    return hashlib.sha256(json.dumps([(one["file"], one["bytes"], one["at"]) for one in in_video(video, law)]).encode("utf-8")).hexdigest()[:12]
+
+
+def is_owed(seed: dict) -> bool:
+    return not seed["made"] and seed["status"] is None and not seed["refused"] and not seed["failed"]
+
+
 def standing(video: Path, film: dict) -> Path | None:
     noted = (film.get("film") or {}).get("video")
     held = Path(video) / Path(noted).name if noted else None
@@ -166,7 +232,7 @@ def removed(repo, video: Path, blobs=None) -> list[str]:
     if not Path(video).is_dir():
         return []
     gone = []
-    for film in films_of(repo):
+    for film in films_of(repo, so_far=True):
         if film["status"] != DONE or not (film.get("film") or {}).get("video") or standing(video, film) is not None:
             continue
         changed = repo.conn.execute(
@@ -203,7 +269,7 @@ def keep_every_film_once(repo, blobs, video: Path) -> list[str]:
 def keep_every_film(repo, blobs, video: Path) -> list[str]:
     removed(repo, video, blobs)
     written = []
-    for film in films_of(repo):
+    for film in films_of(repo, so_far=True):
         if film["status"] != DONE or not film.get("film"):
             continue
         name, artifact, before = file_of(film), film["film"].get("artifact"), film["film"].get("video")
@@ -271,7 +337,7 @@ def largest_fitting(room: int, mean_degree: float, stages: int) -> int | None:
 
 
 def made_here(repo) -> list[dict]:
-    return [film for film in films_of(repo) if film["status"] == DONE and film.get("seconds")]
+    return [film for film in films_of(repo, so_far=True) if film["status"] == DONE and film.get("seconds")]
 
 
 def _median(values: list[float]) -> float:
@@ -372,7 +438,7 @@ def shown(row: dict) -> dict:
     meta = json.loads(row.get("metadata_json") or "{}")
     film = dict(meta["film"], file=file_of(dict(meta, law=row.get("candidate_id")))) if meta.get("film") else None
     return {"attempt": str(row["auxiliary_attempt_id"]), "status": str(row["status"]), "law": str(row.get("candidate_id")),
-            "campaign": str(row["campaign_id"]), "n": meta.get("n"), "start": meta.get("start"), "seed": meta.get("seed"),
+            "campaign": str(row["campaign_id"]), "n": meta.get("n"), "start": meta.get("start"), "seed": meta.get("seed"), "sweep": meta.get("sweep"),
             "name": meta.get("name"), "asked_utc": row.get("submitted_utc"), "started_utc": row.get("started_utc"),
             "finished_utc": row.get("finished_utc"), "worker": row.get("worker"), "price": meta.get("price"),
             "progress": meta.get("progress"), "film": film, "json": meta.get("json"), "cover": meta.get("cover"),
@@ -382,8 +448,9 @@ def shown(row: dict) -> dict:
             "end": meta.get("end"), "ends": meta.get("ends"), "end_said": meta.get("end_said"), "error": meta.get("error"), "wall_seconds": row.get("wall_seconds")}
 
 
-def films_of(repo, law: str | None = None) -> list[dict]:
+def films_of(repo, law: str | None = None, *, so_far: bool = False) -> list[dict]:
     where, values = ("work_kind=?", (WORK_KIND,)) if law is None else ("work_kind=? AND candidate_id=?", (WORK_KIND, str(law)))
+    where += "" if so_far else " AND (metadata_json::jsonb ->> 'sweep') IS NULL"
     return [shown(dict(row)) for row in repo.conn.execute(
         f"SELECT * FROM auxiliary_attempts WHERE {where} ORDER BY submitted_utc DESC, auxiliary_attempt_id", values).fetchall()]
 
@@ -401,44 +468,103 @@ def of_laws(repo, laws) -> list[dict]:
 
 
 def ask(repo, *, law: str, n: int, start: str, seed: int | None = None, stages: int | None = None, own: bool = False) -> dict:
-    from graph_scale_dynamics.operations import law_code, names, to_the_end
-    from graph_scale_dynamics.research import film as F
     record = record_of(repo, law, n, start, seed)
-    if record is None:
+    job = None if record is not None or seed is None else under_way(repo, law).get((int(n), str(start), int(seed)))
+    if record is None and job is None:
         return {"refused": f"no run of this law from the {start} start at N={int(n):,}"
                            + (f" on seed {int(seed)}" if seed is not None else "") + " in this folder"}
-    said = F.refusal(record, int(n))
+    return order(repo, law=law, n=n, start=start, seed=int(record["seed"]) if record is not None else int(seed), record=record, job=job, stages=stages, own=own)
+
+
+def priced_ahead(repo, n: int, stages: int | None = None) -> dict:
+    from graph_scale_dynamics.research import film as F
+    stages, room = int(stages or F.STAGES), room_bytes(repo)
+    need = needed_bytes(int(n), 0, F.drawn_of(stages), None)
+    return {"n": int(n), "stages": stages, "bytes": need, "seed_bytes": None, "room_bytes": room, "fits": need <= room, "largest_n": largest_fitting(room, 0.0, F.drawn_of(stages)), "replay_seconds": 0.0}
+
+
+def order(repo, *, law: str, n: int, start: str, seed: int, record: dict | None, job: str | None = None, stages: int | None = None, own: bool = False, name: str | None = None) -> dict:
+    from graph_scale_dynamics.operations import law_code, names, to_the_end
+    from graph_scale_dynamics.research import film as F
+    said = None if record is None else F.refusal(record, int(n))
     if said:
         return {"refused": said}
-    found = price(repo, record, stages=stages)
+    found = priced_ahead(repo, n, stages) if record is None else price(repo, record, stages=stages)
     said = refused_by_room(found)
     if said:
         return {"refused": said, "price": found}
-    attempt = attempt_id(law, n, start, int(record["seed"]))
+    attempt = attempt_id(law, n, start, seed)
     before = row_of(repo, attempt)
     if before is not None and before["status"] in OPEN + (DONE,) and drawn_as_now(before):
         if before["status"] == SUBMITTED and before[OWN] and not own:
             repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(metadata_json::jsonb - ?)::text WHERE auxiliary_attempt_id=? AND status=?", (OWN, attempt, SUBMITTED))
             return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": before.get("price")}
         return {"asked": False, "attempt": attempt, "status": before["status"], "price": before.get("price")}
-    meta = {"contract": CONTRACT, "law": str(law), "n": int(n), "start": str(start), "seed": int(record["seed"]),
-            "name": law_code.name(str(law), names.law_numbers(repo).get(str(law))), "stages": int(stages or F.STAGES),
-            "job_id": str(record["job_id"]), "price": found,
-            "record": {key: record.get(key) for key in RECORD_KEPT}}
+    waits = record is None or not record["certified"]
+    meta = {"contract": CONTRACT, "law": str(law), "n": int(n), "start": str(start), "seed": int(seed),
+            "name": name or law_code.name(str(law), names.law_numbers(repo).get(str(law))), "stages": int(stages or F.STAGES),
+            "job_id": str(record["job_id"]) if record is not None else str(job), "price": found,
+            "record": None if record is None else {key: record.get(key) for key in RECORD_KEPT}}
     if own:
         meta[OWN] = True
-    if not record["certified"]:
+    if waits:
         meta[FIRST_ENDS] = True
-    now = utc_now()
-    repo.conn.execute(
+    campaign = str(record["campaign_id"]) if record is not None else str(repo.conn.execute("SELECT campaign_id FROM jobs WHERE job_id=?", (str(job),)).fetchone()["campaign_id"])
+    if not _put(repo, attempt, campaign, law, meta):
+        return {"asked": False, "attempt": attempt, "status": SUBMITTED, "price": found}
+    if waits and record is not None:
+        to_the_end.finish(repo, law=str(law), n=int(n), start=str(start), seed=int(seed))
+    return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": found, **({FIRST_ENDS: True} if waits else {})}
+
+
+def _put(repo, attempt: str, campaign: str, law: str, meta: dict) -> bool:
+    put = repo.conn.execute(
         "INSERT INTO auxiliary_attempts(auxiliary_attempt_id,campaign_id,candidate_id,work_kind,status,submitted_utc,metadata_json) "
         "VALUES(?,?,?,?,?,?,?) ON CONFLICT(auxiliary_attempt_id) DO UPDATE SET status=excluded.status,"
         "submitted_utc=excluded.submitted_utc,metadata_json=excluded.metadata_json,worker=NULL,child_pid=NULL,"
-        "started_utc=NULL,finished_utc=NULL,wall_seconds=NULL,process_cpu_seconds=NULL",
-        (attempt, str(record["campaign_id"]), str(law), WORK_KIND, SUBMITTED, now, json.dumps(meta, sort_keys=True)))
-    if meta.get(FIRST_ENDS):
-        to_the_end.finish(repo, law=str(law), n=int(n), start=str(start), seed=int(record["seed"]))
-    return {"asked": True, "attempt": attempt, "status": SUBMITTED, "price": found, **({FIRST_ENDS: True} if meta.get(FIRST_ENDS) else {})}
+        "started_utc=NULL,finished_utc=NULL,wall_seconds=NULL,process_cpu_seconds=NULL WHERE auxiliary_attempts.status NOT IN (?,?)",
+        (attempt, campaign, str(law), WORK_KIND, SUBMITTED, utc_now(), json.dumps(meta, sort_keys=True), *OPEN))
+    return bool(getattr(put, "rowcount", 1))
+
+
+def ask_so_far(repo, job_id: str, *, saved: dict | None, video: Path | None = None, stages: int | None = None) -> dict:
+    from graph_scale_dynamics.operations import law_code, names
+    from graph_scale_dynamics.research import film as F
+    run = repo.conn.execute("SELECT job_id,campaign_id,candidate_id,n,start,seed FROM jobs WHERE job_id=? AND kind='simulate'", (str(job_id or ""),)).fetchone()
+    if run is None:
+        return {"refused": f"no run {str(job_id or '')!r} in this folder"}
+    if saved is None:
+        return {"refused": NOT_SAVED}
+    law, n, start, seed = str(run["candidate_id"]), int(run["n"]), str(run["start"]), int(run["seed"])
+    if saved["moves"] < n:
+        return {"refused": F.TOO_SHORT}
+    sweep = saved["moves"] // n
+    stages = int(stages or F.STAGES)
+    room, need = room_bytes(repo), needed_bytes(n, int(saved["peak_edges"]), F.drawn_of(len(F.marks(sweep, stages))), seed_peak_bytes(repo, run["job_id"]))
+    price = {"n": n, "stages": len(F.marks(sweep, stages)), "bytes": need, "seed_bytes": None, "room_bytes": room, "fits": need <= room,
+             "largest_n": largest_fitting(room, 2.0 * int(saved["peak_edges"]) / max(1, n), F.drawn_of(stages)), "replay_seconds": round(float(saved["seconds"]), 3)}
+    said = refused_by_room(price)
+    if said:
+        return {"refused": said, "price": price}
+    attempt = attempt_id(law, n, start, seed, sweep)
+    before = row_of(repo, attempt)
+    if before is not None and before["status"] in OPEN + (DONE,) or any(_cell(one) == (n, start, seed, sweep) for one in (in_video(video, law) if video is not None and Path(video).is_dir() else [])):
+        return {"asked": False, "attempt": attempt, "sweep": sweep, "status": before["status"] if before is not None else DONE, "price": price}
+    meta = {"contract": CONTRACT, "law": law, "n": n, "start": start, "seed": seed, "sweep": sweep, "name": law_code.name(law, names.law_numbers(repo).get(law)), "stages": stages, "job_id": str(run["job_id"]),
+            "price": price, "record": {"init": saved["init"], "moves": saved["moves"]}, "so_far": {"moves": saved["moves"], "graph": saved["graph"], "saved_utc": saved["at"]}}
+    return {"asked": _put(repo, attempt, str(run["campaign_id"]), law, meta), "attempt": attempt, "sweep": sweep, "status": SUBMITTED, "price": price}
+
+
+def under_way(repo, law: str) -> dict[tuple[int, str, int], str]:
+    return {(int(row["n"]), str(row["start"]), int(row["seed"])): str(row["job_id"]) for row in repo.conn.execute(
+        "SELECT job_id, n, start, seed FROM jobs WHERE candidate_id=? AND kind='simulate' AND (status='leased' OR (status='queued' AND lease_generation>0)) "
+        "AND (spec_json::jsonb #> '{execution,central}') IS NULL ORDER BY status DESC, updated_utc, job_id", (str(law),)).fetchall()}
+
+
+def its_run_is_gone(repo, law: str, n: int, start: str, seed: int) -> bool:
+    row = repo.conn.execute("SELECT status FROM jobs WHERE candidate_id=? AND n=? AND start=? AND seed=? AND kind='simulate' "
+                            "ORDER BY (status IN ('queued','leased')) DESC, updated_utc DESC, job_id LIMIT 1", (str(law), int(n), str(start), int(seed))).fetchone()
+    return row is not None and str(row["status"]) in ("cancelled", "failed")
 
 
 def unsettled(repo, law: str) -> set[tuple[str, int, int]]:
@@ -448,79 +574,79 @@ def unsettled(repo, law: str) -> set[tuple[str, int, int]]:
         "AND NOT BOOL_OR(chains_json LIKE ?)", (str(law), '%"certified":false%', to_the_end.AT_REST, to_the_end.AT_THE_CAP)).fetchall()}
 
 
+def _noted(repo, attempt: str, more: dict, status: str = SUBMITTED) -> None:
+    ended = {} if status == SUBMITTED else {"finished_utc": utc_now()}
+    repo.conn.execute(f"UPDATE auxiliary_attempts SET status=?{''.join(f',{key}=?' for key in ended)},metadata_json=(COALESCE(metadata_json,'{{}}')::jsonb || ?::jsonb)::text WHERE auxiliary_attempt_id=? AND status=?",
+                      (status, *ended.values(), json.dumps(more, sort_keys=True), str(attempt), SUBMITTED))
+
+
 def due(repo) -> list[str]:
+    from graph_scale_dynamics.operations import to_the_end
     ready = []
     if getattr(repo, "conn", None) is None:
         return ready
     for row in repo.conn.execute(f"SELECT auxiliary_attempt_id, candidate_id, metadata_json FROM auxiliary_attempts WHERE work_kind=? AND status=? AND NOT ({DUE_SQL}) "
                                  "ORDER BY submitted_utc, auxiliary_attempt_id", (WORK_KIND, SUBMITTED)).fetchall():
-        meta = json.loads(row["metadata_json"])
-        record = record_of(repo, str(row["candidate_id"]), int(meta["n"]), str(meta["start"]), int(meta["seed"]))
+        attempt, law, meta = str(row["auxiliary_attempt_id"]), str(row["candidate_id"]), json.loads(row["metadata_json"])
+        run = {"n": int(meta["n"]), "start": str(meta["start"]), "seed": int(meta["seed"])}
+        record = record_of(repo, law, run["n"], run["start"], run["seed"])
         if record is None or not record["certified"]:
+            if its_run_is_gone(repo, law, **run):
+                _noted(repo, attempt, {"error": ENDED_EARLY}, REFUSED)
+            elif record is not None and meta.get("record") is None:
+                _noted(repo, attempt, {"record": {key: record.get(key) for key in RECORD_KEPT}})
+                to_the_end.finish(repo, law=law, **run)
             continue
-        more = {"record": {key: record.get(key) for key in RECORD_KEPT}, "job_id": str(record["job_id"]), "price": price(repo, record, stages=meta.get("stages")), FIRST_ENDS: False}
-        repo.conn.execute("UPDATE auxiliary_attempts SET metadata_json=(COALESCE(metadata_json,'{}')::jsonb || ?::jsonb)::text WHERE auxiliary_attempt_id=? AND status=?",
-                          (json.dumps(more, sort_keys=True), row["auxiliary_attempt_id"], SUBMITTED))
-        ready.append(str(row["auxiliary_attempt_id"]))
+        found = price(repo, record, stages=meta.get("stages"))
+        refused = refused_by_room(found)
+        if refused:
+            _noted(repo, attempt, {"error": refused}, REFUSED)
+            continue
+        _noted(repo, attempt, {"record": {key: record.get(key) for key in RECORD_KEPT}, "job_id": str(record["job_id"]), "price": found, FIRST_ENDS: False})
+        ready.append(attempt)
     return ready
 
 
-def next_seen(offer: dict) -> int | None:
-    return next((int(one["seed"]) for one in offer.get("each") or [] if one["status"] is None and not one["refused"]), None)
-
-
-def _each(seeds: dict[int, dict], here: list[dict], start: str, n: int, refused: str | None, moving: set) -> list[dict]:
-    from graph_scale_dynamics.research import film as F
-    held: dict[int, dict] = {}
-    for film in here:
-        was = held.get(int(film["seed"]))
-        if film["status"] in OPEN + (DONE,) and (was is None or (film["status"] == DONE and was["status"] != DONE)):
-            held[int(film["seed"])] = film
-    out = []
-    for seed in sorted({*seeds, *held}):
-        film, row = held.get(seed), seeds.get(seed)
-        out.append({"seed": seed, "status": film["status"] if film else None, "attempt": film["attempt"] if film else None,
-                    "file": file_of(film) if film and film["status"] == DONE else None, "ended": (start, n, seed) not in moving,
-                    "refused": None if film or row is None else F.refusal(row, n) or refused})
-    return out
-
-
-def of_every_start(repo, law: str, n: int) -> dict:
-    law, n = str(law or ""), int(n or 0)
-    here = [offer for offer in offers(repo, law)["offers"] if int(offer["n"]) == n]
-    if not here:
-        raise ValueError(f"no run of this law at N={n:,} to film yet")
-    open_ = [(offer["start"], next_seen(offer)) for offer in here if next_seen(offer) is not None]
-    if not open_:
-        raise ValueError(f"every seed of this law at N={n:,} is visualized or being visualized")
-    found = {start: ask(repo, law=law, n=n, start=start, seed=seed) for start, seed in open_}
-    asked = [start for start, one in found.items() if one.get("asked")]
-    refused = {start: one["refused"] for start, one in found.items() if one.get("refused")}
-    if not asked and refused:
-        raise ValueError(next(iter(refused.values())))
-    return {"asked": asked, "refused": refused, "status": SUBMITTED,
-            "said": f"{len(asked)} seed{'' if len(asked) == 1 else 's'} queued to be visualized at N={n:,}" + (f"; {len(refused)} refused" if refused else "")}
+def of_every_seed(repo, law: str, n: int | None = None, *, video: Path | None = None, blobs=None) -> dict:
+    from graph_scale_dynamics.operations import law_code, names
+    law = str(law or "")
+    if video is not None:
+        removed(repo, video, blobs)
+    records = longest_runs(repo, law)
+    if not records and not under_way(repo, law):
+        raise ValueError("no run of this law to make a video of yet")
+    owed = [seed for seed in with_its_files(offers(repo, law, records=records), law, video)["seeds"] if is_owed(seed) and (n is None or int(seed["n"]) == int(n))]
+    name = law_code.name(law, names.law_numbers(repo).get(law))
+    found = [order(repo, law=law, n=seed["n"], start=seed["start"], seed=seed["seed"], record=records.get(_cell(seed)[:3]), job=seed["job"], name=name) for seed in owed]
+    asked, refused = sum(1 for one in found if one.get("asked")), [one["refused"] for one in found if one.get("refused")]
+    where = "" if n is None else f" at N={int(n):,}"
+    return {"asked": asked, "refused": refused, "status": SUBMITTED if asked else None,
+            "said": (f"{asked} video{'' if asked == 1 else 's'} asked for{where}" if asked else f"every seed{where} has its video or one on its way: nothing is asked for")
+                    + (f"; {len(refused)} refused: {refused[0]}" if refused else "")}
 
 
 def cancel(repo, *, attempt: str | None = None, law: str | None = None, n: int | None = None) -> int:
-    which, values = ("auxiliary_attempt_id=?", (str(attempt),)) if attempt else ("candidate_id=? AND (metadata_json::jsonb ->> 'n')::bigint=?", (str(law or ""), int(n or 0)))
+    which, values = ("auxiliary_attempt_id=?", (str(attempt),)) if attempt else ("candidate_id=?", (str(law or ""),)) if n is None else (
+        "candidate_id=? AND (metadata_json::jsonb ->> 'n')::bigint=?", (str(law or ""), int(n)))
     changed = repo.conn.execute(
         f"UPDATE auxiliary_attempts SET status=?,finished_utc=?,worker=NULL,child_pid=NULL,metadata_json=(COALESCE(metadata_json,'{{}}')::jsonb - 'progress')::text "
         f"WHERE work_kind=? AND status IN (?,?) AND {which}", (CANCELLED, utc_now(), WORK_KIND, *OPEN, *values))
     return int(getattr(changed, "rowcount", 0) or 0)
 
 
-def pressed(repo, body: dict) -> dict:
+def pressed(repo, body: dict, *, video: Path | None = None, blobs=None) -> dict:
     if body.get("cancel") is not None:
         gone = cancel(repo, law=body.get("law"), n=body.get("n")) if body["cancel"] is True else cancel(repo, attempt=str(body["cancel"]))
         if not gone:
             raise ValueError("no such video is on its way: it is made already, or was cancelled")
         return {"cancelled": gone, "said": f"{gone} video{'' if gone == 1 else 's'} cancelled"}
-    if body.get("every_start") is True:
-        return of_every_start(repo, body.get("law"), body.get("n"))
+    if body.get("every_seed") is True:
+        return of_every_seed(repo, body.get("law"), body.get("n"), video=video, blobs=blobs)
     seed = body.get("seed")
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise ValueError("seed is a whole number")
+    if video is not None:
+        removed(repo, video, blobs)
     found = ask(repo, law=str(body.get("law") or ""), n=int(body.get("n") or 0), start=str(body.get("start") or ""), seed=seed)
     if found.get("refused"):
         raise ValueError(found["refused"])
@@ -550,14 +676,26 @@ def _age(stamp: str | None) -> float | None:
     return (datetime.now(timezone.utc) - then).total_seconds()
 
 
+def _being_made(repo) -> list[dict]:
+    conn = getattr(repo, "conn", None)
+    return [] if conn is None else [dict(row) for row in conn.execute("SELECT auxiliary_attempt_id,worker,child_pid,started_utc,metadata_json FROM auxiliary_attempts WHERE work_kind=? AND status=?", (WORK_KIND, RUNNING)).fetchall()]
+
+
+def _is_lost(row: dict, alive) -> bool:
+    quiet = _age((json.loads(row["metadata_json"] or "{}").get("progress") or {}).get("at") or row["started_utc"])
+    return not alive(row["child_pid"]) or (quiet is not None and quiet >= STALE_SECONDS)
+
+
+def left_behind(repo, *, alive=_alive) -> bool:
+    return any(_is_lost(row, alive) for row in _being_made(repo))
+
+
 def recover(repo, *, alive=_alive) -> list[str]:
     given = []
-    for row in repo.conn.execute("SELECT auxiliary_attempt_id,worker,child_pid,started_utc,metadata_json FROM auxiliary_attempts "
-                                 "WHERE work_kind=? AND status=?", (WORK_KIND, RUNNING)).fetchall():
-        meta = json.loads(row["metadata_json"] or "{}")
-        quiet = _age((meta.get("progress") or {}).get("at") or row["started_utc"])
-        if alive(row["child_pid"]) and (quiet is None or quiet < STALE_SECONDS):
+    for row in _being_made(repo):
+        if not _is_lost(row, alive):
             continue
+        meta = json.loads(row["metadata_json"] or "{}")
         progress, before = meta.get("progress") or {}, meta.get(LOST) or {}
         phase = str(progress.get("phase") or PHASES[0])
         got = [PHASES.index(phase) if phase in PHASES else 0, int(progress.get("done") or 0)]
@@ -632,8 +770,7 @@ def _set_aside(repo, queue: list[dict], free: int) -> None:
 
 def claim(repo, owner: str, *, build: int | None = None, alive=_alive, free=free_bytes) -> dict | None:
     from graph_scale_dynamics.scheduling.memory import MEMORY_CLAIM_LOCK
-    asked, own = waiting(repo), own_may_start(repo)
-    if not asked and not own:
+    if not waiting(repo) and not own_may_start(repo) and not left_behind(repo, alive=alive):
         return None
     repo.acquire_blocking_lock(MEMORY_CLAIM_LOCK)
     try:
@@ -722,10 +859,17 @@ def rules_of(repo, job_id: str | None) -> dict:
 
 def made_on(repo, seed: int, job_id: str | None = None):
     from types import SimpleNamespace
+    from graph_scale_dynamics.engine import engine
     from graph_scale_dynamics.scheduling import fleet_engine
-    from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase
-    name = R.maker_of(fleet_engine.in_use(repo.conn), seed)
-    return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE, rules_of(repo, job_id)))
+    from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase, random_sources
+    name, rules = R.maker_of(fleet_engine.in_use(repo.conn), seed), rules_of(repo, job_id)
+    name = name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE
+
+    def with_runner(wrapped):
+        runner, draws = R.runner_of(name)
+        inner = quiet_phase.in_place_of(runner, rules)
+        return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
+    return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
 
 
 def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, engine=None, heartbeat=None,
@@ -771,7 +915,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
     try:
         said = F.film(law=law, class_number=names.law_numbers(repo).get(law), spec=candidate["spec"], start=start, n=n, seed=seed,
                       record=meta.get("record") or {}, out=out, stages=int(meta.get("stages") or F.STAGES), engine=engine,
-                      progress=told, kept=kept_at, key=f"{attempt} {(meta.get('record') or {}).get('moves')} {row.get('build_number')}")
+                      progress=told, kept=kept_at, so_far=meta.get("so_far"), key=f"{attempt} {(meta.get('record') or {}).get('moves')} {row.get('build_number')}")
         if not tell(repo, attempt, owner, PHASES[-1], said["frames"], said["frames"], phases=phases):
             raise Cancelled(PHASES[-1])
     except Stopped:
@@ -789,7 +933,7 @@ def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, en
         finish(repo, attempt, owner, FAILED, {"error": f"{type(exc).__name__}: {exc}"[:500]}, wall=time.monotonic() - began,
                cpu=time.process_time() - cpu)
         return {"status": FAILED, "error": f"{type(exc).__name__}: {exc}"}
-    kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed}, out)
+    kept = _kept(blobs, video, {"law": law, "name": said["name"], "n": n, "start": start, "seed": seed, "sweep": meta.get("sweep")}, out)
     json_hash, json_bytes = blobs.commit_file(out.with_suffix(".json"))
     cover_hash, cover_bytes = blobs.commit_file(out.with_suffix(".jpg"))
     more = {"film": {"drawn_as": F.CONTRACT, **kept},
@@ -805,61 +949,52 @@ def _longest(row: dict) -> tuple[int, int]:
     return int(row.get("moves") or 0), -int(row["seed"])
 
 
-def offers(repo, law: str) -> dict:
+def longest_runs(repo, law: str) -> dict[tuple[int, str, int], dict]:
     from graph_scale_dynamics.operations import rows
-    from graph_scale_dynamics.research import film as F
-    runs: dict[tuple[str, int], dict[int, dict]] = {}
+    runs: dict[tuple[int, str, int], dict] = {}
     for row in rows.chain_runs(repo, law=str(law)):
         if row.get("ran") is False or row.get("start") is None:
             continue
-        seeds = runs.setdefault((str(row["start"]), int(row["n"])), {})
-        held = seeds.get(int(row["seed"]))
-        if held is None or _longest(row) > _longest(held):
-            seeds[int(row["seed"])] = row
-    every, moving = films_of(repo, law), unsettled(repo, law)
-    by_cell: dict[tuple[str, int], list[dict]] = {}
-    for film in every:
-        by_cell.setdefault((str(film["start"]), int(film["n"] or 0)), []).append(film)
-    room = room_bytes(repo)
-    cells = []
-    for (start, n), seeds in sorted(runs.items(), key=lambda kv: (kv[0][1], kv[0][0])):
-        here = by_cell.get((start, n), [])
-        taken = {int(film["seed"]) for film in here if film["status"] in OPEN + (DONE,) and drawn_as_now(film)}
-        free = sorted((row for seed, row in seeds.items() if seed not in taken), key=_longest, reverse=True)
-        cells.append({"start": start, "n": n, "record": free[0] if free else None, "rows": (seeds, here),
-                      "made": [{"attempt": film["attempt"], "seed": int(film["seed"]), "file": file_of(film),
-                                "video": (film.get("film") or {}).get("video"), "bytes": (film.get("film") or {}).get("bytes"),
-                                "drawn_as_now": drawn_as_now(film)}
-                               for film in here if film["status"] == DONE],
-                      "making": [{"attempt": film["attempt"], "seed": int(film["seed"]), "status": film["status"]}
-                                 for film in here if film["status"] in OPEN],
-                      "seeds": [{"seed": int(row["seed"]), "moves": int(row.get("moves") or 0)} for row in free]})
-    jobs = sorted({str(cell["record"]["job_id"]) for cell in cells if cell["record"] is not None})
-    peaks = {}
-    if jobs:
-        marks = ",".join("?" for _ in jobs)
-        peaks = {str(row["job_id"]): int(row["b"]) for row in repo.conn.execute(
-            f"SELECT job_id, MAX(COALESCE(peak_pss_bytes, peak_uss_bytes, peak_rss_bytes)) AS b FROM attempts WHERE job_id IN ({marks}) "
-            "GROUP BY job_id", tuple(jobs)).fetchall() if row["b"] is not None}
-    out = []
-    for cell in cells:
-        record, start, n, (seeds, here) = cell.pop("record"), cell["start"], cell["n"], cell.pop("rows")
-        status = cell["making"][0]["status"] if cell["making"] else (DONE if cell["made"] else None)
-        if record is None:
-            out.append(dict(cell, seed=None, stages=None, bytes=None, attempt=None, status=status, each=_each(seeds, here, start, n, None, moving),
-                            refused="every seed of this start at this size is visualized"))
-            continue
-        sweeps = int(record.get("moves") or 0) // max(1, n)
-        stages = len(F.marks(sweeps)) if sweeps >= 1 else F.STAGES
-        need = needed_bytes(n, int(record.get("peak_edges") or record.get("final_edges") or 0), F.drawn_of(stages),
-                            peaks.get(str(record["job_id"])))
-        refused = F.refusal(record, n) or (None if need <= room else refused_by_room(
-            {"n": n, "bytes": need, "room_bytes": room, "fits": False,
-             "largest_n": largest_fitting(room, 2.0 * int(record.get("peak_edges") or 0) / max(1, n), F.drawn_of(stages))}))
-        out.append(dict(cell, seed=int(record["seed"]), stages=stages, bytes=need, refused=refused, status=status, each=_each(seeds, here, start, n, None if need <= room else refused, moving),
-                        attempt=attempt_id(law, n, start, int(record["seed"]))))
-    return {"contract": CONTRACT, "said": SAID, "room_bytes": room, "video": VIDEO_FOLDER, "offers": out,
-            "films": timed(repo, every)}
+        key = (int(row["n"]), str(row["start"]), int(row["seed"]))
+        if key not in runs or _longest(row) > _longest(runs[key]):
+            runs[key] = row
+    moving = unsettled(repo, law) if runs else set()
+    return {key: dict(row, certified=(key[1], key[0], key[2]) not in moving) for key, row in runs.items()}
+
+
+def _peaks(repo, jobs) -> dict[str, int]:
+    jobs = sorted({str(job) for job in jobs})
+    if not jobs:
+        return {}
+    return {str(row["job_id"]): int(row["b"]) for row in repo.conn.execute(
+        f"SELECT job_id, MAX(COALESCE(peak_pss_bytes, peak_uss_bytes, peak_rss_bytes)) AS b FROM attempts WHERE job_id IN ({','.join('?' for _ in jobs)}) "
+        "GROUP BY job_id", tuple(jobs)).fetchall() if row["b"] is not None}
+
+
+def _refused(record: dict | None, n: int, room: int, seed_bytes: int | None) -> str | None:
+    from graph_scale_dynamics.research import film as F
+    said = None if record is None else F.refusal(record, n)
+    if said:
+        return said
+    sweeps, peak = int((record or {}).get("moves") or 0) // max(1, n), int((record or {}).get("peak_edges") or (record or {}).get("final_edges") or 0)
+    stages = F.drawn_of(len(F.marks(sweeps)) if sweeps >= 1 else F.STAGES)
+    need = needed_bytes(n, peak, stages, seed_bytes)
+    return refused_by_room({"n": n, "bytes": need, "room_bytes": room, "fits": need <= room, "largest_n": largest_fitting(room, 2.0 * peak / max(1, n), stages)})
+
+
+def offers(repo, law: str, *, records: dict | None = None) -> dict:
+    law, room = str(law), room_bytes(repo)
+    every, going = films_of(repo, law, so_far=True), under_way(repo, law)
+    records = longest_runs(repo, law) if records is None else records
+    peaks, whole = _peaks(repo, (record["job_id"] for record in records.values())), {_cell(film)[:3]: film for film in every if film["sweep"] is None}
+    seeds = []
+    for key in sorted({*records, *going, *(cell for cell, film in whole.items() if film["status"] in OPEN)}):
+        record, film = records.get(key), whole.get(key) or {}
+        seeds.append({"n": key[0], "start": key[1], "seed": key[2], "job": going.get(key), "settled": key not in going and record is not None and bool(record["certified"]),
+                      "status": film["status"] if film.get("status") in OPEN else None, "attempt": film.get("attempt"),
+                      "failed": film.get("error") if film.get("status") in (REFUSED, FAILED) else None,
+                      "refused": _refused(record, key[0], room, None if record is None else peaks.get(str(record["job_id"])))})
+    return with_its_files({"contract": CONTRACT, "said": SAID, "room_bytes": room, "video": VIDEO_FOLDER, "seeds": seeds, "films": timed(repo, every)}, law, None)
 
 
 def _seconds_since(stamp: str | None, now: float) -> float | None:
@@ -880,8 +1015,9 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
     spent = _seconds_since((film.get("phases") or {}).get(phase), now)
     gone = done - int(progress.get("since") or 0)
     this = spent / gone * max(0, of - done) if gone > 0 and of and spent else None
-    if this is None and plan is not None:
-        this = max(0.0, float(plan[PHASES[place]]) - (spent or 0.0))
+    told = None if plan is None else float(plan[PHASES[place]]) - (spent or 0.0)
+    if told is not None and (this is None or (place == 0 and 0 < told < this)):
+        this = max(0.0, told)
     after = 0.0 if place == len(PHASES) - 1 else None if plan is None else sum(float(plan[later]) for later in PHASES[place + 1:])
     left = None if this is None or after is None else round(this + after, 1)
     fraction = (place + (done / of if of else 0.0)) / len(PHASES)
@@ -893,6 +1029,7 @@ def left_of(film: dict, plan: dict | None, now: float | None = None) -> dict:
 
 
 NOT_TIMED = "no film of this folder has timed it yet"
+UNSETTLED_YET = "waits until its run has settled"
 
 
 def slots(repo) -> int:
@@ -904,7 +1041,7 @@ def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
     if not any(film["status"] in OPEN for film in films):
         return films
     import heapq
-    every = films_of(repo)
+    every = films_of(repo, so_far=True)
     model = costs([film for film in every if film["status"] == DONE and film.get("seconds")])
     said: dict[str, dict] = {}
     ends: list[float] = []
@@ -918,6 +1055,8 @@ def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
             known = known and left["left_seconds"] is not None
             ends.append(float(left["left_seconds"] or 0.0))
             said[film["attempt"]] = {"left": left, "expected": plan}
+        elif film.get(FIRST_ENDS):
+            said[film["attempt"]] = {"expected": plan, "waits": {"starts_in_seconds": None, "left_seconds": None, "said": UNSETTLED_YET}}
         else:
             queued.append((film["attempt"], plan))
     heapq.heapify(ends)
@@ -937,7 +1076,7 @@ def timed(repo, films: list[dict], *, clock: float | None = None) -> list[dict]:
 
 
 def making(repo, *, clock: float | None = None) -> list[dict]:
-    return timed(repo, sorted((film for film in films_of(repo) if film["status"] in OPEN),
+    return timed(repo, sorted((film for film in films_of(repo, so_far=True) if film["status"] in OPEN),
                               key=lambda film: (film["status"] != RUNNING, film["asked_utc"] or "", film["attempt"])), clock=clock)
 
 
@@ -965,6 +1104,13 @@ def served(repo, attempt: str, part: str, *, video: Path | None = None, blobs=No
     raise FileNotFoundError(f"{film['film'].get('video') or name} is not in this folder: the film was deleted, and can be asked for again")
 
 
+def served_by_name(video: Path | None, law: str, name: str) -> tuple[Path, str, str]:
+    from graph_scale_dynamics.operations import law_code
+    if video is None or not Path(video).is_dir() or name not in {one["file"] for one in in_video(video, law)}:
+        raise FileNotFoundError("no such video of this law is in this folder")
+    return Path(video) / name, PARTS["film"][1], CLASS_IN_FRONT_OF.search(name[:name.index(law_code.short(law))])[0] + name[name.index(law_code.short(law)):]
+
+
 def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build: int | None = None, heartbeat=None,
                  engine=None, video: Path | None = None) -> dict | None:
     row = claim(repo, owner, build=build)
@@ -976,8 +1122,8 @@ def one_if_asked(repo, blobs, owner: str, *, stop_requested=lambda: False, build
 
 __all__ = ["called_as_now", "CANCELLED", "CONTRACT", "GAVE", "OWN", "cancel", "own_may_start", "pressed_since", "shorter_waits", "DONE", "EDGE_BYTES", "REMOVED", "removed", "standing", "FAILED", "LAYOUT_BYTES_PER_NODE_PAIR", "OPEN", "REFUSED", "RUNNING", "SAID",
            "VIDEO_FOLDER", "file_of", "keep_every_film", "keep_every_film_once", "kept_in", "named_for", "of_laws", "pictured", "video_of",
-           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
-           "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_of", "made_here", "make", "making", "needed_bytes",
-           "next_seen", "next_that_fits", "NOT_TIMED", "of_every_start", "offers", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
+           "STALE_SECONDS", "SUBMITTED", "Stopped", "WORK_KIND", "ask", "ask_so_far", "NOT_SAVED", "attempt_id", "claim", "costs", "due", "expected", "films_of", "finish",
+           "free_bytes", "give_back", "gives_way", "largest_fitting", "leases", "left_behind", "left_of", "made_here", "make", "making", "needed_bytes",
+           "in_video", "is_owed", "longest_runs", "next_that_fits", "NOT_TIMED", "of_every_seed", "offers", "order", "one_if_asked", "PHASES", "PARTS", "PASSED_BY_SECONDS", "pressed", "price",
            "record_of", "recover", "refused_by_room", "resident_bytes", "room_bytes", "row_of", "seed_peak_bytes",
-           "served", "shown", "slots", "tell", "timed", "unsettled"]
+           "digest_of", "served", "served_by_name", "shelf", "shown", "slots", "tell", "timed", "told_by_name", "under_way", "unsettled", "with_its_files"]
