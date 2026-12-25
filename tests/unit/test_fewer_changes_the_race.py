@@ -13,9 +13,10 @@ from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.research import closed_sheets
 from graph_scale_dynamics.research import quiet_moves as Q
 from graph_scale_dynamics.research import race as R
+from graph_scale_dynamics.research import sheet_moves as S
 from graph_scale_dynamics.resources import committed
 
-CRITERION = committed.read(committed.path(R.CRITERION))
+CRITERION, LATER = committed.read(committed.path(R.CRITERION)), committed.read(committed.path("race_2_criterion.json"))
 
 
 def _torus(across, along, *, triangles):
@@ -33,9 +34,11 @@ def test_the_laws_of_the_race_are_the_two_it_names_and_their_sheets_have_the_low
     for name, sheet in (("a283415b", _torus(8, 8, triangles=False)), ("ad81c988", _torus(8, 8, triangles=True))):
         spec = R.law(name)
         assert dsl.fingerprint(spec).startswith(name)
-        floor, told_by = R.floor_of(name, spec, 64)
+        floor, told_by = R.floor_of(spec, 64)
         assert E.configuration_energy(spec, 64, sheet) == pytest.approx(floor) and closed_sheets.read(64, sheet)["flat"]
-        assert told_by == {"a283415b": "degree_screen", "ad81c988": "by hand"}[name] or told_by == "degree_screen"
+        assert told_by == "degree_screen" and floor == {"a283415b": -256.0, "ad81c988": -704.0}[name]
+    with pytest.raises(ValueError, match="no lowest energy"):
+        R.floor_of({**R.law("ad81c988"), "terms": R.law("ad81c988")["terms"][:-1]}, 64)
 
 
 def test_the_energy_of_the_law_of_triangles_counts_what_is_wrong_with_its_sheet():
@@ -69,7 +72,8 @@ def test_the_quiet_way_stops_at_the_first_graph_of_the_energy_asked_for(name):
     along = empty + np.cumsum([change for _at, change, _move in log])
     floor = float(along[600:].min())
     first = int(np.flatnonzero(np.abs(along - floor) < 1e-6)[0])
-    for step in (R._logged, R.functools.partial(R._logged_by, Q)):
+    steps = [R._logged, R.functools.partial(R._logged_by, Q), *([R.functools.partial(R._logged, sheets=True)] if S.covers(spec, n) else [])]
+    for step in steps:
         told = R.quietly(spec, n, 5, floor=floor, seconds=60, step=step)
         assert told["changes"] == first + 1 and told["tries"] == log[first][0]
         assert E.configuration_energy(spec, n, told["edges"]) == pytest.approx(floor) and told["edges"] == R.followed([], [move for _at, _change, move in log[:first + 1]])
@@ -94,6 +98,7 @@ def test_a_seed_that_did_not_end_is_longer_than_its_time_and_never_equal_to_it()
     values, ended = [1.0, 2.0, 3.0, 300.0, 300.0], [True, True, True, False, False]
     assert R.quantile(values, ended, 0.5, 0.9)["at"] == {"value": 3.0, "longer": False}
     assert R.quantile(values, ended, 0.9, 0.9)["at"] == {"value": 300.0, "longer": True}
+    assert R.quantile([9.0, 40.0, 70.0], [True, False, False], 0.5, 0.9)["at"] == {"value": None, "longer": True}, "how many changes a seed made that did not end says nothing of how many it needs"
     assert R.quantile([300.0] * 3 + [5.0, 6.0], [False] * 3 + [True] * 2, 0.5, 0.9)["at"]["longer"]
     both = R.sooner([300.0] * 10, [False] * 10, [300.0] * 10, [False] * 10)
     assert both["share"] == 0.5 and both["p_sooner"] == both["p_later"] == 1.0, "two that did not end say nothing of each other"
@@ -135,7 +140,7 @@ def test_a_verdict_needs_both_the_seeds_and_the_size():
     assert told == {"much": R.FASTER, "a_little": R.NEITHER, "same": R.NEITHER, "behind": R.SLOWER}
     steady = [_row(R.QUIET, seed, 20 + seed / 1000, keeps=R.THE_SAME_WAY) for seed in range(30)]
     little = R.judge([*steady, *[_row("little", seed, 19 + seed / 1000) for seed in range(30)]], CRITERION)
-    assert little["cells"][1]["against_quiet"]["share"] == 1.0 and little["cells"][1]["verdict"] == R.NEITHER, "always sooner by a twentieth is not faster"
+    assert little["cells"][1]["compared"]["share"] == 1.0 and little["cells"][1]["verdict"] == R.NEITHER, "always sooner by a twentieth is not faster"
 
 
 def test_ways_of_one_law_that_do_not_end_are_told_apart_by_the_tries_they_passed():
@@ -144,6 +149,13 @@ def test_ways_of_one_law_that_do_not_end_are_told_apart_by_the_tries_they_passed
     assert same["verdict"] == R.FASTER and same["times_as_fast"]["middle"]["at_least"] == pytest.approx(3) and same["measured_by"].startswith("tries")
     other = R.judge([*quiet, *[_row("other", seed, 0, ended=False, tries=3 * (100.0 + seed)) for seed in range(30)]], CRITERION)["cells"][1]
     assert other["verdict"] == R.NEITHER, "the tries of another kind of move are no measure"
+
+
+def test_the_way_the_others_are_set_beside_is_named_by_the_rule():
+    rows = [_row(way, seed, seconds + seed / 100, keeps=R.THE_SAME_WAY) for way, seconds in ((R.QUIET, 20.0), ("sheet", 1.0), ("other", 5.0)) for seed in range(30)]
+    first, later = ({cell["way"]: cell.get("verdict") for cell in R.judge(rows, criterion)["cells"]} for criterion in (CRITERION, LATER))
+    assert first == {R.QUIET: None, "sheet": R.FASTER, "other": R.FASTER} and later == {R.QUIET: R.SLOWER, "sheet": None, "other": R.SLOWER}
+    assert "sooner than sheet" in R.render(R.judge(rows, LATER), LATER)
 
 
 def test_ways_not_run_on_the_same_seeds_are_not_set_side_by_side():
@@ -176,7 +188,9 @@ def test_the_ways_take_turns_and_what_is_run_is_not_run_again(tmp_path, monkeypa
 
 @pytest.mark.parametrize("name", sorted(R.WAYS))
 def test_every_way_of_the_race_can_be_entered(name):
-    assert name in {way for ways in CRITERION["entered"].values() for way in ways} and CRITERION["keeps"].get(name, R.THE_SAME_WAY).startswith(R.WAYS[name][0])
+    if "sheet" in name and S.lacking():
+        pytest.skip("this processor cannot run the sheet engine")
+    assert name in {way for ways in LATER["entered"].values() for way in ways} and CRITERION["keeps"].get(name, R.THE_SAME_WAY).startswith(R.WAYS[name][0])
     row = R.enter(name, "a283415b", 64, 11, 0.3)
     assert row["way"] == name and row["keeps"] == R.WAYS[name][0] and row["changes"] > 0 and row["tries"] > 0 and (row["ended"] or row["seconds"] >= 0.3)
 
