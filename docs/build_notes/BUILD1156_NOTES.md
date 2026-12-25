@@ -35,4 +35,4 @@ Laid over a folder of study 204: its 24 ended runs of babe at N=64 are listed as
 
 ## Verification
 
-GATE_RESULT
+6137 passed in 3754.73s (3 lanes at once); the capacity lane, alone after it: 6 passed in 184.49s (0:03:04)
