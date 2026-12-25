@@ -1002,6 +1002,19 @@ source. Its course is recorded where a run's course is, its counts are added up 
 
 **The closed sheets of a folder** (1156, `surfaces.of_folder`, `/api/focus/surfaces`, `gsd-folder-surfaces-1`). A box of the Dex page: every law of which an ended run closed, by size, how many of its runs from the empty and from the random start did, how many from all starts, and as what. The laws that close out of nothing come first, those at the largest size before the rest; the laws of which no run closed are counted under it. Only a folder with a campaign that asks for `limits.run_report` is searched. A run is read once by the dashboard and kept while it runs, 1.5 seconds' worth an answer.
 
+**What the probes read on a closed sheet** (1157, `surfaces.probed`, on a law's page and in the Dex page's box, from 256 nodes, where the probes begin). The links say that a graph closes and as what; beside it stands what `d_s`, `d_V`, `d_B` and `d_w` read on the same graphs, the least, the middle and the most, apart for sheets that are wide, long, or between. Where the limits lie was measured on tori and Klein bottles made by hand, 256 and 1,024 nodes, three walks each (2026-12-25):
+
+| times as long as round | `d_s` | `d_V` |
+|---|---|---|
+| 1 to 3.2 | 1.87 to 2.04 | 1.94 to 1.99 |
+| 4 | 1.71 to 1.89 | 1.91 to 1.98 |
+| 5 to 7 | refused | 1.96 or refused |
+| 10 to 64 | 0.98 to 1.12 | 1.04 to 1.13 |
+
+So up to 3 it is wide and 10 or more is long, a tube, which is a line to a probe. Of the first nine closed runs of `a283415b` at 256 nodes, all from lattices, eight have a reading: six are wide and read `d_s` 1.89 to 2.03; a tube reads 0.97; one between reads 1.10. No vote in a class or a score.
+
+**A law is written on its card** (204, 1157, `resources/ui/custom.js`, `law_badge.js`). On the Custom page the badge is unlocked: a tap puts a term in or out, sliding sets its strength and sign, the thermometer and the bars slide too; everywhere else a tap says that it is locked and offers the way there. A mix that adds more than it cuts, or cuts more, is sampled right: the engines weigh each by how often the other is tried, checked move by move for `babe_draws` against the formula.
+
 **Which engine made which sweeps** (1154, `Effort.went`, key `course` in the report's `effort`). A run notes each stretch as it is made: the engine (`vector`, `rust` or `python`, the study's own; `quiet`; `sheet`; `babe`; `babe draws`), from which sweep to which, how many changes and how many seconds of a core; stretches of one engine after another are one line. It is saved with the run and goes on with it, and a part made again is told once. The run's record and so the log hold it (`run_report.effort.course`), for studies that ask for `limits.run_report` (202 on); a run begun on an older build has it from where it went on.
 
 **Drawn from the first move, at every size** (1155, 193, `gsd-quiet-phase-4`, `services/worker/drawn_at_every_size.py`; no study asks for it yet). A run of a law the babe engines cover is drawn from its first move at every size `babe_draws` holds (2 to 16,777,216 nodes), and its points are counted from its changes (`research/babe_course.py`) and not by rebuilding its graph. To 32,768 nodes the engines that weigh every change take over where drawing would cost more, told at fixed looks and after fixed numbers of changes, so a run cut anywhere is the same run. Every other law is made as `gsd-quiet-phase-2` makes it.

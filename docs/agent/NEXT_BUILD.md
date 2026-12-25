@@ -1,4 +1,4 @@
-# The next build is 1157
+# The next build is 1158
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,7 +11,7 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1157 and on: the laws that fold sheets, first faster, then mapped whole
+## 1158 and on: the laws that fold sheets, first faster, then mapped whole
 
 **The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). 1152: study 204, `a283415b` at six temperatures to 4,096 nodes, its larger runs drawn by `babe_draws`. **Next: a law whose cold grows with the logarithm of the size (a weight's scale), so one law holds its sheet at every size; the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64), and an engine that draws its moves.
 
@@ -24,6 +24,8 @@ information find the best/fastest law that gives the same observations". **1150 
 and the probes read two.
 
 **Faster ways to the same ends** (in the tree at 1151 as far as they are: `research/race.py`, `shuttled.py`, `turned_links.py`, `tempered_copies.py`, rule `race_1_criterion.json`; two races are read, no study asks for them; `docs/agent/briefs/FEWER_CHANGES.md`): a move that turns a link in its sheet, copies at several temperatures that trade places, back and forth worked out in one step. One that keeps only how often each graph is passed may be used for where a law ends, never to say how long it takes to get there.
+
+**Cooling a run slowly did not pay** (a look on 2026-12-25, `babe_draws` and `babe_moves` in turn, `a283415b` from empty at N=256, seconds of one slow core): from beta 3.75 to 5.5 in 10 or in 30 seconds none of 8 runs (4 seeds) closed; held at beta 4, 3 of 5 seeds closed in 24 to 30 seconds and 2 had not by 90. N=1,024 was not tried.
 
 **The map**: 202 asks for many seeds of `a283415b`, 203 for its edges and those of any law beside it; larger sizes after them. A sandbox's first sweep: `docs/agent/HANDOVER_1147.md`, "3. The sweep".
 

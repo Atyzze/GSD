@@ -58,6 +58,19 @@ def test_beside_the_links_stands_what_the_probes_read_on_the_same_run(monkeypatc
     assert asked == [["a0", "a1", "a2", "a3"], ["a3"]] and again["sizes"][1]["probes"]["wide"]["runs"] == 3 and again["left"] == 0, "a run not read yet is asked again, one that is read is not"
 
 
+@pytest.mark.parametrize("wide, long, shape", [(16, 16, S.WIDE), (9, 27, S.WIDE), (8, 32, S.BETWEEN), (6, 43, S.BETWEEN), (5, 50, S.LONG), (4, 64, S.LONG), (None, None, None)])
+def test_a_sheet_is_wide_long_or_between_by_how_long_it_is_for_its_width(wide, long, shape):
+    assert S.shape_of(wide, long) == shape
+
+
+@pytest.mark.parametrize("wide, long, least, most", [(16, 16, 1.8, 2.2), (9, 27, 1.8, 2.2), (4, 64, 0.8, 1.2)])
+def test_on_a_torus_made_by_hand_the_probes_read_the_dimension_its_shape_is_given(wide, long, least, most):
+    from graph_scale_dynamics.scaleflow.one_shot import chain_probes
+    links = sorted({tuple(sorted(link)) for link in _torus(wide, long)})
+    read = chain_probes(wide * long, links, seed=1, name="torus")
+    assert all(least < read[probe]["value"] < most for probe in ("d_s", "d_V")), {probe: read[probe] for probe in ("d_s", "d_V")}
+
+
 def test_a_folder_whose_study_asks_for_no_such_reading_is_not_searched():
     repo = _repo({})
     found = S.of_folder(repo, _Blobs(), folder="four")

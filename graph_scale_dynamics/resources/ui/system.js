@@ -775,7 +775,7 @@
   }
   function sheetsRead(read) {
     const said = (v) => (+v).toFixed(2), one = (name, [least, middle, most]) => `${name} ${said(middle)}${said(least) === said(most) ? '' : ` (${said(least)} to ${said(most)})`}`;
-    return [['wide', 'wide'], ['long', 'long, thin']].filter(([shape]) => (read || {})[shape]).map(([shape, name]) => `${read[shape].runs} ${name}: ${['d_s', 'd_V', 'd_B', 'd_w'].filter((probe) => read[shape][probe]).map((probe) => one(probe, read[shape][probe])).join(', ')}`).join('; ');
+    return [['wide', 'wide'], ['between', 'in between'], ['long', 'long, thin']].filter(([shape]) => (read || {})[shape]).map(([shape, name]) => `${read[shape].runs} ${name}: ${['d_s', 'd_V', 'd_B', 'd_w'].filter((probe) => read[shape][probe]).map((probe) => one(probe, read[shape][probe])).join(', ')}`).join('; ');
   }
   function endWord(word) { return word === 'full' ? HIT_CAP : String(word || 'unread'); }
   function endsNamed(name) { return String(name || '').replace(/\bfull(?=:)/g, HIT_CAP); }
