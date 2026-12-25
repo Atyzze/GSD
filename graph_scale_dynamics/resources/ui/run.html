@@ -15,7 +15,11 @@
 .run-course{margin:14px 0 0}.run-course h2,.run-videos h2{margin:0 0 6px;font-size:15px}.run-course svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-course text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-course .run-in{fill:#fff}.run-course .run-in.dark{fill:#0b0b0b}.run-course .run-grid{stroke:#243129;stroke-width:1}.run-course .run-gone{stroke:#5b6672;stroke-width:2}.run-course .run-ahead{stroke:#5b6672;stroke-width:1.5;stroke-dasharray:3 4;fill:none}.run-course .run-went{fill:#000;stroke:#d0a13b;stroke-width:2}.run-course .run-settled{fill:#63d58a;stroke:#000;stroke-width:2}.run-course .run-chosen{stroke:#fff}.run-course .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
 .run-key2{display:flex;flex-wrap:wrap;gap:2px 16px;margin:5px 0 0;font-size:11px;color:var(--muted)}.run-key2 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}.run-key2 i.ring{border:2px solid #d0a13b}
 .run-told{border-collapse:collapse;text-align:left;margin:8px 0 0;width:100%;font-size:12px}.run-told th:first-child{text-align:right}.run-told th{font-weight:400;color:var(--muted);padding:2px 14px 4px 0;border-bottom:1px solid var(--line2);white-space:nowrap}.run-told td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}.run-told td:first-child{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.run-told td:nth-child(2),.run-told td:nth-child(3){white-space:nowrap}.run-told tr.chosen td{background:color-mix(in srgb,var(--text) 9%,transparent)}.run-told .run-mark{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid #d0a13b}.run-told .run-mark.settled{background:var(--green);border-color:var(--green)}.run-told .run-mark.engine{border-radius:2px;border:0}@media (max-width:640px){.run-told td:nth-child(2),.run-told th:nth-child(2){display:none}.run-told td:nth-child(3){white-space:normal}}
-.run-more{margin:6px 0 0}.run-pips{letter-spacing:2px}.run-way{display:block;height:4px;max-width:420px;margin:5px 0 2px;border-radius:2px;background:var(--line2);overflow:hidden}.run-way i{display:block;height:100%;background:var(--evolve)}
+.run-more{margin:6px 0 0}.run-pips{letter-spacing:2px}
+.run-next{margin:0 0 16px}.run-next:empty{display:none}.run-next-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 7px}.run-next h2{margin:0;font-size:15px}.run-left{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;color:var(--evolve)}.run-by b{font-size:17px}.run-late{color:var(--amber)}
+.run-picture{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-variant-numeric:tabular-nums}.run-soon{display:inline-block;width:110px;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}.run-soon i{display:block;height:100%;background:var(--visual);transition:width 1s linear}
+.run-bar{position:relative;height:26px;border:1px solid var(--line2);border-radius:6px;background:color-mix(in srgb,var(--line2) 45%,transparent);overflow:hidden}.run-bar i{display:block;height:100%;background:var(--evolve);transition:width 1s linear}.run-bar b{position:absolute;top:0;line-height:26px;padding:0 9px;font-size:13px;font-variant-numeric:tabular-nums;transition:left 1s linear}.run-bar b.in{transform:translateX(-100%);color:#06121f}
+.run-bar.held i{background:repeating-linear-gradient(135deg,var(--muted) 0 8px,color-mix(in srgb,var(--muted) 60%,transparent) 8px 16px)}.run-bar.held b.in{color:#fff;text-shadow:0 0 5px #000,0 0 3px #000}.run-bar.late i{background:var(--amber)}.run-ends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;margin:6px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.run-ends b{color:var(--text);font-weight:600}.run-ends .run-gone-so-far{font-size:15px}@media (prefers-reduced-motion:reduce){.run-bar i,.run-bar b,.run-soon i{transition:none}}
 .run-videos h2{margin-top:14px}.run-videos .videos-all{display:block}.run-videos .videos-tiles{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
 </style></head><body><div id="gsdSystemHeader"></div><main class="run-page"><div id="runPage"><p class="muted">reading the run…</p></div></main>
 <script>window.GSD_UI_CONFIG={basePath:__GSD_BASE_PATH_JSON__,buildNumber:"__GSD_BUILD_NUMBER__",runtimeFingerprint:"__GSD_RUNTIME_FINGERPRINT__",runtimeShort:"__GSD_RUNTIME_SHORT__",devMode:__GSD_DEV_MODE__,homeHref:"/"};</script>
@@ -45,10 +49,37 @@
     const press = Object.entries(PRESS).filter(([key]) => p.state !== 'over' && (!can || p.presses[key].shown)).map(([key, [word, title]]) => `<button type="button" class="gsd-control" data-run-press="${key}" data-admin-write${can && !busy ? '' : ' disabled'} title="${esc(can ? title : why)}">${word}</button>`).join('');
     const video = p.saved && p.state !== 'over', there = video && [...p.videos.kept, ...p.videos.films.filter((f) => ['running', 'submitted'].includes(f.status))].some((f) => f.sweep === p.saved.sweeps);
     const make = video ? `<button type="button" class="gsd-control run-video-press" id="runVideo" data-admin-write${there || busy ? ' disabled' : ''} title="${esc(there ? 'the run has saved nothing since the video that is there, or on its way' : `the run made again from its first move to sweep ${num(p.saved.sweeps)}, where it was saved, and drawn; the run itself goes on untouched. Making it again takes about as long as it took: ${time(p.saved.seconds)}, and the drawing some minutes`)}">make a video so far, to sweep ${num(p.saved.sweeps)}</button>` : '';
-    return `<div class="run-presses">${press}${make}${!can && p.state !== 'over' ? `<span class="muted">${esc(why)}</span>` : ''}${said ? `<span id="runSaid">${esc(said)}</span>` : ''}</div>`;
+    return `<div class="run-presses">${press}${make}${!can && p.state !== 'over' ? `<span class="muted">${esc(why)}</span>` : ''}${said ? `<span id="runSaid">${esc(said)}</span>` : ''}</div><section class="run-next" id="runNext" data-key="next">${nextHtml(p)}</section>`;
   }
-  const leftOf = (p) => { const next = p.decisions && p.decisions.next; return !next || next.left_seconds == null || p.state !== 'running' ? null : next.left_seconds - Math.max(0, (Date.now() - +S.parseUtc(p.saved.at)) / 1000); };
-  const inSaid = (left) => left == null ? '' : left < 5 ? ', any moment now' : `, in about ${time(left)}`;
+  const HELD = { waiting: 'once a worker is free', paused: 'once it goes on', saving: 'once it goes on' };
+  const spanOf = (s) => { const v = Math.max(0, Math.round(s)), d = Math.floor(v / 86400), hours = Math.floor(v % 86400 / 3600), m = Math.floor(v % 3600 / 60); return d ? `${d} d${hours ? ` ${hours} h` : ''}` : hours ? `${hours} h ${m} min` : m >= 10 ? `${m} min` : m ? `${m} min ${v % 60} s` : `${v} s`; };
+  const clockOf = (at) => `${at.toDateString() === new Date().toDateString() ? '' : `${at.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, `}${at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  const seen = { at: null, after: 0, way: '', share: 0 };
+  function noted(p) {
+    const next = p.decisions && p.decisions.next, at = p.saved && p.saved.at; if (!at || at === seen.at) return;
+    const took = (Date.now() - +S.parseUtc(at)) / 1000, every = next && next.picture ? next.picture.every_seconds : 0;
+    if (seen.at && !document.hidden && p.state === 'running' && took > 0 && took < Math.max(30, 2 * every)) seen.after = seen.after ? 0.6 * seen.after + 0.4 * took : took;
+    seen.at = at;
+  }
+  function aheadOf(p) {
+    const next = p.decisions && p.decisions.next; if (!next || !p.saved || p.state === 'ended' || p.state === 'over') return null;
+    const runs = p.state === 'running', from = Math.max(+S.parseUtc(p.saved.at), p.spent.since ? +S.parseUtc(p.spent.since) : 0), live = runs ? Math.max(0, (Date.now() - from) / 1000) : 0;
+    const known = next.left_seconds != null, gone = (next.gone_seconds || 0) + live, left = known ? next.left_seconds - live : null, picture = next.picture, since = next.since || { sweeps: 0 };
+    const share = known ? Math.min(left > 0 ? 0.999 : 1, gone / Math.max(1, gone + Math.max(0, left))) : (p.saved.moves / p.n - since.sweeps) / Math.max(1, next.sweeps - since.sweeps);
+    return { next, runs, known, gone, left, since, share: Math.max(0, Math.min(1, share)), late: known && left < -Math.max(20, 0.05 * gone), by: known && runs && left > 0 ? new Date(Date.now() + 1000 * left) : null, off: next.within_seconds || 0, picture: picture && { ...picture, left: picture.left_seconds + seen.after - live } };
+  }
+  function onward(a) { const way = `${a.next.sweeps}:${a.since.sweeps}`; if (seen.way !== way) Object.assign(seen, { way, share: 0 }); seen.share = Math.max(seen.share, a.share); return seen.share; }
+  const leftOf = (p) => { const ahead = aheadOf(p); return ahead ? ahead.left : null; };
+  const inSaid = (left) => left == null ? 'not known yet' : left < 5 ? 'any moment now' : spanOf(left);
+  function nextHtml(p) {
+    noted(p); const a = aheadOf(p); if (!a) return ''; a.share = onward(a);
+    const d = p.decisions, pips = `<span class="run-pips">${'\u25cf'.repeat(Math.min(d.needs, a.next.running))}${'\u25cb'.repeat(Math.max(0, d.needs - a.next.running))}</span>`, percent = `${(100 * a.share).toFixed(a.share > 0.995 || a.gone > 600 ? 1 : 0)}%`;
+    const when = a.late ? `<span class="run-late">${spanOf(-a.left)} later than expected</span>` : a.by ? `at <b>${clockOf(a.by)}</b>${a.off >= 30 && a.off >= 0.03 * a.left ? ` <span class="muted" title="how far off this reckoning was at its last decisions, for as much of the way as is not measured yet">give or take ${spanOf(a.off)}</span>` : ''}` : a.runs ? '' : a.known ? `of computing, ${HELD[p.state] || ''}` : HELD[p.state] || '';
+    const shown = a.picture, soon = !shown ? '' : !a.runs ? `The picture stands still till it runs again.` : shown.with_the_decision ? 'The next picture comes with it.' : `Next picture ${shown.left < 1 ? '<b>any moment now</b>' : `in <b>${spanOf(shown.left)}</b>`}<i class="run-soon"><i style="width:${(100 * Math.max(0, Math.min(1, 1 - shown.left / Math.max(1, shown.every_seconds)))).toFixed(1)}%"></i></i><span class="muted">one about every ${spanOf(shown.every_seconds)}</span>`;
+    return `<div class="run-next-head"><h2>Next decision</h2><b class="run-left" data-run-left>${esc(inSaid(a.left))}</b><span class="run-by">${when}</span><span class="run-picture">${soon}</span></div>
+      <div class="run-bar${a.runs ? '' : ' held'}${a.late ? ' late' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${(100 * a.share).toFixed(1)}" aria-label="the way to the next decision, by the time it takes"><i style="width:${(100 * a.share).toFixed(3)}%"></i><b style="left:${(100 * a.share).toFixed(3)}%"${a.share > 0.12 ? ' class="in"' : ''}>${percent}</b></div>
+      <div class="run-ends"><span><b class="run-gone-so-far" data-run-gone>${spanOf(a.gone)}</b> so far, since ${a.since.sweeps ? `the last one at sweep <b>${num(a.since.sweeps)}</b>` : 'its first move'}</span><span title="or at once, where it has stood on the lowest energy of its law for a fifth of its run, or has taken no move for as long as it had run before">${pips} settled at ${num(a.next.running)} of the ${num(d.needs)} in a row it takes</span><span>at sweep <b>${num(a.next.sweeps)}</b>: ${a.next.then == null ? 'it ends there, settled or not' : `finish, or go on to ${num(a.next.then)}`}</span></div>`;
+  }
   const upper = (words) => words.charAt(0).toUpperCase() + words.slice(1);
   function factsHtml(p) {
     const s = p.saved, rows = [];
@@ -63,10 +94,6 @@
       if (d) {
         const was = d.rows[d.rows.length - 1], next = d.next;
         if (was) rows.push(['last decision', `at sweep ${num(was.sweeps)}: ${was.settled ? `<span class="run-closed">it looked settled</span>${next ? ', and it went on to be sure' : ''}` : `not settled yet, so it went on to twice as many: ${esc(was.why.split('; ')[0])}`}`]);
-        if (next && p.state !== 'ended') {
-          rows.push(['next decision', `at sweep <b>${num(next.sweeps)}</b><span data-run-left>${esc(inSaid(leftOf(p)))}</span>: ${next.then == null ? 'it ends there, settled or not' : `finish, or go on to ${num(next.then)}`}<span class="run-way" title="how far it has come since the last decision"><i style="width:${(100 * Math.max(0, Math.min(1, (s.moves / p.n - (was ? was.sweeps : 0)) / Math.max(1, next.sweeps - (was ? was.sweeps : 0))))).toFixed(1)}%"></i></span>`]);
-          rows.push(['to finish', `<span title="or at once, where it has stood on the lowest energy of its law for a fifth of its run, or has taken no move for as long as it had run before"><span class="run-pips">${'\u25cf'.repeat(Math.min(d.needs, next.running))}${'\u25cb'.repeat(Math.max(0, d.needs - next.running))}</span> settled at ${num(next.running)} of the ${num(d.needs)} decisions in a row it takes</span>`]);
-        }
       }
     }
     if (p.ended) {
@@ -202,6 +229,7 @@
   }
   setInterval(() => { if (!last || document.hidden) return; const clock = document.querySelector('[data-run-clock]'); if (clock) clock.textContent = time(spent(last)); const since = document.querySelector('[data-run-ago]'); if (since) since.textContent = ago(since.dataset.runAgo); const left = document.querySelector('[data-run-left]'); if (left) left.textContent = inSaid(leftOf(last)); }, 1000);
   addEventListener('resize', () => { if (last) { paintGraph(last); measured(); } });
+  setInterval(() => { const host = document.getElementById('runNext'); if (last && host && !document.hidden) S.patchHtml(host, nextHtml(last)); }, 1000);
   window.GSD_RUN = { load, draw, get last() { return last; } };
   load().catch((error) => { document.getElementById('runPage').textContent = `this run could not be read: ${(error && error.message) || error}`; }).then(() => S.every(`run:${JOB}`, load, { now: false }));
 })();

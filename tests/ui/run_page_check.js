@@ -78,7 +78,9 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
       curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
     expect(await until('.run-facts', '100,000'), 'how far it has come');
     const facts = await text('.run-facts');
-    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', 'at sweep 128,000, in about 7 min: finish, or go on to 256,000', 'settled at 0 of the 3 decisions in a row it takes', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    for (const want of ['3 min ago', '0.2500 above the lowest any graph has under this law', 'no closed sheet yet', 'babe draws since sweep 1,000', 'at sweep 64,000: not settled yet, so it went on to twice as many: its energy fell by 0.18 a node over the last doubling', '10 min of computing']) expect(facts.includes(want), `the facts lack "${want}": ${facts}`);
+    const coming = await text('#runNext');
+    for (const want of ['at sweep 128,000: finish, or go on to 256,000', 'settled at 0 of the 3 in a row it takes']) expect(coming.includes(want), `the way to the next decision lacks "${want}": ${coming}`);
     const lit = () => page.evaluate(() => { const c = document.querySelector('#runGraph'), data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let count = 0; for (let at = 3; at < data.length; at += 4) if (data[at]) count += 1; return count; });
     const first = await lit();
     expect(first > 500, `the graph is drawn: ${first} points`);
