@@ -160,6 +160,7 @@
     finally{pressing=false;renderProgress()}}
   async function refreshProgress(){
     refreshEven().catch(()=>{});
+    refreshSheets().catch(()=>{});
     refreshEdges().catch(()=>{});
     if(window.GSD_ACTIVE_PAGE!=='classes'||numberAsked()!=null||pressing)return renderProgress();
     progress=await SYS.getJson('/api/focus/dex-progress');renderProgress()}
@@ -193,6 +194,26 @@
   async function refreshEven(now=false){
     if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&(now||Date.now()-evenAt>=15000)){evenAt=Date.now();even=await SYS.getJson('/api/focus/own-films')}
     renderEven()}
+  let sheets=null,sheetsAt=0;
+  const SHEETS_SHOWN=40,SHEET_MANY={'torus':'tori','Klein bottle':'Klein bottles','sphere':'spheres','projective plane':'projective planes'};
+  function sheetChip(k){
+    const from=Object.entries(k.starts||{}).map(([s,n])=>`${START_NAME[s]||s} ${n}`).join(', '),steps=Object.entries(k.sizes||{}).sort((a,b)=>b[1]-a[1]).map(([said,n])=>`${n} of ${said}`).join('; ');
+    const name=k.kind==='apart'?`${num(k.runs)} as ${k.name}`:`${num(k.runs)} ${k.runs===1?k.name:SHEET_MANY[k.name]||k.name}`;
+    return `<span class="dex-chip good" data-surface="${esc(k.name)}" title="${esc(`from ${from}${steps?`; steps: ${steps}`:''}${k.betti?`; Betti numbers ${k.betti.join(' ')}`:''}`)}">${esc(name)}${k.faces==='triangles'?' of triangles':''}</span>`}
+  const ofRuns=pair=>pair?`<td class="${pair[0]?'':'muted'}">${num(pair[0])} of ${num(pair[1])}</td>`:'<td class=muted>\u2014</td>';
+  function renderSheets(){
+    const box=document.getElementById('dexSheetsBox'),host=document.getElementById('dexSheets'),count=document.getElementById('dexSheetsCount');
+    if(!box||!host)return;
+    box.hidden=numberAsked()!=null||!sheets||!sheets.asked;
+    if(box.hidden)return;
+    const laws=sheets.laws||[],shown=laws.slice(0,SHEETS_SHOWN);
+    if(count)count.textContent=laws.length?num(laws.length):'';
+    const row=l=>l.sizes.map((s,at)=>`<tr data-key="s${esc(l.law)}:${esc(s.n)}"><td>${at?'':lawLink(l.law)}</td><td>${num(s.n)}</td>${ofRuns((s.grown||{}).empty)}${ofRuns((s.grown||{}).random)}${ofRuns([s.closed,s.ended])}<td>${s.kinds.filter(k=>k.kind==='closed'||k.kind==='apart').map(sheetChip).join(' ')}</td></tr>`).join('');
+    const rest=[laws.length>shown.length?`and ${num(laws.length-shown.length)} more, not listed`:'',sheets.none?`of ${num(sheets.none)} other law${sheets.none===1?'':'s'} no run closed`:'',sheets.left?`${num(sheets.left)} ended runs still to be read`:''].filter(Boolean).join('; ');
+    SYS.patchHtml(host,`<div title="${esc(sheets.said||'')}">${laws.length?`<table class=cls-table><thead><tr><th>law</th><th>N</th><th title="runs that began with no links and ended closed">from empty</th><th title="runs that began with links at random and ended closed">from random</th><th title="ended runs that are closed, from every start">all starts</th><th>what they are</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`:'<div class=empty>no ended run has closed up yet</div>'}${rest?`<div class=muted>${esc(rest)}.</div>`:''}</div>`)}
+  async function refreshSheets(){
+    if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&Date.now()-sheetsAt>=(sheets&&sheets.left?2000:sheets&&!sheets.asked?300000:20000)){sheetsAt=Date.now();sheets=await SYS.getJson('/api/focus/surfaces')}
+    renderSheets()}
   let edges=null,edgesAt=0;
   const about=v=>v==null?'':String(+(+v).toPrecision(4)),AXIS_NAME={degree_anchor:'degree anchor','degree_anchor degree':'degree it asks for',induced_square_count:'induced squares',square_edge_overlap:'square overlap',beta:'beta (colder is higher)','additions among in and out':'additions among in and out'};
   const axisName=a=>AXIS_NAME[a]||String(a).replace(/_/g,' '),valuesOf=v=>Object.entries(v||{}).map(([k,x])=>`${esc(axisName(k))} ${esc(about(x))}`).join(', ')||'as drawn';

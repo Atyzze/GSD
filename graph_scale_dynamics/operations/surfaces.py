@@ -1,17 +1,22 @@
 from __future__ import annotations
 
+import json
 import time
 
 from graph_scale_dynamics.research import closed_sheets
 from graph_scale_dynamics.services.worker import quiet_phase
 
-CONTRACT = "gsd-law-surfaces-1"
+CONTRACT, FOLDER_CONTRACT = "gsd-law-surfaces-1", "gsd-folder-surfaces-1"
+GROWN = ("empty", "random")
 READ_SECONDS = 1.5
 CLOSED, APART, NONE, UNREAD = "closed", "apart", "none", "unread"
 SAID = ("what the last graph of each ended run is, told from its links alone (research/closed_sheets.py): a torus, a Klein bottle, another closed sheet, several closed sheets apart, or none, "
         "with the Betti numbers of its faces: pieces, loops that bound nothing, enclosed hollows. It has no vote in a class or a score")
-JOBS_SQL = ("SELECT j.job_id, j.n, j.start, j.seed, r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.kind='simulate' AND j.status='done' "
-            f"AND r.compact_artifact IS NOT NULL AND j.candidate_id=? AND j.spec_json::jsonb #>> '{{execution,one_shot,{quiet_phase.REPORT_KEY}}}' IS NOT NULL ORDER BY j.n, j.start, j.seed, j.job_id")
+FOLDER_SAID = "every law of this folder whose ended runs were looked at by their links, the ones that close out of nothing (from the empty or the random start) first; how each run is told: "
+FOLDER_SQL = ("SELECT j.job_id, j.candidate_id AS law, j.n, j.start, j.seed, r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.kind='simulate' AND j.status='done' "
+              f"AND r.compact_artifact IS NOT NULL AND j.spec_json::jsonb #>> '{{execution,one_shot,{quiet_phase.REPORT_KEY}}}' IS NOT NULL")
+ORDER_SQL = " ORDER BY j.n, j.start, j.seed, j.job_id"
+JOBS_SQL = FOLDER_SQL + " AND j.candidate_id=?" + ORDER_SQL
 _SEEN: dict[str, dict] = {}
 
 
@@ -47,11 +52,9 @@ def grouped(runs: list[dict]) -> list[dict]:
              "kinds": sorted(kinds.values(), key=lambda one: (order.index(one["kind"]), -one["runs"], one["name"]))} for n, kinds in sorted(sizes.items())]
 
 
-def of_law(repo, blobs, law: str, *, folder: str = "", clock=time.monotonic) -> dict | None:
-    if blobs is None or getattr(repo, "conn", None) is None:
-        return None
+def _runs(rows, blobs, folder: str, clock) -> tuple[list[dict], int]:
     held, begun, runs, left = _SEEN.setdefault(folder, {}), clock(), [], 0
-    for row in map(dict, repo.conn.execute(JOBS_SQL, (str(law),)).fetchall()):
+    for row in map(dict, rows):
         job = str(row["job_id"])
         if job not in held:
             if clock() - begun > READ_SECONDS:
@@ -61,8 +64,44 @@ def of_law(repo, blobs, law: str, *, folder: str = "", clock=time.monotonic) -> 
                 held[job] = _read(blobs, str(row["compact"]))
             except (KeyError, OSError, TypeError, ValueError) as failed:
                 held[job] = {"kind": UNREAD, "name": "not read", "words": f"{type(failed).__name__}: {failed}"[:200]}
-        runs.append(dict(held[job], n=int(row["n"]), start=str(row["start"])))
+        runs.append(dict(held[job], law=str(row.get("law")), n=int(row["n"]), start=str(row["start"])))
+    return runs, left
+
+
+def of_law(repo, blobs, law: str, *, folder: str = "", clock=time.monotonic) -> dict | None:
+    if blobs is None or getattr(repo, "conn", None) is None:
+        return None
+    runs, left = _runs(repo.conn.execute(JOBS_SQL, (str(law),)).fetchall(), blobs, folder, clock)
     return None if not runs and not left else {"contract": CONTRACT, "read_by": closed_sheets.CONTRACT, "said": SAID, "sizes": grouped(runs), "left": left}
 
 
-__all__ = ["APART", "CLOSED", "CONTRACT", "JOBS_SQL", "NONE", "READ_SECONDS", "SAID", "UNREAD", "grouped", "of_law", "of_report"]
+def grown_of(size: dict) -> dict:
+    closed = {start: sum(one["starts"].get(start, 0) for one in size["kinds"] if one["kind"] in (CLOSED, APART)) for start in GROWN}
+    ended = {start: sum(one["starts"].get(start, 0) for one in size["kinds"]) for start in GROWN}
+    return {start: [closed[start], ended[start]] for start in GROWN if ended[start]}
+
+
+def asked(repo) -> bool:
+    if getattr(repo, "conn", None) is None:
+        return False
+    return any(((json.loads(row["spec_json"] or "{}").get("limits") or {}).get(quiet_phase.REPORT_KEY)) is not None for row in map(dict, repo.conn.execute("SELECT spec_json FROM campaigns").fetchall()))
+
+
+def of_folder(repo, blobs, *, folder: str = "", clock=time.monotonic) -> dict:
+    out = {"contract": FOLDER_CONTRACT, "read_by": closed_sheets.CONTRACT, "said": FOLDER_SAID + SAID, "asked": asked(repo), "laws": [], "left": 0, "none": 0}
+    if blobs is None or not out["asked"]:
+        return out
+    runs, left = _runs(repo.conn.execute(FOLDER_SQL + ORDER_SQL).fetchall(), blobs, folder, clock)
+    by_law: dict[str, list[dict]] = {}
+    for run in runs:
+        by_law.setdefault(run["law"], []).append(run)
+    laws = [{"law": law, "sizes": [dict(size, grown=grown_of(size)) for size in grouped(own)]} for law, own in by_law.items()]
+    closing = [one for one in laws if any(size["closed"] for size in one["sizes"])]
+
+    def rank(one: dict) -> tuple:
+        grown = [(size["n"], sum(closed for closed, _ended in size["grown"].values())) for size in one["sizes"]]
+        return (-max((n for n, closed in grown if closed), default=0), -sum(closed for _n, closed in grown), -sum(size["closed"] for size in one["sizes"]), one["law"])
+    return dict(out, laws=sorted(closing, key=rank), left=left, none=len(laws) - len(closing))
+
+
+__all__ = ["APART", "CLOSED", "CONTRACT", "FOLDER_CONTRACT", "FOLDER_SQL", "GROWN", "JOBS_SQL", "NONE", "READ_SECONDS", "SAID", "UNREAD", "asked", "grouped", "grown_of", "of_folder", "of_law", "of_report"]
