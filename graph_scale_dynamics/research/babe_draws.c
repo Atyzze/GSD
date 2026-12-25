@@ -977,7 +977,53 @@ static inline __m512i held_corner(__m512i corners, __m512i i, __m512i j) {
     return _mm512_and_si512(_mm512_srlv_epi32(corners, _mm512_add_epi32(pair, _mm512_add_epi32(pair, pair))), _mm512_set1_epi32(7));
 }
 
-static uint32_t worth_a_look(const World *w, const Draws *d) {
+typedef struct { int32_t start[AT_ONCE], end[AT_ONCE], second[AT_ONCE], third[AT_ONCE], gain[AT_ONCE], sum[AT_ONCE]; float aim[AT_ONCE]; uint32_t sure; } __attribute__((aligned(64))) Look;
+
+static inline int corner_in(uint32_t corners, int i, int j) { return corners >> 3 * (i < j ? two(j) + i : two(i) + j) & 7; }
+
+static inline int each_gain(const World *w, const Node *A, int k, const Node *C, int l, __m256i row_b, __m256i row_d, __m256i row_c, int sum, float *rate, int *count) {
+    const __m512i rows = four_rows(w, A), others = _mm512_castsi256_si512(row_c);
+    const __mmask16 kept = (__mmask16)~(0xfu << 4 * k);
+    int gains = 0;
+    for (int step = 1; step < 4; step++) {
+        const int h = l ^ step;
+        const __m512i x = _mm512_permutexvar_epi32(_mm512_set1_epi32(h), others);
+        for (unsigned hit = _mm512_mask_cmpeq_epi32_mask(kept, rows, x); hit; hit &= hit - 1) {
+            const int at = __builtin_ctz(hit), i = at >> 2;
+            const spot y = A->to[i] >> 3;
+            const int middle = node(w, y)->s[at & 3] - (_mm256_cmpeq_epi32_mask(row_b, _mm512_castsi512_si256(x)) != 0) - (_mm256_cmpeq_epi32_mask(row_d, _mm256_set1_epi32(y)) != 0);
+            const int gain = 6 - middle - (A->s[i] - corner_in(A->corners, k, i)) - (C->s[h] - corner_in(C->corners, l, h));
+            *rate += w->most_given[sum * SLOTS + (gain < 0 ? 0 : gain)];
+            gains += gain;
+            ++*count;
+        }
+    }
+    return gains;
+}
+
+static int dismissed(const World *w, const Look *p, int i) {
+    const int32_t start = p->start[i], end = p->end[i];
+    const spot a = start >> 3, c = end >> 3, y = p->second[i], x = p->third[i];
+    const Node *A = node(w, a), *C = node(w, c);
+    const int k = start & 7, l = end & 7, sum = p->sum[i];
+    const spot b = A->to[k] >> 3, d = C->to[l] >> 3;
+    const Node *B = node(w, b), *D = node(w, d);
+    const __m256i row_b = row_of(w, b), row_c = row_of(w, c), row_d = row_of(w, d), row_a = row_of(w, a);
+    const int barred = (_mm256_cmpeq_epi32_mask(row_a, _mm256_set1_epi32(c)) | _mm256_cmpeq_epi32_mask(row_b, _mm256_set1_epi32(d))) != 0 | a == d | b == c | b == d | a == c;
+    if (barred) return 1;
+    const int gain = p->gain[i] - 2 + (_mm256_cmpeq_epi32_mask(row_b, _mm256_set1_epi32(x)) != 0) + (_mm256_cmpeq_epi32_mask(row_d, _mm256_set1_epi32(y)) != 0);
+    const float held = w->most_given[sum * SLOTS + (gain < 0 ? 0 : gain)];
+    if (held <= p->aim[i] * 0.99999f) return 1;
+    const int crossing = _mm256_cmpeq_epi32_mask(row_a, _mm256_set1_epi32(d)) != 0 && _mm256_cmpeq_epi32_mask(row_b, _mm256_set1_epi32(c)) != 0;
+    if ((A->many | B->many | C->many | D->many) > 4 || k > 3 || l > 3 || crossing || (B->corners | D->corners) >> 31 || crowded(w, A) || crowded(w, B)) return 0;
+    float rate = 0;
+    int found = 0, others = 0;
+    const int gains = each_gain(w, A, k, C, l, row_b, row_d, row_c, sum, &rate, &found) + each_gain(w, B, A->to[k] & 7, D, C->to[l] & 7, row_a, row_c, row_d, sum, &rate, &others);
+    const int price = sum + two(found) + two(others) - gains;
+    return (float)(weight_of(w, price) - weight_of(w, sum)) * held * 1.0001f <= p->aim[i] * rate;
+}
+
+static uint32_t worth_a_look(const World *w, const Draws *d, Look *p) {
     __m256i index[2], way[2];
     __m256 u[2], first_rate[2];
     uint32_t others = 0;
@@ -1037,7 +1083,18 @@ static uint32_t worth_a_look(const World *w, const Draws *d) {
     __m512 rate = _mm512_set1_ps((float)from_link[0]);
     for (int q = 1; q < 4; q++) rate = _mm512_mask_mov_ps(rate, _mm512_cmpgt_epi32_mask(other_price, _mm512_set1_epi32(q == 1 ? 2 : q == 2 ? 3 : 5)), _mm512_set1_ps((float)from_link[q]));
     rate = _mm512_add_ps(rate, _mm512_insertf32x8(_mm512_castps256_ps512(first_rate[0]), first_rate[1], 1));
-    return others | _mm512_cmp_ps_mask(most, _mm512_mul_ps(rate, _mm512_insertf32x8(_mm512_castps256_ps512(u[0]), u[1], 1)), _CMP_GT_OQ);
+    const __m512 aim = _mm512_mul_ps(rate, _mm512_insertf32x8(_mm512_castps256_ps512(u[0]), u[1], 1));
+    const __m512i nodes = _mm512_set1_epi32(-64);
+    _mm512_store_si512(p->start, start);
+    _mm512_store_si512(p->end, _mm512_or_si512(_mm512_srli_epi32(at_node[3], 3), out[3]));
+    _mm512_store_si512(p->second, _mm512_srli_epi32(_mm512_and_si512(at_node[1], nodes), 6));
+    _mm512_store_si512(p->third, _mm512_srli_epi32(_mm512_and_si512(at_node[2], nodes), 6));
+    _mm512_store_si512(p->sum, sum);
+    _mm512_store_si512(p->gain, _mm512_sub_epi32(_mm512_sub_epi32(_mm512_set1_epi32(8), squares[1]), _mm512_add_epi32(_mm512_sub_epi32(squares[0], one_corner), _mm512_sub_epi32(squares[2], other_corner))));
+    _mm512_store_ps(p->aim, aim);
+    p->sure = _mm512_movepi32_mask(_mm512_or_si512(near_one, near_other)) ^ 0xffff;
+    p->sure &= ~others;
+    return others | _mm512_cmp_ps_mask(most, aim, _CMP_GT_OQ);
 }
 
 static void listed_afresh(World *w, const int32_t *given) {
@@ -1214,11 +1271,14 @@ int gsd_draws_run(int n, int m, const int32_t *edges, const double *step, double
             const double whole = _mm512_reduce_add_pd(_mm512_add_pd(ahead[0], ahead[1]));
             int until = AT_ONCE;
             if (to + whole > target) { double sum = to; for (until = 0; until < AT_ONCE && sum + wait[until] <= target; until++) sum += wait[until]; }
-            uint32_t look = w->close ? worth_a_look(w, &d) : 0xffff;
+            Look near;
+            near.sure = 0;
+            uint32_t look = w->close ? worth_a_look(w, &d, &near) : 0xffff;
             look &= until < AT_ONCE ? (1u << until) - 1 : 0xffff;
             int seen_to = 0;
             for (; look && !found; look &= look - 1) {
                 const int i = __builtin_ctz(look);
+                if ((near.sure >> i & 1) && dismissed(w, &near, i)) continue;
                 w->tried[BY_PATHS] += i - seen_to;
                 seen_to = i + 1;
                 found = candidate(w, &v, (double)(d.bits[0][i] >> 11) * 0x1p-53 * total, d.bits[1][i], &way) > 0;
