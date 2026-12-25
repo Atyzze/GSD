@@ -91,6 +91,24 @@ def test_a_stretch_that_meets_a_crowded_node_is_ended_by_the_other_engine(monkey
     assert accepted == sum(made["accepted"].values())
 
 
+def test_a_stretch_by_the_lists_that_changes_much_goes_over_to_drawing_at_once_and_a_run_cut_anywhere_is_the_same(monkeypatch):
+    told = []
+
+    def by_the_links(_spec, _n, edges):
+        told.append(len(edges))
+        return W.BY_DRAWS if len(edges) % 3 == 0 else W.BY_LISTS
+    monkeypatch.setattr(W, "goes_on_by", by_the_links)
+    monkeypatch.setattr(W, "WEIGHED_AGAIN", 7)
+    whole, draw, checkpoint = _run(300, 7, 4_000), random.Random(4), None
+    [at_looks, weighed] = [len(P.looks(300, 0, 4_000 * 300)), len(told)]
+    points = [point["move"] for point in _chain(whole)["trajectory"]]
+    assert weighed > at_looks + 5 and points == sorted(set(points)) and abs(_chain(whole)["trajectory"][-1]["term_energy_residual"]) < 1e-9
+    for cut in sorted({draw.randrange(1, 4_000) for _ in range(9)} | {4_000}):
+        part = _run(300, 7, cut, checkpoint)
+        checkpoint = part["sampling_checkpoint"]
+    assert _told(part) == _told(whole)
+
+
 def test_the_share_of_swaps_that_can_be_made_is_the_same_counted_sparsely():
     for n, links in ((40, 60), (90, 400), (30, 1), (30, 0)):
         draw = random.Random(n)

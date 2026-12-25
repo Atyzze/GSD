@@ -309,7 +309,7 @@ class QuietPhase:
             given = {"ctx": ctx, "rng": rng, "held": held, "from_": from_, "at": at, "to": to, "points": max(1, round(points * (to - from_) / (total - begin))), "stop_file": stop_file, "enforce_limits": enforce_limits,
                      "arm": None if late_from_move is None or not at <= int(late_from_move) < to else int(late_from_move), "work_room": work_room, "work_weights": work_weights}
             part = E.new_accounting()
-            ended, stands = self._by_the_engine(part, **given) if stands is None else self._drawn(part, stands, **given) if stands.get("by") == "draws" else self._without_refusals(part, stands, **given)
+            ended, stands = self._by_the_engine(part, **given) if stands is None else self._drawn(part, stands, **given) if stands.get("by") == "draws" else self._by_lists(part, stands, **given)
             merged(acc, part)
             if from_ >= late_from:
                 merged(acc["late"], part)
@@ -350,7 +350,12 @@ class QuietPhase:
         if work_room is not None:
             return self._without_refusals(part, stands, work_room=work_room, work_weights=work_weights, **given)
         ended, stands, left = drawn_stretches.stretch(self, part, stands, **given)
-        return self._without_refusals(part, stands, work_room=None, work_weights=work_weights, **{**given, "at": int(stands["at"])}) if left else (ended, stands)
+        return self._without_refusals(part, stands, work_room=None, work_weights=work_weights, **{**given, "at": int(stands["at"]), "arm": None}) if left else (ended, stands)
+
+    def _by_lists(self, part: dict, stands: dict, **given):
+        ended, stands = self._without_refusals(part, stands, **given)
+        at = int(stands["at"])
+        return self._drawn(part, stands, **{**given, "at": at, "arm": None}) if ended is None and stands.get("by") == "draws" and at < given["to"] else (ended, stands)
 
     def _by_the_engine(self, part: dict, *, ctx, rng, held, from_, at, to, points, stop_file, enforce_limits, arm, work_room, work_weights):
         whole, ctx.total_moves = ctx.total_moves, to
@@ -380,7 +385,10 @@ class QuietPhase:
         peak, last, taken, before, ended = held["peak"], int(stands["last"]), [], None, None
         kept = {"move": at - 1, "edges": list(edges.listed), "energy": energy, "taken": 0, "peak": peak, "last": last, "trajectory": len(course.trajectory), "recorded": False}
 
-        tally = E._counter()
+        tally, listed, over_to_draws = E._counter(), int(stands.get("listed", 0)), False
+        weighed = None
+        if stands.get("by") == "lists" and work_room is None:
+            from graph_scale_dynamics.services.worker import drawn_stretches as weighed
 
         def counts(done: int) -> tuple:
             told = tries_of(stands["shares"], done - stands["look"])
@@ -398,7 +406,7 @@ class QuietPhase:
             return min(from_ + every * (-(-(move - from_) // every)), to - 1)
 
         mark, changed = mark_after(at), True
-        while ended is None and mark < to:
+        while ended is None and mark < to and not over_to_draws:
             begun = time.process_time()
             made = quiet_engines.run(spec, n, edges.listed, key, moves_to=float(to), last=float(last), most=AT_A_TIME, most_edges=cap, seconds=SECONDS_AT_A_TIME, stop_file=stop_file, log=True)
             SPENT.add(made_with(made["contract"]), changes=len(made["log"]), changing_seconds=time.process_time() - begun)
@@ -413,6 +421,12 @@ class QuietPhase:
                 one = ("swap" if name == "swapped" else "add" if name.startswith("added") else "delete", "local" if name.endswith("nearby") else "global", change, last)
                 taken.append(one)
                 tally[one[0]] += 1
+                if weighed is not None and last < to and (listed + len(taken)) % weighed.WEIGHED_AGAIN == 0 and weighed.goes_on_by(spec, n, edges.listed) == weighed.BY_DRAWS:
+                    recorded(last - 1, True)
+                    over_to_draws = True
+                    break
+            if over_to_draws:
+                break
             if made["ended"] == "mean_degree_cap":
                 recorded(last - 1, True)
                 ended = {"reason": "mean_degree_cap", "at_move": last - 1, "at_sweep": (last - 1) // max(1, n), "mean_degree_at_stop": 2.0 * len(edges.listed) / n, "cap": float(ctx.mean_degree_cap), "trajectory_points": len(course.trajectory)}
@@ -435,7 +449,7 @@ class QuietPhase:
         now = set(kept["edges"])
         held.update(state=course.state(kept["edges"], held["state"]), energy=kept["energy"], attempted=attempted, proposed=proposed, accepted=accepted, peak=kept["peak"],
                     late_change=None if reference is None else {"contract": E.LATE_CHANGE_CONTRACT, "from_move": int(late_from), "added": sorted(now - reference), "removed": sorted(reference - now)})
-        return ended, dict(stands, at=done, last=kept["last"])
+        return ended, dict(stands, at=done, last=kept["last"], **({} if weighed is None else {"listed": listed + kept["taken"], "by": weighed.BY_DRAWS if over_to_draws else weighed.BY_LISTS}))
 
     @staticmethod
     def _counted(part: dict, shares: dict, look: int, at: int, done: int, taken: list) -> None:
