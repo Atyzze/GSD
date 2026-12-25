@@ -14,9 +14,13 @@ The links tell that a graph closed. Beside it now stands, from 256 nodes, whethe
 
 **On the first closed runs of babe at N=256**, nine in two small folders on this machine, all begun from lattices and none from empty or random, eight of them with a reading: six wide ones read `d_s` 1.89 to 2.03 and `d_V` 1.97 to 1.98, a tube 0.97 and 1.02, one between 1.10 and 1.95. A look, no finding; 203 and 204 have many more.
 
+## A browser that hangs up prints nothing (206)
+
+The operator's console filled with tracebacks from the dashboard's web process on 2026-12-25, one for each connection a browser dropped: a closed tab, a reload, a phone that sleeps. It was noise and no crash. The web process now ends such a connection quietly, as the API does; a fault of our own still prints its traceback. It shows once the dashboard is started again.
+
 ## What moved
 
-- Changed: `operations/surfaces.py`, `operations/hand_crafted.py`, `resources/ui/` (`custom.js`, `law_badge.js`, `candidate.html`, `classes.js`, `run.html`, `system.css`, `system.js`). New: three test files and three briefs for agents (`docs/agent/briefs/MERGER.md`, `MESSENGER.md`, `WORKER.md`).
+- Changed: `operations/surfaces.py`, `operations/hand_crafted.py`, `services/web/main.py`, `resources/ui/` (`custom.js`, `law_badge.js`, `candidate.html`, `classes.js`, `run.html`, `system.css`, `system.js`). New: four test files and three briefs for agents (`docs/agent/briefs/MERGER.md`, `MESSENGER.md`, `WORKER.md`).
 - No schema, no pin, no committed reading, no frozen source.
 
 ## Verification
