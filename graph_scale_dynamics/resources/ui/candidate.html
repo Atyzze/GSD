@@ -363,7 +363,19 @@ function zoneNamed(name,scope=document,law=null){
     if(typeof document.title==='string') document.title=name;
   }catch(_e){ return; }
 }
-let PLACE_LIVE=null;
+let PLACE_LIVE=null, SURFACES_AGAIN=0;
+const SURFACES_MANY={'torus':'tori','Klein bottle':'Klein bottles','sphere':'spheres','projective plane':'projective planes'};
+function surfacesLine(found){
+  if(!found||!(found.sizes||[]).length) return null;
+  const line=el('div',{class:'candidate-place-line',id:'lawSurfaces',title:found.said||''},el('b',{},'surfaces '));
+  found.sizes.forEach(size=>{ const row=el('div',{class:'law-surfaces-size','data-surfaces-n':String(size.n)},el('span',{class:'muted'},`N=${placeNumber(size.n)}: `),`${size.closed} of ${size.ended} ended run${size.ended===1?'':'s'} closed `);
+    size.kinds.forEach(one=>{ const starts=Object.entries(one.starts||{}).map(([start,k])=>`${sizeName(start)} ${k}`).join(', '), sizes=Object.entries(one.sizes||{}).sort((a,b)=>b[1]-a[1]).map(([said,k])=>`${k} of ${said}`).join('; ');
+      const name=one.kind==='closed'?`${one.runs} ${one.runs===1?one.name:SURFACES_MANY[one.name]||one.name}${one.faces==='triangles'?' of triangles':''}`:`${one.runs} ${one.kind==='apart'?'as '+one.name:one.name}`;
+      row.append(el('span',{class:one.kind==='closed'||one.kind==='apart'?'dex-chip good':'dex-chip','data-surface':one.name,title:`from ${starts}${sizes?`; steps: ${sizes}`:''}`},name,one.betti?el('small',{class:'muted'},` Betti ${one.betti.join(' ')}`):''),' '); });
+    line.append(row); });
+  if(found.left) line.append(el('span',{class:'muted'},`${found.left} more being read`));
+  return line;
+}
 function placeBlock(law,campaign,again=false){
   if(again&&PLACE_LIVE&&PLACE_LIVE.law===law) return el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'});
   const box=el('div',{class:'candidate-place',id:'candidatePlace','data-keep':'1'},el('span',{class:'muted'},'its class, its zone and what a push would cost: being read'));
@@ -398,6 +410,8 @@ function placeBlock(law,campaign,again=false){
     else if(!p.unclassed) classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine,el('div',{class:'candidate-place-line',id:'lawScoreLine'},...scoreLine(LAW_NOW.score,numbered==null)));
     for(const note of p.notes||[]) box.append(el('div',{class:'candidate-place-line law-note','data-law-note':note.kind,title:note.by||''},el('b',{},'noted'),`: ${note.kind}: ${note.seen}`,note.status?el('span',{class:'muted'},` \u00b7 ${note.status}`):''));
+    const surfaces=surfacesLine(p.surfaces); if(surfaces) box.append(surfaces);
+    if(p.surfaces&&p.surfaces.left&&!SURFACES_AGAIN){ SURFACES_AGAIN=setTimeout(()=>{ SURFACES_AGAIN=0; load(); },1500); }
     if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
       if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
         b.onclick=async()=>{ b.disabled=true; try{ await post({do:'bring_back',laws:[law]}); PRESS_REFUSED.delete('retired'); load(); } catch(e){ PRESS_REFUSED.set('retired',pressSaid(e)); b.disabled=false; if(last) draw(last); } };
