@@ -37,4 +37,4 @@ Once a graph of `a283415b` has settled, the engine that draws its moves (`resear
 
 ## Verification
 
-GATE_RESULT
+6252 passed in 2809.48s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.82s (0:03:03)
