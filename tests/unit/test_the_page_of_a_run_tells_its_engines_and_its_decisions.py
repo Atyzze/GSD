@@ -65,7 +65,7 @@ def test_the_words_a_run_leaves_of_what_still_changed_are_told_a_node_and_in_pla
 def test_which_engine_made_a_run_is_told_from_its_points_until_the_run_keeps_it(saves):
     _rule, states = saves
     saved = states[-1]
-    found = W.engines_of(saved, STUDY)
+    found = W.worked_out(saved, STUDY)
     assert found["recorded"] is False and found["rows"][0] == dict(STUDY, why=W.BEGINS, **{"from": 0}) and len(found["rows"]) > 1
     begins = [row["from"] * 64 for row in found["rows"][1:]]
     assert set(begins) <= set(P.looks(64, 0, saved["moves"] + 1)), "an engine takes over at a look and nowhere else"
@@ -74,18 +74,23 @@ def test_which_engine_made_a_run_is_told_from_its_points_until_the_run_keeps_it(
         assert (now["engine"] == "study") == (P.SINCE not in point)
     names = {name.rsplit("-", 1)[0].split(",")[0] for name, row in saved["effort"]["quiet"].items() if row.get("changes")}
     assert {one["engine"] for one in found["made"]} <= names | set(W.ENGINES) and sum(one["changes"] for one in found["made"]) > 0
+    told = W.engines_of(saved, STUDY)
+    assert told["recorded"] is True and [(row["engine"], row["from"]) for row in told["rows"]] == [(row["engine"], row["from"]) for row in found["rows"]], "what the run keeps of it is what its points say"
+    assert sum(one["sweeps"] for one in told["made"]) == saved["moves"] // 64 and told["rows"][0]["why"] == W.BEGINS and W.engines_of(dict(saved, effort={"quiet": saved["effort"]["quiet"]}), STUDY) == found
 
 
 def test_a_run_that_two_engines_made_by_turns_says_so_and_claims_no_order():
-    saved = {"n": 256, "moves": 256 * 4000, "switches": None, "effort": {"quiet": {"gsd-babe-draws-1, build 1153": {"changes": 5, "changing_seconds": 1.0}, "gsd-sheet-moves-1, build 1153": {"changes": 7, "changing_seconds": 2.0},
+    saved = {"n": 256, "moves": 256 * 4000, "effort": {"quiet": {"gsd-babe-draws-1, build 1153": {"changes": 5, "changing_seconds": 1.0}, "gsd-sheet-moves-1, build 1153": {"changes": 7, "changing_seconds": 2.0},
                                                                                    "gsd-quiet-phase-3, build 1153": {"looks": 9, "looking_seconds": 0.1}}},
              "trajectory": [{"move": 0}, {"move": 256 * 1500, P.SINCE: 256000}, {"move": 256 * 4000 - 1, P.SINCE: 256000, P.STANDS: {"by": "draws"}}]}
     found = W.engines_of(saved, STUDY)
     assert [(row["name"], row["from"]) for row in found["rows"]] == [("vector", 0), ("babe draws and sheet", 1000.0)] and found["rows"][1]["why"] == W.ITS_OWN and found["now"] == "babe draws"
     saved["trajectory"][-1][P.STANDS] = {"by": "lists"}
     assert W.engines_of(saved, STUDY)["now"] == "sheet"
-    told = W.engines_of(dict(saved, switches=[{"at": 0, "engine": "study", "why": "it begins"}, {"at": 256000, "engine": "gsd-babe-draws-1", "why": "told"}, {"at": 512000, "engine": "gsd-sheet-moves-1", "why": "dear"}]), STUDY)
-    assert told["recorded"] is True and [(row["name"], row["from"], row["why"]) for row in told["rows"]] == [("vector", 0, "it begins"), ("babe draws", 1000.0, "told"), ("sheet", 2000.0, "dear")] and told["now"] == "sheet"
+    course = [{"by": "babe draws", "from": 2000.0, "to": 2500.0, "changes": 5, "seconds": 1.0}, {"by": "babe", "from": 2500.0, "to": 3000.0, "changes": 1, "seconds": 2.0}, {"by": "babe draws", "from": 3000.0, "to": 4000.0, "changes": 4, "seconds": 0.5}]
+    later = W.engines_of(dict(saved, effort=dict(saved["effort"], course=course)), STUDY)
+    assert later["recorded"] is False and later["told_from"] == 2000.0 and [(row["name"], row["from"]) for row in later["rows"]] == [("vector", 0), ("babe draws and sheet", 1000.0), ("babe draws", 2000.0), ("babe", 2500.0), ("babe draws", 3000.0)]
+    assert [row["why"] for row in later["rows"][-2:]] == [W.FEW, W.MANY] and later["now"] == "babe draws" and [(one["name"], one["sweeps"], one["changes"], one["seconds"], one["times"]) for one in later["made"]] == [("babe draws", 1500, 9, 1.5, 2), ("babe", 500, 1, 2.0, 1)]
 
 
 def _torus(side):

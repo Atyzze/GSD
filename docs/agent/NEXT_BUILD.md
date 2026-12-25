@@ -1,4 +1,4 @@
-# The next build is 1154
+# The next build is 1156
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,7 +11,7 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1154 and on: the laws that fold sheets, first faster, then mapped whole
+## 1156 and on: the laws that fold sheets, first faster, then mapped whole
 
 **The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). 1152: study 204, `a283415b` at six temperatures to 4,096 nodes, its larger runs drawn by `babe_draws`. **Next: a law whose cold grows with the logarithm of the size (a weight's scale), so one law holds its sheet at every size; the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64), and an engine that draws its moves.
 
@@ -135,7 +135,7 @@ the recommended one first with its cost.
 
 **The rules a build keeps**: no schema change without need (`init_db` holds a folder to the schema's checksum); every
 build says which outputs move (`python3 tools/outputs_of_a_law.py --write <file>` on the untouched tree, `--against
-<file>` after); nothing under `decisions/`, `scaleflow/`, `measurements/`, `engine/` or `engine_rs/` moves without
+<file>` after); nothing under `decisions/`, `scaleflow/`, `measurements/`, `engine/` or `engines/engine_rs/` moves without
 saying why; the lock holds: no file of the table's key changes without the operator's word
 (`docs/agent/HANDOFF.md`, "The instrument on known answers"). The fleet ladder carries a mouse-over on its headers only,
 one fixed line each (787); a new number goes into a cell or a header's line.
@@ -185,8 +185,8 @@ call.
    closure are not edited** without the operator's word (the table's key). A build that moves
    `tests/fixtures/committed_readings.json` names it in its notes, or the release refuses. After a new seed: `python3
    tools/calibrate_margins.py --write`, `python3 tools/finite_size_tolerance.py --write`, the fits' rows written into
-   the shipped spec's `engine.policy.finite_size_fits`, and the freeze again. If `engine_rs/src` changed, bump the crate
-   version in `engine_rs/Cargo.toml`, `engine_rs/pyproject.toml`, `engine_rs/Cargo.lock` and the `gsd-engine-rs` entry
+   the shipped spec's `engine.policy.finite_size_fits`, and the freeze again. If `engines/engine_rs/src` changed, bump the crate
+   version in `engines/engine_rs/Cargo.toml`, `engines/engine_rs/pyproject.toml`, `engines/engine_rs/Cargo.lock` and the `gsd-engine-rs` entry
    of `uv.lock` together, and run `tools/build_engine.sh` before any lane. If a size-ratchet bound moved, move the code
    or raise the bound deliberately and say so in the notes: both are allowed, silence is not.
 3. Write the build's notes as `docs/build_notes/BUILD<N>_NOTES.md`. They open with a `**Type: ...` line, "consolidation"

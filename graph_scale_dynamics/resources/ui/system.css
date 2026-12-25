@@ -595,7 +595,7 @@ a.seed-watched { display: inline-flex; width: max-content; color: inherit; } a.s
 .cst-wait { width: 200px; font-size: 11px; padding: 8px; border: 1px dashed var(--line2); border-radius: 4px; }
 .law-badge { display: inline-block; width: 100%; max-width: 380px; border: 1px solid var(--line2); border-radius: 8px; background: var(--panel); vertical-align: top; overflow: hidden; }
 .law-badge svg { display: block; width: 100%; height: auto; }
-.law-badge.small { width: 168px; border-radius: 5px; }
+.law-badge.small { width: 168px; border-radius: 5px; content-visibility: auto; contain-intrinsic-size: auto 166px auto 58px; }
 .law-badge text { font: 600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--text); }
 .law-badge text.hash { font-size: 12px; } .law-badge .scale { fill: none; stroke: var(--muted); stroke-width: 1.2; } .law-badge .unknown { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 2.6 2.6; } .law-badge text.sign { font-size: 12px; fill: var(--muted); }
 .law-badge text.count { font-size: 7.6px; font-weight: 700; } .law-badge text.power { font-size: 8px; font-weight: 700; fill: var(--own); } .law-badge text.move { font-size: 9.5px; fill: #fff; } .law-badge text.ice { font-size: 9px; }

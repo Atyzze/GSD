@@ -295,13 +295,14 @@ def film(handler, repo, query: dict) -> bool:
     from graph_scale_dynamics.artifact_store.blobstore import BlobStore
     from graph_scale_dynamics.operations import films
     from graph_scale_dynamics.services.api import readings_route
+    from graph_scale_dynamics.infrastructure import film_parts
     root, named = getattr(readings_route, "BLOBS_ROOT", None) or blobs_of(folder_root()), str((query.get("file") or [""])[0])
     try:
         path, content_type, name = films.served_by_name(video_folder(), str((query.get("law") or [""])[0]), named) if named else films.served(
             repo, str((query.get("attempt") or [""])[0]), str((query.get("part") or ["film"])[0]), video=video_folder(), blobs=None if root is None else BlobStore.reader(root))
     except FileNotFoundError as gone:
         return handler._json({"error": str(gone)}, 404)
-    return handler._send_file(path, content_type, download=name)
+    return film_parts.send(handler, path, content_type, download=name, whole=handler._send_file)
 
 
 def get(handler, db_path: str, parts: list[str]) -> None:
@@ -340,7 +341,7 @@ def get(handler, db_path: str, parts: list[str]) -> None:
                 return handler._json(law_edges.shown(repo))
             if parts[-1] == "run":
                 from graph_scale_dynamics.operations import run_window
-                return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder()))
+                return handler._json(run_window.reading(repo, (asked.get("job") or [""])[0], blob_root=blobs_of(folder_root()), video=video_folder(), have=(asked.get("have") or [None])[0]))
             if parts[-1] == "craft-check":
                 from graph_scale_dynamics.operations import hand_crafted
                 return handler._json(hand_crafted.checked(repo, json.loads((asked.get("spec") or ["null"])[0])))

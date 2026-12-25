@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-BEHAVIOUR = ("graph_scale_dynamics/", "engine_rs/src/", "tools/", "main.py")
+BEHAVIOUR = ("graph_scale_dynamics/", "engines/engine_rs/src/", "tools/", "main.py")
 
 
 def _build() -> int:

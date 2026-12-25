@@ -77,7 +77,7 @@ term out of its pool (`terms_left_out`: the campaign's `operator_whitelist` lack
 **A law's dynamics** is drawn the same way (`draw_dynamics`: `localities`, `local_moves`, `zero_temperature`,
 `swap_shares`) into the `dynamics` block (`locality`, `local_move`, `zero_temperature`, `move_mix`), written only when
 not the default so a law at the defaults keeps its id. Both engines run them draw for draw (`run_chain` in
-`engine/engine.py` and `engine_rs/src/lib.rs`): a local move toggles the edge between two neighbours of a node; zero
+`engine/engine.py` and `engines/engine_rs/src/lib.rs`): a local move toggles the edge between two neighbours of a node; zero
 temperature accepts exactly the moves that do not raise the energy. `dsl.dynamics_regime` derives the regime,
 equilibrium or zero temperature, and `dsl.dynamics_record` resolves every axis for a reader. The toggle is the one local
 move (`dsl.LOCAL_MOVES`); a law or a grid that names another is refused as not one of them. A grid's `local_moves`, now
@@ -384,11 +384,11 @@ its own and in the page's own order, empty, random, square, triangular, cubic, b
 `research/structure_reading.law_structure`, and for every chain's kept curves a size at a time,
 `/api/curves/<campaign>/<law>/<N>`, thinned to 120 points a curve).
 
-**A term** is updated by the engine on every proposed move: written in `engine/engine.py` and `engine_rs/src/graph.rs`
-(named in `engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
+**A term** is updated by the engine on every proposed move: written in `engine/engine.py` and `engines/engine_rs/src/graph.rs`
+(named in `engines/engine_rs/src/lib.rs`), held equal by `tests/scientific/test_engine_parity.py`, priced in `dsl/dsl.py`, and
 known to `research/hamiltonian_preflight.py` and the pages' short names.
 
-## The engines (`engine/`, `engine_rs/`, `engine_c/`, `engine_base_asm/`, `engine_vector/`, `engine_watch/`)
+## The engines (`engine/`, `engines/engine_rs/`, `engines/engine_c/`, `engines/engine_base_asm/`, `engines/engine_vector/`, `engines/engine_watch/`)
 
 **One list of chains** (775). `engine/engine.py`'s `run_simulation` sets a seed's chunk up (the law's energy model,
 the context, the checkpoint's identity) and `engine/chains.py` runs its chains in one list and one code path: the chain
@@ -556,14 +556,14 @@ the reference (`tests/scientific/test_engine_parity.py`), and both doors give ev
 (`tests/scientific/test_the_engine_contract.py`). The curvature probe calls the crate on its own until the
 recalibration, its source being in the calibration table's key.
 
-**The C engine** (876, `engine_c/`): the Rust engine ported to C, the second of the reference set
+**The C engine** (876, `engines/engine_c/`): the Rust engine ported to C, the second of the reference set
 (`docs/agent/APPEND_ONLY_PLAN.md`, R3), answering through the C door only. The registry compiles it the first time it
 is asked for (`engine_registry.library_path`: `cc -std=gnu99 -O2 -ffp-contract=off`, into `var/engines/` under the
 hash of its sources) and reports it unavailable on a host with no C compiler. Its version and science version are in
-`engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
+`engines/engine_c/engine.toml`, read as the crate's are; while it computes the same chains its science version is Rust's, and
 the parity lane and the contract hold it to that. The default engine stays Rust in process.
 
-**The base assembly engine** (1145, `engine_base_asm/kernel.S`; 877 to 1144 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
+**The base assembly engine** (1145, `engines/engine_base_asm/kernel.S`; 877 to 1144 an assembly engine of five terms, `engine_asm/`): every term, on any x86-64 processor. The vector engine's C calls twelve kernels; this file has the same twelve in the
 instructions every such processor has (SSE2), so the engine is that C with these kernels and no term is written twice. It draws from both random sources. It is an appended engine: its sources are hashed by themselves. Every chain is the reference's to the bit
 (`tests/scientific/test_a_seed_names_its_random_source_and_every_engine_that_has_it_makes_the_same_run.py`, the parity lane and the contract), and no instruction in it is newer than 2003 (the same test reads the source). An engine may still declare that it covers
 a part of the terms (`Engine.covers`); none does.
@@ -574,13 +574,13 @@ an engine that is not Rust first makes 56 short runs beside Rust in a process of
 the sweeps of limits are made by the same one. A folder begun before keeps its engine, since a half-made run is carried on only by the engine that began it. Until the engine has times of its own, the dex's records, which are
 Rust's, stand in for them scaled by what the bench measured (`dex_check.seconds_expected`), and the ratio of what runs take here to what was recorded puts that right as they end.
 
-**The watching form of an engine** (1142, `engine_watch/watch.c`): the vector engine's own source, or the C engine's where the fleet runs on another, read in whole and unchanged, with two of its calls passed through a few lines
+**The watching form of an engine** (1142, `engines/engine_watch/watch.c`): the vector engine's own source, or the C engine's where the fleet runs on another, read in whole and unchanged, with two of its calls passed through a few lines
 that keep, for each weight of the law, between which values not one move taken so far would have been refused and not one refused would have been taken. It is no engine of the fleet: it is not in `ENGINES`, no run of the dex
 is made on it and no fingerprint moves with it (`engine_registry.WATCHES`, `library_of`). `research/watched_runs.py` calls it, at zero temperature alone; where it cannot be compiled the sweep runs as before.
 
-**The vector engine** (`engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
-its own beside `engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
-(`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
+**The vector engine** (`engines/engine_vector/`): the C engine's boundary with its loops written for x86-64 with AVX-512F and BMI, every term covered, in files of
+its own beside `engines/engine_c/`, which it shares only its values' header and its accounting with. A host without those instructions reports it unavailable
+(`Engine.needs`, read from `/proc/cpuinfo`). Its kernels (`engines/engine_vector/kernel.S`) are the loops a compiler leaves scalar because they leave early or branch
 on a random number: a neighbour's place in a list in one masked compare (`gsd_v_find`); the Mersenne Twister's block twisted and tempered sixteen words at
 once (`gsd_v_refill`), and a node drawn by testing sixteen candidates and taking the first below N (`gsd_v_below`), since N is a power of two and half of all
 words are refused; the acceptance decided from the bits of the random number, `log` called only where its bounds do not settle it (`gsd_v_accept`); squares
@@ -616,14 +616,14 @@ a run's length in moves, its memory and its probes' reading, is still read from 
 **The engines' memory** (875): the Rust graph keeps each edge's slot beside its ends' neighbour lists and its square
 and cycle counts in arrays by slot, no hash map per edge; the in-process door shares one Python number per node; a
 run's Python state (`engine_rs.RanInRust`) keeps its edges and degrees and builds the rest only if asked. The crate's
-version moves with its code and its science version (`engine_rs/Cargo.toml`, `[package.metadata.gsd] science`) only
+version moves with its code and its science version (`engines/engine_rs/Cargo.toml`, `[package.metadata.gsd] science`) only
 when a chain can come out different; the science hash reads the second.
 
-**The same bits on both engines.** The Rust crate (`engine_rs/src`, built by `tools/build_engine.sh`) owns the move
+**The same bits on both engines.** The Rust crate (`engines/engine_rs/src`, built by `tools/build_engine.sh`) owns the move
 loop (`run_chain`), the checkpoint rebuild (`rebuild_graph`) and the two initialisers (`init_random_graph`,
 `init_declared`), behind the boundary above, and everything else is the Python engine's. They agree to the last bit
 because: the generator is MT19937 exactly as CPython's `random.Random`
-drives it (`engine_rs/src/mt.rs`: seeding by `init_by_array` from the integer's 32-bit words, `random()` from two
+drives it (`engines/engine_rs/src/mt.rs`: seeding by `init_by_array` from the integer's 32-bit words, `random()` from two
 draws, `getrandbits` and `randrange` by rejection on the bit length), and its state crosses as `getstate()`'s 624 words
 and index, so a chain begun on one engine continues on the other; every draw is made in the same order, each
 neighbour list walked ascending; every ledger change is an integer held in a float, so the order a neighbourhood is
@@ -990,14 +990,26 @@ counts. A graph too dense for its 16-bit numbers is weighed by the quiet engine'
 makes its first 24 changes with both and goes on with the sheet engine where they are the same; where they are apart, or it cannot be built, the quiet engine makes the run and the run's report says so (`left_out`). When a run goes over is unchanged, though the new engine would pay sooner: that would make other runs.
 
 **The babe engine** (1151, `research/babe_moves.py`, `babe_core.c`, `gsd-babe-moves-1`) makes the quiet engine's runs to the last bit for `a283415b` and laws that differ from it only in what a node's degree costs, at beta 3.75 or colder, to 32,768 nodes. Two links far from each other are priced by the two alone and counted, not listed; every link remembers what the links near it change of that, and after a change
-only what stands near it is worked out again. At N=1,024 a change costs 0.29 to 0.36 ms where the quiet engine takes 14 to 25. It stands after the sheet engine in `quiet_engines.MAKERS`, so it makes the runs of 257 to 1,024 nodes, compared over the first 24 changes as the sheet engine is. `research/babe_draws.py` (`gsd-babe-draws-1`) is another engine beside it, asked by nothing yet: the same law of
+only what stands near it is worked out again. At N=1,024 a change costs 0.29 to 0.36 ms where the quiet engine takes 14 to 25. It stands after the sheet engine in `quiet_engines.MAKERS`, so it makes the runs of 129 to 1,024 nodes (since 1155: at 256 it takes 0.2 to 0.3 ms a change where the sheet engine takes 0.6 to 0.9; to 128 nodes the sheet engine is the sooner), compared over the first 24 changes as the sheet engine is. `research/babe_draws.py` (`gsd-babe-draws-1`) is another engine beside it, asked by nothing yet: the same law of
 motion with random numbers of its own, nothing held for a pair, so that a change costs the same at any number of nodes while the graph still moves.
 
 **Drawn stretches** (1152, `services/worker/drawn_stretches.py`, `gsd-quiet-phase-3`, first asked by 204). For graphs of 256 to 32,768 nodes, of `a283415b` and the laws the babe engines cover, a run is made without its refused moves from its first look on, at 1,000 sweeps, whatever they cost: nothing weighs whether that pays, since it always does. What is told at each look is which engine goes on (`goes_on_by`):
 `babe_draws`, which draws its moves with random numbers of its own, while it draws no more than 5,000 moves for each it takes (a millionth of a second a change at 4,096 nodes, 5 to 40 at 1,024); else `babe_moves`, a third of a millisecond at 1,024 and more above. A run meets both as its graph asks, and a run cut anywhere is the same run: the choice hangs on the graph alone, the draws on the state of the run's own
-source. Its course is recorded where a run's course is, its counts are added up from arrays and not change by change, and the share of swaps that can be made is counted sparsely (`made_of_swaps`). A graph in which a node would get more than eight links goes on by the other engine from the last point recorded. At 256 nodes the sheet engine takes `babe_moves`' place: runs that shook between graphs alike were 11 and 48 times sooner drawn, one that waits four times sooner by the sheet engine. So a stretch by lists is weighed again after every 2,048 changes, and goes over to drawing at that change where it pays (`_by_lists`); how many it has made since its look is saved with the run. Below 256 nodes, and for other laws, it is the second contract. No run ends for standing still short of 4.5 x 10^15 tries. A limit of work, which every run of a study has, ends or saves it at the next point recorded.
+source. Its course is recorded where a run's course is, its counts are added up from arrays and not change by change, and the share of swaps that can be made is counted sparsely (`made_of_swaps`). A graph in which a node would get more than eight links goes on by the other engine from the last point recorded. At 256 nodes too: runs that shook between graphs alike were 11 and 48 times sooner drawn, one that waits four times sooner without drawing. So a stretch by lists is weighed again after every 2,048 changes, and goes over to drawing at that change where it pays (`_by_lists`); how many it has made since its look is saved with the run. Below 256 nodes, and for other laws, it is the second contract. No run ends for standing still short of 4.5 x 10^15 tries. A limit of work, which every run of a study has, ends or saves it at the next point recorded.
 
 **The surfaces on a law's page** (1153, `operations/surfaces.py`, `gsd-law-surfaces-1`). The report a run writes at its end (`limits.run_report`) names what its last graph is, from its links alone (`research/closed_sheets.py`, at any size since 1153: a tenth of a second at 4,096 nodes, half a minute and 1.8 GiB at a million; to 1,024 before, so a run that ended larger on an older build says "not read"). The shortest way round is told by one pass: the sheet is unrolled onto the plane from one node, each link that comes back to a node already placed is a step by which the plane falls onto itself, and the least such step, over all of them put together, is the width (`_unrolled`, `_way_round`). Before, a Klein bottle was walked round from every node, 36 seconds at 4,096 and weeks at a million; the test keeps that way as the check. A run under way says its surface at any size it is read at (65,536), and is drawn to 1,024. The law's page counts them by size: tori, Klein bottles, other closed sheets, sheets apart, none, with their Betti numbers; over each, from which starts and how many steps round and long. Each run's record is read once, 1.5 seconds' worth an answer, and the page asks again until all are in. No vote in a class or a score.
+
+**Which engine made which sweeps** (1154, `Effort.went`, key `course` in the report's `effort`). A run notes each stretch as it is made: the engine (`vector`, `rust` or `python`, the study's own; `quiet`; `sheet`; `babe`; `babe draws`), from which sweep to which, how many changes and how many seconds of a core; stretches of one engine after another are one line. It is saved with the run and goes on with it, and a part made again is told once. The run's record and so the log hold it (`run_report.effort.course`), for studies that ask for `limits.run_report` (202 on); a run begun on an older build has it from where it went on.
+
+**Drawn from the first move, at every size** (1155, 193, `gsd-quiet-phase-4`, `services/worker/drawn_at_every_size.py`; no study asks for it yet). A run of a law the babe engines cover is drawn from its first move at every size `babe_draws` holds (2 to 16,777,216 nodes), and its points are counted from its changes (`research/babe_course.py`) and not by rebuilding its graph. To 32,768 nodes the engines that weigh every change take over where drawing would cost more, told at fixed looks and after fixed numbers of changes, so a run cut anywhere is the same run. Every other law is made as `gsd-quiet-phase-2` makes it.
+
+**The page of a run** (194, 1155). At each doubling a run decides whether to finish (`one_shot`, `settled`); `decisions_of` tells every one so far from the kept state's history, in words of a node, and when the next comes. `engines_of` tells which engine made which stretch: what the run kept of it (`course`), and before that, for a run begun on an older build, what its points say. A picture is laid out from the one before (`film.layouts(after=)`), and anew every sixth time to 4,096 nodes if that lies better. A run that is over shows its engines and decisions from its record.
+
+**A law's badge** (196, `resources/ui/law_badge.js`, `law-badge-1`) draws a spec and nothing else: its terms at fixed places, its temperature, its moves; on a law's page, a run's, Custom and Explorer. A new term of the DSL needs a place in `FAMILIES`, a drawing in `GLYPHS` and words in `MEANS`; a test fails until it has a place, and until then it stands at the end with a question mark. The curvature term stands there today.
+
+**The engines' folder** (1155, the operator, 2026-12-25 11:55: "since our engine set is growing, we should probably group them all together under the /engines folder"). `engines/engine_rs`, `engine_c`, `engine_base_asm`, `engine_vector`, `engine_watch`, `engine_sheet`, each under the name it had, so that no source changed by a byte and every engine's fingerprint is what it was. The science fingerprint files the Rust sources under their old names (`science_identity.filed_as`), so a folder's science is the same before and after. A build laid over an older one takes the six old folders out at its start (`operations/moved_folders.py`): the program's own files and what a compiler left there; a file of anyone else's stays and is named. The engines written for the quiet stretches (`quiet_moves`, `sheet_moves`, `babe_moves`, `babe_draws`, each a `.c` beside its `.py`) are still in `graph_scale_dynamics/research/`.
+
+**A graph too large to weigh every pair** (1154, `research/far_layout.py`, `gsd-far-layout-1`). A run's page draws a graph to 4,096 nodes as a video does, from the distance between every two nodes, and to 65,536 from the distances to 160 nodes, each the farthest from those before it, and to the nodes linked with: 13 seconds of a core at 16,384, 50 at 65,536. Above 1,024 nodes it is made beside the page, one at a time, and the drawing before stands until it is there, with the sweep it is of; a graph the page has is not sent again. Videos are drawn as before.
 
 **When a run goes over.** From 1,000 sweeps on, at eight sweeps fixed beforehand in every doubling (`looks`), the chance that the next move is taken is worked out from the graph. Where the study's engine would refuse more moves before the next one than weighing one change is worth, the run goes on to the next look without
 refused moves, else by the study's engine. So a run goes over and comes back as its graph asks, and where it does is a matter of its graph alone: not of the clock, the machine, or where it was stopped. To N=1,024 (`LARGEST`); above that a change costs too much.

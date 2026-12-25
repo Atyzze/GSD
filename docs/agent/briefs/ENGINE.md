@@ -13,7 +13,7 @@ Read `docs/agent/briefs/SIDE_BY_SIDE.md` first. Branch `sheet-engine`.
 - **Then N=256**: 32 bytes a row, 8 KB in all, inside the first cache.
 - The operator's machine has AVX-512F; ask `/proc/cpuinfo` for `avx512_vpopcntdq` and keep a way without it. Where the processor lacks what is needed the engine says so and is not offered.
 
-**Your files**: `engine_sheet/` (new), `graph_scale_dynamics/research/sheet_moves.py` and what it builds (new), `tests/unit/test_the_sheet_engine_*.py` (new). **Read, not changed**: `research/quiet_moves.*`, `engine_vector/`, `services/worker/engine_registry.py`, `services/worker/quiet_phase.py`.
+**Your files**: `engines/engine_sheet/` (new), `graph_scale_dynamics/research/sheet_moves.py` and what it builds (new), `tests/unit/test_the_sheet_engine_*.py` (new). **Read, not changed**: `research/quiet_moves.*`, `engines/engine_vector/`, `services/worker/engine_registry.py`, `services/worker/quiet_phase.py`.
 
 **Its interface**: `sheet_moves.covers(spec, n)` and `sheet_moves.run(...)` with the arguments and the answer of `quiet_moves.run`, so that who merges can offer it in one line.
 

@@ -82,6 +82,6 @@ def test_an_engine_that_lacks_a_source_says_so_and_another_makes_the_run():
 def test_the_base_assembly_engine_asks_nothing_a_processor_from_before_avx_lacks():
     import re
     from pathlib import Path
-    source = (Path(R.__file__).resolve().parents[3] / "engine_base_asm" / "kernel.S").read_text(encoding="utf-8")
+    source = (Path(R.__file__).resolve().parents[3] / "engines" / "engine_base_asm" / "kernel.S").read_text(encoding="utf-8")
     assert R.ENGINES["base_asm"].needs == () and R.ENGINES["base_asm"].covers is None
     assert not re.findall(r"%[yz]mm|\b(?:v[a-z]+[a-z0-9]*|mulx|pdep|pext|tzcnt|lzcnt|popcnt|sarx|shlx|shrx|andn|pshufb|pmulld|ptest)\s+[$%.(\d-]", source)

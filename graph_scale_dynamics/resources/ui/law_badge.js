@@ -213,5 +213,10 @@
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); const button = (event.key === 'Enter' || event.key === ' ') && partOf(event); if (button && button.hasAttribute('data-badge-do')) { event.preventDefault(); act(button); } });
     document.addEventListener('scroll', (event) => { if (event.target !== document) hide(); }, { capture: true, passive: true });
   }
-  window.GSD_BADGE = { version: VERSION, html, words, tell, endsOf, picture, file: null, places: FAMILIES.flat() };
+  const drawn = new WeakMap();
+  function row(terms, dynamics) {
+    const had = drawn.get(terms); if (had && had.dynamics === dynamics) return had.html;
+    const made = html({ terms, dynamics }, { small: true }); drawn.set(terms, { dynamics, html: made }); return made;
+  }
+  window.GSD_BADGE = { version: VERSION, html, row, words, tell, endsOf, picture, file: null, places: FAMILIES.flat() };
 })();

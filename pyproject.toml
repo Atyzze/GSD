@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gsd"
-version = "1153"
+version = "1155"
 description = "Graph Scale Dynamics: operator-space finite-size flow in stochastic graph ensembles"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -21,7 +21,7 @@ dependencies = [
   "ijson>=3.2",
   "matplotlib>=3.9,<4",
   "imageio-ffmpeg>=0.5,<1",
-  # Built from engine_rs/. Declared so `uv sync` installs it rather than
+  # Built from engines/engine_rs/. Declared so `uv sync` installs it rather than
   # removing it; see [tool.uv.sources].
   "gsd-engine-rs",
 ]
@@ -58,14 +58,14 @@ exclude = ["tests*"]
 link-mode = "copy"
 
 # Build 367. `uv sync` uninstalls anything not in the lock, and the Rust engine
-# is built from `engine_rs/` into `var/wheels/` by `prepare_environment.sh`
+# is built from `engines/engine_rs/` into `var/wheels/` by `prepare_environment.sh`
 # rather than resolved from an index -- so a bare `uv sync` removed it, and
 # `main.py run` refuses to start without it (build 336). An operator following
 # the README could take the fleet down with a routine command and only discover
 # it at the next start. Declaring the source makes sync build and install the
 # same extension from the same directory instead of deleting it.
 [tool.uv.sources]
-gsd-engine-rs = { path = "engine_rs" }
+gsd-engine-rs = { path = "engines/engine_rs" }
 
 [tool.pytest.ini_options]
 minversion = "8.0"

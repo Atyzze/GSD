@@ -110,8 +110,8 @@ def test_a_stale_engine_without_a_toolchain_says_it_is_stale(monkeypatch, capsys
 
 def test_the_source_version_is_the_package_version(tmp_path):
     from graph_scale_dynamics.services.worker.engine_registry import rust_source_version
-    (tmp_path / "engine_rs").mkdir()
-    (tmp_path / "engine_rs" / "Cargo.toml").write_text(
+    (tmp_path / "engines" / "engine_rs").mkdir(parents=True)
+    (tmp_path / "engines" / "engine_rs" / "Cargo.toml").write_text(
         '[package]\nname = "gsd_engine_rs"\nversion = "9.8.7"\n\n[dependencies]\n'
         'pyo3 = { version = "0.23" }\n[profile.release]\nopt-level = 3\n')
     assert rust_source_version(tmp_path) == "9.8.7"
@@ -122,8 +122,8 @@ def test_the_stale_check_compares_the_module_with_the_tree(tmp_path, monkeypatch
     from tests.support.engines import require_rust_engine
     gsd_engine_rs = require_rust_engine()
     from graph_scale_dynamics.services.worker.engine_registry import stale_rust_engine
-    (tmp_path / "engine_rs").mkdir()
-    (tmp_path / "engine_rs" / "Cargo.toml").write_text('[package]\nname = "gsd_engine_rs"\nversion = "1.2.3"\n')
+    (tmp_path / "engines" / "engine_rs").mkdir(parents=True)
+    (tmp_path / "engines" / "engine_rs" / "Cargo.toml").write_text('[package]\nname = "gsd_engine_rs"\nversion = "1.2.3"\n')
     monkeypatch.setattr(gsd_engine_rs, "FINGERPRINT", "1.2.3", raising=False)
     assert stale_rust_engine(tmp_path) is None
     monkeypatch.setattr(gsd_engine_rs, "FINGERPRINT", "0.327.0", raising=False)

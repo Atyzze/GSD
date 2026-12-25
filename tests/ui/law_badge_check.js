@@ -70,5 +70,8 @@ const ends = (...sizes) => B.endsOf({ sizes });
 expect(JSON.stringify(ends(size(64, [['closed', 'torus', { empty: 20, square: 3 }], ['closed', 'Klein bottle', { random: 5 }], ['unread', 'not read', { empty: 9 }]]))) === JSON.stringify({ n: 64, runs: 25, kinds: [['torus', 20], ['Klein bottle', 5]] }), 'what its runs became is counted, without those that began as a square grid and those not read');
 expect(ends(size(64, [['closed', 'torus', { empty: 20 }]]), size(256, [['none', 'no closed sheet', { empty: 9 }]]), size(1024, [['closed', 'torus', { empty: 2 }]])).n === 256 && ends(size(64, [['closed', 'torus', { empty: 3 }]]), size(256, [['apart', '2 closed sheets apart', { empty: 1 }]])).n === 64, 'at the largest size with eight runs or more, else at the one with the most');
 expect(ends(size(64, [['closed', 'torus', { square: 4 }]])) === null && B.endsOf(null) === null && ends(size(64, [['apart', '3 closed sheets apart', { empty: 1 }], ['apart', '2 closed sheets apart', { empty: 2 }]])).kinds[0].join() === 'apart,3', 'a law that only ever began as one says nothing of what it becomes');
+const kept = { terms: BABE.terms, dynamics: BABE.dynamics }, colder = { ...BABE.dynamics, beta: 7 };
+expect(B.row(kept.terms, kept.dynamics) === B.html(kept, { small: true }) && B.row(kept.terms, kept.dynamics) === B.row(kept.terms, kept.dynamics), 'a row of the Explorer has the small one');
+expect(B.row(kept.terms, colder) === B.html({ terms: kept.terms, dynamics: colder }, { small: true }), 'and another as soon as its temperature is another');
 
 if (failures.length) { console.log('FAIL\n' + failures.join('\n')); process.exitCode = 1; } else console.log('OK');

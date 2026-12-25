@@ -83,7 +83,7 @@ wheels = [
 
 [[package]]
 name = "gsd"
-version = "1153"
+version = "1155"
 source = { editable = "." }
 dependencies = [
     { name = "gsd-engine-rs" },
@@ -105,7 +105,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "gsd-engine-rs", directory = "engine_rs" },
+    { name = "gsd-engine-rs", directory = "engines/engine_rs" },
     { name = "ijson", specifier = ">=3.2" },
     { name = "imageio-ffmpeg", specifier = ">=0.5,<1" },
     { name = "matplotlib", specifier = ">=3.9,<4" },
@@ -122,7 +122,7 @@ provides-extras = ["dev"]
 [[package]]
 name = "gsd-engine-rs"
 version = "0.875.0"
-source = { directory = "engine_rs" }
+source = { directory = "engines/engine_rs" }
 
 [[package]]
 name = "ijson"

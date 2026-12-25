@@ -91,7 +91,7 @@ FAST_ALWAYS = (
     "tests/unit/test_tree_is_pyflakes_clean.py", "tests/unit/test_repository_hygiene.py",
     "tests/unit/test_the_read_first_set_is_small.py", "tests/unit/test_a_skip_nobody_declared_fails_the_gate.py",
 )
-FAST_REFUSED = ("graph_scale_dynamics/resources/schema/", "engine_rs/")
+FAST_REFUSED = ("graph_scale_dynamics/resources/schema/", "engines/engine_rs/")
 WARM_UP = "tests/integration/test_the_lanes_hold_memory_postgres.py::test_a_paused_campaign_holds_no_room"
 WARM_UP_TRIES = 2
 HERMETIC_DIRS = ("tests/unit", "tests/contract", "tests/scientific")

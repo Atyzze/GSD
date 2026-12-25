@@ -428,7 +428,8 @@ def beside(taken: list[tuple[np.ndarray, float]], reach: float, angle: float) ->
         away += PIECES_APART
 
 
-def layouts(stages: list[dict], n: int, *, progress=None, after: dict | None = None) -> list[dict]:
+def layouts(stages: list[dict], n: int, *, progress=None, far_from: int | None = None, after: dict | None = None) -> list[dict]:
+    from graph_scale_dynamics.research import far_layout
     from scipy.sparse.csgraph import shortest_path
     import scipy.sparse as sp
     n = int(n)
@@ -452,11 +453,12 @@ def layouts(stages: list[dict], n: int, *, progress=None, after: dict | None = N
         if len(nodes) >= 3:
             graph = sp.coo_matrix((np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(n, n)).tocsr()
             graph = graph + graph.T
-            distances = shortest_path(graph[nodes][:, nodes], unweighted=True, directed=False)
+            far = far_from is not None and len(nodes) > far_from
+            distances = None if far else shortest_path(graph[nodes][:, nodes], unweighted=True, directed=False)
             moved, rest = kept >= MORPH_KEPT and before is not None, stage.get("rest")
-            if rest == 1:
+            if rest == 1 and not far:
                 resting[largest] = comes_to_rest(distances, held[nodes].copy())
-            laid = resting[largest][rest - 1].copy() if rest else settled(distances, held[nodes].copy() if moved else classical(distances), FOLLOW if moved else SETTLE)
+            laid = far_layout.placed(graph[nodes][:, nodes]) if far else resting[largest][rest - 1].copy() if rest else settled(distances, held[nodes].copy() if moved else classical(distances), FOLLOW if moved else SETTLE)
             laid = turned_onto(laid, nodes, before)
             before = (nodes, laid.copy())
             place[nodes] = laid
@@ -465,11 +467,12 @@ def layouts(stages: list[dict], n: int, *, progress=None, after: dict | None = N
             large = [int(piece) for piece in np.where(sizes >= LAID_FROM)[0] if piece != largest]
             for piece in sorted(large, key=lambda piece: (-sizes[piece], int(np.argmax(labels == piece)))):
                 members = np.where(labels == piece)[0]
-                distances = shortest_path(graph[members][:, members], unweighted=True, directed=False)
+                far = far_from is not None and len(members) > far_from
+                distances = None if far else shortest_path(graph[members][:, members], unweighted=True, directed=False)
                 follows = moved and len(np.unique(held[members], axis=0)) == len(members)
-                if rest == 1:
+                if rest == 1 and not far:
                     resting[piece] = comes_to_rest(distances, held[members] - held[members].mean(0))
-                laid = resting[piece][rest - 1].copy() if rest else settled(distances, held[members] - held[members].mean(0) if follows else classical(distances), FOLLOW if follows else SETTLE)
+                laid = far_layout.placed(graph[members][:, members]) if far else resting[piece][rest - 1].copy() if rest else settled(distances, held[members] - held[members].mean(0) if follows else classical(distances), FOLLOW if follows else SETTLE)
                 laid -= laid.mean(0)
                 reach = float(np.linalg.norm(laid, axis=1).max())
                 laid += beside(taken, reach, 2 * math.pi * (members.min() / n))

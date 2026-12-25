@@ -34,12 +34,7 @@ OPTIONAL_ROOT_FILES = {
 REQUIRED_ROOT_FILES = ROOT_FILES - OPTIONAL_ROOT_FILES
 ROOT_DIRS = {
     "graph_scale_dynamics",
-    "engine_rs",
-    "engine_c",
-    "engine_base_asm",
-    "engine_vector",
-    "engine_sheet",
-    "engine_watch",
+    "engines",
     "tests",
     "tools",
     "docs",
@@ -56,12 +51,12 @@ EXCLUDED_NAMES = {".admin-passphrase", ".coverage", ".env.postgres", "probe_cali
 
 
 REQUIRED_RELEASE_PATHS = {
-    "engine_rs/Cargo.toml", "engine_rs/pyproject.toml", "engine_rs/src/lib.rs",
-    "engine_rs/src/graph.rs", "engine_rs/src/mt.rs", "tools/build_engine.sh",
-    "engine_c/engine.toml", "engine_c/engine.c", "engine_c/graph.c", "engine_c/value.c", "engine_c/accounting.c",
-    "engine_base_asm/engine.toml", "engine_base_asm/kernel.S",
-    "engine_vector/engine.toml", "engine_vector/engine.c", "engine_vector/graph.c", "engine_vector/kernel.S",
-    "engine_watch/engine.toml", "engine_watch/watch.c",
+    "engines/engine_rs/Cargo.toml", "engines/engine_rs/pyproject.toml", "engines/engine_rs/src/lib.rs",
+    "engines/engine_rs/src/graph.rs", "engines/engine_rs/src/mt.rs", "tools/build_engine.sh",
+    "engines/engine_c/engine.toml", "engines/engine_c/engine.c", "engines/engine_c/graph.c", "engines/engine_c/value.c", "engines/engine_c/accounting.c",
+    "engines/engine_base_asm/engine.toml", "engines/engine_base_asm/kernel.S",
+    "engines/engine_vector/engine.toml", "engines/engine_vector/engine.c", "engines/engine_vector/graph.c", "engines/engine_vector/kernel.S",
+    "engines/engine_watch/engine.toml", "engines/engine_watch/watch.c",
     "README.md",
     "docs/agent/ENVIRONMENT.md",
     "tools/prepare_environment.sh",
@@ -79,6 +74,7 @@ REQUIRED_RELEASE_PATHS = {
     "graph_scale_dynamics/resources/ui/system.css",
     "graph_scale_dynamics/resources/ui/system.js",
     "graph_scale_dynamics/resources/ui/term_visual.js",
+    "graph_scale_dynamics/resources/ui/law_badge.js",
     "graph_scale_dynamics/resources/ui/map.js",
     "graph_scale_dynamics/resources/ui/classes.js", "graph_scale_dynamics/resources/ui/engines.js", "graph_scale_dynamics/resources/ui/custom.js",
     "graph_scale_dynamics/resources/ui/selection.js",

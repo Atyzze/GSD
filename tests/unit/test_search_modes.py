@@ -57,6 +57,6 @@ def test_the_engine_is_declared_so_uv_sync_cannot_delete_it():
 
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert "gsd-engine-rs" in config["project"]["dependencies"]
-    assert config["tool"]["uv"]["sources"]["gsd-engine-rs"] == {"path": "engine_rs"}
+    assert config["tool"]["uv"]["sources"]["gsd-engine-rs"] == {"path": "engines/engine_rs"}
     lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
     assert "gsd-engine-rs" in lock

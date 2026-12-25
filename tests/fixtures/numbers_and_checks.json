@@ -178,7 +178,7 @@
    "number": "every chain samples its law's Boltzmann measure, on either engine",
    "code": [
     "graph_scale_dynamics/engine/engine.py",
-    "engine_rs/src/lib.rs"
+    "engines/engine_rs/src/lib.rs"
    ],
    "checks": [
     {
@@ -204,7 +204,7 @@
    "number": "the work a seed took, in the engine's units, and the budget it is held to",
    "code": [
     "graph_scale_dynamics/engine/engine.py",
-    "engine_rs/src/accounting.rs"
+    "engines/engine_rs/src/accounting.rs"
    ],
    "checks": [
     {

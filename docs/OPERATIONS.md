@@ -103,7 +103,7 @@ nothing: `GET /api/runtime-imports` reads the API's import set live, and the adm
 stores it. The services' console
 (`/api/supervisor-log`, every service's output) needs the token too, and a page opened without it shows each fault's
 summary (where, when, how often, its first line) but no traceback and no worker's stderr; the admin link shows them
-whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds.
+whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds. Videos are not among them: they go out in parts of 2 MB (`infrastructure/film_parts.py`, 1155).
 
 **The browser keeps the admin token** (985). Open the admin link once: the page asks the run whether the token is
 its own (`GET /api/access`), and once it is accepted the browser keeps it (its local storage, under `gsd-admin`) and
@@ -441,7 +441,7 @@ reading as a flag), about 2 hours on 8 workers:
 
 ## A new term from the literature
 
-The same arithmetic in both engines (`engine/engine.py`, `engine_rs/src/graph.rs`, named in `engine_rs/src/lib.rs`'s
+The same arithmetic in both engines (`engine/engine.py`, `engines/engine_rs/src/graph.rs`, named in `engines/engine_rs/src/lib.rs`'s
 `op_name`); its cost in `dsl/dsl.py`; its short name in `services/api/overview.py` (`OP_SHORT`),
 `services/api/landscape_worker.py` and `research/hamiltonian_preflight.py`; tested by
 `tests/scientific/test_engine_parity.py` and against a direct count (as `tests/scientific/test_the_curvature_term.py`).
@@ -449,7 +449,7 @@ Bump the crate version ("A build that changes the Rust engine"); the packager re
 
 ## A build that changes the Rust engine
 
-`main.py run` compares `gsd_engine_rs.FINGERPRINT` with the crate version in `engine_rs/Cargo.toml` and rebuilds with
+`main.py run` compares `gsd_engine_rs.FINGERPRINT` with the crate version in `engines/engine_rs/Cargo.toml` and rebuilds with
 `tools/build_engine.sh` (about a minute); the fleet refuses to start if that fails. By hand: `./tools/build_engine.sh`,
 then `uv run python -c "import gsd_engine_rs; print(gsd_engine_rs.FINGERPRINT)"`.
 
@@ -865,6 +865,7 @@ the seed (`C200_f5b0~45b5e5ff~8f3c_N256_fcc_seed15.mp4`; `C0` where the law had 
 Dolphin reads first: a Dolphin that passes covers by shows it all the same. The store goes by a file's name, so a film you rename shows an early frame again until the folder next starts, or at once
 with `uv run python tools/film_covers.py <folder>/video`, which also serves films made before 1132 or on another folder's build (a second is added to a file's time, no frame encoded again, and a
 second run changes nothing). A film you renamed keeps your name (its end must stay as it was). `main.py reset` leaves `video/`. A file deleted there is gone everywhere, and can be asked for again.
+Since 1155 (195): "1 for each" makes one video a start at that size, "cancel all" lets go of all that are not made yet, each start has a line of its own, and the arrow before a size folds it away.
 
 **Videos the folder makes by itself** (1145): the Dex page's box **Even laws** lists each law of the dex whose runs from two starts or more settled on one piece in which every node has the same number of links, as a closed sheet or a lattice has. From 1150 the folder makes videos without a press only of the central law of each class,
 once the dex has confirmed it: one settled seed from every start, to N=1,024; "show" plays them there, all at once and looping (1147; elsewhere, play on one plays all that stand beside it). The buttons set the share of the workers that make them (one in eight at first, off lets go of those that wait). A law comes in once the folder has written its dex with it, which it does

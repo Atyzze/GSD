@@ -12,7 +12,7 @@ function loadPlaywright() {
 const [uiDir, videoPath] = process.argv.slice(2);
 const LAW = 'a1'.repeat(32), JOB = 'job-1', N = 64;
 const ring = Array.from({ length: N }, (_v, at) => [Math.cos(2 * Math.PI * at / N) * 0.8, Math.sin(2 * Math.PI * at / N) * 0.8]);
-const graph = (step) => ({ edges: ring.map((_v, at) => [at, (at + step) % N]), place: ring, degrees: ring.map(() => 2), key: [{ degree: 2, nodes: N, colour: '#4dd9bf' }], sheets: { pieces: 1, closed: 0, whole: false, said: 'no closed sheet yet' } });
+const graph = (step, drawn, at) => ({ drawn, sweeps: at, same: false, edges: ring.map((_v, at) => [at, (at + step) % N]), place: ring, degrees: ring.map(() => 2), key: [{ degree: 2, nodes: N, colour: '#4dd9bf' }], sheets: { pieces: 1, closed: 0, whole: false, said: 'no closed sheet yet' } });
 const saved = (sweeps, name) => ({ at: new Date(Date.now() - 185000).toISOString(), moves: sweeps * N, sweeps, seconds: 300, energy: -240, h: -3.75, above: 0.25, edges: N, mean_degree: 2, graph: name, video: 'v' });
 const sweeps = [1, 10, 100, 1000, 10000, 100000.875];
 const greyed = (why) => ({ pause: { shown: true, why }, go_on: { shown: false, why }, end: { shown: true, why } });
@@ -21,8 +21,14 @@ const decisions = { rows: decided(9, [7]), needs: 3, next: { sweeps: 128000, the
 const engines = { recorded: false, made: [{ engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', changes: 5, seconds: 1 }], now: 'babe draws', rows: [{ engine: 'study', name: 'vector', does: 'makes every move', why: 'every run begins with it', from: 0 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', why: 'this law has engines of its own', from: 1000 }] };
 let run = { contract: 'gsd-run-window-2', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
   spent: { before: 600, since: null }, presses: greyed('one run cannot be paused in this build yet'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
-const posted = [], became = [];
+const posted = [], became = [], asked = [];
 const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9, square: 3 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 1 } }] }], left: 0 };
+const answer = (have) => {
+  asked.push(have);
+  if (!run.graph || !run.graph.place || run.graph.drawn !== have) return run;
+  const { place, degrees, edges, ...rest } = run.graph;
+  return { ...run, graph: { ...rest, same: true } };
+};
 
 (async () => {
   const playwright = loadPlaywright();
@@ -50,8 +56,8 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
       if (url.pathname.startsWith('/assets/') && fs.existsSync(asset)) return route.fulfill({ path: asset });
       if (url.pathname.startsWith('/run/')) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/film') return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) });
-      if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(run) : json({ error: 'no such run' }, 400);
       if (url.pathname === '/api/focus/law') { became.push(url.searchParams.get('law')); return json({ surfaces }); }
+      if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(answer(url.searchParams.get('have'))) : json({ error: 'no such run' }, 400);
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); return json({ ok: true, said: 'asked for', run: { said: 'it is paused' } }); }
       if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
       return json({ error: 'not found' }, 404);
@@ -68,7 +74,7 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
 
-    run = { ...run, saved: saved(100000, 'one'), not_saved: null, graph: graph(1), presses: greyed(null), decisions, engines,
+    run = { ...run, saved: saved(100000, 'one'), not_saved: null, graph: graph(1, 'one', 100000), presses: greyed(null), decisions, engines,
       curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
     expect(await until('.run-facts', '100,000'), 'how far it has come');
     const facts = await text('.run-facts');
@@ -107,21 +113,27 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     run = { ...run, videos: { kept: [], films: [film] } };
     expect(await until('[data-visualizing]', '10 of 100') && await page.evaluate(() => document.querySelector('#runVideo').disabled), 'it shows how far it is, and is not asked for twice');
     expect(await page.evaluate(() => window.canvas === document.querySelector('#runGraph')) && await lit() === first, 'the graph stands still while nothing new is saved');
-    run = { ...run, saved: saved(200000, 'two'), graph: graph(5), videos: { kept: [{ file: 'C0_a1a1~a1a1a1a1~a1a1_N64_random_seed7_sweep100000.mp4', n: N, start: 'given', seed: 7, sweep: 100000, bytes: 1, attempt: 'film-1', cover: false }], films: [] } };
+    run = { ...run, saved: saved(200000, 'two'), graph: graph(5, 'two', 200000), videos: { kept: [{ file: 'C0_a1a1~a1a1a1a1~a1a1_N64_random_seed7_sweep100000.mp4', n: N, start: 'given', seed: 7, sweep: 100000, bytes: 1, attempt: 'film-1', cover: false }], films: [] } };
     expect(await until('.run-videos', 'so far, to sweep 100,000'), 'the video says how far it goes');
     expect(await until('#runVideo', 'to sweep 200,000') && !(await page.evaluate(() => document.querySelector('#runVideo').disabled)), 'once more is saved a later one can be asked for');
     expect(await page.evaluate(() => window.canvas !== document.querySelector('#runGraph')) && await lit() !== first, 'and the graph is the new one');
     const spot = () => page.evaluate(() => { const c = document.querySelector('#runGraph'), data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let left = c.width, right = 0; for (let y = 0; y < c.height; y += 3) for (let x = 0; x < c.width; x += 1) if (data[4 * (y * c.width + x) + 3]) { left = Math.min(left, x); right = Math.max(right, x); } return right - left; });
     const flat = (places) => places.map(([x, y]) => [0.3 * x, y]);
     const broad = await spot();
-    run = { ...run, saved: saved(300000, 'three'), graph: { ...graph(5), place: flat(ring), kept: 0.97, moves_on: true } };
+    run = { ...run, saved: saved(300000, 'three'), graph: { ...graph(5, 'three', 300000), place: flat(ring), kept: 0.97, moves_on: true } };
     await page.waitForFunction(() => document.querySelector('.run-facts').textContent.includes('300,000'), null, { timeout: 15000 });
     const early = await spot(); await page.waitForTimeout(1200); const late = await spot();
     expect(early > late + 40 && late < broad * 0.5, `while most links are still there the nodes move to their new places: ${broad}, ${early}, ${late}`);
     expect((await text('.run-key')).includes('97% of its links were there in the picture before'), await text('.run-key'));
-    run = { ...run, saved: saved(200000, 'two'), graph: { ...graph(5), kept: 0.01, moves_on: false } };
+    run = { ...run, saved: saved(200000, 'again'), graph: { ...graph(5, 'again', 200000), kept: 0.01, moves_on: false } };
     await page.waitForFunction(() => document.querySelector('.run-facts').textContent.includes('200,000'), null, { timeout: 15000 });
     expect(Math.abs(await spot() - broad) < 5, 'and another graph is cut to at once');
+    expect(asked.includes('one') && await page.evaluate(() => window.GSD_RUN.last.graph.place.length) === N, 'a graph that is there already is not sent again, and stays');
+    run = { ...run, saved: saved(400000, 'four') };
+    expect(await until('#runDrawnAt', 'as it was at sweep 200,000'), 'while a later graph is being drawn the one before stands, and says of when it is');
+    run = { ...run, engines: { recorded: true, told_from: 0, now: 'babe', made: [{ engine: 'study', name: 'vector', does: 'makes every move', sweeps: 1000, changes: 3114, seconds: 0.4, times: 1 }, { engine: 'gsd-babe-moves', name: 'babe', does: 'it weighs', sweeps: 1125, changes: 8, seconds: 2.5, times: 2 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', sweeps: 97875, changes: 30000, seconds: 61, times: 1 }],
+      rows: [['study', 'vector', 0], ['gsd-babe-moves', 'babe', 1000], ['gsd-babe-draws', 'babe draws', 1125], ['gsd-babe-moves', 'babe', 99000]].map(([engine, name, from]) => ({ engine, name, does: 'what it does', why: 'the reason', from })) } };
+    expect(await until('#runMade', 'babe: 1,125 sweeps, 8 changes') && (await text('#runMade')).includes('in 2 parts') && !(await text('#runMade')).includes('not kept') && await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length) === 4, `each engine with its sweeps, changes and time, and every switch between them: ${await text('#runMade')}`);
 
     await page.evaluate(() => { window.video = document.querySelector('.run-videos video'); return window.video.play(); });
     run = { ...run, state: 'paused', presses: { pause: { shown: false, why: null }, go_on: { shown: true, why: null }, end: { shown: true, why: null } } };
@@ -129,9 +141,14 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     expect(await page.evaluate(() => window.video.isConnected && !window.video.paused), 'its video plays on through a redraw');
     await page.evaluate(() => document.querySelector('[data-run-press="go_on"]').onclick());
     expect(await until('#runSaid', 'it is paused') && JSON.stringify(posted[1]) === JSON.stringify({ do: 'run', job: JOB, press: 'go_on' }), `the press goes with its run, and the answer is shown: ${JSON.stringify(posted)}`);
-    run = { ...run, state: 'over', saved: null, graph: null, curves: null, decisions: null, engines: null };
+    run = { ...run, graph: { none: 'its graph is being drawn', sheets: { whole: false, said: 'no closed sheet yet' } } };
+    expect(await until('.run-none', 'its graph is being drawn') && await until('.run-facts', 'no closed sheet yet'), 'until the first one is drawn it says so, and names the surface');
+    run = { ...run, state: 'over', saved: null, graph: null, curves: null, decisions: { ...decisions, next: null }, ended: { words: 'a closed sheet of squares: a Klein bottle, 8 steps round and 8 long', closed: true, energy: -256, above: 0, there_from: 64000.5, sweeps: 80000 } };
     expect(await until('.run-none', 'this run is over') && await presses() === '' && !(await page.$('#runVideo')), 'a run that is over has nothing left to press');
     expect(became.length === 1 && became[0] === LAW, `which is asked once, however often the page looks again: ${became.length}`);
+    const over = await text('.run-facts');
+    for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001']) expect(over.includes(want), `an ended run says what it became: ${over}`);
+    expect(await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length === 4 && document.querySelectorAll('[data-run-decision]').length === 9), 'and by which engines and decisions it came there');
   } finally {
     await browser.close();
   }
