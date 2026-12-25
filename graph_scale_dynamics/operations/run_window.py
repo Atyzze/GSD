@@ -25,6 +25,7 @@ SAID = ("a run under way as it was last saved: its graph laid out as a video lay
 _LOCK = threading.Lock()
 _STATES: OrderedDict[tuple, dict] = OrderedDict()
 _GRAPHS: OrderedDict[tuple, dict] = OrderedDict()
+_SURFACES: OrderedDict[tuple, dict] = OrderedDict()
 
 
 def _kept(shelf: OrderedDict, key: tuple, read):
@@ -124,15 +125,18 @@ def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[st
 def drawn(saved: dict, n: int, key: tuple) -> dict:
     def lay() -> dict:
         import numpy as np
-        from graph_scale_dynamics.research import closed_sheets
         from graph_scale_dynamics.research import film as F
         edges = np.array(saved["edges"], dtype=np.int64).reshape(-1, 2)
         laid = F.layouts([{"edges": edges, "energy": saved["energy"], "sweeps": 1, "proposed": 1, "accepted": 0}], int(n))[0]
         counts = np.bincount(laid["degrees"]) if int(n) else []
         return {"place": [[round(float(x), 4), round(float(y), 4)] for x, y in laid["place"]], "degrees": [int(degree) for degree in laid["degrees"]],
-                "key": [{"degree": degree, "nodes": int(count), "colour": F.colour_of(degree)} for degree, count in enumerate(counts) if count],
-                "sheets": sheets_of(closed_sheets.pieces(int(n), saved["edges"]))}
+                "key": [{"degree": degree, "nodes": int(count), "colour": F.colour_of(degree)} for degree, count in enumerate(counts) if count]}
     return _kept(_GRAPHS, key, lay)
+
+
+def surface(saved: dict, n: int, key: tuple) -> dict:
+    from graph_scale_dynamics.research import closed_sheets
+    return _kept(_SURFACES, key, lambda: sheets_of(closed_sheets.pieces(int(n), saved["edges"])))
 
 
 def sheets_of(pieces: list[dict]) -> dict:
@@ -208,7 +212,8 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> 
     sweep = saved["moves"] // n
     out["saved"] = {"at": saved["at"], "moves": saved["moves"], "sweeps": sweep, "seconds": round(saved["seconds"], 1), "energy": saved["energy"], "h": saved["energy"] / n, "above": None if lowest is None else saved["energy"] / n - lowest,
                     "edges": len(saved["edges"]), "mean_degree": 2.0 * len(saved["edges"]) / n, "graph": saved["graph"], "video": films.attempt_id(law, n, str(run["start"]), int(run["seed"]), sweep)}
-    out["graph"] = dict(drawn(saved, n, (run["job_id"], saved["graph"])), edges=saved["edges"]) if n <= DRAWN_TO else {"too_large": TOO_LARGE}
+    key = (run["job_id"], saved["graph"])
+    out["graph"] = dict(dict(drawn(saved, n, key), edges=saved["edges"]) if n <= DRAWN_TO else {"too_large": TOO_LARGE}, sheets=surface(saved, n, key))
     return dict(out, curves=curves(saved["trajectory"], n, saved), looks=looks_of(saved, spec))
 
 
@@ -221,4 +226,4 @@ def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = Non
     return dict(found, said=f"a video of the run as far as sweep {found['sweep']:,} is asked for; the run goes on" if found["asked"] else f"the video as far as sweep {found['sweep']:,} is there already, or on its way: the run has saved nothing since")
 
 
-__all__ = ["CONTRACT", "DRAWN_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "drawn", "holding", "looks_of", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "videos_of"]
+__all__ = ["CONTRACT", "DRAWN_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "drawn", "holding", "looks_of", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "surface", "videos_of"]

@@ -62,15 +62,15 @@ def test_a_dex_read_in_after_another_keeps_its_own_mode_and_neither_is_judged_by
             "the list says how many of a dex's laws carry their reading, so its price can say how it is read")
         held = dex_check.in_hand(repo, focus.load(repo))
         assert held is not None and held["bundle"] == D.name_of(first) and dex_check.NEXT_DEX in held["why"]
-        assert D.absorb(repo, folder) == [], "a dex put into the folder while another is in hand waits there"
-        assert D.name_of(second) not in {str(r["bundle"]) for r in study_seed.records(focus.load(repo))}
+        assert [one["bundle"] for one in D.absorb(repo, folder)] == [D.name_of(second)], "a dex put into the folder while another is in hand is read in at once"
+        assert D.name_of(second) in {str(r["bundle"]) for r in study_seed.records(focus.load(repo))}
         state = focus.load(repo)
         state.setdefault(dex_check.STATE, {}).setdefault("laws", {}).update(
             {law: {"verdict": zone_choice.CARRIED, "at": "2026-12-09T09:30:00Z"} for law in (a1, a2)})
         state[register.KEY].pop("sample", None)
         focus.save(repo, state)
-        assert dex_check.in_hand(repo, focus.load(repo)) is None, "the first dex's check has ended"
-        assert [one["bundle"] for one in D.absorb(repo, folder)] == [D.name_of(second)]
+        assert dex_check.in_hand(repo, focus.load(repo))["bundle"] == D.name_of(second), "the first dex's check has ended, the second's has not"
+        assert D.absorb(repo, folder) == []
         state = focus.load(repo)
         assert register.modes(state) == {D.name_of(first): register.AS_RECORDED, D.name_of(second): register.PRIOR}, (
             "the second dex read in leaves the first's mode as it was")

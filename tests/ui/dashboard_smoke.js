@@ -4352,17 +4352,17 @@ check('1026, 1109: the Dex page prices reading each dex again, short, and upload
   if (html.includes('how the dex was read in: unverified prior')) throw new Error('two dexes are never said as one mode, the last one read');
 });
 
-check('1027, 1109: while a dex is in hand the register says so once, and a dex waiting in the folder says what it waits on', () => {
+check('1027, 1109: while a dex is in hand the register says so once, and a dex put in meanwhile says that it goes first', () => {
   const map = sandbox.GSD_MAP;
   const held = { bundle: 'dex_190_2026-12-09T07-20-07Z', judged: 40, laws: 106, left: 66,
-                 why: 'dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; another dex is read in once the check of the one before it has ended' };
+                 why: 'dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged; a dex put in meanwhile is read in at once and its laws go first; this one goes on after it' };
   const waiting = { name: 'dex_187_2026-12-06T21-43-59Z.zip', kind: 'archive', bytes: 6153449, readable: true, bundle: 'dex_187_2026-12-06T21-43-59Z',
     study: '187', build: 969, built_utc: '2026-12-06T21:43:56Z', laws: 376, scoring: 0, prior: 376, part: 'dex', regions: 0, science_same: true, science_differ: [], in_folder: true, seeded: null };
   const page = Object.assign({}, FOCUS_PAGE, { imports: { contract: 'gsd-imports-2', folder: '/data/projects/GSD/191/main/import', exists: true, level: 16384, workers: 16,
     in_hand: held, bundles: [waiting] } });
   map.render(page);
   const html = getElementById('mapSeed').innerHTML, dex = getElementById('mapDex').innerHTML;
-  if (!html.includes('waits: read in once dex_190_2026-12-09T07-20-07Z has been checked')) throw new Error(`the waiting dex does not say what it waits on: ${html.slice(0, 1800)}`);
+  if (!html.includes('read in at the next look: its laws go before those of dex_190_2026-12-09T07-20-07Z')) throw new Error(`the later dex does not say that it goes first: ${html.slice(0, 1800)}`);
   if (!dex.includes('<th>import</th>') || !dex.includes('dex_190_2026-12-09T07-20-07Z is being verified: 40 of 106 of its laws judged')) throw new Error(`the register does not say what is in hand: ${dex.slice(0, 1800)}`);
   if (html.includes('a dex is in hand') || html.includes('id=mapInHand')) throw new Error('1109: what is in hand is said once, in the register, not again in the import box');
 });
