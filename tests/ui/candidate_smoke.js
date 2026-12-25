@@ -1871,8 +1871,11 @@ async function pageChecks() {
   if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ do: 'film', law: id, n: 4096, start: 'bcc', seed: 8 })) throw new Error(`1145: one press on a seed queues that seed: ${JSON.stringify(posted[posted.length - 1])}`);
   const drawnSeeds = placePayload.films.seeds;
   placePayload.films.seeds = [...drawnSeeds, ...[20, 21, 22].map((number) => seed(4096, 'bcc', number)), ...[1, 2, 3].map((number) => seed(4096, 'empty', number))];
-  const many = nodesWhere(await filmPage(), (n) => hasClass(n, 'videos-none-start') && n.tagName === 'DETAILS');
-  if (many.length !== 1 || many[0].attributes['data-start'] !== 'bcc' || !String(many[0].children[0].textContent).includes('bcc: 4 seeds')) throw new Error(`1150: more than three seeds of a start without a video are a number to open, not a row of buttons: ${many.map((n) => n.textContent).join('|')}`);
+  const lines = nodesWhere(nodesWhere(await filmPage(), (n) => (n.attributes || {})['data-videos-n'] === '4096')[0], (n) => hasClass(n, 'videos-none-start'));
+  if (lines.map((n) => `${n.attributes['data-start']} ${seedButtons(n).length}`).join('|') !== 'empty 4|given 1|bcc 5' || lines.some((n) => n.tagName !== 'DIV')) throw new Error(`1154: each start has a line of its own, from empty on, with all of its seeds: ${lines.map((n) => n.textContent).join('|')}`);
+  placePayload.films.seeds = [...drawnSeeds, ...Array.from({ length: 40 }, (_v, at) => seed(4096, 'bcc', 100 + at))];
+  const long = nodesWhere(await filmPage(), (n) => n.tagName === 'DETAILS' && String((n.attributes || {})['data-key']).startsWith('more-'));
+  if (long.length !== 1 || !String(long[0].children[0].textContent).includes('and 18 more') || seedButtons(long[0]).length !== 18) throw new Error(`1154: only a line of more than 24 seeds keeps the rest behind a number: ${long.map((n) => n.textContent).join('|')}`);
   placePayload.films.seeds = drawnSeeds;
   filmed = await filmPage();
   byId(filmed, 'videosFold').onclick();

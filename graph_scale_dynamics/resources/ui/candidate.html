@@ -75,7 +75,7 @@ function placeWindowWords(w){ if(!w) return '';
 function placeMemoryWords(m){ if(!m) return 'no peak recorded for its seeds here';
   if(!m.priced) return `from the smallest to the largest peak of its ${m.seeds} seed${m.seeds===1?'':'s'} here, the same seeds as its time; a typical seed ${placeBytes(m.typical)}`;
   return `priced from every size it ran, N=${placeNumber(m.from[0])} to ${placeNumber(m.from[1])}: its smallest seed at N=${placeNumber(m.from[1])} grown as N^${(+m.growth[0]).toFixed(2)}, the least its memory grew between two of those sizes, its largest as N^${(+m.growth[1]).toFixed(2)}, the most (each held between N and N squared); a typical seed ${placeBytes(m.typical)}`; }
-const PLACE_FOLD_KEY='gsd-law-place', VIDEOS_FOLD_KEY='gsd-law-videos', PRESS_REFUSED=new Map();
+const PLACE_FOLD_KEY='gsd-law-place', VIDEOS_FOLD_KEY='gsd-law-videos', VIDEOS_SIZES_KEY='gsd-law-videos-sizes', SEEDS_A_LINE=24, PRESS_REFUSED=new Map();
 let VIDEOS_OPEN=null;
 const STARTS_OFF_KEY='gsd-law-starts-off', STARTS_OFF=new Set((()=>{ try{ return JSON.parse(localStorage.getItem(STARTS_OFF_KEY)||'[]'); }catch(_e){ return []; } })());
 let STARTS_SHOWN_OFF=[];
@@ -214,6 +214,9 @@ function videoAgain(event){ const v=event.target, tries=VIDEO_TRIES.get(v)||0; i
 try{ document.addEventListener('error',videoAgain,true); }catch(_e){}
 function videosPlay(){ const S=window.GSD_SYSTEM, group=document.querySelector('.videos-all'); if(!group) return; if(videosPlaying()) group.querySelectorAll('video').forEach(v=>v.pause()); else S.playTogether(group); }
 function videosLeft(films){ const waits=films.filter(f=>!f.its_run_ends_first).map(f=>(f.status==='running'?(f.left||{}).left_seconds:(f.waits||{}).left_seconds)); return !waits.length||waits.some(s=>s==null)?null:Math.max(...waits.map(Number)); }
+let VIDEOS_FOLDED=null;
+function videosFolded(){ if(!VIDEOS_FOLDED){ let held=[]; try{ held=JSON.parse(localStorage.getItem(VIDEOS_SIZES_KEY)||'[]'); }catch(_e){ held=[]; } VIDEOS_FOLDED=new Set((Array.isArray(held)?held:[]).map(Number)); } return VIDEOS_FOLDED; }
+function videosFoldSize(n){ const held=videosFolded(); if(!held.delete(+n)) held.add(+n); try{ localStorage.setItem(VIDEOS_SIZES_KEY,JSON.stringify([...held])); }catch(_e){ return; } }
 function videosBox(p,law,{ask,redraw}){
   const f=p.films||{}, by=new Map((f.films||[]).map(x=>[x.attempt,x])), kept=(f.kept||[]).map(x=>Object.assign({law},x));
   const seeds=(f.seeds||[]).map(s=>{ const film=by.get(s.attempt), going=film&&['running','submitted'].includes(film.status)?film:null; return Object.assign({},s,{film:going,status:going?going.status:s.status}); });
@@ -246,13 +249,19 @@ function videosBox(p,law,{ask,redraw}){
   const inOrder=(a,b)=>startRank(a.start)-startRank(b.start)||a.seed-b.seed||(a.sweep||0)-(b.sweep||0), sizes=[...new Set([...kept,...seeds].map(x=>+x.n))].sort((a,b)=>a-b);
   const all=el('div',{class:'cls-films videos-all'}); box.append(all);
   sizes.forEach(n=>{ const here=kept.filter(x=>+x.n===n).sort(inOrder), ours=seeds.filter(s=>+s.n===n).sort(inOrder), made=making.filter(s=>+s.n===n).sort(inOrder), rest=[...ours.filter(s=>missing(s)&&s.status!=='running'),...early.filter(s=>+s.n===n&&s.status==='submitted')].sort(inOrder), some=ours.filter(owed).length;
-    const line=el('div',{class:'videos-size-head'},el('b',{},`N=${placeNumber(n)}`),el('span',{class:'muted'},`${ours.filter(s=>s.made).length} of ${ours.length}`));
-    if(sizes.length>1&&some) line.append(press(`all:${n}`,`\u25b7 all ${some}`,`make a video of every seed at N=${placeNumber(n)} that has none yet`,{every_seed:true,law,n},false,{class:'seed-more every-start'}));
+    const coming=waiting.filter(s=>+s.n===n).length, there=new Set(ours.filter(s=>s.made||s.status).map(s=>s.start)), without=new Set(ours.filter(s=>owed(s)&&!there.has(s.start)).map(s=>s.start)).size, shut=videosFolded().has(n), at=`N=${placeNumber(n)}`;
+    const turn=el('button',{type:'button',class:'place-fold','data-videos-size-fold':String(n),'aria-expanded':shut?'false':'true',title:`${shut?'show':'fold away'} the videos and seeds at ${at}; the page remembers it`},shut?'\u25b8':'\u25be'); turn.onclick=()=>{ videosFoldSize(n); redraw(); };
+    const line=el('div',{class:'videos-size-head'},turn,el('b',{},at),el('span',{class:'muted'},[`${ours.filter(s=>s.made).length} of ${ours.length}`,made.length?`${made.length} being made`:null,coming?`${coming} waiting`:null].filter(Boolean).join(' \u00b7 ')));
+    const small={class:'seed-more videos-press'};
+    if(without) line.append(press(`each:${n}`,'\u25b7 1 for each',`one video for each start at ${at} that has none yet: ${without}. Of a run that has settled, where a start has one`,{every_seed:true,each:true,law,n},false,small));
+    if(sizes.length>1&&some) line.append(press(`all:${n}`,`\u25b7 all ${some}`,`make a video of every seed at ${at} that has none yet`,{every_seed:true,law,n},false,small));
+    if(sizes.length>1&&made.length+coming) line.append(press(`stop:${n}`,`\u00d7 cancel all ${made.length+coming}`,`cancel every video at ${at} that is not made yet, those being made too: each can be asked for again`,{cancel:true,law,n},false,{class:'seed-more videos-press videos-stop'}));
     const size=el('div',{class:'videos-size','data-key':`videos-${n}`,'data-videos-n':String(n)},line);
+    if(shut){ all.append(size); return; }
     if(here.length||made.length) size.append(el('div',{class:'videos-tiles'},...here.map(videoTile),...made.map(tileOf)));
     const starts=[...new Set(rest.map(s=>s.start))];
-    const seedsOf=start=>{ const own=rest.filter(s=>s.start===start), on=own.filter(s=>s.status||s.failed||s.job), quiet=own.filter(s=>!on.includes(s)), folded=quiet.length>SEEDS_DRAWN;
-      return el(folded?'details':'span',{class:'videos-none-start','data-start':start},...(folded?[el('summary',{title:`${placeNumber(quiet.length)} seeds of ${sizeName(start)} have no video: open to ask for one of them`},startSwatch(start),`${sizeName(start)}: ${placeNumber(quiet.length)} seeds`)]:[startSwatch(start),el('span',{class:'muted'},`${sizeName(start)} seed`)]),...[...on,...quiet].sort(inOrder).flatMap(chipsOf)); };
+    const seedsOf=start=>{ const own=rest.filter(s=>s.start===start).sort(inOrder), more=own.slice(SEEDS_A_LINE);
+      return el('div',{class:'videos-none-start','data-start':start},el('span',{class:'videos-start-name'},startSwatch(start),el('span',{class:'muted'},sizeName(start))),el('span',{class:'videos-start-seeds'},...own.slice(0,SEEDS_A_LINE).flatMap(chipsOf),...(more.length?[el('details',{'data-key':`more-${n}-${start}`},el('summary',{title:`the other seeds of ${sizeName(start)} without a video`},`and ${placeNumber(more.length)} more`),...more.flatMap(chipsOf))]:[]))); };
     if(starts.length) size.append(el('div',{class:'videos-none'},...starts.map(seedsOf)));
     all.append(size); });
   return box; }
