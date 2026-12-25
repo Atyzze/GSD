@@ -4,7 +4,7 @@
   const START_NAME={empty:'empty',given:'random',square:'square',triangular:'triangular',cubic:'cubic',bcc:'bcc',fcc:'fcc',tesseract:'tesseract'};
   const PROBES=[['mean_degree','degree'],['d_s','d_s'],['d_V','d_V'],['d_B','d_B'],['d_w','d_w'],['giant_fraction','giant']];
   const FILMS_EVERY_MS=10000;
-  const num=v=>Number(v).toLocaleString('en-US');
+  const num=v=>Number(v).toLocaleString('en-US'),lawsOf=n=>`${num(n)} law${+n===1?'':'s'}`;
   const fix=(v,d=2)=>v==null||!isFinite(+v)?'':(+v).toFixed(d);
   const wordClass=w=>'cls-w-'+String(w||'unread').replace(/[^a-z]+/g,'-');
   let list=null,page=null,films=null,find='',progress=null,said='',pressing=false;
@@ -128,10 +128,10 @@
     if(!c)return `<div class=empty>${(p.dexes||[]).length?'the dex is being read in':'no dex is being checked: put one in the watched folder'}</div>`;
     const bad=c.differ||[],match=`<b>${num(c.matching)}</b> match their record so far, ${bad.length?`<b class=bad>${num(bad.length)} differ</b>: ${bad.slice(0,5).map(lawLink).join(', ')}${bad.length>5?` and ${num(bad.length-5)} more`:''}`:'none differ'}`;
     if(c.ended&&!c.laws)return '<div class=empty>no law of these dexes is run again: their laws are archived</div>';
-    if(c.ended)return `<div><b>${num(c.laws)} laws are checked to ${to}</b>${c.ended_utc?`, done ${esc(window.GSD_MAP.dayClock(c.ended_utc))}`:''}: ${match.replace(' so far','')}.</div>${bar(1)}`;
+    if(c.ended)return `<div><b>${lawsOf(c.laws)} ${+c.laws===1?'is':'are'} checked to ${to}</b>${c.ended_utc?`, done ${esc(window.GSD_MAP.dayClock(c.ended_utc))}`:''}: ${match.replace(' so far','')}.</div>${bar(1)}`;
     const now=c.now,next=c.next,whole=c.whole;
-    const at=now?`N=${num(now.n)} is running and <b>${num(now.laws)} of ${num(now.of)}</b> laws are through it`:'its first runs are being queued';
-    return `<div><b>${num(c.laws)} laws are being checked to ${to}</b>: ${at}.</div>${bar(c.share,true)}<div class=dxp-share>${num(Math.floor(1000*(c.share||0))/10)}% of the work; ${match}.</div>`
+    const at=now?`N=${num(now.n)} is running and <b>${num(now.laws)} of ${num(now.of)}</b> law${+now.of===1?' is':'s are'} through it`:'its first runs are being queued';
+    return `<div><b>${lawsOf(c.laws)} ${+c.laws===1?'is':'are'} being checked to ${to}</b>: ${at}.</div>${bar(c.share,true)}<div class=dxp-share>${num(Math.floor(1000*(c.share||0))/10)}% of the work; ${match}.</div>`
       +(whole?`<table class="cls-table dxp-times"><thead><tr><th></th><th>time left</th><th title="nine in ten times told on dex 195 fell inside the range that was told with them">between</th><th>done about</th></tr></thead><tbody>${timeRow(`this size, N=${num(now.n)}`,now.left_seconds,now.between_seconds,now.ends_utc)}${next?timeRow(`the next, N=${num(next.n)}`,next.left_seconds,next.between_seconds,next.ends_utc):''}${timeRow('all of it',whole.left_seconds,whole.between_seconds,whole.ends_utc)}</tbody></table>`:'')
       +window.GSD_MAP.warnLine({sizes:now?[now]:[],quiet:c.quiet})}
   function largerHtml(p){
@@ -141,7 +141,7 @@
     return `<h3 title="${esc(p.words||'')}">Check further <span class=muted>a size opens once every law is through the one below</span></h3>${more.map(row).join('')}${asked?`<div class=dxp-more><button type=button class=gsd-control data-dex-level="${p.first}"${pressing?' disabled':''}>stop at N=${num(p.first)}</button> runs under way finish, no larger one starts</div>`:''}`}
   function dexLine(d){
     const held=d.state==='being checked'||d.state==='checked';
-    const facts=held?[`<b>${num(d.laws)}</b> laws`,`${num(d.new)} new`,d.shared?`${num(d.shared)} another dex holds too`:'',d.state==='checked'?'all checked':`${num(d.compared||0)} compared so far`,d.differ?`<b class=bad>${num(d.differ)} differ</b>`:'',d.not_run?`${num(d.not_run)} archived, not run`:''].filter(Boolean).join(', '):`${esc(d.state)}${d.state==='being read in'&&d.bytes?`, ${num(Math.max(1,Math.round(d.bytes/1e6)))} MB`:''}${d.why?`: ${esc(d.why)}`:''}`;
+    const facts=held?[`<b>${num(d.laws)}</b> law${+d.laws===1?'':'s'}`,`${num(d.new)} new`,d.shared?`${num(d.shared)} another dex holds too`:'',d.state==='checked'?'all checked':`${num(d.compared||0)} compared so far`,d.differ?`<b class=bad>${num(d.differ)} differ</b>`:'',d.not_run?`${num(d.not_run)} archived, not run`:''].filter(Boolean).join(', '):`${esc(d.state)}${d.state==='being read in'&&d.bytes?`, ${num(Math.max(1,Math.round(d.bytes/1e6)))} MB`:''}${d.why?`: ${esc(d.why)}`:''}`;
     return `<div class=dxp-dex data-key="d${esc(d.name)}"><code>${esc(d.name)}</code> <span>${facts}${d.in_folder?'':held?' <span class=muted>(taken out of the folder)</span>':': taken out of the folder'}</span>${held?bar(d.share,d.state==='being checked'):''}</div>`}
   function renderProgress(){
     const host=document.getElementById('dexProgress'),box=document.getElementById('dexProgressBox');
@@ -160,6 +160,7 @@
     finally{pressing=false;renderProgress()}}
   async function refreshProgress(){
     refreshEven().catch(()=>{});
+    refreshSheets().catch(()=>{});
     refreshEdges().catch(()=>{});
     if(window.GSD_ACTIVE_PAGE!=='classes'||numberAsked()!=null||pressing)return renderProgress();
     progress=await SYS.getJson('/api/focus/dex-progress');renderProgress()}
@@ -193,6 +194,26 @@
   async function refreshEven(now=false){
     if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&(now||Date.now()-evenAt>=15000)){evenAt=Date.now();even=await SYS.getJson('/api/focus/own-films')}
     renderEven()}
+  let sheets=null,sheetsAt=0;
+  const SHEETS_SHOWN=40,SHEET_MANY={'torus':'tori','Klein bottle':'Klein bottles','sphere':'spheres','projective plane':'projective planes'};
+  function sheetChip(k){
+    const from=Object.entries(k.starts||{}).map(([s,n])=>`${START_NAME[s]||s} ${n}`).join(', '),steps=Object.entries(k.sizes||{}).sort((a,b)=>b[1]-a[1]).map(([said,n])=>`${n} of ${said}`).join('; ');
+    const name=k.kind==='apart'?`${num(k.runs)} as ${k.name}`:`${num(k.runs)} ${k.runs===1?k.name:SHEET_MANY[k.name]||k.name}`;
+    return `<span class="dex-chip good" data-surface="${esc(k.name)}" title="${esc(`from ${from}${steps?`; steps: ${steps}`:''}${k.betti?`; Betti numbers ${k.betti.join(' ')}`:''}`)}">${esc(name)}${k.faces==='triangles'?' of triangles':''}</span>`}
+  const ofRuns=pair=>pair?`<td class="${pair[0]?'':'muted'}">${num(pair[0])} of ${num(pair[1])}</td>`:'<td class=muted>\u2014</td>';
+  function renderSheets(){
+    const box=document.getElementById('dexSheetsBox'),host=document.getElementById('dexSheets'),count=document.getElementById('dexSheetsCount');
+    if(!box||!host)return;
+    box.hidden=numberAsked()!=null||!sheets||!sheets.asked;
+    if(box.hidden)return;
+    const laws=sheets.laws||[],shown=laws.slice(0,SHEETS_SHOWN);
+    if(count)count.textContent=laws.length?num(laws.length):'';
+    const row=l=>l.sizes.map((s,at)=>`<tr data-key="s${esc(l.law)}:${esc(s.n)}"><td>${at?'':lawLink(l.law)}</td><td>${num(s.n)}</td>${ofRuns((s.grown||{}).empty)}${ofRuns((s.grown||{}).given)}${ofRuns([s.closed,s.ended])}<td>${s.kinds.filter(k=>k.kind==='closed'||k.kind==='apart').map(sheetChip).join(' ')}</td></tr>`).join('');
+    const rest=[laws.length>shown.length?`and ${num(laws.length-shown.length)} more, not listed`:'',sheets.none?`of ${num(sheets.none)} other law${sheets.none===1?'':'s'} no run closed`:'',sheets.left?`${num(sheets.left)} ended runs still to be read`:''].filter(Boolean).join('; ');
+    SYS.patchHtml(host,`<div title="${esc(sheets.said||'')}">${laws.length?`<table class=cls-table><thead><tr><th>law</th><th>N</th><th title="runs that began with no links and ended closed">from empty</th><th title="runs that began with links at random and ended closed">from random</th><th title="ended runs that are closed, from every start">all starts</th><th>what they are</th></tr></thead><tbody>${shown.map(row).join('')}</tbody></table>`:'<div class=empty>no ended run has closed up yet</div>'}${rest?`<div class=muted>${esc(rest)}.</div>`:''}</div>`)}
+  async function refreshSheets(){
+    if(window.GSD_ACTIVE_PAGE==='classes'&&numberAsked()==null&&Date.now()-sheetsAt>=(sheets&&sheets.left?2000:sheets&&!sheets.asked?300000:20000)){sheetsAt=Date.now();sheets=await SYS.getJson('/api/focus/surfaces')}
+    renderSheets()}
   let edges=null,edgesAt=0;
   const about=v=>v==null?'':String(+(+v).toPrecision(4)),AXIS_NAME={degree_anchor:'degree anchor','degree_anchor degree':'degree it asks for',induced_square_count:'induced squares',square_edge_overlap:'square overlap',beta:'beta (colder is higher)','additions among in and out':'additions among in and out'};
   const axisName=a=>AXIS_NAME[a]||String(a).replace(/_/g,' '),valuesOf=v=>Object.entries(v||{}).map(([k,x])=>`${esc(axisName(k))} ${esc(about(x))}`).join(', ')||'as drawn';
@@ -206,7 +227,7 @@
     const rows=Object.entries(l.edges||{}).map(([axis,e])=>{const sides=[e.down,e.up];if(+e.own<0)sides.reverse();return `<tr data-key="g${esc(l.law)}:${esc(l.n)}:${esc(axis)}"><td>${esc(axisName(axis))}</td>${edgeCell(sides[0])}<td>${esc(about(e.own))}</td>${edgeCell(sides[1])}</tr>`}).join('');
     const b=l.best,d=l.drawn,gain=b&&d&&b.slow_sweep&&d.slow_sweep?d.slow_sweep/b.slow_sweep:null;
     const fast=b&&b.law!==l.law?`<div>Fastest so far: ${lawLink(b.law)}, ${valuesOf(b.values)}: ${sweepsOf(b)} for its slowest quarter of seeds, ${sweepsOf(d)} as drawn${gain?`, <b>${num(Math.round(10*gain)/10)} times sooner</b>`:''}.</div>`:l.phase==='done'&&l.n===64?'<div>No law between the edges is faster by a fifth.</div>':'';
-    return `<div data-key="l${esc(l.law)}:${esc(l.n)}"><div>${lawLink(l.law)} at N=${num(l.n)}: ${l.word?`<b>${esc(l.word)}</b>, ${num(Math.round(100*(l.share||0)))}% of its seeds`:'its own seeds run first'}. <span class=muted>${l.phase==='done'?'Done':`Now: ${esc(l.phase)}`}; ${num(l.laws)} laws tried, ${num(l.done||0)} of ${num(l.runs||0)} runs in${l.given_up?`, ${num(l.given_up)} of them left early`:''}.</span></div>`
+    return `<div data-key="l${esc(l.law)}:${esc(l.n)}"><div>${lawLink(l.law)} at N=${num(l.n)}: ${l.word?`<b>${esc(l.word)}</b>, ${num(Math.round(100*(l.share||0)))}% of its seeds`:'its own seeds run first'}. <span class=muted>${l.phase==='done'?'Done':`Now: ${esc(l.phase)}`}; ${lawsOf(l.laws)} tried, ${num(l.done||0)} of ${num(l.runs||0)} runs in${l.given_up?`, ${num(l.given_up)} of them left early`:''}.</span></div>`
       +(rows?`<table class=cls-table><thead><tr><th>parameter</th><th>lost below</th><th>as drawn</th><th>lost above</th></tr></thead><tbody>${rows}</tbody></table>`:'')+fast+'</div>'}
   function renderEdges(){
     const box=document.getElementById('dexEdgesBox'),host=document.getElementById('dexEdges');
