@@ -80,7 +80,7 @@ def pairs(edges) -> list[tuple[int, int]]:
 
 def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, points, stop_file, enforce_limits, arm, work_room=None, work_weights=None):
     n, spec, key = int(ctx.n), ctx.candidate_spec, P.key_of(rng)
-    course = P.Course(ctx, phase.runner, held["trajectory"], stop_file)
+    course, clock = P.Course(ctx, phase.runner, held["trajectory"], stop_file), time.process_time()
     energy, last, peak = held["energy"], int(stands["last"]), held["peak"]
     cap = math.floor(float(ctx.mean_degree_cap) * n / 2.0) if enforce_limits and ctx.mean_degree_cap is not None else None
     listed = pairs(held["state"].edge_list)
@@ -142,6 +142,7 @@ def stretch(phase, part: dict, stands: dict, *, ctx, rng, held, from_, at, to, p
     held["spent"] = held["spent"] if work_room is None else spent(kept["move"])
     whole.counted(part, stands["shares"], stands["look"], at, done)
     now = set(kept["edges"])
+    P.SPENT.went(P.NAMES[D.CONTRACT], n, at, done, whole.changes, time.process_time() - clock)
     held.update(state=course.state(kept["edges"], held["state"]), energy=kept["energy"], attempted=attempted, proposed=proposed, accepted=accepted, peak=kept["peak"],
                 late_change=None if reference is None else {"contract": E.LATE_CHANGE_CONTRACT, "from_move": int(late_from), "added": sorted(now - reference), "removed": sorted(reference - now)})
     return ended, dict(stands, at=done, last=kept["last"]), ended is None and done < to
