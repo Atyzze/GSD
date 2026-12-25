@@ -18,16 +18,20 @@ SAID = ("one law of GSD, whole: its terms, their weights and how it moves, and t
         "page to start from it")
 
 
+def named(payload: dict) -> dict:
+    law = payload["candidate"]
+    return {"law": law["candidate_id"], "label": law_code.short(law["candidate_id"]), "formula": law["law"]}
+
+
 def makeup(payload: dict) -> dict:
-    law, made = payload["candidate"], payload["reproduction"]
+    made = payload["reproduction"]
     study = (((made.get("campaign") or {}).get("spec") or {}).get("study_design") or {}).get("study")
-    row = {"law": law["candidate_id"], "label": law_code.short(law["candidate_id"]), "formula": law["law"],
-           "spec": law["spec"], "dynamics_in_full": payload["law_dynamics"]}
-    return dict(hand_fed.file_of([row], SAID), made_with={"study": study, **{key: made.get(key) for key in MADE_WITH}})
+    return {**named(payload), "said": SAID, "spec": payload["candidate"]["spec"], "dynamics_in_full": payload["law_dynamics"],
+            "made_with": {"study": study, **{key: made.get(key) for key in MADE_WITH}}, "contract": hand_fed.CONTRACT}
 
 
 def history(payload: dict) -> dict:
-    return {"capsule_contract": HISTORY_CONTRACT, "exported_utc": clock.utc_text(),
+    return {**named(payload), "capsule_contract": HISTORY_CONTRACT, "exported_utc": clock.utc_text(),
             **{key: payload.get(key) for key in HISTORY_KEYS}}
 
 
@@ -41,4 +45,4 @@ def answer(handler, payload: dict):
     return handler._json(dict(payload, law_file=written(makeup(payload))))
 
 
-__all__ = ["HISTORY", "HISTORY_CONTRACT", "HISTORY_KEYS", "MADE_WITH", "SAID", "answer", "history", "makeup", "written"]
+__all__ = ["HISTORY", "HISTORY_CONTRACT", "HISTORY_KEYS", "MADE_WITH", "SAID", "answer", "history", "makeup", "named", "written"]

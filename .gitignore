@@ -27,9 +27,11 @@ instance/
 # The films a folder makes (1121): each kept as video/<law>_N<n>_<start>_seed<seed>.mp4 beside var/, the folder's own.
 video/
 # The folder a study bundle is put into to seed a study from it (869): the operator's files, never the build's;
-# its README ships so a folder unpacked fresh has it before its first start (888).
+# its README ships so a folder unpacked fresh has it before its first start (888). finds/ ships too: the laws found that
+# deserve a place of their own, in a folder below so that none is read until it is copied up.
 import/*
 !import/README.md
+!import/finds/
 # The PostgreSQL slice tests' own folders (`tests/integration/test_postgres_native.py`, `test_operator_path.py`),
 # removed when they pass, and tools/study_twice.py's two folders, removed when it ends.
 .pytest_slice_var_*/

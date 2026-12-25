@@ -61,11 +61,10 @@ def test_a_law_s_page_holds_its_makeup_and_nothing_of_its_runs(served, tmp_path)
     assert status == 200 and page["reproduction"]["execution_history"], "the law has runs the file could tell of"
     text = page["law_file"]
     file = json.loads(text)
-    assert sorted(file) == ["contract", "laws", "made_with", "said"] and file["contract"] == hand_fed.CONTRACT
-    law = file["laws"][0]
-    assert sorted(law) == ["dynamics_in_full", "formula", "label", "law", "spec"] and len(file["laws"]) == 1
-    assert law["spec"] == _law()["spec"] and dsl.fingerprint(law["spec"]) == law["law"] == BABE
-    assert law["dynamics_in_full"]["temperature"] == 0.25 and file["made_with"]["study"] == STUDY
+    assert list(file) == ["law", "label", "formula", "said", "spec", "dynamics_in_full", "made_with", "contract"]
+    assert text.split("\n")[1] == f'  "law": "{BABE}",', "who opens the file reads the law's whole hash first"
+    assert file["spec"] == _law()["spec"] and dsl.fingerprint(file["spec"]) == BABE and file["contract"] == hand_fed.CONTRACT
+    assert file["dynamics_in_full"]["temperature"] == 0.25 and file["made_with"]["study"] == STUDY
     assert all(file["made_with"].values()), file["made_with"]
     assert "job_id" not in text and "attempt" not in text and len(text) < 4096 and text.count("\n") > 40, (
         "short enough to read, one thing a line")
@@ -92,7 +91,8 @@ def test_the_history_is_the_old_file_whole_and_its_numbers_are_the_folder_s_own(
     from graph_scale_dynamics.operations import hand_fed
     from graph_scale_dynamics.scheduling.provenance import provenance_mismatches
     status, found, _ = ask(served.web, f"/api/campaign/{served.campaign}/candidate/{BABE}?file=history")
-    assert status == 200 and sorted(found) == sorted([
+    assert status == 200 and list(found)[:3] == ["law", "label", "formula"] and found["law"] == BABE, "its hash first here too"
+    assert sorted(list(found)[3:]) == sorted([
         "capsule_contract", "exported_utc", "reproduction", "candidate", "law_dynamics", "campaign", "four_rung_phenotype",
         "locality_audit", "rungs", "equilibration", "transitions", "engine_decisions", "proposal_assessments", "measurements",
         "provenance", "compute", "active_work"]), "every part the page's one file had before there were two"
