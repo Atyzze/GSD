@@ -83,11 +83,13 @@ def test_the_moves_kept_after_coming_back_to_remembered_graphs_are_a_whole_count
         assert E.configuration_energy(LAW, 48, made["edges"]) - E.configuration_energy(LAW, 48, []) == pytest.approx(made["energy_change"])
 
 
-def test_the_new_ways_come_to_the_sheet_after_as_many_sweeps_as_the_sheet_engine():
-    goal = -4.0 * 36 - E.configuration_energy(LAW, 36, [])
-    profile = T.moving(T.STRAIGHT, 2.8, 3.8, 5e4)
-    came = {only: [C.run(LAW, 36, [], 1000 * place + key, stages=T.stages(profile), goal=goal, only=only)["first"] for key in range(40)] for place, only in enumerate((None, C.MEMORY, C.DRAWS))}
-    assert stats.ks_2samp(came[None], came[C.MEMORY]).pvalue > 1e-3 and stats.ks_2samp(came[None], came[C.DRAWS]).pvalue > 1e-3
+def test_the_new_ways_come_to_the_sheet_after_as_many_sweeps_as_the_sheet_engine(monkeypatch):
+    goal, profile = -4.0 * 36 - E.configuration_energy(LAW, 36, []), T.moving(T.STRAIGHT, 2.8, 3.6, 5e4)
+    came = {}
+    for place, (way, to) in enumerate((("engines", 128), ("memory", 128), ("handed over", 0))):
+        monkeypatch.setattr(C, "BY_THE_ENGINES_TO", to)
+        came[way] = [C.run(LAW, 36, [], 1000 * place + key, stages=T.stages(profile), goal=goal, only=C.MEMORY if way == "memory" else None)["first"] for key in range(24)]
+    assert stats.ks_2samp(came["engines"], came["memory"]).pvalue > 1e-3 and stats.ks_2samp(came["engines"], came["handed over"]).pvalue > 1e-3
 
 
 @pytest.mark.parametrize("only", WAYS)

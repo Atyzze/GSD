@@ -139,4 +139,5 @@ def test_the_queue_goes_from_a_law_s_file_to_its_card_and_goes_on_after_a_stop(t
     for held in (size, again["sizes"][0]):
         for found in (*held["walk"].values(), *held["sure"].values()):
             found.pop("seconds")
-    assert drop(again["sizes"][0]) == drop(size) and len(S.kept(path)) == len(rows)
+    named = lambda held: {(row["arm"], row["seed"]) for row in held}
+    assert drop(again["sizes"][0]) == drop(size) and named(S.kept(path)) == named(rows)
