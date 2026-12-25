@@ -37,6 +37,25 @@ def test_the_cover_is_the_last_frame_and_no_picture_of_the_film_changes(tmp_path
     assert sorted(path.name for path in tmp_path.iterdir()) == ["a~b.mp4", "seen.png"], "nothing is left beside it"
 
 
+def _boxes(path) -> list[str]:
+    read, at, found = path.read_bytes(), 0, []
+    while at < len(read):
+        size = int.from_bytes(read[at:at + 4], "big")
+        size = int.from_bytes(read[at + 8:at + 16], "big") if size == 1 else size or len(read) - at
+        found.append(read[at + 4:at + 8].decode("latin-1"))
+        at += size
+    return found
+
+
+def test_a_film_s_index_stands_before_its_pictures_so_it_begins_before_its_end_has_come(tmp_path, monkeypatch):
+    monkeypatch.delenv("IMAGEIO_FFMPEG_EXE", raising=False)
+    film = _film(tmp_path / "a.mp4")
+    assert (made := _boxes(film)).index("mdat") < made.index("moov"), "as the package's own ffmpeg writes it"
+    F.cover(film)
+    boxes = _boxes(film)
+    assert boxes.index("moov") < boxes.index("mdat"), boxes
+
+
 def test_the_films_of_a_folder_get_their_covers_once_and_keep_their_order(tmp_path, capsys):
     films = [_film(tmp_path / name) for name in ("knot_d2.013_x.mp4", "y.mp4")]
     times = [film.stat().st_mtime for film in films]
