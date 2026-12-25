@@ -1785,14 +1785,13 @@ def is_dex_path(path: Path) -> bool:
 
 def absorb(repo, import_folder: Path | None, *, steady: set[str] | None = None, studies: bool = False,
            again: set[str] = frozenset()) -> list[dict]:
-    from graph_scale_dynamics.operations import dex_check, focus, hand_fed, imports, study_seed
+    from graph_scale_dynamics.operations import focus, imports, study_seed
     if import_folder is None or not Path(import_folder).is_dir():
         return []
     state = focus.load(repo)
     if state is None:
         return []
     known = {str(r.get("bundle")) for r in study_seed.records(state)} - set(again)
-    one_at_a_time, read = dex_check.first(state), False
     done = []
     for path in sorted(Path(import_folder).iterdir(), key=lambda p: p.name):
         if not (is_dex_path(path) or (studies and imports.is_bundle(path))) or name_of(path) in known:
@@ -1802,13 +1801,9 @@ def absorb(repo, import_folder: Path | None, *, steady: set[str] | None = None, 
         stamp = [path.stat().st_size, path.stat().st_mtime_ns]
         if _TRIED.get(str(path)) == stamp:
             continue
-        a_dex = not (path.is_file() and hand_fed.is_file(path))
-        if one_at_a_time and a_dex and (read or dex_check.in_hand(repo, state)):
-            continue
         _TRIED[str(path)] = stamp
         try:
             done.append(study_seed.seed(repo, path))
-            read = read or a_dex
         except ValueError as exc:
             done.append({"bundle": name_of(path), "refused": str(exc)[:300]})
     return done
