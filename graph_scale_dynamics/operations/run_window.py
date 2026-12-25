@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import functools
 import gzip
-import importlib
-import importlib.util
 import json
 import math
 import re
@@ -13,15 +11,13 @@ from pathlib import Path
 
 from graph_scale_dynamics.operations import next_decision
 
-CONTRACT = "gsd-run-window-2"
+CONTRACT = "gsd-run-window-3"
 AT_ONCE, EVERY_PAIR_TO, READ_TO = 1024, 4096, 65536
 POINTS = 320
 KEPT_STATES = 6
 RELAID_EVERY, BETTER_BY = 6, 0.97
-HOLDING = "graph_scale_dynamics.operations.held_runs"
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
-PRESSES = {"pause": (WAITS, RUNS_NOW), "go_on": (SAVING, PAUSED, ENDED), "end": (WAITS, RUNS_NOW, SAVING, PAUSED)}
-NOT_IN_THIS_BUILD = "one run cannot be paused or ended by itself in this build yet"
+START_NOW, STARTED_FROM = "start_now", (WAITS, SAVING, PAUSED, ENDED)
 DRAWING = "its graph is being drawn: some ten seconds at 4,096 nodes, a minute or two at 65,536"
 SAID = (f"a run under way as it was last saved: its graph laid out as a video lays it out (above {EVERY_PAIR_TO:,} nodes by the distances to some of its nodes, research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
@@ -60,10 +56,6 @@ def _kept(shelf: OrderedDict, key: tuple, read):
         while len(shelf) > KEPT_STATES:
             shelf.popitem(last=False)
     return found
-
-
-def holding():
-    return importlib.import_module(HOLDING) if importlib.util.find_spec(HOLDING) is not None else None
 
 
 def run_of(repo, job_id: str) -> dict:
@@ -381,25 +373,17 @@ def spent_on(repo, job_id: str, status: str) -> dict:
     return {"before": round(float(row["before"] or 0.0), 1), "since": row["since"] if status == "leased" else None}
 
 
-def state_of(repo, run: dict) -> str:
-    held = holding()
-    if held is not None:
-        return str(held.state_of(repo, run["job_id"]))
-    return {"leased": RUNS_NOW, "queued": WAITS}.get(str(run["status"]), ENDED if run["status"] == "cancelled" else OVER)
-
-
-def presses_of(repo, state: str) -> dict[str, dict]:
-    can = holding() is not None
-    return {press: {"shown": state in states, "why": None if can else NOT_IN_THIS_BUILD} for press, states in PRESSES.items()}
+def line_of(repo, job_id: str, state: str) -> dict:
+    from graph_scale_dynamics.operations import held_runs
+    found = held_runs.in_line(repo, job_id) if state == WAITS else None
+    return {"first": found is not None and not found["ahead"], "but": None if found is None else found["but"], START_NOW: state in STARTED_FROM and (found is None or found["ahead"] > 0)}
 
 
 def press(repo, body: dict) -> dict:
-    held, wanted = holding(), str(body.get("press") or "")
-    if wanted not in PRESSES:
-        raise ValueError(f"a run is told to {', '.join(PRESSES)}, not {wanted!r}")
-    if held is None:
-        raise ValueError(NOT_IN_THIS_BUILD)
-    return dict(getattr(held, wanted)(repo, str(body.get("job") or "")))
+    from graph_scale_dynamics.operations import held_runs
+    if body.get("press") != START_NOW:
+        raise ValueError(f"a run is told to {START_NOW}, not {str(body.get('press') or '')!r}")
+    return held_runs.start_now(repo, str(body.get("job") or ""))
 
 
 def videos_of(repo, run: dict, video: Path | None) -> dict:
@@ -413,16 +397,16 @@ def videos_of(repo, run: dict, video: Path | None) -> dict:
 
 
 def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None, have: str | None = None) -> dict:
-    from graph_scale_dynamics.operations import films, law_code, names
+    from graph_scale_dynamics.operations import films, held_runs, law_code, names
     from graph_scale_dynamics.research import degree_screen
     run = run_of(repo, job_id)
     law, n = str(run["candidate_id"]), int(run["n"])
     held = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (law,)).fetchone()
-    spec, state = json.loads(held["spec_json"]) if held is not None else {}, state_of(repo, run)
+    spec, state = json.loads(held["spec_json"]) if held is not None else {}, held_runs.state_of(repo, run["job_id"])
     saved = None if state == OVER else saved_of(blob_root, run["job_id"], n)
     lowest = degree_screen.floor_per_node(spec, n) if spec else None
     out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "spec": spec or None, "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
-           "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "presses": presses_of(repo, state),
+           "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "line": line_of(repo, run["job_id"], state),
            "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "decisions": None, "engines": None, "ended": None, "videos": videos_of(repo, run, video)}
     if state == OVER:
         return dict(out, **ended_as(repo, blob_root, run, spec))
@@ -444,4 +428,4 @@ def ask_for_video(repo, job_id: str, *, blob_root=None, video: Path | None = Non
     return dict(found, said=f"a video of the run as far as sweep {found['sweep']:,} is asked for; the run goes on" if found["asked"] else f"the video as far as sweep {found['sweep']:,} is there already, or on its way: the run has saved nothing since")
 
 
-__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "NOT_IN_THIS_BUILD", "PRESSES", "READ_TO", "SAID", "ask_for_video", "curves", "decisions_of", "drawn", "drawn_beside", "ended_as", "engines_of", "graph_of", "holding", "press", "presses_of", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "state_of", "studys_engine", "surface", "told_course", "videos_of", "worked_out"]
+__all__ = ["AT_ONCE", "CONTRACT", "DRAWING", "EVERY_PAIR_TO", "READ_TO", "SAID", "ask_for_video", "curves", "decisions_of", "drawn", "drawn_beside", "ended_as", "engines_of", "graph_of", "line_of", "press", "reading", "run_of", "saved_file", "saved_of", "sheets_of", "spent_on", "studys_engine", "surface", "told_course", "videos_of", "worked_out"]

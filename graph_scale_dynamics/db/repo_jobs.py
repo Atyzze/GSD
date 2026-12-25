@@ -467,6 +467,10 @@ class JobStore(HeldWork):
         return self._write("UPDATE jobs SET next_attempt_utc=NULL,updated_utc=? WHERE job_id=? AND status='queued'",
                            (utc_now(), str(job_id)))
 
+    def put_first(self, job_id: str, by: str) -> bool:
+        return self._write("UPDATE jobs SET requested_by=?,priority=n,next_attempt_utc=CASE WHEN status='queued' THEN NULL ELSE next_attempt_utc END,updated_utc=? "
+                           "WHERE job_id=? AND status IN ('queued','leased')", (str(by), utc_now(), str(job_id)))
+
     def end_run(self, job_id: str, *, reason: str) -> bool:
         with self.transaction():
             ended, _none = self._cancel_work("job_id=? AND kind='simulate'", (str(job_id),), reason=reason,
