@@ -17,4 +17,4 @@ The operator, 2026-12-25 17:56: on a desktop the videos of a law play all at onc
 
 ## Verification
 
-GATE_RESULT
+6181 passed in 2587.31s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.33s (0:03:03)
