@@ -110,6 +110,8 @@ async function main() {
     expect(await follows() === '{"scale":"plus_log_N","r":0.5934}' && await field('fourfold').inputValue() === '0.8226' && await bySizes() === 'N=64 \u03b2 3.24N=256 \u03b2 4.07N=1,024 \u03b2 4.89N=4,096 \u03b2 5.71', `its ratio is typed, and the beta of each size is told: ${await follows()}, ${await bySizes()}`);
     expect(await marked() === '64:3.24262 256:4.06525 1024:4.88788 4096:5.7105' && (await page.textContent('.law-tip b')).endsWith('at 256 dots') && await field('r').isVisible(), `the thermometer marks which way it goes: ${await marked()}`);
     expect(await named(nameOf(await draft())) && nameOf(await draft()) !== BASE, 'and it is another law, with a name of its own');
+    await field('r').fill('0.59340000000000001'); await page.waitForTimeout(120);
+    expect(await field('r').isVisible() && await follows() === '{"scale":"plus_log_N","r":0.5934}', 'a number longer than its field does not put the balloon away');
     await field('fourfold').fill('0.5');
     expect(await follows() === '{"scale":"plus_log_N","r":0.360674}' && await field('r').inputValue() === '0.360674', `or it is given for four times the nodes: ${await follows()}`);
     await field('r').fill('4');

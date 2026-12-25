@@ -54,6 +54,7 @@ def test_beta_is_the_one_it_names_at_256_nodes_and_follows_n_from_there(scale):
 def test_every_way_to_follow_n_is_a_law_and_a_function_of_its_own():
     laws = [dsl.normalize(_law(follows)) for follows in (None, COLDER, {"scale": "plus_log_N", "r": 0.6}, {"scale": "power", "p": 0.14}, {"scale": "log_N"})]
     assert len({dsl.fingerprint(law) for law in laws}) == len({equilibrium_identity(law)[0] for law in laws}) == len(laws)
+    assert dsl.dynamics_record(laws[1])["beta_scale"] == COLDER
     assert all(dsl.normalize(json.loads(json.dumps(law))) == law for law in laws)
     assert neighbourhood.signature(laws[0]) != neighbourhood.signature(laws[1]), "and it lies in no zone of the law it came from"
 
