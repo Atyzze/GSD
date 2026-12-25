@@ -1716,6 +1716,7 @@ async function pageChecks() {
   placePayload.given_start = 'random_mean_degree_11.443475';
   placePayload.runs.sizes[0].seeds.push({ start: 'bcc', seed: 8, state: 'waiting' });
   posted.length = 0;
+  placePayload.paper = { empty: { reason: 'a finite temperature', why: 'no face bounds the start', untouched: false } };
   placePayload.told = { said: 'told from the law alone', nearest: 9, starts: { empty: { word: 'dark', share: 0.7, certain: false, laws: [['e'.repeat(64), 'dark'], ['f'.repeat(64), 'dark'], ['9'.repeat(64), 'full']] },
     bcc: { word: 'kept', share: 1, certain: true } } };
   const settledWas = placePayload.settled;
@@ -1763,7 +1764,7 @@ async function pageChecks() {
   if (toldCells.map((n) => String(n.textContent)).join('|') !== 'dark 2 of 3, came a line|—|kept certain, as it came' || !hasClass(toldCells[0], 'warn') || !String(toldCells[2].attributes.title).includes('certain')) {
     throw new Error(`1140: how each start ends is told before it runs, beside how it came: ${toldCells.map((n) => String(n.textContent)).join('|')}`);
   }
-  placePayload.settled = settledWas; delete placePayload.told;
+  placePayload.settled = settledWas; delete placePayload.told; delete placePayload.paper;
   const plus = nodesWhere(uPlace, (n) => n.tagName === 'BUTTON' && n.attributes['data-start-more']);
   const offered = plus.map((n) => n.attributes['data-start-more']).join(' ');
   const UNIFIED_OFFERED = [64, 256, 1024, 4096, 16384].map((n) => `empty:${n} given:${n} bcc:${n}`).join(' ');
