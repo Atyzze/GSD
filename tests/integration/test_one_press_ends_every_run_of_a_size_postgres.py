@@ -101,12 +101,14 @@ def test_the_study_leaves_ended_runs_alone_and_a_press_takes_them_up_first_in_li
     assert state != "PARKED", "and the law is not put away for having no work"
     assert held_runs.waits_said(repo, home, law, repo.engine_decisions(home, law)) == "waits for a press on + or + all: its runs there were ended by hand"
 
+    repo.conn.execute("UPDATE jobs SET created_utc='2026-12-01T10:00:00Z' WHERE candidate_id=?", (law,))
     asked = focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": home, "n": 64, "count": 1})
     after = _runs(repo, law)
     back = [run for run in after.values() if run["status"] == "queued"]
     assert asked["queued"] == asked["taken_up"] == 8 and asked["said"].startswith("8 seeds taken up again at N=64")
     assert after.keys() == before.keys(), "the ended runs themselves, one of each start, and no new ones beside them"
     assert len({run["start"] for run in back}) == 8 and all(pressed.is_pressed(run) and run["error"] is None for run in back)
+    assert all(row["asked"] > "2026-12-02" for row in pressed.waiting(repo)), "their place in line is that of the press, not of the day they were made"
     first = repo.claim_job("worker-1", ("simulate",))
     assert first["candidate_id"] == law and {row["job_id"] for row in pressed.waiting(repo)} == {run["job_id"] for run in back} - {first["job_id"]}
     assert held_runs.waits_said(repo, home, law, repo.engine_decisions(home, law)) is None, "nothing waits for a press once some run"
@@ -154,3 +156,6 @@ def test_a_push_waits_at_a_size_whose_runs_were_ended_and_goes_on_once_they_are_
         push_ladder.tick(repo, force=True)
         assert not (push_ladder.rungs(repo, camp, law).get(n) or {}).get("queued"), "the push queues none of them again"
         assert focus.load(repo)[push_ladder.WAITS][law]["why"] == f"its runs at N={n:,} were ended by hand: + or + all takes them up again"
+    focus_route.act(repo, {"do": "more_seeds", "law": law, "campaign": camps["pushed"], "n": n, "count": 1})
+    push_ladder.tick(repo, force=True)
+    assert push_ladder.rungs(repo, camp, law)[n]["queued"] == 8 and "ended by hand" not in focus.load(repo)[push_ladder.WAITS][law]["why"]
