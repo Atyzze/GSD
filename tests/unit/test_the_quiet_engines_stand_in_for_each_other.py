@@ -64,6 +64,7 @@ def test_a_sheet_engine_that_makes_another_run_is_left_and_the_record_says_so(mo
             return dict(made, log=[*made["log"][:5], (when + 1, change, move), *made["log"][6:]])
         return dict(made, edges=made["edges"][1:]) if wrong == "edges" else dict(made, **wrong)
     monkeypatch.setattr(S, "run", broken)
+    monkeypatch.setattr(W, "MAKERS", (S,))
     known = Q.run(_spec(), 64, [], 3, moves_to=1e18, most=W.COMPARED, log=True)
     made = W.run(_spec(), 64, [], 3, moves_to=1e18, most=500, seconds=FOREVER, log=True)
     assert made["contract"] == Q.CONTRACT and made["log"] == known["log"] and "not the quiet engine's" in W.left()
@@ -75,6 +76,7 @@ def test_a_sheet_engine_that_makes_another_run_is_left_and_the_record_says_so(mo
 def test_where_the_sheet_engine_cannot_be_built_the_quiet_engine_makes_the_run(monkeypatch):
     def cannot(*_a, **_k):
         raise RuntimeError("the sheet engine did not compile")
+    monkeypatch.setattr(W, "MAKERS", (S,))
     monkeypatch.setattr(S, "covers", lambda spec, n: n <= S.LARGEST)
     monkeypatch.setattr(S, "run", cannot)
     monkeypatch.setattr(S, "chance", cannot)
@@ -84,6 +86,29 @@ def test_where_the_sheet_engine_cannot_be_built_the_quiet_engine_makes_the_run(m
 
 
 def test_a_processor_or_a_size_without_it_goes_on_as_before(monkeypatch):
+    monkeypatch.setattr(W, "MAKERS", (S,))
     assert W.of(_spec(), S.LARGEST + 1) is Q
     monkeypatch.setattr(S, "lacking", lambda *a, **k: ("avx512bw",))
     assert W.of(_spec(), 64) is Q and W.left() is None
+
+
+@here
+def test_above_the_sheet_engine_s_sizes_the_babe_engine_makes_the_runs_of_the_laws_it_covers(monkeypatch):
+    from graph_scale_dynamics.research import babe_moves as B
+    law = _spec()
+    assert W.of(law, 64) is S and W.of(law, 300) is B is W.of(law, 1024) and W.of(_spec(beta=2.0), 1024) is Q
+    asked, whole = [], Q.run
+    monkeypatch.setattr(Q, "run", lambda *a, **k: asked.append((a[1], k["most"])) or whole(*a, **k))
+    known = Q.run(law, 300, [], 5, moves_to=1e18, most=400, log=True)
+    made = W.run(law, 300, [], 5, moves_to=1e18, most=W.COMPARED, seconds=FOREVER, log=True)
+    more = W.run(law, 300, made["edges"], 5, moves_to=1e18, last=made["last"], most=400 - W.COMPARED, seconds=FOREVER, log=True)
+    assert asked == [(300, 400), (300, W.COMPARED)] and more["contract"] == B.CONTRACT and made["log"] + more["log"] == known["log"] and W.left() is None
+
+
+@here
+def test_a_babe_engine_that_makes_another_run_is_left_alone_and_the_sheet_engine_is_kept(monkeypatch):
+    from graph_scale_dynamics.research import babe_moves as B
+    whole = B.run
+    monkeypatch.setattr(B, "run", lambda *a, **k: dict(whole(*a, **k), last=1.0))
+    assert W.run(_spec(), 300, [], 5, moves_to=1e18, most=100, seconds=FOREVER, log=True)["contract"] == Q.CONTRACT
+    assert W.of(_spec(), 300) is Q and W.of(_spec(), 64) is S and "not the quiet engine's" in W.left()
