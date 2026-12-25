@@ -17,4 +17,4 @@ The operator, 2026-12-25 16:53. A run's page has a bar over its whole width that
 
 ## Verification
 
-GATE_RESULT
+6171 passed in 2626.27s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.73s (0:03:03)
