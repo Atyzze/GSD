@@ -24,7 +24,7 @@ def test_it_is_203_without_the_map_with_six_laws_of_its_own_to_4096_nodes():
     from graph_scale_dynamics.scheduling.campaign import validate_campaign
     from graph_scale_dynamics.services.worker import quiet_phase
     was, now = SD.design_for(ROOT, "203"), SD.design_for(ROOT, "204")
-    assert {key for key in set(was) | set(now) if was.get(key) != now.get(key)} == {"study", "name", "question", "decided", "limits", "campaigns", "listed", "dex", "path", "sha256"}
+    assert {key for key in set(was) | set(now) if was.get(key) != now.get(key)} == {"study", "name", "question", "decided", "limits", "campaigns", "listed", "dex", "search_seeds", "path", "sha256"}
     assert now["limits"] == {**{key: value for key, value in was["limits"].items() if key != "law_edges"}, quiet_phase.KEY: quiet_phase.DRAWN}
     assert now["law_budget"] == 0 and [entry["kind"] for entry in now["campaigns"]] == [SD.BLIND, SD.LISTED]
     listed = _spec(1)
@@ -77,3 +77,9 @@ def test_the_reader_judges_each_bar_and_leaves_open_what_has_not_ended():
 def test_its_criterion_stands_on_its_design():
     criterion = json.loads((READINGS / "study_204_criterion.json").read_text(encoding="utf-8"))
     assert criterion["design_sha256"] == hashlib.sha256((ROOT / criterion["design"]).read_bytes()).hexdigest() and criterion["bars"]["H4"]["sizes"] == [1024, 4096]
+
+
+def test_each_of_its_campaigns_has_a_search_seed_of_its_own():
+    design = SD.design_for(ROOT, "204")
+    seeds = [SD.seed_of(design, index) for index in range(len(design["campaigns"]))]
+    assert len(set(seeds)) == len(seeds) == 2
