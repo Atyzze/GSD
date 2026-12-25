@@ -96,7 +96,7 @@ def made_by(by: str, spec: dict, n: int, edges: np.ndarray, key: int, *, goal: i
         out = {"when": np.array([change[0] for change in made["log"]], dtype=np.float64), "price": np.array([change[1] for change in made["log"]], dtype=np.float64), "kind": who[:, 0], "who": who,
                "edges": np.array(made["edges"], dtype=np.int32).reshape(-1, 2), "bound": None}
     P.SPENT.add(P.made_with(made["contract"]), changes=len(out["when"]), changing_seconds=time.process_time() - begun)
-    return {**out, "ended": made["ended"], "last": int(made["last"]) if len(out["when"]) else int(last)}
+    return {**out, "by": P.NAMES.get(made["contract"], made["contract"]), "ended": made["ended"], "last": int(made["last"]) if len(out["when"]) else int(last)}
 
 
 def marks_of(from_: int, at: int, to: int, points: int) -> np.ndarray:
@@ -124,6 +124,15 @@ class Since(W.Since):
             self.last_decrease = int(whens[falls[-1]]) - 1
 
 
+def went(pieces: list[dict], n: int, done: int, lost: int) -> None:
+    for piece in reversed(pieces):
+        gone = min(lost, piece["changes"])
+        piece["changes"] -= gone
+        lost -= gone
+    for piece, until in zip(pieces, [*(after["at"] for after in pieces[1:]), done], strict=True):
+        P.SPENT.went(piece["by"], n, min(piece["at"], done), min(until, done), piece["changes"], piece["seconds"])
+
+
 class Held(dict):
     def edges_now(self) -> np.ndarray:
         if self.get("edges") is None:
@@ -149,8 +158,8 @@ class Held(dict):
 
 
 class AtEverySize(P.QuietPhase):
-    def __init__(self, runner):
-        super().__init__(runner, P.SOONER)
+    def __init__(self, runner, name: str = "engine"):
+        super().__init__(runner, P.SOONER, name)
 
     def __call__(self, ctx, rng, state, energy, points, **given):
         segment, start, total = given.get("segment_start"), int(given.get("start_move") or 0), int(ctx.total_moves)
@@ -242,7 +251,7 @@ class AtEverySize(P.QuietPhase):
         edges, energy, last, peak = held.edges_now(), held["energy"], int(stands["last"]), held["peak"]
         by, weighed, changes = stands[BY], int(stands["weighed"]), int(stands["changes"])
         kept = {"move": at - 1, "edges": edges, "energy": energy, "peak": peak, "last": last, BY: by, "weighed": weighed, "changes": changes, "again": None}
-        stride = E.structure_point_stride(n)
+        stride, pieces, clock = E.structure_point_stride(n), [], time.process_time()
 
         def counts(done: int, taken: np.ndarray) -> tuple:
             now = P.asked_and_made(P.tries_of(stands["shares"], done - stands["look"]))
@@ -256,6 +265,9 @@ class AtEverySize(P.QuietPhase):
             given = {"goal": int(marks[-1]) + 1, "last": last, "most": again - changes % again, "cap": cap}
             made = made_by(by, spec, n, edges, key, stop_file=stop_file, **given)
             events, stopped_by = len(made["when"]), made["ended"]
+            if not pieces or pieces[-1]["by"] != made["by"]:
+                pieces.append({"by": made["by"], "at": last if pieces else at, "changes": 0, "seconds": 0.0})
+            pieces[-1]["changes"] += events
             capped = stopped_by == "mean_degree_cap"
             known = len(marks) if stopped_by in ("target", "at_rest") else int(np.searchsorted(marks + 1, made["last"], side="left" if capped else "right"))
             told = np.append(marks[:known], made["last"] - 1) if capped else marks[:known]
@@ -297,6 +309,8 @@ class AtEverySize(P.QuietPhase):
                 by, weighed, changes = goes or by, last, 0
             if len(told) and until == events:
                 kept.update(edges=edges, weighed=weighed, changes=changes, **{BY: by})
+            pieces[-1]["seconds"] += time.process_time() - clock
+            clock = time.process_time()
         if ended is None and budgeted is not None and left is None:
             ended = budgeted
         if left is not None:
@@ -306,6 +320,7 @@ class AtEverySize(P.QuietPhase):
             from_edges, given = kept["again"]
             kept["edges"] = made_by(kept[BY], spec, n, from_edges, key, seconds=math.inf, **given)["edges"]
         done = kept["move"] + 1
+        went(pieces, n, done, 0 if left is not None else pending.changes)
         attempted, proposed, accepted = counts(done, whole.kinds)
         held["spent"] += 0 if work_room is None else int(work_weights[0]) * (done - at)
         whole.counted(part, stands["shares"], stands["look"], at, done)
@@ -332,7 +347,7 @@ def over(name: str):
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner), draws, name), **given)
+        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name), draws, name), **given)
     return run_simulation
 
 

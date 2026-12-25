@@ -271,3 +271,45 @@ def test_a_stretch_s_changes_are_tallied_as_they_were():
             one.add(*given)
             one.add(*(part[: many // 2] for part in given))
         assert {**vars(was), "kinds": was.kinds.tolist()} == {**vars(now), "kinds": now.kinds.tolist()}
+
+
+@NEEDS_IT
+def test_the_record_says_which_engine_made_which_sweeps_however_a_run_was_cut(monkeypatch, tmp_path):
+    def told():
+        return [(one["by"], one["from"], one["to"], one["changes"]) for one in P.SPENT.said()[P.COURSE]]
+    monkeypatch.setattr(A, "goes_on_by", lambda _spec, _n, edges, _most, **_more: A.DRAWS if len(edges) % 3 else A.LISTS)
+    monkeypatch.setattr(A, "LISTED_AGAIN", 7)
+    monkeypatch.setattr(A, "DRAWN_AGAIN_A_NODE", 0)
+    P.SPENT.begin()
+    chain, whole = _chain(_run(64, 7, 4_000)), told()
+    assert whole[0][1] == 0 and whole[-1][2] == 4_000 and all(one[2] == after[1] and one[0] != after[0] for one, after in zip(whole, whole[1:], strict=False))
+    assert {one[0] for one in whole} == {"babe draws", "sheet"} and len(whole) > 6 and sum(one[3] for one in whole) == sum(chain["accepted"].values())
+    P.SPENT.begin()
+    checkpoint, draw = None, random.Random(6)
+    for cut in sorted({draw.randrange(1, 4_000) for _ in range(12)} | {4_000}):
+        checkpoint = _run(64, 7, cut, checkpoint)["sampling_checkpoint"]
+    assert told() == whole
+    stop, calls, plain = tmp_path / "stop", [], A.made_by
+
+    def cut_short(*given, **more):
+        calls.append(1)
+        if len(calls) == 25 and more.get("stop_file"):
+            stop.touch()
+            return {**plain(*given, **{**more, "most": max(1, more["most"] // 2)}), "ended": "stopped"}
+        return plain(*given, **more)
+    monkeypatch.setattr(A, "made_by", cut_short)
+    P.SPENT.begin()
+    held = _run(64, 7, 4_000, stop_file=str(stop))
+    monkeypatch.setattr(A, "made_by", plain)
+    assert held["stopped"] and sum(one[3] for one in told()) == sum(_chain(held)["accepted"].values())
+    _run(64, 7, 4_000, held["sampling_checkpoint"])
+    assert told() == whole
+
+
+@NEEDS_IT
+def test_a_part_the_study_s_engine_made_has_its_name_in_the_record():
+    star = [[0, other] for other in range(1, 60)]
+    P.SPENT.begin()
+    chain = _chain(A.over(ENGINE)(_law(), 300, 5, target_sweeps=200, resume_checkpoint=None, mean_degree_cap=32.0, given_start={"name": "a_star", "family": "a_star", "n": 300, "edges": star}, only="given"))
+    course = P.SPENT.said()[P.COURSE]
+    assert [one["by"] for one in course] == [ENGINE, "babe draws"] and course[0]["to"] in A.EARLY and sum(one["changes"] for one in course) == sum(chain["accepted"].values())
