@@ -33,4 +33,9 @@ def cleared(root: Path) -> list[str]:
     return said
 
 
-__all__ = ["INTO", "MADE_THERE", "MOVED", "SAID", "cleared"]
+def at_start(root: Path) -> None:
+    for said in cleared(root):
+        print(said, flush=True)
+
+
+__all__ = ["INTO", "MADE_THERE", "MOVED", "SAID", "at_start", "cleared"]

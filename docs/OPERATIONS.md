@@ -103,7 +103,7 @@ nothing: `GET /api/runtime-imports` reads the API's import set live, and the adm
 stores it. The services' console
 (`/api/supervisor-log`, every service's output) needs the token too, and a page opened without it shows each fault's
 summary (where, when, how often, its first line) but no traceback and no worker's stderr; the admin link shows them
-whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds.
+whole (742). Reports and bundles download two at a time over 4 MiB, a third told to come back in four seconds. Videos are not among them: they go out in parts of 2 MB (`infrastructure/film_parts.py`, 1155).
 
 **The browser keeps the admin token** (985). Open the admin link once: the page asks the run whether the token is
 its own (`GET /api/access`), and once it is accepted the browser keeps it (its local storage, under `gsd-admin`) and

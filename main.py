@@ -20,7 +20,7 @@ from graph_scale_dynamics.operations.folder_guard import (
     FLEET_PID_FILE, SERVE_PID_FILE, live_fleet, live_in_folder, on_record, postgres_running, record_this_process,
     reap_orphaned_fleet_lock as _reap_orphaned_fleet_lock, unlink_if_ours,
 )
-from graph_scale_dynamics.operations import blob, campaign_control, power_sidecar
+from graph_scale_dynamics.operations import blob, campaign_control, moved_folders, power_sidecar
 from graph_scale_dynamics.operations.process_ownership import interrupt_on, owned_env
 from graph_scale_dynamics.scheduling.campaign_limits import campaign_wall_seconds
 from graph_scale_dynamics.db.connection import (
@@ -1170,9 +1170,7 @@ def cmd_run(args):
             print(f"could not record the fleet pid in {var / FLEET_PID_FILE}; an orphaned lock from this run will "
                   "need `tools/postgres_instance.py` or a wait to clear")
         owns_folder_runtime = os.environ.get("GSD_INTEGRATION_TEST") != "1"
-        from graph_scale_dynamics.operations import moved_folders
-        for said in moved_folders.cleared(ROOT):
-            print(said, flush=True)
+        moved_folders.at_start(ROOT)
         try:
             if getattr(args, "study", None) is not None:
                 from graph_scale_dynamics.operations.study import study_choice

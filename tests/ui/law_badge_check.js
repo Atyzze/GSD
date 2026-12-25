@@ -59,4 +59,8 @@ const grown = (scale, p) => tipOf(B.html(law([['triangle_count', 1, null, { scal
 expect(grown('log_N').includes('more in a bigger graph') && grown('power', 0.4).includes('more in a bigger graph') && grown('inv_log_N').includes('less in a bigger graph') && grown('power', -0.4).includes('less in a bigger graph') && !grown('one').includes('bigger graph'), 'and whether it counts for more or for less in a bigger graph');
 expect(tipsOf(zero).some(([head, text]) => head === 'Temperature: zero' && text.startsWith('Frozen')) && tipsOf(first).some(([head]) => head === 'Temperature: 0.25 (beta 4)'), 'and how hot it is');
 
+const kept = { terms: BABE.terms, dynamics: BABE.dynamics }, colder = { ...BABE.dynamics, beta: 7 };
+expect(B.row(kept.terms, kept.dynamics) === B.html(kept, { small: true }) && B.row(kept.terms, kept.dynamics) === B.row(kept.terms, kept.dynamics), 'a row of the Explorer has the small one');
+expect(B.row(kept.terms, colder) === B.html({ terms: kept.terms, dynamics: colder }, { small: true }), 'and another as soon as its temperature is another');
+
 if (failures.length) { console.log('FAIL\n' + failures.join('\n')); process.exitCode = 1; } else console.log('OK');

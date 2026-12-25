@@ -131,5 +131,10 @@ return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="o
     for (const kind of ['pointerover', 'pointerdown']) document.addEventListener(kind, (event) => { const part = partOf(event); if (part) show(part); else hide(); });
     document.addEventListener('scroll', hide, { capture: true, passive: true });
   }
-  window.GSD_BADGE = { version: VERSION, html, words, places: FAMILIES.flat() };
+  const drawn = new WeakMap();
+  function row(terms, dynamics) {
+    const had = drawn.get(terms); if (had && had.dynamics === dynamics) return had.html;
+    const made = html({ terms, dynamics }, { small: true }); drawn.set(terms, { dynamics, html: made }); return made;
+  }
+  window.GSD_BADGE = { version: VERSION, html, row, words, places: FAMILIES.flat() };
 })();

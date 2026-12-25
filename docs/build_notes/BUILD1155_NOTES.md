@@ -14,9 +14,17 @@
 
 "1 for each" makes one video a start at a size. "all 30" becomes "cancel all 30" once they are asked for. A line for each start; each size folds, and the page remembers it.
 
-## A law's badge (196)
+## Every video of a page plays (199)
+
+The operator, 2026-12-25 13:30: "for some reason 2 seeds their videos always seem to refuse to load?" The dashboard sends two large files at a time, and a video that played kept its place for as long as it played: with more than two large ones on a page the others were refused until the page gave up. A video now goes out in parts of 2 MB that hold no place between them. Eight videos of 33 MB played at once on one page, where six of the eight were refused before.
+
+## A law's badge (196, 200)
 
 The make-up of a law as a small picture, the same on every page: its terms at fixed places, up costs energy and down pays it back, its temperature, its moves. On a law's page, a seed's page, Custom (it follows what you type) and Explorer, where laws that differ in temperature alone can be told apart now.
+
+- **Two bars under it**: how many of a law's tries stay near and how many go anywhere, and below what the tries that go anywhere do.
+- **Every sign says what it is** in a line or two of plain words, at a touch or under the pointer. On a seed's page the badge is no longer a link; the law's name above it is.
+- In Explorer the badges are drawn as they come into view, and each is made once: with one on every row a change was on the page after 0.8 s where it had been 0.3 s, and it is about 0.15 s now.
 
 ## Babe drawn from its first move, at every size (193): a setting, not in use yet
 
@@ -41,8 +49,8 @@ The operator, 2026-12-25 11:55. `engine_rs`, `engine_c`, `engine_base_asm`, `eng
 
 ## What moved
 
-- New: `operations/moved_folders.py`, `research/babe_course.py` and `.c`, `services/worker/drawn_at_every_size.py`, `resources/ui/law_badge.js`, five test files. Moved: the six engine folders. Changed: `operations/run_window.py`, `operations/films.py`, `research/film.py`, `research/babe_draws.py`, `services/worker/quiet_phase.py`, `services/worker/quiet_engines.py`, `services/worker/engine_registry.py`, `domain/science_identity.py`, `services/api/explorer_rows.py`, `main.py`, the pages and the tools that name an engine's folder.
-- Pins: `tests/fixtures/science_freeze.json` names the Rust sources where they stand now; their hashes are the same. No schema, no committed reading.
+- New: `operations/moved_folders.py`, `research/babe_course.py` and `.c`, `services/worker/drawn_at_every_size.py`, `resources/ui/law_badge.js`, `infrastructure/film_parts.py`, the tests of each. Moved: the six engine folders. Changed: `operations/run_window.py`, `operations/films.py`, `research/film.py`, `research/babe_draws.py`, `services/worker/quiet_phase.py`, `services/worker/quiet_engines.py`, `services/worker/engine_registry.py`, `domain/science_identity.py`, `services/api/explorer_rows.py`, `services/api/focus_route.py`, `services/web/main.py`, `main.py`, the pages and the tools that name an engine's folder.
+- Pins: `tests/fixtures/science_freeze.json` names the Rust sources where they stand now; their hashes are the same; `tests/fixtures/numbers_and_checks.json` names two of them there too. No schema, no committed reading.
 
 ## Checked
 
