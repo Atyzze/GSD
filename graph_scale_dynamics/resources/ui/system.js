@@ -702,14 +702,30 @@
   }
   const VIDEOS = '.cls-films', GOING_ON = new WeakSet();
   const videosOf = group => group && typeof group.querySelectorAll === 'function' ? [...group.querySelectorAll('video')] : [];
+  const onAPhone = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const videoSize = url => onAPhone ? `${url}&size=small` : url;
+  const isSmallVideo = video => /[?&]size=small(&|$)/.test(String(video && video.getAttribute && video.getAttribute('src') || ''));
+  const SMALL_TRIES = new WeakMap(), SMALL_WAITING = new WeakSet(), SMALL_TRIES_MOST = 200, SMALL_WAITS_MS = 3000;
+  function smallVideoAgain(event) {
+    const video = event.target, tries = SMALL_TRIES.get(video) || 0;
+    if (!isSmallVideo(video) || tries >= SMALL_TRIES_MOST) return;
+    SMALL_TRIES.set(video, tries + 1);
+    if (!video.paused) SMALL_WAITING.add(video);
+    setTimeout(() => {
+      if (!video.isConnected || !video.error) return;
+      video.load();
+      if (SMALL_WAITING.delete(video)) startVideo(video);
+    }, SMALL_WAITS_MS);
+  }
   function startVideo(video) {
     if (!video.paused) return;
+    if (video.error && isSmallVideo(video)) video.load();
     video.muted = true;
     const started = video.play();
     if (started && started.catch) started.catch(() => {});
   }
   const IN_SIGHT = typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) => isIntersecting ? startVideo(target) : target.pause())) : null;
+    ? new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) => isIntersecting ? startVideo(target) : (SMALL_WAITING.delete(target), target.pause()))) : null;
   function playTogether(group) {
     if (!group) return;
     GOING_ON.add(group);
@@ -727,6 +743,11 @@
     document.addEventListener('play', event => {
       const group = event.target && typeof event.target.closest === 'function' ? event.target.closest(VIDEOS) : null;
       if (group && videosOf(group).every(video => video === event.target || video.paused)) playTogether(group);
+    }, true);
+    document.addEventListener('error', smallVideoAgain, true);
+    document.addEventListener('pause', event => {
+      const group = event.target && !event.target.error && typeof event.target.closest === 'function' ? event.target.closest(VIDEOS) : null;
+      if (group && videosOf(group).every(video => video.paused)) videosOf(group).forEach(video => SMALL_WAITING.delete(video));
     }, true);
   } catch (_) {}
   const NAMES = {laws: {}, codes: {}, at: 0, asked: null};
@@ -1203,5 +1224,5 @@
 
   function setPinned(key){ pinnedKey=key||null; }
   function getPinned(){ return pinnedKey; }
-  window.GSD_SYSTEM={playTogether,playOn,lawFile,limitsHtml,signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,sheetsRead,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
+  window.GSD_SYSTEM={playTogether,playOn,onAPhone,videoSize,isSmallVideo,lawFile,limitsHtml,signOut,get admin(){return {sure:DOOR.held.sure,how:DOOR.held.how,kept:DOOR.held.kept,refused:DOOR.held.refused};},get access(){return lastAccess;},duration,tableSort,tableFilter,tableNextSort,tableArrow,tableRows,tableHtml,progressState,progressBar,createHttpClient,liveResource,lawHref,copyText,every,stopEvery,boxes,getFresh,patch,patchChildren,patchHtml,liveHost,liveHosts,drawnSign,TICK_MS,get live(){return Object.assign({},LIVE);},onWork,followEvents,heardWork,get eventsLive(){return EVENTS.live},get eventsLeading(){return EVENTS.leading},get backoff(){return Object.assign({},BACKOFF);},pageHidden,freshnessOf,STALE_AFTER_MS,api,getJson,postJson,headers,route,esc,fmt,gib,mbps,measureHeaderHeight,updateHeader,registerLiveRegion,deferrableRedraw,setPinned,getPinned,localTime,localTimeHtml,relativeTime,parseUtc,LOCAL_ZONE,clockLocal,showClock,heardServer,get heard(){return {server:HEARD.server,at:HEARD.at};},switchCampaign,refreshCampaignList,studyOf,campaignName,lawCode,lawCodeQuery,lawName,shortName,lawNameTitle,sheetsRead,endWord,endsNamed,classOf,refreshNames,nameQuery,renameText,set campaignRows(v){campaignRows=Array.isArray(v)?v:[];},get campaignRows(){return campaignRows;},get campaign(){return campaign;},get overview(){return overview;}};
 })();
