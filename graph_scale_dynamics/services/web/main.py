@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from graph_scale_dynamics.operations.dev_mode import enabled as dev_mode_enabled
-from graph_scale_dynamics.infrastructure import request_policy
+from graph_scale_dynamics.infrastructure import film_parts, request_policy
 from graph_scale_dynamics.domain.version import BUILD_NUMBER, runtime_fingerprint
 from graph_scale_dynamics.infrastructure import archives
 from graph_scale_dynamics.reporting.study_bundle import BUNDLES_DIR, STUDY_DIR, bundles_dir, found as log_found
@@ -244,6 +244,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                     parsed = urlparse(self.path)
                     route = self._path()
                     upstream_path = route + (("?" + parsed.query) if parsed.query else "")
+            headers.update(film_parts.asked_with(upstream_path, self.headers))
             timeout = timeout_for(upstream_path, self.command, with_token=bool(self.headers.get(ADMIN_TOKEN_HEADER)))
             if str(self.command).upper() in READ_METHODS:
                 headers[DEADLINE_HEADER] = f"{time.time() + timeout - DEADLINE_MARGIN_SECONDS:.3f}"
@@ -253,6 +254,8 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 conn.request(self.command, upstream_path, body=body, headers=headers)
                 sent = True
                 response = conn.getresponse()
+                if film_parts.relayed(self, response):
+                    return
                 streaming.relay(self, large, response, scrub=(
                     (lambda payload: (_without_detail(payload, upstream_path, response.status), streaming.JSON))
                     if response.status >= 500 and not self.headers.get(ADMIN_TOKEN_HEADER) else None))
