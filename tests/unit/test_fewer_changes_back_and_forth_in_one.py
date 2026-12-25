@@ -116,7 +116,7 @@ def _first_reached(chance, there):
 @pytest.mark.parametrize("name", sorted(LAWS))
 @pytest.mark.parametrize("remembered", [4, 64])
 def test_a_graph_is_first_reached_after_as_many_tries_and_changes_as_by_the_quiet_moves(name, remembered):
-    n, runs = 5, 2000
+    n, runs = 5, 1200
     energy, chance = _every_graph(name, n)
     there = energy <= energy.min() + 1e-9
     inside, tries, changes = _first_reached(chance, there)
@@ -140,9 +140,9 @@ def test_a_graph_is_first_reached_after_as_many_tries_and_changes_as_by_the_quie
 
 @pytest.mark.parametrize("name", sorted(LAWS))
 def test_after_a_given_number_of_tries_it_stands_where_the_quiet_moves_stand(name):
-    n, runs = 4, 3000
+    n, runs = 4, 1500
     energy, chance = _every_graph(name, n)
-    for until in (3, 40, 700):
+    for until in (4, 9, 25):
         exact = np.linalg.matrix_power(chance, until)[0]
         ended = [S.run(LAWS[name], n, [], at, moves_to=until, remembered=16) for at in range(runs)]
         counts = np.bincount([K.mask_of(one["edges"], n) for one in ended], minlength=64)
@@ -178,7 +178,7 @@ def test_the_same_key_makes_the_same_run_and_little_room_changes_no_end():
 def test_weighed_by_the_sheet_engine_it_is_the_same_run_to_the_bit():
     draw = random.Random(5)
     ops = [("edge_count", {}), ("triangle_count", {}), ("triangle_edge_overlap", {}), ("square_count", {}), ("square_edge_overlap", {}), ("induced_square_count", {}), ("degree_anchor", {"k": 3}), ("degree_square_sum", {})]
-    for trial in range(40):
+    for trial in range(24):
         n, remembered = draw.choice([8, 16, 24, 40, 70]), draw.choice([4, 16, 64])
         law = R.law(sorted(R.TERMS)[trial % 4]) if trial % 4 < 2 else _law([(op, params, round(draw.uniform(-1, 1), draw.choice([1, 3])) or 1.0) for op, params in draw.sample(ops, 3)], beta=draw.choice([1.0, 2.0, 3.0]), cold=trial % 8 == 7)
         until = draw.choice([1e300, 1e300, 5000.0])

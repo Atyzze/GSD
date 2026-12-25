@@ -17,6 +17,7 @@ LAW = LAWS["a283415b"]
 ENGINES = {"quiet": (Q, lambda n: n <= Q.LARGEST), "sheet": (S, lambda n: S.covers(LAW, n)), "babe_moves": (B, lambda n: B.covers(LAW, n)), "babe_draws": (D, lambda n: D.covers(LAW, n))}
 CHANGES = {"quiet": 24, "sheet": 400, "babe_moves": 400, "babe_draws": 2000}
 LONGEST = 1.5
+CALLED = "a call's own checking and copying of the graph counted in"
 
 
 def a_change(name: str, n: int, start: dict, key: int, most: int) -> tuple[float, int]:
@@ -29,13 +30,13 @@ def a_change(name: str, n: int, start: dict, key: int, most: int) -> tuple[float
     else:
         engine.chance(LAW, n, edges)
     began = time.process_time()
-    made = engine.run(LAW, n, edges, key, most=most, seconds=LONGEST, **given)
+    made = engine.run(LAW, n, edges, key, most=most, seconds=LONGEST if n <= 4096 else 60.0, **given)
     return time.process_time() - began, made["events"]
 
 
 def main(sizes: str, ages: str, seeds: int, times: int) -> None:
     processor = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines() if line.startswith("model name"))
-    print(f"{processor}; load {os.getloadavg()[0]:.2f}; the law a283415b; {seeds} seeds, the least of {times} times each, the mean of the seeds; microseconds a change")
+    print(f"{processor}; load {os.getloadavg()[0]:.2f}; the law a283415b; {seeds} seeds, the least of {times} times each, the mean of the seeds, {CALLED}; microseconds a change")
     print("nodes | sweeps behind it | " + " | ".join(ENGINES) + " | fastest | fastest with the quiet engine's runs")
     for n in (int(value) for value in sizes.split(",")):
         for age in (int(value) for value in ages.split(",")):
@@ -44,7 +45,7 @@ def main(sizes: str, ages: str, seeds: int, times: int) -> None:
             for name, (_engine, covers) in ENGINES.items():
                 if not covers(n):
                     continue
-                most = CHANGES[name] if n < 100_000 or name != "babe_draws" else 20000
+                most = max(CHANGES[name], 4 * n) if n > 4096 and name == "babe_draws" else CHANGES[name]
                 each = []
                 for seed, start in enumerate(starts, 1):
                     took = []

@@ -24,7 +24,7 @@ NEEDS, FLAGS = (*S.NEEDS, "bmi2"), (*S.FLAGS, "-mbmi2")
 LOGGED, KINDS = Q.LOGGED, Q.KINDS
 ENDED = (*Q.ENDED, "room")
 WRONG = -2
-WAYS = ("paths", "far_pairs", "bare_links", "squares", "crowds", "walks", "far_adds", "deletes", "single_tries")
+WAYS = ("paths", "far_pairs", "bare_links", "squares", "crowds", "walks", "far_adds", "deletes", "single_tries", "whole_lists")
 SAID = ("the law of motion of a283415b (babe) and of laws that differ from it in what a node's degree costs only, move by move, with random numbers of its own: a run is not the quiet engine's run, but every move has the same chance at every try. "
         "Pairs of links far from each other are drawn by what each costs alone; the exchanges that are cheaper than that are found by walking a path of five links, are drawn at least as often as they are taken and refused for the rest. "
         "Nothing is held for a pair, so a change costs the same at any number of nodes")
