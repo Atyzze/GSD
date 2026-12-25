@@ -64,8 +64,7 @@ def looks(n: int, sweeps: int) -> list[int]:
 
 
 def opening(spec: dict, n: int, seed: int, given: dict, sweeps: int) -> list[dict]:
-    from graph_scale_dynamics.engine import engine
-    from graph_scale_dynamics.services.worker import random_sources
+    from graph_scale_dynamics.services.worker import law_at_size, random_sources
     out = []
 
     def seen(at, state, energy, proposed, accepted) -> None:
@@ -74,7 +73,7 @@ def opening(spec: dict, n: int, seed: int, given: dict, sweeps: int) -> list[dic
 
     runner, draws, name = runner_of(seed)
     made = Cutting(runner, looks(n, sweeps), seen)
-    engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, made, draws, name), target_sweeps=int(sweeps), **given)
+    law_at_size.simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, made, draws, name), target_sweeps=int(sweeps), **given)
     return out
 
 

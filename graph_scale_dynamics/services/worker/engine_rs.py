@@ -3,7 +3,7 @@ from __future__ import annotations
 from operator import itemgetter
 
 from graph_scale_dynamics.engine import engine as _engine
-from graph_scale_dynamics.services.worker import random_sources
+from graph_scale_dynamics.services.worker import law_at_size, random_sources
 from graph_scale_dynamics.engine.engine import GraphState, _Fenwick
 
 
@@ -254,16 +254,16 @@ rebuild = rust_chain_runner.rebuild
 def simulation_through(door, draws: tuple[str, ...] = (random_sources.TWISTER,), engine: str = "rust"):
     def run_simulation(candidate_spec: dict, n: int, seed: int, **kwargs) -> dict:
         runner = random_sources.runner_for(seed, ChainsThroughTheBoundary(door), draws, engine)
-        return _engine.run_simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)
+        return law_at_size.simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)
     run_simulation.door = getattr(door, "door", None)
     return run_simulation
 
 
 def run_simulation(candidate_spec: dict, n: int, seed: int, **kwargs) -> dict:
     runner = random_sources.runner_for(seed, rust_chain_runner, (random_sources.TWISTER,), "rust")
-    return _engine.run_simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)
+    return law_at_size.simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)
 
 
 def reference_simulation(candidate_spec: dict, n: int, seed: int, **kwargs) -> dict:
     runner = random_sources.runner_for(seed, _engine.run_chain, tuple(random_sources.SOURCES), "python")
-    return _engine.run_simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)
+    return law_at_size.simulation(candidate_spec, n, seed, chain_runner=runner, **kwargs)

@@ -129,7 +129,8 @@ class Until:
 
 def by_the_reference(wrapped):
     from graph_scale_dynamics.engine import engine
-    return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
+    from graph_scale_dynamics.services.worker import law_at_size
+    return lambda spec, n, seed, **given: law_at_size.simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
 
 
 def without_its_course(checkpoint: dict) -> dict:
@@ -139,8 +140,8 @@ def without_its_course(checkpoint: dict) -> dict:
 class Chain:
 
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
-        from graph_scale_dynamics.engine import engine as default_engine
-        self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
+        from graph_scale_dynamics.services.worker import law_at_size
+        self.run, self.spec, self.n, self.seed, self.start = law_at_size.simulation if engine is None else engine.run_simulation, spec, int(n), int(seed), str(start)
         self.with_runner = getattr(engine, "with_runner", by_the_reference)
         self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
         self.checkpoint, self.at, self.pace = None, 0, None
@@ -512,7 +513,8 @@ def layouts(stages: list[dict], n: int, *, progress=None, far_from: int | None =
     return out
 
 
-def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
+def dynamics_rows(spec: dict, n: int | None = None) -> list[tuple[str, str]]:
+    from graph_scale_dynamics.services.worker import law_at_size
     dynamics = spec.get("dynamics") or {}
     mix = dynamics.get("move_mix") or {}
     total = sum(float(v) for v in mix.values()) or 1.0
@@ -523,7 +525,7 @@ def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
         rows.append(("temperature", "zero: a move is taken only if it does not raise the energy"
                      + (f" (the beta drawn with the law, {float(beta):g}, is not used)" if beta is not None else "")))
     else:
-        rows.append(("temperature", f"beta {float(dynamics.get('beta') or 0):g}"))
+        rows.append(("temperature", law_at_size.words(spec, n)))
     locality = float(dynamics.get("locality") or 0.0)
     rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} between two neighbours of a node, {share(1 - locality)} global"
                  if locality > 0 else "0: none of the moves are local, every one is global, between any two nodes"))
@@ -549,7 +551,7 @@ def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
-    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec),
+    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec, n),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
             "lowest": degree_screen.floor_per_node(spec, int(n)), "build": BUILD_NUMBER}
 

@@ -867,16 +867,15 @@ def rules_of(repo, job_id: str | None) -> dict:
 
 def made_on(repo, seed: int, job_id: str | None = None):
     from types import SimpleNamespace
-    from graph_scale_dynamics.engine import engine
     from graph_scale_dynamics.scheduling import fleet_engine
-    from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase, random_sources
+    from graph_scale_dynamics.services.worker import engine_registry as R, law_at_size, quiet_phase, random_sources
     name, rules = R.maker_of(fleet_engine.in_use(repo.conn), seed), rules_of(repo, job_id)
     name = name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE
 
     def with_runner(wrapped):
         runner, draws = R.runner_of(name)
         inner = quiet_phase.in_place_of(runner, rules)
-        return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
+        return lambda spec, n, seed, **given: law_at_size.simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
     return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
 
 
