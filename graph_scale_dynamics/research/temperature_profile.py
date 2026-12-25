@@ -17,7 +17,7 @@ SLOWEST, SURE, DRAWS, SAME = 0.25, 0.9, 4000, 1e-6
 SEARCH_SEEDS, SURE_SEEDS = 0, 1 << 20
 WALK, PROFILES, SURELY, DONE, NOT_THERE = "the steady temperatures", "the profiles", "on fresh seeds", "done", "no temperature brings it there"
 PLAN = {"walk": {"step": 0.125, "steps": 6, "few": 6, "seeds": 24, "halvings": 2, "more": 72, "worse": 1.25}, "longest": 2.0 ** 36, "changes": 5_000_000, "late": 8.0, "held_times": 1.0,
-        "profiles": {"rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
+        "profiles": {"few": 4, "rungs": [[60, 12], [20, 36], [5, 108]], "from": [0.55, 1.25], "to": [0.95, 1.6], "over": [-8.0, 3.0], "draw": 1}, "sure": {"seeds": 300},
         "bars": {"there": 0.9, "held": 0.9, "faster": 1.1, "p_below": 0.05}}
 SAID = ("a law's temperature is part of it, and it decides how soon its graph comes to its final form and whether it stays there. Steady temperatures are tried first, from the law's own outwards for as long as it gets better, then finer round the best; a temperature counts only where nine seeds in ten come to the "
         "final form and stand on it for nine tenths of as long again. Then temperatures that change along the run, drawn round the best steady one: cooled evenly, by equal factors, by the same step at every doubling of the sweeps, in one step, or again and again in longer rounds, and some of them warmed instead; the slower "
@@ -275,7 +275,13 @@ class Search:
 
     def raced(self, best: dict, slow: float) -> list[dict] | None:
         field, longest = drawn_profiles(best, slow, self.plan, self.carried), self.longest(slow)
-        rungs = self.plan["profiles"]["rungs"]
+        rungs, few = self.plan["profiles"]["rungs"], self.plan["profiles"]["few"]
+        looked = {name_of(profile): self.ask(profile, min(few, rungs[0][1]), longest) for profile in field}
+        if None in looked.values():
+            return None
+        lost = [profile for profile in field if not serves(told(looked[name_of(profile)]), {"there": 0.5, "held": 0.5})]
+        self.card["left_at_once"] = [name_of(profile) for profile in lost]
+        field = [profile for profile in field if profile not in lost] or field
         for place, (_count, seeds) in enumerate(rungs):
             held = {name_of(profile): self.ask(profile, seeds, longest) for profile in field}
             if None in held.values():
