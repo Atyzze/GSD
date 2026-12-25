@@ -27,13 +27,13 @@ A sheet put there stays: -3.996 a node over 9 x 10^9 sweeps at beta 4. So at 1,0
 
 ## Study 204
 
-`a283415b` at beta 4, 4.5, 5, 5.5, 6 and 7, from every start, 4 seeds at N=64, 256, 1,024 and 4,096. **To start it**: a new, empty folder on 1152, nothing in `import/`, `uv run python main.py run --allow-host <host> --study 204`. Its bars, committed before any of its runs: **H2** at beta 4 and N=1,024 at most one seed in eight comes to the sheet from nothing or from random; **H3** at one of the colder ones half do; **H4** a sheet put there stays.
+`a283415b` at beta 4, 4.5, 5, 5.5, 6 and 7, from every start, 4 seeds at N=64, 256, 1,024 and 4,096. **To start it**: a new, empty folder on 1152, `a283415b`'s file in `import/` as for 203, `uv run python main.py run --allow-host <host> --study 204`. Its bars, committed before any of its runs: **H2** at beta 4 and N=1,024 at most one seed in eight comes to the sheet from nothing or from random; **H3** at one of the colder ones half do; **H4** a sheet put there stays.
 
 203 and 204 are two folders, one after the other. **203 first**: it gives edges within an hour or two. What 204 costs at the larger sizes is not known.
 
 ## What moved
 
-- New: `services/worker/drawn_stretches.py`, `tools/study_204_reading.py`, three committed readings, two tests. Changed: `services/worker/quiet_phase.py` (a third contract; the first two to the bit), `research/babe_draws.py` (its changes as arrays), `services/worker/main.py` and `operations/law_edges.py` (203's edges at N=256 wait until the law as drawn has its own runs under way).
+- New: `services/worker/drawn_stretches.py`, `tools/study_204_reading.py`, two committed readings, two tests. Changed: `services/worker/quiet_phase.py` (a third contract; the first two to the bit), `research/babe_draws.py` (its changes as arrays), `services/worker/main.py` and `operations/law_edges.py` (203's edges at N=256 wait until the law as drawn has its own runs under way).
 - 186 is taken in as far as DRAWS.
 
 ## Checked

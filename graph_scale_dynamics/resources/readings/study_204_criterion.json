@@ -4,8 +4,15 @@
  "committed_utc": "2026-12-25T03:26:27Z",
  "committed_before": "study 204's first start. Its seeds count up from 0; none of them was run under its rules. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run",
  "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
- "design_sha256": "2a25ed4563bf51f9eadcfd14204ffaf3105939dea63d739d92273f815ffaca9a",
- "laws": "graph_scale_dynamics/resources/readings/study_204_laws.json",
+ "design_sha256": "fea8b8fcbc93f0749cdc4a42b7c643659a09c7094c506c13bd96d808e1d84f4e",
+ "laws": {
+  "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe": 4.0,
+  "b5bf27a6ff7104a471f45046c4167a35efca613728dee56c65ce22f7e663a8b8": 4.5,
+  "f999f2e7959b047c0d3dca54eec5ee256921a60e5b6cf004aea8ff92834ed275": 5.0,
+  "bead41565f9d13e7a08eda9a428bd057712fc8b2b66844e37edbf100594b16e8": 5.5,
+  "d0664c95e0e25f9c33c5ca339f9b2fd82851529726dc14e7eba3dec5dc5a8953": 6.0,
+  "47a2b507cfd1a08dc86595e5b8044e650bf54f8e02c7a819b5287df96ccdbfff": 7.0
+ },
  "question": "a283415b folds itself into closed sheets of squares at N=64 and 256. Does it at N=1,024 and 4,096, from nothing, from a random graph and from six lattices; and does it have to be colder there, and by how much?",
  "read_on": "a log of 204's folder, by tools/study_204_reading.py <log>",
  "predictions": {

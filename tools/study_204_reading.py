@@ -26,7 +26,7 @@ def criterion() -> dict:
 
 
 def laws() -> dict[str, float]:
-    return {str(law["candidate_id"]): float(law["beta"]) for law in json.loads(committed.path(f"study_{STUDY}_laws.json").read_text(encoding="utf-8"))["laws"]}
+    return {str(law): float(beta) for law, beta in criterion()["laws"].items()}
 
 
 def picked(runs: dict[tuple, dict], law: str, n: int, starts) -> dict[tuple, dict]:

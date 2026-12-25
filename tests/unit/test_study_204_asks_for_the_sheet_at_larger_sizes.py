@@ -4,7 +4,10 @@ import hashlib
 import json
 from pathlib import Path
 
+import pytest
+
 from graph_scale_dynamics.operations import study_design as SD
+from tests.unit.test_the_edges_of_a_law_are_walked_out_to_and_halved import _spec as law_of
 
 ROOT = Path(__file__).resolve().parents[2]
 READINGS = ROOT / "graph_scale_dynamics" / "resources" / "readings"
@@ -29,11 +32,16 @@ def test_it_is_203_without_the_map_with_six_laws_of_its_own_to_4096_nodes():
     assert listed["study_design"].get("first_seed", 0) == 0 and int(listed["policy"].get("seeds_per_rung") or listed["engine"]["policy"].get("seeds_per_rung") or 4) == 4
 
 
-def test_its_laws_are_one_law_at_six_temperatures_and_the_engine_covers_each_to_4096_nodes(monkeypatch):
+def test_its_laws_are_the_operator_s_file_at_six_temperatures_and_the_engine_covers_each_to_4096_nodes(monkeypatch, tmp_path):
     from graph_scale_dynamics.research import babe_draws, babe_moves
     from graph_scale_dynamics.research import sheet_moves as S
-    laws = SD.listed_laws(SD.design_for(ROOT, "204"), ROOT)
-    assert laws[0]["candidate_id"] == BABE and [law["spec"]["dynamics"]["beta"] for law in laws] == [4.0, 4.5, 5.0, 5.5, 6.0, 7.0] == [law["beta"] for law in laws]
+    with pytest.raises(ValueError, match="put the file the law's page saves there"):
+        SD.listed_laws(SD.design_for(ROOT, "204"), ROOT, tmp_path)
+    (tmp_path / "babe.json").write_text(json.dumps(law_of()))
+    laws = SD.listed_laws(SD.design_for(ROOT, "204"), ROOT, tmp_path)
+    assert laws[0]["candidate_id"] == BABE and [law["spec"]["dynamics"]["beta"] for law in laws] == [4.0, 4.5, 5.0, 5.5, 6.0, 7.0] and [law["label"] for law in laws[1:3]] == ["beta 4.5", "beta 5"]
+    criterion = json.loads((READINGS / "study_204_criterion.json").read_text(encoding="utf-8"))
+    assert criterion["laws"] == {law["candidate_id"]: law["spec"]["dynamics"]["beta"] for law in laws}
     alike = [json.dumps(dict(law["spec"], dynamics=dict(law["spec"]["dynamics"], beta=0)), sort_keys=True) for law in laws]
     assert len(set(alike)) == 1 and SD.laws_sha256(laws) == SD.design_for(ROOT, "204")["listed"]["laws_sha256"]
     monkeypatch.setattr(S, "lacking", lambda *a, **k: ())

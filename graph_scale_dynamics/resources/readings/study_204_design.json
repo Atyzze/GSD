@@ -5,7 +5,7 @@
  "question": "a283415b folds itself into closed sheets of squares at N=64 and 256. Does it at N=1,024 and 4,096, from nothing, from a random graph and from six lattices; and does it have to be colder there, and by how much?",
  "decided": {
   "why_now": "the operator, 2026-12-24 23:34: \"is there no way to get benefits at 1024 then? kinda feels weak that that agent settled on speeding up 256 but not 1024 and beyond\"; and of 2026-12-24 21:31, the wish to see the probes read two dimensions in what is grown from nothing. The engine that makes these runs possible was made in the night after (research/babe_draws.py)",
-  "laws": "six, in study_204_laws.json: a283415b at beta 4 as drawn, and at 4.5, 5, 5.5, 6 and 7. Nothing else differs",
+  "laws": "six: a283415b as its page saves it, put into the import folder by the operator (the program puts none there and does not start without it), and the same at beta 4.5, 5, 5.5, 6 and 7. Nothing else differs",
   "why_colder": "a pilot on the engine alone, N=1,024 from nothing, one seed each: at beta 4 its energy a node came down to -3.70 by 3 x 10^7 sweeps and stood there to 5 x 10^8, where the sheet has -4 and a sheet put there stays at -3.996 for 9 x 10^9 sweeps; at beta 4.5 it was at -3.87 and still falling. At N=4,096 and beta 4 it stood at -3.40. On paper: a fault costs the same at any size, and the pairs of links that can make one grow as the square of the number of nodes, so what holds the sheet has to grow as the logarithm of it: by 2 ln 4 over a fault's price for every step of the ladder, about a half in beta for a price of 4 to 6",
   "blind": "none: a law budget of 0 pauses the blind campaign at its start",
   "edges": "none: 203 maps the law. The two are studies of their own and may run one after the other",
@@ -614,8 +614,43 @@
   }
  },
  "listed": {
-  "source": "graph_scale_dynamics/resources/readings/study_204_laws.json",
-  "laws": 6,
-  "laws_sha256": "12d143d8b8cbc975dd6b0e3744a0d7be83fb5ad747c429dbf775f1c259291322"
+  "source": "import",
+  "candidate_ids": [
+   "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe"
+  ],
+  "changed": [
+   {
+    "values": {
+     "beta": 4.5
+    },
+    "candidate_id": "b5bf27a6ff7104a471f45046c4167a35efca613728dee56c65ce22f7e663a8b8"
+   },
+   {
+    "values": {
+     "beta": 5.0
+    },
+    "candidate_id": "f999f2e7959b047c0d3dca54eec5ee256921a60e5b6cf004aea8ff92834ed275"
+   },
+   {
+    "values": {
+     "beta": 5.5
+    },
+    "candidate_id": "bead41565f9d13e7a08eda9a428bd057712fc8b2b66844e37edbf100594b16e8"
+   },
+   {
+    "values": {
+     "beta": 6.0
+    },
+    "candidate_id": "d0664c95e0e25f9c33c5ca339f9b2fd82851529726dc14e7eba3dec5dc5a8953"
+   },
+   {
+    "values": {
+     "beta": 7.0
+    },
+    "candidate_id": "47a2b507cfd1a08dc86595e5b8044e650bf54f8e02c7a819b5287df96ccdbfff"
+   }
+  ],
+  "laws_sha256": "12d143d8b8cbc975dd6b0e3744a0d7be83fb5ad747c429dbf775f1c259291322",
+  "laws": 6
  }
 }
