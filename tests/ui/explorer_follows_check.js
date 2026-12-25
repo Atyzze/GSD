@@ -85,6 +85,8 @@ function overview(more) {
     const inFour = (at) => { const id = row(at).candidate_id; return `${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}`; };
     expect(JSON.stringify(await cards()) === JSON.stringify([`${inFour(LAWS - 1)}: C0 100% 10 runs, N=64`, `${inFour(LAWS - 2)}: C0 no run ended yet`, `${inFour(LAWS - 3)}: C0 no run yet`]), `each row has the whole card, with what was seen of its law: ${JSON.stringify(await cards())}`);
     expect(await page.evaluate(() => ![...document.querySelectorAll('.law-hashes')].some((one) => /\blaw /.test(one.textContent)) && /^fn 0000~[0-9a-f]{8}~[0-9a-f]{4}$/.test(document.querySelector('.law-hashes').textContent)), 'a hash is written four, eight and four, and that of the law once');
+    const room = await page.evaluate(() => { const card = document.querySelector('#explorerBody .law-room .law-badge').getBoundingClientRect(), cell = document.querySelector('#explorerBody .law-room').closest('td').getBoundingClientRect(), text = document.querySelector('#explorerBody .law-room .law-seen text.weight').getBoundingClientRect(); return { wide: card.width, inside: card.right <= cell.right, letters: text.height }; });
+    expect(room.wide >= 320 && room.wide <= 332 && room.inside && room.letters >= 9, `large enough to read in its row, and inside its column: ${JSON.stringify(room)}`);
     await page.click('#explorerBody tbody tr .law-room');
     expect(await page.evaluate(() => { const over = document.querySelector('.law-full .law-badge'); return over && over.getBoundingClientRect().width > 500 && over.dataset.badgeLaw; }) === row(LAWS - 1).candidate_id, 'a press on it opens it at full size');
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
