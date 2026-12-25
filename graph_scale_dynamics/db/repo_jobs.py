@@ -13,7 +13,7 @@ from graph_scale_dynamics.domain.model import (
 )
 from graph_scale_dynamics.observability.faults import hit as fault_hit
 from graph_scale_dynamics.db.held_work import RUNS, HeldWork
-from graph_scale_dynamics.db.lane_yield import PARKED_UNTIL, held_runs, not_held, park_seconds
+from graph_scale_dynamics.db.lane_yield import ENDED_REASON, PARKED_UNTIL, held_runs, not_held, park_seconds
 from graph_scale_dynamics.db.repo_shared import (
     ATTEMPT_CLASS_MEMORY_HARD_STOP, FENCE_OUTRANKS, TERMINAL_STATES, _validated_persisted_seed,
     candidate_may_run_job, retryable_db_error, runnable_candidate_sql,
@@ -444,12 +444,15 @@ class JobStore(HeldWork):
             "AND (next_attempt_utc IS NULL OR next_attempt_utc<?)",
             (str(until_utc), str(job_id), str(until_utc)))
 
-    def requeue_cancelled_job(self, job_id: str, priority: int) -> bool:
+    def requeue_cancelled_job(self, job_id: str, priority: int, *, by: str | None = None) -> bool:
+        from graph_scale_dynamics.scheduling.pressed import is_pressed
+        asker = [str(by)] if is_pressed({"requested_by": by}) else []
+        left_ended = [ENDED_REASON] if by is not None and not asker else []
         return self._write(
             "UPDATE jobs SET status='queued',attempts=0,lease_owner=NULL,lease_expires_utc=NULL,"
-            "memory_reservation_bytes=0,next_attempt_utc=NULL,error=NULL,priority=?,updated_utc=? "
-            "WHERE job_id=? AND status='cancelled'",
-            (int(priority), utc_now(), str(job_id)),
+            f"memory_reservation_bytes=0,next_attempt_utc=NULL,error=NULL,{'requested_by=?,' if asker else ''}priority=?,updated_utc=? "
+            f"WHERE job_id=? AND status='cancelled'{' AND error IS DISTINCT FROM ?' if left_ended else ''}",
+            (*asker, int(priority), utc_now(), str(job_id), *left_ended),
         )
 
     def release_job(self, job_id: str, owner: str, lease_generation: int, defer_seconds: int | None = None) -> bool:

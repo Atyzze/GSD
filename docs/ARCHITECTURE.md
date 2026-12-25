@@ -1186,7 +1186,8 @@ the seventh video waits for the first six. While it is still being made the answ
 
 **One press for every start of a size** (1135): beside each size of a law's page "+ all" starts a seed of every start there and "▷ all" visualizes one of every start (`data-every-start`, `withEvery` in
 `candidate.html`; `{do: 'more_seeds', law, n}` with no `starts`: `push.every_start_at`; `{do: 'film', law, n, every_start: true}`: `films.of_every_start`). To 4,096 a start needs no run at the size below;
-above it only the starts that ran the size below are taken, and the answer names the others. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
+above it only the starts that ran the size below are taken, and the answer names the others. Beside it "× end all 22" ends every run of the law at that size that waits, runs or is paused (217; the operator, 2026-12-25 21:26:
+"the controls need a 'end all' button"; `{do: 'end_all', law, n}`, `held_runs.end_all`; the number is `unfinished` of the size, from `push.runs`), and is there only where there is one. No press fills a law to 4,096: that is the default of a design (`every_start_to`).
 **The controls of a law's page are one panel** (1145; the operator, 2026-12-24 02:44: "1 clear control panel where ALL interaction is, the rest is just different tab selection"). Each start's column begins with its tick, which draws or hides it in every plot
 (`startTick`; the key above the plots stands only where the panel is folded or has no table: `has-start-heads`). Each cell has one "+", a seed more, and a button for every seed that ran there (`seedVideo`, from the cell's `each` in `films.offers`): ▷ visualizes it,
 ◌ is on its way, filled as far as it is, with a × beside it that cancels it ("× all" cancels a size's), ▶ plays it in a window on the page (`filmPlay`) with ⤓ beside it. Past four seeds one stands at a time with a step up and down. A seed being visualized has its bar in the cell beside those that evolve and are probed, in
@@ -1787,7 +1788,7 @@ forced and set by degree laws each degree term's edges are solved exactly: the f
 to which the degree holds, and which degree takes over. It is a filter, not a verdict on the law's structure: it reads
 energies, not the dynamics (zone 1's centre is shaped on paper and its lattice starts are frozen at zero temperature).
 At zero temperature only the ratios of the couplings count, and the screen reads the same when they all scale. The law
-page shows it under its dynamics ("on paper"; `/api/candidate`'s `paper`). The choice is filed as `zone_chosen` with its line (`why`) and the first
+page said it until 217. The choice is filed as `zone_chosen` with its line (`why`) and the first
 groups; the focus's next step takes its centre into focus (`chosen_by` zone, `focus.zone_entry`; before 893 the
 depth worker began with it, since 893 its central law is pushed once its zone is mapped). A dex let go while it is read again ends the wait. The Map page's Seeds panel lists the dex's laws as
 they read again and the zone with its line (`focus.reading`'s `dex_check`); `tools/dex.py zones` reads the rule on a
@@ -1863,7 +1864,9 @@ active and with workers, its law not in an end state, its next attempt due, and 
 draw again each time (1065's notes).
 **Since 1151 what the operator starts goes before all else, the newest first** (`pressed.order`, `PressTimes`; the operator, 2026-12-24 18:07 and 19:19): a press, a law they push, a file they put into `import/`. With no worker free, what they did not start gives its slot first, then the oldest of what they did; each is saved and goes on later, and
 none gives way to a run started before it. The runs of one press take turns of fifteen minutes (`pressed.TURN_SECONDS`; `GSD_PRESS_TURN_SECONDS`): one that has had its place that long gives it to one that has not had a turn, or whose last one is longest ago. The runs that look for how far a file's law can go count as that file's (`law_edges.mother_of`) and go before its other runs.
-**One run can be paused, gone on with or ended by hand** (`operations/held_runs.py`, on its page and by `POST {do: 'run'}`), and a paused one stays paused over a stop. Where the paragraphs below say otherwise of a press or a push, this stands.
+**One run can be paused, gone on with or ended by hand** (`operations/held_runs.py`, on its page and by `POST {do: 'run'}`), and a paused one stays paused over a stop. **A run ended by hand stays ended until a press asks for it** (217): what the study queues by itself (the decider, the push's ladder, a run taken on to its end) leaves it as it is
+(`requeue_cancelled_job`, `by`), where before, a law whose runs were all ended had them queued again at the decider's next pass. The law then rests at that size and its page says what it waits for (`held_runs.waits_said`); a push says so on its line. "+" and "+ all" take a seed that waits first, then one ended by hand, which goes on from what
+was saved of it (`push.ended_seeds`), and only then a new one. The search for a law's edges asks for other seeds in place of ended ones, as before. Where the paragraphs below say otherwise of a press or a push, this stands.
 **The blob** (1151, `operations/blob.py`): at every stop of the fleet and every pause, `export/blob_<study>_<time>.zip` holds the unfinished runs, each with who asked for it and the state it goes on from. Put into another folder's `import/`, each goes on from its very move and ends as the run never moved; a state no engine there can take up is said by name and its run
 begins again. The dex says what is known of the laws, the log how the fleet worked, the blob what is unfinished. How far a law can go is not in it: the search begins again there, and counts the blob's runs.
 **Since 1068 the operator's push makes room as a press does** (`pressed.pushed_waiting`, `modes.pressed_push`,
@@ -2054,7 +2057,7 @@ at twice that length still agreed). Where it cannot: its first size, no smaller 
 law is a row of numbers worked out from its terms (what one link more costs a node of degree 0, 1 and 2 and of the degree where its energy is least; that degree; the cheapest addition, removal and swap from that
 start; its temperature against those costs; which shapes its terms cost or pay for), and the nine classed laws nearest to it are looked up: the word most of them ended as is told, with their share. The locality and
 the share of swaps were tried among the numbers and told nothing more, so they are not in. Each time a folder writes its dex, `operations/ends_shadow.py` tells the laws classed since the last one by the laws that one
-held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told" under "on paper". A start that was not read
+held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told", the last of its sizes. A start that was not read
 tells nothing and is not judged.
 
 **A class as a region of the weights** (1141, `classes/regions.py`; `gsd-class-regions-2` since 1143). At zero temperature some things of a law are known without a run: which starts no single move can leave, each of them a set of
@@ -2450,7 +2453,7 @@ every run is (`run_forecast.tell`, 1129; to 1128 a line through the logarithms o
 of it summed (`whole_seconds`), and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
 its columns N, the seeds (`seedsCell`), one a start, then progress (1092; progress stood second, with
-the count and a **+** of its own, at 1091), each start's word on paper its last row (1128). The seeds column counts the runs of every start kept at the
+the count and a **+** of its own, at 1091). Each start's word on paper was its last row from 1128 to 217. The seeds column counts the runs of every start kept at the
 size, their sum (1122, and since 1123 each a job of its own; `start_costs.rungs`). A start's cell (`startCell`)
 holds its time a seed and its own counter, "3 seeds" (`size-seeds`; in brackets to 1120), with any of its own under way,
 the memory it would hold, and a **+**: one more run of
@@ -2524,7 +2527,7 @@ gets the same rows back through `dex.files`.
 * **A law of the archive** (`retired`) keeps its make-up, its word, what was read of it from 4,096 up and its runs' check numbers (`dex_small.CHECKED`: what a run again is compared by), not its probes, its
   census or its course.
 * **A law with a note is kept whole wherever it is** (`operations/law_notes.py`): `notes` on its entry, each what is odd, what was seen, whether it was explained and who says so. The 220 outliers of the study of
-  dex 195 are in the tree (`dex_195_notes.json`) and put on their laws at every write; a law's page shows them.
+  dex 195 are in the tree (`dex_195_notes.json`) and put on their laws at every write; a law's page shows them, but for "never at rest" (`LEFT_OFF_PAGES`, 217): it was seen in runs of 30,000 sweeps, and what the law's own runs do stands beside it.
 * **A law kept as one line** is in the document's `lines`: its make-up and class. The compact dex of the study of dex 195 brings 810.
 * **A table is written by its leaves**: a column that holds a record is split into the record's parts, a list of records too, a value that repeats is written with its count, and a value the same row holds
   elsewhere is not written again (`SAME`). `work_parts` is not kept: a run again counts it.
@@ -2545,7 +2548,7 @@ gets the same rows back through `dex.files`.
   folder that reads them in runs none again.
 * **Laws put in by hand by the study itself** (1139): a design's `focus_plan.search.hand_fed` names files of `resources/hand_fed/`; the controller's pass over `import/` puts each in once (`hand_fed.given_by_the_design`),
   and one taken out by hand stays out.
-* A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together.
+* A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together. A law at a finite temperature that was not run so has neither, and no section that says it has none (217).
 **A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
 with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.
 
@@ -2726,8 +2729,8 @@ directions and closed on themselves, as the cubic start packs cubes: two neighbo
 its mean degree is drawn once a law, evenly between 0 and the top of the campaign's mean-degree window (32), from the law's own id
 (`random_starts.drawn_degree`), so it is the same at every size and seed, and each seed joins that many pairs of nodes at random.
 
-**The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, terms, dynamics,
-class, zone and push table. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):
+**The law page's tabs** (921, regrouped at 938). Above the tabs, on every one, the law: its code, its card,
+class, zone and push table. Its formula and its dynamics stood beside the card in words until 217; the whole of them is in its JSON. Then seven tabs, each a mode, what each holds on its button's title (a line under the bar until 944):
 *the chains over N* (sixteen plots across N, four rows of four, the table of every value they draw, the starts read
 against each other, the explanation folded last; since 1091 every one spans the dex's sizes, and a
 quantity the dex never kept above this folder's sizes is shaded and said so, `tcDexLacks`); *trends, flow and score* (sixteen trends, the flow of every start,

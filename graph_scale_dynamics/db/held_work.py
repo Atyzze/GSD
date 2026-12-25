@@ -85,6 +85,14 @@ class HeldWork:
             self.conn.execute("SELECT job_id FROM jobs WHERE job_id=ANY(?) FOR UPDATE", (ids,)).fetchall()
             return self._cancel_work("job_id=ANY(?) AND kind='simulate'", (ids,), reason=reason, classed="user_cancelled", queues=(RUNS,))[0]
 
+    def end_runs_at(self, law: str, n: int, *, reason: str) -> tuple[int, int]:
+        with self.transaction():
+            going = self.conn.execute("SELECT status FROM jobs WHERE candidate_id=? AND n=? AND kind='simulate' AND status IN ('queued','leased') ORDER BY job_id FOR UPDATE",
+                                      (str(law), int(n))).fetchall()
+            under_way = sum(1 for row in going if str(row["status"]) == "leased")
+            ended, _none = self._cancel_work("candidate_id=? AND n=? AND kind='simulate'", (str(law), int(n)), reason=reason, classed="user_cancelled", over=True, queues=(RUNS,))
+        return ended - under_way, under_way
+
     def give_work_back(self, campaign_id: str | None = None, *, reason: str, run_class: str) -> tuple[int, int, int]:
         held = "status='leased'" + ("" if campaign_id is None else " AND campaign_id=?")
         values = () if campaign_id is None else (str(campaign_id),)

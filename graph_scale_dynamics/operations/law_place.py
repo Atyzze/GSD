@@ -203,7 +203,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
     costs = start_costs.reading(repo, law, room_bytes=(reach.get("rooms") or {}).get(push_reach.BOTH), ladder=push.RUNGS, prices=told_ahead.kept(repo)["prices"],
                                 least=least_of(repo, camp or campaign, spec)) if hasattr(repo, "conn") else None
     return {"contract": CONTRACT, "law": law, "campaign": campaign, "name": ((state or {}).get("names") or {}).get(law),
-            "terms": terms_of(spec), "notes": law_notes.of_entry(law, None), "limits": limit_sweeps.shown(repo, law, spec),
+            "terms": terms_of(spec), "notes": law_notes.on_its_page(law), "limits": limit_sweeps.shown(repo, law, spec),
             "settled": (settled := settled_of(found)), "class": class_of(found), "conditions_from": source,
             "unclassed": unclassed_of(repo, law, campaign, settled),
             "dex": held, "place": focus.place_of(state, law) if state else None,
@@ -219,7 +219,7 @@ def reading(repo, state: dict | None, law: str, campaign: str | None = None) -> 
             "census": census_limits(),
             "presses": push.presses_refused(repo, state, law, campaign, [row["n"] for row in rows]),
             "control": standing_controls.said_of(repo, campaign, law), "crafted": hand_crafted.said_of(repo, law),
-            "starts": starts, "given_start": given_family(asked, law, spec), "paper": told_ahead.of_law(spec), "told": ends_shadow.of_law(repo, law, spec) if hasattr(repo, "conn") else None,
+            "starts": starts, "given_start": given_family(asked, law, spec), "told": ends_shadow.of_law(repo, law, spec) if hasattr(repo, "conn") else None,
             "films": films.offers(repo, law) if hasattr(repo, "conn") else None,
             "focus": state is not None}
 

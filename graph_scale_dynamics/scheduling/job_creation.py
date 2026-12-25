@@ -259,7 +259,7 @@ def enqueue_simulation_rung(repo, log, campaign: dict, candidate: dict, n: int,
                 kept_runs.asked(repo, jid, campaign["campaign_id"], candidate["candidate_id"], n, seed, replicate,
                                 job_spec)
         elif revive_cancelled and repo.requeue_cancelled_job(
-                jid, int(queue_priority) if queue_priority is not None else n):
+                jid, int(queue_priority) if queue_priority is not None else n, by=requested_by or ""):
             created += 1
     if created:
         log.write("jobs_enqueued", candidate=candidate["candidate_id"][:12], n=n, count=created,
