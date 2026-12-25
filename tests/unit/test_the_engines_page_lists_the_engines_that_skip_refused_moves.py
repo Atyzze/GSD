@@ -6,11 +6,11 @@ import pytest
 
 from graph_scale_dynamics.operations import run_window as W
 from graph_scale_dynamics.operations import skipping_engines as K
-from graph_scale_dynamics.research import babe_draws, babe_moves, heat_bath, quiet_moves, sheet_moves
+from graph_scale_dynamics.research import babe_draws, babe_late, babe_moves, heat_bath, quiet_moves, sheet_moves
 from graph_scale_dynamics.services.worker import quiet_phase as P
 
 STUDY = {"engine": "study", "name": "vector", "does": W.STUDY_S}
-ENGINES = (quiet_moves, sheet_moves, babe_moves, babe_draws)
+ENGINES = (quiet_moves, sheet_moves, babe_moves, babe_draws, babe_late)
 
 
 @pytest.fixture(autouse=True)
@@ -25,13 +25,29 @@ def _repo(*settings):
 
 
 def test_every_engine_a_run_s_record_can_name_is_listed_by_the_name_the_run_s_page_gives_it():
-    rows = K.here()
-    assert [row["shown"] for row in rows] == ["Quiet", "Sheet", "Tally", "Sampler"] and {row["shown"].lower() for row in rows} == {name for name, _does in W.ENGINES.values()}
-    assert {row["fingerprint"].split("+")[0] for row in rows} == set(P.NAMES)
-    for engine, row in zip(ENGINES, rows, strict=True):
-        assert row["does"] == W.engine_said(engine.CONTRACT)["does"] and row["largest"] == engine.LARGEST and row["laws"]
-    assert f"{len(heat_bath.TERMS)} terms" in rows[0]["laws"] and rows[2]["laws"] == rows[3]["laws"]
-    assert "babe" not in " ".join(row["shown"].lower() + row["does"] + row["laws"] for row in rows)
+    rows = {row["engine"]: row for row in K.here()}
+    assert {row["fingerprint"].split("+")[0] for row in rows.values()} == set(P.NAMES)
+    for engine in ENGINES:
+        row = rows[W.engine_said(engine.CONTRACT)["engine"]]
+        assert row["shown"].lower() == W.engine_said(engine.CONTRACT)["name"] and row["does"] == W.engine_said(engine.CONTRACT)["does"] and row["largest"] == engine.LARGEST
+    assert f"{len(heat_bath.TERMS)} terms" in rows["gsd-quiet-moves"]["exactly"] and {name for name, row in rows.items() if row["laws"] == K.OF_SQUARES} == {"gsd-babe-moves", "gsd-babe-draws", "gsd-babe-late"}
+
+
+@pytest.mark.parametrize("setting, sampler", [(None, "gsd-babe-draws"), (P.DRAWN, "gsd-babe-draws"), (P.EVERY_SIZE, "gsd-babe-draws"), (P.SETTLED, "gsd-babe-late")])
+def test_the_page_has_four_and_the_sampler_is_the_one_the_folder_s_study_uses(monkeypatch, setting, sampler):
+    monkeypatch.setattr(sheet_moves, "lacking", lambda needs=sheet_moves.NEEDS, **_given: ())
+    rows = K.reading(_repo(setting))["engines"]
+    assert [row["shown"] for row in rows] == ["Sheet", "Tally", "Sampler", "Quiet"] and rows[2]["engine"] == sampler
+    K.here.cache_clear()
+    monkeypatch.setattr(sheet_moves, "lacking", lambda needs=sheet_moves.NEEDS, **_given: tuple(one for one in needs if one == "avx512vbmi"))
+    assert K.reading(_repo(setting))["engines"][2]["engine"] == "gsd-babe-draws", "where the processor lacks it the setting's runs are made by the first way"
+
+
+def test_a_reader_is_told_when_each_is_good_and_when_it_is_not_without_the_names_of_terms():
+    said = K.reading(_repo())
+    words = " ".join([said["lead"], *(row[key] for row in said["engines"] for key in ("best", "weak", "does", "laws"))])
+    assert all(row["best"] and row["weak"] and row["best"] != row["weak"] for row in said["engines"])
+    assert not [name for name in ("induced", "anchor", "overlap", "beta", "babe", "a283415b", *heat_bath.TERMS) if name in words]
 
 
 def test_an_engine_this_processor_cannot_run_is_listed_with_what_it_lacks(monkeypatch):
@@ -49,17 +65,16 @@ def test_a_fingerprint_changes_with_the_engine_s_source_and_with_every_source_it
     first = K.fingerprint(engine)
     deeper.write_text("int another;")
     assert first.startswith("gsd-an-engine-1+") and K.fingerprint(engine) != first and K.sources(source) == [source, core, deeper]
-    assert [[path.name for path in K.sources(engine.SOURCE)] for engine in ENGINES] == [["quiet_moves.c"], ["sheet_moves.c", "quiet_moves.c"], ["babe_moves.c", "quiet_moves.c", "babe_core.c"], ["babe_draws.c"]]
+    assert [[path.name for path in K.sources(engine.SOURCE)] for engine in ENGINES] == [["quiet_moves.c"], ["sheet_moves.c", "quiet_moves.c"], ["babe_moves.c", "quiet_moves.c", "babe_core.c"], ["babe_draws.c"], ["babe_late.c", "babe_draws.c"]]
 
 
-def test_the_page_says_what_each_is_written_in_and_whose_runs_it_makes():
-    rows = K.here()
-    assert [("AVX-512" in row["written_in"]) for row in rows] == ["avx512f" in getattr(engine, "NEEDS", ()) for engine in ENGINES] == [False, True, True, True]
-    assert [row["runs"] for row in rows] == [K.THE_FIRST, K.THE_SAME, K.THE_SAME, K.ITS_OWN] and "not a part of an engine above" in K.reading(_repo())["programs"]
+def test_sheet_and_tally_make_quiet_s_runs_and_the_sampler_its_own():
+    rows = {row["engine"]: row for row in K.here()}
+    assert {name for name, row in rows.items() if "Quiet's to the bit" in row["does"]} == {"gsd-sheet-moves", "gsd-babe-moves"} and {name for name, row in rows.items() if "AVX-512" not in row["written_in"]} == {"gsd-quiet-moves"}
     law = {"dsl_version": 1, "init": "empty", "terms": [{"op": op, "params": params, "coeff": {"c0": c0, "scale": "one"}} for op, params, c0 in (("degree_anchor", {"k": 4}, 5.0), ("induced_square_count", {}, -6.0), ("square_edge_overlap", {}, 1.0))],
            "dynamics": {"kind": "equilibrium", "beta": 4.0, "sweeps": 250, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}}}
     if not sheet_moves.lacking(needs=babe_draws.NEEDS):
-        quiet, sheet, tally, sampler = (engine.run(law, 48, [], 9, moves_to=1e9, most=60, seconds=60.0, log=True)["log"] for engine in ENGINES)
+        quiet, sheet, tally, sampler = (engine.run(law, 48, [], 9, moves_to=1e9, most=60, seconds=60.0, log=True)["log"] for engine in ENGINES[:4])
         assert quiet == sheet == tally and len(quiet) == 60 and [one[0] for one in sampler] != [one[0] for one in quiet]
 
 
@@ -67,7 +82,7 @@ def test_the_page_says_whether_the_folder_s_study_asks_for_them_and_from_when():
     assert K.reading(_repo(None, None))["asked"] is None
     asked = K.reading(_repo(None, P.DRAWN))["asked"]
     assert asked["setting"] == P.DRAWN and asked["from_sweep"] == P.FROM_SWEEPS and asked["said"] == P.SAID
-    assert K.reading(_repo(P.EVERY_SIZE))["asked"]["from_sweep"] == 0
+    assert [K.reading(_repo(setting))["asked"]["from_sweep"] for setting in (P.EVERY_SIZE, P.SETTLED)] == [0, 0], "both draw from the first move"
 
 
 def _saved(course, **more):
@@ -92,7 +107,7 @@ def test_another_engine_after_an_update_is_still_told_apart():
 def test_every_name_a_record_holds_is_shown_as_its_engine_and_the_record_stays_as_it_is():
     course = [{"by": noted, "from": 1000.0 * at, "to": 1000.0 * (at + 1), "changes": 1, "seconds": 1.0} for at, noted in enumerate(["vector", *P.NAMES.values()])]
     kept = [dict(one) for one in course]
-    assert [row["name"] for row in W.told_course(course, STUDY)["rows"]] == ["vector", "quiet", "sheet", "tally", "sampler"] and course == kept
+    assert [row["name"] for row in W.told_course(course, STUDY)["rows"]] == ["vector", "quiet", "sheet", "tally", "sampler", "sampler"] and course == kept
 
 
 @pytest.mark.skipif(bool(sheet_moves.lacking(needs=babe_draws.NEEDS)), reason="this processor lacks what the engine needs")
@@ -101,7 +116,7 @@ def test_the_laws_named_are_those_the_two_engines_take():
         terms = (("degree_anchor", {"k": links}, weight), ("induced_square_count", {}, squares), ("square_edge_overlap", {}, overlaps))
         return {"dsl_version": 1, "init": "empty", "terms": [{"op": op, "params": params, "coeff": {"c0": c0, "scale": "one"}} for op, params, c0 in terms],
                 "dynamics": {"kind": "equilibrium", "beta": 4.0, "sweeps": 250, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}, **dynamics}}
-    said = K.here()[3]["laws"]
+    said = next(row["exactly"] for row in K.here() if row["engine"] == "gsd-babe-draws")
     assert "at -6 and" in said and "at +1," in said and said.endswith("at beta 3.75 or colder")
     for engine in (babe_moves, babe_draws):
         assert all(engine.covers(one, 1024) for one in (law(), law(beta=3.75), law(beta=7.0), law(zero_temperature=True), law(links=6, weight=2.0)))
