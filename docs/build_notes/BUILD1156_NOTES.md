@@ -22,7 +22,7 @@ The operator, 2026-12-25 14:25: of the moves accepted, the share that were swaps
 ## Beside these
 
 - With one law in the folder the Dex page says "1 law is being checked".
-- 1155's notes say a change is on the Explorer after about 0.15 s. That is the drawing. The page asks for changes at most once a second, as it did before, so where it has just asked a change waits for that second first.
+- 1155's notes say a change is on the Explorer after about 0.15 s. That is the drawing. The page asks for changes at most once a second, as it did before, so where it has just asked a change waits for that second first. The check of it (`tests/ui/explorer_follows_check.js`) told its change within that second and timed the wait with the drawing; it lets the page come to rest first now. On a loaded machine: 0.3 to 0.8 s, and 0.4 to 1.0 s for the page before there were badges.
 
 ## What moved
 
