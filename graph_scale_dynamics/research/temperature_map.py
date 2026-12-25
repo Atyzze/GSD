@@ -24,6 +24,11 @@ def there_by(rows: list[dict], sweeps: np.ndarray) -> np.ndarray:
     return np.array([(there & (times <= sweep)).mean() for sweep in sweeps])
 
 
+def not_told(rows: list[dict], sweeps: np.ndarray, most: float = 0.2) -> np.ndarray:
+    times, there = T.times_of(rows)
+    return np.array([(~there & (times < sweep)).mean() > most for sweep in sweeps])
+
+
 def _edges(values: list[float]) -> np.ndarray:
     held = np.asarray(values, dtype=float)
     middle = (held[1:] + held[:-1]) / 2
@@ -54,9 +59,11 @@ def steady_map(judged: dict, rows: list[dict]):
         n, arms = int(name), _arms(rows, int(name))
         betas = list(arms)
         low = min(min(T.times_of(held)[0]) for held in arms.values())
-        high = max(size["table"][f"{beta:g}"]["slow"] for beta in betas) * 1.6
+        high = max(size["table"][f"{beta:g}"]["slow_in"][1] for beta in betas) * 1.2
         sweeps = np.geomspace(max(low, high / 1e5), high, 160)
-        shares = np.array([there_by(arms[beta], sweeps) for beta in betas]).T
+        shares = np.array([there_by(arms[beta], sweeps[1:]) for beta in betas]).T
+        shares = np.ma.masked_where(np.array([not_told(arms[beta], sweeps[1:]) for beta in betas]).T, shares)
+        panel.set_facecolor("#D9D9D9")
         drawn = panel.pcolormesh(_edges(betas), sweeps, shares, cmap="YlGnBu", vmin=0, vmax=1, shading="flat", rasterized=True)
         panel.set_yscale("log")
         _by_powers(panel.yaxis)
@@ -71,17 +78,17 @@ def steady_map(judged: dict, rows: list[dict]):
             panel.axvspan(_edges(betas)[0], size["stays_from"], facecolor="none", edgecolor=GREY, hatch="///", linewidth=0.0, alpha=0.55)
         panel.set_xlim(_edges(betas)[0], _edges(betas)[-1])
         panel.set_ylim(sweeps[0], sweeps[-1])
-        panel.set_title(f"N = {n}: soonest at beta {size['best']:g}")
+        panel.set_title(f"N = {n}: soonest at beta {size['best']:g}" + (", as drawn" if size["best"] == 4.0 else ""))
         panel.set_xlabel("beta (hot on the left, cold on the right)")
         panel.set_ylabel("sweeps from the empty graph")
         for spine in ("top", "right"):
             panel.spines[spine].set_visible(True)
-    figure.colorbar(drawn, ax=list(panels[0]), shrink=0.9, label="share of seeds that have come to the sheet by then")
+    figure.colorbar(drawn, ax=list(panels[0]), shrink=0.9, label="share of seeds at the sheet by then")
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     handles, _labels = panels[0][0].get_legend_handles_labels()
     figure.legend(handles=[*handles, Line2D([], [], color=WARM, linewidth=1.6, label="the best steady beta"), Line2D([], [], color=GREY, linewidth=1.0, linestyle=(0, (2, 2)), label="as drawn, beta 4"),
-                           Patch(facecolor="none", edgecolor=GREY, hatch="///", linewidth=0.0, label="a finished sheet does not stay")], loc="outside upper center", ncols=5, columnspacing=1.2, handlelength=2.4)
+                           Patch(facecolor="none", edgecolor=GREY, hatch="///", linewidth=0.0, label="a finished sheet does not stay"), Patch(facecolor="#D9D9D9", label="not run so long")], loc="outside upper center", ncols=3, columnspacing=1.6, handlelength=1.8)
     stays, slower = panels[1]
     for name, size in judged["sizes"].items():
         color, marker = OF_SIZE.get(int(name), (INK, "^"))
@@ -103,11 +110,11 @@ def steady_map(judged: dict, rows: list[dict]):
     stays.set_ylabel("share of the time it is the sheet")
     stays.legend(loc="lower right")
     slower.set_yscale("log")
-    slower.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"])
+    slower.set_yticks([1, 2, 5, 10, 20, 50, 100, 200], ["1", "2", "5", "10", "20", "50", "100", "200"])
     slower.minorticks_off()
     slower.set_title("How much slower than the best steady beta?")
     slower.set_xlabel("beta")
-    slower.set_ylabel("times the best one's sweeps, slowest quarter")
+    slower.set_ylabel("times as many sweeps (slowest quarter)")
     slower.legend(loc="upper left")
     return figure
 
