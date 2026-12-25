@@ -27,6 +27,14 @@ def test_every_term_has_its_place_and_two_laws_can_be_laid_beside_each_other(tmp
     assert result.returncode == 0 and result.stdout.strip() == "OK", result.stdout[-3000:] + result.stderr[-2000:]
 
 
+@pytest.mark.skipif(node is None, reason="node is not installed")
+def test_every_sign_on_it_says_what_it_is_when_pointed_at_or_tapped():
+    result = subprocess.run([node, str(ROOT / "tests" / "ui" / "law_badge_tips_check.js"), str(UI_DIR)], capture_output=True, text=True, timeout=240)
+    if result.stdout.startswith("SKIP"):
+        pytest.skip(result.stdout.strip())
+    assert result.returncode == 0 and result.stdout.strip() == "OK", result.stdout[-3000:] + result.stderr[-2000:]
+
+
 def test_the_pages_that_show_it_load_it_and_the_web_sends_it():
     server = web.BoundedThreadingHTTPServer(("127.0.0.1", 0), web.build_handler(api_host="127.0.0.1", api_port=9, bind_host="127.0.0.1", allowed_hosts=(), base_path="", reports=None))
     threading.Thread(target=server.serve_forever, daemon=True).start()

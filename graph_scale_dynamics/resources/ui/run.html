@@ -158,7 +158,7 @@
   function draw() {
     const p = last, host = document.getElementById('runPage'); if (!p) return;
     document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
-    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<a class="run-law" data-key="badge" href="${esc(S.lawHref(p.law, p.campaign))}">${window.GSD_BADGE.html(p.spec, { title: p.name })}</a>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
+    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<div class="run-law" data-key="badge">${window.GSD_BADGE.html(p.spec, { title: p.name })}</div>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
     measured();
     paintGraph(p); S.playOn(host.querySelector('.videos-all'));
     host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
