@@ -2050,7 +2050,7 @@ at twice that length still agreed). Where it cannot: its first size, no smaller 
 law is a row of numbers worked out from its terms (what one link more costs a node of degree 0, 1 and 2 and of the degree where its energy is least; that degree; the cheapest addition, removal and swap from that
 start; its temperature against those costs; which shapes its terms cost or pay for), and the nine classed laws nearest to it are looked up: the word most of them ended as is told, with their share. The locality and
 the share of swaps were tried among the numbers and told nothing more, so they are not in. Each time a folder writes its dex, `operations/ends_shadow.py` tells the laws classed since the last one by the laws that one
-held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told" under "on paper". A start that was not read
+held, and counts: that is the shadow, kept in `study_state` under `ends_told` with the rows, shown under the classes on the Dex page. A law's page has it in the row "told", the last of its sizes. A start that was not read
 tells nothing and is not judged.
 
 **A class as a region of the weights** (1141, `classes/regions.py`; `gsd-class-regions-2` since 1143). At zero temperature some things of a law are known without a run: which starts no single move can leave, each of them a set of
@@ -2446,7 +2446,7 @@ every run is (`run_forecast.tell`, 1129; to 1128 a line through the logarithms o
 of it summed (`whole_seconds`), and one run two campaigns both hold is counted once. **The law's page draws one table**
 (`candidate.html`, `#sizeTable`; a block a whole seed and a block a start beside it from 1081 to 1090): a row a size,
 its columns N, the seeds (`seedsCell`), one a start, then progress (1092; progress stood second, with
-the count and a **+** of its own, at 1091), each start's word on paper its last row (1128). The seeds column counts the runs of every start kept at the
+the count and a **+** of its own, at 1091). Each start's word on paper was its last row from 1128 to 217. The seeds column counts the runs of every start kept at the
 size, their sum (1122, and since 1123 each a job of its own; `start_costs.rungs`). A start's cell (`startCell`)
 holds its time a seed and its own counter, "3 seeds" (`size-seeds`; in brackets to 1120), with any of its own under way,
 the memory it would hold, and a **+**: one more run of
@@ -2541,7 +2541,7 @@ gets the same rows back through `dex.files`.
   folder that reads them in runs none again.
 * **Laws put in by hand by the study itself** (1139): a design's `focus_plan.search.hand_fed` names files of `resources/hand_fed/`; the controller's pass over `import/` puts each in once (`hand_fed.given_by_the_design`),
   and one taken out by hand stays out.
-* A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together.
+* A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together. A law at a finite temperature that was not run so has neither, and no section that says it has none (217).
 **A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
 with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.
 

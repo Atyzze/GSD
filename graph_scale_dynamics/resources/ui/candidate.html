@@ -96,7 +96,6 @@ function seedsGoing(p,start,n){ const size=(((p||{}).runs||{}).sizes||[]).find(x
     .map(seed=>Object.assign({typical:size.typical_seconds,probe:size.probe_seconds},seed)); }
 function startColumns(p){ const ran=((p.start_costs||{}).starts||[]), held=new Set(ran.map(r=>r.start));
   return [...ran,...Object.keys(p.starts||{}).filter(key=>!held.has(key)).map(key=>({start:key,sizes:[]}))].sort((a,b)=>startRank(a.start)-startRank(b.start)); }
-function paperOf(p,start){ return (p.paper||{})[start]||null; }
 function startRows(sc){ return new Map(((sc||{}).starts||[]).map(r=>[r.start,new Map((r.sizes||[]).map(x=>[+x.n,x]))])); }
 function cellMemory(x){
   if(+x.held_bytes>0) return {bytes:+x.held_bytes,about:false,said:`a seed of it held ${placeBytes(x.held_bytes)} here, the most ${placeBytes(x.needs_bytes)}`};
@@ -490,8 +489,6 @@ function placeBlock(law,campaign,again=false){
         const said=w?`one seed at N=${placeNumber(r.n)}, whichever its start: ${placeSpan(w.low,w.high)}, ${placeWindowWords(w)}; ${m?`${placeBytesSpan(m.low,m.high)}, ${placeMemoryWords(m)}`:'its memory not recorded'}`:`N=${placeNumber(r.n)}: not run here`;
         body.append(el('tr',{class:ran?'push-row-run':'push-row-ahead','data-size-row':String(r.n)},el('td',{title:said},placeNumber(r.n)),withEvery(seedsCell(size,r.n,rungSeeds(p,r.n)),everyStart(r.n)),
           ...startCols.map(c=>{ const x=(startBy.get(c.start)||new Map()).get(+r.n); return startCell(p,c,x,r.n,[startMore(c,x,r.n)].filter(Boolean)); }))); });
-      if(startCols.some(c=>paperOf(p,c.start))) body.append(el('tr',{class:'size-trend-row',id:'sizePaperRow'},el('td',{class:'muted',title:'what is known of each start before it runs, from the law alone'},'on paper'),el('td',{},''),
-        ...startCols.map(c=>{ const said=paperOf(p,c.start); return el('td',{class:`size-start-trend${said&&said.untouched?'':' muted'}`,'data-start':c.start,title:said?said.why:''},said?said.reason:'\u2014'); })));
       if(p.told&&startCols.some(c=>(p.told.starts||{})[c.start])) body.append(el('tr',{class:'size-trend-row',id:'sizeToldRow'},el('td',{class:'muted',title:p.told.said},'told'),el('td',{},''),
         ...startCols.map(c=>{ const x=(p.told.starts||{})[c.start], came=((p.settled||{}).words||{})[c.start], word=w=>window.GSD_SYSTEM.endWord(w); if(!x) return el('td',{class:'size-start-trend muted','data-start':c.start},'\u2014');
           const near=(x.laws||[]).filter(l=>l[1]===x.word).length;

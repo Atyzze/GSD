@@ -1716,8 +1716,6 @@ async function pageChecks() {
   placePayload.given_start = 'random_mean_degree_11.443475';
   placePayload.runs.sizes[0].seeds.push({ start: 'bcc', seed: 8, state: 'waiting' });
   posted.length = 0;
-  placePayload.paper = { empty: { reason: 'a move is taken', why: 'an add does not raise the energy (-1): it is taken', untouched: false },
-    bcc: { reason: 'cannot move', why: 'every single move raises the energy, the least by 2 (a delete)', untouched: true } };
   placePayload.told = { said: 'told from the law alone', nearest: 9, starts: { empty: { word: 'dark', share: 0.7, certain: false, laws: [['e'.repeat(64), 'dark'], ['f'.repeat(64), 'dark'], ['9'.repeat(64), 'full']] },
     bcc: { word: 'kept', share: 1, certain: true } } };
   const settledWas = placePayload.settled;
@@ -1759,11 +1757,8 @@ async function pageChecks() {
   if (whose !== 'empty:0 2 1 running, 1 to probe|given:0|bcc:0 1 1 waiting') throw new Error(`1123, 1150: a seed under way is counted in the column of its own start and in no other: ${whose}`);
   const bccHead = nodesWhere(ladders[0], (n) => n.tagName === 'TH' && n.attributes['data-start'] === 'bcc')[0];
   if (!String(bccHead.attributes.title).includes('a seed of it fits the push’s room to N=4,096')) throw new Error(`1129: a start’s heading says how far it reaches: ${bccHead.attributes.title}`);
-  const paperRow = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizePaperRow')[0];
-  const paperCells = nodesWhere(paperRow, (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
-  if (paperCells.map((n) => String(n.textContent)).join('|') !== 'a move is taken|—|cannot move' || !String(paperCells[2].attributes.title).startsWith('every single move raises')) {
-    throw new Error(`1128: a start the paper can call before it runs says so in its column: ${paperCells.map((n) => String(n.textContent)).join('|')}`);
-  }
+  const under = nodesWhere(ladders[0], (n) => n.tagName === 'TR' && hasClass(n, 'size-trend-row')).map((n) => String(n.children[0].textContent));
+  if (under.join('|') !== 'told') throw new Error(`under the sizes stands how each start is told to end, and no word on paper: ${under.join('|')}`);
   const toldCells = nodesWhere(nodesWhere(ladders[0], (n) => n.tagName === 'TR' && (n.attributes || {}).id === 'sizeToldRow')[0], (n) => n.tagName === 'TD' && hasClass(n, 'size-start-trend'));
   if (toldCells.map((n) => String(n.textContent)).join('|') !== 'dark 2 of 3, came a line|—|kept certain, as it came' || !hasClass(toldCells[0], 'warn') || !String(toldCells[2].attributes.title).includes('certain')) {
     throw new Error(`1140: how each start ends is told before it runs, beside how it came: ${toldCells.map((n) => String(n.textContent)).join('|')}`);
