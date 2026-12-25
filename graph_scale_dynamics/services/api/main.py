@@ -46,7 +46,7 @@ from graph_scale_dynamics.scheduling.memory import admission_headroom, recorded_
 from graph_scale_dynamics.scheduling.runtime import observed_analysis_profile, observed_profile, predict_wall
 from graph_scale_dynamics.services.api import (
     admin_link, admin_view, campaign_manager, capacity, dashboard_limit, events, focus_route,
-    landscape_inputs, law_elsewhere, readings_route, snapshots, study_route, study_scope,
+    landscape_inputs, law_elsewhere, law_file, readings_route, snapshots, study_route, study_scope,
 )
 from graph_scale_dynamics.services.api.law_dynamics import law_dynamics_of
 from graph_scale_dynamics.services.api.dashboard_workers import DashboardWorkers
@@ -885,7 +885,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         "count": len(active_simulation) + len(active_analysis),
                     }
                     reproduction = {
-                        "capsule_contract": "gsd-specimen-capsule-1",
+                        "capsule_contract": law_file.HISTORY_CONTRACT,
                         "build_number": BUILD_NUMBER,
                         "runtime_fingerprint": runtime_fingerprint(),
                         "environment_fingerprint": environment_fingerprint(),
@@ -912,7 +912,7 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                         "state_history": state_history,
                         "active_work_at_export": active_work,
                     }
-                    self._json({
+                    law_file.answer(self, {
                         "campaign": {"mode": campaign_row["spec"].get("mode", "bounded"),
                                      "role": campaign_row.get("campaign_role") or campaign_row["spec"].get("campaign_role", "discovery"),
                                      "link": repo.campaign_link(campaign_id)},

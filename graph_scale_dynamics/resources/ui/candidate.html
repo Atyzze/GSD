@@ -26,7 +26,7 @@ try {
 const el = (t, a={}, ...kids) => { const n = document.createElement(t);
   for (const [k,v] of Object.entries(a)) k=='html'? n.innerHTML=v : n.setAttribute(k,v);
   kids.flat().forEach(k => k!==null && k!==undefined && n.append(k)); return n; };
-const LAW_LIVE={rootBuilt:0,renders:0,patched:0,ticks:0,looks:0,asked:0,unchanged:0,changed:0}, LAW_NOW={capsule:null,named:null,selected:null};
+const LAW_LIVE={rootBuilt:0,renders:0,patched:0,ticks:0,looks:0,asked:0,unchanged:0,changed:0}, LAW_NOW={file:null,named:null,selected:null};
 window.GSD_LAW_LIVE=LAW_LIVE;
 const LAW_HTTP=window.GSD_SYSTEM.createHttpClient({resolve:apiPath,requestHeaders:()=>({...window.GSD_SYSTEM.headers(),'X-GSD-Page':'candidate'}),capacity:160,copy:true,stats:LAW_LIVE});
 async function jTag(u){return LAW_HTTP.getFresh(u)}
@@ -38,8 +38,8 @@ async function jRetry(u,{tries=6,sleep=ms=>new Promise(r=>setTimeout(r,ms)),onWa
   }
 }
 async function copyTextPortable(text){return window.GSD_SYSTEM.copyText(text)}
-function saveJsonPortable(payload,filename){
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=el('a',{href:url,download:filename});
+function saveTextPortable(text,filename){
+  const blob=new Blob([text],{type:'application/json'}), url=URL.createObjectURL(blob), a=el('a',{href:url,download:filename});
   document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 const PLACE_START_COLOR={empty:'#CBD2D9',given:'#DC5D5F',square:'#F2D935',triangular:'#51C947',cubic:'#3979B2',bcc:'#7746E0',fcc:'#D36BF1',tesseract:'#41B2B2'};
@@ -2198,15 +2198,6 @@ async function candidateView(id,into=null){
   const contextSection=el('div',{}), thermSection=el('div',{}), flowSection=el('div',{});
   const tabs=lawTabs();
   const c=d.candidate;
-  const capsule={
-    capsule_contract:'gsd-specimen-capsule-1', exported_utc:new Date().toISOString(),
-    reproduction:d.reproduction||{}, candidate:d.candidate, law_dynamics:d.law_dynamics||null, campaign:d.campaign,
-    four_rung_phenotype:d.four_rung_phenotype, locality_audit:d.locality_audit,
-    rungs:d.rungs, equilibration:d.equilibration, transitions:d.transitions,
-    engine_decisions:d.engine_decisions, proposal_assessments:d.proposal_assessments,
-    measurements:d.measurements, provenance:d.provenance,
-    compute:d.compute, active_work:d.active_work
-  };
   const code=candidateCode(c,d), name=window.GSD_SYSTEM.lawName(c.candidate_id);
   if(!into) document.title=`${name} · GSD law`;
   const lawNumber=(c.candidate_number==null?null:c.candidate_number);
@@ -2223,13 +2214,14 @@ async function candidateView(id,into=null){
     lawNumber!=null?`not run yet \u00b7 law ${lawNumber} by proposal order`:'not run yet'));
   const lawIdentity=lawIdentityLine(c,d.identity,d.pushed_as);
   const customize=el('a',{class:'law-action',id:'lawCustomize',href:window.GSD_SYSTEM.route(`/custom?law=${encodeURIComponent(c.candidate_id)}`),title:'open this law on the Custom page: change any weight, term, temperature or move, save it as a law of its own, run it and visualize it'},'customize');
-  const copyCapsule=el('button',{class:'law-action',type:'button',title:'copy the complete reproducibility/specimen capsule as JSON'},'copy JSON');
-  LAW_NOW.capsule=capsule;
+  const copyLaw=el('button',{class:'law-action',type:'button',title:'copy this law whole, its terms, weights and moves, as JSON: all it takes to run it again, and nothing of its runs'},'copy JSON');
+  LAW_NOW.file=d.law_file;
   const jsonName=window.GSD_SYSTEM.lawFile(c.candidate_id);
-  copyCapsule.onclick=async()=>{ const capsule=LAW_NOW.capsule; const text=JSON.stringify(capsule,null,2); try{ if(await copyTextPortable(text)) flashButton(copyCapsule,'copied'); else { saveJsonPortable(capsule,jsonName); flashButton(copyCapsule,'saved JSON'); } } catch(_e){ saveJsonPortable(capsule,jsonName); flashButton(copyCapsule,'saved JSON'); } };
-  const saveCapsule=el('button',{class:'law-action',type:'button',title:'save the complete reproducibility/specimen capsule as JSON'},'save JSON');
-  saveCapsule.onclick=()=>{const capsule=LAW_NOW.capsule; saveJsonPortable(capsule,jsonName); flashButton(saveCapsule,'saved');};
-  heading.append(el('span',{class:'header-controls'},customize,copyCapsule,saveCapsule,...pictureButtons())); app.append(heading);
+  copyLaw.onclick=async()=>{ let done=false; try{ done=await copyTextPortable(LAW_NOW.file); } catch(_e){ done=false; } if(!done) saveTextPortable(LAW_NOW.file,jsonName); flashButton(copyLaw,done?'copied':'saved JSON'); };
+  const saveLaw=el('button',{class:'law-action',type:'button',title:'save this law whole, its terms, weights and moves, as JSON: all it takes to run it again, and nothing of its runs. For the import folder or the Custom page'},'save JSON');
+  saveLaw.onclick=()=>{ saveTextPortable(LAW_NOW.file,jsonName); flashButton(saveLaw,'saved'); };
+  const withHistory=el('a',{class:'law-action',id:'lawHistory',href:apiPath(`/api/campaign/${encodeURIComponent(c.campaign_id)}/candidate/${encodeURIComponent(c.candidate_id)}?file=history`),download:jsonName.replace(/\.json$/,'_with_history.json'),title:'save the law with everything this folder holds of its runs: every job, attempt, check and reading. It can be many megabytes'},'save with history');
+  heading.append(el('span',{class:'header-controls'},customize,copyLaw,saveLaw,withHistory,...pictureButtons())); app.append(heading);
   if(LAW_NOW.named&&LAW_NOW.named.law===c.candidate_id) zoneNamed(LAW_NOW.named.name,root);
   const reading=beingReadLine(d.being_read); if(reading) app.append(reading);
   const identityFold=el('div',{class:'candidate-identity',id:'candidateIdentity'});
