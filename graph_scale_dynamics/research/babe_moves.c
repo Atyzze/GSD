@@ -638,7 +638,7 @@ static Could babe_picked(Babe *b, whole sum, double u, double *left) {
 
 static void refreshed(Babe *b) {
     World *w = b->w;
-    for (int q = 0; q < b->arounds; q++) { corners(w, b->around[q]); triangles_on(w, b->around[q]); }
+    for (int q = 0; q < b->arounds; q++) corners(w, b->around[q]);
     for (int q = 0; q < b->arounds; q++) { two_away(w, b->around[q]); EACH(k, w->used[b->around[q]]) squares_kept(w, b->around[q], (int)k); }
 }
 
