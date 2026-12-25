@@ -12,7 +12,8 @@ Each file holds one law whole, its full hash first, and nothing of its runs. It 
     a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe
     +5 (d-4)²  -6 □ind  +1 □overlap        at beta 4, a temperature of 0.25
 
-The first law found that folds a graph into a closed surface with no surface to start from. It has three terms, each about
+The first law of this survey that folds a graph into a closed surface with no surface to start from. (Others have asked the
+same of laws of their own: `docs/RESEARCH_METHOD.md` lists their papers and what of them was run again here.) It has three terms, each about
 a node or a square and none about a surface: every node wants four links, every square with no diagonal is rewarded, and
 two squares that share a link cost a little. The graph closes into a torus or a Klein bottle of squares, and each of
 these ends stands on the lowest energy the law allows, -4 a node.
