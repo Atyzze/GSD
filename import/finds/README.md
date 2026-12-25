@@ -1,6 +1,6 @@
 # The finds
 
-Laws the survey found that deserve a place of their own. **Nothing in this folder runs by itself.** To run one, copy its
+Laws that were seen to do something worth keeping. **Nothing in this folder runs by itself.** To run one, copy its
 file up into `import/`:
 
     cp "import/finds/a283~d3182851~babe.json" import/
@@ -12,11 +12,16 @@ Each file holds one law whole, its full hash first, and nothing of its runs. It 
     a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe
     +5 (d-4)²  -6 □ind  +1 □overlap        at beta 4, a temperature of 0.25
 
-The first law of this survey that folds a graph into a closed surface with no surface to start from. (Others have asked the
-same of laws of their own: `docs/RESEARCH_METHOD.md` lists their papers and what of them was run again here.) It has three terms, each about
-a node or a square and none about a surface: every node wants four links, every square with no diagonal is rewarded, and
-two squares that share a link cost a little. The graph closes into a torus or a Klein bottle of squares, and each of
-these ends stands on the lowest energy the law allows, -4 a node.
+Three terms, each about a node or a square and none about a surface: every node wants four links, every square with no
+diagonal is rewarded, and two squares that share a link cost a little. Left to run from no links at all, the graph closes
+into a torus or a Klein bottle of squares, and each of these ends stands on the lowest energy the law allows, -4 a node.
+
+**The law was written, not drawn blind.** It is P2 of this project's known answers
+(`graph_scale_dynamics/resources/hand_fed/known_answers.json`), the lattice law at beta 4: that a square lattice closed into
+a torus is its lowest state was known beforehand. **What was found is that a graph that starts with nothing gets there.** The
+record said it does not: "The empty start cannot reach the lattice law's torus" (`positive_control_criterion.json`), and at
+1,024 nodes and above no run came there in up to 25,000 sweeps, at beta 2 or cooled to 8
+(`docs/readings/reach_geometry_1_judged.md`). At 64 and 256 nodes it is a matter of time: from 0.4 million sweeps to 20 billion.
 
 What its runs ended as in study 204, on build 1153, three seeds from every start:
 
@@ -32,3 +37,24 @@ study 204 asks.
 
 Run again from this file alone, on the same build and seeds, all 24 runs at 64 nodes and the four tried at 256 came out
 the same.
+
+### What others had shown
+
+- Trugenberger 2016 (doi:10.1103/PhysRevE.94.052305): a rule with free links whose lowest states are held to be graphs of
+  four links a node with as many squares as fit. From random starts the squares stayed far too sparse for a surface.
+- Trugenberger 2023 (doi:10.3390/universe9120499): on graphs held at four links a node, the torus is the lowest state. Runs
+  from a random graph do not always reach it.
+- Kelly, Trugenberger and Biancalana 2019 (doi:10.1088/1361-6382/ab1c7d): random graphs of a fixed degree fold into pieces
+  of flat lattice, up to defects.
+- Conrady 2011 (doi:10.1007/s10955-011-0135-9): a fixed number of loose links, 45 to 180, becomes closed surfaces of
+  triangles, never orientable at the lowest temperature, with singular points left in them.
+- Chen and Plotkin 2013 (doi:10.1103/PhysRevD.87.084011): from random graphs, surfaces of triangles that are almost whole,
+  with many handles.
+- Akara-pipattana, Chotibut and Evnin 2021 (arXiv:2102.11477): free links, from an empty graph too. Many squares and cubes
+  form, and no large surface is reported.
+
+**What is added here, beside these**: the number of links and the four links a node are not held but come out of the rule; a
+start with no links; all 42 runs that did not begin as the answer end on the exact lowest energy, with
+no defect left; each end named, a torus or a Klein bottle, with its two lengths; and how long it takes, about 400 times
+longer for four times the nodes. It rests on 64 and 256 nodes and three seeds a start, and no one outside this project has
+checked it.

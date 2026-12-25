@@ -22,7 +22,7 @@ An older `.tar.zst` is read too, where the host has `zstd`.
 - Studies 202 and 204 do not start without the file of `a283~d3182851~babe`, which `finds/` holds. 203 maps whichever laws
   lie here, one after the other.
 
-**`finds/` holds the laws found so far that deserve a place of their own.** Nothing in it is read until it is copied up here:
+**`finds/` holds laws that were seen to do something worth keeping, each with what is known of it.** Nothing in it is read until it is copied up here:
 
     cp "import/finds/a283~d3182851~babe.json" import/
 
