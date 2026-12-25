@@ -167,7 +167,7 @@
     seek(share) { this.time = between(share, 0, 1) * this.seconds; this.resting = 0; this.jump(Math.round(this.time / this.seconds * this.end)); }
 
     frame(now) {
-      const gone = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now;
+      const gone = this.gone = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now;
       if (!this.frames.length) return;
       if (calm()) { const size = `${this.canvas.clientWidth}/${this.sign}/${this.at}`; if (this.changed) this.looked(); if (this.changedSize !== size || this.stale) { this.changedSize = size; this.stale = false; this.colour = this.wanted; this.draw(now); this.ticked(this); } return; }
       if (this.playing && this.end > 1) {
@@ -192,16 +192,19 @@
     moved() {
       const { n, goal, place } = this, few = n <= 120, ended = this.at === this.end, pull = ended ? 0.09 : 0.1 * this.there ** 3;
       goal.step(few ? 12 : n <= ALL_PAIRS ? 4 : 2);
-      for (let times = few ? 3 : n <= ALL_PAIRS ? 2 : 1; times > 0; times -= 1) pushed(place, this.force, n, this.ends, this.count, goal.rest, this.count ? 0.012 : 0.02, goal.rest * (ended ? 0.12 : 0.3));
-      if (pull > 1e-4) for (let at = 0; at < 3 * n; at += 1) place[at] += pull * (goal.place[at] - place[at]);
-      centred(place, n); this.colour = mixed(this.colour, this.wanted, 0.08);
+      for (let beats = between(Math.round(60 * this.gone), 1, n <= ALL_PAIRS ? 4 : 2); beats > 0; beats -= 1) {
+        for (let times = few ? 3 : n <= ALL_PAIRS ? 2 : 1; times > 0; times -= 1) pushed(place, this.force, n, this.ends, this.count, goal.rest, this.count ? 0.012 : 0.02, goal.rest * (ended ? 0.12 : 0.3));
+        if (pull > 1e-4) for (let at = 0; at < 3 * n; at += 1) place[at] += pull * (goal.place[at] - place[at]);
+        this.colour = mixed(this.colour, this.wanted, 0.08);
+      }
+      centred(place, n);
     }
     draw(now) {
       const { canvas, n, place, X, Y, Z, faces } = this, dense = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
       if (canvas.width !== Math.round(w * dense) || canvas.height !== Math.round(h * dense)) { canvas.width = Math.round(w * dense); canvas.height = Math.round(h * dense); }
       const ctx = canvas.getContext('2d'); ctx.setTransform(dense, 0, 0, dense, 0, 0); ctx.clearRect(0, 0, w, h);
       const reach = Float32Array.from({ length: n }, (_v, at) => Math.hypot(place[3 * at], place[3 * at + 1], place[3 * at + 2])).sort(), far = reach[Math.floor((this.there > 0.9 ? 1 : 0.985) * (n - 1))] * 1.04 + 1e-6, wanted = 0.47 * Math.min(w, h) / far;
-      this.scale = this.scale ? this.scale + 0.06 * (wanted - this.scale) : wanted;
+      this.scale = this.scale ? this.scale + (1 - (wanted < this.scale ? 1e-4 : 0.025) ** this.gone) * (wanted - this.scale) : wanted;
       const s = this.scale * this.near, ca = Math.cos(this.turn), sa = Math.sin(this.turn), cb = Math.cos(this.tilt), sb = Math.sin(this.tilt);
       for (let at = 0; at < n; at += 1) { const x = place[3 * at], y = place[3 * at + 1], z = place[3 * at + 2], u = x * ca + z * sa, v = z * ca - x * sa, depth = (y * sb + v * cb) / far, wide = s * (1 + 0.16 * depth); X[at] = w / 2 + u * wide; Y[at] = h / 2 + (y * cb - v * sb) * wide; Z[at] = depth; }
       this._faces(ctx, faces, s); this._links(ctx, now, Math.min(w, h) < 330 ? 0.8 : 1); this._nodes(ctx, Math.min(w, h) < 330 ? 0.72 : 1); ctx.globalAlpha = 1;
