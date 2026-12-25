@@ -53,7 +53,8 @@ def _saved(folder, moves, *, resume=None):
     stopped = E.run_simulation(dsl.normalize(json.loads(json.dumps(SPEC))), N, SEED, target_sweeps=2 * before, resume_checkpoint=chunk["sampling_checkpoint"], only="empty",
                                chain_runner=F.Until(E.run_chain, moves))
     state = {"contract": RESUME_CONTRACT, "checkpoint": stopped["sampling_checkpoint"], "multiplier": 2 * before // 250, "consecutive": 0, "seconds_spent": 31.5, "attempts": 1, "in_chunk": True, "cap": 1 << 20,
-             "history": [{"multiplier": before // 250, "cumulative_sweeps": before, "passed": False, "failures": [{"code": "STILL_CHANGING", "detail": "the chain from empty: its energy went by -9.1 over the last doubling, 4.2 of its own errors"}]}]}
+             "history": [{"multiplier": before // 250, "cumulative_sweeps": before, "passed": False, "wall_seconds_so_far": 20.0, "failures": [{"code": "STILL_CHANGING", "detail": "the chain from empty: its energy went by -9.1 over the last doubling, 4.2 of its own errors"}],
+                          "certificate": {"settled": {"empty": {"settled": False, "how": None, "moving": ["its energy went by -9.1 over the last doubling, 4.2 of its own errors"]}}}}]}
     path = resume_path(folder.blobs.volatile_root, JOB)
     save_resume_state(path, state, execution_spec_hash="h")
     [chain] = stopped["sampling_checkpoint"]["chains"]
@@ -96,8 +97,11 @@ def test_the_page_tells_a_run_as_it_was_last_saved(folder):
     assert found["graph"]["sheets"]["whole"] is False and found["graph"]["sheets"]["said"].startswith("no closed sheet yet")
     curves = found["curves"]
     assert curves["sweeps"] == sorted(curves["sweeps"]) and curves["sweeps"][-1] == pytest.approx(moves / N, abs=1e-3) and curves["h"][-1] == pytest.approx(energy / N, abs=1e-6) and curves["mean_degree"][-1] == pytest.approx(saved["mean_degree"], abs=1e-5) and len({len(line) for line in curves.values()}) == 1
-    assert found["looks"]["rows"] == [{"sweeps": 1000, "settled": False, "still": "its energy went by -9.1 over the last doubling, 4.2 of its own errors"}] and found["looks"]["next"] == 2000
-    assert not any("settle" in str(value) and "will" in str(value) for value in (found["looks"], found["saved"])), "nothing is claimed of the end"
+    assert found["decisions"]["rows"] == [{"sweeps": 1000, "seconds": 20.0, "settled": False, "running": 0, "why": "its energy fell by 0.28 a node over the last doubling"}]
+    coming = found["decisions"]["next"]
+    assert (coming["sweeps"], coming["then"], coming["running"]) == (2000, 4000, 0) and coming["left_seconds"] == pytest.approx((2000 - moves / N) / ((moves / N - 1000) / 11.5), abs=0.1)
+    assert [(row["engine"], row["name"], row["from"]) for row in found["engines"]["rows"]] == [("study", "rust", 0)] and found["engines"]["recorded"] is False, "a folder that has noted no other engine ran on Rust's"
+    assert not any("will" in str(value) for value in (found["decisions"], found["saved"])), "nothing is claimed of the end"
 
 
 def test_a_video_so_far_ends_on_the_saved_graph_link_for_link_and_leaves_the_run_alone(folder, monkeypatch):

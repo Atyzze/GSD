@@ -428,12 +428,17 @@ def beside(taken: list[tuple[np.ndarray, float]], reach: float, angle: float) ->
         away += PIECES_APART
 
 
-def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
+def layouts(stages: list[dict], n: int, *, progress=None, after: dict | None = None) -> list[dict]:
     from scipy.sparse.csgraph import shortest_path
     import scipy.sparse as sp
     n = int(n)
     held = np.random.RandomState(7).uniform(-1, 1, (n, 2))
     before, out, resting = None, [], {}
+    if after is not None:
+        held = np.array(after["place"], dtype=np.float64)
+        labels, _ = pieces(after["edges"], n)
+        nodes = np.where(labels == np.bincount(labels).argmax())[0]
+        before = (nodes, held[nodes])
     for place_in_run, stage in enumerate(stages):
         _told(progress, "layout", place_in_run, len(stages))
         edges = stage["edges"]
@@ -441,7 +446,7 @@ def layouts(stages: list[dict], n: int, *, progress=None) -> list[dict]:
         sizes = np.bincount(labels)
         largest = int(sizes.argmax())
         nodes = np.where(labels == largest)[0]
-        kept = 1.0 if place_in_run == 0 else kept_share(stages[place_in_run - 1]["edges"], edges, n)
+        kept = kept_share(stages[place_in_run - 1]["edges"], edges, n) if place_in_run else 1.0 if after is None else kept_share(after["edges"], edges, n)
         place = np.zeros((n, 2))
         scale = 1.0
         if len(nodes) >= 3:
