@@ -37,7 +37,7 @@ def is_its(job: dict | None) -> bool:
     return mother_of(job) is not None
 
 
-def waiting(repo, at_most: int = 64, laws=None) -> list[str]:
+def waiting(repo, at_most: int = 64, laws=None, to_n: int = LARGER) -> list[str]:
     if getattr(repo, "conn", None) is None:
         return []
     from graph_scale_dynamics.db.lane_yield import not_held
@@ -45,7 +45,7 @@ def waiting(repo, at_most: int = 64, laws=None) -> list[str]:
     free, held = not_held(repo)
     whose = [f"{BY} %"] if laws is None else [f"{BY} {named(law)},%" for law in laws]
     return [str(row["job_id"]) for row in repo.conn.execute(
-        f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='queued' AND j.requested_by LIKE ANY(?) AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {free} AND {longer_runs.not_longer_sql(repo)} "
+        f"SELECT j.job_id FROM jobs j WHERE j.kind='simulate' AND j.status='queued' AND j.n<={int(to_n)} AND j.requested_by LIKE ANY(?) AND (j.next_attempt_utc IS NULL OR j.next_attempt_utc<=?) AND {free} AND {longer_runs.not_longer_sql(repo)} "
         f"ORDER BY j.n, j.created_utc, j.candidate_id, j.job_id LIMIT {int(at_most)}", (whose, utc_now(), *held)).fetchall()]
 
 

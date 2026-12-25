@@ -48,3 +48,16 @@ def test_it_covers_the_law_it_was_made_for_and_those_that_differ_in_what_a_degre
     assert not B.covers(_law(), B.LARGEST + 1) and not B.covers(_law(beta=3.5), 1024) and not B.covers(_law(5.5), 1024) and not B.covers(_law(locality=0.1), 1024) and not B.covers(_law(more=[_term("triangle_count", -1.0)]), 1024)
     monkeypatch.setattr(S, "lacking", lambda *a, **k: ("avx512bw",))
     assert not B.covers(_law(), 1024)
+
+
+@here
+def test_the_numbers_it_marks_places_with_begin_anew_before_they_run_out(monkeypatch):
+    law, edges = _law(), _grown(_law(), 300, 200)
+    known = Q.run(law, 300, edges, 9, moves_to=1e17, most=200, cap=32.0, log=True)
+    monkeypatch.setattr(B, "FLAGS", (*B.FLAGS, "-DMARKS_MOST=30000"))
+    B._library.cache_clear()
+    try:
+        assert W.same(B.run(law, 300, edges, 9, moves_to=1e17, most=200, cap=32.0, log=True), known), "after 262,144 changes in one go they ran over, and a run went astray (1151)"
+    finally:
+        B.let_go()
+        B._library.cache_clear()
