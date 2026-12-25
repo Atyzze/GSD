@@ -17,8 +17,8 @@
   const f = (v) => (+v).toFixed(1);
 
   function read(spec) {
-    const d = (spec && spec.dynamics) || {}, mix = d.move_mix || {}, whole = ['add', 'delete', 'swap'].reduce((sum, kind) => sum + (+mix[kind] || 0), 0) || 1, near = Math.min(1, Math.max(0, +d.locality || 0));
-    return { terms: ((spec && spec.terms) || []).filter((term) => term && term.op), zero: !!d.zero_temperature, beta: +d.beta || null, near, move: d.local_move || 'toggle', shares: { near, ...Object.fromEntries(['add', 'delete', 'swap'].map((kind) => [kind, (1 - near) * (+mix[kind] || 0) / whole])) } };
+    const d = (spec && spec.dynamics) || {}, asked = d.move_mix || {}, mix = ['add', 'delete', 'swap'].some((kind) => +asked[kind] > 0) ? asked : { add: 0.425, delete: 0.425, swap: 0.15 }, whole = ['add', 'delete', 'swap'].reduce((sum, kind) => sum + (+mix[kind] || 0), 0) || 1, near = Math.min(1, Math.max(0, +d.locality || 0));
+    return { told: !!(spec && spec.dynamics), terms: ((spec && spec.terms) || []).filter((term) => term && term.op), zero: !!d.zero_temperature, beta: +d.beta || null, near, move: d.local_move || 'toggle', shares: { near, ...Object.fromEntries(['add', 'delete', 'swap'].map((kind) => [kind, (1 - near) * (+mix[kind] || 0) / whole])) } };
   }
   const weight = (term) => +((term.coeff || {}).c0) || 0;
   function grows(term) {
@@ -33,7 +33,7 @@
   const percent = (share) => `${+(100 * share).toFixed(1)}%`;
   function words(spec) {
     const law = read(spec);
-    return [...law.terms.map(said), heat(law), `moves: ${MOVES.filter(([kind]) => law.shares[kind] > 0).map(([kind, , , what]) => `${percent(law.shares[kind])} ${kind === 'near' ? `${law.move} ` : ''}${what}`).join('; ')}`].join('. ');
+    return [...law.terms.map(said), ...(law.told ? [heat(law), `moves: ${MOVES.filter(([kind]) => law.shares[kind] > 0).map(([kind, , , what]) => `${percent(law.shares[kind])} ${kind === 'near' ? `${law.move} ` : ''}${what}`).join('; ')}`] : [])].join('. ');
   }
 
   const dot = (x, y, r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" class="fill"/>`, line = (x1, y1, x2, y2, more = '') => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"${more}/>`;
@@ -90,10 +90,10 @@
   }
   function html(spec, { small = false, title = '' } = {}) {
     const law = read(spec); if (!law.terms.length) return '';
-    const { out, end } = places(law), top = small ? 2 : TAGS, middle = top + REACH + MARK / 2, bottom = middle + MARK / 2 + REACH + (small ? 2 : TAGS), stand = end + 15, wide = stand + (small ? 9 : 26), low = bottom + (small ? 3 : 4), tall = low + (small ? 7 : 16) + 1;
+    const { out, end } = places(law), top = small ? 2 : TAGS, middle = top + REACH + MARK / 2, bottom = middle + MARK / 2 + REACH + (small ? 2 : TAGS), stand = end + 15, wide = stand + (small ? 9 : 26), low = bottom + (small ? 3 : 4), tall = law.told ? low + (small ? 7 : 16) + 1 : bottom;
     const signs = small ? '' : `<text x="4" y="${f(middle - MARK / 2 - 8)}" text-anchor="middle" class="sign"><title>up: it costs energy</title>+</text><text x="4" y="${f(middle + MARK / 2 + 15)}" text-anchor="middle" class="sign"><title>down: it pays energy back</title>\u2212</text>`;
-    const label = small || law.beta == null && !law.zero ? '' : `<text x="${f(stand + 3)}" y="${f(top - 9)}" text-anchor="middle" class="weight">${law.zero ? 'T 0' : `\u03b2 ${plain(law.beta)}`}</text>`;
-    return `<span class="law-badge${small ? ' small' : ''}" data-badge="${VERSION}"><svg viewBox="0 0 ${f(wide)} ${f(tall)}" role="img" aria-label="${esc(`${title ? `${title}. ` : ''}${words(spec)}`)}">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${out.map((place) => column(place, middle, small)).join('')}${thermometer(law, stand, top - (small ? 0 : 3), bottom - top + (small ? 0 : 3), small)}${label}${moves(law, small ? LEFT : 0, low, small ? wide - LEFT : wide, small ? 7 : 16, small)}</svg></span>`;
+    const label = small || !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(stand + 3)}" y="${f(top - 9)}" text-anchor="middle" class="weight">${law.zero ? 'T 0' : `\u03b2 ${plain(law.beta)}`}</text>`;
+    return `<span class="law-badge${small ? ' small' : ''}" data-badge="${VERSION}"><svg viewBox="0 0 ${f(wide)} ${f(tall)}" role="img" aria-label="${esc(`${title ? `${title}. ` : ''}${words(spec)}`)}">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${out.map((place) => column(place, middle, small)).join('')}${law.told ? `${thermometer(law, stand, top - (small ? 0 : 3), bottom - top + (small ? 0 : 3), small)}${label}${moves(law, small ? LEFT : 0, low, small ? wide - LEFT : wide, small ? 7 : 16, small)}` : ''}</svg></span>`;
   }
   window.GSD_BADGE = { version: VERSION, html, words, places: FAMILIES.flat() };
 })();

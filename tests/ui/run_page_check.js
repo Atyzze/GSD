@@ -19,7 +19,7 @@ const greyed = (why) => ({ pause: { shown: true, why }, go_on: { shown: false, w
 const decided = (count, settled = []) => Array.from({ length: count }, (_v, at) => ({ sweeps: 250 * 2 ** at, seconds: 2 * (at + 1), settled: settled.includes(at), running: settled.includes(at) ? 1 : 0, why: settled.includes(at) ? 'nothing it is watched for moved any more' : `its energy fell by 0.${at + 10} a node over the last doubling; the share of its moves taken was not steady` }));
 const decisions = { rows: decided(9, [7]), needs: 3, next: { sweeps: 128000, then: 256000, running: 0, left_seconds: 600 } };
 const engines = { recorded: false, made: [{ engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', changes: 5, seconds: 1 }], now: 'babe draws', rows: [{ engine: 'study', name: 'vector', does: 'makes every move', why: 'every run begins with it', from: 0 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', why: 'this law has engines of its own', from: 1000 }] };
-let run = { contract: 'gsd-run-window-2', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
+let run = { contract: 'gsd-run-window-2', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n: N, start: 'given', seed: 7, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
   spent: { before: 600, since: null }, presses: greyed('one run cannot be paused in this build yet'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
 const posted = [];
 
@@ -59,6 +59,7 @@ const posted = [];
     await page.goto(`http://gsd.test/run/${JOB}`);
     expect(await until('.run-none', 'nothing of this run is saved yet'), 'before anything is saved the page says so');
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
+    expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
