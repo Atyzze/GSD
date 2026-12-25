@@ -40,6 +40,11 @@ the same.
 
 ### What others had shown
 
+- Konopka, Markopoulou and Severini 2008 (doi:10.1103/PhysRevD.77.104029): the question itself, every link free to be on
+  or off, an energy on links a node and on loops, and a lattice as a candidate for its lowest state.
+- Wilkinson and Greentree 2015 (doi:10.1103/PhysRevD.92.084007): that model started from the empty graph, one link added or
+  taken away at a time where it lowers the energy most, at no temperature. It ends as small separate pieces or, with one
+  more term, as one piece that is no lattice; they conclude that moves of several links at once are needed.
 - Trugenberger 2016 (doi:10.1103/PhysRevE.94.052305): a rule with free links whose lowest states are held to be graphs of
   four links a node with as many squares as fit. From random starts the squares stayed far too sparse for a surface.
 - Trugenberger 2023 (doi:10.3390/universe9120499): on graphs held at four links a node, the torus is the lowest state. Runs
@@ -53,8 +58,13 @@ the same.
 - Akara-pipattana, Chotibut and Evnin 2021 (arXiv:2102.11477): free links, from an empty graph too. Many squares and cubes
   form, and no large surface is reported.
 
-**What is added here, beside these**: the number of links and the four links a node are not held but come out of the rule; a
-start with no links; all 42 runs that did not begin as the answer end on the exact lowest energy, with
-no defect left; each end named, a torus or a Klein bottle, with its two lengths; and how long it takes, about 400 times
-longer for four times the nodes. It rests on 64 and 256 nodes and three seeds a start, and no one outside this project has
-checked it.
+**What is not new here**: the question, an energy on a graph whose lowest state is a lattice, the torus as that state, a
+start from the empty graph, and a torus reached, not always, from a random graph whose links a node are held at four.
+
+**What is added here is the whole road in one run**: from no links at all, with the number of links free and four links a
+node only favoured by the energy, never held, at one fixed temperature, to a closed sheet on the exact lowest energy with no
+defect left. In the papers above, as far as they were read, no run is reported to do all of that. Here the 6 runs from no
+links did, at 64 and 256 nodes, and so did the 6 from random links; the 30 from other lattices reach the lowest energy too.
+Each end is named, a torus or a Klein bottle, with its two lengths, and how long it takes is measured: about 400 times longer
+for four times the nodes. It rests on two sizes and three seeds a start, the papers were read through a tool's account of
+their text, and no one outside this project has checked it.
