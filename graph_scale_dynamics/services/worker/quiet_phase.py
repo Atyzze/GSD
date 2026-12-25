@@ -83,6 +83,7 @@ class Effort:
         self.before, self.since = float((held or {}).get("cpu_seconds") or 0.0), time.process_time()
         self.quiet = {str(name): dict(row) for name, row in ((held or {}).get("quiet") or {}).items()}
         self.course = [dict(one) for one in (held or {}).get(COURSE) or []]
+        self.parts = [[] for _ in self.course]
 
     def went(self, by: str, n: int, at: int, done: int, changes: int, seconds: float) -> None:
         begun, ended = round(at / n, 6), round(done / n, 6)
@@ -90,12 +91,15 @@ class Effort:
             return
         while self.course and self.course[-1]["from"] >= begun:
             self.course.pop()
-        last = self.course[-1] if self.course else None
-        if last is not None and last["to"] > begun:
-            last["to"] = begun
-        if last is None or last["by"] != by or last["to"] != begun:
-            last = {"by": by, "from": begun, "to": begun, "changes": 0, "seconds": 0.0}
-            self.course.append(last)
+            self.parts.pop()
+        while self.course and self.course[-1]["to"] > begun and self.parts[-1]:
+            was, its_changes, its_seconds = self.parts[-1].pop()
+            self.course[-1].update(to=was, changes=self.course[-1]["changes"] - its_changes, seconds=round(self.course[-1]["seconds"] - its_seconds, 3))
+        if not self.course or self.course[-1]["by"] != by or self.course[-1]["to"] != begun:
+            self.course.append({"by": by, "from": begun, "to": begun, "changes": 0, "seconds": 0.0})
+            self.parts.append([])
+        last = self.course[-1]
+        self.parts[-1].append((begun, int(changes), seconds))
         last.update(to=ended, changes=last["changes"] + int(changes), seconds=round(last["seconds"] + seconds, 3))
 
     def add(self, name: str, **more) -> None:
