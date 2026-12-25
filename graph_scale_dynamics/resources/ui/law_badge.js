@@ -123,8 +123,8 @@ return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="o
     if (part === shown) return;
     if (!box) { box = document.createElement('div'); box.className = 'law-tip'; box.setAttribute('role', 'tooltip'); box.append(document.createElement('b'), document.createElement('span')); document.body.append(box); }
     shown = part; box.firstChild.textContent = part.getAttribute('data-tip-head'); box.lastChild.textContent = part.getAttribute('data-tip'); box.hidden = false;
-    const at = part.getBoundingClientRect(), own = box.getBoundingClientRect(), above = at.top - own.height - 8;
-    box.style.left = `${Math.max(6, Math.min(innerWidth - own.width - 6, at.left + at.width / 2 - own.width / 2))}px`; box.style.top = `${above > 6 ? above : at.bottom + 8}px`;
+    const at = part.getBoundingClientRect(), own = box.getBoundingClientRect(), whole = part.closest('.law-badge').getBoundingClientRect(), above = at.top - own.height - 8, below = whole.bottom + 6, low = part.closest('[data-badge-where], [data-badge-moves]') && below + own.height < innerHeight - 6;
+    box.style.left = `${Math.max(6, Math.min(innerWidth - own.width - 6, at.left + at.width / 2 - own.width / 2))}px`; box.style.top = `${low ? below : above > 6 ? above : at.bottom + 8}px`;
   }
   const partOf = (event) => event.target && event.target.closest ? event.target.closest('.law-badge [data-tip]') : null;
   if (typeof document !== 'undefined' && document.addEventListener) {

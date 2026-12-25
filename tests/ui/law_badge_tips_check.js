@@ -19,7 +19,7 @@ async function opened(browser, options) {
   await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law, { small: true }); }, LAW);
   return page;
 }
-const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.firstChild.textContent, text: box.lastChild.textContent, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
+const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.firstChild.textContent, text: box.lastChild.textContent, top: at.top, bottom: at.bottom, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
 
 async function main() {
   const playwright = loadPlaywright();
@@ -42,6 +42,9 @@ async function main() {
     expect(await told(page) === null, 'and it goes when the pointer leaves');
     await page.hover('#left [data-badge-where] [data-tip]');
     expect((await told(page)).head === 'Near: 40%', 'the bar above says how many stay near');
+    const badge = await page.locator('#left .law-badge').boundingBox(), low = await told(page);
+    await page.hover('#left [data-badge-term="degree_anchor"]');
+    expect(low.top >= badge.y + badge.height && (await told(page)).bottom <= badge.y + 12, 'what is told of a bar stands under the badge and what is told of a sign over it, so neither covers the rest');
     await page.evaluate(() => window.scrollTo(0, 60));
     await page.waitForFunction(() => document.querySelector('.law-tip').hidden, null, { timeout: 3000 }).catch(() => failures.push('and it does not hang where the badge no longer is'));
     const phone = await opened(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
