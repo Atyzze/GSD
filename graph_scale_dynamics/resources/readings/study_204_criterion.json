@@ -2,7 +2,21 @@
  "contract": "gsd-study-criterion-1",
  "study": "204",
  "committed_utc": "2026-12-25T03:26:27Z",
- "committed_before": "study 204's first start. Its seeds count up from 0; none of them was run under its rules. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run",
+ "committed_before": "study 204's first start. Its seeds count up from 0. The pilot told of in the design ran the engine alone at N=1,024 on keys that are no seed of a run. The trial of build 1152 ran two seeds a bar counts under the study's rules, pressed by hand (seen_before): at beta 5, N=1,024, from nothing, seed 0, which stood 4 above the sheet's -4,096 after 8 x 10^10 sweeps, when this was written; and at beta 6, N=4,096, from the square lattice, seed 0, which ended. No bar counts them. The table shows them",
+ "seen_before": [
+  [
+   5.0,
+   1024,
+   "empty",
+   0
+  ],
+  [
+   6.0,
+   4096,
+   "square",
+   0
+  ]
+ ],
  "design": "graph_scale_dynamics/resources/readings/study_204_design.json",
  "design_sha256": "e35d64fdeae12622b5f09f48450a38949a339677825db4ee6afd44cac4f071b4",
  "laws": {
@@ -49,7 +63,7 @@
   }
  },
  "bars_from": "the pilot of the design, one seed at four temperatures, none of which had come to the sheet when it was stopped, and the count on paper beside it. H3 is a guess of a different kind: that a colder run is not frozen in place before it gets there. At N=64 the same law far colder does freeze; a run that stands still here goes on for as long as its graph can move",
- "error": "eight seeds a temperature from the two starts of H2 and H3: a share of one half is known to about a third either way. The bars ask for shares far apart",
+ "error": "eight seeds a temperature from the two starts of H2 and H3 (seven at beta 5): a share of one half is known to about a third either way. The bars ask for shares far apart",
  "no": "H2 fails: the size alone does not ask for a lower temperature, and the pilot's level was a stop on the way. H3 fails: the sheet at 1,024 nodes is out of reach by cooling alone, and the ways of research/turned_links.py and tempered_copies.py, or a slow cooling, are next. H4 fails: the sheet is not where the law wants to be at that size and temperature",
  "reported": {
   "table": "for every temperature, size and start: how many seeds end as closed sheets, one or more, how far above the sheet's energy they stand, and from which sweep",

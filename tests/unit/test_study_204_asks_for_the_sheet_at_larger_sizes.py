@@ -69,7 +69,10 @@ def test_the_reader_judges_each_bar_and_leaves_open_what_has_not_ended():
     held = {(law, n, "square", seed): _row(True) for law in betas for n in (1024, 4096) for seed in range(4)}
     every = {(law, n, seed): True for law in betas for n in (1024, 4096) for seed in range(4)}
     assert T.h4(held, every, bars["H4"], betas)["holds"] is True and T.h4({}, every, bars["H4"], betas)["holds"] is None
-    assert T.h4({**held, (by[6.0], 4096, "square", 0): _row(False)}, every, bars["H4"], betas)["left"][0][:3] == [6.0, 4096, 0]
+    assert T.h4({**held, (by[6.0], 4096, "square", 1): _row(False)}, every, bars["H4"], betas)["left"][0][:3] == [6.0, 4096, 1]
+    known = (by[5.0], 1024, "empty", 0)
+    assert T.seen_before() == {known, (by[6.0], 4096, "square", 0)} and T.share_at(runs, asked, by[5.0], 1024, ["empty", "given"]) == {"yes": 7, "of": 7, "waiting": 0}
+    assert T.share_at({key: row for key, row in runs.items() if key != known}, asked, by[5.0], 1024, ["empty", "given"]) == {"yes": 7, "of": 7, "waiting": 0}
     [first, *_] = [row for row in T.table(runs, asked, betas) if row["from"] == "nothing" and row["beta"] == 4.0]
     assert first["ended"] == 4 and first["closed"] == 0 and round(first["above_a_node"], 3) == 0.293
 

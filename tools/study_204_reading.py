@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -29,17 +30,27 @@ def laws() -> dict[str, float]:
     return {str(law): float(beta) for law, beta in criterion()["laws"].items()}
 
 
+@functools.cache
+def seen_before() -> frozenset:
+    law_at = {beta: law for law, beta in laws().items()}
+    return frozenset((law_at[float(beta)], int(n), str(start), int(seed)) for beta, n, start, seed in criterion()["seen_before"])
+
+
+def judged(runs: dict[tuple, dict]) -> dict[tuple, dict]:
+    return {key: row for key, row in runs.items() if tuple(key[:4]) not in seen_before()}
+
+
 def picked(runs: dict[tuple, dict], law: str, n: int, starts) -> dict[tuple, dict]:
     return {key: row for key, row in runs.items() if key[0] == law and key[1] == n and key[2] in starts}
 
 
-def waiting(asked: dict[tuple, bool], runs: dict[tuple, dict], law: str, n: int, starts) -> int:
-    return sum(1 for own, size, seed in asked if own == law and size == n for start in starts if (law, n, start, seed) not in runs)
+def waiting(asked: dict[tuple, bool], runs: dict[tuple, dict], law: str, n: int, starts, *, but=frozenset()) -> int:
+    return sum(1 for own, size, seed in asked if own == law and size == n for start in starts if (law, n, start, seed) not in runs and (law, n, start, seed) not in but)
 
 
 def share_at(runs: dict[tuple, dict], asked: dict[tuple, bool], law: str, n: int, starts) -> dict:
-    rows = picked(runs, law, n, starts)
-    return {"yes": sum(S202.closed(row) for row in rows.values()), "of": len(rows), "waiting": waiting(asked, runs, law, n, starts)}
+    rows = picked(judged(runs), law, n, starts)
+    return {"yes": sum(S202.closed(row) for row in rows.values()), "of": len(rows), "waiting": waiting(asked, runs, law, n, starts, but=seen_before())}
 
 
 def h2(runs, asked, bar: dict, betas: dict[str, float]) -> dict:
@@ -63,9 +74,9 @@ def h4(runs, asked, bar: dict, betas: dict[str, float]) -> dict:
     left, to_come, seen = [], 0, 0
     for law, beta in betas.items():
         for n in bar["sizes"]:
-            rows = picked(runs, law, int(n), [bar["start"]])
+            rows = picked(judged(runs), law, int(n), [bar["start"]])
             seen += len(rows)
-            to_come += waiting(asked, runs, law, int(n), [bar["start"]])
+            to_come += waiting(asked, runs, law, int(n), [bar["start"]], but=seen_before())
             left += [[beta, int(n), key[3], (row.get(S202.REPORT) or {}).get("words")] for key, row in rows.items() if not S202.closed(row)]
     return {"holds": False if left else None if to_come or not seen else True, "left": left, "read": f"{seen - len(left)} of {seen} seeds from the square lattice still are closed sheets at their end" + (f"; {to_come} have not ended" if to_come else "")}
 

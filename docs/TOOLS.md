@@ -462,7 +462,7 @@ finite temperature, read from empty from 1,024 (1099). Its reading of 194's last
 
 ## tools/study_204_reading.py
 
-Study 204's four bars (`study_204_criterion.json`, committed at 1152 before any start) on its log: **H1** no run is recorded before its end; **H2** at its own temperature (beta 4) a283415b does not come to the sheet at N=1,024 from nothing or from random, but for one seed in eight at the most; **H3** at one of the five colder temperatures half the seeds or more do; **H4** a sheet put there stays.
+Study 204's four bars (`study_204_criterion.json`, committed at 1152 before any start) on its log: **H1** no run is recorded before its end; **H2** at its own temperature (beta 4) a283415b does not come to the sheet at N=1,024 from nothing or from random, but for one seed in eight at the most; **H3** at one of the five colder temperatures half the seeds or more do; **H4** a sheet put there stays. The two seeds the build's trial had run (`seen_before`) count in no bar.
 Then, for every temperature, size and start, how many seeds ended as closed sheets, how far above the sheet's energy they stand and from which sweep, and the seconds and changes a run took by engine and build.
 
     python3 tools/study_204_reading.py <log's folder | .zip> [--json <file>]

@@ -44,7 +44,19 @@ A sheet put there stays: -3.996 a node over 9 x 10^9 sweeps at beta 4. So at 1,0
 
 ## Checked
 
-- TRIAL
+On a real fleet of two workers, with the operator's own babe file:
+
+- **It got babe at 1,024 nodes to within about one fault of its sheet, from nothing**, at beta 5 (seed 0, pressed by hand):
+
+| sweeps | 8 x 10^6 | 1.3 x 10^8 | 2 x 10^9 | 1.5 x 10^10 | 4.7 x 10^10 | 8 x 10^10 |
+|---|---|---|---|---|---|---|
+| energy a node | -3.711 | -3.850 | -3.932 | -3.970 | -3.990 | **-3.996** |
+
+  The sheet is -4; the last point stands 4 above -4,096 in all. About an hour and three quarters by the clock, beside a full test. It had not ended when the trial was stopped.
+- **At 4,096 nodes** a run at beta 6 from nothing came to -3.72 in 1.7 x 10^8 sweeps and 5 minutes; the sheet put there stayed.
+- **The trial found two faults**: 204 did not start (its six laws had no search seed), and in a study the new engine was never used, only by itself: every run of a study has a limit of work, and with one the program left the new engine out. Both mended and tested.
+- **Those two seeds are kept out of 204's bars**, since I have seen them (`seen_before` in its criterion).
+- Without babe's file in `import/`, 204 does not start and says which file is missing.
 
 ## Verification
 
