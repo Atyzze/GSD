@@ -15,7 +15,7 @@ const LAW = 'a1'.repeat(32), JOB = 'job-1';
 const saved = (end) => ({ at: new Date().toISOString(), moves: end.sweeps * n, sweeps: end.sweeps, seconds: 300, energy: end.energy * n, h: end.energy, above: end.energy + 4, edges: end.edges.length, mean_degree: 4, graph: end.drawn, video: 'v' });
 let end = ends[0], way = { ...ways[0], count: 0, frames: '', state: 'making' }, over = false, refused = false;
 const run = () => ({ contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n, start: 'empty', seed: 5, in_motion: true, state: over ? 'over' : 'running', status: 'leased', asked_utc: '2026-12-24T18:00:00Z',
-  spent: { before: 600, since: null }, line: { start_now: false, first: false, but: null }, lowest: -4, saved: over ? null : saved(end), not_saved: null, graph: over ? null : { ...end, same: false, sheets: { whole: false, said: 'no closed sheet yet' } }, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } });
+  spent: { before: 600, since: null }, line: { press: null, first: false, but: null }, lowest: -4, saved: over ? null : saved(end), not_saved: null, graph: over ? null : { ...end, same: false, sheets: { whole: false, said: 'no closed sheet yet' } }, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } });
 
 (async () => {
   const playwright = loadPlaywright();
@@ -75,7 +75,7 @@ const run = () => ({ contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0
     await page.mouse.move(middle[0] + 105, middle[1] + 40, { steps: 5 }); const dragged = await now(page); await page.mouse.up();
     expect(Math.abs(dragged.turn - was.turn - 1) < 0.02 && Math.abs(dragged.tilt - was.tilt - 0.4) < 0.02, `it is turned by hand: ${JSON.stringify([was.turn, dragged.turn, was.tilt, dragged.tilt])}`);
 
-    const line = await (await page.$('.motion-line')).boundingBox();
+    await page.locator('.motion-line').scrollIntoViewIfNeeded(); const line = await (await page.$('.motion-line')).boundingBox();
     await page.mouse.click(line.x + 8 + (line.width - 16) * 0.5, line.y + 12);
     was = await now(page); await page.waitForTimeout(700); let held = await now(page);
     expect(Math.abs(was.at - was.end / 2) <= 1.5 && held.at === was.at && !held.playing, `a press on its line goes to that moment, and it stays there: ${JSON.stringify([was.at, held.at, was.end])}`);

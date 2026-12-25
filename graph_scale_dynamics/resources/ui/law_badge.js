@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = 'law-badge-4';
+  const VERSION = 'law-badge-5';
   const FAMILIES = [['edge_count', 'degree_anchor', 'degree_anchor_abs', 'degree_square_sum', 'degree_cube_sum', 'degree_fourth_sum', 'degree_neighbor_gradient', 'wedge_count'], ['triangle_count', 'triangle_edge_overlap'], ['square_count', 'induced_square_count', 'square_edge_overlap']];
   const MEANS = {
     edge_count: 'every link', degree_anchor: 'a node whose links are not k in number, by the square of how many too many or too few', degree_anchor_abs: 'a node whose links are not k in number, by how many too many or too few',
@@ -22,8 +22,8 @@
     sphere: ['#3987e5', 'Sphere', 'The skin of a ball.'], 'projective plane': ['#9085e9', 'Projective plane', 'The skin of a ball on which opposite points are one and the same.'],
     apart: ['#199e70', 'Several closed sheets', 'It fell into pieces that do not touch, each a closed sheet of its own.'], none: ['#8e9aa7', 'No closed sheet', 'It ended as something else than a smooth surface.']
   };
-  const ENOUGH = 8, ALREADY = 'square', KINDS_SHOWN = 3;
-  const SLOT = 23, APART = 6, LEFT = 15, TAGS = 14, REACH = 36, MARK = 24, MOST = 8, COLD = 0.01, HOT = 10, EDGE = 10, DEEP = 19, ROW = 27, LEAST = 0.001, NEAREST = 0.99;
+  const ENOUGH = 8, ALREADY = 'square', KINDS_SHOWN = 4;
+  const SLOT = 23, APART = 6, LEFT = 15, TAGS = 14, REACH = 36, MARK = 24, MOST = 8, COLD = 0.01, HOT = 10, EDGE = 10, DEEP = 19, TITLE = 28, STUB = 30, GAP = 4, DAY = 14, LETTER = 5.9, LEAST = 0.001, NEAREST = 0.99;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const terms = () => window.GSD_TERMS || { color: () => '#8e9aa7', label: (op) => String(op).replaceAll('_', ' ') };
   const plain = (v, digits = 3) => String(+Number(v).toPrecision(digits));
@@ -90,9 +90,9 @@
     [...FAMILIES, ...(strange.length ? [strange] : [])].forEach((family, at) => { if (at) x += APART; family.forEach((op) => { out.push({ op, x: x + SLOT / 2, own: law.terms.filter((term) => term.op === op) }); x += SLOT; }); });
     return { out, end: x };
   }
-  function laid(law, { small = false, row = false, more = [] } = {}) {
-    const { out, end } = places(law, more), over = small ? 3 : TAGS, deep = law.told ? small ? 11 : DEEP : 0, top = deep + over + (small ? 3 : 5), middle = top + REACH + MARK / 2, bottom = middle + MARK / 2 + REACH, stand = end + 15, inner = law.told ? stand + (small ? 9 : 14) : end, wide = inner + 2 * EDGE, high = row ? ROW : 0, low = bottom + over + (small ? 3 : 4);
-    return { out, end, over, deep, top, middle, bottom, stand, wide, high, low, tall: low + high + deep, heat: { top, tall: bottom - top + (small ? 0 : 8) } };
+  function laid(law, more = []) {
+    const { out, end } = places(law, more), deep = law.told ? DEEP : 0, top = TITLE + deep + TAGS + 5, middle = top + REACH + MARK / 2, bottom = middle + MARK / 2 + REACH, stand = end + 15, inner = law.told ? stand + 14 : end, low = bottom + TAGS + 4;
+    return { out, end, deep, top, middle, bottom, stand, wide: inner + 2 * EDGE, low, tall: low + deep, heat: { top, tall: bottom - top + 8 } };
   }
   const spot = (of) => of.edit ? ` data-part="${esc(of.part)}" role="slider" tabindex="0" aria-label="${esc(of.name)}" aria-valuetext="${esc(of.value)}"${of.chosen ? ' data-chosen=""' : ''}` : '';
   const reach = (c) => c ? Math.max(2, REACH * Math.sqrt(Math.min(MOST, Math.abs(c)) / MOST)) : 0;
@@ -100,33 +100,33 @@
     const tall = reach(c), from = up ? middle - MARK / 2 : middle + MARK / 2, r = Math.min(3, wide / 2, tall), to = up ? from - tall : from + tall, turn = up ? r : -r;
     return `<path d="M${f(x - wide / 2)} ${f(from)}V${f(to + turn)}Q${f(x - wide / 2)} ${f(to)} ${f(x - wide / 2 + r)} ${f(to)}H${f(x + wide / 2 - r)}Q${f(x + wide / 2)} ${f(to)} ${f(x + wide / 2)} ${f(to + turn)}V${f(from)}Z" fill="${esc(colour)}"/>`;
   }
-  function column(place, middle, bare, edit = null) {
+  function column(place, middle, edit = null) {
     const colour = terms().color(place.op), many = place.own.length, wide = many > 1 ? Math.max(4, 14 / many) : 11;
     const bars = place.own.map((term, at) => {
       const c = weight(term), up = c >= 0, x = place.x + (at - (many - 1) / 2) * (wide + 2), end = middle + (up ? -1 : 1) * (MARK / 2 + reach(c)), y = up ? end - 4 : end + 10, turn = way(term), aside = x + tight(c).length * 2.9 + 2.5;
       const arrow = turn ? `<path d="${turn > 0 ? `M${f(aside)} ${f(y)}l4.6 -4.6m-3.2 0h3.2v3.2` : `M${f(aside)} ${f(y - 5)}l4.6 4.6m-3.2 0h3.2v-3.2`}" class="scale"/>` : '';
-      return `<g>${bar(x, wide, c, up, colour, middle)}${bare ? '' : `<text x="${f(turn ? x - 2 : x)}" y="${f(y)}" text-anchor="middle" class="weight">${tight(c)}</text>${arrow}`}${edit ? `<path d="M${f(x - 3.4)} ${f(end)}h6.8" class="grip"/>` : ''}</g>`;
+      return `<g>${bar(x, wide, c, up, colour, middle)}<text x="${f(turn ? x - 2 : x)}" y="${f(y)}" text-anchor="middle" class="weight">${tight(c)}</text>${arrow}${edit ? `<path d="M${f(x - 3.4)} ${f(end)}h6.8" class="grip"/>` : ''}</g>`;
     }).join('');
-    const mark = (GLYPHS[place.op] || (() => '<text y="4" text-anchor="middle" class="count">?</text>'))(many ? (place.own[0].params || {}).k : null), over = bare ? 0 : TAGS;
-    return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="off"'}${columnTip(place)}${edit ? spot({ edit, part: `term:${place.op}`, name: simply(place.op, place.own[0])[0], value: many ? place.own.map((term) => plain(weight(term), 6)).join(', ') : 'off', chosen: edit.chosen === `term:${place.op}` }) : ''}><rect class="hit" x="${f(place.x - SLOT / 2)}" y="${f(middle - MARK / 2 - REACH - over)}" width="${SLOT}" height="${f(MARK + 2 * REACH + 2 * over)}"/>${bars}<g transform="translate(${f(place.x)} ${f(middle)})" style="--own:${esc(colour)}" class="glyph">${mark}</g></g>`;
+    const mark = (GLYPHS[place.op] || (() => '<text y="4" text-anchor="middle" class="count">?</text>'))(many ? (place.own[0].params || {}).k : null);
+    return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="off"'}${columnTip(place)}${edit ? spot({ edit, part: `term:${place.op}`, name: simply(place.op, place.own[0])[0], value: many ? place.own.map((term) => plain(weight(term), 6)).join(', ') : 'off', chosen: edit.chosen === `term:${place.op}` }) : ''}><rect class="hit" x="${f(place.x - SLOT / 2)}" y="${f(middle - MARK / 2 - REACH - TAGS)}" width="${SLOT}" height="${f(MARK + 2 * REACH + 2 * TAGS)}"/>${bars}<g transform="translate(${f(place.x)} ${f(middle)})" style="--own:${esc(colour)}" class="glyph">${mark}</g></g>`;
   }
-  function thermometer(law, x, top, tall, bare, edit = null) {
+  function thermometer(law, x, top, tall, edit = null) {
     const least = Math.log10(COLD), most = Math.log10(HOT), t = law.zero ? 0 : law.beta ? 1 / law.beta : null, share = t ? Math.max(0.03, Math.min(1, (Math.log10(t) - least) / (most - least))) : 0;
-    const from = top + tall - 9, room = tall - 14, warm = `color-mix(in oklab,#d95926 ${(100 * share).toFixed(0)}%,#3987e5)`, ticks = bare ? '' : [0, 1 / 3, 2 / 3, 1].map((at) => line(x + 7, from - 3 - at * room, x + 10, from - 3 - at * room, ' class="tick"')).join('');
+    const from = top + tall - 9, room = tall - 14, warm = `color-mix(in oklab,#d95926 ${(100 * share).toFixed(0)}%,#3987e5)`, ticks = [0, 1 / 3, 2 / 3, 1].map((at) => line(x + 7, from - 3 - at * room, x + 10, from - 3 - at * room, ' class="tick"')).join('');
     return `<g data-badge-heat="${t == null ? '' : plain(t)}"${heatTip(law)}${edit ? spot({ edit, part: 'heat', name: 'Temperature', value: law.zero ? 'zero' : plain(t || 0), chosen: edit.chosen === 'heat' }) : ''}><rect class="hit" x="${f(x - 11)}" y="${f(top - 14)}" width="24" height="${f(tall + 14)}"/><rect x="${f(x - 4)}" y="${f(top)}" width="8" height="${f(tall - 7)}" rx="4" class="tube"/>${t ? `<rect x="${f(x - 2.4)}" y="${f(from - 3 - share * room)}" width="4.8" height="${f(share * room + 5)}" rx="2.4" fill="${warm}"/>` : ''}<circle cx="${f(x)}" cy="${f(from + 2)}" r="6.4" fill="${t ? warm : 'var(--panel2)'}" class="bulb"/>${ticks}${law.zero ? `<text x="${f(x)}" y="${f(from + 5.4)}" text-anchor="middle" class="ice">\u2744\ufe0e</text>` : ''}${edit ? law.zero ? `<circle cx="${f(x)}" cy="${f(from + 2)}" r="8.4" class="ring"/>` : `<circle cx="${f(x)}" cy="${f(from - 3 - share * room)}" r="5" class="knob"/>` : ''}</g>`;
   }
   const knobsOf = (name, shares) => name === 'where' ? [shares.near] : [shares.add, 1 - shares.delete];
-  function parts(name, kinds, shares, y, wide, tall, bare, more = '', edit = null) {
+  function parts(name, kinds, shares, y, wide, tall, more = '', edit = null) {
     let at = 0; const on = kinds.filter(([kind]) => shares[kind] > 0), room = wide - 2 * Math.max(0, on.length - 1);
     return `<g data-badge-${name}="${on.map(([kind]) => `${kind}:${shares[kind].toFixed(4)}`).join(' ')}"${edit ? spot({ edit, part: name, name: name === 'where' ? 'Near or anywhere' : 'Moves', value: on.map(([kind, , , head]) => `${head} ${percent(shares[kind])}`).join(', '), chosen: edit.chosen === name }) : ''}>${on.map(([kind, sign, colour, head, text]) => {
       const share = shares[kind], own = Math.max(2.5, share * room), from = at; at += own + 2;
-      const long = `${sign} ${percent(share)}`, label = bare ? '' : own > long.length * 5.9 + 2 * EDGE ? long : own > sign.length * 5.9 + EDGE ? sign : '', inset = label === long ? EDGE : Math.max(3, (own - sign.length * 5.9) / 2);
+      const long = `${sign} ${percent(share)}`, label = own > long.length * 5.9 + 2 * EDGE ? long : own > sign.length * 5.9 + EDGE ? sign : '', inset = label === long ? EDGE : Math.max(3, (own - sign.length * 5.9) / 2);
       return `<g${tip(`${head}: ${percent(share)}`, text + more, kind)}><rect x="${f(from)}" y="${f(y)}" width="${f(own)}" height="${f(tall)}" fill="${colour}"/>${label ? `<text x="${f(from + inset)}" y="${f(y + tall / 2 + 3.4)}" class="move">${esc(label)}</text>` : ''}</g>`;
     }).join('')}${edit ? knobsOf(name, shares).map((share, at, all) => `<rect x="${f(Math.max(1, Math.min(wide - 6, share * wide - 2.5 + (all.length > 1 && all[1] - all[0] < 0.02 ? at ? 3 : -3 : 0))))}" y="${f(y + 2.5)}" width="5" height="${f(tall - 5)}" rx="2.5" class="handle"/>`).join('') : ''}</g>`;
   }
 
   const TOLD = new Map(), SPECS = new Map();
-  const KEPT = 400, keep = (shelf, key, value) => { shelf.delete(key); shelf.set(key, value); if (shelf.size > KEPT) shelf.delete(shelf.keys().next().value); };
+  const KEPT = 4000, keep = (shelf, key, value) => { shelf.delete(key); shelf.set(key, value); if (shelf.size > KEPT) shelf.delete(shelf.keys().next().value); };
   function endsOf(found) {
     const sizes = ((found && found.sizes) || []).map((size) => {
       const own = {};
@@ -141,56 +141,131 @@
     sphere: () => '<circle r="8.4" class="wash"/><path d="M-8.4 0Q0 5.4 8.4 0"/>', 'projective plane': () => '<circle r="8.4" class="wash"/><path d="M-5.9 -5.9L5.9 5.9M5.9 -5.9L-5.9 5.9"/>',
     apart: () => `<g transform="translate(-5.2 -3)">${donut(5.6)}</g><g transform="translate(5.2 3.4)">${donut(5.6)}</g>`, none: () => '<path d="M-8 4L-2 -7L3 5L8 -4L-6 -3L6 7Z"/>'
   };
-  function endsHtml(law) {
-    const found = TOLD.get(law) || null;
-    if (!found) return `<g${tip('What it becomes: not known yet', 'No run of this law has said what it ended as.')}><rect class="hit" x="-2" y="-12" width="26" height="24"/><circle cx="11" cy="0" r="8.4" class="unknown"/></g>`;
-    let x = 0;
-    return found.kinds.slice(0, KINDS_SHOWN).map(([name, runs]) => {
-      const [colour, head, text] = ENDS[name] || ['#8e9aa7', name, 'A closed sheet.'], share = `${runs === found.runs ? 100 : Math.min(99, Math.max(1, Math.round(100 * runs / found.runs)))}%`, from = x; x += 32 + share.length * 5.9;
-      return `<g data-badge-end="${esc(name)}:${runs}"${tip(`${head}: ${share}`, `${text} ${runs} of ${found.runs} runs of ${found.n.toLocaleString('en-US')} dots ended like this. Runs that began as a square grid are left out.`)}><rect class="hit" x="${f(from - 2)}" y="-12" width="${f(x - from - 2)}" height="24"/><g transform="translate(${f(from + 11)} 0)" style="--own:${colour}" class="glyph">${(SHAPES[name] || SHAPES.sphere)()}</g><text x="${f(from + 24)}" y="3.4" class="weight">${share}</text></g>`;
-    }).join('');
+  const many = (v) => Number(v).toLocaleString('en-US'), runsOf = (v) => `${many(v)} run${v === 1 ? '' : 's'}`;
+  const classOf = (law) => { const system = window.GSD_SYSTEM, number = law && system && system.classOf ? system.classOf(law) : null; return number == null ? 0 : number; };
+  const shareOf = (runs, all) => `${runs === all ? 100 : Math.min(99, Math.max(1, Math.round(100 * runs / all)))}%`;
+  function restsOn(told) {
+    if (!told) return ['', 'What was seen of it: not read yet', 'What the runs of this law ended as is still to come.'];
+    if (told.ends) return [`${runsOf(told.ends.runs)}, N=${many(told.ends.n)}`, `Seen in ${runsOf(told.ends.runs)}`, `Graphs of ${many(told.ends.n)} dots. Read again each time a run of this law ends. Runs that began as a square grid are left out.`];
+    if (told.ended) return [`${runsOf(told.ended.runs)}, N=${many(told.ended.n)}`, `${runsOf(told.ended.runs)} ended`, 'What they ended as was not looked at by their links, so no shape stands here.'];
+    if (told.grid) return ['only from the grid yet', `${runsOf(told.grid)} ended, all from the grid`, 'They began as a square grid, which is a closed sheet already. So they are not counted here.'];
+    return told.begun ? ['no run ended yet', 'No run ended yet', 'A run of this law is under way here. What it ends as will stand here.'] : ['no run yet', 'No run yet', 'No run of this law has ended in this folder.'];
   }
-  const ICONS = { custom: '<path d="M-1.5 -7.6H1.5L2 -5.6L3.8 -4.8L5.6 -5.9L7.2 -3.2L5.7 -1.9V0.1L7.2 1.4L5.6 4.1L3.8 3L2 3.8L1.5 5.8H-1.5L-2 3.8L-3.8 3L-5.6 4.1L-7.2 1.4L-5.7 0.1V-1.9L-7.2 -3.2L-5.6 -5.9L-3.8 -4.8L-2 -5.6Z"/><circle cy="-0.9" r="2.3"/>', json: '<path d="M-3.4 -6.5C-6 -6.5 -4.6 -1.6 -7.4 -1C-4.6 -0.4 -6 4.5 -3.4 4.5M3.4 -6.5C6 -6.5 4.6 -1.6 7.4 -1C4.6 -0.4 6 4.5 3.4 4.5M0 -5V2.4M-2.4 0.2L0 2.6L2.4 0.2"/>', picture: '<path d="M-7 -6.5H7V4.5H-7ZM-7 2L-3 -2L0 1L3 -1.6L7 2.2"/><circle cx="3.4" cy="-3.8" r="1"/>' };
-  const customOf = (law) => { const system = window.GSD_SYSTEM, to = `/custom?law=${encodeURIComponent(law)}`; return system && system.route ? system.route(to) : to; };
-  function rowHtml(law, y, wide, edit = null) {
-    const sign = (kind, x, head, text) => `data-badge-do="${kind}" aria-label="${esc(head)}"${tip(head, text)} transform="translate(${f(x)} ${f(y)})"><rect class="hit" x="-12" y="-12" width="24" height="24" rx="4"/>${ICONS[kind]}`, button = (...of) => `<g role="button" tabindex="0" ${sign(...of)}</g>`;
-    const named = law ? inFour(law) : '\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7', right = wide - (edit ? 62 : 87);
-    return `<g data-badge-ends="${edit && edit.stale ? '' : esc(law)}" transform="translate(${EDGE + 1} ${f(y)})">${endsHtml(edit && edit.stale ? '' : law)}</g><g data-badge-hash="${esc(law)}"${edit && (edit.stale || !law) ? ' class="stale"' : ''}${law ? tip(named, `${law} The fingerprint of this make-up. Change any number in it and it is another law.`) : tip('No name yet', 'A law gets its name from its make-up, as soon as it is one.')}><rect class="hit" x="${f(right - 126)}" y="${f(y - 12)}" width="130" height="24"/><text x="${f(right)}" y="${f(y + 4)}" text-anchor="end" class="hash">${esc(named)}</text></g>${edit ? '' : `<a href="${esc(customOf(law))}" ${sign('custom', wide - 70, 'Make your own from it', 'Opens this law on the Custom page, where every part of the card can be changed.')}</a>`}${button('json', wide - 44, 'Save as a file', 'The whole law as JSON: everything it takes to run it again.')}${button('picture', wide - 18, 'Save as a picture', 'This card as a PNG.')}`;
+  function shapesHtml(told, x) {
+    const ends = told && told.ends;
+    if (!ends) return `<g${tip(told && told.ended ? 'What it became: not looked at' : 'What it becomes: not known yet', told && told.ended ? 'Its runs ended, but no one has told their shapes from their links.' : 'No run of this law has said what it ended as.')} transform="translate(${f(x)} 0)"><rect class="hit" x="-2" y="-12" width="26" height="24"/><circle cx="11" cy="0" r="8.4" class="unknown"/></g>`;
+    const shown = ends.kinds.length > KINDS_SHOWN ? ends.kinds.slice(0, KINDS_SHOWN - 1) : ends.kinds, rest = ends.kinds.slice(shown.length); let at = x;
+    return shown.map(([name, runs]) => {
+      const [colour, head, text] = ENDS[name] || ['#8e9aa7', name, 'A closed sheet.'], share = shareOf(runs, ends.runs), from = at; at += 29 + share.length * LETTER;
+      return `<g data-badge-end="${esc(name)}:${runs}"${tip(`${head}: ${share}`, `${text} ${runs} of ${ends.runs} runs of ${many(ends.n)} dots ended like this.`)}><rect class="hit" x="${f(from - 2)}" y="-12" width="${f(at - from - 1)}" height="24"/><g transform="translate(${f(from + 11)} 0)" style="--own:${colour}" class="glyph">${(SHAPES[name] || SHAPES.sphere)()}</g><text x="${f(from + 23)}" y="3.4" class="weight">${share}</text></g>`;
+    }).join('') + (rest.length ? `<g data-badge-rest="${rest.length}"${tip(`${rest.length} more ends`, `${rest.map(([name, runs]) => `${(ENDS[name] || [0, name])[1]}: ${runs} of ${ends.runs}`).join('. ')}.`)}><rect class="hit" x="${f(at - 2)}" y="-12" width="22" height="24"/><text x="${f(at)}" y="3.4" class="aside">+${rest.length}</text></g>` : '');
   }
-  function html(spec, { small = false, title = '', law: hash = '', edit = null } = {}) {
-    const law = read(spec), id = /^[0-9a-f]{16,64}$/.test(String(hash)) ? String(hash) : ''; if (!law.terms.length && !edit) return '';
-    if (id && !edit) keep(SPECS, id, spec);
-    const row = !small && !!(id || edit), g = laid(law, { small, row, more: edit ? edit.ops : [] }), { middle, end, stand, wide } = g;
-    const signs = small ? '' : `<text x="4" y="${f(middle - MARK / 2 - 8)}" text-anchor="middle" class="sign"${tip('Up: costs energy', 'The graph tries to avoid these. A longer bar counts for more.')}>+</text><text x="4" y="${f(middle + MARK / 2 + 15)}" text-anchor="middle" class="sign"${tip('Down: gives energy back', 'The graph likes to make these. A longer bar counts for more.')}>\u2212</text>`;
-    const label = small || !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
-    return `<span class="law-badge${small ? ' small' : ''}${edit ? ' edit' : ''}" data-badge="${VERSION}"${id ? ` data-badge-law="${id}"` : ''}><svg viewBox="0 0 ${f(wide)} ${f(g.tall)}" role="${row ? 'group' : 'img'}" aria-label="${esc(`${title ? `${title}. ` : ''}${words(spec)}`)}">${law.told ? parts('where', WHERE, law.where, 0, wide, g.deep, small, '', edit) : ''}<g transform="translate(${EDGE} 0)">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${g.out.map((place) => column(place, middle, small, edit)).join('')}${law.told ? `${thermometer(law, stand, g.heat.top, g.heat.tall, small, edit)}${label}` : ''}</g>${row ? rowHtml(id, g.low + ROW / 2 - 3, wide, edit) : ''}${law.told ? parts('moves', MOVES, law.mix, g.low + g.high, wide, g.deep, small, law.where.near > 0 ? ' A share of the tries that pick from anywhere.' : '', edit) : ''}</svg></span>`;
+  function seenHtml(law, wide, day = '') {
+    const told = law ? TOLD.get(law) || null : null, number = classOf(law), named = law ? `C${number}` : '', from = EDGE + 1 + (named ? 13 + named.length * 7.5 : 0), [words, head, text] = restsOn(told);
+    const ends = told && told.ends ? told.ends.kinds : [], shapes = ends.length > KINDS_SHOWN ? ends.slice(0, KINDS_SHOWN - 1) : ends, till = from + (shapes.length ? shapes.reduce((sum, [, runs]) => sum + 29 + shareOf(runs, told.ends.runs).length * LETTER, ends.length > shapes.length ? 18 : 0) : 26), split = words.includes(', ') && till + words.length * LETTER + EDGE > wide, right = wide - EDGE - 1;
+    const said = !words ? '' : `<g data-badge-rests${tip(head, text)}><rect class="hit" x="${f(right - (split ? 11 : words.length) * LETTER - 3)}" y="3" width="${f((split ? 11 : words.length) * LETTER + 6)}" height="24"/>${(split ? words.split(', ') : [words]).map((line, at, all) => `<text x="${f(right)}" y="${f(STUB / 2 + 3.4 + (all.length > 1 ? at ? 5.6 : -5.6 : 0))}" text-anchor="end" class="aside">${esc(line)}</text>`).join('')}</g>`;
+    return `${named ? `<g data-badge-class="${number}"${number ? tip(`Class C${number}`, 'Laws whose runs end alike share a class. It can change as more of them end.') : tip('C0: no class yet', 'A law has a class once a run from each of its eight starts was read.')}><rect class="hit" x="${EDGE - 3}" y="3" width="${f(named.length * 7.5 + 8)}" height="24"/><text x="${EDGE + 1}" y="${f(STUB / 2 + 4.4)}" class="class">${named}</text></g>` : ''}<g transform="translate(0 ${f(STUB / 2)})">${shapesHtml(told, from)}</g>${said}${day ? `<text x="${f(right)}" y="${f(STUB + 6)}" text-anchor="end" class="aside">as seen on ${esc(day)}</text>` : ''}`;
   }
-  function tell(law, surfaces) {
-    const found = endsOf(surfaces); if (!law || !found) return;
-    keep(TOLD, law, found);
-    for (const row of document.querySelectorAll('.law-badge [data-badge-ends]')) if (row.getAttribute('data-badge-ends') === law) row.innerHTML = endsHtml(law);
+  function seenWords(law) {
+    const told = law ? TOLD.get(law) || null : null, [words] = restsOn(told), number = classOf(law);
+    return `what was seen of it: ${law ? `${number ? `class C${number}` : 'no class yet'}` : 'nothing yet'}${told && told.ends ? `; ${told.ends.kinds.map(([name, runs]) => `${(ENDS[name] || [0, name])[1]} ${shareOf(runs, told.ends.runs)}`).join(', ')}` : ''}${words ? `; ${words}` : ''}`;
   }
 
+  const ICONS = { custom: '<path d="M-1.5 -7.6H1.5L2 -5.6L3.8 -4.8L5.6 -5.9L7.2 -3.2L5.7 -1.9V0.1L7.2 1.4L5.6 4.1L3.8 3L2 3.8L1.5 5.8H-1.5L-2 3.8L-3.8 3L-5.6 4.1L-7.2 1.4L-5.7 0.1V-1.9L-7.2 -3.2L-5.6 -5.9L-3.8 -4.8L-2 -5.6Z"/><circle cy="-0.9" r="2.3"/>', json: '<path d="M-3.4 -6.5C-6 -6.5 -4.6 -1.6 -7.4 -1C-4.6 -0.4 -6 4.5 -3.4 4.5M3.4 -6.5C6 -6.5 4.6 -1.6 7.4 -1C4.6 -0.4 6 4.5 3.4 4.5M0 -5V2.4M-2.4 0.2L0 2.6L2.4 0.2"/>', picture: '<path d="M-7 -6.5H7V4.5H-7ZM-7 2L-3 -2L0 1L3 -1.6L7 2.2"/><circle cx="3.4" cy="-3.8" r="1"/>' };
+  const routed = (to) => { const system = window.GSD_SYSTEM; return system && system.route ? system.route(to) : to; };
+  const customOf = (law) => routed(`/custom?law=${encodeURIComponent(law)}`), pageOf = (law) => routed(`/law/${encodeURIComponent(law)}`);
+  function titleHtml(law, wide, edit = null) {
+    const y = TITLE / 2 + 1, sign = (kind, x, head, text) => `data-badge-do="${kind}" tabindex="0" aria-label="${esc(head)}"${tip(head, text)} transform="translate(${f(x)} ${f(y)})"><rect class="hit" x="-12" y="-12" width="24" height="24" rx="4"/>${ICONS[kind]}`, button = (...of) => `<g role="button" ${sign(...of)}</g>`;
+    const named = law ? inFour(law) : '\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7', open = law && !edit, stale = !law || edit && edit.stale;
+    return `<${open ? `a href="${esc(pageOf(law))}" tabindex="0"` : 'g'} data-badge-hash="${esc(law)}"${stale ? ' class="stale"' : ''}${law ? tip(named, `${law} The fingerprint of this make-up. Change any number in it and it is another law.`) : tip('No name yet', 'A law gets its name from its make-up, as soon as it is one.')}><rect class="hit" x="${EDGE - 3}" y="${f(y - 11)}" width="146" height="22"/><text x="${EDGE + 1}" y="${f(y + 4)}" class="hash">${esc(named)}</text></${open ? 'a' : 'g'}>${open ? `<a href="${esc(customOf(law))}" ${sign('custom', wide - 70, 'Make your own from it', 'Opens this law on the Custom page, where every part of the card can be changed.')}</a>` : ''}${button('json', wide - 44, 'Save as a file', 'The whole law as JSON: everything it takes to run it again.')}${button('picture', wide - 18, 'Save as a picture', 'A press saves the law alone, as a PNG.')}`;
+  }
+  function lawHtml(spec, id, edit = null) {
+    const law = read(spec), g = laid(law, edit ? edit.ops : []), { middle, end, stand, wide } = g;
+    const signs = `<text x="4" y="${f(middle - MARK / 2 - 8)}" text-anchor="middle" class="sign"${tip('Up: costs energy', 'The graph tries to avoid these. A longer bar counts for more.')}>+</text><text x="4" y="${f(middle + MARK / 2 + 15)}" text-anchor="middle" class="sign"${tip('Down: gives energy back', 'The graph likes to make these. A longer bar counts for more.')}>\u2212</text>`;
+    const label = !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
+    return { wide, html: `<svg class="law-is" viewBox="0 0 ${f(wide)} ${f(g.tall)}" role="group" aria-label="${esc(`${id ? `${inFour(id)}. ` : ''}${words(spec)}`)}">${titleHtml(id, wide, edit)}${law.told ? parts('where', WHERE, law.where, TITLE, wide, g.deep, '', edit) : ''}<g transform="translate(${EDGE} 0)">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${g.out.map((place) => column(place, middle, edit)).join('')}${law.told ? `${thermometer(law, stand, g.heat.top, g.heat.tall, edit)}${label}` : ''}</g>${law.told ? parts('moves', MOVES, law.mix, g.low, wide, g.deep, law.where.near > 0 ? ' A share of the tries that pick from anywhere.' : '', edit) : ''}</svg>` };
+  }
+  function html(spec, { law: hash = '', edit = null } = {}) {
+    const id = /^[0-9a-f]{16,64}$/.test(String(hash)) ? String(hash) : ''; if (!((spec && spec.terms) || []).some((term) => term && term.op) && !edit) return '';
+    if (id && !edit) keep(SPECS, id, spec);
+    return cardHtml(lawHtml(spec, id, edit), id, edit);
+  }
+  function cardHtml(made, id, edit = null) {
+    const seen = edit && edit.stale ? '' : id;
+    return `<span class="law-badge${edit ? ' edit' : ''}" data-badge="${VERSION}"${id ? ` data-badge-law="${id}"` : ''}>${made.html}<svg class="law-seen" viewBox="0 0 ${f(made.wide)} ${STUB}" data-badge-seen="${seen}" role="group" aria-label="${esc(seenWords(seen))}">${seenHtml(seen, made.wide)}</svg></span>`;
+  }
+  const SEEN = '.law-badge [data-badge-seen]', wideOf = (part) => +part.getAttribute('viewBox').split(' ')[2];
+  function again(part) { const law = part.getAttribute('data-badge-seen'); part.setAttribute('aria-label', seenWords(law)); part.innerHTML = seenHtml(law, wideOf(part)); }
+  function toldOf(answer) {
+    const ran = (answer && answer.ran) || null, sizes = Object.entries((ran && ran.ended) || {}).map(([n, runs]) => ({ n: +n, runs: +runs })).filter((one) => one.runs > 0).sort((a, b) => b.n - a.n), ends = endsOf(answer && answer.surfaces);
+    return ends || ran ? { ends, ended: sizes.find((one) => one.runs >= ENOUGH) || sizes.sort((a, b) => b.runs - a.runs || b.n - a.n)[0] || null, grid: ran ? +ran.from_the_grid || 0 : 0, begun: !!(ran && +ran.under_way) } : null;
+  }
+  function know(law, answer) { const found = toldOf(answer); if (law && found) keep(TOLD, law, found); return !!(law && found); }
+  function tellAll(answers) {
+    const told = new Set();
+    for (const [law, answer] of Object.entries(answers || {})) if (know(law, answer)) told.add(law);
+    if (told.size) for (const part of document.querySelectorAll(SEEN)) if (told.has(part.getAttribute('data-badge-seen'))) again(part);
+  }
+  const tell = (law, answer) => tellAll({ [law]: answer });
+
   const PAINT = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'text-anchor'];
-  async function picture(badge, scale = 3) {
-    const svg = badge.querySelector('svg'), copy = svg.cloneNode(true), own = [svg, ...svg.querySelectorAll('*')], theirs = [copy, ...copy.querySelectorAll('*')], [, , wide, tall] = svg.getAttribute('viewBox').split(' ').map(Number), card = getComputedStyle(badge);
-    own.forEach((node, at) => { const style = getComputedStyle(node); theirs[at].setAttribute('style', PAINT.map((name) => `${name}:${style.getPropertyValue(name)}`).join(';')); });
-    copy.querySelectorAll('[data-badge-do], .hit, .grip, .knob, .ring, .handle').forEach((node) => node.remove());
-    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copy.setAttribute('width', wide * scale); copy.setAttribute('height', tall * scale);
-    const image = new Image(); image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`; await image.decode();
-    const canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = Math.round(wide * scale); canvas.height = Math.round(tall * scale);
-    const edge = () => { pen.beginPath(); pen.roundRect(0, 0, canvas.width, canvas.height, 8 * scale); };
-    edge(); pen.clip(); pen.fillStyle = card.backgroundColor; pen.fillRect(0, 0, canvas.width, canvas.height); pen.drawImage(image, 0, 0, canvas.width, canvas.height); edge(); pen.strokeStyle = card.borderTopColor; pen.lineWidth = 2 * scale; pen.stroke();
+  const inked = new Map();
+  function ink(value) {
+    if (/^(none|url\(|rgb\()/.test(value)) return [value, 1];
+    if (!inked.has(value)) { const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data; inked.set(value, [`rgb(${r}, ${g}, ${b})`, a / 255]); }
+    return inked.get(value);
+  }
+  function painted(style) {
+    const own = Object.fromEntries(PAINT.map((name) => [name, style.getPropertyValue(name)]));
+    for (const [of, through] of [['fill', 'fill-opacity'], ['stroke', 'stroke-opacity']]) { const [colour, share] = ink(own[of]); own[of] = colour; if (share < 1) own[through] = String(+(share * +(own[through] || 1)).toFixed(3)); }
+    return Object.entries(own).filter(([, value]) => value).map(([name, value]) => `${name}:${value.replaceAll('"', "'")}`).join(';');
+  }
+  function copied(svg) {
+    const copy = svg.cloneNode(true), own = [...svg.querySelectorAll('*')]; [...copy.querySelectorAll('*')].forEach((node, at) => { const place = node.getAttribute('transform'), style = painted(getComputedStyle(own[at])); node.gone = node.matches('[data-badge-do], .hit, .grip, .knob, .ring, .handle'); for (const { name } of [...node.attributes]) if (PAINT.includes(name) || /^(class|role|tabindex|href|pointer-events|data-.*|aria-.*)$/.test(name)) node.removeAttribute(name); node.setAttribute('style', style); if (place) node.setAttribute('transform', place); });
+    [...copy.querySelectorAll('*')].filter((node) => node.gone).forEach((node) => node.remove());
+    copy.querySelectorAll('a').forEach((link) => { const group = document.createElementNS('http://www.w3.org/2000/svg', 'g'); group.append(...link.childNodes); link.replaceWith(group); });
+    return [...copy.childNodes].map((node) => new XMLSerializer().serializeToString(node)).join('');
+  }
+  const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const frame = (x, y, w, h, top, foot) => `M${f(x + top)} ${f(y)}H${f(x + w - top)}Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + top)}V${f(y + h - foot)}Q${f(x + w)} ${f(y + h)} ${f(x + w - foot)} ${f(y + h)}H${f(x + foot)}Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - foot)}V${f(y + top)}Q${f(x)} ${f(y)} ${f(x + top)} ${f(y)}Z`;
+  function drawing(badge, seen = false, day = today()) {
+    const is = badge.querySelector('.law-is'), stub = badge.querySelector('.law-seen'), [, , wide, tall] = is.getAttribute('viewBox').split(' ').map(Number), colour = (of, name) => ink(getComputedStyle(of).getPropertyValue(name))[0], low = tall + GAP, high = seen ? low + STUB + DAY : tall, corner = 8, law = frame(0, 0, wide, tall, corner, seen ? 0 : corner);
+    let lower = ''; if (seen) { const dated = stub.cloneNode(false); dated.removeAttribute('data-badge-seen'); dated.innerHTML = seenHtml(stub.getAttribute('data-badge-seen'), wide, day); badge.append(dated); const drawn = copied(dated); dated.remove(); lower = `<path d="${frame(0, low, wide, STUB + DAY, 0, corner)}" fill="${colour(stub, 'background-color')}"/><path d="M0 ${f(low)}V${f(high - corner)}Q0 ${f(high)} ${f(corner)} ${f(high)}H${f(wide - corner)}Q${f(wide)} ${f(high)} ${f(wide)} ${f(high - corner)}V${f(low)}" fill="none" stroke="${colour(stub, 'border-bottom-color')}" stroke-width="1"/><path d="M0 ${f(low)}H${f(wide)}" stroke="${colour(stub, 'border-top-color')}" stroke-width="1.6" stroke-dasharray="5 3"/><g transform="translate(0 ${f(low)})">${drawn}</g>`; }
+    const text = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 ${f(wide + 2)} ${f(high + 2)}" width="${f(wide + 2)}" height="${f(high + 2)}"><title>${esc(is.getAttribute('aria-label'))}</title><clipPath id="law"><path d="${law}"/></clipPath><path d="${frame(0, 0, wide, high, corner, corner)}" fill="${colour(is, 'background-color')}"/><g clip-path="url(#law)">${copied(is)}</g><path d="${law}" fill="none" stroke="${colour(is, 'border-top-color')}" stroke-width="1"/>${lower}</svg>`;
+    return { text, wide: wide + 2, tall: high + 2 };
+  }
+  async function picture(badge, { seen = false, svg = false, scale = 3 } = {}) {
+    const { text, wide, tall } = drawing(badge, seen); if (svg) return new Blob([`${text}\n`], { type: 'image/svg+xml' });
+    const image = new Image(); image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = Math.round(wide * scale); canvas.height = Math.round(tall * scale); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     return new Promise((done, failed) => canvas.toBlob((blob) => blob ? done(blob) : failed(new Error('the browser made no picture')), 'image/png'));
   }
-  function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
+  function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.addEventListener('click', (event) => event.stopPropagation()); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
   function fileOf(law, spec) { const given = !spec && window.GSD_BADGE.file && window.GSD_BADGE.file(law); return given || `${JSON.stringify(spec ? { ...(law ? { law } : {}), spec } : { law, spec: SPECS.get(law) }, null, 2)}\n`; }
-  async function act(button) {
-    const badge = button.closest('.law-badge'), own = editing && editing.host.contains(badge) ? editing : null, known = badge.getAttribute('data-badge-law'), law = own && own.hooks.name().stale ? null : known, name = law ? `${inFour(law)}.json` : 'a_new_law.json';
-    try { if (button.getAttribute('data-badge-do') === 'json') save(new Blob([fileOf(law, own && own.hooks.spec())], { type: 'application/json' }), name); else save(await picture(badge), name.replace(/\.json$/, '.png')); button.classList.add('done'); }
-    catch (failed) { button.classList.add('failed'); show(button); box.lastChild.textContent = `It could not be saved: ${failed.message}`; }
+  const KINDS = [['law', 'The law alone'], ['seen', 'With what was seen, dated today']];
+  const choices = () => `<div class="law-ways">${KINDS.map(([kind, words]) => `<span>${words}</span>${['png', 'svg'].map((type) => `<button type="button" data-badge-way="${kind}.${type}" aria-label="${esc(`${words}, as ${type.toUpperCase()}`)}">${type.toUpperCase()}</button>`).join('')}`).join('')}</div>`;
+  const ownOf = (badge) => editing && editing.host.contains(badge) ? editing : null;
+  function nameFor(badge) { const own = ownOf(badge), law = own && own.hooks.name().stale ? null : badge.getAttribute('data-badge-law'); return [law, law ? inFour(law) : 'a_new_law', own]; }
+  async function act(button, way = 'law.png') {
+    const badge = button.closest('.law-badge'), [law, name, own] = nameFor(badge), [kind, type] = way.split('.'), told = button.getAttribute('data-badge-do');
+    try {
+      if (told === 'json') save(new Blob([fileOf(law, own && own.hooks.spec())], { type: 'application/json' }), `${name}.json`);
+      else save(await picture(badge, { seen: kind === 'seen', svg: type === 'svg' }), `${name}${kind === 'seen' ? `_seen_${new Date().toLocaleDateString('sv-SE')}` : ''}.${type}`);
+      button.classList.add('done');
+    } catch (failed) { button.classList.add('failed'); show(button); box.children[2].textContent = `It could not be saved: ${failed.message}`; }
     setTimeout(() => button.classList.remove('done', 'failed'), 1600);
   }
+
+  let full = null;
+  function shut() { if (!full) return; const { over, from } = full; full = null; over.remove(); hide(); if (from && from.isConnected) from.focus({ preventScroll: true }); }
+  function open(law, from = null) {
+    const spec = SPECS.get(law); if (!spec) return false;
+    hide(); shut(); const over = document.createElement('div'); over.className = 'law-full'; over.setAttribute('role', 'dialog'); over.setAttribute('aria-modal', 'true'); over.setAttribute('aria-label', `the card of ${inFour(law)}`);
+    over.innerHTML = `<div>${html(spec, { law })}<button type="button" class="gsd-control">close</button></div>`; over.addEventListener('click', (event) => { if (event.target === over || event.target.closest('button.gsd-control')) shut(); });
+    document.body.append(over); full = { over, from }; over.querySelector('button.gsd-control').focus({ preventScroll: true }); return true;
+  }
+  const roomOf = (event) => { const room = event.target && event.target.closest ? event.target.closest('.law-room') : null; return room && room.querySelector('[data-badge-law]') ? room : null; };
+  const opened = (room) => open(room.querySelector('[data-badge-law]').getAttribute('data-badge-law'), room);
 
   const four = (links) => `${links}${[[10, 9], [40, 9], [10, 33], [40, 33]].map(([x, y]) => dot(x, y, 3.4)).join('')}`, two = (links) => `${links}${dot(10, 21, 3.4)}${dot(40, 21, 3.4)}`, three = (links) => `${line(25, 9, 10, 33)}${line(25, 9, 40, 33)}${links}${dot(25, 9, 3.4)}${dot(10, 33, 3.4)}${dot(40, 33, 3.4)}`;
   const NEW = ' class="new"', GONE = ' class="gone"', MANY = [[8, 12], [20, 30], [28, 8], [42, 24], [60, 10], [58, 34], [76, 22], [94, 9], [92, 33], [112, 20]].map(([x, y]) => dot(x, y, 2.6)).join('');
@@ -200,11 +275,11 @@
     add: pair(two(''), two(line(10, 21, 40, 21, NEW))), delete: pair(two(line(10, 21, 40, 21, NEW)), two(line(10, 21, 40, 21, GONE))), swap: pair(four(line(10, 9, 40, 9, NEW) + line(10, 33, 40, 33, NEW)), four(line(10, 9, 10, 33, NEW) + line(40, 9, 40, 33, NEW)))
   };
   let shown = null, box = null, pinned = false, put = null, editing = null;
-  function hide() { shown = null; pinned = false; if (box) { box.hidden = true; box.classList.remove('edit'); } if (editing && editing.chosen) { editing.chosen = null; editing.draw(); } }
+  function hide() { shown = null; pinned = false; if (box) { box.hidden = true; box.classList.remove('edit', 'ways'); } if (editing && editing.chosen) { editing.chosen = null; editing.draw(); } }
   function show(part, more = '', under = null, kinds = []) {
     if (!box) { box = document.createElement('div'); box.className = 'law-tip'; box.setAttribute('role', 'tooltip'); box.append(document.createElement('b'), document.createElement('div'), document.createElement('span'), document.createElement('div')); box.addEventListener('click', (event) => { if (box.classList.contains('edit')) event.stopPropagation(); }); document.body.append(box); }
     const kind = part.getAttribute('data-tip-draw'), colour = kind && [...WHERE, ...MOVES].find(([name]) => name === kind), [head, draw, text, last] = box.children;
-    box.classList.remove('pinned', 'edit'); shown = part; head.textContent = part.getAttribute('data-tip-head'); text.textContent = part.getAttribute('data-tip'); last.innerHTML = more; draw.innerHTML = colour ? `<svg viewBox="0 0 ${kind === 'anywhere' ? 120 : 136} 42" style="--own:${kind === 'anywhere' ? 'var(--text)' : colour[2]}" aria-hidden="true">${DRAWN[kind]}</svg>` : ''; box.classList.add(...kinds); box.hidden = false; stand(part, under);
+    box.classList.remove('pinned', 'edit', 'ways'); if (part.getAttribute('data-badge-do') === 'picture' ) { more = choices(); box.classList.add('ways'); } shown = part; head.textContent = part.getAttribute('data-tip-head'); text.textContent = part.getAttribute('data-tip'); last.innerHTML = more; draw.innerHTML = colour ? `<svg viewBox="0 0 ${kind === 'anywhere' ? 120 : 136} 42" style="--own:${kind === 'anywhere' ? 'var(--text)' : colour[2]}" aria-hidden="true">${DRAWN[kind]}</svg>` : ''; box.classList.add(...kinds); box.hidden = false; stand(part, under);
   }
   function stand(part, below = null) {
     box.style.left = '0px'; box.style.top = '0px'; box.classList.remove('beside');
@@ -216,20 +291,31 @@
     box.classList.toggle('under', under); box.style.setProperty('--tail', `${Math.max(12, Math.min(own.width - 12, x - left)).toFixed(1)}px`);
     box.style.left = `${left + scrollX}px`; box.style.top = `${(under ? foot + 9 : at.top - own.height - 9) + scrollY}px`;
   }
-  const partOf = (event) => event.target && event.target.closest ? event.target.closest('.law-badge [data-tip]') : null;
-  const askOf = (part) => { const badge = part.closest('.law-badge'), law = badge.getAttribute('data-badge-law'); return law && !badge.classList.contains('edit') ? `<a class="law-ask" href="${esc(customOf(law))}"><svg viewBox="-9 -9 18 16" aria-hidden="true">${ICONS.custom}</svg><span>Change it? This one is locked. It opens unlocked on the Custom page.</span></a>` : ''; };
+  const partOf = (event) => { const part = event.target && event.target.closest ? event.target.closest('.law-badge [data-tip]') : null; return part && part.hasAttribute('data-badge-do') && part.closest('.law-room') ? null : part; };
+  const askOf = (part) => { const badge = part.closest('.law-badge'), law = badge.getAttribute('data-badge-law'); return law && !badge.classList.contains('edit') && part.closest('.law-is') ? `<a class="law-ask" href="${esc(customOf(law))}"><svg viewBox="-9 -9 18 16" aria-hidden="true">${ICONS.custom}</svg><span>Change it? This one is locked. It opens unlocked on the Custom page.</span></a>` : ''; };
+  function pin(part, more = '') { show(part, more); pinned = true; box.classList.add('pinned'); }
+  const standing = (button) => !button || button.isConnected ? button : editing && editing.host.querySelector(`[data-badge-do="${button.getAttribute('data-badge-do')}"]`);
+  function pressed(event, button) { event.preventDefault(); act(button); if (button.getAttribute('data-badge-do') !== 'picture') return; hide(); const now = standing(button); if (now) pin(now); }
   if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('pointerover', (event) => { if (editing && (editing.drag || event.target === editing.host)) return; const part = partOf(event), own = editing && editing.quiet && part && part.closest('[data-part]'); if (own && own.getAttribute('data-part') === editing.quiet) return; if (editing) editing.quiet = null; if (part !== put) put = null; if (pinned || part && (part === put || part === shown)) return; if (part) show(part); else hide(); });
+    document.addEventListener('pointerover', (event) => { if (editing && (editing.drag || event.target === editing.host)) return; if (box && box.classList.contains('ways') && box.contains(event.target)) return; const part = partOf(event), own = editing && editing.quiet && part && part.closest('[data-part]'); if (own && own.getAttribute('data-part') === editing.quiet) return; if (editing) editing.quiet = null; if (part !== put) put = null; if (pinned || part && (part === put || part === shown)) return; if (part) show(part); else hide(); });
     document.addEventListener('click', (event) => {
-      const part = partOf(event), button = part && part.closest('[data-badge-do]');
-      if (button) { if (button.getAttribute('data-badge-do') === 'custom') return; event.preventDefault(); act(button); return; }
+      const chosen = event.target && event.target.closest ? event.target.closest('[data-badge-way]') : null; if (chosen) { event.preventDefault(); const now = standing(shown); if (now) act(now, chosen.getAttribute('data-badge-way')); return; }
+      const room = roomOf(event); if (room) { event.preventDefault(); opened(room); return; }
+      const part = partOf(event), button = event.target && event.target.closest ? event.target.closest('.law-badge [data-badge-do]') : null, here = part && part.closest('a[data-badge-hash]');
+      if (button) { if (button.getAttribute('data-badge-do') !== 'custom') pressed(event, button); return; }
       if (event.target && event.target.closest && event.target.closest('.law-tip a')) return;
-      if (!part || part.closest('a, button')) { hide(); return; }
-      if (pinned && part === shown) { hide(); put = part; } else { show(part, askOf(part)); pinned = true; box.classList.add('pinned'); }
+      if (here && here.getAttribute('data-badge-hash') === window.GSD_BADGE.here) event.preventDefault();
+      else if (!part || part.closest('a, button')) { hide(); return; }
+      if (pinned && part === shown) { hide(); put = part; } else pin(part, askOf(part));
     });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); const button = (event.key === 'Enter' || event.key === ' ') && partOf(event); if (button && button.hasAttribute('data-badge-do') && button.getAttribute('data-badge-do') !== 'custom') { event.preventDefault(); act(button); } });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { if (box && !box.hidden) hide(); else shut(); return; } if (event.key !== 'Enter' && event.key !== ' ') return;
+      const room = roomOf(event), button = partOf(event); if (room && event.target === room) { event.preventDefault(); opened(room); } else if (button && button.hasAttribute('data-badge-do') && button.getAttribute('data-badge-do') !== 'custom') pressed(event, button);
+    });
     document.addEventListener('scroll', (event) => { if (event.target !== document) hide(); }, { capture: true, passive: true });
   }
+  if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => { if (!pinned) hide(); });
+  if (typeof window.addEventListener === 'function') window.addEventListener('gsd:names', () => { if (typeof document.querySelectorAll === 'function') document.querySelectorAll(SEEN).forEach(again); });
 
   const SCALES = { one: 'the same at every N', log_N: '\u00d7 ln N', inv_log_N: '/ ln N', inv_N: '/ N', inv_sqrt_N: '/ \u221aN', power: '\u00d7 N^p' };
   const exact = (v) => +(+v).toPrecision(12), within = (v, least, most) => Math.max(least, Math.min(most, v));
@@ -297,7 +383,7 @@
         hooks.changed(); choose(key);
       }; });
     }
-    function where(event) { const svg = host.querySelector('svg'), at = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()), g = laid(read(spec()), { row: true, more: (rules().operators || []).map((one) => one.op) }); return { x: at.x, y: at.y, g }; }
+    function where(event) { const svg = host.querySelector('.law-is'), at = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse()), g = laid(read(spec()), (rules().operators || []).map((one) => one.op)); return { x: at.x, y: at.y, g }; }
     function heated(y, g) {
       const d = dynamics(), from = g.heat.top + g.heat.tall - 9, room = g.heat.tall - 14, share = (from - 3 - y) / room;
       if (share < -0.02) { d.zero_temperature = true; return; }
@@ -339,7 +425,7 @@
       choose(drag.key);
     });
     host.addEventListener('pointercancel', () => { const drag = me.drag; me.drag = null; if (drag && drag.moved) { Object.assign(spec(), JSON.parse(drag.before)); changed(); } });
-    host.addEventListener('click', (event) => { if (!(event.target.closest && event.target.closest('[data-badge-do], [data-badge-hash], [data-badge-end], .sign'))) event.stopPropagation(); });
+    host.addEventListener('click', (event) => { if (!(event.target.closest && event.target.closest('[data-badge-do], [data-badge-hash], .law-seen, .sign'))) event.stopPropagation(); });
     host.addEventListener('keydown', (event) => {
       const part = event.target.closest && event.target.closest('[data-part]'); if (!part) return;
       const key = part.getAttribute('data-part'), kind = key.split(':')[0], turn = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[event.key];
@@ -356,9 +442,10 @@
   }
 
   const drawn = new WeakMap();
-  function row(terms, dynamics) {
-    const had = drawn.get(terms); if (had && had.dynamics === dynamics) return had.html;
-    const made = html({ terms, dynamics }, { small: true }); drawn.set(terms, { dynamics, html: made }); return made;
+  function row(terms, dynamics, law) {
+    let had = drawn.get(terms); if (!had || had.dynamics !== dynamics || had.law !== law) { had = { ...lawHtml({ terms, dynamics }, law), dynamics, law }; drawn.set(terms, had); }
+    keep(SPECS, law, { terms, dynamics });
+    return `<div class="law-room" role="button" tabindex="0" aria-label="${esc(`the card of ${inFour(law)}, press to open it at full size`)}">${cardHtml(had, law).replaceAll(' tabindex="0"', ' tabindex="-1"')}</div>`;
   }
-  window.GSD_BADGE = { version: VERSION, html, row, words, tell, endsOf, picture, edit, inFour, file: null, places: FAMILIES.flat() };
+  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, picture, drawing, open, shut, edit, inFour, file: null, here: null, places: FAMILIES.flat() };
 })();

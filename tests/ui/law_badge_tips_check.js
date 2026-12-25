@@ -14,9 +14,9 @@ const LAW = { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, s
 
 async function opened(browser, options) {
   const context = await browser.newContext({ acceptDownloads: true, ...options }), page = await context.newPage();
-  await page.setContent(`<html data-theme="dark"><head><style>${read('system.css')}</style></head><body style="padding:140px 0 1600px"><div id="left" style="width:300px"></div><div id="right" style="width:180px;margin-left:auto"></div><p id="away">away</p></body></html>`);
+  await page.setContent(`<html data-theme="dark"><head><style>${read('system.css')}</style></head><body style="padding:140px 0 1600px"><div id="left" style="width:300px"></div><div id="right" style="width:180px;margin-left:auto"></div><p id="away">away</p><div id="room"></div></body></html>`);
   for (const name of ['term_visual.js', 'law_badge.js']) await page.addScriptTag({ content: read(name) });
-  await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law, { small: true }); }, LAW);
+  await page.evaluate((law) => { document.querySelector('#left').innerHTML = window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }); document.querySelector('#right').innerHTML = window.GSD_BADGE.html(law); document.querySelector('#room').innerHTML = window.GSD_BADGE.row(law.terms, law.dynamics, 'cd34'.repeat(16)); }, LAW);
   return page;
 }
 const told = (page) => page.evaluate(() => { const box = document.querySelector('.law-tip'); if (!box || box.hidden) return null; const at = box.getBoundingClientRect(); return { head: box.children[0].textContent, text: box.children[2].textContent, inside: at.left >= 0 && at.right <= innerWidth && at.top >= 0 && at.bottom <= innerHeight, tags: box.querySelectorAll('i').length }; });
@@ -66,20 +66,51 @@ async function main() {
     expect(await asked() === null, 'a card that does not know its law asks nothing');
     await page.keyboard.press('Escape');
 
-    const becomes = () => page.evaluate(() => [...document.querySelectorAll('#left [data-badge-end]')].map((one) => `${one.dataset.badgeEnd} ${one.querySelector('text').textContent}`));
+    const LAW_ID = 'ab12'.repeat(16), becomes = () => page.evaluate(() => [...document.querySelectorAll('#left [data-badge-end]')].map((one) => `${one.dataset.badgeEnd} ${one.querySelector('text').textContent}`)), said = () => page.evaluate(() => [...document.querySelectorAll('#left .law-seen text')].map((one) => one.textContent).join(' '));
     expect((await becomes()).length === 0, 'what it becomes is open at first');
-    await page.evaluate(() => window.GSD_BADGE.tell('ab12'.repeat(16), { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 35, square: 8 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 9 } }] }] }));
+    await page.evaluate(() => { window.touched = []; window.above = document.querySelector('#left .law-is').outerHTML; new MutationObserver((all) => all.forEach((one) => window.touched.push(one.target.closest('svg').getAttribute('class')))).observe(document.querySelector('#left'), { subtree: true, childList: true, attributes: true, characterData: true }); });
+    const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 35, square: 8 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 9 } }] }] };
+    await page.evaluate(([law, answer]) => window.GSD_BADGE.tell(law, answer), [LAW_ID, { surfaces }]);
     expect(JSON.stringify(await becomes()) === '["torus:35 80%","Klein bottle:9 20%"]', `and told on the card that stands there once it is known: ${JSON.stringify(await becomes())}`);
+    await page.evaluate(() => { window.GSD_SYSTEM = { classOf: () => 12, route: (to) => to }; window.dispatchEvent(new CustomEvent('gsd:names')); });
+    expect(await said() === 'C12 80% 20% 44 runs, N=64', `as is its class when another is given: ${await said()}`);
+    expect(await page.evaluate(() => window.touched.length > 1 && window.touched.every((one) => one === 'law-seen') && window.above === document.querySelector('#left .law-is').outerHTML), `only the lower part is touched by it: ${JSON.stringify(await page.evaluate(() => window.touched))}`);
     expect(await page.evaluate((law) => window.GSD_BADGE.html(law, { law: 'ab12'.repeat(16) }).includes('data-badge-end="torus:35"'), LAW), 'and on every card of that law made after');
     const saved = async (press) => { const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), press()]); return [file.suggestedFilename(), fs.readFileSync(await file.path())]; };
     const [name, text] = await saved(() => page.click('#left [data-badge-do="json"]')), law = JSON.parse(text);
     expect(name === 'ab12~ab12ab12~ab12.json' && law.law === 'ab12'.repeat(16) && JSON.stringify(law.spec) === JSON.stringify(LAW), `the law is saved whole: ${name}`);
     await page.evaluate(() => { window.GSD_BADGE.file = () => 'the page has a better one'; });
     expect(String((await saved(async () => { await page.focus('#left [data-badge-do="json"]'); await page.keyboard.press('Enter'); }))[1]) === 'the page has a better one', 'as the page keeps it where it does, by the keyboard too');
-    const [picture, png] = await saved(() => page.click('#left [data-badge-do="picture"]')), box = await page.locator('#left svg').first().evaluate((svg) => svg.getAttribute('viewBox').split(' ').map(Number));
-    expect(picture === 'ab12~ab12ab12~ab12.png' && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === Math.round(3 * box[2]) && png.readUInt32BE(20) === Math.round(3 * box[3]), `and the card as a picture: ${picture}, ${png.readUInt32BE(16)} by ${png.readUInt32BE(20)}`);
-    const seen = await page.evaluate(async (bytes) => { const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])), canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = image.width; canvas.height = image.height; pen.drawImage(image, 0, 0); const at = (x, y) => [...pen.getImageData(Math.round(x * image.width), Math.round(y * image.height), 1, 1).data].join(); return { near: at(0.35, 0.02), last: at(0.95, 0.99), corner: at(0, 0) }; }, [...png]);
-    expect(seen.near === '144,133,233,255' && seen.last === '217,89,38,255' && seen.corner === '0,0,0,0', `with its own colours and round corners: ${JSON.stringify(seen)}`);
+
+    const box = await page.locator('#left .law-is').evaluate((svg) => svg.getAttribute('viewBox').split(' ').map(Number)), sizeOf = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)].join(), [picture, png] = await saved(() => page.click('#left [data-badge-do="picture"]'));
+    expect(picture === 'ab12~ab12ab12~ab12.png' && png.subarray(1, 4).toString() === 'PNG' && sizeOf(png) === [3 * (box[2] + 2), 3 * (box[3] + 2)].map(Math.round).join(), `one press saves the law alone, as a picture: ${picture}, ${sizeOf(png)}`);
+    const seenOn = (bytes, points) => page.evaluate(async ([bytes, points]) => { const image = await createImageBitmap(new Blob([new Uint8Array(bytes)])), canvas = document.createElement('canvas'), pen = canvas.getContext('2d'); canvas.width = image.width; canvas.height = image.height; pen.drawImage(image, 0, 0); return points.map(([x, y]) => [...pen.getImageData(Math.round(3 * (x + 1)), Math.round(3 * (y + 1)), 1, 1).data].join()); }, [[...bytes], points]);
+    const colours = await seenOn(png, [[0.35 * box[2], 32], [0.95 * box[2], box[3] - 3], [-0.6, -0.6]]);
+    expect(colours.join(' ') === '144,133,233,255 217,89,38,255 0,0,0,0', `with its own colours and round corners: ${JSON.stringify(colours)}`);
+    const ways = await page.evaluate(() => { const box = document.querySelector('.law-tip'); return box.hidden ? null : [...box.querySelectorAll('[data-badge-way]')].map((one) => one.dataset.badgeWay).join(); });
+    expect(ways === 'law.png,law.svg,seen.png,seen.svg', `and what is told offers the others: ${ways}`);
+    await page.keyboard.press('Escape'); await page.hover('#away'); await page.hover('#left [data-badge-do="picture"]');
+    const at = await page.locator('.law-tip').boundingBox(), from = await page.locator('#left [data-badge-do="picture"]').boundingBox(), to = await page.locator('[data-badge-way="seen.png"]').boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.move(from.x + from.width / 2, at.y > from.y ? at.y - 5 : at.y + at.height + 5, { steps: 4 }); await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
+    const [whole, both] = await saved(() => page.mouse.click(to.x + to.width / 2, to.y + to.height / 2));
+    expect(/^ab12~ab12ab12~ab12_seen_\d{4}-\d\d-\d\d\.png$/.test(whole) && both.readUInt32BE(20) > png.readUInt32BE(20) + 100, `the pointer can go there from the button, and the card with what was seen carries its day: ${whole}, ${sizeOf(both)}`);
+    const drawn = await saved(() => page.click('[data-badge-way="seen.svg"]')), alone = await saved(() => page.click('[data-badge-way="law.svg"]')), day = await page.evaluate(() => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+    expect(drawn[0].endsWith('.svg') && String(drawn[1]).includes(`as seen on ${day}`) && String(drawn[1]).includes('44 runs, N=64') && String(drawn[1]).includes('C12'), `as an SVG too, with the day in it: ${drawn[0]}`);
+    expect(alone[0] === 'ab12~ab12ab12~ab12.svg' && !/as seen|44 runs|C12/.test(alone[1]) && String(alone[1]).includes('ab12~ab12ab12~ab12</text>'), `and the law alone says nothing of it: ${alone[0]}`);
+    const stands = await page.evaluate((all) => all.map((text) => { const read = new DOMParser().parseFromString(text, 'image/svg+xml'); return [read.querySelector('parsererror') ? 'broken' : 'whole', read.querySelectorAll('a, [class], [data-tip], [href]').length, /color\(|oklab|color-mix|var\(/.test(text)].join(); }), [String(drawn[1]), String(alone[1])]);
+    expect(stands.join(' ') === 'whole,0,false whole,0,false', `each stands by itself, in colours any program reads: ${stands}`);
+    expect(await page.evaluate(() => !document.querySelector('#left .law-badge').children[2]), 'and nothing is left behind on the card');
+    await page.keyboard.press('Escape');
+
+    await page.click('#room .law-is', { position: { x: 30, y: 60 } });
+    const opens = () => page.evaluate(() => { const over = document.querySelector('.law-full'); return over && { wide: over.querySelector('.law-badge').getBoundingClientRect().width, law: over.querySelector('[data-badge-law]').dataset.badgeLaw, reach: over.querySelectorAll('[tabindex="0"]').length }; }), one = await opens();
+    expect(one && one.wide > 500 && one.law === 'cd34'.repeat(16) && one.reach === 4 && await told(page) === null, `a press on one drawn small opens it at full size: ${JSON.stringify(one)}`);
+    expect((await saved(() => page.click('.law-full [data-badge-do="picture"]')))[0] === 'cd34~cd34cd34~cd34.png', 'where its buttons work');
+    await page.keyboard.press('Escape'); expect(await told(page) === null && await opens(), 'Escape puts away what is told first'); await page.keyboard.press('Escape');
+    expect(await opens() === null && await page.evaluate(() => document.activeElement === document.querySelector('#room .law-room')), 'and then the card, back to where it was opened');
+    await page.keyboard.press('Enter'); expect(!!await opens(), 'the keyboard opens it too'); await page.click('.law-full .gsd-control'); expect(await opens() === null, 'and a press on close closes it');
+    let downloads = 0; page.on('download', () => { downloads += 1; }); await page.click('#room [data-badge-do="json"]'); await page.waitForTimeout(200);
+    expect(await opens() && downloads === 0, 'its small buttons open it as well, and save nothing by mistake'); await page.mouse.click(3, 300); expect(await opens() === null, 'a press beside it closes it');
 
     const phone = await opened(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await phone.tap('#left [data-badge-heat]');
@@ -88,6 +119,8 @@ async function main() {
     expect(await told(phone) === null, 'and a second tap puts it away');
     await phone.tap('#left [data-badge-heat]'); await phone.tap('#away');
     expect(await told(phone) === null, 'as does a tap elsewhere');
+    await phone.evaluate(() => { window.GSD_BADGE.here = 'ab12'.repeat(16); }); await phone.tap('#left [data-badge-hash]');
+    expect(((await told(phone)) || {}).head === 'ab12~ab12ab12~ab12' && phone.url() === 'about:blank', 'on its own page its name leads nowhere, and tells the whole hash');
   } finally { await browser.close(); }
   if (failures.length) { console.log('FAIL\n' + failures.join('\n')); process.exitCode = 1; } else console.log('OK');
 }

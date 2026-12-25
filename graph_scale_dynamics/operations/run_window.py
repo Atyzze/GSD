@@ -18,7 +18,8 @@ READ_TO = 65536
 POINTS = 320
 KEPT_STATES = 6
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
-START_NOW, STARTED_FROM = "start_now", (WAITS, SAVING, PAUSED, ENDED)
+STOP, START, TO_THE_FRONT = "stop", "start", "to_the_front"
+PRESS_AT = {RUNS_NOW: STOP, SAVING: START, PAUSED: START, ENDED: START, WAITS: TO_THE_FRONT}
 DRAWING = "its graph is being drawn: a minute or two at 65,536 nodes"
 SAID = (f"a run under way as it was last saved: to {motion.LARGEST:,} nodes the way its graph came there (operations/run_motion.py), above that a still picture of it laid out by the distances to some of its nodes (research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
@@ -362,14 +363,16 @@ def spent_on(repo, job_id: str, status: str) -> dict:
 def line_of(repo, job_id: str, state: str) -> dict:
     from graph_scale_dynamics.operations import held_runs
     found = held_runs.in_line(repo, job_id) if state == WAITS else None
-    return {"first": found is not None and not found["ahead"], "but": None if found is None else found["but"], START_NOW: state in STARTED_FROM and (found is None or found["ahead"] > 0)}
+    first = found is not None and not found["ahead"]
+    return {"first": first, "but": None if found is None else found["but"], "press": None if first else PRESS_AT.get(state)}
 
 
 def press(repo, body: dict) -> dict:
     from graph_scale_dynamics.operations import held_runs
-    if body.get("press") != START_NOW:
-        raise ValueError(f"a run is told to {START_NOW}, not {str(body.get('press') or '')!r}")
-    return held_runs.start_now(repo, str(body.get("job") or ""))
+    presses, wanted = {STOP: held_runs.pause, START: held_runs.go_on, TO_THE_FRONT: held_runs.to_the_front}, str(body.get("press") or "")
+    if wanted not in presses:
+        raise ValueError(f"a run is told to {', '.join(presses)}, not {wanted!r}")
+    return presses[wanted](repo, str(body.get("job") or ""))
 
 
 def videos_of(repo, run: dict, video: Path | None) -> dict:

@@ -149,23 +149,28 @@ def test_a_video_whose_run_made_again_ends_on_another_graph_is_refused(folder, m
     assert made["status"] == films.REFUSED and "link for link" in made["error"] and not folder.video.exists()
 
 
-def test_a_run_that_waits_can_be_started_now_from_its_page_and_nothing_else(folder):
+def test_the_page_of_a_run_has_the_one_press_that_fits_what_it_is_doing(folder):
     from graph_scale_dynamics.operations import held_runs
     from graph_scale_dynamics.services.api import focus_route
-    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": False}, "while it runs there is nothing to press"
-    folder.repo.conn.execute("UPDATE jobs SET status='queued', lease_owner=NULL WHERE job_id=?", (JOB,))
-    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": True}
-    pressed = focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "start_now"})["run"]
-    assert pressed["changed"] and "first in line" in pressed["said"] and _read(folder)["line"] == {"first": True, "but": None, "start_now": False}
-    held_runs.pause(folder.repo, JOB)
-    assert (_read(folder)["state"], _read(folder)["line"]["start_now"]) == ("paused", True)
-    focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": "start_now"})
-    assert (_read(folder)["state"], _read(folder)["line"]["first"]) == ("waiting", True)
-    for press in ("pause", "end", "go_on", None):
-        with pytest.raises(ValueError, match="a run is told to start_now, not"):
-            focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": press})
-    folder.repo.conn.execute("UPDATE jobs SET status='done' WHERE job_id=?", (JOB,))
-    assert _read(folder)["line"] == {"first": False, "but": None, "start_now": False}
+    now = lambda: (lambda read: (read["state"], read["line"]["press"], read["line"]["first"]))(_read(folder))  # noqa: E731
+    press = lambda word: focus_route.act(folder.repo, {"do": "run", "job": JOB, "press": word})["run"]  # noqa: E731
+    status = lambda word: folder.repo.conn.execute("UPDATE jobs SET status=?, lease_owner=NULL WHERE job_id=?", (word, JOB))  # noqa: E731
+    assert now() == ("running", "stop", False)
+    said = press("stop")
+    assert said["changed"] and "is stopped: it saves where it stands" in said["said"] and now() == ("saving", "start", False)
+    status("queued")
+    assert now() == ("paused", "start", False) and not press("stop")["changed"]
+    assert press("start")["changed"] and now() == ("waiting", "to_the_front", False), "started, it waits for its turn like any other"
+    said = press("to_the_front")
+    assert said["changed"] and "first in line" in said["said"] and now() == ("waiting", None, True)
+    assert press("stop")["changed"] and now() == ("paused", "start", False)
+    held_runs.end(folder.repo, JOB)
+    assert now() == ("ended", "start", False) and press("start")["changed"] and now()[0] == "waiting"
+    for word in ("pause", "end", "go_on", None):
+        with pytest.raises(ValueError, match="a run is told to stop, start, to_the_front, not"):
+            press(word)
+    status("done")
+    assert now() == ("over", None, False)
 
 
 def test_the_page_is_given_the_way_the_saved_graph_came(folder):

@@ -362,19 +362,7 @@ function lawTabs(){
 const clockOf=u=>window.GSD_SYSTEM.clockLocal(u);
 const PUSH_KEEPS={both:'both reserves kept',scouts:'the scouts\u2019 reserve given to the push',none:'no reserve kept'};
 function placeBytes(b){ return b==null?'?':`${(b/1073741824).toFixed(b<1073741824?2:1)} GiB`; }
-function zoneNamed(name,scope=document,law=null){
-  if(law) LAW_NOW.named={law,name};
-  try{
-    const title=scope&&typeof scope.querySelector==='function'?scope.querySelector('.hdr h1'):null;
-    const first=title&&title.firstElementChild;
-    if(!first||first.textContent===name) return;
-    const was=first.textContent;
-    first.textContent=name; first.className='ensemble-code';
-    first.title=`its name in its zone: G0 is a zone\u2019s central law; in its campaign it is ${was}`;
-    const pending=scope.querySelector('.identity-pending'); if(pending) pending.textContent=`named by its zone \u00b7 ${was} in its campaign`;
-    if(typeof document.title==='string') document.title=name;
-  }catch(_e){ return; }
-}
+function zoneNamed(name,law){ LAW_NOW.named={law,name}; if(typeof document.title==='string') document.title=name; }
 let PLACE_LIVE=null, SURFACES_AGAIN=0;
 const LAW_BADGE={law:null}; if(window.GSD_BADGE) window.GSD_BADGE.file=law=>law===LAW_BADGE.law&&typeof LAW_NOW.file==='string'?LAW_NOW.file:null;
 const SURFACES_MANY={'torus':'tori','Klein bottle':'Klein bottles','sphere':'spheres','projective plane':'projective planes'};
@@ -406,7 +394,7 @@ function placeBlock(law,campaign,again=false){
     if(p.control){ const c=p.control;
       box.append(el('div',{class:'candidate-place-line law-control-said',id:'lawControlSaid',title:c.what||''},el('b',{},`hand fed${c.label?' '+c.label:''} `),
         `of campaign ${c.campaign}: ${c.said}.${p.conditions_from?` Its class below is ${p.conditions_from}.`:''}`)); }
-    if(p.name) zoneNamed(p.name,document,law);
+    if(p.name) zoneNamed(p.name,law);
     const k=p.class, dex=p.dex||{};
     const folded=placeFolded();
     const fold=el('button',{class:'place-fold',type:'button',title:'fold the controls into their first line, to see more of the plots; the page remembers it','aria-expanded':folded?'false':'true'},folded?'\u25b8':'\u25be');
@@ -424,7 +412,7 @@ function placeBlock(law,campaign,again=false){
     else if(!p.unclassed) classLine.append(el('span',{class:'muted'},'not classed yet: a class is read from the condition of its eight starts at N=4,096'));
     box.append(classLine,el('div',{class:'candidate-place-line',id:'lawScoreLine'},...scoreLine(LAW_NOW.score,numbered==null)));
     for(const note of p.notes||[]) box.append(el('div',{class:'candidate-place-line law-note','data-law-note':note.kind,title:note.by||''},el('b',{},'noted'),`: ${note.kind}: ${note.seen}`,note.status?el('span',{class:'muted'},` \u00b7 ${note.status}`):''));
-    const surfaces=surfacesLine(p.surfaces); if(surfaces) box.append(surfaces); if(window.GSD_BADGE&&p.surfaces) window.GSD_BADGE.tell(law,p.surfaces);
+    const surfaces=surfacesLine(p.surfaces); if(surfaces) box.append(surfaces); if(window.GSD_BADGE) window.GSD_BADGE.tell(law,p);
     if(p.surfaces&&p.surfaces.left&&!SURFACES_AGAIN){ SURFACES_AGAIN=setTimeout(()=>{ SURFACES_AGAIN=0; load(); },1500); }
     if(p.retired){ const r=p.retired, line=el('div',{class:'candidate-place-line',id:'lawRetired'},el('b',{},'kept as a record only '),el('span',{class:'muted'},`${r.why}, so no study runs it again${r.again?`; to run again, asked ${clockOf(r.again)}`:''}`)); box.append(line);
       if(!r.again){ const b=el('button',{type:'button','data-admin-write':'',title:'its record stays as it is; it runs again from its starts, and is judged anew when its new reading is in'},'run again'); b.disabled=!p.focus;
@@ -1909,7 +1897,7 @@ function renderStructureCensus(app, chains){
   }); });
   app.append(t);
 }
-function short(id){ return el('a',{href:lawHref(id,currentCampaign),class:'law'},id.slice(0,12)); }
+function short(id){ return el('a',{href:lawHref(id,currentCampaign),class:'law'},window.GSD_SYSTEM.shortName(id)); }
 
 function fmtMoment(s){
   if(!s) return '-';
@@ -1963,8 +1951,12 @@ function lawDynamicsOf(c,d){
     sweeps:given.sweeps!=null?given.sweeps:dyn.sweeps, cooling:given.cooling||dyn.cooling||null,
     init:given.init||((c||{}).spec||{}).init};
 }
-function lawMakeup(spec,exact,name,law){ const grammar=window.GSD_TERMS, badge=window.GSD_BADGE, terms=(spec||{}).terms||[], safe=v=>String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  return `${badge&&terms.length?`<div class="law-makeup-badge">${badge.html(spec,{title:name,law})}</div>`:''}<div class="law-makeup-words"><div class="candidate-composition-summary">Hamiltonian composition \u00b7 ${grammar.summary(terms)}</div>${badge?'':grammar.html(terms)}${exact?`<div class="candidate-exact-law">${safe(exact)}</div>`:''}</div>`; }
+function lawCard(top,spec,law){ const badge=window.GSD_BADGE, drawn=badge&&spec?badge.html(spec,{law}):'';
+  LAW_BADGE.law=law; if(badge) badge.here=law;
+  top.children[0].innerHTML=drawn; top.setAttribute('class',drawn?'law-top':'law-top bare'); return top; }
+function lawTop(spec,law,...beside){ return lawCard(el('div',{},el('div',{class:'law-card'}),el('div',{class:'law-beside'},...beside)),spec,law); }
+function lawWords(spec,exact){ const grammar=window.GSD_TERMS, terms=(spec||{}).terms||[], safe=v=>String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  return `<div class="law-makeup-words"><div class="candidate-composition-summary">Hamiltonian composition \u00b7 ${grammar.summary(terms)}</div>${window.GSD_BADGE?'':grammar.html(terms)}${exact?`<div class="candidate-exact-law">${safe(exact)}</div>`:''}</div>`; }
 function lawDynamicsBlock(c,d){
   const x=lawDynamicsOf(c,d), pc=v=>`${(100*v).toFixed(1)}%`, num=v=>(v==null||!isFinite(+v))?'\u2013':String(+(+v).toPrecision(6));
   const rows=[];
@@ -1994,7 +1986,7 @@ function dynamicsLine(c,d){
     ((dyn.move_mix||{}).swap!=null?`/${(dyn.move_mix||{}).swap} swap`:``)+
     ` · init ${(c.spec||{}).init} · `+
     `complexity ${c.complexity}`+
-    (c.lineage_parent?` · lineage ${c.lineage_parent.slice(0,12)}`:'')+' · campaign ',
+    (c.lineage_parent?` · lineage ${window.GSD_SYSTEM.shortName(c.lineage_parent)}`:'')+' · campaign ',
     el('a',{href:'?campaign='+c.campaign_id},'Campaign '+c.campaign_id),
     d.campaign&&d.campaign.mode==='confirmation'?document.createTextNode(' · sealed confirmation evidence'):null);}
 function renderChainMixing(app,rows){
@@ -2169,24 +2161,24 @@ function dexLawName(p,id){ const codes=(p&&p.codes)||[];
 async function dexOnlyView(id,root){
   LAW_LIVE.renders++;
   const waits=[];
-  const title=el('span',{class:'ensemble-code'},String(id).slice(0,16));
+  const title=el('span',{class:'ensemble-code'},window.GSD_SYSTEM.shortName(id));
   const sub=el('span',{class:'muted hdr-hash dex-only-said'},'not run in this folder: what the dex records of it');
-  const heading=el('div',{class:'hdr'},el('h1',{title:'content hash '+id},title,' ',el('code',{class:'muted hdr-hash'},String(id).slice(0,16))),sub);
-  root.append(heading);
-  const fold=el('details',{class:'candidate-identity',id:'candidateIdentity',open:''},el('summary',{},'what this law is: its terms, its class, its zone and its push'));
-  const terms=el('div',{class:'candidate-composition dex-only-terms'});
-  fold.append(terms,placeBlock(id,null,false));
+  const heading=el('div',{class:'hdr'},el('h1',{title:'content hash '+id},title),sub);
+  const terms=el('div',{class:'candidate-composition dex-only-terms'}), top=lawTop(null,id,heading,el('div',{class:'law-identity muted'},el('span',{title:'law hash: the fingerprint of the normalised law, the same in every campaign that holds it'},'law ',el('code',{},String(id)))),terms);
+  root.append(top);
+  const fold=el('details',{class:'candidate-identity',id:'candidateIdentity',open:''},el('summary',{},'what this law is: its class, its zone and its push'));
+  fold.append(placeBlock(id,null,false));
   root.append(fold);
   const host=el('div',{});
   root.append(host);
   waits.push(dexPane(host,id,()=>pgLabel(root)).then(p=>{ if(!p) return null;
-    const name=dexLawName(p,id); if(!(LAW_NOW.named&&LAW_NOW.named.law===id)){ title.textContent=name; if(typeof document.title==='string') document.title=`${name} \u00b7 GSD law`; }
+    const name=dexLawName(p,id); if(!(LAW_NOW.named&&LAW_NOW.named.law===id)&&typeof document.title==='string') document.title=`${name} \u00b7 GSD law`;
     const mine=(p.sources||[]).filter(g=>g.here);
     sub.textContent=[p.zone!=null?`zone ${p.zone}${p.central?', its central law':p.role?`, ${p.role}`:''}`:null,p.class?`class ${p.class}`:null,
       mine.length?`run here to N=${placeNumber(Math.max(...mine.map(g=>+g.to_n||0)))}, read in the dex to N=${placeNumber(p.to_n)}`:`not run in this folder: read in the dex to N=${placeNumber(p.to_n)}`,
-      (p.codes||[]).length>1||((p.codes||[])[0]&&(p.codes||[])[0]!==name)?`its codes ${(p.codes||[]).join(', ')}`:null].filter(Boolean).join(' \u00b7 ');
+      (p.codes||[]).length?`its code${p.codes.length===1?'':'s'} ${p.codes.join(', ')}`:null].filter(Boolean).join(' \u00b7 ');
     const grammar=window.GSD_TERMS, spec=p.spec||{};
-    if(grammar&&(spec.terms||[]).length) terms.innerHTML=lawMakeup(spec,null,name,LAW_BADGE.law=id);
+    if(grammar&&(spec.terms||[]).length) { lawCard(top,spec,id); terms.innerHTML=lawWords(spec,null); }
     if(spec.dynamics) (terms.lastElementChild||terms).append(lawDynamicsBlock({spec,regime:spec.dynamics.zero_temperature?'zero_temperature':'equilibrium'},{}));
     return p; }));
   await Promise.allSettled(waits);
@@ -2231,7 +2223,7 @@ async function candidateView(id,into=null){
   const originHost=el('span',{class:'law-origin-host'});
   const heading=el('div',{class:'hdr'},
     el('h1',{title:window.GSD_SYSTEM.lawNameTitle(c.candidate_id,code)},
-      el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name),
+      el('span',{class:'ensemble-code'},window.GSD_SYSTEM.shortName(c.candidate_id)),
       ' ',scoreChip,
       ' ',typeChip,originHost));
   if(!code) heading.append(el('span',{class:'muted hdr-hash identity-pending',
@@ -2245,15 +2237,13 @@ async function candidateView(id,into=null){
   copyCapsule.onclick=async()=>{ const capsule=LAW_NOW.capsule; const text=JSON.stringify(capsule,null,2); try{ if(await copyTextPortable(text)) flashButton(copyCapsule,'copied'); else { saveJsonPortable(capsule,jsonName); flashButton(copyCapsule,'saved JSON'); } } catch(_e){ saveJsonPortable(capsule,jsonName); flashButton(copyCapsule,'saved JSON'); } };
   const saveCapsule=el('button',{class:'law-action',type:'button',title:'save the complete reproducibility/specimen capsule as JSON'},'save JSON');
   saveCapsule.onclick=()=>{const capsule=LAW_NOW.capsule; saveJsonPortable(capsule,jsonName); flashButton(saveCapsule,'saved');};
-  heading.append(el('span',{class:'header-controls'},customize,copyCapsule,saveCapsule,...pictureButtons())); app.append(heading);
-  if(LAW_NOW.named&&LAW_NOW.named.law===c.candidate_id) zoneNamed(LAW_NOW.named.name,root);
-  const reading=beingReadLine(d.being_read); if(reading) app.append(reading);
+  heading.append(el('span',{class:'header-controls'},customize,copyCapsule,saveCapsule,...pictureButtons()));
+  const reading=beingReadLine(d.being_read), beside=[heading,...(reading?[reading]:[]),...(lawIdentity?[lawIdentity]:[])];
+  if(window.GSD_TERMS){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=lawWords(c.spec,c.law); (composition.lastElementChild||composition).append(lawDynamicsBlock(c,d)); beside.push(composition); }
+  else beside.push(el('p',{class:'law'},c.law),lawDynamicsBlock(c,d));
+  app.append(lawTop(c.spec,c.candidate_id,...beside));
   const identityFold=el('div',{class:'candidate-identity',id:'candidateIdentity'});
   const beforeIdentity=app; app.append(identityFold); app=identityFold;
-  if(lawIdentity) app.append(lawIdentity);
-  const grammar=window.GSD_TERMS;
-  if(grammar){ const composition=el('div',{class:'candidate-composition'}); composition.innerHTML=lawMakeup(c.spec,c.law,name,LAW_BADGE.law=c.candidate_id); (composition.lastElementChild||composition).append(lawDynamicsBlock(c,d)); app.append(composition); }
-  else app.append(el('p',{class:'law'},c.law),lawDynamicsBlock(c,d));
   app.append(placeBlock(c.candidate_id,String(d.campaign_id||c.campaign_id||currentCampaign||''),!!into));
   app=beforeIdentity;
   app=contextSection;

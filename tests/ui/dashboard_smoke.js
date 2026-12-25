@@ -3411,7 +3411,7 @@ check('the candidate column sorts by its first graph, smallest first, every law 
   if (identities.length !== 3) {
     throw new Error(`expected three rows, read ${identities.length}`);
   }
-  if (!identities[0].startsWith(`${sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))}law `)) {
+  if (identities[0] !== sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))) {
     throw new Error('ascending opens on a law that has never run rather than on '
       + `the earliest G-code: ${identities.join(' | ')}`);
   }

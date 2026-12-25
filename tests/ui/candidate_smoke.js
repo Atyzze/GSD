@@ -162,7 +162,7 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
   if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C0 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
   if (sandbox.window.GSD_SYSTEM.lawName(law, 4) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error('the class number is not drawn');
   const page = fs.readFileSync(path.join(uiDir, 'candidate.html'), 'utf8');
-  if (!page.includes("el('span',{class:'ensemble-code','data-gsd-law':c.candidate_id},name)")) throw new Error('the heading does not draw the name');
+  if (page.includes('data-gsd-law')) throw new Error('the heading still carries the class in front of the name');
   if (sandbox.candidateCode({ ensemble_code: 'G-917', campaign_id: '3' }, {}) !== 'C3-G917') throw new Error('no C code');
   if (sandbox.candidateCode({ ensemble_code: 'G-917' }, { campaign_id: '1' }) !== 'C1-G917') throw new Error('the payload campaign is not used');
   if (sandbox.candidateCode({ candidate_id: 'abc' }, { campaign_id: '1' }) !== null) throw new Error('a law with no graph got a code');
@@ -1673,8 +1673,11 @@ async function pageChecks() {
   if (String(tableCell(root, 'mean_degree', 'empty', top_n).textContent) !== '4.000 ± 0.010') throw new Error('the mean degree of the chain from empty is not in the table');
   if (!String(tableOf(root).textContent).includes('◌ 1.727')) throw new Error('a withheld probe of a further chain is not drawn hollow in the table');
   const makeup = nodesWhere(root, (n) => hasClass(n, 'candidate-composition'));
-  if (makeup.length !== 1 || !/law-badge[\s\S]*data-badge-heat[\s\S]*candidate-exact-law/.test(String(makeup[0].innerHTML)) || !nodesWhere(makeup[0], (n) => hasClass(n, 'law-dynamics')).length) throw new Error(`1154: a law\u2019s page shows its badge, and beside it its formula and how it moves in words: ${makeup.map((n) => String(n.innerHTML).slice(0, 200)).join('|')}`);
-  if (/^[0-9a-f]{16,64}$/.test(id) !== String(makeup[0].innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its badge carries the hash of the law');
+  const [lawTop] = root.children, [cardAt, besideIt] = lawTop.children;
+  if (!hasClass(lawTop, 'law-top') || hasClass(lawTop, 'bare') || !hasClass(cardAt, 'law-card') || !/law-badge[\s\S]*data-badge-hash[\s\S]*data-badge-heat[\s\S]*data-badge-seen/.test(String(cardAt.innerHTML))) throw new Error(`the card of the law is the first thing on its page: ${String(cardAt.innerHTML).slice(0, 200)}`);
+  if (nodesWhere(besideIt, (n) => hasClass(n, 'header-controls')).length !== 1 || nodesWhere(besideIt, (n) => hasClass(n, 'ensemble-code')).map((n) => String(n.textContent)).join() !== sandbox.window.GSD_SYSTEM.shortName(id)) throw new Error('beside it stand its buttons, and its name for who cannot see the card');
+  if (makeup.length !== 1 || !/candidate-exact-law/.test(String(makeup[0].innerHTML)) || !nodesWhere(makeup[0], (n) => hasClass(n, 'law-dynamics')).length) throw new Error(`1154: beside its card a law\u2019s page has its formula and how it moves in words: ${makeup.map((n) => String(n.innerHTML).slice(0, 200)).join('|')}`);
+  if (/^[0-9a-f]{16,64}$/.test(id) !== String(cardAt.innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its card carries the hash of the law');
   const dynamics = nodesWhere(root, (n) => n.tagName === 'TABLE' && hasClass(n, 'law-dynamics'));
   if (dynamics.length !== 1 || !String(dynamics[0].textContent).includes('locality')) throw new Error('the law page has no dynamics table');
   const firstH2 = nodesWhere(root, (n) => n.tagName === 'H2')[0];

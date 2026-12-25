@@ -70,14 +70,14 @@ def pause(repo, job_id: str) -> dict:
         run, held = _run(repo, job_id), held_runs(repo)
         state = _state(run, held)
         if state in (ENDED, OVER):
-            return _answer(run, f"{_named(run)} is over: there is nothing to pause", state, False)
+            return _answer(run, f"{_named(run)} is over: there is nothing to stop", state, False)
         if state in (PAUSED, SAVING):
-            return _answer(run, f"{_named(run)} is paused already", state, False)
+            return _answer(run, f"{_named(run)} is stopped already", state, False)
         _write(repo, {**_still_unfinished(repo, held), str(run["job_id"]): utc_now()})
         if repo.put_away(run["job_id"]):
-            return _answer(run, f"{_named(run)} is paused: no worker takes it until you let it go on", PAUSED, True)
-        return _answer(run, f"{_named(run)} is paused: it saves where it stands and gives its worker up within seconds; "
-                            "it goes on from that very move when you say so", SAVING, True)
+            return _answer(run, f"{_named(run)} is stopped: no worker takes it until you start it", PAUSED, True)
+        return _answer(run, f"{_named(run)} is stopped: it saves where it stands and gives its worker up within seconds; "
+                            "it goes on from that very move when you start it", SAVING, True)
 
 
 def go_on(repo, job_id: str) -> dict:
@@ -87,7 +87,7 @@ def go_on(repo, job_id: str) -> dict:
         if state == OVER:
             return _answer(run, f"{_named(run)} is over: there is nothing to go on with", state, False)
         if state in (WAITS, RUNS_NOW):
-            return _answer(run, f"{_named(run)} is not paused: it is {state}", state, False)
+            return _answer(run, f"{_named(run)} is not stopped: it is {state}", state, False)
         held.pop(str(run["job_id"]), None)
         _write(repo, _still_unfinished(repo, held))
         if state == ENDED:
@@ -118,7 +118,7 @@ def in_line(repo, job_id: str) -> dict | None:
     return {"ahead": sum(1 for row in pressed.waiting(repo) if str(row["job_id"]) != str(job_id) and row["asked"] > since), "but": keeps_it_waiting(repo, job_id)}
 
 
-def start_now(repo, job_id: str) -> dict:
+def to_the_front(repo, job_id: str) -> dict:
     with mutation_lock(repo, HELD_FLAG):
         run, held = _run(repo, job_id), held_runs(repo)
         state = _state(run, held)
@@ -151,4 +151,4 @@ def end(repo, job_id: str) -> dict:
                             + (" within seconds" if state in (RUNS_NOW, SAVING) else "") + "; what was saved of it is kept, and it can still be gone on with", ENDED, True)
 
 
-__all__ = ["CONTRACT", "ENDED", "OVER", "PAUSED", "RUNS_NOW", "SAVING", "WAITS", "end", "go_on", "in_line", "keeps_it_waiting", "pause", "paused", "start_now", "state_of"]
+__all__ = ["CONTRACT", "ENDED", "OVER", "PAUSED", "RUNS_NOW", "SAVING", "WAITS", "end", "go_on", "in_line", "keeps_it_waiting", "pause", "paused", "to_the_front", "state_of"]

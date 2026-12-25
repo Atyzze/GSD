@@ -35,7 +35,7 @@ async function main() {
       if (url.pathname === '/custom') return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/craft-check') { const spec = JSON.parse(url.searchParams.get('spec')); checked.push(spec); const law = nameOf(spec); return json(spec.terms.length ? { problems: [], law, here: law === BASE || posted.some((one) => nameOf(one.spec) === law), floor: -4 } : { problems: ['a law needs a term'] }); }
       if (url.pathname === '/api/focus/craft') return json({ base: { law: BASE, spec: SPEC }, operators, scales: ['one', 'log_N', 'inv_log_N', 'inv_N', 'inv_sqrt_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100, locality: 1 }, sizes: [64, 256], first: [64], starts: { empty: 'empty' }, focus: true, laws: posted.map((one) => ({ law: nameOf(one.spec), from: BASE, changed: ['a little'], made_utc: '2026-12-25T15:00:00Z', films: true, going: false, runs: [{ n: 64, start: 'empty', seed: 0, status: 'done', film: null }] })), file: 'gsd-hand-fed-1', join: { n: 1024, said: '' } });
-      if (url.pathname === '/api/focus/law') return json({ surfaces: { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9 } }] }] } });
+      if (url.pathname === '/api/focus/seen') return json({ ran: { ended: { 64: 9 }, under_way: 0 }, surfaces: { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9 } }] }], left: 0 } });
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { posted.push(JSON.parse(route.request().postData())); return json({ crafted: { said: '1 run queued' } }); }
       return json({});
     });
@@ -53,7 +53,11 @@ async function main() {
     const named = (law) => page.waitForFunction((name) => { const text = document.querySelector('#customTerms .hash'); return text && text.textContent === name && !text.closest('.stale'); }, inFour(law), { timeout: 10000 }).then(() => true, () => false);
 
     expect(await named(BASE) && await page.evaluate(() => !document.querySelector('#customTerms table, #customTerms select, #customDynamics input') && !document.querySelector('#customTerms [data-badge-do="custom"]')), 'the card is the whole form, and names its law');
+    const under = () => page.evaluate(() => [...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' '));
+    expect(await under() === 'C0 100% 9 runs, N=64', `under it stands what was seen of it: ${await under()}`);
+    await page.evaluate(() => { window.unders = []; new MutationObserver(() => window.unders.push([...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' '))).observe(document.querySelector('#customTerms'), { childList: true }); });
     await tap('[data-badge-term="wedge_count"] .glyph');
+    expect((await page.evaluate(() => window.unders[0])) === '' && await page.waitForFunction(() => [...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' ') === 'C0 no run yet', null, { timeout: 10000 }).then(() => true, () => false), `the moment a part is changed that is gone, and the new law never ran: ${JSON.stringify(await page.evaluate(() => window.unders))}`);
     expect((await weights()).wedge_count === 1 && await told() === 'Corners: +1', `a tap puts a term on: ${JSON.stringify(await weights())}, ${await told()}`);
     const changed = await draft();
     expect(await named(nameOf(changed)) && nameOf(changed) !== BASE, 'and the card has the name of the new law');
@@ -64,7 +68,7 @@ async function main() {
     await tap('[data-badge-term="induced_square_count"] .glyph');
     expect((await weights()).induced_square_count === -6 && await named(BASE), 'which comes back as it was, and with it the name');
 
-    const scale = (await middle('svg')).box.width / Number((await card('svg').getAttribute('viewBox')).split(' ')[2]);
+    const scale = (await middle('.law-is')).box.width / Number((await card('.law-is').getAttribute('viewBox')).split(' ')[2]);
     await drag('[data-badge-term="degree_anchor"] .glyph', 0, 12 * scale);
     const less = (await weights()).degree_anchor;
     expect(less > 0 && less < 5 && (await page.textContent('.law-tip')).includes('was +5'), `slid down it is weaker, and says what it was: ${less}, ${await page.textContent('.law-tip')}`);

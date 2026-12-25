@@ -20,7 +20,7 @@ RANK = {PRESS: 2, PUSH: 1, FILE: 0}
 FILES_FLAG = "files_of_the_operator"
 PUT_FIRST_FLAG = "seeds_put_first"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
-SAID = ("what the operator starts goes before all else, the newest first: a press on the Custom page, on a law's page or on a run's (\"start now\"), a law they push, a file they put into the import folder. With no worker "
+SAID = ("what the operator starts goes before all else, the newest first: a press on the Custom page, on a law's page or on a run's (\"put to the front\"), a law they push, a file they put into the import folder. With no worker "
         "free, what they did not start gives its slot first, the newest run of it first, and then the oldest of what they started; each saves where it stands and goes on from there later, and "
         f"none gives its slot to a run started before it. The runs of one press take turns: with more of them than workers, one that has had its place for {round(TURN_SECONDS / 60)} minutes gives it to one that "
         "has not had a turn, or whose last one is longest ago")

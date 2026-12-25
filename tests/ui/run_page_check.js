@@ -15,12 +15,12 @@ const ring = Array.from({ length: N }, (_v, at) => [Math.cos(2 * Math.PI * at / 
 const graph = (step, drawn, at) => ({ drawn, sweeps: at, same: false, edges: ring.map((_v, at) => [at, (at + step) % N]), place: ring, degrees: ring.map(() => 2), key: [{ degree: 2, nodes: N, colour: '#4dd9bf' }], sheets: { pieces: 1, closed: 0, whole: false, said: 'no closed sheet yet' } });
 const saved = (sweeps, name) => ({ at: new Date(Date.now() - 185000).toISOString(), moves: sweeps * N, sweeps, seconds: 300, energy: -240, h: -3.75, above: 0.25, edges: N, mean_degree: 2, graph: name, video: 'v' });
 const sweeps = [1, 10, 100, 1000, 10000, 100000.875];
-const line = (start_now, first = false, but = null) => ({ start_now, first, but });
+const line = (press, first = false, but = null) => ({ press, first, but });
 const decided = (count, settled = []) => Array.from({ length: count }, (_v, at) => ({ sweeps: 250 * 2 ** at, seconds: 2 * (at + 1), settled: settled.includes(at), running: settled.includes(at) ? 1 : 0, why: settled.includes(at) ? 'nothing it is watched for moved any more' : `its energy fell by 0.${at + 10} a node over the last doubling; the share of its moves taken was not steady` }));
 const decisions = { rows: decided(9, [7]), needs: 3, next: { sweeps: 128000, then: 256000, running: 0, left_seconds: 600 } };
 const engines = { recorded: false, made: [{ engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', changes: 5, seconds: 1 }], now: 'babe draws', rows: [{ engine: 'study', name: 'vector', does: 'makes every move', why: 'every run begins with it', from: 0 }, { engine: 'gsd-babe-draws', name: 'babe draws', does: 'it draws', why: 'this law has engines of its own', from: 1000 }] };
 let run = { contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0 a1a1~a1a1a1a1~a1a1', campaign: '3', spec: { terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }], dynamics: { beta: 4, move_mix: { add: 0.5, delete: 0.5, swap: 0 } } }, n: N, start: 'given', seed: 7, in_motion: false, state: 'running', status: 'leased', asked_by: 'a press', asked_utc: '2026-12-24T18:00:00Z',
-  spent: { before: 600, since: null }, line: line(false), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
+  spent: { before: 600, since: null }, line: line('stop'), lowest: -4, saved: null, not_saved: 'nothing of this run is saved yet', graph: null, curves: null, decisions: null, engines: null, videos: { kept: [], films: [] } };
 const posted = [], asked = [], became = [];
 const answer = (have) => {
   asked.push(have);
@@ -29,6 +29,7 @@ const answer = (have) => {
   return { ...run, graph: { ...rest, same: true } };
 };
 const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9, square: 3 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 1 } }] }], left: 0 };
+let next = {}, ran = { ran: { ended: { 64: 13 }, under_way: 1 }, surfaces };
 
 (async () => {
   const playwright = loadPlaywright();
@@ -57,8 +58,8 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
       if (url.pathname.startsWith('/run/')) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/film') return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) });
       if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(answer(url.searchParams.get('have'))) : json({ error: 'no such run' }, 400);
-      if (url.pathname === '/api/focus/law') { became.push(url.searchParams.get('law')); return json({ surfaces }); }
-      if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); if (body.press) run = { ...run, line: line(false, true) }; return json({ ok: true, said: 'one video cancelled', run: { said: 'it is first in line' } }); }
+      if (url.pathname === '/api/focus/seen') { became.push(url.searchParams.get('law')); return json(ran); }
+      if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); if (body.press) run = { ...run, ...next }; return json({ ok: true, said: 'one video cancelled', run: { said: 'it is done' } }); }
       if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
       return json({ error: 'not found' }, 404);
     });
@@ -67,12 +68,14 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     await page.goto(`http://gsd.test/run/${JOB}`);
     expect(await until('.run-none', 'nothing of this run is saved yet'), 'before anything is saved the page says so');
     expect(await page.evaluate(() => !document.querySelector('#runGraph') && !document.querySelector('#runMotion')), 'and draws nothing');
-    expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
+    const top = await page.evaluate(() => { const at = (what) => document.querySelector(what).getBoundingClientRect(), card = at('.law-top .law-badge'); return { said: document.querySelector('.law-top .law-is').getAttribute('aria-label'), wide: card.width, left: card.left - at('#runPage').left, above: at('.run-body').top - card.bottom, beside: at('.run-head').left - card.right, level: Math.abs(at('.run-head').top - card.top), head: document.querySelector('h1').textContent, links: document.querySelectorAll('.run-head a').length }; });
+    expect(top.said.startsWith('a1a1~a1a1a1a1~a1a1. degree anchor k=4') && top.wide > 300 && Math.abs(top.left) < 2 && top.above > 0 && top.beside > 0 && top.level < 12, `the card of its law stands at the top left, and what the run is beside it: ${JSON.stringify(top)}`);
+    expect(top.head === 'N=64 from random, seed 7' && !top.links && (await page.getAttribute('.law-top [data-badge-hash]', 'href')) === `/law/${LAW}`, `the name of its law is said once, on the card, and leads to its page: ${top.head}`);
     await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
-    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1' && (await text('.run-law .law-seen')) === 'C090%10%10 runs, N=64', `with the hash of its law, and under it what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const buttons = () => page.evaluate(() => [...document.querySelectorAll('#runPage button:not(#runMore):not(.seed-more)')].map((one) => one.textContent).join());
-    expect(await buttons() === '', `while it runs there is nothing to press: ${await buttons()}`);
+    expect(await buttons() === 'stop', `one button, and none for a video: ${await buttons()}`);
 
     run = { ...run, saved: saved(100000, 'one'), not_saved: null, graph: graph(1, 'one', 100000), decisions, engines,
       curves: { sweeps, h: [80, 10, -3, -3.5, -3.7, -3.75], mean_degree: [0, 2, 4, 4.1, 4, 4], largest: [0.1, 0.5, 1, 1, 1, 1], taken: [null, 0.5, 0.1, 0.01, 0.001, null] } };
@@ -129,23 +132,28 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     expect(await until('#runMade', 'babe: 1,125 sweeps, 8 changes') && (await text('#runMade')).includes('in 2 parts') && !(await text('#runMade')).includes('not kept') && await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length) === 4, `each engine with its sweeps, changes and time, and every switch between them: ${await text('#runMade')}`);
 
     await page.evaluate(() => { window.video = document.querySelector('.run-videos video'); return window.video.play(); });
-    run = { ...run, state: 'paused', line: line(true) };
-    expect(await until('.run-state', 'paused') && await buttons() === 'start now', `a paused run can be started again, and nothing else: ${await buttons()}`);
-    expect(await page.evaluate(() => { const [state, start] = ['.run-state', '#runStart'].map((where) => document.querySelector(where).getBoundingClientRect()); return start.left > state.right && start.left - state.right < 30 && Math.abs((start.top + start.bottom) - (state.top + state.bottom)) < 16; }), 'right next to what it is doing');
+    const pressed = async () => { posted.length = 0; await page.evaluate(() => document.querySelector('#runPress').onclick()); return JSON.stringify(posted); }, told = (press) => JSON.stringify([{ do: 'run', job: JOB, press }]);
+    expect(await buttons() === 'stop', `a run that runs can be stopped: ${await buttons()}`);
+    expect(await page.evaluate(() => { const [state, press] = ['.run-state', '#runPress'].map((where) => document.querySelector(where).getBoundingClientRect()); return press.left > state.right && press.left - state.right < 30 && Math.abs((press.top + press.bottom) - (state.top + state.bottom)) < 16; }), 'the button stands right next to what it is doing');
+    next = { state: 'saving', line: line('start') };
+    expect(await pressed() === told('stop') && await until('.run-state', 'stopping: it saves where it stands'), `the press goes with its run: ${JSON.stringify(posted)}`);
+    run = { ...run, state: 'paused' };
+    expect(await until('.run-state', 'stopped') && await buttons() === 'start', `a stopped run can be started, and nothing else: ${await buttons()}`);
     expect(await page.evaluate(() => window.video.isConnected && !window.video.paused), 'its video plays on through a redraw');
-    await page.evaluate(() => document.querySelector('#runStart').onclick());
-    run = { ...run, state: 'waiting' };
-    expect(await until('.run-state.first', 'first in line: a worker takes it within seconds') && await buttons() === '' && JSON.stringify(posted[1]) === JSON.stringify({ do: 'run', job: JOB, press: 'start_now' }), `the press goes with its run, and it says where it stands: ${JSON.stringify(posted)}`);
-    run = { ...run, line: line(false, true, 'the campaign it belongs to is paused') };
+    next = { state: 'waiting', line: line('to_the_front') };
+    expect(await pressed() === told('start') && await until('.run-state', 'waits for a worker') && await buttons() === 'put to the front', `started, it waits in the queue, and can be put to its front: ${await buttons()}`);
+    next = { line: line(null, true) };
+    expect(await pressed() === told('to_the_front') && await until('.run-state.first', 'first in line: a worker takes it within seconds') && await buttons() === '', `there, nothing is left to press: ${await buttons()}`);
+    run = { ...run, line: line(null, true, 'the campaign it belongs to is paused') };
     expect(await until('.run-state.first', 'first in line, but the campaign it belongs to is paused'), 'or why no worker takes it');
     run = { ...run, graph: { none: 'its graph is being drawn', sheets: { whole: false, said: 'no closed sheet yet' } } };
     expect(await until('.run-none', 'its graph is being drawn') && await until('.run-facts', 'no closed sheet yet'), 'until the first one is drawn it says so, and names the surface');
-    run = { ...run, state: 'over', line: line(false), saved: null, graph: null, curves: null, decisions: { ...decisions, next: null }, ended: { words: 'a closed sheet of squares: a Klein bottle, 8 steps round and 8 long', closed: true, energy: -256, above: 0, there_from: 64000.5, sweeps: 80000 } };
+    run = { ...run, state: 'over', line: line(null), saved: null, graph: null, curves: null, decisions: { ...decisions, next: null }, ended: { words: 'a closed sheet of squares: a Klein bottle, 8 steps round and 8 long', closed: true, energy: -256, above: 0, there_from: 64000.5, sweeps: 80000 } };
     expect(await until('.run-none', 'this run is over') && await buttons() === '', 'a run that is over has nothing left to press');
     const over = await text('.run-facts');
     for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001']) expect(over.includes(want), `an ended run says what it became: ${over}`);
     expect(await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length === 4 && document.querySelectorAll('[data-run-decision]').length === 9), 'and by which engines and decisions it came there');
-    expect(became.length === 1 && became[0] === LAW, `which is asked once, however often the page looks again: ${became.length}`);
+    expect(became.length === 2 && became.every((law) => law === LAW), `what was seen of its law is asked when the page opens and when its run is over, not each time the page looks: ${became.length}`);
   } finally {
     await browser.close();
   }
