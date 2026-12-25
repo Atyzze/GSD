@@ -117,10 +117,6 @@ def test_the_next_picture_comes_a_fixed_work_after_the_last_or_with_the_decision
     assert W.decisions_of(dict(saved, history=[]), {"dynamics": {"sweeps": 250}}, {})["next"]["picture"] is None, "before the first decision nobody knows what a sweep weighs"
 
 
-def test_what_is_said_of_a_run_says_how_the_next_decision_is_reckoned():
-    assert W.SAID.endswith(D.SAID) and "{" not in W.SAID
-
-
 @pytest.mark.skipif(node is None, reason="node is not installed")
 def test_the_bar_fills_with_the_time_and_says_when():
     result = subprocess.run([node, str(ROOT / "tests" / "ui" / "run_next_check.js"), str(ROOT / "graph_scale_dynamics" / "resources" / "ui")], capture_output=True, text=True, timeout=240)

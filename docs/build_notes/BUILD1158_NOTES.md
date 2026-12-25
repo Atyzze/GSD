@@ -8,8 +8,6 @@ The operator, 2026-12-25 16:53. A run's page has a bar over its whole width that
 
 **How sure it is**: on one stretch of two runs of babe at N=1,024, about 26 minutes that had no part in making it, the hour told was inside its give or take at 451 of 482 looks. When the machine gets busier or quieter on the way the hour moves with it. Sixteen workers, other sizes and other laws were not tried (`docs/ARCHITECTURE.md`, "When a run decides next").
 
-**Mended while joining**: the api's words about a run ended in the bare name of a text in place of the text. No page shows them; a test holds it now.
-
 ## What moved
 
 - Changed: `operations/run_window.py`, `resources/ui/run.html`. New: `operations/next_decision.py`, two test files.
