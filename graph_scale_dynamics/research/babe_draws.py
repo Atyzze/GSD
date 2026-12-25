@@ -55,6 +55,7 @@ def _library() -> ctypes.CDLL:
     library, whole, real, long, at = ctypes.CDLL(str(built)), ctypes.c_int, ctypes.c_double, ctypes.c_int64, ctypes.POINTER
     graph = [whole, whole, _WHOLE, _REAL, real, real, whole, _REAL]
     library.gsd_draws_let_go.argtypes, library.gsd_draws_let_go.restype = [], None
+    library.gsd_draws_one_by_one.argtypes, library.gsd_draws_one_by_one.restype = [whole], None
     library.gsd_draws_run.argtypes = [*graph, ctypes.c_uint64, whole, real, long, whole, real, ctypes.c_char_p, whole, _REAL, _REAL, ctypes.c_void_p, ctypes.c_void_p, _WHOLE, at(whole), at(real), at(real), at(long), at(real), _LONG, _LONG, at(whole)]
     library.gsd_draws_told.argtypes, library.gsd_draws_told.restype = [*graph, long, _WHOLE, _REAL, at(real)], long
     _USED.append(library)
@@ -82,7 +83,7 @@ def let_go() -> None:
 
 
 def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0.0, most: int = heat_bath.NO_LIMIT, cap: float | None = None, most_edges: int | None = None, seconds: float = heat_bath.FOREVER, stop_file=None, marks=(),
-        log: bool = False, check: bool = False) -> dict:
+        log: bool = False, check: bool = False, one_by_one: bool = False) -> dict:
     if log and most > LOGGED:
         raise ValueError(f"a run says its changes one by one up to {LOGGED:,} at a time")
     held = min(int(n) * (int(n) - 1) // 2, int(n) * FULLEST // 2, int(n) * FULLEST if cap is None else int(float(cap) * n / 2)) if most_edges is None else int(most_edges)
@@ -91,6 +92,7 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
     kinds, ways = np.zeros(len(KINDS), dtype=np.int64), np.zeros(2 * len(WAYS), dtype=np.int64)
     count, why, events, at, change, bound = ctypes.c_int(), ctypes.c_int(), ctypes.c_int64(), ctypes.c_double(float(last)), ctypes.c_double(), ctypes.c_double()
     who, what = (np.zeros(5 * int(most) + 5, dtype=np.int32), np.zeros(2 * int(most) + 2)) if log else (None, None)
+    _library().gsd_draws_one_by_one(int(one_by_one))
     _library().gsd_draws_run(*_given(spec, n, edges), int(key) & (1 << 64) - 1, int(check), float(moves_to), int(most), held, float(seconds), None if stop_file is None else os.fsencode(str(stop_file)), len(marks), asked, seen,
                              None if who is None else who.ctypes.data, None if what is None else what.ctypes.data, out, *(ctypes.byref(one) for one in (count, at, change, events, bound)), kinds, ways, ctypes.byref(why))
     if why.value == WRONG:
