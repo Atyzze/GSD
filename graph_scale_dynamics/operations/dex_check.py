@@ -185,7 +185,7 @@ def owed(repo, state: dict | None) -> list[str]:
     return to_judge(repo, state)
 
 
-NEXT_DEX = "another dex is read in once the check of the one before it has ended"
+NEXT_DEX = "a dex put in meanwhile is read in at once and its laws go first; this one goes on after it"
 
 
 def unjudged(state: dict | None) -> dict[str, int]:
@@ -211,7 +211,9 @@ def in_hand(repo, state: dict | None) -> dict | None:
     left = to_judge(repo, state)
     if (state or {}).get(ZONE) and not left and not register.verifying(state) and not register.sample_owed(state):
         return None
-    bundle = str(register.latest(state).get("bundle") or records(state)[-1].get("bundle"))
+    unread = unjudged(state)
+    bundle = next((str(read.get("bundle")) for read in reversed(register.reads(state)) if str(read.get("bundle")) in unread),
+                  str(register.latest(state).get("bundle") or records(state)[-1].get("bundle")))
     done = register.progress_of(state, bundle)
     doing = "verified" if left else "classed and its first zone chosen" if not (state or {}).get(ZONE) else "sampled"
     return {"bundle": bundle, "judged": int(done["judged"]), "laws": int(done["laws"]), "left": len(left),
