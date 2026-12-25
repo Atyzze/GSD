@@ -57,7 +57,7 @@ static void tables_told(Late *t) {
             double most = 0;
             for (int f = 1; f < 6; f++) most = fmax(most, f * each - two(f));
             const int under = sum - 2 * (int)round(most);
-            const double by = beside && m < WILD ? each : most, share = under <= 0 ? 1 : (gain - by) / under;
+            const double by = beside ? each : most, share = under <= 0 ? 1 : (gain - by) / under;
             const double least = under <= 0 ? 1 : lost(w, under + (gain < by ? (int)ceil(by - gain - 1e-9) : 0));
             held = fmin(1, fmax(share, least));
         }
@@ -706,19 +706,12 @@ static inline int side_least(const Late *t, const Seen *a, int k, const Seen *c,
     return twice / 2 - gain;
 }
 
-static int least_crossing(const Late *t, const Pick *f, int ad, int bc) {
-    const Seen *A = t->at + f->a, *B = t->at + f->b, *C = t->at + f->c, *D = t->at + f->d;
-    const int more = __builtin_popcount(table_of(A, C)) - 2, and = __builtin_popcount(table_of(B, D)) - 2, found = __builtin_popcountll(hits_from(t, A, f->k, C, f->l)) + __builtin_popcountll(hits_from(t, B, f->j, D, f->o));
-    return found - 16 + A->s[f->k] + C->s[f->l] + A->s[ad] + B->s[bc] + beyond(A->s[ad] - 1 - more - and) + beyond(B->s[bc] - 1 - more - and) + more * (1 + and) + and * (1 + more);
-}
-
 static inline int least_of(const Late *t, const Pick *f) {
     const Seen *A = t->at + f->a, *B = t->at + f->b, *C = t->at + f->c, *D = t->at + f->d;
     if (__builtin_expect(is_wild(A) | is_wild(B) | is_wild(C) | is_wild(D), 0)) return UNTOLD;
+    if (__builtin_expect(slot_in(t, f->a, f->d) && slot_in(t, f->b, f->c), 0)) return UNTOLD;
     const uint32_t ad = table_of(A, D), bc = table_of(B, C);
-    const int least = A->price[f->k] + C->price[f->l] + side_least(t, A, f->k, C, f->l, in_nibbles(ad), over_rows(bc)) + side_least(t, B, f->j, D, f->o, in_nibbles(bc), over_rows(ad));
-    const uint32_t a_to_d = slot_in(t, f->a, f->d), b_to_c = slot_in(t, f->b, f->c);
-    return a_to_d && b_to_c ? least + least_crossing(t, f, __builtin_ctz(a_to_d), __builtin_ctz(b_to_c)) : least;
+    return A->price[f->k] + C->price[f->l] + side_least(t, A, f->k, C, f->l, in_nibbles(ad), over_rows(bc)) + side_least(t, B, f->j, D, f->o, in_nibbles(bc), over_rows(ad));
 }
 
 static inline int banned(const Late *t, const Pick *f) {

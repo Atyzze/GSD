@@ -50,6 +50,17 @@ Every move of a graph, its price and its chance at a try, in both engines (`chan
 
 128 nodes at beta 4 to 100,000 sweeps, 3,000 seeds each (`alike`): energy +0.8 sigma apart, changes -0.3, links +0.8, anchor +0.8, squares -0.7, overlap -0.9, triangles 0.0.
 
+## Put right after build 1160
+
+Two mistakes were in the engine as 1160 has it. No study had asked for `gsd-quiet-phase-5`, so no recorded run was made with it.
+
+- **An exchange across a square that is there already** (all four corners linked round) was refused too early: what it costs at the least was told too high, so it was taken less often than its chance. It is priced in full now. Found at laws of degree 2 and 3 on most graphs; at degree 4 to 7 on none of 552.
+- **Two paths side by side, the middle link of one of them in a triangle**: that one was given next to no weight, so the exchange was drawn less often than it has to be taken. It has the weight of any other path beside another now. Found on 28 of 1,350 graphs of babe at 16 to 24 nodes, and on none of some 1,400 of 32 to 144 nodes.
+
+Every move of 8,227 graphs, half of them crowded ones made at random and half from runs, of laws of degree 2 to 7, 8 to 64 nodes, beta 3.75 to 7, has the quiet engine's chance to 1e-9 of it, in this engine and in "draws". "draws" had neither mistake. (A link to a node that has eight is left out: neither engine holds a ninth.)
+
+Time before and after, 4 seeds each, from a settled graph of babe, CPU seconds, two jobs on two shared cores: 1,024 nodes at beta 5 from 10 to 300 million sweeps 69.2 and 70.2 ("draws" 222.9); at beta 4 from 1 to 20 million 14.8 and 16.9 (17.8); 256 nodes at beta 4 from 1 to 30 million 5.6 and 5.3 (18.6). The tables above were measured before. "The same law of motion" above is of graphs of 1,024 nodes, where neither mistake showed.
+
 ## What was not run
 
 No processor but this one: how much is gained on another is not known. No size above 4,096. No exact count of a small graph's states with this engine, since at 7 nodes the new way is hardly ever in use. No whole study.
