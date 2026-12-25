@@ -346,7 +346,7 @@ def build_handler(*, api_host: str, api_port: int, bind_host: str,
                 self._serve_ui_asset("app.js", "text/javascript; charset=utf-8")
             elif path == "/assets/term_visual.js":
                 self._serve_ui_asset("term_visual.js", "text/javascript; charset=utf-8")
-            elif path in ("/assets/map.js", "/assets/selection.js", "/assets/classes.js", "/assets/engines.js", "/assets/custom.js"):
+            elif path in ("/assets/map.js", "/assets/selection.js", "/assets/classes.js", "/assets/engines.js", "/assets/custom.js", "/assets/law_badge.js"):
                 self._serve_ui_asset(path.rsplit("/", 1)[1], "text/javascript; charset=utf-8")
             elif path.startswith("/candidate-data/"):
                 parts = [p for p in path.split("/") if p]

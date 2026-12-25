@@ -325,7 +325,7 @@ def reading(repo, job_id: str, *, blob_root=None, video: Path | None = None) -> 
     spec, state = json.loads(held["spec_json"]) if held is not None else {}, state_of(repo, run)
     saved = None if state == OVER else saved_of(blob_root, run["job_id"], n)
     lowest = degree_screen.floor_per_node(spec, n) if spec else None
-    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
+    out = {"contract": CONTRACT, "said": SAID, "job": run["job_id"], "law": law, "name": law_code.name(law, names.law_numbers(repo).get(law)), "campaign": str(run["campaign_id"]), "spec": spec or None, "n": n, "start": str(run["start"]), "seed": int(run["seed"]),
            "state": state, "status": str(run["status"]), "asked_by": run["requested_by"], "asked_utc": run["created_utc"], "spent": spent_on(repo, run["job_id"], str(run["status"])), "presses": presses_of(repo, state),
            "lowest": lowest, "saved": None, "not_saved": None, "graph": None, "curves": None, "decisions": None, "engines": None, "videos": videos_of(repo, run, video)}
     if saved is None:

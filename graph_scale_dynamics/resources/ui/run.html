@@ -8,6 +8,7 @@
 .run-body{display:grid;grid-template-columns:minmax(320px,640px) minmax(420px,1fr);gap:18px;align-items:start}@media (max-width:1000px){.run-body{grid-template-columns:minmax(0,1fr)}}
 .run-graph{margin:0}.run-graph canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid var(--line2);border-radius:6px}.run-graph .run-none{display:flex;align-items:center;justify-content:center;aspect-ratio:1;padding:12%;text-align:center;border:1px dashed var(--line2);border-radius:6px;color:var(--muted)}
 .run-key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0 0;font-size:12px}.run-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.run-about{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;align-items:start}.run-law{display:block;margin:0 0 12px;max-width:380px}@media (min-width:1360px){.run-about{grid-template-columns:minmax(0,1fr) minmax(280px,360px)}.run-law{order:2}}
 .run-facts{border-collapse:collapse;margin:0 0 14px}.run-facts th{text-align:left;font-weight:400;color:var(--muted);padding:3px 18px 3px 0;vertical-align:top;white-space:nowrap}.run-facts td{padding:3px 0;font-variant-numeric:tabular-nums}.run-facts b{font-weight:650}.run-closed{color:var(--green)}
 .run-curves{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px}.run-curve{position:relative}.run-curve svg{display:block;width:100%;height:auto;background:#000;border:1px solid var(--line2);border-radius:6px}.run-curve text{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#8e9aa7}.run-curve .run-label{font-size:12px}.run-curve .run-grid{stroke:#243129;stroke-width:1}.run-curve .run-floor{stroke:#ff8d8d;stroke-dasharray:5 4;stroke-width:1.2}.run-curve .run-now{stroke:#d8dee9;stroke-width:1;opacity:.7}
 .run-across{margin:4px 0 0;font-size:11px;color:var(--muted)}
@@ -18,7 +19,7 @@
 .run-videos h2{margin-top:14px}.run-videos .videos-all{display:block}.run-videos .videos-tiles{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
 </style></head><body><div id="gsdSystemHeader"></div><main class="run-page"><div id="runPage"><p class="muted">reading the run…</p></div></main>
 <script>window.GSD_UI_CONFIG={basePath:__GSD_BASE_PATH_JSON__,buildNumber:"__GSD_BUILD_NUMBER__",runtimeFingerprint:"__GSD_RUNTIME_FINGERPRINT__",runtimeShort:"__GSD_RUNTIME_SHORT__",devMode:__GSD_DEV_MODE__,homeHref:"/"};</script>
-<script src="__GSD_HOME_HREF__assets/system.js?v=__GSD_BUILD_NUMBER__"></script>
+<script src="__GSD_HOME_HREF__assets/system.js?v=__GSD_BUILD_NUMBER__"></script><script src="__GSD_HOME_HREF__assets/term_visual.js?v=__GSD_BUILD_NUMBER__"></script><script src="__GSD_HOME_HREF__assets/law_badge.js?v=__GSD_BUILD_NUMBER__"></script>
 <script>
 (() => {
   const S = window.GSD_SYSTEM, esc = S.esc, JOB = decodeURIComponent((/\/run\/([^/]+)\/?$/.exec(location.pathname) || [])[1] || '');
@@ -157,7 +158,7 @@
   function draw() {
     const p = last, host = document.getElementById('runPage'); if (!p) return;
     document.title = `${p.name}, N=${p.n} from ${START(p.start)}, seed ${p.seed} \u00b7 GSD run`;
-    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side">${factsHtml(p)}<div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
+    S.patchHtml(host, `${headHtml(p)}${pressesHtml(p)}<div class="run-body" data-key="body">${graphHtml(p)}<div data-key="side"><div class="run-about">${p.spec ? `<a class="run-law" data-key="badge" href="${esc(S.lawHref(p.law, p.campaign))}">${window.GSD_BADGE.html(p.spec, { title: p.name })}</a>` : ''}${factsHtml(p)}</div><div id="runCurves">${curvesHtml(p)}</div></div></div><div id="runCourse">${courseHtml(p)}</div>${videosHtml(p)}`);
     measured();
     paintGraph(p); S.playOn(host.querySelector('.videos-all'));
     host.querySelectorAll('[data-run-press]').forEach((b) => { b.onclick = () => post({ do: 'run', job: JOB, press: b.dataset.runPress }, (out) => out.run.said); });
