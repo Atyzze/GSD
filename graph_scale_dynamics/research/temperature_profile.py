@@ -232,7 +232,7 @@ class Search:
 
     def look(self, beta: float, seeds: int, best: float | None) -> dict | None:
         few = self.ask(steady(beta), min(seeds, self.plan["walk"]["few"]), self.longest(best))
-        if few is None or not any(row["first"] is not None for row in few):
+        if few is None or not serves(told(few), {"there": 0.5, "held": 0.5}):
             return None if few is None else told(few)
         rows = self.ask(steady(beta), seeds, self.longest(best))
         return None if rows is None else told(rows)
