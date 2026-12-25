@@ -293,9 +293,8 @@ class CandidateStore:
         return dict(self.conn.execute(
             "SELECT (SELECT COUNT(*) FROM jobs WHERE kind='simulate' AND status='leased') AS simulation, "
             "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS film, "
-            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS limits, "
-            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind=? AND status=?) AS temperature",
-            (films.WORK_KIND, films.RUNNING, limit_sweeps.WORK_KIND, limit_sweeps.RUNNING, temperature_profiles.WORK_KIND, temperature_profiles.RUNNING)).fetchone())
+            "(SELECT COUNT(*) FROM auxiliary_attempts WHERE work_kind IN (?,?) AND status=?) AS limits",
+            (films.WORK_KIND, films.RUNNING, limit_sweeps.WORK_KIND, temperature_profiles.WORK_KIND, limit_sweeps.RUNNING)).fetchone())
 
     def active_analysis_claims(self) -> int:
         now = utc_now()

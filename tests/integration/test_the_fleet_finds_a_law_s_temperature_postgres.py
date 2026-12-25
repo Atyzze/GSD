@@ -98,8 +98,8 @@ def test_two_workers_take_different_runs_of_one_law_and_no_more_than_the_share(f
     first, second = TP.claim(repo, "w1", slots=8), TP.claim(repo, "w2", slots=8)
     asked = [{(T.name_of(ask["profile"]), ask["seed"]) for ask in json.loads(row["metadata_json"])["asks"]} for row in (first, second)]
     assert first["candidate_id"] == second["candidate_id"] == one and all(asked) and not asked[0] & asked[1]
-    assert TP.claim(repo, "w3", slots=8) is None and repo.slots_at_work()["temperature"] == 2, "a quarter of eight workers is two"
-    assert TP.recover(repo, alive=lambda pid: False) == 2 and repo.slots_at_work()["temperature"] == 0
+    assert TP.claim(repo, "w3", slots=8) is None and repo.slots_at_work()["limits"] == 2, "a quarter of eight workers is two"
+    assert TP.recover(repo, alive=lambda pid: False) == 2 and repo.slots_at_work()["limits"] == 0
 
 
 def test_a_stop_keeps_the_runs_that_ended_and_the_rest_are_asked_for_again(folder):

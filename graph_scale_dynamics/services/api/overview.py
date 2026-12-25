@@ -403,7 +403,7 @@ def build_fast_overview(repo: Repo, campaign_id: str) -> dict:
     }
     total_slots = int(allocation.get("total_slots", 0) or 0)
     at_work = repo.slots_at_work()
-    simulation_busy, film_busy = at_work["simulation"], at_work["film"] + at_work.get("limits", 0) + at_work.get("temperature", 0)
+    simulation_busy, film_busy = at_work["simulation"], at_work["film"] + at_work.get("limits", 0)
     analysis_busy = 0 if paused else int(repo.active_analysis_claims() or 0)
     active_slots = simulation_busy + film_busy + analysis_busy
     physical_cores, logical_threads = cpu_topology()
