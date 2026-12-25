@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import imageio_ffmpeg
+import psutil
 import pytest
 
 from graph_scale_dynamics.infrastructure import film_parts
@@ -51,6 +52,7 @@ def filmed(tmp_path_factory):
 def folder(tmp_path, monkeypatch):
     monkeypatch.setattr(small_videos, "_ASKED", {})
     monkeypatch.setattr(small_videos, "_REFUSED", set())
+    monkeypatch.setattr(small_videos, "_CALLED", threading.Event())
     (tmp_path / "video").mkdir()
     (tmp_path / "var").mkdir()
     return tmp_path
@@ -93,6 +95,39 @@ def test_the_one_a_phone_asked_for_is_made_first_then_the_newest(folder):
     assert made == [small_videos.name_of(paths[1]), small_videos.name_of(paths[2]), small_videos.name_of(paths[0]), None]
 
 
+def _made_now(film: Path) -> int | None:
+    for child in psutil.Process().children(recursive=True):
+        try:
+            if str(film) in child.cmdline() and small_videos.MODULE not in child.cmdline():
+                return child.nice()
+        except psutil.Error:
+            continue
+    return None
+
+
+def _when(told, seconds: float = 60.0):
+    until = time.monotonic() + seconds
+    while (found := told()) is None and time.monotonic() < until:
+        time.sleep(0.01)
+    return found
+
+
+def test_one_a_phone_has_open_is_made_beside_the_runs_and_the_others_give_way_to_it(folder):
+    others, wanted, stop = _filmed(folder / "video" / "others.mp4", seconds=40), _filmed(folder / "wanted.mp4", seconds=10), threading.Event()
+    keeper = threading.Thread(target=small_videos.keep_ready, args=(lambda: folder / "var", lambda: folder / "video", stop), kwargs={"every": 0.05}, daemon=True)
+    keeper.start()
+    try:
+        behind = _when(lambda: _made_now(others))
+        assert small_videos.standing(folder / "var", wanted)["state"] == small_videos.COMING
+        beside = _when(lambda: _made_now(wanted))
+        assert (behind, beside) == (os.nice(0) + small_videos.NICE, os.nice(0)) and small_videos.NICE >= 5
+        assert f"{small_videos.name_of(others)}.mp4" not in _held(folder), "the one under way was let go for it"
+        assert _when(lambda: small_videos.standing(folder / "var", wanted)["film"]) and _when(lambda: _made_now(others)) == behind, "and is begun again after it, no refusal"
+    finally:
+        stop.set()
+        keeper.join(10)
+
+
 def test_a_video_deleted_or_changed_takes_its_small_version_with_it(folder):
     first, second = (_filmed(folder / "video" / f"{name}.mp4", size="64x80", seconds=1) for name in ("first", "second"))
     assert _all_made(folder) == 2 and len(_held(folder)) == 4
@@ -133,16 +168,16 @@ class _Api(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     pages: dict = {}
     asked: list = []
-    on_small = staticmethod(lambda: None)
+    make_all = staticmethod(lambda: 0)
 
     def do_GET(self):
         url = urlparse(self.path)
         query = parse_qs(url.query)
         if url.path == "/api/focus/film":
             self.asked.append((query.get("file", query.get("attempt"))[0], query.get("part", ["film"])[0], query.get("size", ["whole"])[0], self.headers.get("Range")))
-            if query.get("size") == ["small"] and query.get("part") != ["cover"]:
-                self.on_small()
             return focus_route.film(self, None, query)
+        if url.path == "/api/make-them-all":
+            return self._json(self.make_all())
         return self._json(self.pages.get(url.path, {}), 404 if url.path == "/api/events" or url.path.startswith("/api/candidate/") else 200)
 
     def _json(self, body, code=200):
@@ -266,30 +301,30 @@ def _pages() -> dict:
 
 @pytest.mark.skipif(node is None, reason="node is not installed")
 def test_on_a_phone_every_page_plays_them_and_on_a_desktop_none_does(served, folder, monkeypatch):
-    stop, begun = threading.Event(), []
-
-    def made_once_asked():
-        if not begun:
-            begun.append(True)
-            threading.Thread(target=small_videos.keep_ready, args=(lambda: folder / "var", lambda: folder / "video", stop), kwargs={"every": 0.1}, daemon=True).start()
     monkeypatch.setattr(_Api, "pages", _pages())
-    monkeypatch.setattr(_Api, "on_small", staticmethod(made_once_asked))
-    try:
-        seen = {}
-        for screen in ("desktop", "phone"):
-            _Api.asked.clear()
-            result = subprocess.run([node, str(ROOT / "tests" / "ui" / "phone_videos_check.js"), str(served), LAW, screen, str(len(CELLS))], capture_output=True, text=True, timeout=200)
-            if result.stdout.startswith("SKIP"):
-                pytest.skip(result.stdout.strip())
-            assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
-            seen[screen] = dict(json.loads(result.stdout.strip().splitlines()[-1]), asked=list(_Api.asked))
-    finally:
-        stop.set()
+    seen, making = {}, []
+
+    def make_all() -> int:
+        if not making:
+            making.append(threading.Thread(target=_all_made, args=(folder,), daemon=True))
+            making[0].start()
+        return sum(name.endswith(small_videos.FILM) for name in _held(folder))
+    monkeypatch.setattr(_Api, "make_all", staticmethod(make_all))
+    for screen in ("phone", "desktop"):
+        _Api.asked.clear()
+        result = subprocess.run([node, str(ROOT / "tests" / "ui" / "phone_videos_check.js"), str(served), LAW, screen, str(len(CELLS))], capture_output=True, text=True, timeout=200)
+        if result.stdout.startswith("SKIP"):
+            pytest.skip(result.stdout.strip())
+        assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
+        seen[screen] = dict(json.loads(result.stdout.strip().splitlines()[-1]), asked=list(_Api.asked))
     phone, desktop = seen["phone"], seen["desktop"]
     assert phone["errors"] == desktop["errors"] == []
-    assert phone["playing"] == [small_videos.WIDTH] * len(CELLS), "each plays its small version, though none was there when play was pressed"
-    assert desktop["playing"] == [1080] * len(CELLS)
-    assert phone["late"] == {"beside": len(CELLS) - 1, "rested": 0, "again": len(CELLS)}, "pause holds for one that is still being made, and play takes it up again"
+    assert phone["playing"] == desktop["playing"] == [1080] * len(CELLS), "until a small version is there a phone plays the video itself"
+    assert phone["again"] == desktop["again"] == 0, "none that plays is begun again"
+    assert phone["kept"] == desktop["kept"] == len(CELLS), "and goes on with it when the page is drawn again"
+    assert phone["button"] == desktop["button"] == ["play", "pause"], "the button changes once, at the press"
+    assert phone["made"] == len(CELLS) and phone["then"] == [small_videos.WIDTH] * len(CELLS), "once they are there it plays those"
+    assert desktop["then"] == [1080] * len(CELLS) and phone["rested"] == desktop["rested"] == 0
     assert phone["larger"] == {"wide": 1080, "whole_first": False} and desktop["larger"] == {"wide": 1080, "whole_first": True}, "the larger window plays the video itself, on a phone from its first part on"
     assert set(phone["pages"]) == {"law", "run", "dex", "custom"} and all(count > 0 and small == count for count, small in phone["pages"].values()), phone["pages"]
     assert set(desktop["pages"]) == set(phone["pages"]) and all(count > 0 and small == 0 for count, small in desktop["pages"].values()), desktop["pages"]

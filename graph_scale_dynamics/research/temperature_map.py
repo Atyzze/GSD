@@ -106,8 +106,7 @@ def steady_map(judged: dict, rows: list[dict]):
         sides = np.abs(np.array([one["slow_in"] for _beta, one in found] + [[1.0, 1.0]]).T - times)
         order = np.argsort([beta for beta, _one in found] + [size["best"]])
         slower.errorbar(np.array([beta for beta, _one in found] + [size["best"]])[order], times[order], yerr=sides[:, order], color=color, marker=marker, markersize=5, linewidth=1.6, elinewidth=1.0, label=f"N = {name}")
-    stays.axhline(0.9, color=GREY, linewidth=1.0, linestyle=(0, (2, 2)))
-    stays.text(stays.get_xlim()[1], 0.875, "nine tenths", ha="right", va="top", color=GREY, fontsize=9)
+    stays.axhline(0.9, color=GREY, linewidth=1.0, linestyle=(0, (2, 2)), label="nine tenths")
     stays.set_ylim(0, 1.03)
     stays.set_title("Does a finished sheet stay?")
     stays.set_xlabel("beta")
@@ -178,7 +177,7 @@ def _came(panel, judged: dict, held: dict[str, list[dict]], n: int) -> None:
     lines = lines if same else [("own", T.steady(card["own_beta"]), f"steady {card['own_beta']:g}, as drawn", held["search"]), *lines]
     fresh = {key: [row for row in rows if row["n"] == n and row["start"] == "empty" and row["seed"] >= T.SURE_SEEDS and row["arm"] == T.name_of(profile)] for key, profile, _words, rows in lines}
     slow = T.told(fresh["steady"])["slow"]
-    sweeps = np.geomspace(slow / 60, slow * 30, 500)
+    sweeps = np.geomspace(slow / 60, slow * 300, 500)
     for key, _profile, words, _rows in lines:
         color, line = OF_ARM[key]
         panel.plot(sweeps, there_by(fresh[key], sweeps), color=color, linestyle=line, linewidth=2.0, label=f"{words} ({len(fresh[key]):,} seeds)")
@@ -194,7 +193,7 @@ def _came(panel, judged: dict, held: dict[str, list[dict]], n: int) -> None:
     panel.set_title(f"N = {n}: how soon fresh seeds come there")
     panel.set_xlabel("sweeps from the empty graph")
     panel.set_ylabel("share of seeds at the sheet")
-    panel.legend(loc="upper center", bbox_to_anchor=(0.46, -0.13), ncols=2, columnspacing=1.0, handlelength=1.8)
+    panel.legend(loc="lower right", handlelength=2.4)
 
 
 def _still_to_wait(panel, judged: dict) -> None:
@@ -210,8 +209,8 @@ def _still_to_wait(panel, judged: dict) -> None:
         panel.errorbar(shares, middle, yerr=np.abs(np.array([one["in"] for one in waits]).T / whole - middle), color=color, marker=marker, linestyle=line, linewidth=1.6, elinewidth=0.8, markersize=5, label=f"N = {n}, beta {beta}" + (", the best" if beta == f"{size['best']:g}" else ""))
     panel.axhline(1.0, color=GREY, linewidth=1.0, linestyle=(0, (2, 2)))
     panel.set_yscale("log")
-    panel.set_ylim(0.3, 14)
-    panel.set_yticks([0.5, 1, 2, 5, 10], ["0.5", "1", "2", "5", "10"])
+    panel.set_ylim(0.12, 14)
+    panel.set_yticks([0.2, 0.5, 1, 2, 5, 10], ["0.2", "0.5", "1", "2", "5", "10"])
     panel.minorticks_off()
     panel.set_xticks([0.1, 0.25, 0.5, 0.75, 0.9], ["10%", "25%", "50%", "75%", "90%"])
     panel.set_title("Does having waited help?")
@@ -225,7 +224,7 @@ def profiles_beside(judged: dict, held: dict[str, list[dict]]):
     matplotlib.use("Agg", force=False)
     import matplotlib.pyplot as plt
     plt.rcParams.update(STYLE)
-    figure, panels = plt.subplots(2, 2, figsize=(9.4, 8.8), layout="constrained")
+    figure, panels = plt.subplots(2, 2, figsize=(11.0, 8.6), layout="constrained")
     _against_the_valley(panels[0][0], judged, held["search"], 64)
     _came(panels[0][1], judged, held, 64)
     if judged["searches"].get("256", {}).get("phase") == T.DONE:

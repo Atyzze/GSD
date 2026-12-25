@@ -10,12 +10,13 @@ from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.observability.course import KINDS
 from graph_scale_dynamics.research import babe_course as C
 from graph_scale_dynamics.research import babe_draws as D
+from graph_scale_dynamics.research import babe_late as L
 from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.services.worker import drawn_stretches as W
 from graph_scale_dynamics.services.worker import quiet_engines
 from graph_scale_dynamics.services.worker import quiet_phase as P
 
-CONTRACT = "gsd-quiet-phase-4"
+CONTRACT, SETTLED = "gsd-quiet-phase-4", "gsd-quiet-phase-5"
 EARLY = (0, 8, 32, 128, 512)
 WORTH, WORTH_ABOVE, WORTH_AT = ((64, 350), (128, 1000), (256, 3000)), 5000, 1024
 ENOUGH_SEEN, SURELY = 64, 2.0
@@ -25,11 +26,16 @@ BY, DRAWS, LISTS = "by", "draws", "lists"
 SAID = (f"a run of a law the babe engines cover is made without its refused moves from its first move on, at every size to {D.LARGEST:,} nodes, by the engine that draws its moves (research/babe_draws.py). To {B.LARGEST:,} nodes it is told at each look, and after a number of "
         f"changes fixed beforehand, whether that engine draws so many moves for each it takes that weighing every change is cheaper ({', '.join(f'{draws:,} to {n} nodes' for n, draws in WORTH)}, {WORTH_ABOVE:,} to {WORTH_AT:,} and more with the root of the size above): then the engines "
         f"that weigh every change go on (services/worker/quiet_engines.py). A graph with a node of more than {D.FULLEST} links is made by the study's engine until the next look; looks stand at {', '.join(str(sweeps) for sweeps in EARLY)} sweeps and where those of {P.SOONER} do. "
-        f"A run's points are counted from its changes (research/babe_course.py) and say what they said. Every other law is made as {P.SOONER} makes it")
+        f"A run's points are counted from its changes (research/babe_course.py) and say what they said. Every other law is made as {P.SOONER} makes it. {SETTLED} is the same with the engine that draws a settled graph's moves another way (research/babe_late.py) in the first one's place, "
+        f"on a processor that has its instructions ({L.NEEDS[-1]} is the one the first does not ask for); a draw of it counts as {L.DEAR:g} where it is weighed against the lists")
 
 
 def covers(spec: dict, n: int) -> bool:
     return D.covers(spec, n) and C.covers(spec)
+
+
+def drawing(contract: str, spec: dict, n: int):
+    return L if contract == SETTLED and L.covers(spec, n) else D
 
 
 def reaches(ctx) -> bool:
@@ -44,10 +50,10 @@ def worth(n: int) -> float:
     return next((float(draws) for most, draws in WORTH if int(n) <= most), WORTH_ABOVE * max(1.0, math.sqrt(int(n) / WORTH_AT)))
 
 
-def goes_on_by(spec: dict, n: int, edges: np.ndarray, most_links: int, *, bound: float | None = None, changes: int = 0, moves: int = 0) -> str | None:
+def goes_on_by(spec: dict, n: int, edges: np.ndarray, most_links: int, *, bound: float | None = None, changes: int = 0, moves: int = 0, engine=D) -> str | None:
     if most_links <= D.FULLEST and bound is None:
-        asked = D.run(spec, n, edges, 0, moves_to=0.0, most=1, known=True)
-        bound = None if asked["ended"] == "room" else asked["most_chance"]
+        asked = engine.run(spec, n, edges, 0, moves_to=0.0, most=1, known=True)
+        bound = None if asked["ended"] == "room" else asked.get("dear", asked["most_chance"])
     if most_links > D.FULLEST or bound is None:
         if int(n) > B.LARGEST or most_links >= C.most_links(n) - 1:
             return None
@@ -83,13 +89,13 @@ def after(edges: np.ndarray, who: np.ndarray) -> np.ndarray:
     return np.array(held.listed, dtype=np.int32).reshape(-1, 2)
 
 
-def made_by(by: str, spec: dict, n: int, edges: np.ndarray, key: int, *, goal: int, last: int, most: int, cap: int | None, stop_file=None, seconds: float = SECONDS_AT_A_TIME) -> dict:
+def made_by(by: str, spec: dict, n: int, edges: np.ndarray, key: int, *, goal: int, last: int, most: int, cap: int | None, stop_file=None, seconds: float = SECONDS_AT_A_TIME, engine=D) -> dict:
     begun = time.process_time()
     given = {"moves_to": float(goal), "last": float(last), "most_edges": cap, "stop_file": stop_file}
     if by == DRAWS:
-        made = D.run(spec, n, edges, key, most=most, seconds=seconds, log="arrays", known=True, **given)
+        made = engine.run(spec, n, edges, key, most=most, seconds=seconds, log="arrays", known=True, **given)
         whens, prices, kinds = made["arrays"]
-        out = {"when": whens, "price": prices, "kind": kinds, "who": made["who"], "edges": made["edges"], "bound": made["most_chance"]}
+        out = {"when": whens, "price": prices, "kind": kinds, "who": made["who"], "edges": made["edges"], "bound": made.get("dear", made["most_chance"])}
     else:
         made = quiet_engines.run(spec, n, W.pairs(edges), key, most=min(most, P.AT_A_TIME), seconds=seconds, log=True, **given)
         who = np.array([change[2] for change in made["log"]], dtype=np.int32).reshape(-1, 5)
@@ -158,8 +164,9 @@ class Held(dict):
 
 
 class AtEverySize(P.QuietPhase):
-    def __init__(self, runner, name: str = "engine"):
+    def __init__(self, runner, name: str = "engine", contract: str = CONTRACT):
         super().__init__(runner, P.SOONER, name)
+        self.draws_by = contract
 
     def __call__(self, ctx, rng, state, energy, points, **given):
         segment, start, total = given.get("segment_start"), int(given.get("start_move") or 0), int(ctx.total_moves)
@@ -225,8 +232,8 @@ class AtEverySize(P.QuietPhase):
         [row], [degrees] = C.told(n, edges, asked=(C.SHAPES,))
         found = dict(zip(C.TOLD, row.tolist(), strict=True))
         seen = {} if stands is None else {"changes": stands["changes"], "moves": at - stands["weighed"]}
-        by = goes_on_by(ctx.candidate_spec, n, edges, C.most_of(degrees), **seen)
-        P.SPENT.add(P.made_with(CONTRACT), looks=1, looking_seconds=time.process_time() - begun)
+        by = goes_on_by(ctx.candidate_spec, n, edges, C.most_of(degrees), engine=drawing(self.draws_by, ctx.candidate_spec, n), **seen)
+        P.SPENT.add(P.made_with(self.draws_by), looks=1, looking_seconds=time.process_time() - begun)
         if by is None:
             return None
         held["edges"] = edges
@@ -236,6 +243,7 @@ class AtEverySize(P.QuietPhase):
 
     def _stretch(self, part: dict, stands: dict, *, ctx, rng, held: Held, from_, at, to, points, stop_file, enforce_limits, work_room, work_weights):
         n, spec, key, trajectory = int(ctx.n), ctx.candidate_spec, P.key_of(rng), held["trajectory"]
+        engine = drawing(self.draws_by, spec, n)
         held.referred()
         cap = math.floor(float(ctx.mean_degree_cap) * n / 2.0) if enforce_limits and ctx.mean_degree_cap is not None else None
         marks, ended, left = marks_of(from_, at, to, points), None, None
@@ -263,7 +271,7 @@ class AtEverySize(P.QuietPhase):
                 break
             again = LISTED_AGAIN if by == LISTS else min(max(LISTED_AGAIN, DRAWN_AGAIN_A_NODE * n), D.LOGGED_AS_ARRAYS)
             given = {"goal": int(marks[-1]) + 1, "last": last, "most": again - changes % again, "cap": cap}
-            made = made_by(by, spec, n, edges, key, stop_file=stop_file, **given)
+            made = made_by(by, spec, n, edges, key, stop_file=stop_file, engine=engine, **given)
             events, stopped_by = len(made["when"]), made["ended"]
             if not pieces or pieces[-1]["by"] != made["by"]:
                 pieces.append({"by": made["by"], "at": last if pieces else at, "changes": 0, "seconds": 0.0})
@@ -298,12 +306,12 @@ class AtEverySize(P.QuietPhase):
             elif stopped_by == "stopped":
                 ended = {"reason": "stop_requested", "at_move": kept["move"]}
             elif stopped_by == "room":
-                goes = goes_on_by(spec, n, edges, D.FULLEST + 1) if int(n) > B.LARGEST else LISTS
+                goes = goes_on_by(spec, n, edges, D.FULLEST + 1, engine=engine) if int(n) > B.LARGEST else LISTS
                 if goes is None:
                     left = max(last, kept["move"] + 1)
                 by, weighed, changes = goes or by, last, 0
             elif events and changes % again == 0:
-                goes = goes_on_by(spec, n, edges, int(np.bincount(edges.reshape(-1), minlength=1).max()) if by == LISTS else D.FULLEST, bound=made["bound"], changes=again, moves=last - weighed)
+                goes = goes_on_by(spec, n, edges, int(np.bincount(edges.reshape(-1), minlength=1).max()) if by == LISTS else D.FULLEST, bound=made["bound"], changes=again, moves=last - weighed, engine=engine)
                 if goes == DRAWS and by == LISTS:
                     edges = in_order(edges)
                 by, weighed, changes = goes or by, last, 0
@@ -318,7 +326,7 @@ class AtEverySize(P.QuietPhase):
             kept = {"move": left - 1, "edges": edges, "energy": energy, "peak": peak, "last": last, BY: by, "weighed": weighed, "changes": changes, "again": None}
         elif kept["again"] is not None:
             from_edges, given = kept["again"]
-            kept["edges"] = made_by(kept[BY], spec, n, from_edges, key, seconds=math.inf, **given)["edges"]
+            kept["edges"] = made_by(kept[BY], spec, n, from_edges, key, seconds=math.inf, engine=engine, **given)["edges"]
         done = kept["move"] + 1
         went(pieces, n, done, 0 if left is not None else pending.changes)
         attempted, proposed, accepted = counts(done, whole.kinds)
@@ -341,14 +349,14 @@ def point(spec: dict, n: int, move: int, row: dict, degrees: np.ndarray, energy:
             **({name: row[key] for name, key in (("components", "components"), ("largest_component", "largest_component"), ("triangles", "triangle_count"))} if structure else {}), P.SINCE: since}
 
 
-def over(name: str):
+def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
     from graph_scale_dynamics.services.worker import random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name), draws, name), **given)
+        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name, contract), draws, name), **given)
     return run_simulation
 
 
-__all__ = ["AtEverySize", "BY", "CONTRACT", "DRAWS", "EARLY", "LISTS", "SAID", "after", "can_move", "covers", "goes_on_by", "in_order", "looks", "marks_of", "over", "point", "reaches", "worth"]
+__all__ = ["AtEverySize", "BY", "CONTRACT", "DRAWS", "EARLY", "LISTS", "SAID", "SETTLED", "after", "can_move", "covers", "drawing", "goes_on_by", "in_order", "looks", "marks_of", "over", "point", "reaches", "worth"]
