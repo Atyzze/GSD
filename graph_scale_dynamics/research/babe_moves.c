@@ -29,7 +29,8 @@ typedef struct {
     Shares now;
     uint64_t *first, *second[2], key;
     int32_t *low, *list_of, *at_in, *stamp, *degree, *node_at;
-    List list[LISTS], nodes[SLOTS + 1];
+    List list[LISTS], nodes[SLOTS + 1], bin[2][BUCKETS];
+    int32_t *at_bin[2], *lean;
     Adds adds[BUCKETS];
     int32_t step[SLOTS + 2];
     int last_swap, last_add, last_delete, most_add, shift, edge, now_for, full;
@@ -94,10 +95,32 @@ static void against_all(Babe *b, int32_t i, int price, int sign) {
     }
 }
 
+static void binned(Babe *b, int32_t i, int price, int sign) {
+    for (int o = 0; o < 2; o++) {
+        List *l = b->bin[o] + (b->second[o][i] >> 56);
+        if (sign > 0) {
+            list_room(l);
+            b->at_bin[o][i] = l->count;
+            l->link[l->count] = i;
+            l->low[l->count] = (uint16_t)b->low[i];
+            l->first[l->count] = (uint16_t)(b->second[o][i] >> 48);
+            l->second[0][l->count++] = (uint16_t)(int16_t)price;
+            continue;
+        }
+        int hole = b->at_bin[o][i], last = --l->count;
+        l->link[hole] = l->link[last];
+        l->low[hole] = l->low[last];
+        l->first[hole] = l->first[last];
+        l->second[0][hole] = l->second[0][last];
+        b->at_bin[o][l->link[hole]] = hole;
+    }
+}
+
 static int listed(Babe *b, int32_t i, int price, int sign) {
     int at = price - LOWEST;
     if (at < 0) { b->full = 1; return 0; }
     if (at > LISTS - 1) at = LISTS - 1;
+    binned(b, i, price, sign);
     if (sign > 0) {
         against_all(b, i, price, 1);
         List *l = b->list + at;
@@ -445,6 +468,8 @@ static void named_link(Babe *b, int32_t i) {
     b->first[i] = first_name(a, c);
     b->second[0][i] = second_name(a, c);
     b->second[1][i] = second_name(c, a);
+    b->lean[i] = (int32_t)(b->second[0][i] >> 48);
+    b->lean[b->w->rev[i / SLOTS][i % SLOTS]] = (int32_t)(b->second[1][i] >> 48);
 }
 
 static void bounds(Babe *b) {
@@ -549,6 +574,57 @@ static Could toggle_picked(Babe *b, unsigned in, whole *pick) {
     return found;
 }
 
+static long partners_in(Babe *b, int32_t i, int k, unsigned in, Could **could, long *room) {
+    const World *w = b->w;
+    spot a = i / SLOTS, z = w->nb[a][k];
+    int price = w->price[a][k];
+    long count = 0;
+    const uint64_t first = b->first[i];
+    const __m512i low = _mm512_set1_epi16((short)a), lead = _mm512_set1_epi16((short)(first >> 48)), wanted = _mm512_set1_epi16((short)in), byte = _mm512_set1_epi16(255), most = _mm512_set1_epi16((short)(b->last_swap - price));
+    const unsigned start = (unsigned)((((uint64_t)in << 56) - first) >> 56);
+    for (int o = 0; o < 2; o++) for (unsigned step = 0; step < 2; step++) {
+        const List *l = b->bin[o] + ((start + step) & (BUCKETS - 1));
+        for (int from = 0; from < l->count; from += 32) {
+            uint32_t there = l->count - from >= 32 ? ~0u : (1u << (l->count - from)) - 1;
+            there = _mm512_mask_cmplt_epu16_mask(there, low, _mm512_loadu_si512(l->low + from));
+            there = _mm512_mask_cmple_epi16_mask(there, _mm512_loadu_si512(l->second[0] + from), most);
+            __m512i name = _mm512_add_epi16(lead, _mm512_loadu_si512(l->first + from));
+            uint32_t hit = _mm512_mask_cmpeq_epi16_mask(there, _mm512_srli_epi16(name, 8), wanted) | _mm512_mask_cmpeq_epi16_mask(there, _mm512_and_si512(name, byte), byte);
+            for (; hit; hit &= hit - 1) {
+                int q = from + __builtin_ctz(hit);
+                int32_t j = l->link[q];
+                if ((first + b->second[o][j]) >> 56 != in) continue;
+                spot c = j / SLOTS, d = w->nb[c][j % SLOTS];
+                if (count + 16 >= *room) *could = realloc(*could, sizeof **could * (size_t)(*room *= 2));
+                int p = (int16_t)l->second[0][q] + price;
+                (*could)[count++] = (Could){(uint64_t)(o ? d : c) << 32 | (uint64_t)(o ? c : d), b->swap_weight[class_of(p)], a, z, o ? d : c, o ? c : d, p, 1};
+            }
+        }
+    }
+    const long far_ones = count;
+    const Row *near = b->row + i;
+    const int32_t *rev = (const int32_t *)w->rev;
+    const __m512i lead32 = _mm512_set1_epi32((int)(first >> 48)), wanted32 = _mm512_set1_epi32((int)in), byte32 = _mm512_set1_epi32(255);
+    for (int r = 0; r < near->count; r += 16) {
+        __mmask16 there = near->count - r >= 16 ? 0xffff : (__mmask16)((1u << (near->count - r)) - 1);
+        __m512i name = _mm512_add_epi32(lead32, _mm512_mask_i32gather_epi32(byte32, there, _mm512_srli_epi32(_mm512_loadu_si512(near->held + r), 8), b->lean, 4));
+        uint32_t hit = _mm512_mask_cmpeq_epi32_mask(there, _mm512_and_si512(_mm512_srli_epi32(name, 8), byte32), wanted32) | _mm512_mask_cmpeq_epi32_mask(there, _mm512_and_si512(name, byte32), byte32);
+        for (; hit; hit &= hit - 1) {
+            uint32_t entry = near->held[r + __builtin_ctz(hit)];
+            int32_t x = (int32_t)(entry >> 8), back = rev[x], j = x < back ? x : back;
+            if (b->low[j] <= a || (first + b->second[x != j][j]) >> 56 != in) continue;
+            spot c = x / SLOTS, d = w->nb[c][x % SLOTS];
+            uint64_t name_here = (uint64_t)c << 32 | (uint64_t)d;
+            unsigned held = entry & 15;
+            if ((entry >> 4 & 15) < NOT_HELD) for (long f = 0; f < far_ones; f++) if ((*could)[f].name == name_here) { (*could)[f].weight = 0; break; }
+            if (held >= NOT_HELD) continue;
+            if (count + 16 >= *room) *could = realloc(*could, sizeof **could * (size_t)(*room *= 2));
+            (*could)[count++] = (Could){name_here, b->swap_weight[held], a, z, c, d, 0, 2};
+        }
+    }
+    return count;
+}
+
 static Could swap_picked(Babe *b, unsigned in, whole *pick) {
     World *w = b->w;
     int g = 0;
@@ -558,9 +634,8 @@ static Could swap_picked(Babe *b, unsigned in, whole *pick) {
         if (*pick < here || g == GROUPS - 1) break;
         *pick -= here;
     }
-    long room = 4096;
+    long room = 512;
     Could *could = malloc(sizeof *could * (size_t)room), found = {0};
-    const __m512i wanted = _mm512_set1_epi16((short)in), byte = _mm512_set1_epi16(255);
     int end = (g + 1) << b->shift, done = 0;
     if (end > w->n) end = w->n;
     for (spot a = g << b->shift; a < end && !done; a++) {
@@ -571,44 +646,10 @@ static Could swap_picked(Babe *b, unsigned in, whole *pick) {
             order[q] = (int)k;
         }
         for (int q = 0; q < many && !done; q++) {
-            int k = order[q], price = w->price[a][k];
-            spot z = w->nb[a][k];
-            int32_t i = a * SLOTS + k;
-            long count = 0, far_ones;
-            const __m512i low = _mm512_set1_epi16((short)a), first = _mm512_set1_epi16((short)(b->first[i] >> 48));
-            for (int at = 0; at < LISTS - 1 && at + LOWEST + price <= b->last_swap; at++) {
-                const List *l = b->list + at;
-                for (int from = 0; from < l->count; from += 32) {
-                    uint32_t there = (l->count - from >= 32 ? ~0u : (1u << (l->count - from)) - 1) & _mm512_cmplt_epu16_mask(low, _mm512_loadu_si512(l->low + from));
-                    if (there) for (int o = 0; o < 2; o++) {
-                        __m512i name = _mm512_add_epi16(first, _mm512_loadu_si512(l->second[o] + from));
-                        uint32_t hit = _mm512_mask_cmpeq_epi16_mask(there, _mm512_srli_epi16(name, 8), wanted) | _mm512_mask_cmpeq_epi16_mask(there, _mm512_and_si512(name, byte), byte);
-                        for (; hit; hit &= hit - 1) {
-                            int32_t j = l->link[from + __builtin_ctz(hit)];
-                            if ((b->first[i] + b->second[o][j]) >> 56 != in) continue;
-                            spot c = j / SLOTS, d = w->nb[c][j % SLOTS];
-                            if (count == room) could = realloc(could, sizeof *could * (size_t)(room *= 2));
-                            int p = at + LOWEST + price;
-                            could[count++] = (Could){(uint64_t)(o ? d : c) << 32 | (uint64_t)(o ? c : d), b->swap_weight[class_of(p)], a, z, o ? d : c, o ? c : d, p, 1};
-                        }
-                    }
-                }
-            }
-            far_ones = count;
-            const Row *near = b->row + i;
-            const int32_t *rev = (const int32_t *)w->rev;
-            for (int r = 0; r < near->count; r++) {
-                int32_t x = (int32_t)(near->held[r] >> 8), there = rev[x], j = x < there ? x : there;
-                if (b->low[j] <= a || (b->first[i] + b->second[x != j][j]) >> 56 != in) continue;
-                spot c = x / SLOTS, d = w->nb[c][x % SLOTS];
-                uint64_t name = (uint64_t)c << 32 | (uint64_t)d;
-                unsigned held = near->held[r] & 15;
-                if ((near->held[r] >> 4 & 15) < NOT_HELD) for (long f = 0; f < far_ones; f++) if (could[f].name == name) { could[f].weight = 0; break; }
-                if (held >= NOT_HELD) continue;
-                if (count == room) could = realloc(could, sizeof *could * (size_t)(room *= 2));
-                could[count++] = (Could){name, b->swap_weight[held], a, z, c, d, 0, 2};
-            }
-            long kept = 0;
+            long count = partners_in(b, a * SLOTS + order[q], order[q], in, &could, &room), kept = 0;
+            whole here = 0;
+            for (long f = 0; f < count; f++) here += could[f].weight;
+            if (*pick >= here) { *pick -= here; continue; }
             for (long f = 0; f < count; f++) if (could[f].weight) could[kept++] = could[f];
             done = taken_from(could, kept, pick, 0, &found);
         }
@@ -704,7 +745,7 @@ static void tallied_afresh(Babe *b) {
     memset(b->deleted_in, 0, sizeof b->deleted_in);
     for (int i = 0; i < LISTS; i++) b->list[i].count = 0;
     for (int i = 0; i <= SLOTS; i++) b->nodes[i].count = 0;
-    for (int i = 0; i < BUCKETS; i++) b->adds[i].count = 0;
+    for (int i = 0; i < BUCKETS; i++) b->adds[i].count = b->bin[0][i].count = b->bin[1][i].count = 0;
     for (spot a = 0; a < w->n; a++) { b->joined[a].count = 0; for (int k = 0; k < SLOTS; k++) { b->row[a * SLOTS + k].count = 0; b->delete_at[a * SLOTS + k] = NONE; } }
     for (spot x = 0; x < w->n; x++) node_listed(b, x, degree_of(w, x), 1);
     for (spot a = 0; a < w->n; a++) EACH(k, w->used[a]) if (w->nb[a][k] > a) { named_link(b, a * SLOTS + (int)k); if (!listed(b, a * SLOTS + (int)k, w->price[a][k], 1)) return; }
@@ -734,6 +775,8 @@ static void babe_closed(Babe *b) {
     world_free(b->w);
     for (int i = 0; i < LISTS; i++) list_free(b->list + i);
     for (int i = 0; i <= SLOTS; i++) list_free(b->nodes + i);
+    for (int i = 0; i < BUCKETS; i++) { list_free(b->bin[0] + i); list_free(b->bin[1] + i); }
+    free(b->at_bin[0]); free(b->at_bin[1]); free(b->lean);
     for (int i = 0; i < BUCKETS; i++) { free(b->adds[i].name); free(b->adds[i].price); }
     free(b->first); free(b->second[0]); free(b->second[1]); free(b->low); free(b->list_of); free(b->at_in); free(b->stamp); free(b->degree); free(b->node_at); free(b->mark); for (int i = 0; i < b->ego_room; i++) free(b->ego[i]);
     free(b->ego); free(b->ego_of);
@@ -762,6 +805,7 @@ static Babe *babe_opened(int n, int m, const int *edges, const double *coupling,
     b->first = calloc(E, 8); b->second[0] = calloc(E, 8); b->second[1] = calloc(E, 8);
     b->low = calloc(E, 4); b->list_of = calloc(E, 4); b->at_in = calloc(E, 4); b->stamp = calloc(E, 4);
     b->row = calloc(E + SLOTS, sizeof *b->row); b->joined = calloc(N, sizeof *b->joined); b->code_at = calloc(E + SLOTS, 1); b->joined_at = calloc(N, 4); b->delete_at = calloc(E, 2);
+    b->at_bin[0] = calloc(E, 4); b->at_bin[1] = calloc(E, 4); b->lean = calloc(E + SLOTS, 4);
     b->node_at = calloc(N, 4); b->mark = calloc(N, 4); b->ego_of = malloc(4 * N);
     memset(b->ego_of, 0xff, 4 * N);
     b->marks = 1;
