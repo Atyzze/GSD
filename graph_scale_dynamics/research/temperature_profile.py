@@ -163,6 +163,16 @@ def told(rows: list[dict], *, sure: bool = False) -> dict:
     return out
 
 
+def still_to_wait(rows: list[dict], shares=(0.0, 0.1, 0.25, 0.5, 0.75, 0.9), draws: int = 1000) -> list[dict]:
+    times, _there = times_of(rows)
+    draw, out = np.random.default_rng(1), []
+    for share in shares:
+        waited = float(np.quantile(times, share)) if share else 0.0
+        rest = times[times > waited] - waited
+        out.append({"share": share, "waited": waited, "seeds": len(rest), "rest": float(rest.mean()), "in": interval(rest[draw.integers(len(rest), size=(draws, len(rest)))].mean(axis=1))})
+    return out
+
+
 def serves(found: dict, bars: dict) -> bool:
     return found["there"] >= bars["there"] * found["seeds"] and found["held"] is not None and found["held"] >= bars["held"]
 
@@ -332,4 +342,4 @@ class Search:
 
 
 __all__ = ["AGAIN", "CONTRACT", "DONE", "DOUBLINGS", "FACTORS", "MOVING", "NOT_THERE", "ONE_STEP", "PLAN", "PROFILES", "ROW", "SAID", "STEADY", "STRAIGHT", "SURELY", "SURE_SEEDS", "WALK", "Search", "beside", "beta_at", "bottom", "by_arm", "drawn_profiles",
-           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "times_of", "told"]
+           "goal_of", "interval", "key_of", "moving", "name_of", "one", "serves", "slow_quarter", "stages", "start_edges", "stays", "STAYS", "steady", "still_to_wait", "times_of", "told"]
