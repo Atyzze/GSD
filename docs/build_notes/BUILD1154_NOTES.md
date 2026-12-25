@@ -43,4 +43,4 @@ On the trial folder with two runs under way: 1,024 nodes at beta 5 (energy -3.99
 
 ## Verification
 
-GATE_RESULT
+6070 passed in 3072.87s (3 lanes at once); the capacity lane, alone after it: 6 passed in 184.09s (0:03:04)
