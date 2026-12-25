@@ -845,7 +845,7 @@ def cover(path: Path, *, keep: Path | None = None) -> None:
     last, part = (path.with_name(f".{path.stem}.{os.getpid()}.cover{kind}") for kind in (".jpg", ".mp4"))
     try:
         last_frame(path, last)
-        _ffmpeg("-i", path, "-i", last, "-map", "0:v:0", "-map", "1:v:0", "-c", "copy", "-disposition:v:1", "attached_pic", part)
+        _ffmpeg("-i", path, "-i", last, "-map", "0:v:0", "-map", "1:v:0", "-c", "copy", "-disposition:v:1", "attached_pic", "-movflags", "+faststart", part)
         if pictures_hash(part) != pictures_hash(path):
             raise ValueError(f"{path.name}: its pictures did not come through whole, so the film is left as it was")
         os.replace(part, path)

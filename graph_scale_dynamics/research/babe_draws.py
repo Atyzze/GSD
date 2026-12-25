@@ -37,11 +37,11 @@ def covers(spec: dict, n: int) -> bool:
     return SMALLEST <= int(n) <= LARGEST and not S.lacking(needs=NEEDS) and B.covers(spec, min(int(n), B.LARGEST))
 
 
-@functools.lru_cache(maxsize=None)
-def _library() -> ctypes.CDLL:
-    if S.lacking(needs=NEEDS):
-        raise RuntimeError(f"this engine needs a processor with {', '.join(S.lacking(needs=NEEDS))}, which this one has not")
-    built = heat_bath.BUILT / f"libgsd_babe_draws-{hashlib.sha256(SOURCE.read_bytes() + ' '.join(FLAGS).encode()).hexdigest()[:16]}.so"
+def compiled(source: Path, needs: tuple = NEEDS, flags: tuple = FLAGS, beside: tuple = ()) -> ctypes.CDLL:
+    if S.lacking(needs=needs):
+        raise RuntimeError(f"this engine needs a processor with {', '.join(S.lacking(needs=needs))}, which this one has not")
+    read = b"".join(path.read_bytes() for path in (source, *beside))
+    built = heat_bath.BUILT / f"libgsd_{source.stem}-{hashlib.sha256(read + ' '.join(flags).encode()).hexdigest()[:16]}.so"
     if not built.is_file():
         compiler = shutil.which(os.environ.get("CC") or "cc") or shutil.which("gcc")
         if compiler is None:
@@ -49,7 +49,7 @@ def _library() -> ctypes.CDLL:
         built.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=built.parent) as scratch:
             made = Path(scratch) / built.name
-            done = subprocess.run([compiler, *FLAGS, "-o", str(made), str(SOURCE), "-lm"], capture_output=True, text=True)
+            done = subprocess.run([compiler, *flags, "-o", str(made), str(source), "-lm"], capture_output=True, text=True)
             if done.returncode != 0:
                 raise RuntimeError(f"this engine did not compile: {done.stderr.strip()[:2000]}")
             made.replace(built)
@@ -61,6 +61,11 @@ def _library() -> ctypes.CDLL:
     library.gsd_draws_told.argtypes, library.gsd_draws_told.restype = [*graph, long, _WHOLE, _REAL, at(real)], long
     _USED.append(library)
     return library
+
+
+@functools.lru_cache(maxsize=None)
+def _library() -> ctypes.CDLL:
+    return compiled(SOURCE)
 
 
 def _given(spec: dict, n: int, edges, known: bool = False) -> list:
@@ -85,7 +90,7 @@ def let_go() -> None:
 
 
 def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0.0, most: int = heat_bath.NO_LIMIT, cap: float | None = None, most_edges: int | None = None, seconds: float = heat_bath.FOREVER, stop_file=None, marks=(),
-        log: bool | str = False, check: bool = False, one_by_one: bool = False, known: bool = False) -> dict:
+        log: bool | str = False, check: bool = False, one_by_one: bool = False, known: bool = False, by: ctypes.CDLL | None = None) -> dict:
     if log and most > (LOGGED_AS_ARRAYS if log == "arrays" else LOGGED):
         raise ValueError(f"a run says its changes one by one up to {LOGGED:,} at a time, and to {LOGGED_AS_ARRAYS:,} as arrays")
     held = min(int(n) * (int(n) - 1) // 2, int(n) * FULLEST // 2, int(n) * FULLEST if cap is None else int(float(cap) * n / 2)) if most_edges is None else int(most_edges)
@@ -94,8 +99,9 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
     kinds, ways = np.zeros(len(KINDS), dtype=np.int64), np.zeros(2 * len(WAYS), dtype=np.int64)
     count, why, events, at, change, bound = ctypes.c_int(), ctypes.c_int(), ctypes.c_int64(), ctypes.c_double(float(last)), ctypes.c_double(), ctypes.c_double()
     who, what = (np.zeros(5 * int(most) + 5, dtype=np.int32), np.zeros(2 * int(most) + 2)) if log else (None, None)
-    _library().gsd_draws_one_by_one(int(one_by_one))
-    _library().gsd_draws_run(*_given(spec, n, edges, known), int(key) & (1 << 64) - 1, int(check), float(moves_to), int(most), held, float(seconds), None if stop_file is None else os.fsencode(str(stop_file)), len(marks), asked, seen,
+    library = by or _library()
+    library.gsd_draws_one_by_one(int(one_by_one))
+    library.gsd_draws_run(*_given(spec, n, edges, known), int(key) & (1 << 64) - 1, int(check), float(moves_to), int(most), held, float(seconds), None if stop_file is None else os.fsencode(str(stop_file)), len(marks), asked, seen,
                              None if who is None else who.ctypes.data, None if what is None else what.ctypes.data, out, *(ctypes.byref(one) for one in (count, at, change, events, bound)), kinds, ways, ctypes.byref(why))
     if why.value == WRONG:
         raise ArithmeticError("what is held after a change is not what is counted afresh")
@@ -111,13 +117,13 @@ def run(spec: dict, n: int, edges, key: int, *, moves_to: float, last: float = 0
     return whole
 
 
-def told(spec: dict, n: int, edges) -> dict:
-    given, bound = _given(spec, n, edges), ctypes.c_double()
-    count = _library().gsd_draws_told(*given, 0, np.zeros(5, dtype=np.int32), np.zeros(2), ctypes.byref(bound))
+def told(spec: dict, n: int, edges, by: ctypes.CDLL | None = None) -> dict:
+    library, given, bound = by or _library(), _given(spec, n, edges), ctypes.c_double()
+    count = library.gsd_draws_told(*given, 0, np.zeros(5, dtype=np.int32), np.zeros(2), ctypes.byref(bound))
     if count < 0:
         raise ValueError("a node of this graph has more links than this engine holds" if count == -1 else "a move would be taken more often than it is drawn")
     who, what = np.zeros(5 * count + 5, dtype=np.int32), np.zeros(2 * count + 2)
-    _library().gsd_draws_told(*given, count, who, what, ctypes.byref(bound))
+    library.gsd_draws_told(*given, count, who, what, ctypes.byref(bound))
     moves: dict = {}
     for (kind, a, b, c, d), (price, chance) in zip(who[:5 * count].reshape(-1, 5).tolist(), what[:2 * count].reshape(-1, 2).tolist(), strict=True):
         name = min((a, b, c, d), (b, a, d, c), (c, d, a, b), (d, c, b, a)) if KINDS[kind] == "swapped" else (min(a, b), max(a, b))
@@ -126,4 +132,4 @@ def told(spec: dict, n: int, edges) -> dict:
     return {"moves": moves, "most_chance": bound.value}
 
 
-__all__ = ["CONTRACT", "ENDED", "FULLEST", "KINDS", "LARGEST", "LOGGED", "NEEDS", "SAID", "SMALLEST", "WAYS", "covers", "let_go", "run", "told"]
+__all__ = ["CONTRACT", "ENDED", "FULLEST", "KINDS", "LARGEST", "LOGGED", "NEEDS", "SAID", "SMALLEST", "WAYS", "compiled", "covers", "let_go", "run", "told"]

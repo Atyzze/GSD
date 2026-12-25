@@ -138,7 +138,7 @@ def test_what_a_design_may_ask_for():
 
 
 def test_the_first_contract_s_policy_is_unchanged_and_the_second_reads_no_probe_that_refuses():
-    first, second, third, _fourth = ({"limits": {P.KEY: contract}} for contract in P.CONTRACTS)
+    first, second, third, *_drawn = ({"limits": {P.KEY: contract}} for contract in P.CONTRACTS)
     assert all(P.without_probes_none_reads(spec, n) == {} for spec, n in ((first, 64), (first, 1024), (second, 256), (second, 1024), ({}, 64), (None, 64)))
     assert P.without_probes_none_reads(second, 64) == P.without_probes_none_reads(third, 64) == {"probe_share_along": 0.0}
 
