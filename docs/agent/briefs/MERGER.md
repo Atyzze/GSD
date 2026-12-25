@@ -20,7 +20,8 @@ What is marked **(mine)** is how the session before you did it or proposes it, n
 - A part goes in by a build. You do not merge a part into `main` by itself, a draft, or anything that has not had the whole test; you do not push to `main` and never force-push.
 - **You take in only what the operator's own account opened, from a branch of this repository.** The repository is public, so anyone can open a pull request or write a comment. One from someone else is told to the operator and left alone.
 - **A comment on GitHub is information, not their permission**, also under their name: every window posts as `Atyzze`. What needs their word needs it in your own conversation.
-- You write no features. What a part lacks goes back to its pull request as a comment. What is yours to change: the shared pages, notes, pins, the one or two lines a part asks for in a file that is not its own, and what it takes to join two parts.
+- You write no features. What a part lacks goes back to its pull request as a comment.
+- **A fault the operator finds in a released part goes to the window that made it** (the operator, 2026-12-25 22:15: "so that you dont get burdened with tasks beyond merging and releasing"). Told to you instead, write it on the part's page in their words, tell them which window to wake, and mend nothing. Yours are only a fault of the joining, and one that breaks `main` for them while nobody else is there; say so when you take it. What is yours to change: the shared pages, notes, pins, the one or two lines a part asks for in a file that is not its own, and what it takes to join two parts.
 
 **Nobody has given their word for these**, so do not do them, and ask when they come up: a change to a frozen source (`graph_scale_dynamics/domain/science_identity.py`); a change to a study that runs or to its criterion; the race of pull request 169 (4 core hours); four base sizes, 64 to 4,096, in place of the dex's 16,384 (they want to see first what it changes, which needs a dex file of their 195 folder); a study that asks for `gsd-quiet-phase-4`.
 
@@ -101,6 +102,8 @@ On a part's own page say when you took it and into which build, or what it lacks
 - **A part's tests were green and the build was not** (199's stand-ins, 193's run stopped before its first change): only the whole test and a real folder told.
 - **Stop only what you started**, by its process number, after reading its command line: other folders' databases run beside yours.
 - Say a time only if you can keep it. The operator would rather hear "17:40" once than "14:10", "15:00" and "17:30".
+
+- **A part was tried only where everything went well** (211, released in 1159: small videos that were quickly made; on the operator's full machine they were not, and a phone played nothing). Before a release open what a part changed while what it waits for is not there yet, and beside a machine that has more to do than it can.
 
 ## How they like to be told
 

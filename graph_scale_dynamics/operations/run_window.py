@@ -28,8 +28,9 @@ SAID = (f"a run under way as it was last saved: its graph laid out as a video la
         f"running as its study asks, and goes on to twice as many sweeps if not; every decision so far is told with its reasons, and which engine made which stretch, from where the run has kept it. Nothing here says whether it will settle. When it decides next is told ahead: {next_decision.SAID}")
 ENGINES = {"gsd-quiet-moves": ("quiet", "it holds the chance of every move the graph can take and makes none that is refused"),
            "gsd-sheet-moves": ("sheet", "the quiet engine's runs, for graphs of 256 nodes at the most, in the processor's widest registers"),
-           "gsd-babe-moves": ("babe", "the quiet engine's runs, for the law a283415b and those beside it: after a change only what stands near it is weighed again"),
-           "gsd-babe-draws": ("babe draws", "it draws its moves by what each costs and holds nothing for a pair of links, so a change costs the same at any size")}
+           "gsd-babe-moves": ("tally", "the quiet engine's runs: it counts the pairs of links far from each other by what they cost instead of listing each, so a change costs far less on a large graph"),
+           "gsd-babe-draws": ("sampler", "it picks moves at random by what each costs instead of weighing them all, so nearly all the refused ones are never tried and a change costs about the same at any size"),
+           "gsd-babe-late": ("settled sampler", "the sampler while a graph still changes quickly; once it has settled it picks the same moves another way, with far fewer tries for each one taken")}
 STUDY_S = "the study's engine: it makes every move, the refused ones too"
 BEGINS = "every run begins with the study's engine"
 LEAVES_OUT = "so few of its moves were taken that the refused ones are left out from here on"
@@ -311,15 +312,16 @@ def studys_engine(repo, run: dict) -> dict:
 
 
 def told_course(course: list[dict], study: dict) -> dict:
-    said = {name: {"engine": contract, "name": name, "does": does} for contract, (name, does) in ENGINES.items()}
-    rows, made, was = [], {}, None
+    from graph_scale_dynamics.services.worker import quiet_phase as P
+    said = {noted: engine_said(contract) for contract, noted in P.NAMES.items()}
+    rows, made, was, before = [], {}, None, None
     for one in course:
         engine = said.get(one["by"], study)
-        why = BEGINS if not one["from"] else MANY if (was, engine["name"]) == ("babe", "babe draws") else FEW if (was, engine["name"]) == ("babe draws", "babe") else TAKES_BACK if engine is study else ITS_OWN if engine["name"].startswith("babe") else LEAVES_OUT
+        why = BEGINS if not one["from"] else MANY if (before, engine["engine"]) == ("gsd-babe-moves", "gsd-babe-draws") else FEW if (before, engine["engine"]) == ("gsd-babe-draws", "gsd-babe-moves") else TAKES_BACK if engine is study else ITS_OWN if engine["engine"].startswith("gsd-babe") else LEAVES_OUT
         rows.append(dict(engine, why=why, **{"from": one["from"], "to": one["to"], "changes": one["changes"], "seconds": one["seconds"]}))
         held = made.setdefault(engine["name"], dict(engine, sweeps=0.0, changes=0, seconds=0.0, times=0))
         held.update(sweeps=held["sweeps"] + one["to"] - one["from"], changes=held["changes"] + one["changes"], seconds=held["seconds"] + one["seconds"], times=held["times"] + 1)
-        was = engine["name"]
+        was, before = engine["name"], engine["engine"]
     return {"recorded": not course[0]["from"], "told_from": course[0]["from"], "now": was, "rows": rows, "made": [dict(one, sweeps=round(one["sweeps"]), seconds=round(one["seconds"], 1)) for one in made.values()]}
 
 
@@ -331,6 +333,9 @@ def engines_of(saved: dict, study: dict) -> dict:
     if not course:
         return found
     told, before = told_course(course, study), [row for row in found["rows"] if row["from"] < course[0]["from"]]
+    if before and before[-1]["name"] == told["rows"][0]["name"]:
+        told["rows"][0].update({key: before[-1][key] for key in ("from", "why")})
+        before.pop()
     return dict(told, rows=[*before, *told["rows"]])
 
 
