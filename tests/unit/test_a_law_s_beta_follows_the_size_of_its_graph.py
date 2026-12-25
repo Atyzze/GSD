@@ -139,15 +139,15 @@ def test_what_one_run_says_of_other_laws_is_said_at_its_own_temperature():
 
 
 def test_it_is_written_from_the_command_line_and_said_in_words():
-    law = H.spec_of(H.edited(BABE, beta=4.06525, beta_scale="plus_log_N=0.5934"))
+    law = H.spec_of(H.edited(BABE, beta=4.06525, weights=["beta_scale=plus_log_N:0.5934"]))
     assert law["dynamics"]["beta_scale"] == COLDER and H.changed(dsl.normalize(BABE), law) == ["beta 4 to beta 4.06525 +0.5934 x ln(N/256)"]
-    assert H.spec_of(H.edited(law, beta=4.0, beta_scale="one")) == dsl.normalize(BABE)
+    assert H.spec_of(H.edited(law, beta=4.0, weights=["beta_scale=one"])) == dsl.normalize(BABE)
     assert H.changed(law, H.spec_of(H.edited(law, beta=5.0))) == ["beta 4.06525 to 5"]
     assert law_at_size.words(BABE, 1024) == "beta 4" and law_at_size.words(law, 1024) == "beta 4.888 at N=1,024, from 4.06525 +0.5934 x ln(N/256)"
     for scale in dsl.BETA_SCALES:
         assert law_at_size.words(_law({"scale": scale, **{name: 0.1 for name in [dsl.BETA_NUMBERS.get(scale)] if name}}))
     with pytest.raises(ValueError, match="its scale and r"):
-        H.spec_of(H.edited(BABE, beta_scale="plus_log_N"))
+        H.spec_of(H.edited(BABE, weights=["beta_scale=plus_log_N"]))
 
 
 def test_a_film_says_the_temperature_its_run_had():

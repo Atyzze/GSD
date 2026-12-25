@@ -56,13 +56,17 @@ def spec_of(given: dict) -> dict:
     return dsl.normalize(spec)
 
 
-def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: float | None = None, locality: float | None = None, beta_scale: str | None = None) -> dict:
+def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: float | None = None, locality: float | None = None) -> dict:
     from copy import deepcopy
     from graph_scale_dynamics.dsl import dsl
     out = deepcopy(spec)
     for given in weights:
         name, _, weight = str(given).rpartition("=")
         op, _, param = name.partition(":")
+        if op == "beta_scale":
+            scale, _, number = weight.partition(":")
+            out["dynamics"]["beta_scale"] = {"scale": scale, **({dsl.BETA_NUMBERS.get(scale, "number"): float(number)} if number else {})}
+            continue
         if op not in dsl.OPERATORS:
             raise ValueError(f"no term {op!r}: the terms are {', '.join(dsl.OPERATORS)}")
         key, _, value = param.partition("=")
@@ -81,9 +85,6 @@ def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: 
     dynamics = out["dynamics"]
     if beta is not None:
         dynamics["beta"] = float(f"{float(beta):.12g}")
-    if beta_scale is not None:
-        name, _, number = str(beta_scale).partition("=")
-        dynamics["beta_scale"] = {"scale": name, **({dsl.BETA_NUMBERS.get(name, "number"): float(number)} if number else {})}
     if swap is not None:
         rest = float(f"{(1.0 - float(swap)) / 2.0:.12g}")
         dynamics["move_mix"] = {"add": rest, "delete": rest, "swap": float(swap)}

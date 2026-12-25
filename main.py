@@ -2044,7 +2044,7 @@ def cmd_craft(args):
             return 0
         spec = hand_crafted.edited(read_config_file(args.file) if args.file else hand_crafted.reading(repo, args.base)["base"]["spec"],
                                    weights=args.set, drop=args.drop, beta=args.beta if args.temperature is None else 1.0 / args.temperature,
-                                   swap=args.swap, locality=args.locality, beta_scale=args.beta_scale)
+                                   swap=args.swap, locality=args.locality)
         found = hand_crafted.checked(repo, spec)
         if found["problems"]:
             raise ValueError("; ".join(found["problems"]))
@@ -2386,7 +2386,6 @@ def build_parser() -> argparse.ArgumentParser:
     craft.add_argument("--drop", action="append", default=[], metavar="TERM", help="take a term out")
     craft.add_argument("--temperature", type=float, default=None, help="T, which is 1/beta")
     craft.add_argument("--beta", type=float, default=None)
-    craft.add_argument("--beta-scale", default=None, metavar="SCALE[=NUMBER]", help="how beta follows N, --beta being its value at N=256: plus_log_N=0.593 adds 0.593 ln(N/256), power=0.14 is times (N/256)^0.14; log_N, inv_log_N, inv_N, inv_sqrt_N; one is the same at every N")
     craft.add_argument("--swap", type=float, default=None, help="the share of the moves that swap two edges' ends")
     craft.add_argument("--locality", type=float, default=None)
     craft.add_argument("--sizes", default=None, help="e.g. 64,256,1024")
