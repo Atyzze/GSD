@@ -21,9 +21,9 @@
  "sure": 0.9,
  "faster": {
   "p_below": 0.05,
-  "comparisons": 11,
+  "comparisons": 13,
   "times_at_the_middle": 1.25,
-  "words": "as in the first race, with the sheet engine in the quiet engine's place, and p multiplied by eleven, for six ways on a283415b and five on ad81c988, the quiet engine among them",
+  "words": "as in the first race, with the sheet engine in the quiet engine's place, and p multiplied by thirteen, for seven ways on a283415b and six on ad81c988, the quiet engine among them",
   "where_neither_ends": "where fewer than half the seeds end by both ways and the way keeps the same way, the tries passed in the time given stand for the seconds: both run the same law, so who has passed more is faster. Not for a way that keeps only the ends, whose tries are other tries"
  },
  "slowest_tenth": "the time by which nine seeds in ten ended is told beside the middle seed, each with its 90% interval from the order of the seeds. With 30 seeds the slowest tenth is three seeds: it is told and does not decide the verdict",
@@ -34,7 +34,8 @@
   "tempered": "the same ends",
   "plain": "the same way, try by try",
   "tempered_turned": "the same ends",
-  "sheet": "the same way, the quiet engine's runs to the bit"
+  "sheet": "the same way, the quiet engine's runs to the bit",
+  "shuttled_sheets": "the same way"
  },
  "not_told_by_it": "how long a law takes, by a way that keeps only the ends; and by such a way which sheet a law's runs end on first, since the first sheet reached is not a draw from the long run",
  "entered": {
@@ -42,6 +43,7 @@
    "quiet",
    "sheet",
    "shuttled",
+   "shuttled_sheets",
    "plain",
    "turned",
    "tempered",
@@ -51,6 +53,7 @@
    "quiet",
    "sheet",
    "shuttled",
+   "shuttled_sheets",
    "turned",
    "tempered",
    "tempered_turned"
@@ -59,6 +62,12 @@
  "predictions": {
   "Q1": "on a283415b nothing is faster than the sheet engine, and tempered, the fastest there, is slower",
   "Q2": "on ad81c988 the sheet engine ends at least 25 of 30 seeds",
-  "Q3": "tempered_turned is still faster than the sheet engine on ad81c988"
+  "Q3": "tempered_turned is still faster than the sheet engine on ad81c988",
+  "Q4": "shuttled_sheets takes about half the sheet engine's time on ad81c988 (replayed over the changes of seeds 900001 and 900003 it would weigh 47,000 and 44,000 graphs for the engine's 43,000 and 41,000 and be spared 6 million changes each), and 30 seeds are too few to show that by the rule; on a283415b no difference is shown"
+ },
+ "changed": {
+  "way_added": "shuttled_sheets, back and forth worked out in one with the sheet engine to weigh the graphs, after the sheet engine's 30 seeds were run and read and before this way was run on any of them. The sheet engine's rows showed about half its time or more on ad81c988 going into changes back to graphs it remembers, which is what this way leaves out",
+  "comparisons": "thirteen instead of eleven",
+  "settings_chosen_on": "seeds 900001 to 900004, not in the race: 256 graphs remembered, as before"
  }
 }

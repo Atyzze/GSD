@@ -188,7 +188,7 @@ def test_the_ways_take_turns_and_what_is_run_is_not_run_again(tmp_path, monkeypa
 
 @pytest.mark.parametrize("name", sorted(R.WAYS))
 def test_every_way_of_the_race_can_be_entered(name):
-    if name == "sheet" and S.lacking():
+    if "sheet" in name and S.lacking():
         pytest.skip("this processor cannot run the sheet engine")
     assert name in {way for ways in LATER["entered"].values() for way in ways} and CRITERION["keeps"].get(name, R.THE_SAME_WAY).startswith(R.WAYS[name][0])
     row = R.enter(name, "a283415b", 64, 11, 0.3)
