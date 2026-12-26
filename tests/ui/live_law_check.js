@@ -160,7 +160,7 @@ function answersAt(dump, minute) {
     expect(end.place.includes('pushed') || end.place.includes('push'), 'the place box is still drawn');
     expect(errors.length === 0, `the page threw: ${errors.slice(0, 3).join(' | ')}`);
     const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }),
-      page.evaluate(() => [...document.querySelectorAll('.header-controls button')].find((b) => b.textContent === 'save JSON').click())]);
+      page.evaluate(() => document.querySelector('.law-card [data-badge-do="json"]').dispatchEvent(new MouseEvent('click', { bubbles: true })))]);
     const shown = await page.evaluate(() => document.querySelector('.hdr h1 .ensemble-code').textContent);
     expect(shown === `${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}` && file.suggestedFilename() === `${shown}.json`, `the page names the law by its hash alone, and its file as well: ${file.suggestedFilename()} of ${shown}`);
     const inks = await page.evaluate(() => {

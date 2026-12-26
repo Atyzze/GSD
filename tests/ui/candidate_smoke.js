@@ -135,7 +135,7 @@ check('the heading is the readable identity, not a static label', () => {
   if (!page.includes('c.ensemble_code')) throw new Error('the heading does not use the ensemble code');
 });
 
-check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as history, and the identity line its hashes and their matches', () => {
+check('a law is named C<n> ffff~ffffffff~ffff, its study code kept as history, and a size being read is said', () => {
   const law = '5e86ff156c3a4b2d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d';
   if (sandbox.window.GSD_SYSTEM.lawName(law) !== 'C0 5e86~3e2f1a0b~7c6d') throw new Error(`no hash name: ${sandbox.window.GSD_SYSTEM.lawName(law)}`);
   if (sandbox.window.GSD_SYSTEM.lawName(law, 4) !== 'C4 5e86~3e2f1a0b~7c6d') throw new Error('the class number is not drawn');
@@ -144,21 +144,10 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
   if (sandbox.candidateCode({ ensemble_code: 'G-917', campaign_id: '3' }, {}) !== 'C3-G917') throw new Error('no C code');
   if (sandbox.candidateCode({ ensemble_code: 'G-917' }, { campaign_id: '1' }) !== 'C1-G917') throw new Error('the payload campaign is not used');
   if (sandbox.candidateCode({ candidate_id: 'abc' }, { campaign_id: '1' }) !== null) throw new Error('a law with no graph got a code');
-  const line = sandbox.lawIdentityLine({ candidate_id: '6f364db7b709' }, {
-    law_hash: '6f364db7b709', function_hash: '78be0f36215807cdbf2344d9', same_law_in: ['5', '6'],
-    same_function: [{ campaign_id: '1', candidate_id: 'aa11', ensemble_code: 'G-17' }], same_function_count: 3 });
-  const text = String(line.textContent || '');
-  for (const want of ['law 6f364db7b709', 'function 78be0f36215807cdbf2344d9', 'the same law in campaign 5, campaign 6',
-                      'the same function as C0 aa11', 'and 2 more']) {
-    if (!text.includes(want)) throw new Error(`the identity line lacks "${want}": ${text}`);
-  }
   const as = { campaign: '15', label: 'S178-C15-G73' };
   if (sandbox.candidateCode({ ensemble_code: 'G-1', campaign_id: '17' }, { campaign_id: '17', pushed_as: as }) !== 'S178-C15-G73') {
     throw new Error('894: a law the N-push runs again keeps the code it was pushed with');
   }
-  const pushed = String(sandbox.lawIdentityLine({ candidate_id: '8addbb0c', campaign_id: '17' },
-    { law_hash: '8addbb0c', same_law_in: ['13', '15'], same_function: [] }, as).textContent || '');
-  if (!pushed.includes('run again by the N-push in campaign 17; its home campaign 15')) throw new Error(`the push campaign's page does not say its home: ${pushed}`);
   const reading = String(sandbox.beingReadLine([{ n: 262144, campaign: '17', runs: 16, done: 14, running: 2, read: 0, probing: 4, waiting: 10,
     probe_seconds: 986, first_due_utc: '2026-11-27T13:52:00Z' }, { n: 65536, campaign: '17', runs: 16, done: 16, read: 16, probing: 0, waiting: 0 }]).textContent || '');
   for (const want of ['being read: ', 'N=262,144 in campaign 17: 14 of 16 runs done, 0 read, 4 being probed and 10 waiting for a probe',
@@ -166,8 +155,6 @@ check('the heading names the law C<n> ffff~ffffffff~ffff, its study code kept as
     if (!reading.includes(want)) throw new Error(`896: the size being read is not said: ${reading}`);
   }
   if (reading.includes('65,536') || sandbox.beingReadLine([]) !== null) throw new Error('a size fully read is not being read');
-  const alone = String(sandbox.lawIdentityLine({ candidate_id: 'x' }, { law_hash: 'x', function_hash: 'f', same_law_in: [], same_function: [] }).textContent || '');
-  if (!alone.includes('no other law, in any campaign, is this function')) throw new Error(`an unmatched function is not said: ${alone}`);
 });
 
 const GIB = 2 ** 30;
@@ -1282,17 +1269,13 @@ check('the score says who built it, each part, and every start at every size', (
   if (!String(young.textContent).includes('not yet at N=16,384')) throw new Error('a law not yet at 16,384 nodes is not said');
 });
 
-check('the header chip carries the score read from every start, and says when it could not', () => {
-  const chip = makeElement('span');
-  sandbox.fillScoreChip(chip, scorePayload().score);
-  if (String(chip.textContent) !== '57' || chip.attributes.class !== 'hdr-score strong') throw new Error(`the chip reads ${chip.textContent} (${chip.attributes.class})`);
-  if (!String(chip.attributes.title).includes('the chain from empty: 15 of 15 at N=65,536')) throw new Error('the chip does not say who built it');
-  sandbox.fillScoreChip(chip, { score: 17, by: 'kept', chain: 'honeycomb', to_n: 65536, top_n: 65536, points: 15, points_of: 15, einstein: true });
-  if (chip.attributes.class !== 'hdr-score partial' || !String(chip.attributes.title).includes('a lattice start, kept (honeycomb): 15 of 15')) throw new Error('a lattice’s score is not said');
-  sandbox.fillScoreChip(chip, { score: 0, by: null, chain: null, to_n: null, top_n: 65536 });
-  if (String(chip.textContent) !== '0' || chip.attributes.class !== 'hdr-score zero') throw new Error('a 0 is not drawn as one');
-  sandbox.fillScoreChip(chip, null);
-  if (String(chip.textContent) !== '?' || !String(chip.attributes.title).includes('unavailable')) throw new Error('an unanswered reading reads as a score');
+check('the score\u2019s own tab says who built it, a lattice start too', () => {
+  for (const [score, words] of [[scorePayload().score, 'the chain from empty: 15 of 15 at N=65,536'], [{ ...scorePayload().score, score: 17, by: 'kept', chain: 'honeycomb', points: 15, points_of: 15, einstein: true }, 'a lattice start, kept (honeycomb): 15 of 15']]) {
+    const app = makeElement('div');
+    sandbox.renderLawScore(app, { ...scorePayload(), score });
+    const head = nodesWhere(app, (n) => hasClass(n, 'ls-head'))[0];
+    if (!String(head.textContent).startsWith(`${score.score} of 100`) || !String(head.textContent).includes(words) || !String(head.attributes.title).includes('Points times depth times who')) throw new Error(`it says: ${head.textContent} (${head.attributes.title})`);
+  }
 });
 
 check('the page draws no stability score, no flow of one chain and no factor-4 transitions', () => {
@@ -1301,7 +1284,7 @@ check('the page draws no stability score, no flow of one chain and no factor-4 t
                       'finite-size flow, the chain from the empty graph', 'base stability score']) {
     if (page.includes(gone)) throw new Error(`the page still has ${gone}`);
   }
-  for (const want of ['renderFlowEveryStart(flowHost,payload)', 'renderLawScore(scoreHost,payload)', 'fillScoreChip(scoreChip,payload&&payload.score)']) {
+  for (const want of ['renderFlowEveryStart(flowHost,payload)', 'renderLawScore(scoreHost,payload)']) {
     if (!page.includes(want)) throw new Error(`the page does not call ${want}`);
   }
   const flow = page.indexOf('app.append(flowHost,scoreHost)'), twoChains = page.indexOf('app.append(twoChainsHost,dexHost)');
@@ -1317,9 +1300,6 @@ if (process.env.GSD_SCORE_PAYLOAD) {
     const app = makeElement('div');
     sandbox.renderLawScore(app, payload);
     scoreChecks(app, payload.score, 'reader');
-    const chip = makeElement('span');
-    sandbox.fillScoreChip(chip, payload.score);
-    if (String(chip.textContent) !== String(payload.score.score)) throw new Error('reader: the chip is not the score');
     console.log("the flow and the score drawn from the reader's payload");
   });
 }
@@ -1462,12 +1442,9 @@ async function pageChecks() {
   }
   if (nodesWhere(tables[0], (n) => hasClass(n, 'ec-chain')).length) throw new Error('the rungs table still repeats every chain’s reading');
   if (nodesWhere(root, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-toggle')).length) throw new Error('944: the header still has a push to the N limit toggle: the controls push');
-  const headerSnaps = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => n.tagName === 'BUTTON' && hasClass(n, 'push-snap')));
-  const actions = nodesWhere(root, (n) => hasClass(n, 'header-controls')).flatMap((h) => nodesWhere(h, (n) => hasClass(n, 'law-action')));
-  if (actions.map((n) => String(n.textContent)).join('|') !== 'customize|copy JSON|save JSON|copy picture|save picture' || headerSnaps.length !== 2) {
-    throw new Error(`1145: customize, the JSON and the pictures stand together beside the law's name, in one style: ${actions.map((n) => String(n.textContent)).join('|')}`);
-  }
-  if (String(headerSnaps[1].attributes.title).includes('clipboard') || !String(headerSnaps[0].attributes.title).includes('clipboard')) throw new Error('1145: saving a picture copies nothing; copying it is a button of its own');
+  const beside = nodesWhere(root, (n) => hasClass(n, 'law-beside'))[0];
+  if (nodesWhere(beside, (n) => ['BUTTON', 'A', 'CODE'].includes(n.tagName)).length || String(beside.textContent).includes('law ') || /customize|copy|save/.test(String(beside.textContent))) throw new Error(`what the card has already is not beside it again: ${beside.textContent}`);
+  if (!/data-badge-do="custom"[\s\S]*data-badge-do="json"[\s\S]*data-badge-do="picture"/.test(sandbox.window.GSD_BADGE.html({ terms: [{ op: 'edge_count', coeff: { c0: 1 } }], dynamics: {} }, { law: id }))) throw new Error('the card customizes the law, saves it and saves its picture');
   if (nodesWhere(root, (n) => n.tagName === 'CODE' && hasClass(n, 'hdr-hash')).length) throw new Error('944: the header still shows the short hash');
   if (nodesWhere(root, (n) => n.tagName === 'SUMMARY' && String(n.textContent).startsWith('what this law is')).length) throw new Error('944: the identity is still folded under a line');
   if (!asked.some((u) => u.includes(`/api/focus/law?law=${id}&campaign=1`))) throw new Error('the law page does not ask for its law\u2019s class and zone (914)');
@@ -1523,46 +1500,31 @@ async function pageChecks() {
   const place = nodesWhere(root, (n) => hasClass(n, 'candidate-place'));
   if (place.length !== 1) throw new Error(`${place.length} blocks of class, zone and push on the law page`);
   const placeText = String(place[0].textContent);
-  [' \u00b7 zone 4',
-    'its centre of the zone around S182-C8-G94, zone Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
+  ['its centre of the zone around S182-C8-G94, zone Z6: mapped, 1 of 2 edges held', 'term 1 c0', '0.0077625 (\u221232.5%)',
     '0.017825 (+55.0%)', 'down: held, up: not held',
-    'score 57 of 100: the chain from empty: 15 of 15 at N=65,536', '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
+    '30 to 60 s left', '5 to 8 min left', '36 min to 1.6 h left'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`the law page's place block does not say "${wanted}": ${placeText}`);
   });
-  const settledName = nodesWhere(place[0], (n) => hasClass(n, 'place-settled-name'))[0];
-  if (!settledName || String(settledName.textContent) !== placePayload.settled.name) throw new Error(`951: a law's class by its eight settled words is not on its class line: ${placeText}`);
-  if (!String(settledName.attributes.title).includes('unsettled, the size above reads another word: fcc')) throw new Error('951: the unsettled start is not named for a pointer resting on the class');
-  const unnumbered = sandbox.GSD_SYSTEM.classOf;
-  sandbox.GSD_SYSTEM.classOf = () => 9;
-  await draw();
-  const numbered = nodesWhere(root, (n) => hasClass(n, 'place-class-number'));
-  sandbox.GSD_SYSTEM.classOf = unnumbered;
-  await draw();
-  if (/recorded 27|makes 2\.5/.test(placeText)) throw new Error(`1134: a law page says one score: ${placeText}`);
+  const goneFrom = (page, held) => { const said = String(page.textContent); if (nodesWhere(page, (n) => ['place-settled-name', 'place-class-number', 'place-class-name', 'place-unclassed', 'hdr-score'].some((name) => hasClass(n, name)) || ['lawCrafted', 'lawScoreLine', 'lawUnclassed'].includes((n.attributes || {}).id)).length || /hand-crafted|class C\d|score \d|not classed yet/.test(said)) throw new Error(`2026-12-26: the law\u2019s class, its score and how it was made are off the page above the tabs (${held}): ${said}`); };
+  goneFrom(place[0], 'classed');
   const heldClass = { settled: placePayload.settled, class: placePayload.class, at: data.engine_decisions };
   Object.assign(placePayload, { settled: null, class: null, unclassed: { starts: [], said: 'random, square, cubic and tesseract not at rest at N=64' } });
   Object.assign(data, { engine_decisions: [{ action: 'run_next', rule: 'settled', at_n: 4096, next_n: 16384, reason: 'on', facts: {} }], next_waits: 'waits for a press on the Dex page: the dex is checked to N=4,096' });
-  const lacking = String(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0].textContent), everything = String(documentStub.getElementById('app').textContent);
-  if (!lacking.includes('class C0: random, square, cubic and tesseract not at rest at N=64') || !lacking.includes('One start is enough for a score; a class waits for all eight.') || lacking.includes('not classed yet')) throw new Error(`1134: a law with no class says which starts it lacks: ${lacking}`);
+  placePayload.crafted = { from: id, changed: ['beta 4 to 8'], made_utc: '2026-12-25T19:54:00Z', note: 'the same?' };
+  goneFrom(nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0], 'hand-crafted and unclassed'); delete placePayload.crafted;
+  const everything = String(documentStub.getElementById('app').textContent);
   if (!everything.includes('next N=16,384, which waits for a press on the Dex page: the dex is checked to N=4,096')) throw new Error('1134: a size above the dex\u2019s says that it waits for a press');
   placePayload.settled = { ...heldClass.settled, name: 'kept: bcc; full: empty, random', words: { ...heldClass.settled.words, empty: 'full' }, anchors: { empty: null } };
   placePayload.class = { ...heldClass.class, starts: [['empty', 'full', 'full', 'nothing', null, []]] };
   const capped = nodesWhere(await draw(), (n) => hasClass(n, 'candidate-place'))[0];
-  if (!String(capped.textContent).includes('kept: bcc; hit d32 cap: empty, random') || !String(capped.textContent).includes('empty hit d32 cap') || /\bfull\b/.test(String(capped.textContent))) throw new Error(`1134: a start that hit the cap is said to be full: ${capped.textContent}`);
+  if (!String(capped.textContent).includes('empty hit d32 cap') || /\bfull\b/.test(String(capped.textContent))) throw new Error(`1134: a start that hit the cap is said to be full: ${capped.textContent}`);
   Object.assign(placePayload, { settled: heldClass.settled, class: heldClass.class });
   delete placePayload.unclassed; delete data.next_waits; data.engine_decisions = heldClass.at;
   await draw();
-  if (numbered.length !== 1 || String(numbered[0].textContent) !== 'C9' || !String(numbered[0].attributes.href).endsWith('/class/9')) throw new Error('1127: the law page links its class by its number');
-  if (/scheme 916|K3f9a1c|changes square, keeps bcc/.test(placeText)) throw new Error(`1127: a class has one name, its number and its words: ${placeText}`);
   ['square another', 'bcc kept d3'].forEach((wanted) => {
     if (!placeText.includes(wanted)) throw new Error(`951: each start's outcome is not beside the class: "${wanted}" in ${placeText}`);
   });
   if (nodesWhere(place[0], (n) => hasClass(n, 'start-curves') || hasClass(n, 'law-start-curves')).length || placeText.includes('each start over N')) throw new Error('1150: the table of each start over N is gone from the page');
-  const className = nodesWhere(place[0], (n) => hasClass(n, 'place-class-name'))[0];
-  ['its eight starts at N=4,096', 'on a threshold, classed as recorded: bcc', 'read by scheme 915'].forEach((wanted) => {
-    if (!className || !String(className.attributes.title).includes(wanted)) throw new Error(`944: the class's name does not keep "${wanted}" for a pointer resting on it`);
-    if (placeText.includes(wanted)) throw new Error(`944: the class still spells "${wanted}" out on the page`);
-  });
   ['0.65 for a push', 'core-hours', 'whole and read', 'evolving, 1 unfreezing', 'automatic', 'its push ended', 'nothing running', 'push to', 'past N=', '+3 seeds', 'N^0.82', 'a whole seed: '].forEach((gone) => {
     if (placeText.includes(gone)) throw new Error(`1091: the controls still say "${gone}": they are one table, N, seeds and a column a start`);
   });
@@ -1593,9 +1555,6 @@ async function pageChecks() {
   if (named.length !== 1 || !/gsd-term-chip[\s\S]*degree_cube_sum/.test(String(named[0].innerHTML))) {
     throw new Error(`919: "term 1 c0" does not carry its term's chip: ${named.map((n) => String(n.innerHTML)).join(' | ').slice(0, 400)}`);
   }
-  const strip = nodesWhere(place[0], (n) => hasClass(n, 'dex-cond'));
-  if (strip.map((n) => String(n.textContent)).join('') !== 'eAK') throw new Error('the law page does not draw its starts’ conditions');
-  if (!String(strip[1].attributes.title).includes('its curvature: branching')) throw new Error('915: a start’s condition does not say its curvature’s word');
   if (nodesWhere(place[0], (n) => n.tagName === 'BUTTON' && n.attributes['data-more']).length) throw new Error('1092: the progress column offers no +: a seed is asked for in a start’s cell');
   const rungRows = nodesWhere(place[0], (n) => n.tagName === 'TR' && /^push-row-/.test(String(n.attributes.class || '')));
   if (rungRows.map((n) => String(n.children[0].textContent)).join('|') !== '64|256|1,024|4,096|16,384|65,536|262,144') throw new Error(`938, 954: the table is not a row a size from 64, each N alone in its cell: ${rungRows.map((n) => String(n.children[0].textContent))}`);
@@ -1652,7 +1611,7 @@ async function pageChecks() {
   if (!String(tableOf(root).textContent).includes('◌ 1.727')) throw new Error('a withheld probe of a further chain is not drawn hollow in the table');
   const [lawTop] = root.children, [cardAt, besideIt] = lawTop.children;
   if (!hasClass(lawTop, 'law-top') || hasClass(lawTop, 'bare') || !hasClass(cardAt, 'law-card') || !/law-badge[\s\S]*data-badge-hash[\s\S]*data-badge-heat[\s\S]*data-badge-seen/.test(String(cardAt.innerHTML))) throw new Error(`the card of the law is the first thing on its page: ${String(cardAt.innerHTML).slice(0, 200)}`);
-  if (nodesWhere(besideIt, (n) => hasClass(n, 'header-controls')).length !== 1 || nodesWhere(besideIt, (n) => hasClass(n, 'ensemble-code')).map((n) => String(n.textContent)).join() !== sandbox.window.GSD_SYSTEM.shortName(id)) throw new Error('beside it stand its buttons, and its name for who cannot see the card');
+  if (nodesWhere(besideIt, (n) => hasClass(n, 'header-controls')).length || nodesWhere(besideIt, (n) => hasClass(n, 'ensemble-code')).map((n) => String(n.textContent)).join() !== sandbox.window.GSD_SYSTEM.shortName(id)) throw new Error('its buttons are on it and not beside it, where its name stands for who cannot see the card');
   if (/^[0-9a-f]{16,64}$/.test(id) !== String(cardAt.innerHTML).includes(`data-badge-law="${id}"`)) throw new Error('its card carries the hash of the law');
   const saidTwice = ['Hamiltonian composition', 'a chain as drawn', 'is taken with probability', 'global moves', 'choose a structure', String(data.candidate.law)].filter((words) => String(lawTop.textContent).includes(words));
   if (saidTwice.length) throw new Error(`what the card shows is said again in words: ${saidTwice.join(', ')}`);
@@ -1802,15 +1761,17 @@ async function pageChecks() {
     { kind: 'closed', name: 'torus', faces: 'squares', runs: 6, betti: [1, 2, 1], starts: { empty: 4, given: 2 }, sizes: { '4 round, 16 long': 2, '8 round, 8 long': 4 } },
     { kind: 'closed', name: 'Klein bottle', faces: 'squares', runs: 1, betti: [1, 1, 0], starts: { empty: 1 }, sizes: {} },
     { kind: 'apart', name: '2 closed sheets apart', faces: null, runs: 1, betti: null, starts: { bcc: 1 }, sizes: {} }, { kind: 'none', name: 'no closed sheet', faces: null, runs: 1, betti: null, starts: { given: 1 }, sizes: {} }] }] };
-  const surfaced = byId(await filmPage(), 'lawSurfaces'), surfacesNamed = nodesWhere(surfaced, (n) => (n.attributes || {})['data-surface']);
+  const becamePage = async () => { await draw(); return nodesWhere(root, (n) => hasClass(n, 'law-beside'))[0]; };
+  const surfaced = byId(await becamePage(), 'lawSurfaces'), surfacesNamed = nodesWhere(surfaced, (n) => (n.attributes || {})['data-surface']);
   if (!String(surfaced.textContent).startsWith('surfaces N=64: 8 of 9 ended runs closed ') || surfacesNamed.map((n) => String(n.textContent)).join('|') !== '6 tori Betti 1 2 1|1 Klein bottle Betti 1 1 0|1 as 2 closed sheets apart|1 no closed sheet') throw new Error(`1153: the law's page names the surfaces its runs ended as: ${surfaced.textContent}`);
   if (surfacesNamed[0].attributes.title !== 'from empty 4, random 2; steps: 4 of 8 round, 8 long; 2 of 4 round, 16 long') throw new Error(`1153: from which starts, and how many steps round and long: ${surfacesNamed[0].attributes.title}`);
   if (!/data-badge-end="torus:6"[\s\S]*data-badge-end="Klein bottle:1"/.test(sandbox.window.GSD_BADGE.html({ terms: [{ op: 'edge_count', coeff: { c0: 1 } }], dynamics: {} }, { law: id }))) throw new Error('and its badge says what its runs became');
   placePayload.surfaces.sizes = [{ n: 256, ended: 3, closed: 3, kinds: [{ kind: 'closed', name: 'torus', runs: 3, betti: [1, 2, 1], starts: { empty: 3 }, sizes: {} }], probes: { wide: { runs: 2, d_s: [1.894, 1.95, 2.026, 2], d_V: [1.98, 1.98, 1.98, 2] }, long: { runs: 1, d_s: [0.97, 0.97, 0.97, 1] } } }];
-  const readOn = String(byId(await filmPage(), 'lawSurfaces').textContent);
+  const readOn = String(byId(await becamePage(), 'lawSurfaces').textContent);
+  if (byId(nodesWhere(root, (n) => hasClass(n, 'candidate-place'))[0], 'lawSurfaces') || nodesWhere(root, (n) => (n.attributes || {}).id === 'lawSurfaces').length !== 1) throw new Error('2026-12-26: what its runs closed to stands beside the card, once');
   if (!readOn.endsWith('the probes read 2 wide: d_s 1.95 (1.89 to 2.03), d_V 1.98; 1 long, thin: d_s 0.97')) throw new Error(`1157: beside what the links say, what the probes read, the tubes apart: ${readOn}`);
   delete placePayload.surfaces;
-  if (byId(await filmPage(), 'lawSurfaces')) throw new Error('1153: a law whose runs say nothing of it has no such line');
+  if (byId(await becamePage(), 'lawSurfaces')) throw new Error('1153: a law whose runs say nothing of it has no such line');
   let filmed = await filmPage();
   const stands = (filmed.children || []).map((n) => (n.attributes || {}).id || (n.attributes || {}).class);
   if (stands.indexOf('lawVideos') !== stands.indexOf('law-class-card') + 1 || stands.indexOf('lawControls') !== stands.indexOf('lawVideos') + 1) throw new Error(`1150: the videos stand between the class and the controls: ${stands.join(' ')}`);
