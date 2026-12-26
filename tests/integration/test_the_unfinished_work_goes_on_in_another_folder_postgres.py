@@ -38,6 +38,8 @@ class Forked(Child):
                 code = child.main([str(one) for one in args])
             finally:
                 os._exit(code)
+        while os.getpgid(self.pid) != self.pid:
+            time.sleep(0.001)
 
     def poll(self):
         if self.returncode is None:
