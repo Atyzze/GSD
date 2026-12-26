@@ -37,4 +37,4 @@ Both tables lead with what an engine is best for; the second says what each is w
 
 ## Verification
 
-GATE_RESULT
+6273 passed in 2834.54s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.49s (0:03:03)
