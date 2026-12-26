@@ -615,8 +615,8 @@ def lease_memory_observations(conn) -> list[dict]:
                     "observed_bytes": _observed_bytes(row["detail_json"]),
                     "current_bytes": _observed_bytes(row["detail_json"], ("pss_now",)),
                     "started_utc": row["started_utc"]})
-    from graph_scale_dynamics.operations import films, limit_sweeps
-    return out + films.leases(conn) + limit_sweeps.leases(conn)
+    from graph_scale_dynamics.operations import films, limit_sweeps, temperature_profiles
+    return out + films.leases(conn) + limit_sweeps.leases(conn) + temperature_profiles.leases(conn)
 
 
 SMALL_POOL_FRACTION = 0.01

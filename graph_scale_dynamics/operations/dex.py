@@ -1127,11 +1127,12 @@ def _assembled(repo, parts: list[dict], own: dict, state: dict | None, science: 
                       "central": {key: central.get(key) for key in ("contract", "said", "classes", "laws", "at")
                                   if central.get(key) is not None} or None}
     from graph_scale_dynamics.observability import schemes as S
-    from graph_scale_dynamics.operations import law_notes, limit_sweeps, names, retired
+    from graph_scale_dynamics.operations import law_notes, limit_sweeps, names, retired, temperature_profiles
     dex[names.KEY] = names.load(repo)
     dex["changes"]["words"] = [*dex["changes"]["words"], *retired.words(retired.mark(dex, state), parts)]
     dex["changes"]["words"] = [*dex["changes"]["words"], *law_notes.words(law_notes.put(dex, parts))]
     limit_sweeps.put(repo, dex, parts)
+    temperature_profiles.put(repo, dex, parts)
     with_trails(dex)
     with_decisions(dex, state)
     dex["register"] = register.of(dex, state, dex.get("zones_read_in"))
@@ -1571,9 +1572,10 @@ def _write_folder(repo, root: Path, *, blobs, build, why, step, done, took: dict
         from graph_scale_dynamics.classes import reader
         keep(reader.ROW, json.dumps(full["classes"]["read"], sort_keys=True, separators=(",", ":")))
         from graph_scale_dynamics.classes import pages
-        from graph_scale_dynamics.operations import ends_shadow, limit_sweeps
+        from graph_scale_dynamics.operations import ends_shadow, limit_sweeps, temperature_profiles
         pages.kept(repo, full, ends_shadow.standing(ends_shadow.kept(repo, full)))
         limit_sweeps.take_in(repo, full)
+        temperature_profiles.take_in(repo, full)
     counts = document(dex)["counts"]
     from graph_scale_dynamics.operations import dex_history as DH
     getter = getattr(repo, "get_flag", None)

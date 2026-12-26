@@ -1,0 +1,301 @@
+{
+ "contract": "gsd-temperature-criterion-1",
+ "question": "At which steady temperature does a283415b come soonest from nothing to its closed sheet of squares and stay on it, at N=64 and at N=256; and does a temperature that changes along the run, begun warm and cooled, bring it there sooner than the best steady one?",
+ "asked": "the operator, 2026-12-25 16:40: \"do a sweep on both N64 and N264 to specifically sweep the temperature range with the goal of finding out which exact steady temperature gets us to our final state the fastest and is still able to hold it there of course\"; \"what if we make it dynamic, start high temperature and then gradually cool it over time/sweeps? do a study on that, and compare vs static values, and let the data tell us what the optimal temperature profile is\". N264 is read as 256, the ladder's second size",
+ "written": "before any seed below was run. Beta is one over the temperature: a low beta is hot",
+ "law": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+ "changed": "its temperature only. Its weights, its share of swaps and its locality stay as drawn",
+ "seen_before": "on keys that no run below has. N=64, from nothing, middle seed in millions of sweeps: 500 seeds each at beta 3 (1.4), 3.5 (1.5) and 4 (3.3), and 12 to 40 at 2.75 (5.6), 3.25, 3.75, 4.5 (12), 5 (13 to 34) and 6 (80 to 110). N=256, in hundreds of millions: 4 to 7 seeds at beta 4 (about 7), 4 at 4.5 (15), 4 at 5 (22), 3 at 3.75 (10), 3 at 6 (one there, at 1,500); two at 3.5 not there after 3 and 11. A sheet put there, two seeds: at N=64 held 5% of the time at beta 2.5, 48% and 78% at 2.75, 93% and 95% at 3, 98% and more from 3.25 on; at N=256 97% and more from 3.5 on. No changing temperature was run but one seed of each kind to see that it runs. So T1 to T3 are not blind; P1 to P4 are",
+ "from": "the empty graph, but where a part names other starts",
+ "there": "the first sweep at which the graph has the law's lowest energy (-4 a node). Each such graph's energy is counted again from its links, and its pieces are read by research/closed_sheets.py",
+ "stands_on_it": "the share of the sweeps after that, for as many sweeps again as it took to get there, that the graph spends on the lowest energy: the mean over the seeds. Of a changing temperature the same, while it goes on changing",
+ "serves": "a temperature or profile serves where nine seeds in ten or more come there in the sweeps given and stand on it nine tenths of the time or more",
+ "fast": "how many sweeps the slowest quarter of the seeds need, their geometric mean: what the dex compares laws by (research/edges_of_a_law.py, SLOWEST). The middle seed, nine seeds in ten and the geometric mean of all are told beside it",
+ "cut": "a seed not there in the sweeps given counts as as long as it ran, never as there",
+ "stays": [
+  {
+   "n": 64,
+   "start": "square",
+   "betas": [
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9,
+    3.0,
+    3.1,
+    3.25,
+    3.5,
+    4.0
+   ],
+   "seeds": 12,
+   "sweeps": 30000000.0
+  },
+  {
+   "n": 256,
+   "start": "square",
+   "betas": [
+    3.0,
+    3.1,
+    3.2,
+    3.3,
+    3.4,
+    3.5,
+    3.75,
+    4.0,
+    4.5
+   ],
+   "seeds": 6,
+   "sweeps": 400000000.0
+  }
+ ],
+ "map": [
+  {
+   "n": 64,
+   "seeds": 400,
+   "longest": 17000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 3.0
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.1
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.2
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.3
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.4
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.5
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.6
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.75
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.0
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "seeds": 300,
+   "longest": 17000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 3.25
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.25
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.5
+    },
+    {
+     "shape": "steady",
+     "to_beta": 5.0
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "seeds": 200,
+   "longest": 17000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 2.9
+    },
+    {
+     "shape": "steady",
+     "to_beta": 5.5
+    },
+    {
+     "shape": "steady",
+     "to_beta": 6.0
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "seeds": 100,
+   "longest": 100000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 2.75
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "seeds": 24,
+   "longest": 30000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 2.5
+    }
+   ]
+  },
+  {
+   "n": 256,
+   "seeds": 32,
+   "longest": 20000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 4.0
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.25
+    },
+    {
+     "shape": "steady",
+     "to_beta": 3.75
+    },
+    {
+     "shape": "steady",
+     "to_beta": 4.5
+    }
+   ]
+  },
+  {
+   "n": 256,
+   "seeds": 8,
+   "longest": 1500000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 3.5
+    }
+   ]
+  },
+  {
+   "n": 256,
+   "seeds": 24,
+   "longest": 20000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 5.0
+    },
+    {
+     "shape": "steady",
+     "to_beta": 5.5
+    }
+   ]
+  },
+  {
+   "n": 256,
+   "seeds": 6,
+   "longest": 1000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 3.25
+    }
+   ]
+  },
+  {
+   "n": 256,
+   "seeds": 12,
+   "longest": 20000000000.0,
+   "profiles": [
+    {
+     "shape": "steady",
+     "to_beta": 6.0
+    }
+   ]
+  }
+ ],
+ "search": {
+  "64": {
+   "walk": {
+    "seeds": 24,
+    "more": 72
+   },
+   "late": 6.0,
+   "profiles": {
+    "rungs": [
+     [
+      60,
+      16
+     ],
+     [
+      20,
+      48
+     ],
+     [
+      5,
+      160
+     ]
+    ]
+   },
+   "sure": {
+    "seeds": 1000
+   }
+  },
+  "256": {
+   "walk": {
+    "seeds": 16,
+    "more": 32
+   },
+   "late": 6.0,
+   "profiles": {
+    "rungs": [
+     [
+      12,
+      8
+     ],
+     [
+      4,
+      24
+     ],
+     [
+      2,
+      48
+     ]
+    ]
+   },
+   "sure": {
+    "seeds": 60
+   }
+  },
+  "words": "the routine of research/temperature_search.py, begun on the map's rows, so no run of the map is made twice. At N=256 the first six of twelve profiles are the best six of N=64, in units of the best steady temperature and of the time it needs; six are drawn. What it says rests on fresh seeds alone, run by no part before"
+ },
+ "rule": "a changing temperature is taken for a law's profile only where, on fresh seeds, it serves, its slowest quarter needs 1.1 times fewer sweeps than the best steady temperature's or better, and over all pairs of its seeds and the steady one's its own come sooner more than 20,000 shuffles would give by chance (p below 0.05). Otherwise the best steady temperature is the profile: it is the simpler, and says the same at any length",
+ "bottom": "the best steady temperature is told twice: the one of the grid with the least slowest quarter among those that serve, and the bottom of a curve through the five values round it, with the 90% interval of 2,000 draws of the seeds",
+ "predictions": {
+  "T1": "at N=64 the best steady beta lies below 4, the law as drawn, and its slowest quarter needs at least 1.5 times fewer sweeps",
+  "T2": "the best steady beta is higher (colder) at N=256 than at N=64",
+  "T3": "on the hot side the final form is lost: at N=64 a sheet put there stands on it for less than nine tenths of the time at beta 2.75 and hotter, and at N=256 the beta below which it is lost is higher than at N=64",
+  "P1": "at N=64 the best changing temperature is not taken by the rule: once the graph is nearly a sheet, what it waits for is one rare step, and a steady temperature waits for that as well as any",
+  "P2": "at N=256 neither",
+  "P3": "of the 60 profiles at N=64, those that begin warmer than they end have a lower geometric mean than those that begin colder, by the middle of each kind",
+  "P4": "the best changing temperature at N=64 spends most of its time within a tenth of the best steady beta"
+ },
+ "error": "with 400 seeds a geometric mean is known to about 1 in 10 at this spread (the logarithm's deviation is 0.9 to 1.4), with 32 to about 1 in 3, with 1,000 against 1,000 a difference of 1.1 times is seen, with 60 against 60 one of about 1.6 times: at N=256 a smaller gain cannot be shown here, and is said not to be shown, not to be absent",
+ "not_told_by_it": "any other law; any size above 256, though how the bottom moves from 64 to 256 is told; the seconds a run takes, which are reported beside its sweeps and depend on the engine",
+ "amended": "once, still before any seed below was run: at N=256 no run is longer than 2 x 10^10 sweeps (it was up to 2 x 10^11 for the coldest) and a sheet put there is watched for 4 x 10^8 sweeps (it was 10^9), to spare time. Three more seeds were seen at beta 4 (1.4 to 3.1 hundred million) and three at 5 (one there at 8, two still 4 above the lowest energy after 360) on keys that no run below has"
+}
