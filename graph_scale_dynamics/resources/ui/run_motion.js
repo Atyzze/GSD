@@ -38,6 +38,12 @@
     for (let at = 0; at < off.length; at += 2) links.delete(linkOf(off[at], off[at + 1]));
     for (let at = 0; at < on.length; at += 2) { const link = linkOf(on[at], on[at + 1]); if (!links.has(link)) links.set(link, born); }
   }
+  function largestOf(n, links) {
+    const up = Int32Array.from({ length: n }, (_v, at) => at), size = new Int32Array(n).fill(1), top = (at) => { while (up[at] !== at) { up[at] = up[up[at]]; at = up[at]; } return at; }; let most = Math.min(1, n);
+    for (const link of links.keys()) { const a = top(Math.floor(link / WIDE)), b = top(link % WIDE); if (a !== b) { up[a] = b; size[b] += size[a]; most = Math.max(most, size[b]); } }
+    return most;
+  }
+  const counted = (frame, n, links) => Object.assign(frame, { degree: 2 * links.size / n, largest: largestOf(n, links) / n });
   function linksAfter(frames, count = frames.length) { const links = new Map(); for (let at = 0; at < count; at += 1) applied(frames[at], links, 0); return links; }
   const linksOf = (graph) => new Map(graph.edges.map(([a, b]) => [linkOf(a, b), 0]));
 
@@ -138,16 +144,16 @@
     get share() { return this.end > 0 ? between(this.at < 0 ? 0 : this.at >= this.end ? 1 : this.time / this.seconds, 0, 1) : 1; }
 
     show(run, frames, whole, n, degree) {
-      const same = this.run === run && this.n === n && this.frames.length > 0, stood = same ? this.frames[Math.max(0, this.at)] : null, ended = same && this.at === this.end;
+      const same = this.run === run && this.n === n && this.frames.length > 0, stood = same ? this.frames[Math.max(0, this.at)] : null, ended = same && this.at === this.end, still = same && this.whole.size === whole.size && [...whole.keys()].every((link) => this.whole.has(link));
       Object.assign(this, { run, n, degree, frames, whole });
       const sign = `${n}/${frames[this.end].sweeps}/${this.whole.size}`;
-      if (this.sign !== sign || !same) { this.goal = new Laid(n, this.whole, same ? this.goal : null); this.sign = sign; }
+      this.sign = sign; if (!still) this.goal = new Laid(n, this.whole, same ? this.goal : null);
       if (!same) { Object.assign(this, { place: new Float32Array(3 * n), force: new Float32Array(3 * n), X: new Float32Array(n), Y: new Float32Array(n), Z: new Float32Array(n), scale: 0 }); this.again(); if (calm() || frames.length < 3) this.stands(); return; }
       if (calm() || frames.length < 3) { this.stands(); return; }
       if (this.at < 0) return;
       let to = this.at;
       if (frames[to] !== stood) {
-        to = Math.max(0, frames.findLastIndex((frame) => frame.sweeps <= stood.sweeps));
+        to = ended ? this.end : Math.max(0, frames.findLastIndex((frame) => frame.sweeps <= stood.sweeps));
         const held = linksAfter(frames, to + 1); for (const link of this.links.keys()) if (!held.has(link)) this.links.delete(link); for (const link of held.keys()) if (!this.links.has(link)) this.links.set(link, performance.now());
       }
       Object.assign(this, { at: to, time: to / Math.max(1, this.end) * this.seconds, resting: ended && to === this.end ? this.resting : 0, changed: true });
@@ -238,40 +244,126 @@
 
   const short = (v) => v >= 1e9 ? `${+(v / 1e9).toPrecision(3)}G` : v >= 1e6 ? `${+(v / 1e6).toPrecision(3)}M` : v >= 1e3 ? `${+(v / 1e3).toPrecision(3)}k` : String(+(+v).toPrecision(2));
   const swept = (v) => v < 10 ? v.toFixed(1) : Math.floor(v).toLocaleString('en-US');
+  const percent = (v) => !v ? '0%' : v >= 0.01 ? `${+(100 * v).toPrecision(3)}%` : v >= 0.99e-6 ? `${+(100 * v).toPrecision(2)}%` : `${(100 * v).toExponential(1).replace('.0e', 'e')}%`;
+
+  const FROM = 0.05, SIDE = 8, PLOT = { top: 6, foot: 146, band: 154, tall: 186 };
+  const LINES = [['energy', 'energy a node', '#e7eff1', '', (v) => v.toFixed(4)], ['degree', 'mean degree', '#4dd9bf', '', (v) => v.toFixed(3)], ['largest', 'largest piece', '#ffb340', '', percent],
+    ['add', '+ new links', '#199e70', '', percent], ['swap', '\u21c4 swaps', '#3987e5', '1.5 3', percent], ['delete', '\u2212 cuts', '#d95926', '7 4', percent]];
+  const KINDS_OF_MOVES = ['add', 'swap', 'delete'];
+  const inOrder = (points) => points.filter(([, v]) => v != null).sort((a, b) => a[0] - b[0]);
+
+  function linesOf(curves, frames) {
+    const c = curves || {}, at = c.sweeps || [], given = (values) => (values || []).map((v, k) => [at[k], v]), seen = (name) => frames.map((frame) => [frame.sweeps, frame[name]]);
+    const filmed = frames.filter((frame) => !frame.saved), until = filmed.length ? filmed[filmed.length - 1].sweeps : -1;
+    return { energy: inOrder([...given(c.h), ...seen('energy')]), degree: inOrder([...given(c.mean_degree), ...seen('degree')]), largest: inOrder([...given(c.largest).filter(([sweeps]) => sweeps > until), ...seen('largest')]),
+      taken: given(c.taken), ...Object.fromEntries(KINDS_OF_MOVES.map((kind) => [kind, given(c[`taken_${kind}`])])) };
+  }
+  function scalesOf(lines, lowest) {
+    const energies = lines.energy.map(([, v]) => v), least = Math.min(...energies), late = energies.slice(-Math.max(2, Math.ceil(energies.length / 6))), under = lowest != null ? lowest : least - Math.max(1e-3, 0.05 * (Math.max(...late) - least));
+    const apart = energies.map((v) => v - under).filter((v) => v > 1e-7), near = apart.length ? Math.min(...apart) : 1, far = Math.max(near * 10, ...apart) * 1.15, low = Math.log10(Math.max(1e-6, 10 ** Math.floor(Math.log10(near) - 0.15))), high = Math.log10(far);
+    const most = Math.max(1e-9, ...lines.degree.map(([, v]) => v)), shares = KINDS_OF_MOVES.flatMap((kind) => lines[kind].map(([, v]) => v)).filter((v) => v > 0), decades = shares.length ? Math.max(1, Math.floor(-Math.log10(Math.min(...shares))) + 1) : 1, ofMoves = (v) => 1 + Math.log10(v) / decades;
+    return { most, decades, under, energy: (v) => (Math.log10(Math.max(10 ** low, v - under)) - low) / (high - low), degree: (v) => v / most, largest: (v) => v, add: ofMoves, swap: ofMoves, delete: ofMoves };
+  }
+  const lastAt = (points, sweeps) => { let low = 0, high = points.length; while (low < high) { const at = (low + high) >> 1; if (points[at][0] <= sweeps + 1e-9) low = at + 1; else high = at; } for (let at = low - 1; at >= 0; at -= 1) if (points[at][1] != null) return points[at][1]; return null; };
+  const nearestTo = (frames, sweeps) => { const far = (frame) => Math.abs(Math.log(Math.max(FROM, frame.sweeps)) - Math.log(Math.max(FROM, sweeps))); let best = 0; frames.forEach((frame, at) => { if (far(frame) < far(frames[best])) best = at; }); return best; };
+
+  class Plot {
+    constructor(host, { lowest = null, goes = null, looks = () => {} } = {}) {
+      const cell = ([name, words, colour, dash]) => `<span data-plot-line="${name}"><svg viewBox="0 0 22 8" aria-hidden="true"><path d="M0 4H22" stroke="${colour}" stroke-width="2" stroke-dasharray="${dash}"/></svg>${words} <b></b></span>`;
+      host.innerHTML = `<div class="plot-top">${goes ? '<button type="button" class="motion-play"></button>' : ''}<div class="plot-key"><div>${LINES.slice(0, 3).map(cell).join('')}</div><div class="plot-moves"><span data-plot-line="taken">moves taken <b></b></span>${LINES.slice(3).map(cell).join('')}</div></div></div><svg class="motion-line"${goes ? ' role="slider" tabindex="0" aria-label="the moment that is shown, on the lines of its run: press or drag to go to another"' : ' role="img" aria-label="the lines of this run over its sweeps"'}></svg><p class="plot-said"></p>`;
+      Object.assign(this, { host, lowest, goes, looks, svg: host.querySelector('.motion-line'), said: host.querySelector('.plot-said'), cells: Object.fromEntries([...host.querySelectorAll('[data-plot-line]')].map((one) => [one.dataset.plotLine, one.querySelector('b')])), lines: null, looked: null, stood: null, held: false });
+      const at = (event) => this.sweepsAt(event.clientX - this.svg.getBoundingClientRect().left);
+      this.svg.addEventListener('pointerdown', (event) => { if (!goes || !this.lines) return; this.held = true; this.svg.setPointerCapture(event.pointerId); this.looksAt(null); goes(at(event)); });
+      this.svg.addEventListener('pointermove', (event) => { if (!this.lines) return; if (this.held) goes(at(event)); else if (event.pointerType !== 'touch') { this.looksAt(at(event)); looks(this.looked); } });
+      for (const kind of ['pointerup', 'pointercancel']) this.svg.addEventListener(kind, () => { this.held = false; });
+      this.svg.addEventListener('pointerleave', () => { if (this.looked != null) { this.looksAt(null); looks(null); } });
+      new ResizeObserver(() => { if (this.lines && this.wide !== this.room()) this.drawn(); }).observe(this.svg);
+    }
+    get counts() { return KINDS_OF_MOVES.some((kind) => this.lines[kind].some(([, v]) => v != null)); }
+    room() { return Math.max(200, Math.round(this.svg.clientWidth)); }
+    of(curves, frames = []) {
+      Object.assign(this, { frames, lines: linesOf(curves, frames) });
+      const all = Object.values(this.lines).flat(); this.host.hidden = !all.length; if (!all.length) { this.lines = null; return; }
+      this.end = Math.max(1, ...all.map(([sweeps]) => sweeps)); this.scales = scalesOf(this.lines, this.lowest); this.host.querySelector('.plot-moves').hidden = !this.counts; this.drawn();
+    }
+    x(sweeps) { const low = Math.log10(FROM), high = Math.log10(this.end); return SIDE + (this.wide - 2 * SIDE) * (Math.log10(between(sweeps, FROM, this.end)) - low) / (high - low); }
+    sweepsAt(x) { const low = Math.log10(FROM), high = Math.log10(this.end); return 10 ** (low + between((x - SIDE) / Math.max(1, this.wide - 2 * SIDE), 0, 1) * (high - low)); }
+    drawn() {
+      this.wide = this.room(); const { wide, frames, lines, scales } = this, { top, foot, band, tall } = PLOT, y = (share) => (foot - between(share, 0, 1) * (foot - top)).toFixed(1), out = [];
+      for (let power = 0, before = -99; 10 ** power <= this.end; power += 1) { const x = this.x(10 ** power), said = x - before > 44 && x < wide - 14; out.push(`<path class="plot-grid" d="M${x.toFixed(1)} ${top}V${foot}"/>${said ? `<text x="${x.toFixed(1)}" y="${tall - 6}" text-anchor="middle">${short(10 ** power)}</text>` : ''}`); if (said) before = x; }
+      out.push(`<path class="plot-grid" d="M${SIDE} ${top}H${wide - SIDE}M${SIDE} ${foot}H${wide - SIDE}"/>`);
+      for (const [name, , colour, dash] of [...LINES.slice(3), ...LINES.slice(0, 3).reverse()]) {
+        const parts = [], counts = KINDS_OF_MOVES.includes(name); let part = []; for (const [sweeps, v] of lines[name]) { if (v == null || (counts && !v)) { if (part.length) parts.push(part); part = []; } else part.push(`${this.x(sweeps).toFixed(1)},${y(scales[name](v))}`); } if (part.length) parts.push(part);
+        out.push(`<g data-plot-drawn="${name}">${parts.map((points) => points.length < 2 ? `<circle cx="${points[0].split(',')[0]}" cy="${points[0].split(',')[1]}" r="1.2" fill="${colour}"/>` : `<polyline points="${points.join(' ')}" fill="none" stroke="${colour}" stroke-width="${counts ? 1.5 : 1.8}" stroke-dasharray="${dash}" stroke-linejoin="round"/>`).join('')}</g>`);
+      }
+      for (let at = 0, from = 0; at < frames.length; at += 1) {
+        const next = frames[at + 1], jumps = next && next.saved && next.sweeps > 1.12 * Math.max(1, frames[at].sweeps); if (next && next.name === frames[from].name && !jumps) continue;
+        const left = this.x(frames[from].sweeps), right = this.x(next && !jumps ? next.sweeps : frames[at].sweeps); out.push(`<rect x="${Math.min(left, wide - SIDE - 2).toFixed(1)}" y="${band}" width="${Math.max(2, right - left).toFixed(1)}" height="7" fill="${css(colourOf(frames[from].name))}"><title>from sweep ${swept(frames[from].sweeps)}: ${frames[from].name}</title></rect>`); from = at + 1;
+      }
+      this.svg.setAttribute('viewBox', `0 0 ${wide} ${tall}`); this.svg.innerHTML = `${out.join('')}<path class="plot-look" d="M0 ${top}V${band + 9}" visibility="hidden"/>${this.goes ? `<g class="motion-at"><path d="M0 ${top - 4}V${band + 9}"/><circle r="5" cy="${band + 3.5}"/></g>` : ''}`;
+      Object.assign(this, { mark: this.svg.querySelector('.motion-at'), guide: this.svg.querySelector('.plot-look') });
+      this.said.textContent = `Across: sweeps, by powers of ten. Each line has its own scale: the energy ${this.lowest == null ? 'opens up towards its least' : 'touches the foot only at the lowest any graph has'}, mean degree goes to ${scales.most.toFixed(2)}, the largest piece to all nodes${this.counts ? `, moves taken from ${percent(10 ** -scales.decades)} to 100% by powers of ten, with a gap where none was taken` : ''}.`;
+      this.stands(this.stood); this.looksAt(this.looked);
+    }
+    stands(sweeps, x = null) { this.stood = sweeps; if (this.mark) this.mark.setAttribute('transform', `translate(${(x == null ? this.x(sweeps == null ? this.end : sweeps) : x).toFixed(1)} 0)`); }
+    looksAt(sweeps) { this.looked = sweeps; if (!this.guide) return; this.guide.setAttribute('visibility', sweeps == null ? 'hidden' : 'visible'); if (sweeps != null) this.guide.setAttribute('transform', `translate(${this.x(sweeps).toFixed(1)} 0)`); this.tells(); }
+    tells() {
+      if (!this.lines) return; const sweeps = this.looked != null ? this.looked : this.stood != null ? this.stood : this.end;
+      for (const [name, show] of [...LINES.map((line) => [line[0], line[4]]), ['taken', percent]]) { const v = lastAt(this.lines[name], sweeps), words = v == null ? '\u2013' : show(v).replace('-', '\u2212'); if (this.cells[name].textContent !== words) this.cells[name].textContent = words; }
+    }
+  }
+
+  function firstRise(frames) {
+    const half = frames.findIndex((frame) => frame.largest >= 0.5); if (half < 1) return [];
+    const low = frames.slice(0, half).findLastIndex((frame) => frame.largest <= 0.05), whole = frames.findIndex((frame, at) => at >= half && (frame.largest >= 0.995 || frame.sweeps > 10 * frames[half].sweeps));
+    return frames.slice(Math.max(0, low - 1), whole < 0 ? frames.length : whole + 1);
+  }
+  function evenTicks(low, high) { const step = 10 ** Math.floor(Math.log10((high - low) / 4 || 1)), by = [1, 2, 5, 10].map((k) => k * step).find((k) => (high - low) / k <= 8) || step, out = []; for (let v = Math.ceil(low / by) * by; v <= high + 1e-9; v += by) out.push(+v.toPrecision(8)); return out; }
+
+  class Rise {
+    constructor(host, goes) { Object.assign(this, { host, goes, frames: [] }); host.addEventListener('pointerdown', (event) => { const svg = event.target.closest('svg'); if (!svg || !this.frames.length) return; const box = svg.getBoundingClientRect(); goes(this.sweepsAt((event.clientX - box.left) / box.width * 560)); }); }
+    x(sweeps) { const low = this.frames[0].sweeps, high = this.frames[this.frames.length - 1].sweeps; return 48 + (sweeps - low) / Math.max(1e-9, high - low) * 498; }
+    sweepsAt(x) { const low = this.frames[0].sweeps, high = this.frames[this.frames.length - 1].sweeps; return between(low + (x - 48) / 498 * (high - low), low, high); }
+    of(frames) {
+      const found = firstRise(frames), sign = found.map((frame) => `${frame.sweeps}:${frame.largest}`).join(); if (this.sign === sign) return; Object.assign(this, { sign, frames: found, mark: null }); if (!found.length) { this.host.innerHTML = ''; return; }
+      const y = (share) => (150 - 118 * share).toFixed(1), first = found[0], last = found[found.length - 1], at = found.map((frame) => [this.x(frame.sweeps).toFixed(1), y(frame.largest)]);
+      const grid = [0, 0.5, 1].map((share) => `<path class="plot-grid" d="M48 ${y(share)}H546"/><text x="42" y="${+y(share) + 4}" text-anchor="end">${100 * share}%</text>`).join('') + evenTicks(first.sweeps, last.sweeps).map((v) => `<path class="plot-grid" d="M${this.x(v).toFixed(1)} 32V150"/><text x="${this.x(v).toFixed(1)}" y="168" text-anchor="middle">${v}</text>`).join('');
+      this.host.innerHTML = `<svg class="run-rise" viewBox="0 0 560 176" role="img" aria-label="how the largest piece first formed, from sweep ${swept(first.sweeps)} to ${swept(last.sweeps)}"><text class="rise-name" x="10" y="17">the largest piece as it first forms</text><text class="rise-now" x="546" y="17" text-anchor="end"></text>${grid}<polyline points="${at.map((one) => one.join()).join(' ')}" fill="none" stroke="#ffb340" stroke-width="1.8" stroke-linejoin="round"/>${at.map(([cx, cy], k) => `<circle cx="${cx}" cy="${cy}" r="2.6" fill="#ffb340" data-rise="${found[k].sweeps}"><title>sweep ${found[k].sweeps.toFixed(2)}: ${percent(found[k].largest)} of the nodes, mean degree ${found[k].degree.toFixed(2)}</title></circle>`).join('')}<path class="rise-at" d="M0 26V150"/></svg><p class="plot-said">Across: sweeps ${first.sweeps.toFixed(1)} to ${last.sweeps.toFixed(1)}, evenly spaced, so the rise the plot has to squeeze is seen at its own pace. A dot for each graph the film holds.</p>`;
+      this.mark = this.host.querySelector('.rise-at'); this.now = this.host.querySelector('.rise-now');
+    }
+    stands(sweeps, told) {
+      if (!this.mark) return; const inside = sweeps >= this.frames[0].sweeps && sweeps <= this.frames[this.frames.length - 1].sweeps, words = inside ? `${percent(told.largest)} at sweep ${swept(told.sweeps)}` : 'share of all nodes';
+      this.mark.setAttribute('visibility', inside ? 'visible' : 'hidden'); if (inside) this.mark.setAttribute('transform', `translate(${this.x(sweeps).toFixed(1)} 0)`); if (this.now.textContent !== words) this.now.textContent = words;
+    }
+  }
 
   class View {
-    constructor(host, { lowest = null } = {}) {
-      host.innerHTML = '<div class="motion-stage"><canvas role="img" aria-label="how the graph of this run came to be, turning: drag to turn it yourself"></canvas><div class="motion-now"></div></div><div class="motion-ways"><button type="button" class="motion-play"></button><svg class="motion-line" role="slider" tabindex="0" aria-label="the moment that is shown: press or drag to go to another"></svg></div><p class="motion-said"></p>';
-      Object.assign(this, { host, lowest, reel: null, made: [], links: new Map(), graph: null, shown: '', rows: '', readAt: 0, line: host.querySelector('.motion-line'), now: host.querySelector('.motion-now'), said: host.querySelector('.motion-said'), press: host.querySelector('.motion-play') });
+    constructor(host, { lowest = null, rise = null, looks } = {}) {
+      host.innerHTML = '<div class="motion-stage"><canvas role="img" aria-label="how the graph of this run came to be, turning: drag to turn it yourself"></canvas><div class="motion-now"></div></div><div class="motion-ways"></div><p class="motion-said"></p>';
+      const goes = (sweeps) => { if (!this.frames) return; this.plays(false); this.player.seek(this.frames.length < 2 ? 1 : nearestTo(this.frames, sweeps) / (this.frames.length - 1)); };
+      this.plot = new Plot(host.querySelector('.motion-ways'), { lowest, goes, looks }); this.rise = rise && new Rise(rise, goes);
+      Object.assign(this, { host, lowest, reel: null, made: [], links: new Map(), graph: null, curves: null, shown: '', rows: '', readAt: 0, line: this.plot.svg, now: host.querySelector('.motion-now'), said: host.querySelector('.motion-said'), press: host.querySelector('.motion-play') });
       this.player = new Player(host.querySelector('canvas'), () => this.tick());
       this.press.onclick = () => this.plays(!this.player.playing);
-      this.plays(true); this.dragged();
-      new ResizeObserver(() => { if (this.frames) this.lined(); }).observe(this.line);
-    }
-    plays(on) { this.player.playing = on; this.press.textContent = on ? '\u275a\u275a' : '\u25b6'; this.press.title = on ? 'hold it here' : 'let it run'; this.press.setAttribute('aria-label', this.press.title); }
-    dragged() {
-      let held = false;
-      const to = (event) => { const box = this.line.getBoundingClientRect(); this.plays(false); this.player.seek((event.clientX - box.left - 8) / Math.max(1, box.width - 16)); };
-      this.line.addEventListener('pointerdown', (event) => { held = true; this.line.setPointerCapture(event.pointerId); to(event); });
-      this.line.addEventListener('pointermove', (event) => { if (held) to(event); });
-      for (const kind of ['pointerup', 'pointercancel']) this.line.addEventListener(kind, () => { held = false; });
+      this.plays(true);
       this.line.addEventListener('keydown', (event) => { const by = { ArrowLeft: -0.02, ArrowRight: 0.02 }[event.key]; if (!by) return; event.preventDefault(); this.plays(false); this.player.seek(this.player.share + by); });
     }
+    plays(on) { this.player.playing = on; this.press.textContent = on ? '\u275a\u275a' : '\u25b6'; this.press.title = on ? 'hold it here' : 'let it run'; this.press.setAttribute('aria-label', this.press.title); }
     complete(over) { const f = this.found; return !!f && (f.state === 'whole' || f.state === 'refused') && (over ? !!f.ended : !!this.graph && Math.abs(f.goal - this.graph.sweeps) < 1e-6); }
     get held() { return { reel: this.reel, count: this.made.length }; }
     way(found) {
       if (found.reel && found.reel !== this.reel) Object.assign(this, { reel: found.reel, made: [], links: new Map() });
       if (found.state === 'refused') Object.assign(this, { made: [], links: new Map() });
-      else if (found.count && found.from === this.made.length) for (const frame of framesOf(unpacked(found.frames))) { this.made.push(frame); applied(frame, this.links, 0); }
+      else if (found.count && found.from === this.made.length) for (const frame of framesOf(unpacked(found.frames))) { this.made.push(frame); applied(frame, this.links, 0); counted(frame, this.n, this.links); }
       this.found = found; this.drawn();
     }
-    saved(graph) { this.graph = graph && graph.edges ? graph : null; this.drawn(); }
+    saved(graph, curves = null) { const moved = JSON.stringify(curves) !== JSON.stringify(this.curves); Object.assign(this, { graph: graph && graph.edges ? graph : null, curves }); if (!this.drawn() && moved && this.frames) this.lined(); }
     drawn() {
-      const { graph, made } = this, sign = `${this.reel}/${made.length}/${graph ? graph.drawn : ''}`; if (this.shown === sign || (!made.length && !graph)) { this.told(); return; }
+      const { graph, made } = this, sign = `${this.reel}/${made.length}/${graph ? `${graph.drawn}/${graph.sweeps}` : ''}`; if (this.shown === sign || (!made.length && !graph)) { this.told(); return false; }
       this.shown = sign;
       const before = graph ? made.filter((frame) => frame.sweeps < graph.sweeps - 1e-9) : made, links = before.length === made.length ? this.links : linksAfter(before), whole = graph ? linksOf(graph) : new Map(links);
-      this.frames = graph ? [...before, lastFrame(links, whole, graph)] : before;
-      this.player.show(made.length ? this.reel : 'saved', this.frames, whole, this.n, this.degree); this.lined(); this.told();
+      this.frames = graph ? [...before, { ...counted(lastFrame(links, whole, graph), this.n, whole), saved: true }] : before;
+      this.player.show(made.length ? this.reel : 'saved', this.frames, whole, this.n, this.degree); this.lined(); this.told(); return true;
     }
     of(n, degree) { this.n = n; this.degree = degree; return this; }
     told() {
@@ -279,21 +371,17 @@
         : !last ? 'Its way here is being filled in, from its first move on.' : `Filled in up to sweep ${swept(last)} of ${swept(goal)}${this.graph ? ': from there it jumps to the last graph, for now' : ' so far'}.`;
       if (this.said.textContent !== words) this.said.textContent = words;
     }
-    lined() {
-      const { frames, line } = this, wide = Math.max(200, line.clientWidth), end = Math.max(1, frames.length - 1), x = (at) => 8 + (wide - 16) * at / end, out = [];
-      for (let at = 0, from = 0; at < frames.length; at += 1) if (at + 1 === frames.length || frames[at + 1].name !== frames[from].name) { out.push(`<rect x="${x(from).toFixed(1)}" y="7" width="${Math.max(2, x(Math.min(end, at + 1)) - x(from)).toFixed(1)}" height="7" fill="${css(colourOf(frames[from].name))}"><title>from sweep ${swept(frames[from].sweeps)}: ${frames[from].name}</title></rect>`); from = at + 1; }
-      for (let power = 0, before = -99; power < 16; power += 1) { const at = frames.findIndex((frame) => frame.sweeps >= 10 ** power); if (at < 0) break; if (x(at) - before > 44 && x(at) < wide - 12) { before = x(at); out.push(`<text x="${x(at).toFixed(1)}" y="28" text-anchor="middle">${short(10 ** power)}</text>`); } }
-      line.setAttribute('viewBox', `0 0 ${wide} 32`); line.innerHTML = `${out.join('')}<g class="motion-at"><path d="M0 2V19"/><circle r="5" cy="10.5"/></g>`; this.mark = line.querySelector('.motion-at'); this.wide = wide;
-    }
+    lined() { this.plot.of(this.curves, this.frames); if (this.rise) this.rise.of(this.frames); }
+    get sweeps() { const { frames, player } = this, at = between(player.share * player.end, 0, frames.length - 1), from = frames[Math.floor(at)], to = frames[Math.ceil(at)]; return player.at >= player.end ? frames[frames.length - 1].sweeps : Math.max(FROM, from.sweeps) ** (1 - at % 1) * Math.max(FROM, to.sweeps) ** (at % 1); }
     tick() {
-      const { player } = this, now = performance.now(), told = player.told; if (!told || !this.mark) return;
-      this.mark.setAttribute('transform', `translate(${(8 + (this.wide - 16) * player.share).toFixed(1)} 0)`);
-      if (now - this.readAt < 90 && !calm()) return; this.readAt = now;
+      const { player } = this, now = performance.now(), told = player.told; if (!told || !this.plot.mark) return;
+      this.plot.stands(told.sweeps, this.plot.x(this.sweeps)); if (this.rise) this.rise.stands(this.sweeps, told);
+      if (now - this.readAt < 90 && !calm()) return; this.readAt = now; this.plot.tells();
       const above = this.lowest == null ? null : Math.max(0, told.energy - this.lowest), rows = [`<b>sweep ${swept(told.sweeps)}</b>`, above == null ? `energy a node ${told.energy.toFixed(3)}` : above < 5e-7 ? 'at the lowest energy' : `${above.toFixed(above < 0.1 ? 4 : 2)} a node above the lowest`];
       if (this.degree != null) rows.push(`<i style="background:${css(colourOf(told.name))}"></i>${told.name}${told.name === OPEN ? '' : `, ${Math.floor(100 * told.right)}% right`}`);
       const html = rows.map((row) => `<span>${row}</span>`).join(''); if (this.rows !== html) { this.rows = html; this.now.innerHTML = html; }
       this.line.setAttribute('aria-valuenow', Math.round(100 * player.share)); this.line.setAttribute('aria-valuetext', `sweep ${swept(told.sweeps)}`);
     }
   }
-  window.GSD_MOTION = { View, framesOf, unpacked, linksAfter, kindOf };
+  window.GSD_MOTION = { View, Plot, framesOf, unpacked, linksAfter, kindOf, largestOf, firstRise };
 })();

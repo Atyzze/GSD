@@ -20,6 +20,7 @@ KEPT_STATES = 6
 WAITS, RUNS_NOW, PAUSED, SAVING, ENDED, OVER = "waiting", "running", "paused", "saving", "ended", "over"
 STOP, START, TO_THE_FRONT = "stop", "start", "to_the_front"
 PRESS_AT = {RUNS_NOW: STOP, SAVING: START, PAUSED: START, ENDED: START, WAITS: TO_THE_FRONT}
+MOVE_KINDS = ("add", "swap", "delete")
 DRAWING = "its graph is being drawn: a minute or two at 65,536 nodes"
 SAID = (f"a run under way as it was last saved: to {motion.LARGEST:,} nodes the way its graph came there (operations/run_motion.py), above that a still picture of it laid out by the distances to some of its nodes (research/far_layout.py), its energy, links, largest piece and share of moves taken over its sweeps, how far its energy stands above the lowest any graph has under its law where that is known, "
         "and whether its graph is a closed sheet already (research/closed_sheets.py). A run saves itself at the end of each stretch, each twice as long as the one before, and whenever it is paused or stopped. At each such end it decides: it finishes if it has settled as often "
@@ -115,12 +116,12 @@ def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[st
     for point in trajectory:
         sweeps = (int(point["move"]) + 1) / n
         largest = float(point["largest_component"]) / n if "largest_component" in point else largest
-        moves, taken = (sum(int(point.get(f"{side}_{kind}") or 0) for kind in ("add", "delete", "swap")) for side in ("proposed", "accepted"))
-        rows.append((sweeps, float(point["energy"]) / n, float(point["mean_degree"]), largest, moves, taken))
+        tried = {kind: tuple(int(point.get(f"{side}_{kind}") or 0) for side in ("proposed", "accepted")) for kind in MOVE_KINDS}
+        rows.append((sweeps, float(point["energy"]) / n, float(point["mean_degree"]), largest, {"taken": tuple(map(sum, zip(*tried.values(), strict=True))), **{f"taken_{kind}": counted for kind, counted in tried.items()}}))
     if not rows:
         return {}
     if saved is not None and saved["moves"] / n > rows[-1][0]:
-        rows.append((saved["moves"] / n, saved["energy"] / n, 2.0 * len(saved["edges"]) / n, largest, 0, 0))
+        rows.append((saved["moves"] / n, saved["energy"] / n, 2.0 * len(saved["edges"]) / n, largest, {}))
     first, last = math.log(max(rows[0][0], 1.0)), math.log(max(rows[-1][0], 1.0))
     wanted = [math.exp(first + (last - first) * step / (POINTS - 1)) for step in range(POINTS)]
     chosen, at = [], 0
@@ -130,14 +131,18 @@ def curves(trajectory: list[dict], n: int, saved: dict | None = None) -> dict[st
         if not chosen or chosen[-1] != at:
             chosen.append(at)
     chosen = sorted({0, *chosen, len(rows) - 1})
-    out: dict[str, list] = {"sweeps": [], "h": [], "mean_degree": [], "largest": [], "taken": []}
+    out: dict[str, list] = {"sweeps": [], "h": [], "mean_degree": [], "largest": [], "taken": [], **{f"taken_{kind}": [] for kind in MOVE_KINDS}}
     for place in chosen:
-        sweeps, h, degree, largest, moves, taken = rows[place]
-        share = None if before is None or moves <= before[0] else (taken - before[1]) / (moves - before[0])
-        before = (moves, taken)
-        for name, value in zip(out, (round(sweeps, 3), round(h, 6), round(degree, 5), None if largest is None else round(largest, 5), share), strict=True):
+        sweeps, h, degree, largest, counted = rows[place]
+        shares = {name: share_taken(counted.get(name), None if before is None else before.get(name)) for name in list(out)[4:]}
+        before = counted
+        for name, value in {"sweeps": round(sweeps, 3), "h": round(h, 6), "mean_degree": round(degree, 5), "largest": None if largest is None else round(largest, 5), **shares}.items():
             out[name].append(value)
     return out
+
+
+def share_taken(now: tuple[int, int] | None, before: tuple[int, int] | None) -> float | None:
+    return None if now is None or before is None or now[0] <= before[0] else (now[1] - before[1]) / (now[0] - before[0])
 
 
 def laid_after(edges, energy: float, n: int, before: dict | None) -> dict:
