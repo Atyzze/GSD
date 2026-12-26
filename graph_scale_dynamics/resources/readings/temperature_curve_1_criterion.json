@@ -1,0 +1,28 @@
+{
+ "contract": "gsd-temperature-curve-criterion-1",
+ "design": "graph_scale_dynamics/resources/readings/temperature_curve_1_design.json",
+ "written": "2026-12-26, before any run the study counts. The study's runs have names of their own (research/temperature_curve.py, key_of), which none of the runs below had",
+ "seen_before": [
+  "docs/readings/temperature_1_judged.md: degree 4, best steady beta 3.25 at N=64, 3.56 at 128 and 4.0 at 256 by sweeps, which is 1.02, 1.00 and 1.01 times the curve",
+  "on the way to this design, a few runs each on a sandbox core: degree 4 at N=1,024 on the curve, from nothing, one seed: there after 3.1 x 10^10 sweeps and 6 minutes. Degree 3 at N=64: there in seconds at 0.5 times the curve, none of 4 there in 12 seconds at 0.85 to 2 times. Degree 5 at N=64: sooner at 1.2 and 1.5 times the curve than on it, none there at 0.85 and under"
+ ],
+ "there": "the first graph with the lowest energy any graph can have under the law: -4 a node at degree 4, -3 at degree 3 and -5 at degree 5. Its energy is counted again from its links",
+ "costs": "all the sweeps (or processor seconds) the runs of a temperature spent, those given up too, divided by the runs that came there",
+ "best": "the lowest point of a parabola in the logarithms through the temperatures that cost up to four times the least; its interval from a thousand draws of the runs again",
+ "both_together": "the square root of the two costs multiplied",
+ "bars": {
+  "the curve is good enough": "on it a graph costs at most 1.25 times what it costs at the best temperature, at every size",
+  "the two measures tell the same story": "at every size their best betas lie within 5% of each other, or their intervals meet",
+  "both starts": "at every size the interval of the dense start's cost over the empty one's reaches into 0.8 to 1.25"
+ },
+ "predictions": {
+  "A1": "degree 4: the curve is good enough at all five sizes, by sweeps and by both together",
+  "A2": "degree 4: the line through the best betas by sweeps has a rate between 0.45 and 0.65",
+  "A3": "degree 4: processor time names a colder best than sweeps, by no more than 15%, as a hotter graph makes more changes a sweep and these engines pay for changes",
+  "B1": "degree 3: the curve is not good enough; the best is at 0.75 times it or hotter at every size, and the graphs are separate cubes",
+  "C1": "degree 5: the curve is not good enough at N=64; the best there is 1.1 to 1.6 times colder than it",
+  "D1": "at every degree and size both starts get there, and as soon",
+  "D2": "degree 4: at the curve 18 of the 20 runs or more come there at every size"
+ },
+ "if_it_fails": "where A1 fails the study's own line through the best betas is the new curve, and it is tried on fresh seeds before anything uses it. For degrees 3 and 5 the same line, if one holds"
+}

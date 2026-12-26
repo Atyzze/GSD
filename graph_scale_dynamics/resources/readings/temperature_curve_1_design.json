@@ -1,0 +1,139 @@
+{
+ "contract": "gsd-temperature-curve-design-1",
+ "name": "the temperature curve, tried: babe at five sizes and three wished degrees, from nothing and from a dense graph, at ten temperatures round beta = 0.9 + 0.55 ln N",
+ "question": "Is beta = 0.9 + 0.55 ln N where babe comes soonest to its lowest energy, by sweeps and by processor time alike, at N=64, 128, 256, 512 and 1,024; and does the same curve hold when the law wishes three links a node, or five?",
+ "asked": [
+  "the operator, 2026-12-26 09:57: \"a dedicated study on just the original Babe law [...] use that coupling as a starting base to start from [...] sweep it up and down a little bit and also a lot [...] 10 seats for each temperature, so that we test 10 different temperatures [...] Also repeat the exact same experiment for 1 degree up and 1 degree down [...] the starts are empty and random [...] we want to track CPU time, but also how many sweeps [...] We need both to tell the same story about where the optimal temperature is\"",
+  "the operator, 2026-12-26 10:06: \"don't forget the the random start as well, seeing it condense from high connectivity (keep cap at 32 mean degree!) [...] the key point is to show it works from both directions\""
+ ],
+ "decided": {
+  "curve": "beta = 0.9 + 0.55 ln N, as GSD2 runs it (lab/laws.py, COUPLED) and as docs/readings/temperature_1_judged.md found it: 3.19, 3.57, 3.95, 4.33 and 4.71 at the five sizes",
+  "degrees": "the degree anchor's k is 4, 3 or 5; every other weight and the moves are babe's",
+  "sizes": "64, 128, 256, 512 and 1,024. \"265\" is read as 256",
+  "seeds": "10 at a temperature from each start: 100 from empty and 100 from random at each size and degree, over the ten temperatures. They are numbered from 100: the seeds under it were looked at on the way here",
+  "random": "a random graph at the cap itself, 32 links a node. GSD's own random start of this law has 3.6, which is no dense beginning",
+  "factors": "what the curve's beta is multiplied by: five within 5% of it, and 0.8, 0.9, 1.1, 1.2 and 1.4",
+  "wider": "where the best of a size lies at the end of the temperatures tried, or its neighbours further than 12% away, temperatures are added there until it lies between two that are worse. The ten are always tried",
+  "given_up": "a run is given up at four times what one graph costs at the best temperature so far, once it has made three times its sweeps too, or at twelve times whatever its sweeps; and a temperature none of whose first four runs comes there is left at that",
+  "clock": "one run a core and nothing beside it. A short fixed sum is timed before every stretch of a run, and the processor's time is evened by it, as cores differ",
+  "order": "small sizes first, and of the runs of a size always those that have had the least time"
+ },
+ "law": {
+  "dsl_version": 1,
+  "init": "empty",
+  "terms": [
+   {
+    "op": "degree_anchor",
+    "params": {
+     "k": 4
+    },
+    "coeff": {
+     "c0": 5.0,
+     "scale": "one"
+    }
+   },
+   {
+    "op": "induced_square_count",
+    "params": {},
+    "coeff": {
+     "c0": -6.0,
+     "scale": "one"
+    }
+   },
+   {
+    "op": "square_edge_overlap",
+    "params": {},
+    "coeff": {
+     "c0": 1.0,
+     "scale": "one"
+    }
+   }
+  ],
+  "dynamics": {
+   "kind": "equilibrium",
+   "sweeps": 250,
+   "locality": 0.0,
+   "move_mix": {
+    "add": 0.425,
+    "delete": 0.425,
+    "swap": 0.15
+   },
+   "beta": 4.0
+  }
+ },
+ "curve": {
+  "own": 0.9,
+  "rate": 0.55
+ },
+ "degrees": [
+  4,
+  3,
+  5
+ ],
+ "sizes": [
+  64,
+  128,
+  256,
+  512,
+  1024
+ ],
+ "starts": [
+  "empty",
+  "random"
+ ],
+ "dense": 32.0,
+ "cap": 32.0,
+ "factors": [
+  0.8,
+  0.9,
+  0.95,
+  0.975,
+  1.0,
+  1.025,
+  1.05,
+  1.1,
+  1.2,
+  1.4
+ ],
+ "seeds": 10,
+ "graphs_kept": 2,
+ "rules": {
+  "few": 4,
+  "enough_there": 3,
+  "times": {
+   "cpu": 4.0,
+   "sweeps": 3.0,
+   "cpu_at_most": 12.0
+  },
+  "at_most_cpu": {
+   "64": 120,
+   "128": 600,
+   "256": 3600,
+   "512": 14400,
+   "1024": 86400
+  },
+  "first_leg_cpu": {
+   "64": 2,
+   "128": 5,
+   "256": 20,
+   "512": 60,
+   "1024": 300
+  },
+  "leg_grows": 2.0,
+  "wider": {
+   "hotter": 0.85,
+   "colder": 1.15,
+   "next_within": 1.12,
+   "least": 0.2,
+   "most": 2.5,
+   "factors_at_most": 22,
+   "carried_within": 1.35
+  }
+ },
+ "bars": {
+  "curve_costs_at_most": 1.25,
+  "measures_apart_at_most": 1.05,
+  "starts_apart_at_most": 1.25
+ },
+ "first_seed": 100
+}
