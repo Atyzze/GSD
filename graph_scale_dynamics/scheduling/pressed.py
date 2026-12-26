@@ -20,7 +20,7 @@ RANK = {PRESS: 2, PUSH: 1, FILE: 0}
 FILES_FLAG = "files_of_the_operator"
 PUT_FIRST_FLAG = "seeds_put_first"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
-SAID = ("what the operator starts goes before all else, the newest first: a press on the Custom page or on a law's page, a law they push, a file they put into the import folder. With no worker "
+SAID = ("what the operator starts goes before all else, the newest first: a press on the Custom page, on a law's page or on a run's (\"put to the front\"), a law they push, a file they put into the import folder. With no worker "
         "free, what they did not start gives its slot first, the newest run of it first, and then the oldest of what they started; each saves where it stands and goes on from there later, and "
         f"none gives its slot to a run started before it. The runs of one press take turns: with more of them than workers, one that has had its place for {round(TURN_SECONDS / 60)} minutes gives it to one that "
         "has not had a turn, or whose last one is longest ago")
@@ -74,7 +74,7 @@ class PressTimes:
                                f"AND {PRESSED_SQL}"):
             stamps.setdefault(_asker(row), set()).add(str(row["created_utc"]))
         self.pressed = {asker: _of_one_press(found) for asker, found in stamps.items()}
-        self.put_first = _document(repo, PUT_FIRST_FLAG).get("jobs") or {}
+        self.put_first = put_first(repo)
         self.lead = lead_of(repo)
         self.files = files(repo)
         self.of_law = {(file["campaign"], law): file["asked"] for file in reversed(self.files) for law in file["laws"]}
@@ -117,8 +117,12 @@ def note_files(repo, found: list[dict]) -> bool:
     return True
 
 
+def put_first(repo) -> dict[str, str]:
+    return _document(repo, PUT_FIRST_FLAG).get("jobs") or {}
+
+
 def note_put_first(repo, job_ids) -> None:
-    held = _document(repo, PUT_FIRST_FLAG).get("jobs") or {}
+    held = put_first(repo)
     still = {str(row["job_id"]) for row in _rows(repo, f"SELECT job_id FROM jobs WHERE status IN ('queued','leased') AND job_id IN ({','.join('?' for _ in held) or 'NULL'})", tuple(held))}
     now = utc_now()
     repo.set_flag(PUT_FIRST_FLAG, json.dumps({"jobs": {**{job: at for job, at in held.items() if job in still}, **{str(job): now for job in job_ids}}}, sort_keys=True))
@@ -360,5 +364,5 @@ def blocked_by_the_push(repo) -> dict | None:
 
 
 __all__ = ["BY", "FILE", "FILES_FLAG", "MARK", "MAY_PAUSE", "PRESS", "PUSH", "PUT_FIRST_FLAG", "SAID", "TURN_REASON", "TURN_SECONDS", "WAIT_SECONDS", "YIELD_REASON", "PressTimes", "blocked_by_the_push", "files", "files_waiting",
-           "first_pushed", "free_workers", "has_work", "is_pressed", "lead_of", "makes_room", "note_files", "note_put_first", "file_of", "of_file", "one_unit", "order", "pushed_waiting",
+           "first_pushed", "free_workers", "has_work", "is_pressed", "lead_of", "makes_room", "note_files", "note_put_first", "file_of", "of_file", "one_unit", "order", "pushed_waiting", "put_first",
            "refused_lately", "resting", "room_reason", "running", "turn_of", "waiting"]

@@ -63,6 +63,32 @@ def test_a_settled_graph_s_moves_keep_their_chances_beside_nodes_with_more_and_f
     assert told["most_chance"] < before["most_chance"] / (1.2 if fewer else 3)
 
 
+def _of_degree(k):
+    return {**BABE, "terms": [{**term, "params": {"k": k}} if term["op"] == "degree_anchor" else term for term in BABE["terms"]]}
+
+
+@pytest.mark.parametrize("k", [2, 3, 4, 5, 6, 7])
+def test_a_law_of_any_degree_has_the_quiet_engine_s_chances_on_the_graphs_of_its_own_runs(k):
+    law, n = _of_degree(k), 64
+    for seed, sweeps in ((1, 30), (2, 1000), (3, 100000)):
+        edges = D.run(law, n, [], seed, moves_to=float(n) * sweeps)["edges"]
+        links = np.bincount(edges.ravel(), minlength=n)
+        held = {name: value for name, value in _of_the_quiet_engine(law, n, edges).items() if name[0] != "added" or max(links[list(name[1:])]) < L.FULLEST}
+        _same_chances(L.told(law, n, edges), {"moves": held, "most_chance": math.inf})
+
+
+@pytest.mark.parametrize(("n", "seed", "sweeps"), [(16, 26, 30), (16, 67, 30), (16, 121, 100), (16, 81, 1000), (20, 0, 30), (20, 119, 100), (24, 2, 30), (24, 17, 100), (24, 23, 1000)])
+def test_two_paths_side_by_side_are_drawn_often_enough_where_the_middle_of_one_lies_in_a_triangle(n, seed, sweeps):
+    edges = D.run(BABE, n, [], seed, moves_to=float(n) * sweeps)["edges"]
+    _same_chances(L.told(BABE, n, edges), {"moves": _of_the_quiet_engine(BABE, n, edges), "most_chance": math.inf})
+
+
+@pytest.mark.parametrize("k", [3, 5])
+def test_what_is_held_after_every_change_is_right_at_another_degree(k):
+    law, n = _of_degree(k), 100
+    assert L.run(law, n, [], k, moves_to=1e12, most=3000, check=True)["events"] == 3000
+
+
 @pytest.mark.parametrize(("n", "seed", "sweeps", "beta", "most"), [(24, 1, 0, 4.0, 4000), (64, 2, 0, 5.0, 4000), (100, 3, 0, 4.0, 3000), (200, 4, 3000, 5.0, 1500), (300, 5, 1000000, 4.0, 800)])
 def test_what_is_held_after_every_change_is_what_a_fresh_count_gives(n, seed, sweeps, beta, most):
     law, edges = _settled(n, seed, sweeps, beta) if sweeps else ({**BABE, "dynamics": {**BABE["dynamics"], "beta": beta}}, [])

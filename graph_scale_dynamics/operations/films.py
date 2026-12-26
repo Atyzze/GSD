@@ -865,19 +865,27 @@ def rules_of(repo, job_id: str | None) -> dict:
     return ((json.loads((row or {}).get("spec_json") or "{}").get("execution") or {}).get("one_shot")) or {} if row is not None else {}
 
 
-def made_on(repo, seed: int, job_id: str | None = None):
+def maker_on(repo, seed: int, job_id: str | None = None) -> tuple[str, dict]:
+    from graph_scale_dynamics.scheduling import fleet_engine
+    from graph_scale_dynamics.services.worker import engine_registry as R
+    name = R.maker_of(fleet_engine.in_use(repo.conn), seed)
+    return name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE, rules_of(repo, job_id)
+
+
+def made_by(name: str, rules: dict):
     from types import SimpleNamespace
     from graph_scale_dynamics.engine import engine
-    from graph_scale_dynamics.scheduling import fleet_engine
     from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase, random_sources
-    name, rules = R.maker_of(fleet_engine.in_use(repo.conn), seed), rules_of(repo, job_id)
-    name = name if R.available_engines()[name]["available"] else R.DEFAULT_ENGINE
 
     def with_runner(wrapped):
         runner, draws = R.runner_of(name)
         inner = quiet_phase.in_place_of(runner, rules)
         return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
     return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
+
+
+def made_on(repo, seed: int, job_id: str | None = None):
+    return made_by(*maker_on(repo, seed, job_id))
 
 
 def make(repo, blobs, owner: str, row: dict, *, stop_requested=lambda: False, engine=None, heartbeat=None,
