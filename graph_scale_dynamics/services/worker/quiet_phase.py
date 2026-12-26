@@ -10,6 +10,7 @@ import numpy as np
 from graph_scale_dynamics.engine import engine as E
 from graph_scale_dynamics.research import quiet_moves as Q
 from graph_scale_dynamics.services.worker import quiet_engines
+from graph_scale_dynamics.services.worker.camera import CAMERA, Filmed
 
 KEY, CONTRACT, SOONER, DRAWN, EVERY_SIZE, SETTLED = "quiet_phase", "gsd-quiet-phase-1", "gsd-quiet-phase-2", "gsd-quiet-phase-3", "gsd-quiet-phase-4", "gsd-quiet-phase-5"
 CONTRACTS = (CONTRACT, SOONER, DRAWN, EVERY_SIZE, SETTLED)
@@ -275,6 +276,7 @@ class Course:
         return E._rebuild_in_python(chain, n=self.ctx.n, spec_ops=self.ctx.spec_ops, apply_edge=self.ctx.apply_edge, energy=0.0, stop_file=None)[0]
 
     def point(self, move: int, edges: list, energy, counts: tuple, before: dict | None) -> dict:
+        CAMERA.shot(int(move) + 1, edges, energy)
         n, (attempted, proposed, accepted) = int(self.ctx.n), counts
         said = {f"{side}_{kind}": held[kind] for side, held in (("attempted", attempted), ("proposed", proposed), ("accepted", accepted)) for kind in ("add", "delete", "swap")}
         structure = len(self.trajectory) % E.structure_point_stride(n) == 0
@@ -390,7 +392,7 @@ class QuietPhase:
         whole, ctx.total_moves = ctx.total_moves, to
         clock, was = time.process_time(), sum(held["accepted"].values())
         try:
-            state, energy, trajectory, attempted, proposed, accepted, late_change, peak, ended = self.runner(
+            state, energy, trajectory, attempted, proposed, accepted, late_change, peak, ended = getattr(self.runner, "to_its_end", self.runner)(
                 ctx, rng, held["state"], held["energy"], points, start_move=at, segment_start=from_, attempted=held["attempted"], proposed=held["proposed"], accepted=held["accepted"], trajectory=held["trajectory"],
                 late_change=held["late_change"], peak_edge_count=held["peak"], late_from_move=arm, enforce_limits=enforce_limits, stop_file=stop_file, accounting=part,
                 **({} if work_room is None else {"work_room": max(1, int(work_room) - held["spent"]), "work_weights": work_weights}))
@@ -518,11 +520,11 @@ def in_place_of(runner, one_shot: dict | None):
 
 def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
-    from graph_scale_dynamics.services.worker import random_sources
+    from graph_scale_dynamics.services.worker import law_at_size, random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, phase_of(runner, contract, name), draws, name), **given)
+        return law_at_size.simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, phase_of(Filmed(runner), contract, name), draws, name), **given)
     return run_simulation
 
 

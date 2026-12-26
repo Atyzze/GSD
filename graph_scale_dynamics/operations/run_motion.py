@@ -19,7 +19,7 @@ FOLDER = "run_motion"
 REEL, KEPT_AT, ASK, SEEN, WHOLE, REFUSED = ".reel", M.KEPT_AT, ".ask", ".seen", ".whole", ".refused"
 KEPT, AT_ONCE, TRIES, NICE, LOOKED_AT_SECONDS = 64, 2, 3, 19, 20.0
 GAVE_OUT = f"the program that makes the run again for its picture ended {TRIES} times without a word"
-SAID = (f"a run's page shows how its graph came to be, over and over, and turning: {M.SAID}. It is made while the page is looked at, after all other work, at most {AT_ONCE} at a time, and stops {LOOKED_AT_SECONDS:g} seconds after nobody looks; it goes on from there at the next look, and a little further each time the run saves itself. "
+SAID = (f"a run's page shows how its graph came to be, over and over, and turning. Its own worker films it (services/worker/camera.py). A run that has no film, because it was begun before there was a camera or its film was deleted, is made again for the page: {M.SAID}. That is done while the page is looked at, after all other work, at most {AT_ONCE} at a time, and stops {LOOKED_AT_SECONDS:g} seconds after nobody looks; it goes on from there at the next look, and a little further each time the run saves itself. "
         f"The run itself is not touched. For graphs to {M.LARGEST:,} nodes; the last {KEPT} are kept in var/{FOLDER}")
 _LOCK = threading.Lock()
 _MAKERS: dict[str, subprocess.Popen] = {}
@@ -106,9 +106,13 @@ def reading(var: Path, ask: dict, *, held: str | None = None, after: int = 0, be
     except OSError:
         frames = []
     frames = [frame for frame in frames if M.sweeps_of(frame) * n <= int(goal["moves"]) + 0.5]
+    return told(reel, n, frames, int(goal["moves"]) / n, held=held, after=after, ended=goal.get("record") is not None, state=state, why=why)
+
+
+def told(reel: str, n: int, frames: list[bytes], goal: float, *, held: str | None, after: int, ended: bool, state: str, why: str | None = None) -> dict:
     after = min(max(0, int(after)), len(frames)) if held == reel else 0
     return {"contract": CONTRACT, "said": SAID, "reel": reel, "n": n, "from": after, "count": len(frames), "frames": base64.b64encode(b"".join(frames[after:])).decode("ascii"),
-            "reached": M.sweeps_of(frames[-1]) if frames else 0.0, "goal": int(goal["moves"]) / n, "ended": goal.get("record") is not None, "state": state, "why": why}
+            "reached": M.sweeps_of(frames[-1]) if frames else 0.0, "goal": goal, "ended": ended, "state": state, "why": why}
 
 
 def made(path: Path) -> int:
@@ -154,4 +158,4 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
-__all__ = ["AT_ONCE", "CONTRACT", "FOLDER", "KEPT", "SAID", "made", "named", "reading", "refuse", "refused", "tidied"]
+__all__ = ["AT_ONCE", "CONTRACT", "FOLDER", "KEPT", "SAID", "made", "named", "reading", "refuse", "refused", "tidied", "told"]

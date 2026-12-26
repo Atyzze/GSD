@@ -14,7 +14,7 @@ from graph_scale_dynamics.artifact_store.resume_state import prune_resume_states
 from graph_scale_dynamics.domain.cadence import idle_backoff, ticks
 from graph_scale_dynamics.operations.artifact_retention import online_retention_tick
 from graph_scale_dynamics.operations.maintenance import unless_maintenance
-from graph_scale_dynamics.operations import scratch_relief
+from graph_scale_dynamics.operations import run_films, scratch_relief
 
 
 CHECKPOINT_SWEEP_FLOOR_SECONDS = ticks(1)
@@ -63,6 +63,7 @@ def main(argv=None) -> int:
     next_liveness_check = 0.0
     next_evidence_reconciliation = 0.0
     next_stale_analysis_cleanup = 0.0
+    next_films_tidied = 0.0
     next_artifact_retention = 0.0
     next_scratch_relief = 0.0
     scratch_state = None
@@ -102,6 +103,15 @@ def main(argv=None) -> int:
                 except Exception as exc:
                     log.write("resume_state_prune_deferred", error=f"{type(exc).__name__}: {exc}"[:300])
                 next_stale_analysis_cleanup = now + ticks(8)
+
+            if now >= next_films_tidied:
+                try:
+                    films = run_films.tidied(blobs.root)
+                    if films["removed"]:
+                        log.write("run_films_pruned", **films)
+                except OSError as exc:
+                    log.write("run_films_prune_deferred", error=f"{type(exc).__name__}: {exc}"[:300])
+                next_films_tidied = now + ticks(900)
 
             retention_tick = None
             if now >= next_artifact_retention:

@@ -19,7 +19,7 @@ node = shutil.which("node")
 def test_every_part_of_a_law_is_set_on_the_card_of_the_custom_page(tmp_path):
     operators = tmp_path / "operators.json"
     operators.write_text(json.dumps(hand_crafted.operators()))
-    result = subprocess.run([node, str(ROOT / "tests" / "ui" / "custom_card_check.js"), str(UI_DIR), str(operators)], capture_output=True, text=True, timeout=300)
+    result = subprocess.run([node, str(ROOT / "tests" / "ui" / "custom_card_check.js"), str(UI_DIR), str(operators), json.dumps(dsl.BETA_SCALES)], capture_output=True, text=True, timeout=300)
     if result.stdout.startswith("SKIP"):
         pytest.skip(result.stdout.strip())
     assert result.returncode == 0 and result.stdout.strip() == "OK", result.stdout[-4000:] + result.stderr[-2000:]

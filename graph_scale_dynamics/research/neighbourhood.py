@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from copy import deepcopy
 
+from graph_scale_dynamics.dsl.dsl import beta_scale
 from graph_scale_dynamics.research import perturb as P
 
 STEP = 0.1
@@ -17,7 +18,8 @@ def signature(spec: dict) -> tuple:
                    (term.get("coeff") or {}).get("scale"), "p" in (term.get("coeff") or {}))
                   for term in (spec or {}).get("terms") or [])
     return (terms, str(dynamics.get("kind")), bool(dynamics.get("zero_temperature")),
-            str(dynamics.get("local_move") or ""), tuple(P.label(path) for path in P.parameters(spec or {})))
+            str(dynamics.get("local_move") or ""), tuple(P.label(path) for path in P.parameters(spec or {})),
+            *([tuple(sorted(follows.items()))] if (follows := beta_scale(spec)) else []))
 
 
 def values(spec: dict) -> list[float]:
