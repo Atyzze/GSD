@@ -375,6 +375,33 @@ def test_a_start_keeps_the_saved_state_of_a_seed_its_repair_queues_again(world):
     assert status["q0"] == "lost" and not states["q0"].exists(), "the start prunes what it did not queue again"
 
 
+def test_a_start_keeps_what_was_saved_of_a_run_ended_by_hand_and_start_goes_on_from_it(world):
+    from graph_scale_dynamics.artifact_store.resume_state import (
+        RESUME_PRUNE_MIN_AGE_SECONDS, load_resume_state, resume_path, save_resume_state)
+    from graph_scale_dynamics.operations import held_runs
+    from graph_scale_dynamics.operations import scratch_relief as R
+    from graph_scale_dynamics.scaleflow.one_shot import RESUME_CONTRACT
+    repo, store, campaign = world
+    law, state = _law(62), {"contract": RESUME_CONTRACT, "checkpoint": {"cumulative_moves": 640}, "history": []}
+    repo.insert_candidate(law, campaign, {"terms": []}, "equilibrium", 1, "EXTENDING")
+    places = {(job, root): resume_path(root, job) for job in ("one", "all", "dropped", "done") for root in (store.volatile_root, store.root)}
+    for job, n in (("one", 16384), ("all", 65536), ("dropped", 1024), ("done", 256)):
+        _job(repo, campaign, law, job, n=n, status="done" if job == "done" else "queued")
+    for path in places.values():
+        save_resume_state(path, state, execution_spec_hash="h")
+        long_ago = time.time() - RESUME_PRUNE_MIN_AGE_SECONDS - 60
+        os.utime(path, (long_ago, long_ago))
+    assert held_runs.end(repo, "one")["state"] == held_runs.ENDED and held_runs.end_all(repo, law, 65536)["waited"] == 1
+    repo.conn.execute("UPDATE jobs SET status='cancelled', error='the law was refused' WHERE job_id='dropped'")
+    R.at_fleet_start(repo, store, say=lambda line: None)
+    assert {job for (job, _root), path in places.items() if path.exists()} == {"one", "all"}, "what nobody can go on with is cleared as before"
+    for job in ("one", "all"):
+        assert held_runs.go_on(repo, job)["state"] == held_runs.WAITS
+        for root in (store.volatile_root, store.root):
+            found, why = load_resume_state(places[job, root], execution_spec_hash="h")
+            assert why == "resumed" and found["checkpoint"] == state["checkpoint"]
+
+
 def test_a_full_scratch_s_tries_are_costed_from_their_attempts(world):
     from graph_scale_dynamics.observability.child_diagnostics import NO_SPACE_CLASS
     from graph_scale_dynamics.services.worker.main import no_space_seconds
