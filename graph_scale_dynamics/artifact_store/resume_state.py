@@ -173,6 +173,7 @@ def discard_resume_state(path: Path | None) -> None:
 def prune_resume_states(conn, blob_root: str | Path, *, min_age_seconds: float = RESUME_PRUNE_MIN_AGE_SECONDS,
                         now: float | None = None,
                         keep: tuple[str, ...] = ("queued", "leased", "failed", "lost", "cancelled")) -> dict:
+    from graph_scale_dynamics.db.lane_yield import ENDED_REASON
     directory = Path(blob_root) / RESUME_DIR
     if not directory.is_dir():
         return {"examined": 0, "removed": 0, "bytes_removed": 0}
@@ -183,8 +184,8 @@ def prune_resume_states(conn, blob_root: str | Path, *, min_age_seconds: float =
     live = set()
     if states:
         rows = conn.execute(
-            "SELECT job_id FROM jobs WHERE status IN (" + ",".join("?" for _ in keep) + ") AND job_id IN ("
-            + ",".join("?" for _ in states) + ")", (*keep, *states)).fetchall()
+            "SELECT job_id FROM jobs WHERE (status IN (" + ",".join("?" for _ in keep) + ") OR (status='cancelled' AND error=?)) AND job_id IN ("
+            + ",".join("?" for _ in states) + ")", (*keep, ENDED_REASON, *states)).fetchall()
         live = {str(row["job_id"]) for row in rows}
     removed, freed = 0, 0
     for f in files:
