@@ -143,7 +143,7 @@
 
   const TOLD = new Map(), SPECS = new Map();
   const KEPT = 4000, keep = (shelf, key, value) => { shelf.delete(key); shelf.set(key, value); if (shelf.size > KEPT) shelf.delete(shelf.keys().next().value); };
-  function spreadOf(found) {
+  function endsOf(found) {
     return ((found && found.sizes) || []).map((size) => {
       const own = {}, parts = {};
       for (const one of size.kinds || []) {
@@ -222,7 +222,7 @@
   const SEEN = '.law-badge [data-badge-seen]', wideOf = (part) => +part.getAttribute('viewBox').split(' ')[2];
   function again(part) { const law = part.getAttribute('data-badge-seen'); const wide = wideOf(part); part.setAttribute('aria-label', seenWords(law)); part.setAttribute('viewBox', `0 0 ${f(wide)} ${seenTall(law)}`); part.innerHTML = seenHtml(law, wide); }
   function toldOf(answer) {
-    const ran = (answer && answer.ran) || null, ended = Object.entries((ran && ran.ended) || {}).map(([n, runs]) => [+n, +runs]).filter(([, runs]) => runs > 0), all = new Map(ended), read = spreadOf(answer && answer.surfaces), known = new Set(read.map((size) => size.n));
+    const ran = (answer && answer.ran) || null, ended = Object.entries((ran && ran.ended) || {}).map(([n, runs]) => [+n, +runs]).filter(([, runs]) => runs > 0), all = new Map(ended), read = endsOf(answer && answer.surfaces), known = new Set(read.map((size) => size.n));
     const sizes = [...read.map((size) => ({ ...size, ended: Math.max(size.runs, all.get(size.n) || 0) })), ...ended.filter(([n]) => !known.has(n)).map(([n, runs]) => ({ n, runs: 0, ended: runs, kinds: [] }))].sort((a, b) => b.n - a.n);
     return ran || sizes.length ? { sizes, grid: ran ? +ran.from_the_grid || 0 : 0, begun: !!(ran && +ran.under_way) } : null;
   }
@@ -489,5 +489,5 @@
     keep(SPECS, law, { terms, dynamics });
     return `<div class="law-room" role="button" tabindex="0" aria-label="${esc(`the card of ${inFour(law)}, press to open it at full size`)}">${cardHtml(had, law).replaceAll(' tabindex="0"', ' tabindex="-1"')}</div>`;
   }
-  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, spreadOf, picture, drawing, open, shut, edit, inFour, betaAt, file: null, here: null, places: FAMILIES.flat() };
+  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, picture, drawing, open, shut, edit, inFour, betaAt, file: null, here: null, places: FAMILIES.flat() };
 })();
