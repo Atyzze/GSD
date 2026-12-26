@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from graph_scale_dynamics.domain import seeds
@@ -12,7 +14,7 @@ from graph_scale_dynamics.services.worker import cooled, engine_registry, quiet_
 LAW = dsl.normalize({"dsl_version": 2, "terms": [{"op": "degree_anchor", "params": {"k": 4}, "coeff": {"c0": 5.0, "scale": "one"}}, {"op": "induced_square_count", "params": {}, "coeff": {"c0": -6.0, "scale": "one"}},
                                                  {"op": "square_edge_overlap", "params": {}, "coeff": {"c0": 1.0, "scale": "one"}}],
                      "dynamics": {"beta": 4.0, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}, "locality": 0.5}})
-N, SEED, COOLING = 48, seeds.COOLED_FROM, {"from_beta": 1.0, "over_sweeps": 60}
+N, SEED, COOLING = 64, seeds.COOLED_FROM, {"from_beta": 1.0, "over_sweeps": 60}
 ENGINES = [name for name, found in engine_registry.available_engines().items() if found["available"] and random_sources.TWISTER in engine_registry.ENGINES[name].draws]
 
 
@@ -71,6 +73,38 @@ def test_its_film_is_made_of_the_same_run():
 def test_its_film_says_that_it_was_cooled():
     rows = film.dynamics_rows(LAW)
     assert film.told_of_its_cooling(rows, {"cooling": COOLING})[0] == ("temperature", "beta 4, cooled from beta 1 over 60 sweeps") and film.told_of_its_cooling(rows, {}) == film.told_of_its_cooling(rows, None) == rows
+
+
+def _job(blobs, cooling: dict) -> dict:
+    from graph_scale_dynamics.domain.version import ROOT, environment_fingerprint, source_fingerprint
+    from graph_scale_dynamics.engine.engine import ENGINE_VERSION
+    from graph_scale_dynamics.operations import campaign_control, study_design
+    from graph_scale_dynamics.scheduling.job_creation import of_one_start, one_shot_policy
+    from tests.support import designs
+    design, law = designs.a_design(), dsl.fingerprint(LAW)
+    policy = one_shot_policy(study_design.campaign_spec(design, campaign_control.shipped_spec(), design["campaigns"][0], 0), N, law, LAW)
+    return {"job_id": "c" * 64, "candidate_spec": LAW, "candidate_id": law, "n": N, "seed": SEED, "start": "empty", "record_points": 60, "engine_version": ENGINE_VERSION, "publish_blob_root": str(blobs),
+            "execution_provenance": {"source_fingerprint": source_fingerprint(ROOT), "environment_fingerprint": environment_fingerprint(), "build_number": 1163, "lease_generation": 1, "worker_owner": "test"},
+            "execution": {"sweeps_multiplier": cooled.first_look(cooling, LAW), "one_shot": cooled.with_cooling(of_one_start(policy, "empty"), cooling, LAW), "engine": "python"}}
+
+
+def test_the_worker_cools_the_run_and_a_record_of_it_is_made_again_cooled(tmp_path):
+    from graph_scale_dynamics.artifact_store.blobstore import BlobStore
+    from graph_scale_dynamics.artifact_store.chain_record import read_record
+    from graph_scale_dynamics.operations import graph_keep, zone_bench
+    from graph_scale_dynamics.services.worker import child
+    cooling = {"from_beta": 0.3, "over_sweeps": 300}
+    job = _job(tmp_path / "blobs", cooling)
+    assert not quiet_phase.asked(job["execution"]["one_shot"]), "a run of a study whose engine makes every move"
+    (tmp_path / "job.json").write_text(json.dumps(job))
+    assert child._run([str(tmp_path / "job.json"), str(tmp_path / "out.json")]) == 0
+    made, store = json.loads((tmp_path / "out.json").read_text()), BlobStore.reader(tmp_path / "blobs")
+    sweeps = store.get_json(made["compact_digest"])["cumulative_sweeps"]
+    found = {chain["start"]: chain["graph"]["sha256"] for chain in read_record(store, made["record_digest"])["chains"]}
+    told = {"target_sweeps": sweeps, "only": "empty", "identity_fingerprint": job["candidate_id"], "mean_degree_cap": job["execution"]["one_shot"]["mean_degree_cap"]}
+    hot = engine.run_simulation(dict(LAW, dynamics=dict(LAW["dynamics"], cooling=cooling)), N, SEED, **told)
+    assert sweeps >= 2 * cooling["over_sweeps"] and found == graph_keep.digests_of(hot) != graph_keep.digests_of(engine.run_simulation(LAW, N, SEED, **told))
+    assert found == graph_keep.digests_of(zone_bench.run_again(LAW, zone_bench.execution_of(job), N, SEED, "python"))
 
 
 def test_its_first_look_comes_once_it_ran_as_long_again_at_the_law_s_own_temperature():

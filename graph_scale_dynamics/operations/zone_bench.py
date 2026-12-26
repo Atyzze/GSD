@@ -241,13 +241,14 @@ def longer_chain_of(spec: dict, n: int, multiplier: int, one_shot: dict | None) 
 def run_again(law: dict, held: dict, n: int, seed: int, engine: str) -> dict:
     from graph_scale_dynamics.engine.engine import ENGINE_VERSION
     from graph_scale_dynamics.scaleflow.one_shot import run_one_shot
+    from graph_scale_dynamics.services.worker import cooled
     from graph_scale_dynamics.services.worker.engine_registry import simulate_of
     execution = held["execution"]
     return run_one_shot(law, int(n), int(seed), one_shot=dict(execution["one_shot"]),
                         initial_multiplier=int(execution.get("sweeps_multiplier") or 1),
                         record_points=int(held.get("record_points") or 240),
                         proposal_locality=float(execution.get("proposal_locality") or 0.0),
-                        engine_contract_version=ENGINE_VERSION, simulate=simulate_of(engine))
+                        engine_contract_version=ENGINE_VERSION, simulate=cooled.simulation(simulate_of(engine), execution["one_shot"]))
 
 
 def run_job(spec: dict, job: dict, engine: str) -> dict:
