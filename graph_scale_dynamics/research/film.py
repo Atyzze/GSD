@@ -14,7 +14,7 @@ import numpy as np
 
 from graph_scale_dynamics.research import film_pace
 
-CONTRACT = "gsd-film-10"
+CONTRACT = "gsd-film-11"
 STAGES = 220
 QUIET = 1000
 DOUBLINGS = 5
@@ -99,8 +99,7 @@ def starts_for(start: str, label: str | None, n: int, seed: int) -> dict:
 
 def work_of(n: int) -> dict:
     from graph_scale_dynamics.research import planted_control
-    found = planted_control.survey(int(n))
-    return {"work_budget": int(found["budget"]) * 1000, "work_weights": found["weights"]}
+    return {"work_weights": planted_control.survey(int(n))["weights"]}
 
 
 def _told(progress, phase: str, done: int, of: int) -> None:
@@ -162,6 +161,9 @@ class Chain:
     def _on(self, sweeps: int) -> dict:
         began, before = time.monotonic(), self.at
         envelope = self.run(self.spec, self.n, self.seed, target_sweeps=int(sweeps), resume_checkpoint=self.checkpoint, record_points=POINTS_A_PIECE, **self.given)
+        if envelope.get("stopped"):
+            ended = envelope["termination"]
+            raise ValueError(f"the run made again stopped at move {int(ended['at_move']) + 1:,} of {int(sweeps) * self.n:,} ({ended['reason']}): its graph there is not that of sweep {int(sweeps):,}")
         self.checkpoint, self.at = without_its_course(envelope["sampling_checkpoint"]), int(sweeps)
         self.pace = max(1, self.at - before) / max(1e-6, time.monotonic() - began)
         return self._stage(self.checkpoint, int(sweeps))
@@ -328,6 +330,8 @@ def end_of(edges: np.ndarray, n: int) -> dict:
 
 def differs(made: dict, record: dict) -> list[str]:
     said = []
+    if None not in (record.get("accepted_moves"), made.get("accepted")) and int(record["accepted_moves"]) != made["accepted"]:
+        said.append(f"{made['accepted']:,} changes made where the record made {int(record['accepted_moves']):,}")
     if record.get("final_edges") is not None and int(record["final_edges"]) != made["edges"]:
         said.append(f"{made['edges']} edges where the record ended with {record['final_edges']}")
     if record.get("max_degree") is not None and int(record["max_degree"]) != made["max_degree"]:
@@ -884,7 +888,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
     made = end_of(run[-1]["edges"], n)
     if so_far is not None and graph_digest(run[-1]["edges"]) != so_far["graph"]:
         raise ValueError("the last graph of the run made again is not the one that was saved, link for link")
-    wrong = [] if so_far is not None else differs(made, record)
+    wrong = [] if so_far is not None else differs(dict(made, accepted=run[-1]["accepted"]), record)
     if wrong:
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     head = header(law, class_number, spec, start=start, n=n, seed=seed, init=record.get("init"))
