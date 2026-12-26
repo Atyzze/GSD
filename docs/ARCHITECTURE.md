@@ -2557,6 +2557,12 @@ gets the same rows back through `dex.files`.
 * **Laws put in by hand by the study itself** (1139): a design's `focus_plan.search.hand_fed` names files of `resources/hand_fed/`; the controller's pass over `import/` puts each in once (`hand_fed.given_by_the_design`),
   and one taken out by hand stays out.
 * A class's page shows its centre's, a law's page its own: what was run, and beside it the edge worked out where the two fall together. A law at a finite temperature that was not run so has neither, and no section that says it has none (217).
+**A law's temperature** (1163, #207, `research/temperature_profile.py`, `research/temperature_search.py`). Which temperature, steady or changing along the run, brings a law soonest to its lowest energy and holds it there; the next runs are worked out from those that
+ended, and a changing one is taken only where it is surely faster on fresh seeds. The runs are made by `research/cooled_moves.py`, which makes no refused move and is the law's own at every stage. First read for `a283415b` (`docs/readings/temperature_1_judged.md`).
+* **By the fleet** (#224, `operations/temperature_profiles.py`): where a study's `limits.temperature_share` says so, no more than that share of the workers takes a batch of about a minute of a law's next runs: a law asked for by hand first, then the laws of `import/`,
+  the centre of every class, then every other law with a class, each once. A seed pressed for goes before it. It is extra work (`auxiliary_attempts`, `work_kind` temperature), never a run of the dex, and a stop loses the run under way and nothing else.
+* What is found stands beside the law in the dex (`temperature`) and travels with it: a folder that reads it in runs none of it again. It changes no run of the law, since a law at another temperature is another law here.
+* Left alone, and it says why: a law at zero temperature, one with a term no quick engine counts, one whose lowest energy is not known. No study of 1163 or before asks for it.
 **A law at the degree cap and the archive** (`operations/cap_trials.py`, `cap_trials.json`): a law with nothing left to read, a start of which hit the cap at 4,096, goes to the archive only where a trial at N=1,024
 with the cap at 96 ends the same: every such start reaches 96, none on a node joined to two fifths of the graph. With no trial it stays. `tools/cap_trial.py` makes the trials a dex still owes.
 

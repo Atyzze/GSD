@@ -51,7 +51,7 @@ class _Fleet:
             return _Cursor([])
         if "FROM auxiliary_attempts WHERE work_kind=? AND status=?" in sql:
             return _Cursor([{"auxiliary_attempt_id": f"film-{i}", "child_pid": None, "started_utc": None, "bytes": held}
-                            for i, held in enumerate(self.beside[args[0]])])
+                            for i, held in enumerate(self.beside.get(args[0]) or [])])
         raise AssertionError(f"admission issued a statement this double does not know: {sql[:80]}")
 
 

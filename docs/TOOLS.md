@@ -995,6 +995,13 @@ answers for the weights beside its own), and `--json` keeps what was run in the 
     python3 tools/class_limits.py <dex folder | .zip> [--law <id>]... [--paper] [--workers N] [--json <file>]
     python3 tools/class_limits.py <dex folder | .zip> --read <file --json wrote>   # its edges beside the ones worked out, and beside chance
 
+### A law's temperature
+
+Which temperature brings a law soonest to its lowest energy and holds it there, and whether one that changes along the run is sooner (1163; `research/temperature_search.py`). It takes the file a law's page saves, looks at N=64 and N=256, and says the best of each and
+the line the best beta follows with N. Stopped, it goes on from the rows in its folder. For `a283415b` it took 2.1 core hours at N=64 and 5.7 at N=256. A folder whose study asks for it does the same by itself (`operations/temperature_profiles.py`).
+
+    python3 -m graph_scale_dynamics.research.temperature_search queue <law file>... --rows <folder> [--n 64] [--cores N]
+
 ## tools/seeds_agree.py
 
 How often the seeds of one start end in different words, by campaign and size, and how many laws hold such a start (1142; `research/seeds_agree.py`). First read on 196's log: 6.2% of the blind draw's starts at N=64,
