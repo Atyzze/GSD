@@ -257,3 +257,6 @@ not kept in the tree, which is public. `calibration/seed_table.json`, the calibr
   and table lie beside it): copies at several temperatures 1.5 times sooner than the quiet engine for the first law, turned links
   with them 48 times for the second. `docs/readings/race_2_judged.md` (1151): eight ways beside the sheet engine, on the same seeds
   (`graph_scale_dynamics/resources/readings/race_2_criterion.json`): nothing sooner than it for the first law, turned and tempered 3.8 times for the second.
+* `docs/readings/temperature_1_judged.md` (207): at which steady temperature `a283415b` comes soonest to its closed sheet and stays, at N=64, 128 and 256, and whether one that changes along the
+  run is sooner; judged by `graph_scale_dynamics/resources/readings/temperature_1_criterion.json`, committed before its runs. Its figures: `temperature_1_map.png`, `temperature_1_profiles.png`. Its rows, what was run
+  and the judgement lie beside the criterion.
