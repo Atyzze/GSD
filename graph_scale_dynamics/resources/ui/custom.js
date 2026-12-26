@@ -35,7 +35,7 @@
     if(check.error)return `<span class=warn>it could not be checked: ${esc(check.error)}</span>`;
     if(check.problems.length)return `<span class=warn>not a law yet: ${esc(check.problems.join('; '))}</span>`;
     const own=base.law===check.law;
-    const older=check.today&&check.today!==check.law?` <span class=muted title="${esc(check.today)}">this folder made it before the name was the card alone, so it keeps its older name here; elsewhere it is ${esc(SYS.lawName(check.today))}</span>`:'';
+    const older=check.today&&check.today!==check.law?` <span class=muted title="${esc(check.today)}">this folder made it before the name was the card alone, so it keeps its older name here; elsewhere it is ${esc(SYS.shortName(check.today))}</span>`:'';
     return `${own?'<span class=muted>the law you started from, unchanged: saved, it runs one more seed</span>':check.here?`<a class=candidate-link href="${esc(SYS.lawHref(check.law))}">this folder has run this law before</a>`:'<span class=muted>new to this folder</span>'}${check.floor!=null?` <span class=muted title="no graph can have less energy under this law; whether one gets there is what the run shows">no graph goes below ${esc(fine(check.floor))} a node</span>`:''}${older}`}
 
   function coolHtml(){
