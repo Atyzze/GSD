@@ -48,9 +48,9 @@ def test_the_engine_that_skips_what_is_refused_takes_over_once_the_cooling_is_ov
     assert ended["termination"]["reason"] == "completed" and quiet_phase.said_of(ended)[quiet_phase.FROM_SWEEP] >= COOLING["over_sweeps"]
 
 
-@pytest.mark.parametrize("over", [5, 60])
+@pytest.mark.parametrize("over", [12, 60])
 def test_its_film_opens_with_the_cooled_moves_and_shows_no_sweep_twice(over):
-    rules = {"cooling": {"from_beta": 1.0, "over_sweeps": over}}
+    rules = {"cooling": {"from_beta": 0.05, "over_sweeps": over}}
     chain = film.Chain(LAW, N, SEED, "empty", None, films.made_by("python", rules))
     stages = film.with_its_opening(LAW, chain, [chain.to(8), chain.to(16), chain.to(400)])
     sweeps = [stage["sweeps"] for stage in stages]
