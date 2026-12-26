@@ -58,6 +58,13 @@ def test_a_run_s_curves_are_thinned_by_powers_of_ten_and_keep_their_two_ends():
     assert run_window.curves([], 64) == {}
 
 
+def test_the_moves_a_run_takes_are_told_by_what_they_do():
+    trajectory = [{"move": 64 * at - 1 if at else 0, "energy": -2.0, "mean_degree": 4.0, "proposed_add": 30 * at, "accepted_add": 3 * at, "proposed_swap": 20 * at, "accepted_swap": 10 * at, "proposed_delete": 0, "accepted_delete": 0} for at in range(40)]
+    found = run_window.curves(trajectory, 64, {"moves": 64 * 50, "energy": -128.0, "edges": [(0, 1)] * 128})
+    assert {name: found[name][5] for name in found if name.startswith("taken")} == {"taken": pytest.approx(0.26), "taken_add": pytest.approx(0.1), "taken_swap": pytest.approx(0.5), "taken_delete": None}
+    assert found["sweeps"][-1] == 50 and all(found[name][0] is None and found[name][-1] is None and len(found[name]) == len(found["sweeps"]) for name in found if name.startswith("taken"))
+
+
 def _saved(side: int, name: str) -> dict:
     edges = [(x + side * y, (x + 1) % side + side * y) for x in range(side) for y in range(side)] + [(x + side * y, x + side * ((y + 1) % side)) for x in range(side) for y in range(side)]
     return {"edges": edges, "graph": name, "energy": -4.0 * side * side, "moves": 7 * side * side}
