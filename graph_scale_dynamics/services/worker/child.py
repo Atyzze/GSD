@@ -21,7 +21,9 @@ from graph_scale_dynamics.domain.version import (
     DeploymentProvenanceFence, verify_environment_fingerprint, verify_runtime_fingerprint,
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
-from graph_scale_dynamics.services.worker import engine_race, quiet_phase, random_sources
+from graph_scale_dynamics.operations import run_films
+from graph_scale_dynamics.services.worker import camera, engine_race, law_at_size, quiet_phase, random_sources
+from graph_scale_dynamics.services.worker.camera import CAMERA
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
 
@@ -81,6 +83,7 @@ def _run(argv: list[str]) -> int:
     candidate_fingerprint = fingerprint(candidate_spec)
     if job.get("candidate_id") != candidate_fingerprint:
         raise ValueError("candidate id does not match the canonical specification")
+    candidate_spec, as_the_law = law_at_size.at(candidate_spec, int(job["n"]), candidate_fingerprint)
 
     multiplier = _sweeps_multiplier(job)
     execution = job.get("execution") or {}
@@ -96,7 +99,7 @@ def _run(argv: list[str]) -> int:
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
     execution_spec_hash = execution_spec_hash_of(job)
     engine_name, run, engine_fingerprint = resolve_engine(execution, seed)
-    run = quiet_phase.simulate_of(engine_name, one_shot, run)
+    run = simulate = as_the_law(quiet_phase.simulate_of(engine_name, one_shot, run))
     state_path = resume_path(job.get("resume_root"), str(job.get("job_id") or ""))
     resume, resume_note = (load_resume_state(state_path, execution_spec_hash=execution_spec_hash)
                            if state_path is not None else (None, "no saved state"))
@@ -114,13 +117,17 @@ def _run(argv: list[str]) -> int:
     reports = quiet_phase.reports(one_shot)
     quiet_phase.SPENT.begin((resume or {}).get(quiet_phase.EFFORT))
     start_graphs = course.starts_of(one_shot, n, seed)
-    simulate, last_look = run, lambda: course_points[-1] if course_points else None
+    last_look = lambda: course_points[-1] if course_points else None  # noqa: E731
+    if one_shot.get("only") is not None:
+        CAMERA.roll(candidate_spec, n, resume)
+    if CAMERA.on and not quiet_phase.asked(one_shot):
+        simulate = as_the_law(camera.simulate_of(engine_name))
 
     def keep_state(state: dict) -> None:
         found = course.at_the_chunk(state, n, starts=start_graphs, before=last_look())
         if found is not None:
             course_points.append(found)
-        state = dict(state, course=list(course_points), **({quiet_phase.EFFORT: quiet_phase.SPENT.said()} if reports else {}))
+        state = dict(state, course=list(course_points), **({quiet_phase.EFFORT: quiet_phase.SPENT.said()} if reports else {}), **CAMERA.kept(state))
         let_go_of_its_states(resume)
         if state_path is not None and float(state.get("seconds_spent") or 0.0) >= RESUME_MIN_SECONDS:
             try:
@@ -139,7 +146,7 @@ def _run(argv: list[str]) -> int:
     if raced is not None and floor_now is not None:
         floor_now = answers = engine_race.Answers(floor_now)
     if raced is None and one_shot.get(told_ends.KEY) and (run_length_floor.read(floor_file) or {}).get("told") is not None:
-        watched = told_ends.Watched(run, floor_now, lambda: (run_length_floor.read(floor_file) or {}).get("told"), job["start"], n,
+        watched = told_ends.Watched(simulate, floor_now, lambda: (run_length_floor.read(floor_file) or {}).get("told"), job["start"], n,
                                     candidate_spec["dynamics"]["sweeps"], course_points, start_graphs)
         simulate, floor_now, last_look = watched.simulate, watched.answer, watched.last
     try:
@@ -153,13 +160,15 @@ def _run(argv: list[str]) -> int:
             quiet = quiet_phase.said_of(envelope, candidate_spec, one_shot) if quiet_phase.asked(one_shot) else None
     except StopRequested:
         return STOPPED_EXIT_CODE
+    film = CAMERA.whole(envelope)
+    CAMERA.cut()
 
     def again(one_simulate) -> dict:
         floors = None if answers is None else answers.again(resumed=resume is not None)
         with quiet_phase.lowest_as_asked(one_shot):
             return quiet_phase.to_its_end(lambda state: run_one_shot(
                 candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
-                proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
+                proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=as_the_law(one_simulate),
                 resume=state, floor_now=floors), candidate_spec, one_shot=one_shot, resume=None)
 
     race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
@@ -216,6 +225,8 @@ def _run(argv: list[str]) -> int:
             expected_candidate_id=str(job.get("candidate_id")), keep_checkpoint=True,
             compresslevel=int(job.get("publish_compresslevel", 1) or 1),
         )
+        if film is not None:
+            run_films.put_quietly(publish_root, str(job.get("job_id") or ""), film)
         if isinstance(job.get("graph_archive"), dict):
             from graph_scale_dynamics.operations.graph_keep import kept_quietly
             manifest["graph_archive"] = kept_quietly(envelope, job)

@@ -15,6 +15,7 @@ from graph_scale_dynamics.research import babe_moves as B
 from graph_scale_dynamics.services.worker import drawn_stretches as W
 from graph_scale_dynamics.services.worker import quiet_engines
 from graph_scale_dynamics.services.worker import quiet_phase as P
+from graph_scale_dynamics.services.worker.camera import CAMERA
 
 CONTRACT, SETTLED = "gsd-quiet-phase-4", "gsd-quiet-phase-5"
 EARLY = (0, 8, 32, 128, 512)
@@ -195,7 +196,7 @@ class AtEverySize(P.QuietPhase):
             if to <= start:
                 continue
             at = max(from_, start)
-            if at in at_looks:
+            if at in at_looks and (stands is None or int(stands["look"]) != at):
                 stands = self._weighed(ctx, held, at, stands)
             arm = at if armed is not None and at <= armed < to else None
             if arm is not None:
@@ -280,6 +281,7 @@ class AtEverySize(P.QuietPhase):
             known = len(marks) if stopped_by in ("target", "at_rest") else int(np.searchsorted(marks + 1, made["last"], side="left" if capped else "right"))
             told = np.append(marks[:known], made["last"] - 1) if capped else marks[:known]
             energies, links = np.append(energy, energy + np.cumsum(made["price"])), np.append(len(edges), len(edges) + np.cumsum(W.STEP[made["kind"]]))
+            CAMERA.along(edges, made["when"], made["who"], energies, max(int(made["last"]), int(told[-1]) + 1 if len(told) else 0), after)
             by_kind = np.zeros((events + 1, 3), dtype=np.int64)
             by_kind[np.arange(1, events + 1), W.OF_KIND[made["kind"]]] = 1
             by_kind = tally + np.cumsum(by_kind, axis=0)
@@ -351,11 +353,11 @@ def point(spec: dict, n: int, move: int, row: dict, degrees: np.ndarray, energy:
 
 def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
-    from graph_scale_dynamics.services.worker import random_sources
+    from graph_scale_dynamics.services.worker import law_at_size, random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name, contract), draws, name), **given)
+        return law_at_size.simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name, contract), draws, name), **given)
     return run_simulation
 
 

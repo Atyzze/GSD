@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = 'law-badge-5';
+  const VERSION = 'law-badge-6';
   const FAMILIES = [['edge_count', 'degree_anchor', 'degree_anchor_abs', 'degree_square_sum', 'degree_cube_sum', 'degree_fourth_sum', 'degree_neighbor_gradient', 'wedge_count'], ['triangle_count', 'triangle_edge_overlap'], ['square_count', 'induced_square_count', 'square_edge_overlap']];
   const MEANS = {
     edge_count: 'every link', degree_anchor: 'a node whose links are not k in number, by the square of how many too many or too few', degree_anchor_abs: 'a node whose links are not k in number, by how many too many or too few',
@@ -30,9 +30,17 @@
   const tight = (v) => plain(Math.abs(v), 2).replace(/^0\./, '.');
   const f = (v) => (+v).toFixed(1);
 
+  const AT = 256, BY_SIZE = [64, 256, 1024, 4096], TIMES_FOUR = Math.log(4);
+  const SHAPED = { log_N: (n) => Math.log(n), inv_log_N: (n) => 1 / Math.log(n), inv_N: (n) => 1 / n, inv_sqrt_N: (n) => 1 / Math.sqrt(n), power: (n, given) => n ** +given.p };
+  const PLUS = 'plus_log_N', LABEL_ASIDE = 6;
+  function followsOf(d) { const given = d.beta_scale; if (!given || d.zero_temperature || !(+d.beta > 0)) return null; return given.scale === PLUS ? +given.r ? given : null : SHAPED[given.scale] && (given.scale !== 'power' || +given.p) ? given : null; }
+  function betaAt(d, n) { const given = followsOf(d); return !given ? +d.beta : given.scale === PLUS ? +d.beta + given.r * Math.log(n / AT) : +d.beta * SHAPED[given.scale](n, given) / SHAPED[given.scale](AT, given); }
+  const colder = (d) => Math.sign(betaAt(d, BY_SIZE[3]) - betaAt(d, BY_SIZE[0]));
+  const howOf = (given) => ({ log_N: 'times lnN over ln256', inv_log_N: 'times ln256 over lnN', inv_N: 'times 256 over N', inv_sqrt_N: 'times the root of 256 over N', power: `times N over 256 to the power ${plain(given.p)}`, [PLUS]: `${given.r < 0 ? 'less' : 'plus'} ${plain(Math.abs(given.r))} times the logarithm of N over 256` })[given.scale];
+
   function read(spec) {
     const d = (spec && spec.dynamics) || {}, asked = d.move_mix || {}, mix = ['add', 'delete', 'swap'].some((kind) => +asked[kind] > 0) ? asked : { add: 0.425, delete: 0.425, swap: 0.15 }, whole = ['add', 'delete', 'swap'].reduce((sum, kind) => sum + (+mix[kind] || 0), 0) || 1, near = Math.min(1, Math.max(0, +d.locality || 0));
-    return { told: !!(spec && spec.dynamics), terms: ((spec && spec.terms) || []).filter((term) => term && term.op), zero: !!d.zero_temperature, beta: +d.beta || null, move: d.local_move || 'toggle', where: { near, anywhere: 1 - near }, mix: Object.fromEntries(['add', 'swap', 'delete'].map((kind) => [kind, (+mix[kind] || 0) / whole])) };
+    return { told: !!(spec && spec.dynamics), terms: ((spec && spec.terms) || []).filter((term) => term && term.op), zero: !!d.zero_temperature, beta: +d.beta || null, follows: followsOf(d), move: d.local_move || 'toggle', where: { near, anywhere: 1 - near }, mix: Object.fromEntries(['add', 'swap', 'delete'].map((kind) => [kind, (+mix[kind] || 0) / whole])) };
   }
   const weight = (term) => +((term.coeff || {}).c0) || 0;
   function grows(term) {
@@ -43,7 +51,7 @@
     const c = weight(term), k = (term.params || {}).k;
     return `${terms().label(term.op)}${k == null ? '' : ` k=${k}`}: ${(MEANS[term.op] || String(term.op).replaceAll('_', ' ')).replace(' k ', ` ${k ?? 'k'} `)} ${c < 0 ? 'pays' : 'costs'} ${plain(Math.abs(c), 6)}${grows(term)[1] ? ` ${grows(term)[1]}` : ''}`;
   }
-  const heat = (law) => law.zero ? 'zero temperature: no move that raises the energy is taken' : law.beta ? `beta ${plain(law.beta, 6)}, a temperature of ${plain(1 / law.beta)}` : 'no temperature given';
+  const heat = (law) => law.zero ? 'zero temperature: no move that raises the energy is taken' : law.beta ? `beta ${plain(law.beta, 6)}, a temperature of ${plain(1 / law.beta)}${law.follows ? `, for ${AT} nodes; at N beta is that ${howOf(law.follows)}` : ''}` : 'no temperature given';
   const percent = (share) => `${+(100 * share).toFixed(1)}%`;
   function words(spec) {
     const law = read(spec);
@@ -63,7 +71,10 @@
   const way = (term) => { const c = term.coeff || {}; return c.scale === 'log_N' || c.scale === 'power' && +c.p > 0 ? 1 : ['inv_log_N', 'inv_N', 'inv_sqrt_N'].includes(c.scale) || c.scale === 'power' && +c.p < 0 ? -1 : 0; };
   const growing = (term) => way(term) ? ` Counts for ${way(term) > 0 ? 'more' : 'less'} in a bigger graph: ${grows(term)[0]}.` : '';
   const columnTip = (place) => { if (!place.own.length) return tip(...simply(place.op, null)); const all = place.own.map((term) => [term, simply(place.op, term)]); return tip(all.map(([term, [name]]) => `${name}: ${signed(weight(term))}`).join(', '), all.map(([term, [, text]]) => text + growing(term)).join(' ')); };
-  const heatTip = (law) => law.zero ? tip('Temperature: zero', 'Frozen. It never takes a step that costs energy.') : tip(law.beta ? `Temperature: ${plain(1 / law.beta)} (beta ${plain(law.beta)})` : 'Temperature: not given', 'Hot: it often takes steps that cost energy, so it wanders. Cold: it rarely does, so it settles.');
+  const dynamicsOf = (law) => ({ beta: law.beta, beta_scale: law.follows });
+  const bySize = (law) => { const d = dynamicsOf(law), [small, , ...larger] = BY_SIZE, said = (n) => plain(betaAt(d, n)); return `: beta ${said(small)} at ${small} dots, ${larger.map((n) => `${said(n)} at ${many(n)}`).join(', ')}`; };
+  const heatSaid = (law, brief = false) => law.zero ? ['Temperature: zero', 'Frozen. It never takes a step that costs energy.'] : [law.beta ? `Temperature: ${plain(1 / law.beta)} (beta ${plain(law.beta)})${law.follows ? ` at ${AT} dots` : ''}` : 'Temperature: not given', `Hot: it often takes steps that cost energy, so it wanders. Cold: it rarely does, so it settles.${law.follows ? ` A bigger graph is ${colder(dynamicsOf(law)) > 0 ? 'colder' : 'hotter'}${brief ? '' : bySize(law)}.` : ''}`];
+  const heatTip = (law) => tip(...heatSaid(law));
 
   const dot = (x, y, r = 1.9) => `<circle cx="${f(x)}" cy="${f(y)}" r="${r}" class="fill"/>`, line = (x1, y1, x2, y2, more = '') => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"${more}/>`;
   const spokes = (count, from, to) => Array.from({ length: count }, (_v, at) => { const turn = -Math.PI / 2 + 2 * Math.PI * at / count; return line(from * Math.cos(turn), from * Math.sin(turn), to * Math.cos(turn), to * Math.sin(turn)); }).join('');
@@ -110,10 +121,14 @@
     const mark = (GLYPHS[place.op] || (() => '<text y="4" text-anchor="middle" class="count">?</text>'))(many ? (place.own[0].params || {}).k : null);
     return `<g data-badge-term="${esc(place.op)}"${many ? ' class="on"' : ' class="off"'}${columnTip(place)}${edit ? spot({ edit, part: `term:${place.op}`, name: simply(place.op, place.own[0])[0], value: many ? place.own.map((term) => plain(weight(term), 6)).join(', ') : 'off', chosen: edit.chosen === `term:${place.op}` }) : ''}><rect class="hit" x="${f(place.x - SLOT / 2)}" y="${f(middle - MARK / 2 - REACH - TAGS)}" width="${SLOT}" height="${f(MARK + 2 * REACH + 2 * TAGS)}"/>${bars}<g transform="translate(${f(place.x)} ${f(middle)})" style="--own:${esc(colour)}" class="glyph">${mark}</g></g>`;
   }
+  function followed(law, x, top, high) {
+    const d = dynamicsOf(law), warmth = (n) => 1 / Math.max(1e-9, betaAt(d, n)), [small, , , large] = BY_SIZE, begins = high(warmth(small)), ends = high(warmth(large)), way = ends < begins ? -1 : 1, till = Math.abs(ends - begins) < 5 ? begins + 5 * way : ends, at = x - 8.5, up = colder(d) > 0, y = top - 4, aside = x - LABEL_ASIDE + (plain(law.beta).length + 2) * 2.9 + 1.5;
+    return `<path data-badge-follows="${BY_SIZE.map((n) => `${n}:${plain(betaAt(d, n), 6)}`).join(' ')}" d="M${f(at)} ${f(begins)}V${f(till)}m-2.3 ${f(-2.6 * way)}l2.3 ${f(2.6 * way)}l2.3 ${f(-2.6 * way)}${up ? `M${f(aside)} ${f(y)}l4.6 -4.6m-3.2 0h3.2v3.2` : `M${f(aside)} ${f(y - 5)}l4.6 4.6m-3.2 0h3.2v-3.2`}" class="scale"/>`;
+  }
   function thermometer(law, x, top, tall, edit = null) {
     const least = Math.log10(COLD), most = Math.log10(HOT), t = law.zero ? 0 : law.beta ? 1 / law.beta : null, share = t ? Math.max(0.03, Math.min(1, (Math.log10(t) - least) / (most - least))) : 0;
-    const from = top + tall - 9, room = tall - 14, warm = `color-mix(in oklab,#d95926 ${(100 * share).toFixed(0)}%,#3987e5)`, ticks = [0, 1 / 3, 2 / 3, 1].map((at) => line(x + 7, from - 3 - at * room, x + 10, from - 3 - at * room, ' class="tick"')).join('');
-    return `<g data-badge-heat="${t == null ? '' : plain(t)}"${heatTip(law)}${edit ? spot({ edit, part: 'heat', name: 'Temperature', value: law.zero ? 'zero' : plain(t || 0), chosen: edit.chosen === 'heat' }) : ''}><rect class="hit" x="${f(x - 11)}" y="${f(top - 14)}" width="24" height="${f(tall + 14)}"/><rect x="${f(x - 4)}" y="${f(top)}" width="8" height="${f(tall - 7)}" rx="4" class="tube"/>${t ? `<rect x="${f(x - 2.4)}" y="${f(from - 3 - share * room)}" width="4.8" height="${f(share * room + 5)}" rx="2.4" fill="${warm}"/>` : ''}<circle cx="${f(x)}" cy="${f(from + 2)}" r="6.4" fill="${t ? warm : 'var(--panel2)'}" class="bulb"/>${ticks}${law.zero ? `<text x="${f(x)}" y="${f(from + 5.4)}" text-anchor="middle" class="ice">\u2744\ufe0e</text>` : ''}${edit ? law.zero ? `<circle cx="${f(x)}" cy="${f(from + 2)}" r="8.4" class="ring"/>` : `<circle cx="${f(x)}" cy="${f(from - 3 - share * room)}" r="5" class="knob"/>` : ''}</g>`;
+    const from = top + tall - 9, room = tall - 14, high = (warmth) => from - 3 - Math.max(0, Math.min(1, (Math.log10(warmth) - least) / (most - least))) * room, warm = `color-mix(in oklab,#d95926 ${(100 * share).toFixed(0)}%,#3987e5)`, ticks = [0, 1 / 3, 2 / 3, 1].map((at) => line(x + 7, from - 3 - at * room, x + 10, from - 3 - at * room, ' class="tick"')).join('');
+    return `<g data-badge-heat="${t == null ? '' : plain(t)}"${heatTip(law)}${edit ? spot({ edit, part: 'heat', name: 'Temperature', value: law.zero ? 'zero' : plain(t || 0), chosen: edit.chosen === 'heat' }) : ''}><rect class="hit" x="${f(x - 11)}" y="${f(top - 14)}" width="24" height="${f(tall + 14)}"/><rect x="${f(x - 4)}" y="${f(top)}" width="8" height="${f(tall - 7)}" rx="4" class="tube"/>${t ? `<rect x="${f(x - 2.4)}" y="${f(from - 3 - share * room)}" width="4.8" height="${f(share * room + 5)}" rx="2.4" fill="${warm}"/>` : ''}<circle cx="${f(x)}" cy="${f(from + 2)}" r="6.4" fill="${t ? warm : 'var(--panel2)'}" class="bulb"/>${ticks}${law.follows ? followed(law, x, top, high) : ''}${law.zero ? `<text x="${f(x)}" y="${f(from + 5.4)}" text-anchor="middle" class="ice">\u2744\ufe0e</text>` : ''}${edit ? law.zero ? `<circle cx="${f(x)}" cy="${f(from + 2)}" r="8.4" class="ring"/>` : `<circle cx="${f(x)}" cy="${f(from - 3 - share * room)}" r="5" class="knob"/>` : ''}</g>`;
   }
   const knobsOf = (name, shares) => name === 'where' ? [shares.near] : [shares.add, 1 - shares.delete];
   function parts(name, kinds, shares, y, wide, tall, more = '', edit = null) {
@@ -182,7 +197,7 @@
   function lawHtml(spec, id, edit = null) {
     const law = read(spec), g = laid(law, edit ? edit.ops : []), { middle, end, stand, wide } = g;
     const signs = `<text x="4" y="${f(middle - MARK / 2 - 8)}" text-anchor="middle" class="sign"${tip('Up: costs energy', 'The graph tries to avoid these. A longer bar counts for more.')}>+</text><text x="4" y="${f(middle + MARK / 2 + 15)}" text-anchor="middle" class="sign"${tip('Down: gives energy back', 'The graph likes to make these. A longer bar counts for more.')}>\u2212</text>`;
-    const label = !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
+    const label = !law.told || law.beta == null && !law.zero ? '' : `<text x="${f(law.follows ? stand - LABEL_ASIDE : stand)}" y="${f(g.top - 4)}" text-anchor="middle" class="weight" pointer-events="none">\u03b2 ${law.zero ? '\u221e' : plain(law.beta)}</text>`;
     return { wide, html: `<svg class="law-is" viewBox="0 0 ${f(wide)} ${f(g.tall)}" role="group" aria-label="${esc(`${id ? `${inFour(id)}. ` : ''}${words(spec)}`)}">${titleHtml(id, wide, edit)}${law.told ? parts('where', WHERE, law.where, TITLE, wide, g.deep, '', edit) : ''}<g transform="translate(${EDGE} 0)">${line(LEFT, middle - MARK / 2, end, middle - MARK / 2, ' class="axis"')}${line(LEFT, middle + MARK / 2, end, middle + MARK / 2, ' class="axis"')}${signs}${g.out.map((place) => column(place, middle, edit)).join('')}${law.told ? `${thermometer(law, stand, g.heat.top, g.heat.tall, edit)}${label}` : ''}</g>${law.told ? parts('moves', MOVES, law.mix, g.low, wide, g.deep, law.where.near > 0 ? ' A share of the tries that pick from anywhere.' : '', edit) : ''}</svg>` };
   }
   function html(spec, { law: hash = '', edit = null } = {}) {
@@ -312,12 +327,14 @@
       if (event.key === 'Escape') { if (box && !box.hidden) hide(); else shut(); return; } if (event.key !== 'Enter' && event.key !== ' ') return;
       const room = roomOf(event), button = partOf(event); if (room && event.target === room) { event.preventDefault(); opened(room); } else if (button && button.hasAttribute('data-badge-do') && button.getAttribute('data-badge-do') !== 'custom') pressed(event, button);
     });
-    document.addEventListener('scroll', (event) => { if (event.target !== document) hide(); }, { capture: true, passive: true });
+    document.addEventListener('scroll', (event) => { if (event.target !== document && !(box && box.contains(event.target))) hide(); }, { capture: true, passive: true });
   }
   if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => { if (!pinned) hide(); });
   if (typeof window.addEventListener === 'function') window.addEventListener('gsd:names', () => { if (typeof document.querySelectorAll === 'function') document.querySelectorAll(SEEN).forEach(again); });
 
   const SCALES = { one: 'the same at every N', log_N: '\u00d7 ln N', inv_log_N: '/ ln N', inv_N: '/ N', inv_sqrt_N: '/ \u221aN', power: '\u00d7 N^p' };
+  const FOLLOWS = { one: 'the same at every N', [PLUS]: '+ r \u00d7 ln(N/256)', power: '\u00d7 (N/256)^p', log_N: '\u00d7 ln N / ln 256', inv_log_N: '\u00d7 ln 256 / ln N', inv_sqrt_N: '\u00d7 \u221a(256/N)', inv_N: '\u00d7 256/N' };
+  const FIRST_RISE = 0.146, FIRST_POWER = 0.14;
   const exact = (v) => +(+v).toPrecision(12), within = (v, least, most) => Math.max(least, Math.min(most, v));
   const nice = (c) => { const size = Math.abs(c), step = size < 0.1 ? 0.01 : size < 0.5 ? 0.05 : size < 2 ? 0.1 : 0.5; return exact(Math.sign(c) * Math.max(0.01, Math.round(size / step) * step)); };
   const height = (c) => Math.sign(c) * REACH * Math.sqrt(Math.abs(c) / MOST), strength = (high) => Math.abs(high) < 1.5 ? 0 : nice(Math.sign(high) * MOST * (high / REACH) ** 2);
@@ -347,17 +364,26 @@
       me.chosen = key; draw(); const part = partAt(key); if (!part) return;
       show(part, fieldsOf(key), host.querySelector('.law-badge'), ['pinned', 'edit']); pinned = true;
       if (key === 'moves' || key === 'where') { box.children[0].textContent = key === 'moves' ? 'How it moves' : 'Where it tries'; box.children[1].innerHTML = ''; box.children[2].textContent = key === 'moves' ? 'A new link, a swap, or a cut. A law needs a little of each of the outer two, so that every step can be undone.' : 'Near: two neighbours of one dot. Anywhere: the whole graph. All near is not allowed: nothing could grow from empty.'; stand(part, host.querySelector('.law-badge')); }
+      if (key === 'heat') { told(dynamics()); stand(part, host.querySelector('.law-badge')); }
       wire(key);
     }
     const number = (set, value, words, wide = 5) => `<label>${words} <input data-set="${set}" value="${esc(value)}" inputmode="decimal" size="${wide}"></label>`;
     function wasOf(term) { const found = ((hooks.was() || {}).terms || []).find((one) => one.op === term.op && JSON.stringify(one.params || {}) === JSON.stringify(term.params || {})); return found && (found.coeff.c0 !== term.coeff.c0 || found.coeff.scale !== term.coeff.scale) ? `<i>was ${esc(signed(found.coeff.c0))}</i>` : ''; }
+    function followFields(d) {
+      const given = d.beta_scale || { scale: 'one' }, scales = rules().beta_scales; if (!scales) return '';
+      const typed = given.scale === PLUS ? `${number('r', plain(given.r, 6), 'r')}${number('fourfold', plain(given.r * TIMES_FOUR, 4), '4\u00d7 N: \u03b2 +')}` : given.scale === 'power' ? `${number('scale-p', plain(given.p, 6), 'p')}${number('fourfold', plain(4 ** given.p, 4), '4\u00d7 N: \u03b2 \u00d7')}` : '';
+      return `<div class="law-set"><select data-set="follows" title="how the temperature goes with the size of the graph">${Object.keys(FOLLOWS).filter((name) => scales.includes(name)).map((name) => `<option value="${name}"${name === given.scale ? ' selected' : ''}>\u03b2 ${esc(FOLLOWS[name])}</option>`).join('')}</select>${typed}</div><div class="law-by-n" data-say="by-n">${byN(d)}</div>`;
+    }
+    const byN = (d) => followsOf(d) ? BY_SIZE.map((n) => { const beta = betaAt(d, n); return `<span${beta > 0 ? '' : ' class="none"'}><i>N=${many(n)}</i> \u03b2 ${beta > 0 ? plain(beta) : 'under 0'}</span>`; }).join('') : '';
     function fieldsOf(key) {
-      if (key === 'heat') { const d = dynamics(); return `<div class="law-set">${number('T', d.beta ? plain(1 / d.beta, 6) : '', 'T')}${number('beta', d.beta ? plain(d.beta, 6) : '', '\u03b2')}<button type="button" data-set="freeze" aria-pressed="${!!d.zero_temperature}">\u2744\ufe0e ${d.zero_temperature ? 'frozen' : 'freeze'}</button></div>`; }
+      if (key === 'heat') { const d = dynamics(); return `<div class="law-set">${number('T', d.beta ? plain(1 / d.beta, 6) : '', 'T', 7)}${number('beta', d.beta ? plain(d.beta, 6) : '', '\u03b2', 7)}${followsOf(d) ? `<span class="law-swap">at N=${AT}</span>` : ''}<button type="button" data-set="freeze" aria-pressed="${!!d.zero_temperature}">\u2744\ufe0e ${d.zero_temperature ? 'frozen' : 'freeze'}</button></div>${followFields(d)}`; }
       if (key === 'where') return `<div class="law-set">${number('near', plain(100 * (+dynamics().locality || 0), 6), 'near')} %</div>`;
       if (key === 'moves') { const mix = read(spec()).mix; return `<div class="law-set">${number('add', plain(100 * mix.add, 6), '+')}<span class="law-swap">\u21c4 <b data-say="swap">${percent(mix.swap)}</b></span>${number('delete', plain(100 * mix.delete, 6), '\u2212')}<button type="button" data-set="even" title="as many cuts as new links">+ = \u2212</button></div>`; }
       const op = key.slice(5), lit = own(op), span = (((rules().operators || []).find((one) => one.op === op) || {}).params || {}).k;
       return `${lit.map((term, at) => `<div class="law-set">${number(`weight:${at}`, term.coeff.c0, '\u2195')}${span ? number(`k:${at}`, (term.params || {}).k, 'links', 3) : ''}<select data-set="scale:${at}" title="how it goes with the size of the graph">${(rules().scales || ['one']).map((name) => `<option value="${esc(name)}"${name === (term.coeff.scale || 'one') ? ' selected' : ''}>${esc(SCALES[name] || name)}</option>`).join('')}</select>${term.coeff.scale === 'power' ? number(`p:${at}`, term.coeff.p ?? 0, 'p', 4) : ''}${wasOf(term)}</div>`).join('')}<div class="law-set"><button type="button" data-set="toggle">${lit.length ? 'off' : 'on'}</button>${span && lit.length ? '<button type="button" data-set="another" title="a second one, for another number of links">+ one more</button>' : ''}</div>`;
     }
+    const told = (d) => { const place = box.querySelector('[data-say="by-n"]'); if (place) place.innerHTML = byN(d); [box.children[0].textContent, box.children[2].textContent] = heatSaid(read({ dynamics: d }), true); };
+    function scaled(name) { const d = dynamics(); if (name === 'one') delete d.beta_scale; else d.beta_scale = { scale: name, ...(name === PLUS ? { r: exact(+(FIRST_RISE * (d.beta || 1)).toPrecision(2)) } : name === 'power' ? { p: FIRST_POWER } : {}) }; }
     const typed = (text) => { const said = String(text).trim().replace(',', '.'); return said === '' || !Number.isFinite(+said) ? null : +said; };
     function wire(key) {
       const op = key.slice(5), d = dynamics(), limits = rules().limits || {};
@@ -367,13 +393,18 @@
         if (what === 'weight') { if (!value || Math.abs(value) > (limits.c0 || 1000)) return false; term.coeff.c0 = value; }
         else if (what === 'k') { if (!Number.isInteger(value) || value < 1 || value > 64 || own(op).some((one) => one !== term && one.params.k === value)) return false; term.params.k = value; }
         else if (what === 'p') { const [least, most] = limits.power || [-2, 2]; if (value == null || value < least || value > most) return false; term.coeff.p = value; }
-        else if (what === 'T' || what === 'beta') { const beta = value > 0 ? what === 'T' ? exact(1 / value) : value : 0; if (!beta || beta > (limits.beta || 100)) return false; d.beta = beta; delete d.zero_temperature; write(what === 'T' ? 'beta' : 'T', plain(what === 'T' ? beta : 1 / beta, 6)); }
+        else if (what === 'T' || what === 'beta') { const beta = value > 0 ? what === 'T' ? exact(1 / value) : value : 0; if (!beta || beta > (limits.beta || 100)) return false; d.beta = beta; delete d.zero_temperature; told(d); write(what === 'T' ? 'beta' : 'T', plain(what === 'T' ? beta : 1 / beta, 6)); }
+        else if (what === 'r' || what === 'scale-p' || what === 'fourfold') {
+          const given = d.beta_scale, plus = given.scale === PLUS, [least, most] = plus ? [-(limits.rise || 100), limits.rise || 100] : limits.power || [-2, 2]; if (value == null || what === 'fourfold' && !plus && !(value > 0)) return false;
+          const found = exact(what !== 'fourfold' ? value : +(plus ? value / TIMES_FOUR : Math.log(value) / TIMES_FOUR).toPrecision(6)); if (found < least || found > most) return false;
+          given[plus ? 'r' : 'p'] = found; if (what === 'fourfold') write(plus ? 'r' : 'scale-p', plain(found, 6)); else write('fourfold', plain(plus ? found * TIMES_FOUR : 4 ** found, 4)); told(d);
+        }
         else if (what === 'near') { if (value == null || value < 0 || value >= 100) return false; if (value) d.locality = exact(value / 100); else delete d.locality; }
         else { const mix = read(spec()).mix, other = what === 'add' ? mix.delete : mix.add; if (value == null || value < 100 * LEAST || value / 100 + other > 1 + 1e-9) return false; d.move_mix = what === 'add' ? mixed(value / 100, other) : mixed(other, value / 100); box.querySelector('[data-say="swap"]').textContent = percent(d.move_mix.swap); }
         return true;
       };
       box.querySelectorAll('input[data-set]').forEach((field) => { field.oninput = () => { const fine = set(field.dataset.set, typed(field.value)); field.setAttribute('aria-invalid', String(!fine)); if (fine) changed(); }; field.onkeydown = (event) => { if (event.key === 'Enter') hide(); }; });
-      box.querySelectorAll('select[data-set]').forEach((field) => { field.onchange = () => { const { coeff } = own(op)[+field.dataset.set.split(':')[1]]; coeff.scale = field.value; if (field.value === 'power') coeff.p = coeff.p ?? 0; else delete coeff.p; hooks.changed(); choose(key); }; });
+      box.querySelectorAll('select[data-set]').forEach((field) => { field.onchange = () => { if (field.dataset.set === 'follows') { scaled(field.value); hooks.changed(); choose(key); return; } const { coeff } = own(op)[+field.dataset.set.split(':')[1]]; coeff.scale = field.value; if (field.value === 'power') coeff.p = coeff.p ?? 0; else delete coeff.p; hooks.changed(); choose(key); }; });
       box.querySelectorAll('button[data-set]').forEach((field) => { field.onclick = () => {
         const what = field.dataset.set;
         if (what === 'toggle') toggle(op);
@@ -447,5 +478,5 @@
     keep(SPECS, law, { terms, dynamics });
     return `<div class="law-room" role="button" tabindex="0" aria-label="${esc(`the card of ${inFour(law)}, press to open it at full size`)}">${cardHtml(had, law).replaceAll(' tabindex="0"', ' tabindex="-1"')}</div>`;
   }
-  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, picture, drawing, open, shut, edit, inFour, file: null, here: null, places: FAMILIES.flat() };
+  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, picture, drawing, open, shut, edit, inFour, betaAt, file: null, here: null, places: FAMILIES.flat() };
 })();
