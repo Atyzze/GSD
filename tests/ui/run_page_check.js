@@ -29,6 +29,7 @@ const answer = (have) => {
   return { ...run, graph: { ...rest, same: true } };
 };
 const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9, square: 3 } }, { kind: 'closed', name: 'Klein bottle', starts: { random: 1 } }] }], left: 0 };
+let ran = { ran: { ended: { 64: 13 }, under_way: 1 }, surfaces };
 
 (async () => {
   const playwright = loadPlaywright();
@@ -57,7 +58,7 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
       if (url.pathname.startsWith('/run/')) return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/film') return route.fulfill({ contentType: 'video/mp4', body: fs.readFileSync(videoPath) });
       if (url.pathname === '/api/focus/run') return url.searchParams.get('job') === JOB ? json(answer(url.searchParams.get('have'))) : json({ error: 'no such run' }, 400);
-      if (url.pathname === '/api/focus/law') { became.push(url.searchParams.get('law')); return json({ surfaces }); }
+      if (url.pathname === '/api/focus/seen') { became.push(url.searchParams.get('law')); return json(ran); }
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { const body = JSON.parse(route.request().postData()); posted.push(body); return json({ ok: true, said: 'asked for', run: { said: 'it is paused' } }); }
       if (url.pathname.startsWith('/api/') && url.pathname !== '/api/events') return json({});
       return json({ error: 'not found' }, 404);
@@ -67,9 +68,11 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     await page.goto(`http://gsd.test/run/${JOB}`);
     expect(await until('.run-none', 'nothing of this run is saved yet'), 'before anything is saved the page says so');
     expect(await page.evaluate(() => !document.querySelector('#runVideo') && !document.querySelector('#runGraph')), 'and offers no video');
-    expect(await page.evaluate(() => { const badge = document.querySelector('.run-about .law-badge svg'); return !!badge && badge.getAttribute('aria-label').startsWith('C0 a1a1~a1a1a1a1~a1a1. degree anchor k=4') && badge.getBoundingClientRect().width > 200; }), 'the badge of its law stands beside its facts');
+    const top = await page.evaluate(() => { const at = (what) => document.querySelector(what).getBoundingClientRect(), card = at('.law-top .law-badge'); return { said: document.querySelector('.law-top .law-is').getAttribute('aria-label'), wide: card.width, left: card.left - at('#runPage').left, above: at('.run-body').top - card.bottom, beside: at('.run-head').left - card.right, level: Math.abs(at('.run-head').top - card.top), head: document.querySelector('h1').textContent, links: document.querySelectorAll('.run-head a').length }; });
+    expect(top.said.startsWith('a1a1~a1a1a1a1~a1a1. degree anchor k=4') && top.wide > 300 && Math.abs(top.left) < 2 && top.above > 0 && top.beside > 0 && top.level < 12, `the card of its law stands at the top left, and what the run is beside it: ${JSON.stringify(top)}`);
+    expect(top.head === 'N=64 from random, seed 7' && !top.links && (await page.getAttribute('.law-top [data-badge-hash]', 'href')) === `/law/${LAW}`, `the name of its law is said once, on the card, and leads to its page: ${top.head}`);
     await page.waitForFunction(() => document.querySelector('.run-law [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
-    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1', `with the hash of its law and what its runs became: ${await text('.run-law')}`);
+    expect(await page.evaluate(() => [...document.querySelectorAll('.run-law [data-badge-end]')].map((one) => one.dataset.badgeEnd).join()) === 'torus:9,Klein bottle:1' && (await text('.run-law .hash')) === 'a1a1~a1a1a1a1~a1a1' && (await text('.run-law .law-seen')) === 'C090%10%10 runs, N=64', `with the hash of its law, and under it what its runs became: ${await text('.run-law')}`);
     expect((await text('.run-head')).includes('from random, seed 7'), `the start by the name the pages give it: ${await text('.run-head')}`);
     const presses = () => page.evaluate(() => [...document.querySelectorAll('[data-run-press]')].map((b) => `${b.dataset.runPress}${b.disabled ? '!' : ''}`).join(' '));
     expect(await presses() === 'pause! go_on! end!' && (await text('.run-presses')).includes('cannot be paused in this build yet'), `greyed, with the reason: ${await presses()}`);
@@ -150,7 +153,7 @@ const surfaces = { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', sta
     const over = await text('.run-facts');
     for (const want of ['a Klein bottle', '-4.0000, the lowest any graph has under this law, there from sweep 64,001']) expect(over.includes(want), `an ended run says what it became: ${over}`);
     expect(await page.evaluate(() => document.querySelectorAll('[data-run-engine]').length === 4 && document.querySelectorAll('[data-run-decision]').length === 9), 'and by which engines and decisions it came there');
-    expect(became.length === 1 && became[0] === LAW, `which is asked once, however often the page looks again: ${became.length}`);
+    expect(became.length === 2 && became.every((law) => law === LAW), `what was seen of its law is asked when the page opens and when its run is over, not each time the page looks: ${became.length}`);
   } finally {
     await browser.close();
   }

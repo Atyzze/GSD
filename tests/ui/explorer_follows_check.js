@@ -72,6 +72,7 @@ function overview(more) {
         body = { dashboard_response: {}, exploration_map: { included: true, since: 10, read_utc: '2026-12-02T10:00:00Z', available_count: LAWS,
           filter_options: { states: ['BASE_BLOCK_RUNNING'] }, nodes: Array.from({ length: LAWS }, (_, at) => row(at)) } };
       } else if (url.pathname.startsWith('/api/overview/')) body = overview();
+      else if (url.pathname === '/api/focus/seen') body = { left: 0, laws: { [row(LAWS - 1).candidate_id]: { ran: { ended: { 64: 10 }, under_way: 0 }, surfaces: { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 10 } }] }] } }, [row(LAWS - 2).candidate_id]: { ran: { ended: {}, under_way: 1 } } } };
       else if (url.pathname === '/api/explorer/changes') { body = Object.assign({ contract: 'gsd-explorer-changes-1' }, news); news = { since: news.since, read_utc: news.read_utc, more: false, nodes: [] }; }
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
     });
@@ -79,11 +80,22 @@ function overview(more) {
     const rows = () => page.evaluate(() => document.querySelectorAll('#explorerBody tbody tr').length);
     await page.waitForFunction((laws) => document.querySelectorAll('#explorerBody tbody tr').length === laws, LAWS, { timeout: 30000 });
     await page.evaluate(() => { document.querySelectorAll('#explorerBody tbody tr').forEach((tr) => { tr.__first = true; }); });
+    const cards = () => page.evaluate(() => [...document.querySelectorAll('#explorerBody tbody tr')].slice(0, 3).map((tr) => { const one = tr.querySelector('.law-room .law-badge'); return `${one.querySelector('.hash').textContent}: ${[...one.querySelectorAll('.law-seen text')].map((text) => text.textContent).join(' ')}`; }));
+    await page.waitForFunction(() => document.querySelector('#explorerBody [data-badge-end]'), null, { timeout: 15000 }).catch(() => {});
+    const inFour = (at) => { const id = row(at).candidate_id; return `${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}`; };
+    expect(JSON.stringify(await cards()) === JSON.stringify([`${inFour(LAWS - 1)}: C0 100% 10 runs, N=64`, `${inFour(LAWS - 2)}: C0 no run ended yet`, `${inFour(LAWS - 3)}: C0 no run yet`]), `each row has the whole card, with what was seen of its law: ${JSON.stringify(await cards())}`);
+    expect(await page.evaluate(() => ![...document.querySelectorAll('.law-hashes')].some((one) => /\blaw /.test(one.textContent)) && /^fn 0000~[0-9a-f]{8}~[0-9a-f]{4}$/.test(document.querySelector('.law-hashes').textContent)), 'a hash is written four, eight and four, and that of the law once');
+    const room = await page.evaluate(() => { const card = document.querySelector('#explorerBody .law-room .law-badge').getBoundingClientRect(), cell = document.querySelector('#explorerBody .law-room').closest('td').getBoundingClientRect(), text = document.querySelector('#explorerBody .law-room .law-seen text.weight').getBoundingClientRect(); return { wide: card.width, inside: card.right <= cell.right, letters: text.height }; });
+    expect(room.wide >= 320 && room.wide <= 332 && room.inside && room.letters >= 9, `large enough to read in its row, and inside its column: ${JSON.stringify(room)}`);
+    await page.click('#explorerBody tbody tr .law-room');
+    expect(await page.evaluate(() => { const over = document.querySelector('.law-full .law-badge'); return over && over.getBoundingClientRect().width > 500 && over.dataset.badgeLaw; }) === row(LAWS - 1).candidate_id, 'a press on it opens it at full size');
+    await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
     const AT_REST_MS = 2500;
     await page.waitForTimeout(AT_REST_MS);
     const lists = () => asked.filter((where) => /exploration=1/.test(where)).length;
     const feeds = () => asked.filter((where) => /explorer\/changes/.test(where)).length;
     expect(lists() === 1, `the whole list was asked ${lists()} times to open the page`);
+    expect(asked.filter((where) => where === '/api/focus/seen').length === 1, `and what was seen of its laws once: ${asked.filter((where) => /focus\/seen/.test(where)).length}`);
     const changed = 5, entered = LAWS + 1;
     news = { since: 12, read_utc: '2026-12-02T10:07:00Z', more: false, nodes: [
       row(changed, { state: 'STOPPED', state_reason: 'the size said no', largest_n: 4096, status_group: 'past',

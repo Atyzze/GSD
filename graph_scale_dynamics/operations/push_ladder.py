@@ -461,6 +461,7 @@ def step(repo, state: dict) -> dict | None:
 
 PART = "the push of"
 NOT_QUEUED = "its seeds {seeds} owed at N={n:,} could not be queued in campaign {campaign}"
+ENDED_BY_HAND = "its runs at N={n:,} were ended by hand: + or + all takes them up again"
 LET_GO = "its step {said}; let go after {tries} tries, and only the operator's own push asks for it again"
 
 
@@ -538,6 +539,7 @@ def _going(state: dict, law: str, found: dict) -> dict:
 
 
 def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
+    from graph_scale_dynamics.db.lane_yield import ended_by_hand
     from graph_scale_dynamics.operations import focus, push
     camp = campaign(repo, state)
     entry = state["contenders"][first]
@@ -573,6 +575,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
             return _waits(state, first, seeds_said(found, below, kept, f"below N={short:,}"))
         named = owed(repo, state, camp, first, found, short, kept)
         if not _queue(repo, camp, first, short, 0, named=named):
+            if ended_by_hand(repo, camp, first, short):
+                return _waits(state, first, ENDED_BY_HAND.format(n=short))
             raise ValueError(NOT_QUEUED.format(n=short, campaign=camp, seeds="; ".join(
                 f"{start} {', '.join(str(seed) for seed in which)}" for start, which in named.items())))
         return _going(state, first, {"law": first, "queued": short, "seeds": sum(len(which) for which in named.values()),
@@ -580,7 +584,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
     if top is None:
         seeds = seeds_at(state, first, ladder[0])
         chosen = plan(None, room_of(repo, state, first, lead), workers(repo), runs_a_rung(repo, camp, seeds))
-        _queue(repo, camp, first, ladder[0], seeds)
+        if not _queue(repo, camp, first, ladder[0], seeds) and ended_by_hand(repo, camp, first, ladder[0]):
+            return _waits(state, first, ENDED_BY_HAND.format(n=ladder[0]))
         return _going(state, first, {"law": first, "queued": ladder[0], **chosen})
     from graph_scale_dynamics.operations import first_chunks
     past = first_chunks.past_sizes(repo, camp, first)
@@ -619,7 +624,8 @@ def _step_law(repo, state: dict, first: str, lead: bool) -> dict | None:
             deepest = max((n for n, r in found.items() if r["done"]), default=top)
             return _end(state, first, entry, first_chunks.RULE, deepest, first_chunks.words(refused), repo=repo,
                         campaign_id=camp)
-        _queue(repo, camp, first, following, seeds)
+        if not _queue(repo, camp, first, following, seeds) and ended_by_hand(repo, camp, first, following):
+            return _waits(state, first, ENDED_BY_HAND.format(n=following))
         return _going(state, first, {"law": first, "queued": following,
                                      "needs_bytes": (priced or {}).get("needs_bytes"),
                                      "asked_bytes": (priced or {}).get("asked_bytes"), **chosen})

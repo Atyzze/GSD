@@ -25,7 +25,7 @@ def _ran():
     from graph_scale_dynamics.research import film as F
     out = E.run_simulation(dsl.normalize(json.loads(json.dumps(SPEC))), N, SEED, target_sweeps=SWEEPS, **F.work_of(N))
     block = next(c for c in out["sampling_checkpoint"]["chains"] if c["start"] == "empty")
-    return np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2)
+    return np.array(block["edge_list"], dtype=np.int64).reshape(-1, 2), sum(block["accepted"].values())
 
 
 def _folder(dsn):
@@ -39,9 +39,10 @@ def _folder(dsn):
     campaign = sorted((str(c["campaign_id"]) for c in repo.all_campaigns()
                        if c["spec"]["study_design"]["kind"] == "blind"), key=int)[0]
     law = study_map._insert(repo, campaign, json.loads(json.dumps(SPEC)))
-    end = F.end_of(_ran(), N)
+    edges, taken = _ran()
+    end = F.end_of(edges, N)
     job = f"film-test-{law[:8]}"
-    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.05, "whole_seconds": 0.25, "accepted_moves": 100,
+    chains = [{"start": "empty", "init": "empty", "termination": "certified", "seconds": 0.05, "whole_seconds": 0.25, "accepted_moves": taken,
                "final": {"edge_count": end["edges"], "peak_edge_count": end["edges"] + 2, "max_degree": end["max_degree"]},
                "parts": {"moves": SWEEPS * N}},
               {"start": "given", "init": "family_random_mean_degree_4.5", "termination": "certified", "seconds": 0.5,

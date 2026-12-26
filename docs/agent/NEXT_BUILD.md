@@ -1,4 +1,4 @@
-# The next build is 1161
+# The next build is 1162
 
 This file names the next build and says how to make it. `tests/unit/test_next_build_is_named.py` parses its first line,
 which must read exactly `# The next build is <N>`, one above `BUILD_NUMBER`.
@@ -11,7 +11,7 @@ operator. 1123's notes say what a job is now, 1125's what study 196 is; nothing 
 
 **What the operator will send**: pictures of pages with what is wrong in them, and 201's and 200's logs (a folder's archive of every row; "study bundle" before 1140). 196 was read and closed at 1140 (`docs/agent/past/STUDY_196_READING.md`). 195's folder stays on 1122 (1123's schema refuses it).
 
-## 1161 and on: the laws that fold sheets, first faster, then mapped whole
+## 1162 and on: the laws that fold sheets, first faster, then mapped whole
 
 **The eight builds, who makes which, and what each must show**: `docs/ROADMAP.md`, "The next eight, 1148 to 1155". **The builders' instructions**: `docs/agent/briefs/SIDE_BY_SIDE.md`. 1148 is made: study 202, `a283415b` alone; 1149: the sheet engine, switched on; 1150: study 203, the dex maps a law by itself. with the videos' box, the page of a run under way and the sweep under a video's plot (180, 182, 185). 1151: the operator's work first, one run by hand, the blob, babe's engine at 1,024 nodes, two races read (176, 181, 186, 179, 169). 1152: study 204, `a283415b` at six temperatures to 4,096 nodes, its larger runs drawn by `babe_draws`. **Next: a law whose cold grows with the logarithm of the size (a weight's scale), so one law holds its sheet at every size; the turned, tempered way for `ad81c988`** (3.8 times sooner than the sheet engine at N=64), and an engine that draws its moves.
 
