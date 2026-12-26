@@ -14,6 +14,7 @@ from graph_scale_dynamics.research.coupling import (
 from graph_scale_dynamics.research.hamiltonian_preflight import PREFLIGHT_VERSION, ZERO_TEMPERATURE_FOLDED
 
 GRID_SAMPLER = "sampler"
+GRID_NAMED_BY = "dsl_version"
 SAMPLER_631 = "blind-sampler-2"
 SAMPLERS = (SAMPLER_631,)
 LAW_STREAM_CONTRACT = "proposer-law-1"
@@ -146,6 +147,8 @@ def validate_grid(grid: dict) -> list[str]:
                 problems.append(f"search_policy.grid.{key} must be positive")
     if not isinstance(grid.get("base_sweeps", 30), int) or grid.get("base_sweeps", 30) <= 0:
         problems.append("search_policy.grid.base_sweeps must be a positive integer")
+    if grid.get(GRID_NAMED_BY) not in (None, *dsl.DSL_VERSIONS):
+        problems.append(f"search_policy.grid.{GRID_NAMED_BY} must be one of {list(dsl.DSL_VERSIONS)}")
     problems.extend(_dynamics_problems(grid))
     problems.extend(_per_term_problems(grid))
     problems.extend(_sampler_problems(grid))
@@ -414,7 +417,7 @@ def blind_law(rng: random.Random, whitelist: list[str], grid: dict | None = None
         n_terms = int(rng.choice(grid["term_counts"]))
         terms = [_draw_term(rng, rng.choice(ops), grid) for _ in range(n_terms)]
         law = {
-            "dsl_version": 1, "init": "empty", "terms": terms,
+            "dsl_version": int(grid.get(GRID_NAMED_BY) or dsl.NAMED_WITH_ITS_RUN), "init": "empty", "terms": terms,
             "dynamics": {
                 "kind": "equilibrium", "beta": float(draw_value(rng, grid["betas"])),
                 "move_mix": dict(grid.get("move_mix") or DEFAULT_GRID["move_mix"]),

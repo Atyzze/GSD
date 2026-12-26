@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 from graph_scale_dynamics.domain.model import content_hash, interrupted_sql, utc_now
+from graph_scale_dynamics.domain.seeds import STEADY_SQL
 from graph_scale_dynamics.db.repo_shared import analyzer_identity
 
 
@@ -324,7 +325,7 @@ class RecordStore:
         if not campaigns or not laws:
             return []
         return [dict(row) for row in self.conn.execute(
-            "SELECT campaign_id, candidate_id, n, seed FROM measurements WHERE analysis_version=? "
+            f"SELECT campaign_id, candidate_id, n, seed FROM measurements WHERE analysis_version=? AND {STEADY_SQL} "
             f"AND campaign_id IN ({','.join('?' for _ in campaigns)}) "
             f"AND candidate_id IN ({','.join('?' for _ in laws)})",
             (analysis_version, *campaigns, *laws)).fetchall()]
@@ -339,7 +340,7 @@ class RecordStore:
         if resolved is None:
             return []
         rows = self.conn.execute(
-            "SELECT * FROM measurements WHERE campaign_id=? AND candidate_id=? AND analysis_version=? "
+            f"SELECT * FROM measurements WHERE campaign_id=? AND candidate_id=? AND analysis_version=? AND {STEADY_SQL} "
             "ORDER BY n,seed", (resolved, candidate_id, analysis_version)
         )
         return [dict(r) | {"metrics": json.loads(r["metrics_json"])} for r in rows]

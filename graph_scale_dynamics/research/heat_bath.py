@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from graph_scale_dynamics.dsl.dsl import coefficient
+from graph_scale_dynamics.dsl.dsl import beta_scale, coefficient
 
 CONTRACT = "gsd-heat-bath-1"
 SOURCE = Path(__file__).with_suffix(".c")
@@ -31,7 +31,7 @@ _REAL = np.ctypeslib.ndpointer(np.float64, flags="C")
 
 
 def covers(spec: dict) -> bool:
-    return {term["op"] for term in spec["terms"]} <= set(TERMS)
+    return {term["op"] for term in spec["terms"]} <= set(TERMS) and beta_scale(spec) is None
 
 
 def _flags() -> list[str]:
@@ -71,6 +71,8 @@ def _graph(spec: dict, n: int, edges, largest: int = LARGEST) -> list:
     beyond = sorted({term["op"] for term in spec["terms"]} - set(TERMS))
     if beyond:
         raise ValueError(f"the heat bath does not count {', '.join(beyond)}")
+    if beta_scale(spec) is not None:
+        raise ValueError("this law's beta follows the size of the graph: it is told its size first (dsl.at_size)")
     pairs = {(min(int(u), int(v)), max(int(u), int(v))) for u, v in edges}
     if len(pairs) != len(edges) or any(u == v or u < 0 or v >= n for u, v in pairs):
         raise ValueError("the edges name a pair twice, a loop or a node that is not there")

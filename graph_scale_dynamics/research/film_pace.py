@@ -63,18 +63,19 @@ def looks(n: int, sweeps: int) -> list[int]:
     return sorted({*out, last})
 
 
-def opening(spec: dict, n: int, seed: int, given: dict, sweeps: int) -> list[dict]:
-    from graph_scale_dynamics.engine import engine
-    from graph_scale_dynamics.services.worker import random_sources
+def opening(spec: dict, n: int, seed: int, given: dict, sweeps: int, rules: dict | None = None) -> list[dict]:
+    from graph_scale_dynamics.services.worker import cooled, law_at_size, random_sources
     out = []
 
     def seen(at, state, energy, proposed, accepted) -> None:
+        if out and out[-1]["sweeps"] == at / n:
+            return
         out.append({"sweeps": at / n, "edges": np.array(state.edge_list, dtype=np.int64).reshape(-1, 2), "energy": float(energy), "swaps": int((accepted or {}).get("swap") or 0),
                     **{side: sum(int(v) for v in (held or {}).values()) for side, held in (("proposed", proposed), ("accepted", accepted))}})
 
     runner, draws, name = runner_of(seed)
     made = Cutting(runner, looks(n, sweeps), seen)
-    engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, made, draws, name), target_sweeps=int(sweeps), **given)
+    cooled.simulation(law_at_size.simulation, rules)(spec, n, seed, chain_runner=random_sources.runner_for(seed, made, draws, name), target_sweeps=int(sweeps), **given)
     return out
 
 

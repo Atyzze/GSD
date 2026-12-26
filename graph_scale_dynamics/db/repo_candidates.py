@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 from graph_scale_dynamics.domain.model import TERMINAL_CANDIDATE_STATES, utc_now
+from graph_scale_dynamics.dsl import dsl
 from graph_scale_dynamics.observability.faults import hit as fault_hit
 
 
@@ -23,7 +24,8 @@ class CandidateStore:
             ).fetchone()
             if existing is None:
                 raise RuntimeError("candidate insert did not become visible")
-            if json.loads(existing["spec_json"]) != spec:
+            held = json.loads(existing["spec_json"])
+            if held != spec and dsl.identity(held) != dsl.identity(spec):
                 raise ValueError("candidate id collision: stored specification differs")
             self.conn.execute(
                 "INSERT INTO campaign_candidates(campaign_id,candidate_id,candidate_number,"

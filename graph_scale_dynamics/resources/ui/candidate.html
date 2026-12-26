@@ -2163,6 +2163,8 @@ async function candidateView(id,into=null){
     currentCampaign=String(d.campaign_id||d.candidate?.campaign_id||currentCampaign);
     const u=new URL(location.href);u.searchParams.set('campaign',currentCampaign);history.replaceState(null,'',u);
   }
+  const heldAs=String((d.candidate||{}).candidate_id||id);
+  if(!into&&heldAs!==String(id)){ location.replace(window.GSD_SYSTEM.lawHref(heldAs)); return; }
   const root=into||document.getElementById('app');
   if(!into){ root.innerHTML=''; LAW_LIVE.rootBuilt++; }
   LAW_LIVE.renders++;

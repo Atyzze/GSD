@@ -5,6 +5,7 @@ import statistics
 import time
 
 from graph_scale_dynamics.domain.names import TWINS
+from graph_scale_dynamics.domain.seeds import STEADY_SQL
 from graph_scale_dynamics.research import closed_sheets
 from graph_scale_dynamics.services.worker import quiet_phase
 
@@ -18,7 +19,7 @@ SAID = ("what the last graph of each ended run is, told from its links alone (re
         f"{quiet_phase.PROBED_FROM} nodes, on a run's largest sheet. By tori and Klein bottles made by hand at 256 and 1,024 nodes: a sheet up to {WIDE_TO:g} times as long as it is round reads as two dimensions, one {LONG_FROM:g} times as long or more, a tube, as one; between them the probes read low or refuse. It has no vote in a class or a score")
 FOLDER_SAID = "every law of this folder whose ended runs were looked at by their links, the ones that close out of nothing (from the empty or the random start) first; how each run is told: "
 FOLDER_SQL = ("SELECT j.job_id, j.candidate_id AS law, j.n, j.start, j.seed, j.result_artifact AS artifact, r.compact_artifact AS compact FROM jobs j JOIN artifact_retention r ON r.artifact_hash=j.result_artifact WHERE j.kind='simulate' AND j.status='done' "
-              f"AND r.compact_artifact IS NOT NULL AND j.spec_json::jsonb #>> '{{execution,one_shot,{quiet_phase.REPORT_KEY}}}' IS NOT NULL")
+              f"AND r.compact_artifact IS NOT NULL AND j.{STEADY_SQL} AND j.spec_json::jsonb #>> '{{execution,one_shot,{quiet_phase.REPORT_KEY}}}' IS NOT NULL")
 ORDER_SQL = " ORDER BY j.n, j.start, j.seed, j.job_id"
 JOBS_SQL = FOLDER_SQL + " AND j.candidate_id=?" + ORDER_SQL
 _SEEN: dict[str, dict] = {}

@@ -744,7 +744,8 @@ def build_handler(db_path: str, blobs_path: str, admin_token: str, port: int,
                       or (parts[:2] == ["api", "campaign"] and len(parts) == 5
                           and parts[3] == "candidate")):
                     scoped_candidate_path = (parts[:2] == ["api", "campaign"] and len(parts) == 5)
-                    candidate_id = parts[4] if scoped_candidate_path else parts[2]
+                    from graph_scale_dynamics.operations import law_names
+                    candidate_id = law_names.held_as(repo, parts[4] if scoped_candidate_path else parts[2])
                     if scoped_candidate_path:
                         campaign_id = parts[2]
                     else:

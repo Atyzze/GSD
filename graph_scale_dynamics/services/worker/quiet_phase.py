@@ -518,11 +518,11 @@ def in_place_of(runner, one_shot: dict | None):
 
 def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
-    from graph_scale_dynamics.services.worker import random_sources
+    from graph_scale_dynamics.services.worker import law_at_size, random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, phase_of(runner, contract, name), draws, name), **given)
+        return law_at_size.simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, phase_of(runner, contract, name), draws, name), **given)
     return run_simulation
 
 
@@ -594,8 +594,9 @@ def said_of(envelope: dict, spec: dict | None = None, one_shot: dict | None = No
 
 
 def simulate_of(name: str, one_shot: dict | None, plain=None):
+    from graph_scale_dynamics.services.worker import cooled
     from graph_scale_dynamics.services.worker import engine_registry as R
-    return over(name, one_shot[KEY]) if asked(one_shot) else plain or R.simulate_of(name)
+    return cooled.simulation(over(name, one_shot[KEY]) if asked(one_shot) else plain or R.simulate_of(name), one_shot)
 
 
 __all__ = ["CONTRACT", "CONTRACTS", "SOONER", "without_probes_none_reads", "DRAWN", "EVERY_SIZE", "SETTLED", "drawn", "phase_of", "made_of_swaps", "in_place_of", "worth_a_change", "EFFORT", "Effort", "FROM_SWEEPS", "LOWEST_KEY", "COURSE", "NAMES", "REPORT", "REPORT_CONTRACT", "REPORT_KEY", "SPENT", "lowest_as_asked", "made_with", "report", "reports", "there_from", "KEY", "LARGEST", "LONGEST", "QuietPhase", "SAID", "SINCE", "STANDS", "asked", "FROM_SWEEP", "RECORDED", "covers", "is_quiet", "key_of", "looks", "of_limits", "over", "problems", "said_of", "shares_of", "simulate_of", "stands_still", "to_its_end", "stretch_from", "tries_a_change", "tries_of"]

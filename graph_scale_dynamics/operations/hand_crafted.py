@@ -6,8 +6,10 @@ from pathlib import Path
 
 from graph_scale_dynamics.db.control_documents import ControlDocument, study_mutation
 from graph_scale_dynamics.domain.model import utc_now
+from graph_scale_dynamics.domain.seeds import COOLED_FROM, is_cooled
+from graph_scale_dynamics.operations import law_names
 from graph_scale_dynamics.scheduling import fleet_engine, pressed
-from graph_scale_dynamics.services.worker import random_sources
+from graph_scale_dynamics.services.worker import cooled, random_sources
 
 CONTRACT = "gsd-hand-crafted-1"
 FLAG = "hand_crafted"
@@ -26,7 +28,7 @@ STOPPED = "its hand-crafted runs were stopped on the Custom page"
 SAID = ("a law written by hand on the Custom page or the command line, most often another law with a coupling, a term or its temperature changed; it is "
         "kept under its own fingerprint, held in the push's campaign, run from every start chosen at every size chosen, each run first with the work a film "
         "may spend rather than the fleet's first budget and then in further rounds until its chain has settled (`operations/to_the_end.py`), and each run is filmed once it is in")
-BLANK = {"dsl_version": 1, "init": "empty",
+BLANK = {"dsl_version": 2, "init": "empty",
          "terms": [{"op": "degree_anchor", "params": {"k": 4}, "coeff": {"c0": 1.0, "scale": "one"}}],
          "dynamics": {"kind": "equilibrium", "beta": 4.0, "move_mix": {"add": 0.425, "delete": 0.425, "swap": 0.15}, "sweeps": 250}}
 
@@ -53,7 +55,7 @@ def spec_of(given: dict) -> dict:
                             and all(isinstance(term, dict) for term in spec["terms"]) else 1)
     if problems:
         raise ValueError("; ".join(problems))
-    return dsl.normalize(spec)
+    return dsl.normalize(dict(spec, dynamics={key: value for key, value in spec["dynamics"].items() if key != "sweeps"}))
 
 
 def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: float | None = None, locality: float | None = None) -> dict:
@@ -63,6 +65,10 @@ def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: 
     for given in weights:
         name, _, weight = str(given).rpartition("=")
         op, _, param = name.partition(":")
+        if op == "beta_scale":
+            scale, _, number = weight.partition(":")
+            out["dynamics"]["beta_scale"] = {"scale": scale, **({dsl.BETA_NUMBERS.get(scale, "number"): float(number)} if number else {})}
+            continue
         if op not in dsl.OPERATORS:
             raise ValueError(f"no term {op!r}: the terms are {', '.join(dsl.OPERATORS)}")
         key, _, value = param.partition("=")
@@ -98,6 +104,7 @@ def mix_said(mix: dict) -> str:
 
 
 def changed(before: dict | None, after: dict) -> list[str]:
+    from graph_scale_dynamics.services.worker import law_at_size
     if before is None:
         return []
 
@@ -112,7 +119,10 @@ def changed(before: dict | None, after: dict) -> list[str]:
     said = [f"{name} {weight(old[name])} to {weight(new[name])}" for name in new if name in old and old[name] != new[name]]
     said += [f"{name} {weight(new[name])} added" for name in new if name not in old] + [f"{name} removed" for name in old if name not in new]
     was, now = before["dynamics"], after["dynamics"]
-    for key in sorted({*was, *now} - {"kind"}):
+    if was.get("beta_scale") != now.get("beta_scale"):
+        said.append(f"{law_at_size.words(before)} to {law_at_size.words(after)}")
+        was = {**was, "beta": now.get("beta")}
+    for key in sorted({*was, *now} - {"kind", "sweeps", "beta_scale"}):
         if was.get(key) == now.get(key):
             continue
         if key == "move_mix":
@@ -129,9 +139,11 @@ def laws_named(repo, text: str, most: int = FOUND_SHOWN) -> list[str]:
     if not parts or re.search(r"[^0-9a-f~\s.\u2026]", re.sub(r"^\s*c\d+\s+", "", str(text).lower())):
         return []
     begins, holds = "%".join(parts) + "%", "%" + "%".join(parts) + "%"
-    return [str(row["candidate_id"]) for row in repo.conn.execute(
+    found = [str(row["candidate_id"]) for row in repo.conn.execute(
         "SELECT candidate_id FROM candidate_specs WHERE candidate_id LIKE ? ORDER BY CASE WHEN candidate_id LIKE ? THEN 0 WHEN candidate_id LIKE ? THEN 1 ELSE 2 END, candidate_id LIMIT ?",
         (holds, begins, "%" + parts[-1], int(most))).fetchall()]
+    in_order = re.compile(".*".join(parts))
+    return [*found, *(law for law, now in law_names.known(repo).items() if law not in found and in_order.search(now))][:int(most)]
 
 
 def _spec_held(repo, law: str) -> tuple[str, dict]:
@@ -152,9 +164,9 @@ def checked(repo, given: dict) -> dict:
         spec = spec_of(given)
     except (TypeError, ValueError, KeyError) as exc:
         return {"problems": [part for part in str(exc).split("; ") if part]}
-    law = dsl.fingerprint(spec)
+    law, spec = law_names.used_here(repo, spec)
     held = repo.conn.execute("SELECT 1 FROM campaign_candidates WHERE candidate_id=? LIMIT 1", (law,)).fetchone() is not None
-    return {"problems": [], "law": law, "spec": spec, "here": held, "complexity": dsl.complexity(spec), "floor": floor_of(spec)}
+    return {"problems": [], "law": law, "today": law_names.today(spec), "spec": spec, "here": held, "complexity": dsl.complexity(spec), "floor": floor_of(spec)}
 
 
 def floor_of(spec: dict) -> float | None:
@@ -180,13 +192,11 @@ def budget_scale(spec: dict, n: int) -> float:
 
 @study_mutation
 def press(repo, body: dict) -> dict:
-    from graph_scale_dynamics.dsl import dsl
     from graph_scale_dynamics.operations import focus, push, push_ladder, push_reach, to_the_end
     from graph_scale_dynamics.scheduling.job_creation import starts_asked
     state = focus._loaded(repo)
     base, before = _spec_held(repo, body["from"]) if body.get("from") else (None, None)
-    spec = spec_of(body.get("spec"))
-    law = dsl.fingerprint(spec)
+    law, spec = law_names.used_here(repo, spec_of(body.get("spec")))
     seeds = body.get("seeds", 1)
     if isinstance(seeds, bool) or not isinstance(seeds, int) or not 1 <= seeds <= SEEDS_AT_ONCE:
         raise ValueError(f"seeds are one to {SEEDS_AT_ONCE} at a time")
@@ -198,19 +208,22 @@ def press(repo, body: dict) -> dict:
     ladder = {int(n) for n in (repo.campaign(campaign) or {}).get("spec", {}).get("ladder") or SIZES}
     sizes = _list_of(body.get("sizes"), [n for n in SIZES if n in ladder] if body.get("sizes") is not None else [n for n in FIRST if n in ladder], "sizes")
     starts = list(starts_asked((repo.campaign(campaign) or {}).get("spec") or {}, body.get("starts")))
+    cooling = cooled.asked(body.get("cooling"), spec, sizes)
     reach = push_reach.reading(repo, law, push.seed_sizes(repo, law, state), sizes)
     refused = next((found for n in sizes if (found := push_reach.judge(reach, n, push_reach.BOTH)) is not None), None)
     if refused is not None:
         raise ValueError(push_reach.words(refused))
     push_ladder._held(repo, campaign, law, spec, operator=True)
     store = push_ladder._store(repo, campaign)
-    ran, made, runs, begin = push.seeds_ran(repo, law), 0, [], random_sources.first_seed(fleet_engine.source_asked(repo))
+    ran, made, runs, begin = push.seeds_ran(repo, law), 0, [], random_sources.first_seed(fleet_engine.source_asked(repo)) + (COOLED_FROM if cooling else 0)
     for n in sizes:
         for start in starts:
             taken = (ran.get((start, n)) or {}).get("asked") or set()
             free = [seed for seed in range(begin, begin + len(taken) + seeds) if seed not in taken][:seeds]
+            policy = {"one_shot": to_the_end.one_shot(store.spec, n, law, spec, cooling=cooling)}
+            how = {"execution": policy} if cooling is None else {"carried": {"sweeps_multiplier": cooled.first_look(cooling, spec), "execution_overrides": policy}}
             made += int(store.enqueue_seeds(campaign, law, n, seeds=len(free), queue_order=0, named=free, starts=[start], by=asked_by(law),
-                                            budget_scale=budget_scale(store.spec, n), execution={"one_shot": to_the_end.one_shot(store.spec, n, law, spec)}) or 0)
+                                            budget_scale=budget_scale(store.spec, n), **how) or 0)
             runs += [[n, start, seed] for seed in free]
     held = document(repo)
     entry = next((one for one in held["laws"] if one["law"] == law), None)
@@ -220,11 +233,13 @@ def press(repo, body: dict) -> dict:
         held["laws"].append(entry)
     entry.update(asked_utc=utc_now(), campaign=campaign, films=body.get("films") is not False, stopped_utc=None, note=note or entry.get("note") or "")
     entry["runs"] = sorted([*entry["runs"], *(run for run in runs if run not in entry["runs"])])
+    if cooling:
+        entry.setdefault("cooled", {}).update({key_of(run): cooling for run in runs})
     _keep(repo, held)
     return {"law": law, "campaign": campaign, "sizes": sizes, "starts": starts, "queued": made, "changed": entry["changed"],
             "said": f"{made} run{'' if made == 1 else 's'} queued ({len(starts)} start{'' if len(starts) == 1 else 's'} at "
                     f"{' and '.join(f'N={n:,}' for n in sizes)}), before the fleet's other work"
-                    + (", each filmed to its chain's end once it is in" if entry["films"] else "")}
+                    + (f", each {cooled.words(cooling)}" if cooling else "") + (", each filmed to its chain's end once it is in" if entry["films"] else "")}
 
 
 @study_mutation
@@ -303,7 +318,7 @@ def law_shown(repo, entry: dict, films_by_key: dict[str, dict]) -> dict:
     for n, start, seed in entry["runs"]:
         film = films_by_key.get(key_of((n, start, seed)))
         runs.append({"n": n, "start": start, "seed": seed, "status": ended.get((n, start, seed), "cancelled"), "film": film,
-                     "refused": entry["refused"].get(key_of((n, start, seed)))})
+                     "refused": entry["refused"].get(key_of((n, start, seed))), "cooled": cooled.words((entry.get("cooled") or {}).get(key_of((n, start, seed)))) or None})
     return {**{key: entry.get(key) for key in ("law", "from", "changed", "note", "made_utc", "asked_utc", "stopped_utc", "campaign", "films", "judged")}, "runs": runs,
             "saved": saved(entry, _spec_held(repo, entry["law"])[1]),
             "going": not entry.get("stopped_utc") and any(run["status"] in ("queued", "leased") or (run["film"] or {}).get("status") in ("submitted", "running") for run in runs)}
@@ -352,16 +367,16 @@ def class_at(repo, entry: dict, at: int = JUDGED_AT) -> list | None:
     from graph_scale_dynamics.observability import conditions as C
     from graph_scale_dynamics.operations import dex_groups
     found = dex_groups.conditions_of(repo, entry["campaign"], entry["law"], at)
-    if not found or not set(found["starts"]) >= {start for n, start, _seed in entry["runs"] if n == at}:
+    if not found or not set(found["starts"]) >= {start for n, start, seed in entry["runs"] if n == at and not is_cooled(seed)}:
         return None
     return None if any(cell["state"] in (C.IS_MOVING, C.IS_REFUSED) for cell in found["starts"].values()) else C.class_of(found)
 
 
 def owed_a_class(repo, entry: dict, starts: set[str]) -> bool:
-    if entry.get("judged") or {start for n, start, _seed in entry["runs"] if n == JUDGED_AT} < starts:
+    if entry.get("judged") or {start for n, start, seed in entry["runs"] if n == JUDGED_AT and not is_cooled(seed)} < starts:
         return False
     ended = done_runs(repo, entry["law"])
-    return all(ended.get((n, start, seed)) == "done" for n, start, seed in entry["runs"] if n == JUDGED_AT)
+    return all(ended.get((n, start, seed)) == "done" for n, start, seed in entry["runs"] if n == JUDGED_AT and not is_cooled(seed))
 
 
 @study_mutation
@@ -417,8 +432,8 @@ def reading(repo, law: str | None = None, find: str | None = None) -> dict:
         shown = {key: film.get(key) for key in FILM_KEYS}
         shown.update(file=(film.get("film") or {}).get("file"), cover=bool((film.get("cover") or {}).get("artifact")))
         every.setdefault(film["law"], {}).setdefault(key_of((film["n"], film["start"], film["seed"])), shown)
-    return {"contract": CONTRACT, "said": SAID, "file": hand_fed.CONTRACT, "join": {"n": JUDGED_AT, "said": JOIN_WORDS}, "base": base, "operators": operators(), "scales": list(dsl.SCALES),
-            "limits": {"c0": dsl._COEF_BOUND, "power": list(dsl._POWER_BOUNDS), "beta": 100, "locality": 1}, "sizes": list(SIZES), "first": list(FIRST),
+    return {"contract": CONTRACT, "said": SAID, "file": hand_fed.CONTRACT, "join": {"n": JUDGED_AT, "said": JOIN_WORDS}, "base": base, "operators": operators(), "scales": list(dsl.SCALES), "beta_scales": list(dsl.BETA_SCALES),
+            "cooling": {"said": cooled.SAID, "over_sweeps": cooled.MOST_SWEEPS}, "limits": {"c0": dsl._COEF_BOUND, "power": list(dsl._POWER_BOUNDS), "rise": dsl._RISE_BOUND, "beta": 100, "locality": 1}, "sizes": list(SIZES), "first": list(FIRST),
             "starts": start_names((repo.campaign(str(campaign)) or {}).get("spec") or {}) if campaign else {}, "focus": state is not None,
             "laws": [law_shown(repo, entry, every.get(entry["law"]) or {}) for entry in entries[::-1]]}
 
@@ -431,7 +446,7 @@ def words(found: dict) -> str:
         for run in law["runs"]:
             film = run["film"] or {}
             said = film.get("end_said") or film.get("error") or run["refused"] or film.get("status") or "no film yet"
-            lines.append(f"    N={run['n']:<5} {run['start']:<12} seed {run['seed']}  {run['status']:<9}  {said}" + (f"  {film['file']}" if film.get("file") else ""))
+            lines.append(f"    N={run['n']:<5} {run['start']:<12} seed {run['seed']}  {run['status']:<9}  {said}" + (f"  {run['cooled']}" if run["cooled"] else "") + (f"  {film['file']}" if film.get("file") else ""))
     return "\n".join(lines) or "no hand-crafted law in this folder yet"
 
 

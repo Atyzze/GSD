@@ -351,11 +351,11 @@ def point(spec: dict, n: int, move: int, row: dict, degrees: np.ndarray, energy:
 
 def over(name: str, contract: str = CONTRACT):
     from graph_scale_dynamics.services.worker import engine_registry as R
-    from graph_scale_dynamics.services.worker import random_sources
+    from graph_scale_dynamics.services.worker import law_at_size, random_sources
     runner, draws = R.runner_of(name)
 
     def run_simulation(candidate_spec: dict, n: int, seed: int, **given) -> dict:
-        return E.run_simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name, contract), draws, name), **given)
+        return law_at_size.simulation(candidate_spec, n, seed, chain_runner=random_sources.runner_for(seed, AtEverySize(runner, name, contract), draws, name), **given)
     return run_simulation
 
 

@@ -5,7 +5,7 @@ import hashlib
 import json
 import math
 
-from graph_scale_dynamics.dsl.dsl import DEFAULT_MOVE_MIX, DYNAMICS_DEFAULTS, cooling_schedule, dynamics_settings
+from graph_scale_dynamics.dsl.dsl import DEFAULT_MOVE_MIX, DYNAMICS_DEFAULTS, beta_scale, cooling_schedule, dynamics_settings
 
 PREFLIGHT_VERSION = "hamiltonian-preflight-2"
 ZERO_TEMPERATURE_FOLDED = "hamiltonian-preflight-3"
@@ -101,12 +101,12 @@ def dynamics_signature(spec: dict) -> dict | None:
     mix = {key: round(float(value), 12) for key, value in
            sorted(((spec.get("dynamics") or {}).get("move_mix") or DEFAULT_MOVE_MIX).items())}
     default_mix = mix == {key: round(value, 12) for key, value in sorted(DEFAULT_MOVE_MIX.items())}
-    cooling = cooling_schedule(spec)
-    if settings == DYNAMICS_DEFAULTS and default_mix and cooling is None:
+    cooling, follows = cooling_schedule(spec), beta_scale(spec)
+    if settings == DYNAMICS_DEFAULTS and default_mix and cooling is None and follows is None:
         return None
     return {"locality": round(settings["locality"], 12), "local_move": settings["local_move"],
             "zero_temperature": settings["zero_temperature"], **({} if default_mix else {"move_mix": mix}),
-            **({"cooling": cooling} if cooling else {})}
+            **({"cooling": cooling} if cooling else {}), **({"beta_scale": follows} if follows else {})}
 
 
 def fold_zero_temperature(basis: list[dict]) -> list[dict]:

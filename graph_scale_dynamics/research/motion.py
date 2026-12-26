@@ -129,7 +129,7 @@ class Reel:
 def opening(chain: F.Chain, last: int) -> list[dict]:
     first = min(film_pace.OPENING_SWEEPS, last)
     end, looks = chain.to(first), marks(chain.n, first)
-    fine = film_pace.opening(chain.spec, chain.n, chain.seed, chain.given, first)
+    fine = film_pace.opening(chain.spec, chain.n, chain.seed, chain.given, first, chain.rules)
     if pairs_of(fine[-1]["edges"]) == pairs_of(end["edges"]):
         at = {0, len(fine) - 1, *(max(place for place, stage in enumerate(fine) if stage["sweeps"] <= mark) for mark in looks)}
         return [fine[place] for place in sorted(at)]

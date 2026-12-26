@@ -2,7 +2,12 @@ from __future__ import annotations
 import math
 from graph_scale_dynamics.domain.model import candidate_id, canonical_json
 
-DSL_VERSION = 1
+DSL_VERSION = 2
+NAMED_WITH_ITS_RUN, NAMED_BY_ITS_CARD = 1, 2
+DSL_VERSIONS = (NAMED_WITH_ITS_RUN, NAMED_BY_ITS_CARD)
+LOOKED_AT_FROM_SWEEP = 250
+_NO_TEMPERATURE_BETA = 2.0
+_SAME_SCALES = {0.0: "one", -1.0: "inv_N", -0.5: "inv_sqrt_N"}
 
 OPERATORS = {
     "edge_count":        {"cost": 1, "params": {}},
@@ -58,6 +63,73 @@ def cooling_schedule(spec: dict) -> dict | None:
     return {"from_beta": float(cooling["from_beta"]), "over_sweeps": int(cooling["over_sweeps"])}
 
 
+BETA_AT = 256
+BETA_SIZES = (64, 1048576)
+BETA_PLUS = "plus_log_N"
+BETA_SCALES = (*SCALES, BETA_PLUS)
+BETA_NUMBERS = {"power": "p", BETA_PLUS: "r"}
+_RISE_BOUND = 100.0
+
+
+def beta_scale(spec: dict) -> dict | None:
+    dyn = (spec or {}).get("dynamics") or {}
+    given = dyn.get("beta_scale")
+    if not given or dyn.get("zero_temperature"):
+        return None
+    name = str(given["scale"])
+    number = BETA_NUMBERS.get(name)
+    value = None if number is None else _norm_float(given[number])
+    if name == "one" or value == 0.0:
+        return None
+    return {"scale": name, **({} if number is None else {number: value})}
+
+
+def beta_at(spec: dict, n: int) -> float:
+    beta, follows = float(spec["dynamics"]["beta"]), beta_scale(spec)
+    if follows is None:
+        return beta
+    if follows["scale"] == BETA_PLUS:
+        return _norm_float(beta + follows["r"] * math.log(max(1, int(n)) / BETA_AT))
+    return _norm_float(beta * coefficient({"coeff": dict(follows, c0=1.0)}, int(n)) / coefficient({"coeff": dict(follows, c0=1.0)}, BETA_AT))
+
+
+def at_size(spec: dict, n: int) -> dict:
+    dyn = (spec or {}).get("dynamics") or {}
+    if "beta_scale" not in dyn:
+        return spec
+    beta = beta_at(spec, n)
+    if not beta > 0:
+        raise ValueError(f"dynamics.beta_scale gives no temperature at N={int(n):,}: beta would be {beta:g}")
+    return dict(spec, dynamics={**{key: value for key, value in dyn.items() if key != "beta_scale"}, "beta": beta})
+
+
+def beta_scale_problems(dyn: dict) -> list[str]:
+    given = dyn.get("beta_scale")
+    if given is None:
+        return []
+    name = given.get("scale") if isinstance(given, dict) else None
+    if name not in BETA_SCALES:
+        return [f"dynamics.beta_scale must give a scale: one of {', '.join(BETA_SCALES)}"]
+    number = BETA_NUMBERS.get(name)
+    if set(given) != {"scale", *([number] if number else [])}:
+        return [f"dynamics.beta_scale {name} must give {f'its scale and {number}' if number else 'its scale'}, and nothing else"]
+    if number:
+        value, (least, most) = given[number], _POWER_BOUNDS if number == "p" else (-_RISE_BOUND, _RISE_BOUND)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or not least <= value <= most:
+            return [f"dynamics.beta_scale.{number} must lie in [{least:g},{most:g}]"]
+    beta = dyn.get("beta")
+    if isinstance(beta, bool) or not isinstance(beta, (int, float)) or not math.isfinite(float(beta)):
+        return []
+    ends = {n: beta_at({"dynamics": {"beta": beta, "beta_scale": given}}, n) for n in BETA_SIZES}
+    problems = [f"dynamics.beta_scale takes beta to {value:g} at N={n:,}: it must stay above 0 from N={BETA_SIZES[0]:,} to N={BETA_SIZES[1]:,}"
+                for n, value in ends.items() if not value > 0]
+    cooling = dyn.get("cooling")
+    start = cooling.get("from_beta") if isinstance(cooling, dict) else None
+    if not problems and isinstance(start, (int, float)) and float(start) >= min(ends.values()):
+        problems.append("dynamics.cooling.from_beta must lie below the law's beta at every N it follows")
+    return problems
+
+
 def dynamics_regime(spec: dict) -> str:
     settings = dynamics_settings(spec)
     if settings["zero_temperature"]:
@@ -71,6 +143,7 @@ def dynamics_record(spec: dict) -> dict:
     beta = dyn.get("beta")
     return {"regime": dynamics_regime(spec), **dynamics_settings(spec),
             "beta": None if beta is None else float(beta),
+            **({"beta_scale": follows} if (follows := beta_scale(spec)) else {}),
             "swap_share": float(mix.get("swap", 0.0)),
             "move_mix": {key: float(value) for key, value in sorted(mix.items())}}
 
@@ -102,8 +175,10 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     problems: list[str] = []
     if not isinstance(spec, dict):
         return ["candidate spec must be an object"]
-    if spec.get("dsl_version") != DSL_VERSION:
-        problems.append(f"dsl_version must be {DSL_VERSION}")
+    version = spec.get("dsl_version")
+    if isinstance(version, bool) or version not in DSL_VERSIONS:
+        problems.append(f"dsl_version must be one of {', '.join(map(str, DSL_VERSIONS))}")
+    by_its_card = version == NAMED_BY_ITS_CARD
     terms = spec.get("terms")
     if not isinstance(terms, list) or not terms:
         problems.append("terms must be a non-empty list")
@@ -177,7 +252,7 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     if not isinstance(dyn, dict):
         problems.append("dynamics must be an object")
         dyn = {}
-    kind = dyn.get("kind")
+    kind = dyn.get("kind", "equilibrium" if by_its_card else None)
     if kind != "equilibrium":
         if kind == "nonequilibrium":
             problems.append("dynamics.kind 'nonequilibrium' is not implemented; use 'equilibrium'")
@@ -187,6 +262,7 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     if isinstance(beta, bool) or not isinstance(beta, (int, float)) \
             or not math.isfinite(float(beta)) or not (0 < beta <= 100):
         problems.append("dynamics.beta must lie in (0,100]")
+    problems.extend(beta_scale_problems(dyn))
     mix = dyn.get("move_mix")
     allowed_mix_keys = ({"add", "delete"}, {"add", "delete", "swap"})
     if not isinstance(mix, dict) or set(mix) not in allowed_mix_keys:
@@ -199,7 +275,7 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
         if (not finite or float(add) <= 0 or float(delete) <= 0 or float(swap) < 0
                 or abs(float(add) + float(delete) + float(swap) - 1.0) > 1e-9):
             problems.append("dynamics.move_mix must give positive add/delete, nonnegative swap, and sum to 1")
-    sweeps = dyn.get("sweeps")
+    sweeps = dyn.get("sweeps", LOOKED_AT_FROM_SWEEP if by_its_card else None)
     if isinstance(sweeps, bool) or not (isinstance(sweeps, int) and 1 <= sweeps <= 100000):
         problems.append("dynamics.sweeps must be an integer in [1,100000]")
     locality = dyn.get("locality", 0.0)
@@ -213,7 +289,9 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     if not isinstance(dyn.get("zero_temperature", False), bool):
         problems.append("dynamics.zero_temperature must be true or false")
     cooling = dyn.get("cooling")
-    if cooling is not None:
+    if cooling is not None and by_its_card:
+        problems.append("dynamics.cooling is how a law is run, not a part of it: give it to its runs")
+    elif cooling is not None:
         start = cooling.get("from_beta") if isinstance(cooling, dict) else None
         over = cooling.get("over_sweeps") if isinstance(cooling, dict) else None
         if not isinstance(cooling, dict) or set(cooling) != {"from_beta", "over_sweeps"}:
@@ -225,17 +303,25 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
             problems.append("dynamics.cooling.over_sweeps must be an integer in [1,100000]")
         if dyn.get("zero_temperature") is True:
             problems.append("dynamics.cooling needs a temperature: a zero-temperature law cannot cool")
-    if spec.get("init") != "empty":
+    if spec.get("init", "empty" if by_its_card else None) != "empty":
         problems.append("init must be 'empty' (empty-state emergence is the protocol)")
     return problems
 
 
+def _same_scale(given: dict) -> dict:
+    same = _SAME_SCALES.get(given["p"]) if given["scale"] == "power" else None
+    return given if same is None else {**{key: value for key, value in given.items() if key != "p"}, "scale": same}
+
+
 def normalize(spec: dict) -> dict:
+    by_its_card = spec.get("dsl_version") == NAMED_BY_ITS_CARD
     terms = []
     for term in spec["terms"]:
         coeff = {"c0": _norm_float(term["coeff"]["c0"]), "scale": term["coeff"]["scale"]}
         if coeff["scale"] == "power":
             coeff["p"] = _norm_float(term["coeff"]["p"])
+        if by_its_card:
+            coeff = _same_scale(coeff)
         params = {}
         for key in sorted(term.get("params", {})):
             value = term.get("params", {})[key]
@@ -243,21 +329,28 @@ def normalize(spec: dict) -> dict:
         terms.append({"op": term["op"], "params": params, "coeff": coeff})
     terms.sort(key=lambda t: (t["op"], canonical_json(t["params"]), canonical_json(t["coeff"])))
     dyn = spec["dynamics"]
+    settings = dynamics_settings(spec)
+    if by_its_card:
+        dyn = {"kind": "equilibrium", "sweeps": LOOKED_AT_FROM_SWEEP, **dyn, **({"beta": _NO_TEMPERATURE_BETA} if settings["zero_temperature"] else {})}
+        dyn["move_mix"] = {key: value for key, value in dyn["move_mix"].items() if key != "swap" or _norm_float(value) != 0.0}
+        terms = [term for term in terms if term["coeff"]["c0"] != 0.0] or terms[:1]
     dynamics = {"kind": dyn["kind"], "beta": _norm_float(dyn["beta"]),
                 "move_mix": {k: _norm_float(v) for k, v in sorted(dyn["move_mix"].items())},
                 "sweeps": int(dyn["sweeps"])}
-    settings = dynamics_settings(spec)
+    follows = beta_scale(spec)
+    if follows is not None:
+        dynamics["beta_scale"] = _same_scale(follows) if by_its_card else follows
     if settings["locality"] > 0.0:
         dynamics["locality"] = _norm_float(settings["locality"])
         if settings["local_move"] != "toggle":
             dynamics["local_move"] = settings["local_move"]
     if settings["zero_temperature"]:
         dynamics["zero_temperature"] = True
-    cooling = cooling_schedule(spec)
+    cooling = None if by_its_card else cooling_schedule(spec)
     if cooling is not None:
         dynamics["cooling"] = {"from_beta": _norm_float(cooling["from_beta"]), "over_sweeps": cooling["over_sweeps"]}
     return {
-        "dsl_version": DSL_VERSION,
+        "dsl_version": NAMED_BY_ITS_CARD if by_its_card else NAMED_WITH_ITS_RUN,
         "terms": terms,
         "dynamics": dynamics,
         "init": "empty",
@@ -286,8 +379,19 @@ def execution_identity_problems(spec: dict, candidate_id_value: str | None = Non
     return problems
 
 
+def identity(spec: dict) -> dict:
+    whole = normalize(spec)
+    if whole["dsl_version"] != NAMED_BY_ITS_CARD:
+        return whole
+    return dict(whole, dsl_version=NAMED_WITH_ITS_RUN, dynamics=dict(whole["dynamics"], sweeps=LOOKED_AT_FROM_SWEEP))
+
+
+def by_its_card(spec: dict) -> dict:
+    return normalize(dict(spec, dsl_version=NAMED_BY_ITS_CARD))
+
+
 def fingerprint(spec: dict) -> str:
-    return candidate_id(normalize(spec))
+    return candidate_id(identity(spec))
 
 
 def complexity(spec: dict) -> int:

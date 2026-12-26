@@ -128,7 +128,8 @@ class Until:
 
 def by_the_reference(wrapped):
     from graph_scale_dynamics.engine import engine
-    return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
+    from graph_scale_dynamics.services.worker import law_at_size
+    return lambda spec, n, seed, **given: law_at_size.simulation(spec, n, seed, chain_runner=wrapped(engine.run_chain), **given)
 
 
 def without_its_course(checkpoint: dict) -> dict:
@@ -138,9 +139,9 @@ def without_its_course(checkpoint: dict) -> dict:
 class Chain:
 
     def __init__(self, spec: dict, n: int, seed: int, start: str, label: str | None, engine=None):
-        from graph_scale_dynamics.engine import engine as default_engine
-        self.run, self.spec, self.n, self.seed, self.start = (engine or default_engine).run_simulation, spec, int(n), int(seed), str(start)
-        self.with_runner = getattr(engine, "with_runner", by_the_reference)
+        from graph_scale_dynamics.services.worker import law_at_size
+        self.run, self.spec, self.n, self.seed, self.start = law_at_size.simulation if engine is None else engine.run_simulation, spec, int(n), int(seed), str(start)
+        self.with_runner, self.rules = getattr(engine, "with_runner", by_the_reference), getattr(engine, "rules", None)
         self.given = {**starts_for(start, label, n, seed), **work_of(n), "only": str(start)}
         self.checkpoint, self.at, self.pace = None, 0, None
 
@@ -227,7 +228,7 @@ def taken_up(path: Path, chain: Chain, targets: list[int], key: str) -> list[dic
 
 def with_its_opening(spec: dict, chain: Chain, run: list[dict], stages: int = STAGES) -> list[dict]:
     same = max((stage for stage in run if stage["sweeps"] <= film_pace.OPENING_SWEEPS and float(stage["sweeps"]).is_integer()), key=lambda stage: stage["sweeps"], default=run[0])
-    fine = film_pace.opening(spec, chain.n, chain.seed, chain.given, same["sweeps"])
+    fine = film_pace.opening(spec, chain.n, chain.seed, chain.given, same["sweeps"], chain.rules)
     if sorted(map(tuple, same["edges"].tolist())) != sorted(map(tuple, fine[-1]["edges"].tolist())):
         raise ValueError("the opening's moves are not the run's")
     grid = math.log(max(2, run[-1]["sweeps"])) / max(1, stages - 1)
@@ -516,7 +517,8 @@ def layouts(stages: list[dict], n: int, *, progress=None, far_from: int | None =
     return out
 
 
-def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
+def dynamics_rows(spec: dict, n: int | None = None) -> list[tuple[str, str]]:
+    from graph_scale_dynamics.services.worker import law_at_size
     dynamics = spec.get("dynamics") or {}
     mix = dynamics.get("move_mix") or {}
     total = sum(float(v) for v in mix.values()) or 1.0
@@ -527,7 +529,7 @@ def dynamics_rows(spec: dict) -> list[tuple[str, str]]:
         rows.append(("temperature", "zero: a move is taken only if it does not raise the energy"
                      + (f" (the beta drawn with the law, {float(beta):g}, is not used)" if beta is not None else "")))
     else:
-        rows.append(("temperature", f"beta {float(dynamics.get('beta') or 0):g}"))
+        rows.append(("temperature", law_at_size.words(spec, n)))
     locality = float(dynamics.get("locality") or 0.0)
     rows.append(("locality", f"{locality:g}: {share(locality)} of the moves are local, a {dynamics.get('local_move') or 'toggle'} between two neighbours of a node, {share(1 - locality)} global"
                  if locality > 0 else "0: none of the moves are local, every one is global, between any two nodes"))
@@ -547,13 +549,19 @@ def start_said(start: str, label: str | None) -> str:
     return "" if degree is None else f"no dimension, mean degree {degree:.4g}"
 
 
+def told_of_its_cooling(rows: list[tuple[str, str]], rules: dict | None) -> list[tuple[str, str]]:
+    from graph_scale_dynamics.services.worker import cooled
+    said = cooled.words(cooled.of(rules))
+    return [(key, f"{text}, {said}") if said and key == "temperature" else (key, text) for key, text in rows]
+
+
 def header(law: str, class_number: int | None, spec: dict, *, start: str, n: int, seed: int,
            init: str | None = None) -> dict:
     from graph_scale_dynamics.domain.version import BUILD_NUMBER
     from graph_scale_dynamics.operations import law_code
     from graph_scale_dynamics.research import degree_screen
     from graph_scale_dynamics.services.api.overview import law_label
-    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec),
+    return {"name": law_code.name(law, class_number), "label": law_label(spec), "rows": dynamics_rows(spec, n),
             "terms": len(spec.get("terms") or []), "start": SHOWN.get(str(start), str(start)), "start_said": start_said(str(start), init), "n": int(n), "seed": int(seed),
             "lowest": degree_screen.floor_per_node(spec, int(n)), "build": BUILD_NUMBER}
 
@@ -893,7 +901,7 @@ def film(*, law: str, class_number: int | None, spec: dict, start: str, n: int, 
         raise ValueError("the film's last stage is not its record's end: " + "; ".join(wrong))
     head = header(law, class_number, spec, start=start, n=n, seed=seed, init=record.get("init"))
     ends = SO_FAR if so_far is not None else ends_as(run, head["lowest"], n, settled=bool(record.get("certified")))
-    head.update(end_said=end_said(run, ends), so_far=so_far is not None)
+    head.update(end_said=end_said(run, ends), so_far=so_far is not None, rows=told_of_its_cooling(head["rows"], chain.rules))
     clock["replay"] = time.monotonic()
     drawn = with_its_opening(spec, chain, run, stages)
     paces = film_pace.paces(drawn, n, frames=(len(marks(moves // int(n), stages)) - 1) * STEPS, fps=FPS) + [STEPS] * RESTS

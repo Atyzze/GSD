@@ -1175,7 +1175,7 @@ function explorerScoreCell(x){if(x.campaign_id!=null&&String(campaign)!=='study'
 const EXPLORER_NEVER={ran:{ended:{},under_way:0}},EXPLORER_SEEN_MS=60000,EXPLORER_SEEN_SOON_MS=10000,EXPLORER_SEEN_MORE_MS=5000;
 let explorerSeen=null,explorerSeenAt=0,explorerMoved=false;
 const explorerSeenOf=law=>explorerSeen?explorerSeen.laws[law]||EXPLORER_NEVER:null;
-function explorerCard(x){const law=String(x.candidate_id||'');window.GSD_BADGE.know(law,explorerSeenOf(law));return window.GSD_BADGE.row(x.terms,x.dynamics,law)}
+function explorerCard(x){const law=String(x.candidate_id||'');window.GSD_BADGE.know(law,explorerSeenOf(law));return window.GSD_BADGE.row(x.terms,x.dynamics,law,x.dsl_version)}
 async function tellExplorer(){
   if(currentPage!=='explorer'||!explorerLoaded||Date.now()-explorerSeenAt<(!explorerSeen||explorerSeen.left?EXPLORER_SEEN_MORE_MS:explorerMoved?EXPLORER_SEEN_SOON_MS:EXPLORER_SEEN_MS))return;
   explorerSeenAt=Date.now();explorerMoved=false;

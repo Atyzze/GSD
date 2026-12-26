@@ -104,11 +104,12 @@ def reached(repo, row: dict, sweeps: int) -> int:
     return max(1, int(max(ran, default=0.0) // max(1, int(sweeps))))
 
 
-def one_shot(campaign_spec: dict, n: int, law: str, spec: dict, *, ran: int = 0) -> dict:
+def one_shot(campaign_spec: dict, n: int, law: str, spec: dict, *, ran: int = 0, cooling: dict | None = None) -> dict:
     from graph_scale_dynamics.scaleflow import settled
     from graph_scale_dynamics.scheduling.job_creation import one_shot_policy
-    return dict(one_shot_policy(campaign_spec, n, law, spec), max_sweeps_multiplier=NO_LENGTH, **{settled.KEY: settled.CONTRACT},
-                **({"min_sweeps_multiplier": AS_LONG * int(ran)} if ran else {}))
+    from graph_scale_dynamics.services.worker import cooled
+    return cooled.with_cooling(dict(one_shot_policy(campaign_spec, n, law, spec), max_sweeps_multiplier=NO_LENGTH, **{settled.KEY: settled.CONTRACT},
+                                    **({"min_sweeps_multiplier": AS_LONG * int(ran)} if ran else {})), cooling, spec)
 
 
 def _ask(repo, campaign: str, store, row: dict) -> int:
@@ -116,11 +117,12 @@ def _ask(repo, campaign: str, store, row: dict) -> int:
     from graph_scale_dynamics.scaleflow import settled
     from graph_scale_dynamics.scheduling.job_labels import LONGER_STAGE
     from graph_scale_dynamics.scheduling.limits import work_budget
+    from graph_scale_dynamics.services.worker import cooled
     law, n, spec = str(row["law"]), int(row["n"]), json.loads(row["spec_json"])
     push_ladder._held(repo, campaign, law, spec, operator=True)
-    ran = reached(repo, row, int((spec.get("dynamics") or {}).get("sweeps") or 1))
-    carried = {"stage_prefix": f"{LONGER_STAGE}_r{int(row['runs'])}", "sweeps_multiplier": max(1, ran // 2 ** settled.DOUBLINGS),
-               "execution_overrides": {"one_shot": one_shot(store.spec, n, law, spec, ran=ran)}}
+    ran, cooling = reached(repo, row, int((spec.get("dynamics") or {}).get("sweeps") or 1)), cooled.of_the_run(repo, law, n, str(row["start"]), int(row["seed"]))
+    carried = {"stage_prefix": f"{LONGER_STAGE}_r{int(row['runs'])}", "sweeps_multiplier": max(1, ran // 2 ** settled.DOUBLINGS, cooled.first_look(cooling, spec)),
+               "execution_overrides": {"one_shot": one_shot(store.spec, n, law, spec, ran=ran, cooling=cooling)}}
     return int(store.enqueue_seeds(campaign, law, n, seeds=1, queue_order=0, named=[int(row["seed"])], starts=[str(row["start"])], by=BY,
                                    budget_scale=max(1.0, MORE_WORK * float(row["work"]) / work_budget(store.spec, n)), carried=carried) or 0)
 
@@ -130,6 +132,7 @@ def finish(repo, *, law: str, n: int, start: str, seed: int) -> int:
     from graph_scale_dynamics.operations import focus, push_ladder
     from graph_scale_dynamics.scheduling import one_run
     from graph_scale_dynamics.scheduling.job_labels import LONGER_STAGE
+    from graph_scale_dynamics.services.worker import cooled
     state = focus.load(repo)
     held = repo.conn.execute("SELECT spec_json FROM candidate_specs WHERE candidate_id=?", (str(law),)).fetchone()
     if state is None or held is None or repo.conn.execute(
@@ -141,10 +144,10 @@ def finish(repo, *, law: str, n: int, start: str, seed: int) -> int:
     focus.save(repo, state)
     push_ladder._held(repo, campaign, str(law), spec, operator=True)
     store = push_ladder._store(repo, campaign)
-    ran = reached(repo, row, int((spec.get("dynamics") or {}).get("sweeps") or 1))
+    ran, cooling = reached(repo, row, int((spec.get("dynamics") or {}).get("sweeps") or 1)), cooled.of_the_run(repo, str(law), int(n), str(start), int(seed))
     return int(store.enqueue_seeds(campaign, str(law), int(n), seeds=1, queue_order=0, named=[int(seed)], starts=[str(start)], by=BY_PRESS, carried={
-        "stage_prefix": f"{LONGER_STAGE}_r{runs}", "sweeps_multiplier": 1,
-        "execution_overrides": {"one_shot": dict(one_shot(store.spec, int(n), str(law), spec, ran=ran), work_budget=one_run.NO_LIMIT)}}) or 0)
+        "stage_prefix": f"{LONGER_STAGE}_r{runs}", "sweeps_multiplier": cooled.first_look(cooling, spec),
+        "execution_overrides": {"one_shot": dict(one_shot(store.spec, int(n), str(law), spec, ran=ran, cooling=cooling), work_budget=one_run.NO_LIMIT)}}) or 0)
 
 
 @study_mutation

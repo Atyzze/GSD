@@ -6,6 +6,7 @@ import json
 import math
 
 from graph_scale_dynamics.domain.names import PROBES as PROBE_KEYS
+from graph_scale_dynamics.domain.seeds import STEADY_SQL
 
 CHAINS_CONTRACT = "landscape-every-chain-1"
 
@@ -25,7 +26,7 @@ ROWS_SQL = ("SELECT candidate_id,n,start,seed,(j#>>'{health,sweeps_multiplier}')
             + _each(CHAIN_PROBES, _PROBE_PART) + " AS chain_probes,"
             + _each(CENSUS, _CENSUS_PART) + " AS census "
             "FROM measurements CROSS JOIN LATERAL (SELECT metrics_json::jsonb AS j) AS d "
-            "WHERE campaign_id=? AND analysis_version=?")
+            f"WHERE campaign_id=? AND analysis_version=? AND {STEADY_SQL}")
 
 
 def _loaded(text):
