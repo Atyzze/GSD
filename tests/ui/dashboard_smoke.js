@@ -3411,7 +3411,7 @@ check('the candidate column sorts by its first graph, smallest first, every law 
   if (identities.length !== 3) {
     throw new Error(`expected three rows, read ${identities.length}`);
   }
-  if (!identities[0].startsWith(`${sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))}law `)) {
+  if (identities[0] !== sandbox.GSD_SYSTEM.lawName('c'.padEnd(64, '0'))) {
     throw new Error('ascending opens on a law that has never run rather than on '
       + `the earliest G-code: ${identities.join(' | ')}`);
   }
@@ -3709,6 +3709,9 @@ checkAsync('1126: the Dex page lists the classes, each with its eight words, and
     }
     const warm = SYS.limitsHtml({ n: 4096, weights: [], why: 'a finite temperature', run }, { of: 'this law' });
     if (!warm.includes('How far this law can go') || !warm.includes('<td>degree_fourth_sum</td>')) throw new Error(`1138: a warm law's limits are the ones run: ${warm}`);
+    for (const lim of [{ n: 4096, weights: [], why: 'a finite temperature: a move that raises the energy is taken at a rate, so no face bounds the start' }, { n: 4096, weights: [] }, null]) {
+      if (SYS.limitsHtml(lim, { of: 'this law' }) !== '') throw new Error(`a law of which no limit is known has no section that says so: ${SYS.limitsHtml(lim, { of: 'this law' })}`);
+    }
     if (asked[2] !== '/api/focus/class?number=9') throw new Error(`the class is asked by its number: ${asked}`);
   } finally {
     SYS.getJson = held; sandbox.GSD_ACTIVE_PAGE = was; sandbox.location.pathname = where;
@@ -3874,7 +3877,7 @@ const engineRan = (engine, shown, each, times_rust, more = {}) => ({ engine, sho
 checkAsync('the Engines page says what a bench costs before its press, races only what this host runs, and sets each engine against Rust', async () => {
   const SYS = sandbox.GSD_SYSTEM, E = sandbox.GSD_ENGINES, held = [SYS.getJson, SYS.postJson], was = sandbox.GSD_ACTIVE_PAGE, posted = [], drawn = {}, ask = getElementById('enginesAsk'), found = ask.querySelector;
   ask.querySelector = (selector) => (drawn[selector] = drawn[selector] || {});
-  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, skipping: { said: 'they go on with a run', engines: [], asked: null }, random_source: { source: 'mt19937', said: 'where the numbers come from', sources: { mt19937: 'the Mersenne Twister', 'philox4x32-10': 'a counter' } }, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
+  const base = { sizes: [64, 256, 1024, 4096, 16384], first: 4096, engines: ENGINES_HERE, workers: 16, classes: 78, of_classes: 78, stand_ins: 2, without: [145, 230], starts: 8, skipping: { said: 'they go on with a run', lead: 'each a program of its own', engines: [], asked: null }, lead: 'all five make the same run', random_source: { source: 'mt19937', said: 'where the numbers come from', sources: { mt19937: 'the Mersenne Twister', 'philox4x32-10': 'a counter' } }, costs: { 64: ENGINES_COST, 256: ENGINES_COST, 1024: ENGINES_COST, 4096: ENGINES_COST, 16384: ENGINES_COST }, bench: null, kept: [] };
   let answer = base;
   SYS.getJson = async (url) => { if (url !== '/api/focus/engines') throw new Error(`the page asks ${url}`); return answer; };
   SYS.postJson = async (url, body) => { posted.push([url, body]); return { bench: { number: 3, sizes: body.sizes, laws: 78, let_go: 12 } }; };
@@ -3891,13 +3894,13 @@ checkAsync('the Engines page says what a bench costs before its press, races onl
     one.value = '4096'; one.onchange(); two.value = '256'; two.onchange();
     needs('enginesAsk', ['one new seed each at N=256 and N=4,096, from 8 starts: 1,248 runs', 'About <b>9 min</b>', 'data-engine="python" checked']);
     needs('enginesResult', ['no bench has run in this folder yet']);
-    needs('enginesHere', ['the reference', 'runs the fleet', 'every term', 'this processor lacks avx512f', '>philox4x32-10</span>', 'draws from <b>mt19937</b>: the Mersenne Twister']);
+    needs('enginesHere', ['all five make the same run', 'the reference', 'runs the fleet', 'every term', 'this processor lacks avx512f', '>philox4x32-10</span>', 'draws from <b>mt19937</b>: the Mersenne Twister']);
     needs('enginesSkipping', ['No study of this folder asks for them']);
-    const skipping = { said: 'they go on with a run', engines: [{ engine: 'gsd-quiet-moves', shown: 'Quiet', does: 'it holds every chance', laws: 'laws of its 13 terms', largest: 4096, lacks: [], available: true, fingerprint: 'q+1' }, { engine: 'gsd-babe-draws', shown: 'Babe draws', does: 'it picks its moves by what each costs', laws: 'a283415b (babe)', largest: 16777216, lacks: ['bmi2'], available: false, fingerprint: 'd+1' }] };
+    const skipping = { said: 'they go on with a run', lead: 'each a program of its own', engines: [{ engine: 'gsd-quiet-moves', shown: 'Quiet', written_in: 'C', best: 'checking', weak: 'being fast', exactly: 'its 13 terms', does: 'it holds every chance', laws: 'laws of its 13 terms', largest: 4096, lacks: [], available: true, fingerprint: 'q+1' }, { engine: 'gsd-babe-draws', shown: 'Sampler', written_in: 'C with AVX-512', best: 'large graphs', weak: 'small ones', exactly: 'induced squares at -6', does: 'it picks its moves by what each costs', laws: 'a283415b (babe)', largest: 16777216, lacks: ['bmi2'], available: false, fingerprint: 'd+1' }] };
     answer = { ...base, skipping: { ...skipping, asked: { setting: 'gsd-quiet-phase-3', from_sweep: 1000, said: 'how' } } };
     await E.refresh();
-    needs('enginesSkipping', ['<b>Babe draws</b>', 'it picks its moves by what each costs', '16,777,216', 'this processor lacks bmi2', 'lets them take over (<b>gsd-quiet-phase-3</b>), from sweep 1,000 on at the soonest']);
-    if (said('enginesHere').includes('Babe draws')) throw new Error('an engine whose runs are others stands among those whose runs are the same to the bit');
+    needs('enginesSkipping', ['each a program of its own', '<b>Sampler</b></td><td>C with AVX-512</td><td>large graphs</td><td>small ones</td>', '<td title="induced squares at -6">a283415b (babe)</td>', 'it picks its moves by what each costs', '16,777,216', 'this processor lacks bmi2', 'lets them take over (<b>gsd-quiet-phase-3</b>), from sweep 1,000 on at the soonest']);
+    if (said('enginesHere').includes('Sampler')) throw new Error('an engine whose runs are others stands among those whose runs are the same to the bit');
     answer = { ...base, skipping: { ...skipping, asked: { setting: 'gsd-quiet-phase-4', from_sweep: 0, said: 'how' } } };
     await E.refresh();
     needs('enginesSkipping', ['from the first move on at the soonest']);
@@ -4767,7 +4770,7 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
     { step: 'bounds', key: 'zone', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'each zone searched' },
     { step: 'push', key: 'push', kind: 'phase', state: 'not begun', share: 0, done: 0, of: 0, what: 'the central laws pushed' },
     { step: 'heal', key: "healing of the law's own space", kind: 'central', state: 'under way', share: 0.67, done: 47, held: 45, settled: 2, pushed: 4, of: 70, owed: 120, under_way: 6, waits: 3,
-      cannot: [{ law: 'ab12cd34ef56aa', n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
+      cannot: [{ law: 'ab12cd34ef56aa'.padEnd(64, '7'), n: 16384, seed: 20, why: 'its replay failed for good: exception:ValueError' }],
       sizes: [1024, 4096, 16384], seeds: 6, unit: 'central laws', what: "healing of the law's own space: a law's own end state and a damaged copy" }] };
   const page = (s) => Object.assign({}, FOCUS_PAGE, { strip: s, sync: { contract: 'gsd-dex-groups-4', level: 16384, seeds: 3, running: 0, phases: [], timeline } });
   map.render(page(strip));
@@ -4779,7 +4782,7 @@ check('1075, 1081: the Dex page opens on one strip of six steps from the import 
                       'class="dex-step dex-step-ahead" title="each zone searched"', '<span class=muted>not begun</span>',
                       '<b>classify now</b>: N=4,096: 352 of 352 · N=16,384 on 3 seeds: 40 of 100',
                       '<b>heal now</b>: 45 of 70 central laws hold it at N=1,024, 4,096, 16,384 on 6 seeds · 120 seed readings owed, <b class=live>6</b> under way, 3 sizes waiting for the law\'s own seeds (4 laws put on the push list for them)',
-                      '2 settled with a reading that cannot be made', 'ab12cd34ef56 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
+                      '2 settled with a reading that cannot be made', 'ab12~77777777~7777 N=16,384 seed 20: its replay failed for good: exception:ValueError']) {
     if (!html.includes(want)) throw new Error(`the strip lacks "${want}": ${html.slice(0, 2400)}`);
   }
   if ((html.match(/class="dex-step /g) || []).length !== 6) throw new Error('one step a box of the strip');
@@ -5680,7 +5683,7 @@ check('1029: the page of the work is the register: what it is doing (1070: no me
     chosen: { missed: [{ law: 'e983637bc1de874a4403bfee57a5721f', class: 'C9', told: ['dark', 'dark'], read: ['full', 'dark'] }] } } }) }));
   const gated = registerHtml();
   for (const want of ['id=mapEarlyGate', '<b>The early gate, measured</b>: 257 laws read at N=1,024 and at 4,096', 'measured only, the gate holds nothing',
-                      '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983637bc1de874a</code> C9: told dark | dark; read full | dark']) {
+                      '<td>the words at 256 and 1024</td><td>50</td><td>98%</td><td>13</td><td>3%</td><td>2</td><td>1</td>', '<code>e983~874a4403~721f</code> C9: told dark | dark; read full | dark']) {
     if (!gated.includes(want)) throw new Error(`the early gate is not said: "${want}" in ${gated.slice(gated.indexOf('mapEarlyGate') - 30, gated.indexOf('mapEarlyGate') + 1500)}`);
   }
   const sync = getElementById('mapSync').innerHTML;
