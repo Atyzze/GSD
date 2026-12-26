@@ -162,7 +162,7 @@ function answersAt(dump, minute) {
     const [file] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }),
       page.evaluate(() => [...document.querySelectorAll('.header-controls button')].find((b) => b.textContent === 'save JSON').click())]);
     const shown = await page.evaluate(() => document.querySelector('.hdr h1 .ensemble-code').textContent);
-    expect(shown === `C0 ${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}` && file.suggestedFilename() === `${shown.slice(3)}.json`, `the law's file is named as the page names the law, without its class: ${file.suggestedFilename()} of ${shown}`);
+    expect(shown === `${id.slice(0, 4)}~${id.slice(28, 36)}~${id.slice(-4)}` && file.suggestedFilename() === `${shown}.json`, `the page names the law by its hash alone, and its file as well: ${file.suggestedFilename()} of ${shown}`);
     const inks = await page.evaluate(() => {
       const fill = (state) => { const el = document.querySelector(`.push-seed-${state} .push-seed-fill`); return el ? getComputedStyle(el).backgroundColor : null; };
       const swatch = document.createElement('span');
@@ -208,7 +208,7 @@ function answersAt(dump, minute) {
     expect(opened.rows === 9 && opened.asked === '1048576', `a law never run here opens on its dex readings at N=1,048,576: ${JSON.stringify(opened)}`);
     expect(opened.inView, 'the reading asked for is in view');
     expect(opened.said.includes('9 imported from 2 sources') && opened.heading.includes('not run in this folder: read in the dex to N=1,048,576'), `the page says where its readings come from: ${opened.said} | ${opened.heading}`);
-    expect(opened.name === 'S182-C5-7d3517ab' && opened.heading.includes('zone 9'), `938: a law held only in the dex is named by its code and its zone, not its hash: ${opened.name} | ${opened.heading}`);
+    expect(opened.name === '7d35~00000000~0000' && opened.heading.includes('zone 9') && opened.heading.includes('its code S182-C5-7d3517ab'), `a law held only in the dex is named by its hash like any other, with its zone and its code beside it: ${opened.name} | ${opened.heading}`);
     expect(opened.plots === 16 && opened.drawn === 'mean_degree,giant_fraction,d_s,d_V,d_w,einstein' && opened.place, `1095: a law held only in the dex draws the sixteen plots of a law, those its readings fill, beside its class, zone and push: ${JSON.stringify(opened)}`);
     expect(opened.starts === 'empty:0,given:0,square:0', `956: each start a dashed line where the dex has it: ${opened.starts}`);
     expect(opened.none === 'triangles_per_node,squares_per_node,kappa,energy_per_node', `1095: a number the dex does not hold is said to be missing from the dex, not unmeasured: ${opened.none}`);

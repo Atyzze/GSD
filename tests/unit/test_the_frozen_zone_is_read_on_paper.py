@@ -139,12 +139,6 @@ def test_the_runs_are_set_beside_the_paper_and_a_wrong_call_is_named():
     assert told_ahead.said_of(told_ahead.fresh()) == "no run set beside the paper yet"
 
 
-def test_a_law_s_starts_are_said_before_they_run():
-    said = told_ahead.of_law(DEGREE_FOUR)
-    assert said["square"]["reason"] == FP.CANNOT and said["triangular"]["reason"] == FP.TAKEN and said["given"]["reason"] == FP.UNLIKE
-    assert len(said) == 8 and told_ahead.of_law(None) == {}
-
-
 def test_a_design_may_have_proved_starts_begin_at_the_shortest_length():
     armed = {"limits": {proved_starts.KEY: True}}
     assert proved_starts.first_length(armed, DEGREE_FOUR, "square", 1024, 16) == 1

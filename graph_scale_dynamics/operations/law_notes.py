@@ -7,6 +7,7 @@ CONTRACT = "gsd-law-notes-1"
 KEY, LINES = "notes", "lines"
 NAMES = ("dex_195_notes.json",)
 COMPACTED = "compacted"
+LEFT_OFF_PAGES = ("never at rest",)
 SAID = ("a note says what was seen of a law that no class says: what is odd about it, and whether that was explained. A law with a note is kept "
         "whole in the dex, wherever it is; a law kept as one line has its make-up and its class and nothing else, enough to run it again")
 
@@ -28,6 +29,10 @@ def of_entry(law: str, entry: dict | None) -> list[dict]:
         if isinstance(note, dict):
             out.setdefault((note.get("kind"), note.get("by")), dict(note))
     return list(out.values())
+
+
+def on_its_page(law: str) -> list[dict]:
+    return [note for note in of_entry(law, None) if note.get("kind") not in LEFT_OFF_PAGES]
 
 
 def put(dex: dict, parts: list[dict]) -> dict:
@@ -63,4 +68,4 @@ def of_document(document: dict) -> tuple[dict[str, list[dict]], dict[str, dict]]
     return notes, lines
 
 
-__all__ = ["CONTRACT", "KEY", "LINES", "SAID", "committed_notes", "of_document", "of_entry", "put", "words"]
+__all__ = ["CONTRACT", "KEY", "LINES", "SAID", "committed_notes", "of_document", "of_entry", "on_its_page", "put", "words"]

@@ -735,6 +735,7 @@ class DecisionStore:
                       named: list[int] | None = None, by: str = "decider", longer_to: int | None = None,
                       starts: list[str] | None = None, to_length: int | None = None, execution: dict | None = None,
                       carried: dict | None = None) -> int:
+        from graph_scale_dynamics.db.lane_yield import ended_by_hand
         from graph_scale_dynamics.operations import dex_level
         from graph_scale_dynamics.scheduling.job_creation import enqueue_simulation_rung, starts_asked
         if by == "decider" and dex_level.waits(self.repo, campaign_id, n):
@@ -748,9 +749,12 @@ class DecisionStore:
         revive = state in RUNNING_CANDIDATE_STATES or state == CandidateState.PARKED.value
 
         def ask(which: list[int], **how) -> int:
-            return int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), which, by,
+            made = int(enqueue_simulation_rung(self.repo, self.log, self.campaign, candidate, int(n), which, by,
                                                queue_priority=queue_priority(queue_order, n), revive_cancelled=revive,
                                                **how, **stretched) or 0)
+            if not made and ended_by_hand(self.repo, campaign_id, law, n):
+                self._waits.add((str(campaign_id), str(law)))
+            return made
 
         if carried is not None:
             return ask(wanted, starts=starts, **carried)
