@@ -8,7 +8,6 @@ import time
 import zlib
 from pathlib import Path
 
-from graph_scale_dynamics.research import film as F
 from graph_scale_dynamics.research import film_pace, shape_so_far
 
 CONTRACT = "gsd-motion-1"
@@ -29,6 +28,10 @@ class NotTheRun(ValueError):
 
 class LookedAway(Exception):
     pass
+
+
+def moves_at(n: int, at: int) -> int:
+    return max(1, round(FIRST * 10 ** (at / (A_DECADE if int(n) < LARGER_FROM else A_DECADE_LARGER)) * int(n)))
 
 
 def marks(n: int, last: float) -> list[float]:
@@ -104,13 +107,13 @@ class Reel:
             out.write(frame)
         self.held, self.count, self.last = now, self.count + 1, float(stage["sweeps"])
 
-    def keep(self, chain: F.Chain) -> None:
+    def keep(self, chain) -> None:
         part = self.beside.with_name(self.beside.name + ".part")
         with gzip.open(part, "wt", encoding="utf-8", compresslevel=1) as out:
             json.dump({"contract": CONTRACT, "at": chain.at, "bytes": self.path.stat().st_size, "checkpoint": chain.checkpoint}, out)
         os.replace(part, self.beside)
 
-    def taken_up(self, chain: F.Chain) -> bool:
+    def taken_up(self, chain) -> bool:
         try:
             with gzip.open(self.beside, "rt", encoding="utf-8") as found:
                 kept = json.load(found)
@@ -126,7 +129,7 @@ class Reel:
         return True
 
 
-def opening(chain: F.Chain, last: int) -> list[dict]:
+def opening(chain, last: int) -> list[dict]:
     first = min(film_pace.OPENING_SWEEPS, last)
     end, looks = chain.to(first), marks(chain.n, first)
     fine = film_pace.opening(chain.spec, chain.n, chain.seed, chain.given, first)
@@ -137,11 +140,12 @@ def opening(chain: F.Chain, last: int) -> list[dict]:
     return [fine[0], *(chain.to(sweeps) for sweeps in sorted({round(mark) for mark in looks if mark >= 1} | {first}))]
 
 
-def stands_at(chain: F.Chain, moves: int) -> dict:
+def stands_at(chain, moves: int) -> dict:
     return chain.until(moves) if moves % chain.n else chain._stage(chain.checkpoint, moves // chain.n)
 
 
-def follow(chain: F.Chain, reel: Reel, goal: dict, *, watched=lambda: True) -> None:
+def follow(chain, reel: Reel, goal: dict, *, watched=lambda: True) -> None:
+    from graph_scale_dynamics.research import film as F
     last, saved, wanted = int(goal["moves"]) // chain.n, [time.monotonic()], [0]
 
     def looked() -> None:
@@ -178,4 +182,4 @@ def follow(chain: F.Chain, reel: Reel, goal: dict, *, watched=lambda: True) -> N
         reel.add(end)
 
 
-__all__ = ["CONTRACT", "KEPT_AT", "LARGEST", "LookedAway", "NOT_THE_RUN", "NotTheRun", "Reel", "SAID", "changes_of", "follow", "graph_after", "marks", "opening", "packed", "split", "stands_at", "sweeps_of"]
+__all__ = ["CONTRACT", "KEPT_AT", "LARGEST", "LookedAway", "NOT_THE_RUN", "NotTheRun", "Reel", "SAID", "changes_of", "follow", "graph_after", "marks", "moves_at", "opening", "packed", "split", "stands_at", "sweeps_of"]

@@ -82,6 +82,20 @@ def test_of_runs_put_first_by_one_press_none_is_first_in_line_until_it_is_put_th
     assert [line(job)["first"] for job in waits[:2]] == [False, True], "the one put there last"
 
 
+def test_a_run_is_not_first_while_one_of_its_moment_waits_beside_it_or_runs_already(host):
+    from graph_scale_dynamics.operations import held_runs
+    from graph_scale_dynamics.scheduling import pressed
+    repo, clock, fleet, _queue, press = host
+    fleet = fleet(2)
+    three = press(3)
+    pressed.note_put_first(repo, three)
+    assert not fleet.runs() and [held_runs.in_line(repo, job)["first"] for job in three] == [False] * 3, "all three wait"
+    clock.on(4)
+    fleet.settles()
+    [last] = [job for job in three if job not in fleet.runs()]
+    assert held_runs.in_line(repo, last) == {"first": False, "but": None}, "the other two run, and give it no place before their turn is over"
+
+
 def test_where_every_worker_makes_a_video_it_is_not_told_that_one_comes_within_seconds(host):
     from graph_scale_dynamics.operations import films, held_runs
     repo, clock, _fleet, queue, _press = host
