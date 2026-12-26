@@ -87,7 +87,7 @@ def test_its_record_is_the_same_with_the_camera_and_without_and_every_frame_is_t
     frames = M.split(CAMERA.whole(filmed[-1]))[1]
     at = [round(M.sweeps_of(frame) * n) for frame in frames]
     assert at[0] == 0 and at == sorted(set(at)) and len(frames) >= 60, "one graph after the other, from the first"
-    apart = [later / earlier for earlier, later in zip(at, at[1:]) if earlier >= 2 * n]
+    apart = [later / earlier for earlier, later in zip(at, at[1:], strict=False) if earlier >= 2 * n]
     assert max(apart) < (1.45 if contract is None else 1.2), f"no gap in it: {max(apart)}"
     held = _as_it_was(frames, _chain(spec, engine, contract, n, start, more.get("label")))
     assert held == M.pairs_of(filmed[-1]["sampling_checkpoint"]["chains"][0]["edge_list"]), "and it ends on the last graph"
