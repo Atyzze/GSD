@@ -22,7 +22,7 @@ from graph_scale_dynamics.domain.version import (
 )
 from graph_scale_dynamics.dsl.dsl import fingerprint
 from graph_scale_dynamics.operations import run_films
-from graph_scale_dynamics.services.worker import camera, engine_race, quiet_phase, random_sources
+from graph_scale_dynamics.services.worker import camera, engine_race, law_at_size, quiet_phase, random_sources
 from graph_scale_dynamics.services.worker.camera import CAMERA
 from graph_scale_dynamics.services.worker.cpu_speed import chain_moves, cpu_speed
 from graph_scale_dynamics.services.worker.engine_registry import resolve_engine
@@ -83,6 +83,7 @@ def _run(argv: list[str]) -> int:
     candidate_fingerprint = fingerprint(candidate_spec)
     if job.get("candidate_id") != candidate_fingerprint:
         raise ValueError("candidate id does not match the canonical specification")
+    candidate_spec, as_the_law = law_at_size.at(candidate_spec, int(job["n"]), candidate_fingerprint)
 
     multiplier = _sweeps_multiplier(job)
     execution = job.get("execution") or {}
@@ -98,7 +99,7 @@ def _run(argv: list[str]) -> int:
     from graph_scale_dynamics.services.worker.branch import execution_spec_hash_of
     execution_spec_hash = execution_spec_hash_of(job)
     engine_name, run, engine_fingerprint = resolve_engine(execution, seed)
-    run = simulate = quiet_phase.simulate_of(engine_name, one_shot, run)
+    run = simulate = as_the_law(quiet_phase.simulate_of(engine_name, one_shot, run))
     state_path = resume_path(job.get("resume_root"), str(job.get("job_id") or ""))
     resume, resume_note = (load_resume_state(state_path, execution_spec_hash=execution_spec_hash)
                            if state_path is not None else (None, "no saved state"))
@@ -120,7 +121,7 @@ def _run(argv: list[str]) -> int:
     if one_shot.get("only") is not None:
         CAMERA.roll(candidate_spec, n, resume)
     if CAMERA.on and not quiet_phase.asked(one_shot):
-        simulate = camera.simulate_of(engine_name)
+        simulate = as_the_law(camera.simulate_of(engine_name))
 
     def keep_state(state: dict) -> None:
         found = course.at_the_chunk(state, n, starts=start_graphs, before=last_look())
@@ -167,7 +168,7 @@ def _run(argv: list[str]) -> int:
         with quiet_phase.lowest_as_asked(one_shot):
             return quiet_phase.to_its_end(lambda state: run_one_shot(
                 candidate_spec, n, seed, one_shot=one_shot, initial_multiplier=multiplier, record_points=record_points,
-                proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=one_simulate,
+                proposal_locality=proposal_locality, engine_contract_version=ENGINE_VERSION, simulate=as_the_law(one_simulate),
                 resume=state, floor_now=floors), candidate_spec, one_shot=one_shot, resume=None)
 
     race = None if raced is None else engine_race.race(raced, envelope, again, key=f"{job['candidate_id']}|{n}|{job['start']}",
