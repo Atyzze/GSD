@@ -1,17 +1,6 @@
-**Type: how a run is filmed, a reading, and side work no study asks for yet. No class or pin moves: a run computes what it computed, and its record is the same to the byte.**
+**Type: a reading, and side work no study asks for yet. No class or pin moves: a run computes what it computed.**
 
-# Build 1163: a run is filmed by its own worker, and the temperature a law comes soonest to its form at
-
-## A run's film is made while it runs (221)
-
-The operator, 2026-12-25 22:32 and 23:10, of the page of a run, for which 1162 makes the run a second time: "computing it a second time .... no, we want to better integrate that for sure"; "do it properly so that we dont need to compute it a second time but simply better integrate with the existing pipelines".
-
-- **The page has the whole film at once**, up to the last save, and nothing is computed twice. For graphs to 4,096 nodes, as on the page.
-- **The film stands in the run's saved state**: it is stopped, started, carried in `blob.zip` and gone on with together with the run. Once the run is over its film is one small file in `var/run_films`; over 4 GiB the oldest go, and they can be deleted at any time.
-- **A fault in the camera ends the film and never the run.** Every graph of a film is the run's own at that very move.
-- **What it costs a run**, once, however long it is: about 0.1 s at 64 nodes, half a second at 256, 1 s at 1,024 and 2 s at 4,096.
-- **A run that was already under way when this build is laid over it is not filmed**: half a film is not made. Its page makes the run again, as in 1162.
-- The videos are as they were: each is the run made again when it is asked for.
+# Build 1163: the temperature a law comes soonest to its form at, and workers that can look for it
 
 ## At which temperature a law comes soonest to its form (207)
 
@@ -29,9 +18,13 @@ Where a study's design has `limits.temperature_share`, no more than that share o
 
 ## What moved
 
-- Changed: `services/worker/child.py`, `services/worker/quiet_phase.py`, `services/worker/drawn_at_every_size.py`, `services/maintenance/main.py`, `services/executor/main.py`, `operations/run_window.py`, `operations/run_motion.py`, `operations/dex.py`, `research/motion.py`, `scheduling/limits.py`, `scheduling/memory.py`, `db/repo_candidates.py`. New: `services/worker/camera.py`, `operations/run_films.py`, `operations/temperature_profiles.py`, `research/cooled_moves.c` and `.py`, `research/temperature_map.py`, `research/temperature_profile.py`, `research/temperature_reading.py`, `research/temperature_search.py`, and their tests.
+- Changed: `services/executor/main.py`, `operations/dex.py`, `scheduling/limits.py`, `scheduling/memory.py`, `db/repo_candidates.py`. New: `operations/temperature_profiles.py`, `research/cooled_moves.c` and `.py`, `research/temperature_map.py`, `research/temperature_profile.py`, `research/temperature_reading.py`, `research/temperature_search.py`, and their tests.
 - `tests/fixtures/committed_readings.json`: five lines added, the reading of 207 and its four files. None changed.
 - No schema, no pin, no frozen source. The engines' digests are those of 1162, so every saved run goes on.
+
+**A film that a run's own worker makes (221) is not in this build**: one of its tests lacks a word, and it goes in with it.
+
+**Known, and not mended here**: a run ended by hand loses what was saved of it at the next start of its folder, and begins anew when it is gone on with. A run that was stopped keeps it. For a run ended by hand: press "start" or "+" before the folder is stopped.
 
 ## Verification
 
