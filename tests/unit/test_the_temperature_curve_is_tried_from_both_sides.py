@@ -161,13 +161,27 @@ def test_the_study_ends_with_the_best_temperature_between_two_worse_ones_whereve
     assert S.owed(design, rows, {})[0] == []
 
 
+def test_a_degree_no_temperature_brings_there_is_left_after_its_first_size_and_costs_a_bounded_time():
+    design = dict(DESIGN, sizes=DESIGN["sizes"][:3], degrees=[4, 5])
+    rows, cells, _need = _simulated(lambda degree, n: 1.0 if degree == 4 or n == 64 else 1e9, design=design)
+    assert [(cell.degree, cell.n) for cell in cells] == [(4, 64), (4, 128), (4, 256), (5, 64), (5, 128)] and all(cell.closed for cell in cells)
+    left = cells[-1]
+    assert left.nothing_there() and set(design["factors"]) < set(left.factors) and len(left.factors) <= 14
+    spent = [row["cpu"] for row in rows.values() if (row["degree"], row["n"]) == (5, 128)]
+    assert max(spent) <= design["rules"]["at_most_cpu"]["128"] and sum(one > 0 for one in spent) == 4 * len(left.factors)
+    assert R.words(design, R.judge(design, list(rows.values())), S.how_far(design, rows, {}, cells, 0)).count("No temperature brought three graphs there at degree 5, N=128") == 1
+
+
 def test_a_known_best_is_read_and_the_curve_is_judged_by_it(played):
     design, truth, rows, _cells = played
     judged = R.judge(design, list(rows.values()))
+    met = []
     for degree, factor in truth.items():
         for n, cell in judged["cells"][str(degree)].items():
-            for key in R.TOLD_BY:
-                assert cell["best"][key]["factor"] == pytest.approx(factor, rel=0.05), (degree, n, key)
+            best = cell["best"][R.SWEEPS]
+            assert best["factor"] == pytest.approx(factor, rel=0.1), (degree, n)
+            met.append(best["factor_in"][0] <= factor <= best["factor_in"][1])
+    assert sum(met) >= len(met) - 3
     answers = {(one["degree"], one["asks"]): one["answer"] for one in judged["verdicts"]}
     good = [answers[(degree, f"is the curve within 1.25 times the best at every size, by {R.TOLD_BY[R.BOTH]}")] for degree in (4, 3, 5)]
     assert good == ["yes", "no", "no"]

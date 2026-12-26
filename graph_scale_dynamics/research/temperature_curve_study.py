@@ -42,7 +42,7 @@ class Cell:
         self.design, self.degree, self.n, self.rules = design, int(degree), int(n), design["rules"]
         self.rows, self.states = rows, states
         self.factors = sorted({float(factor) for factor in (*design["factors"], *carried)})
-        self.closed = False
+        self.closed, self.given_with = False, len(set(map(float, carried)) - set(map(float, design["factors"])))
         self._widen()
 
     def runs(self, factor: float) -> list[dict]:
@@ -66,10 +66,10 @@ class Cell:
         return {key: min(arm[key] for arm in arms) for key in ("cpu", "sweeps")} if arms else None
 
     def longest(self, spent: dict, reference: dict | None) -> float:
+        most, times = float(self.rules["at_most_cpu"][str(self.n)]), self.rules["times"]
         if reference is None:
-            return float(self.rules["at_most_cpu"][str(self.n)])
-        times = self.rules["times"]
-        return times["cpu"] * reference["cpu"] if spent["sweeps"] >= times["sweeps"] * reference["sweeps"] else times["cpu_at_most"] * reference["cpu"]
+            return most
+        return min(most, (times["cpu"] if spent["sweeps"] >= times["sweeps"] * reference["sweeps"] else times["cpu_at_most"]) * reference["cpu"])
 
     def over(self, factor: float, runs: list[dict]) -> bool:
         return all((found := self.rows.get(run_name(run))) is not None for run in runs)
@@ -85,7 +85,7 @@ class Cell:
         rule, factors = self.rules["wider"], self.factors
         arms = {factor: self.arm(factor) for factor in factors}
         bests, asked = self._bests(arms), set()
-        if not bests:
+        if not bests and sum(factor not in self.design["factors"] for factor in factors) < self.given_with + rule["blind_steps"]:
             asked |= {factors[0] * rule["hotter"], factors[-1] * rule["colder"]}
         for best in bests:
             at = factors.index(best)
@@ -103,6 +103,9 @@ class Cell:
                 self.closed = True
                 return
             self.factors = sorted({*self.factors, *more})
+
+    def nothing_there(self) -> bool:
+        return self.closed and not self._bests({factor: self.arm(factor) for factor in self.factors})
 
     def carried(self) -> list[float]:
         bests = self._bests({factor: self.arm(factor) for factor in self.factors})
@@ -139,7 +142,7 @@ def stands(design: dict, rows: dict[str, dict], states: dict[str, dict]) -> list
         for n in design["sizes"]:
             cell = Cell(design, degree, n, rows, states, carried)
             out.append(cell)
-            if not cell.closed:
+            if not cell.closed or cell.nothing_there():
                 break
             carried = cell.carried()
     return out
@@ -152,7 +155,7 @@ def owed(design: dict, rows: dict[str, dict], states: dict[str, dict]) -> tuple[
             more, over = cell.asks()
             legs += more
             ended += over
-    return sorted(legs, key=lambda leg: (leg["n"], leg["spent"])), ended, cells
+    return sorted(legs, key=lambda leg: (leg["degree"] != design["degrees"][0], leg["n"], leg["spent"])), ended, cells
 
 
 def yardstick() -> float:
@@ -244,7 +247,7 @@ def how_far(design: dict, rows: dict, states: dict, cells: list[Cell], running: 
     for row in rows.values():
         ended[row["ended"]] += 1
     return {"ended": dict(ended), "under_way": len(states), "running": running, "core_hours": round((sum(row["cpu"] for row in rows.values()) + sum(state["cpu"] for state in states.values())) / 3600, 2),
-            "cells_closed": sum(cell.closed for cell in cells), "cells": len(design["degrees"]) * len(design["sizes"]), "now": [f"degree {cell.degree}, N={cell.n:,}" for cell in cells if not cell.closed]}
+            "cells_closed": sum(cell.closed for cell in cells), "cells": len(design["degrees"]) * len(design["sizes"]), "now": [f"degree {cell.degree}, N={cell.n:,}" for cell in cells if not cell.closed], "nothing_there": [f"degree {cell.degree}, N={cell.n:,}" for cell in cells if cell.nothing_there()]}
 
 
 def run(design: dict, spec: dict, folder: Path, cores: int, say=print, shown=None, one_leg=leg) -> list[Cell]:
@@ -335,7 +338,7 @@ def main(argv=None) -> int:
     cores = args.cores or hosts._physical_cores() or max(1, (os.cpu_count() or 2) // 2)
     print(f"{len(design['degrees'])} degrees, {len(design['sizes'])} sizes, {len(design['factors'])} temperatures, {design['seeds']} seeds from each of {len(design['starts'])} starts, on {cores} cores. The page: {(args.folder / PAGE).resolve()}. Stop with Ctrl+C and start again the same way: nothing is lost", flush=True)
     cells = run(design, design["law"], args.folder, cores, say=lambda line: print(line, flush=True), shown=shown_as_page)
-    print("done" if all(cell.closed for cell in cells) and len(cells) == len(design["degrees"]) * len(design["sizes"]) else "stopped: start it again the same way to go on", flush=True)
+    print("done" if all(cell.closed for cell in cells) else "stopped: start it again the same way to go on", flush=True)
     return 0
 
 

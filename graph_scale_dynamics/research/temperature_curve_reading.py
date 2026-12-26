@@ -46,8 +46,8 @@ def costs_again(rows: list[dict], key: str, seed: int, draws: int = DRAWS) -> np
         return spent[at].sum(axis=1) / there[at].sum(axis=1)
 
 
-def lowest_point(factors: np.ndarray, values: np.ndarray) -> tuple[float, float, float] | None:
-    fine = np.isfinite(values)
+def lowest_point(factors: np.ndarray, values: np.ndarray, there: np.ndarray | None = None) -> tuple[float, float, float] | None:
+    fine, there = np.isfinite(values), np.ones(len(values)) if there is None else np.asarray(there, dtype=float)
     if fine.sum() < 3:
         return None
     x, y = np.log(factors[fine]), np.log(values[fine])
@@ -57,7 +57,7 @@ def lowest_point(factors: np.ndarray, values: np.ndarray) -> tuple[float, float,
         near = np.isin(np.arange(len(y)), np.argsort(np.abs(x - x[best]))[:FIT_LEAST])
     if near.sum() < 3:
         return None
-    a, b, c = np.polyfit(x[near] - x[best], y[near], 2)
+    a, b, c = np.polyfit(x[near] - x[best], y[near], 2, w=np.sqrt(np.maximum(1.0, there[fine][near])))
     if a <= 0:
         return float(math.exp(x[best])), float(math.exp(y[best])), math.nan
     at = float(np.clip(-b / (2 * a), (x[near] - x[best]).min(), (x[near] - x[best]).max()))
@@ -80,12 +80,13 @@ def of_cell(rows: list[dict], seed: int = 1) -> dict:
     seen = {key: np.array([cost(arms[factor], key) for factor in factors]) for key in MEASURES}
     drawn_again = {key: [costs_again(arms[factor], key, seed + place) for place, factor in enumerate(factors)] for key in MEASURES}
     seen[BOTH], drawn_again[BOTH] = np.sqrt(seen[SWEEPS] * seen[CPU]), [np.sqrt(one * other) for one, other in zip(drawn_again[SWEEPS], drawn_again[CPU], strict=True)]
+    there = np.array([sum(row["ended"] == K.THERE for row in arms[factor]) for factor in factors])
     for key in TOLD_BY:
-        whole = lowest_point(np.array(factors), seen[key]) if factors else None
+        whole = lowest_point(np.array(factors), seen[key], there) if factors else None
         if whole is None:
             continue
         again = drawn_again[key]
-        drawn = [found for one in range(DRAWS) if (found := lowest_point(np.array(factors), np.array([values[one] for values in again]))) is not None]
+        drawn = [found for one in range(DRAWS) if (found := lowest_point(np.array(factors), np.array([values[one] for values in again]), there)) is not None]
         beta = next(row["beta"] / row["factor"] for held in arms.values() for row in held if row.get("beta"))
         on_it = next((float(value) for factor, value in zip(factors, seen[key], strict=True) if abs(factor - 1.0) < 1e-9 and math.isfinite(value)), None)
         out["best"][key] = {"factor": whole[0], "factor_in": interval([one[0] for one in drawn]), "beta": whole[0] * beta, "beta_in": [one * beta for one in interval([one[0] for one in drawn])], "cost": whole[1], "sd_log": float(np.std(np.log([one[0] for one in drawn]))),
@@ -159,7 +160,7 @@ def words(design: dict, judged: dict, far: dict | None = None) -> str:
     curve = design["curve"]
     out = ["# The temperature curve, tried", "", f"The curve: beta = {curve['own']:g} + {curve['rate']:g} x ln N. A factor of 1 is the curve; under 1 is hotter, over 1 colder. What a temperature costs is all that its runs spent, divided by the runs that came to the lowest energy.", ""]
     if far:
-        out += [f"So far: {sum(far['ended'].values()):,} runs ended ({', '.join(f'{count:,} {name}' for name, count in far['ended'].items()) or 'none'}), {far['running']} running, {far['core_hours']:g} core hours, {far['cells_closed']} of {far['cells']} parts done" + (f"; now at {', '.join(far['now'])}" if far["now"] else "") + ".", ""]
+        out += [f"So far: {sum(far['ended'].values()):,} runs ended ({', '.join(f'{count:,} {name}' for name, count in far['ended'].items()) or 'none'}), {far['running']} running, {far['core_hours']:g} core hours, {far['cells_closed']} of {far['cells']} parts done" + (f"; now at {', '.join(far['now'])}" if far["now"] else "") + "." + (f" No temperature brought three graphs there at {', '.join(far['nothing_there'])}, so no larger one of that degree is tried." if far.get("nothing_there") else ""), ""]
     out += ["## The answers", "", "| degree | question | answer | seen |", "|---|---|---|---|", *(f"| {one['degree']} | {one['asks']} | **{one['answer']}** | {one['seen']} |" for one in judged["verdicts"]), "",
             "## The best temperature at each size", "", "| degree | N | the curve's beta | best by sweeps | best by processor time | best by both | sweeps at the best | seconds at the best |", "|---|---|---|---|---|---|---|---|"]
     for degree, held in judged["cells"].items():
@@ -188,12 +189,13 @@ def figure(design: dict, judged: dict, rows: list[dict], path: Path) -> None:
         held = judged["cells"].get(str(degree), {})
         for panel, n in zip(line, design["sizes"], strict=False):
             panel.set_title(f"degree {degree}, N = {n:,}", fontsize=9)
-            panel.axvline(1.0, color="#6B7280", linewidth=1.0, linestyle=(0, (4, 2)))
-            panel.set_xlabel("beta over the curve's beta", fontsize=8)
             cell = held.get(str(n))
             if not cell:
+                panel.set(xticks=[], yticks=[])
                 panel.text(0.5, 0.5, "not yet", transform=panel.transAxes, ha="center", color="#6B7280")
                 continue
+            panel.axvline(1.0, color="#6B7280", linewidth=1.0, linestyle=(0, (4, 2)))
+            panel.set_xlabel("beta over the curve's beta", fontsize=8)
             for key, color, marker in ((SWEEPS, ink, "o"), (CPU, clock, "s")):
                 told = [(arm["factor"], arm[key], *arm[f"{key}_in"]) for arm in cell["arms"] if math.isfinite(arm[key])]
                 if not told:
@@ -214,7 +216,7 @@ def figure(design: dict, judged: dict, rows: list[dict], path: Path) -> None:
         last.title.set_fontsize(9)
         last.set_xlabel("sweeps", fontsize=8)
         last.set_ylabel("links a node", fontsize=8)
-        last.tick_params(labelsize=7)
+        last.tick_params(labelsize=7, which="both")
     handles, labels = next(((h, l) for panel in panels.flat if (h := panel.get_legend_handles_labels()[0]) and (l := panel.get_legend_handles_labels()[1])), ([], []))
     if handles:
         drawn.legend(handles, labels, loc="outside upper center", ncols=2, fontsize=9, frameon=False)
