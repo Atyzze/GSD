@@ -28,4 +28,4 @@ Where a study's design has `limits.temperature_share`, no more than that share o
 
 ## Verification
 
-GATE_RESULT
+6359 passed in 2448.41s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.41s (0:03:03)
