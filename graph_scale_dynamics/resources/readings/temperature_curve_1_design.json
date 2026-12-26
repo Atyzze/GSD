@@ -19,47 +19,13 @@
   "order": "degree 4 first, to N=1,024, then degrees 3 and 5 as cores come free; small sizes first, and of the runs of a size always those that have had the least time"
  },
  "law": {
-  "dsl_version": 1,
-  "init": "empty",
-  "terms": [
-   {
-    "op": "degree_anchor",
-    "params": {
-     "k": 4
-    },
-    "coeff": {
-     "c0": 5.0,
-     "scale": "one"
-    }
-   },
-   {
-    "op": "induced_square_count",
-    "params": {},
-    "coeff": {
-     "c0": -6.0,
-     "scale": "one"
-    }
-   },
-   {
-    "op": "square_edge_overlap",
-    "params": {},
-    "coeff": {
-     "c0": 1.0,
-     "scale": "one"
-    }
-   }
-  ],
-  "dynamics": {
-   "kind": "equilibrium",
-   "sweeps": 250,
-   "locality": 0.0,
-   "move_mix": {
-    "add": 0.425,
-    "delete": 0.425,
-    "swap": 0.15
-   },
-   "beta": 4.0
-  }
+  "id": "a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe",
+  "anchor": 5.0,
+  "square": 6.0,
+  "overlap": 1.0,
+  "add": 0.425,
+  "delete": 0.425,
+  "swap": 0.15
  },
  "curve": {
   "own": 0.9,

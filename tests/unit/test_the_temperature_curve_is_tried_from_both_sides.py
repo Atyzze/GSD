@@ -21,7 +21,7 @@ from graph_scale_dynamics.research import temperature_curve_study as S
 from graph_scale_dynamics.research import temperature_profile as T
 
 DESIGN = json.loads(S.DESIGN.read_text(encoding="utf-8"))
-BABE = DESIGN["law"]
+BABE = S.law_of(DESIGN)
 quick = pytest.mark.skipif(bool(sheet_moves.lacking(needs=D.NEEDS)), reason="this processor lacks the engines' instructions")
 
 
@@ -30,10 +30,11 @@ def _begun(degree: int, n: int, start: str, factor: float, seed: int = 0) -> dic
 
 
 def test_the_curve_is_the_one_gsd2_runs_and_the_law_is_babe():
-    from graph_scale_dynamics.operations.hand_fed import law_of
     assert [round(S.beta_of(DESIGN, n, 1.0), 2) for n in DESIGN["sizes"]] == [3.19, 3.57, 3.95, 4.33, 4.71]
-    assert law_of(BABE)["law"].startswith("a283415b10db0ffe") and DESIGN["sizes"] == [64, 128, 256, 512, 1024] and DESIGN["degrees"] == [4, 3, 5]
+    assert DESIGN["law"]["id"].startswith("a283415b10db0ffe") and DESIGN["sizes"] == [64, 128, 256, 512, 1024] and DESIGN["degrees"] == [4, 3, 5]
     assert len(DESIGN["factors"]) == 10 and DESIGN["seeds"] * len(DESIGN["factors"]) == 100 and DESIGN["starts"] == ["empty", "random"] and DESIGN["dense"] == DESIGN["cap"] == 32.0
+    with pytest.raises(ValueError, match="and not a283415b"):
+        S.law_of(dict(DESIGN, law=dict(DESIGN["law"], square=7.0)))
 
 
 @quick

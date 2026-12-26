@@ -25,6 +25,17 @@ SAVED_EVERY, SHOWN_EVERY = 60.0, 120.0
 SAID = ("a study of one law's temperature by itself: every run from its start to its lowest energy, one run a core and nothing beside it, so that the processor's time means something. Runs that ended are lines of rows.jsonl; a run under way is saved every minute and goes on after a stop as the run it was")
 
 
+def law_of(design: dict) -> dict:
+    from graph_scale_dynamics.operations import hand_fed
+    given, term = design["law"], lambda op, weight, **params: {"op": op, "params": params, "coeff": {"c0": weight, "scale": "one"}}
+    spec = {"dsl_version": 1, "init": "empty", "terms": [term("degree_anchor", given["anchor"], k=4), term("induced_square_count", -given["square"]), term("square_edge_overlap", given["overlap"])],
+            "dynamics": {"kind": "equilibrium", "beta": 4.0, "sweeps": 250, "locality": 0.0, "move_mix": {kind: given[kind] for kind in ("add", "delete", "swap")}}}
+    found = hand_fed.law_of(spec)["law"]
+    if found != given["id"]:
+        raise ValueError(f"the numbers of this design make the law {found[:8]} and not {given['id'][:8]}, which it names")
+    return spec
+
+
 def told_of(design: dict) -> str:
     return hashlib.sha256(json.dumps(design, sort_keys=True).encode()).hexdigest()
 
@@ -337,12 +348,12 @@ def main(argv=None) -> int:
         return 0
     cores = args.cores or hosts._physical_cores() or max(1, (os.cpu_count() or 2) // 2)
     print(f"{len(design['degrees'])} degrees, {len(design['sizes'])} sizes, {len(design['factors'])} temperatures, {design['seeds']} seeds from each of {len(design['starts'])} starts, on {cores} cores. The page: {(args.folder / PAGE).resolve()}. Stop with Ctrl+C and start again the same way: nothing is lost", flush=True)
-    cells = run(design, design["law"], args.folder, cores, say=lambda line: print(line, flush=True), shown=shown_as_page)
+    cells = run(design, law_of(design), args.folder, cores, say=lambda line: print(line, flush=True), shown=shown_as_page)
     print("done" if all(cell.closed for cell in cells) else "stopped: start it again the same way to go on", flush=True)
     return 0
 
 
-__all__ = ["CONTRACT", "Cell", "DESIGN", "GIVEN_UP", "LEFT_OUT", "ROW", "SAID", "beta_of", "how_far", "kept", "leg", "main", "owed", "run", "run_name", "stands", "told_of", "yardstick"]
+__all__ = ["CONTRACT", "Cell", "DESIGN", "GIVEN_UP", "LEFT_OUT", "ROW", "SAID", "beta_of", "how_far", "kept", "law_of", "leg", "main", "owed", "run", "run_name", "stands", "told_of", "yardstick"]
 
 if __name__ == "__main__":
     multiprocessing.freeze_support()
