@@ -80,12 +80,21 @@ def _chain(envelope: dict) -> tuple:
 
 
 def _doors() -> dict:
-    from graph_scale_dynamics.services.worker import drawn_at_every_size, engine_registry, engine_rs, quiet_phase
+    from graph_scale_dynamics.services.worker import camera, drawn_at_every_size, engine_registry, engine_rs, quiet_phase
     base = next(name for name in ("rust", "python") if engine_registry.available_engines()[name]["available"])
-    return {"the reference": engine_rs.reference_simulation, "the fleet's engine": engine_registry.simulate_of(base), "with the quiet engines": quiet_phase.over(base, quiet_phase.DRAWN), "at every size": drawn_at_every_size.over(base), "a film's": law_at_size.simulation}
+
+    def filmed(spec, n, seed, **given):
+        camera.CAMERA.roll(spec, n)
+        try:
+            made = camera.simulate_of(base)(spec, n, seed, **given)
+            assert camera.CAMERA.on and camera.CAMERA.whole(made), camera.CAMERA.fault
+            return made
+        finally:
+            camera.CAMERA.cut()
+    return {"the reference": engine_rs.reference_simulation, "the fleet's engine": engine_registry.simulate_of(base), "with the quiet engines": quiet_phase.over(base, quiet_phase.DRAWN), "at every size": drawn_at_every_size.over(base), "a film's": law_at_size.simulation, "filmed as it runs": filmed}
 
 
-@pytest.mark.parametrize("door", ["the reference", "the fleet's engine", "with the quiet engines", "at every size", "a film's"])
+@pytest.mark.parametrize("door", ["the reference", "the fleet's engine", "with the quiet engines", "at every size", "a film's", "filmed as it runs"])
 def test_a_run_is_made_at_the_temperature_of_its_size_and_keeps_the_law_s_name(door):
     run, n = _doors()[door], 64
     law = _law(COLDER, beta=2.0)
