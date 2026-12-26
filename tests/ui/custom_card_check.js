@@ -54,7 +54,7 @@ async function main() {
 
     expect(await named(BASE) && await page.evaluate(() => !document.querySelector('#customTerms table, #customTerms select, #customDynamics input') && !document.querySelector('#customTerms [data-badge-do="custom"]')), 'the card is the whole form, and names its law');
     const under = () => page.evaluate(() => [...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' '));
-    expect(await under() === 'C0 100% 9 runs, N=64', `under it stands what was seen of it: ${await under()}`);
+    expect(await under() === 'C0 N=64 9 runs 100%', `under it stands what was seen of it: ${await under()}`);
     await page.evaluate(() => { window.unders = []; new MutationObserver(() => window.unders.push([...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' '))).observe(document.querySelector('#customTerms'), { childList: true }); });
     await tap('[data-badge-term="wedge_count"] .glyph');
     expect((await page.evaluate(() => window.unders[0])) === '' && await page.waitForFunction(() => [...document.querySelectorAll('#customTerms .law-seen text')].map((one) => one.textContent).join(' ') === 'C0 no run yet', null, { timeout: 10000 }).then(() => true, () => false), `the moment a part is changed that is gone, and the new law never ran: ${JSON.stringify(await page.evaluate(() => window.unders))}`);
