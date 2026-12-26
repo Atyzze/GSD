@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+from graph_scale_dynamics.domain.seeds import COOLED_FROM
 from graph_scale_dynamics.engine.boundary import OutsideCoverage
 
 CONTRACT = "gsd-random-sources-1"
@@ -110,7 +111,7 @@ def first_seed(name: str) -> int:
 
 
 def next_seed(name: str, taken) -> int:
-    first, until = first_seed(name), SOURCES[name].seeds[1]
+    first, until = first_seed(name), first_seed(name) + COOLED_FROM
     return 1 + max((int(seed) for seed in taken if first <= int(seed) < until), default=first - 1)
 
 

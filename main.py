@@ -2054,7 +2054,8 @@ def cmd_craft(args):
         done = hand_crafted.press(repo, {
             "from": args.base, "spec": spec, "seeds": args.seeds, "films": not args.no_films, "note": args.note,
             "sizes": None if args.sizes is None else [int(n) for n in args.sizes.split(",")],
-            "starts": None if args.starts is None else args.starts.split(",")})
+            "starts": None if args.starts is None else args.starts.split(","),
+            "cooling": None if args.cool_from is None and args.cool_over is None else {"from_beta": args.cool_from, "over_sweeps": args.cool_over}})
     except (ValueError, ZeroDivisionError) as exc:
         print(f"refused: {exc}")
         return 2
@@ -2391,6 +2392,8 @@ def build_parser() -> argparse.ArgumentParser:
     craft.add_argument("--sizes", default=None, help="e.g. 64,256,1024")
     craft.add_argument("--starts", default=None, help="e.g. empty,random; every start without it")
     craft.add_argument("--seeds", type=int, default=1)
+    craft.add_argument("--cool-from", type=float, default=None, metavar="BETA", help="begin each run hotter, at this beta, and cool to the law's own; how a law is run, no part of its name")
+    craft.add_argument("--cool-over", type=int, default=None, metavar="SWEEPS", help="the sweeps the cooling takes")
     craft.add_argument("--no-films", action="store_true")
     craft.add_argument("--note", default="")
     craft.add_argument("--show", action="store_true", help="print the law and what is known of it before any run; nothing is saved")

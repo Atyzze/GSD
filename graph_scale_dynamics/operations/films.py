@@ -875,12 +875,12 @@ def maker_on(repo, seed: int, job_id: str | None = None) -> tuple[str, dict]:
 def made_by(name: str, rules: dict):
     from types import SimpleNamespace
     from graph_scale_dynamics.engine import engine
-    from graph_scale_dynamics.services.worker import engine_registry as R, quiet_phase, random_sources
+    from graph_scale_dynamics.services.worker import cooled, engine_registry as R, quiet_phase, random_sources
 
     def with_runner(wrapped):
         runner, draws = R.runner_of(name)
         inner = quiet_phase.in_place_of(runner, rules)
-        return lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given)
+        return cooled.simulation(lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given), rules)
     return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
 
 

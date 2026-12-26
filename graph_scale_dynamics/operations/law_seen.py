@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import time
 
+from graph_scale_dynamics.domain.seeds import STEADY_SQL
 from graph_scale_dynamics.operations import surfaces
 
 CONTRACT, FOLDER_CONTRACT = "gsd-law-seen-1", "gsd-folder-seen-1"
 RAN_SQL = ("SELECT candidate_id AS law, n, SUM(CASE WHEN status='done' AND start<>'square' THEN 1 ELSE 0 END) AS ended, SUM(CASE WHEN status='done' AND start='square' THEN 1 ELSE 0 END) AS from_the_grid, "
-           "SUM(CASE WHEN status='leased' THEN 1 ELSE 0 END) AS under_way FROM jobs WHERE kind='simulate' AND status IN ('done','leased')")
+           f"SUM(CASE WHEN status='leased' THEN 1 ELSE 0 END) AS under_way FROM jobs WHERE kind='simulate' AND {STEADY_SQL} AND status IN ('done','leased')")
 OF_ONE, BY_SIZE = " AND candidate_id=?", " GROUP BY candidate_id, n ORDER BY candidate_id, n"
 
 NEVER = {"ended": {}, "from_the_grid": 0, "under_way": 0}

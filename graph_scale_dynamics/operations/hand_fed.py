@@ -43,6 +43,7 @@ def specs_of(found) -> list[dict]:
 
 def law_of(spec: dict) -> dict:
     from graph_scale_dynamics.dsl import dsl
+    spec = {"dsl_version": dsl.DSL_VERSION, **spec}
     problems = dsl.validate(spec, complexity_budget=max(1, dsl.complexity(spec)))
     if problems:
         raise ValueError(f"a hand-fed law is not a valid law: {'; '.join(problems)}")

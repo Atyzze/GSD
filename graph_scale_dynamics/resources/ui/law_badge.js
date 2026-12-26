@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const VERSION = 'law-badge-5';
+  const VERSION = 'law-badge-6';
   const FAMILIES = [['edge_count', 'degree_anchor', 'degree_anchor_abs', 'degree_square_sum', 'degree_cube_sum', 'degree_fourth_sum', 'degree_neighbor_gradient', 'wedge_count'], ['triangle_count', 'triangle_edge_overlap'], ['square_count', 'induced_square_count', 'square_edge_overlap']];
   const MEANS = {
     edge_count: 'every link', degree_anchor: 'a node whose links are not k in number, by the square of how many too many or too few', degree_anchor_abs: 'a node whose links are not k in number, by how many too many or too few',
@@ -177,7 +177,7 @@
   function titleHtml(law, wide, edit = null) {
     const y = TITLE / 2 + 1, sign = (kind, x, head, text) => `data-badge-do="${kind}" tabindex="0" aria-label="${esc(head)}"${tip(head, text)} transform="translate(${f(x)} ${f(y)})"><rect class="hit" x="-12" y="-12" width="24" height="24" rx="4"/>${ICONS[kind]}`, button = (...of) => `<g role="button" ${sign(...of)}</g>`;
     const named = law ? inFour(law) : '\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7~\u00b7\u00b7\u00b7\u00b7', open = law && !edit, stale = !law || edit && edit.stale;
-    return `<${open ? `a href="${esc(pageOf(law))}" tabindex="0"` : 'g'} data-badge-hash="${esc(law)}"${stale ? ' class="stale"' : ''}${law ? tip(named, `${law} The fingerprint of this make-up. Change any number in it and it is another law.`) : tip('No name yet', 'A law gets its name from its make-up, as soon as it is one.')}><rect class="hit" x="${EDGE - 3}" y="${f(y - 11)}" width="146" height="22"/><text x="${EDGE + 1}" y="${f(y + 4)}" class="hash">${esc(named)}</text></${open ? 'a' : 'g'}>${open ? `<a href="${esc(customOf(law))}" ${sign('custom', wide - 70, 'Make your own from it', 'Opens this law on the Custom page, where every part of the card can be changed.')}</a>` : ''}${button('json', wide - 44, 'Save as a file', 'The whole law as JSON: everything it takes to run it again.')}${button('picture', wide - 18, 'Save as a picture', 'A press saves the law alone, as a PNG.')}`;
+    return `<${open ? `a href="${esc(pageOf(law))}" tabindex="0"` : 'g'} data-badge-hash="${esc(law)}"${stale ? ' class="stale"' : ''}${law ? tip(named, `${law} The fingerprint of what this card shows. Change any number on it and it is another law.`) : tip('No name yet', 'A law gets its name from its make-up, as soon as it is one.')}><rect class="hit" x="${EDGE - 3}" y="${f(y - 11)}" width="146" height="22"/><text x="${EDGE + 1}" y="${f(y + 4)}" class="hash">${esc(named)}</text></${open ? 'a' : 'g'}>${open ? `<a href="${esc(customOf(law))}" ${sign('custom', wide - 70, 'Make your own from it', 'Opens this law on the Custom page, where every part of the card can be changed.')}</a>` : ''}${button('json', wide - 44, 'Save as a file', 'The law as JSON: what this card shows and nothing else. Its name is made of the same.')}${button('picture', wide - 18, 'Save as a picture', 'A press saves the law alone, as a PNG.')}`;
   }
   function lawHtml(spec, id, edit = null) {
     const law = read(spec), g = laid(law, edit ? edit.ops : []), { middle, end, stand, wide } = g;
@@ -241,7 +241,13 @@
     return new Promise((done, failed) => canvas.toBlob((blob) => blob ? done(blob) : failed(new Error('the browser made no picture')), 'image/png'));
   }
   function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.addEventListener('click', (event) => event.stopPropagation()); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
-  function fileOf(law, spec) { const given = !spec && window.GSD_BADGE.file && window.GSD_BADGE.file(law); return given || `${JSON.stringify(spec ? { ...(law ? { law } : {}), spec } : { law, spec: SPECS.get(law) }, null, 2)}\n`; }
+  const OTHERWISE = [0, -1, -0.5];
+  const namedByItsCard = (spec) => { const d = spec.dynamics || {}, mix = d.move_mix || {}; return spec.dsl_version === 2 || +d.sweeps === 250 && !d.cooling && mix.swap !== 0 && !(d.zero_temperature && +d.beta !== 2) && !(spec.terms || []).some((term) => !weight(term) || term.coeff.scale === 'power' && OTHERWISE.includes(+term.coeff.p)); };
+  function makeup(spec) {
+    if (!namedByItsCard(spec)) return { dsl_version: 1, init: 'empty', ...spec };
+    const { kind, sweeps, cooling, ...dynamics } = spec.dynamics || {}; return { terms: spec.terms, dynamics };
+  }
+  function fileOf(law, spec) { const given = !spec && window.GSD_BADGE.file && window.GSD_BADGE.file(law); return given || `${JSON.stringify({ ...(law ? { law } : {}), spec: makeup(spec || SPECS.get(law) || {}) }, null, 2)}\n`; }
   const KINDS = [['law', 'The law alone'], ['seen', 'With what was seen, dated today']];
   const choices = () => `<div class="law-ways">${KINDS.map(([kind, words]) => `<span>${words}</span>${['png', 'svg'].map((type) => `<button type="button" data-badge-way="${kind}.${type}" aria-label="${esc(`${words}, as ${type.toUpperCase()}`)}">${type.toUpperCase()}</button>`).join('')}`).join('')}</div>`;
   const ownOf = (badge) => editing && editing.host.contains(badge) ? editing : null;
@@ -442,10 +448,10 @@
   }
 
   const drawn = new WeakMap();
-  function row(terms, dynamics, law) {
+  function row(terms, dynamics, law, version) {
     let had = drawn.get(terms); if (!had || had.dynamics !== dynamics || had.law !== law) { had = { ...lawHtml({ terms, dynamics }, law), dynamics, law }; drawn.set(terms, had); }
-    keep(SPECS, law, { terms, dynamics });
+    keep(SPECS, law, { ...(version ? { dsl_version: version } : {}), terms, dynamics });
     return `<div class="law-room" role="button" tabindex="0" aria-label="${esc(`the card of ${inFour(law)}, press to open it at full size`)}">${cardHtml(had, law).replaceAll(' tabindex="0"', ' tabindex="-1"')}</div>`;
   }
-  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, picture, drawing, open, shut, edit, inFour, file: null, here: null, places: FAMILIES.flat() };
+  window.GSD_BADGE = { version: VERSION, html, row, words, know, tell, tellAll, endsOf, makeup, picture, drawing, open, shut, edit, inFour, file: null, here: null, places: FAMILIES.flat() };
 })();
