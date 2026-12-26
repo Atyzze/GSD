@@ -86,6 +86,8 @@ const run = () => ({ contract: 'gsd-run-window-3', job: JOB, law: LAW, name: 'C0
     expect(kept.every((frame, at) => at % 7 || Math.abs(frame.largest - largest(kept, at)) < 1e-9), 'the size of the largest piece is that of the graph of each moment');
     const forming = kept.findIndex((frame) => frame.largest >= 0.3), share = `${+(100 * kept[forming].largest).toPrecision(3)}%`, told = await keyAt(kept[forming].sweeps);
     expect(kept[forming].sweeps < 166 && told.largest === share && kept[forming].largest < 0.9, `where the run counted it only at its start and at sweep 167, the plot goes by the graphs between: ${told.largest}, ${share}`);
+    const [stale, there] = [await keyAt(8.33), kept.filter((frame) => frame.sweeps <= 8.33).pop()];
+    expect(there.largest > 0.5 && stale.largest === `${+(100 * there.largest).toPrecision(3)}%`, `and not by the count the run still held from its start: ${stale.largest}, ${there.largest}`);
     const risen = await page.evaluate(() => [...document.querySelectorAll('#runRise [data-rise]')].map((one) => [+one.dataset.rise, +one.getAttribute('cx'), +one.getAttribute('cy')]));
     const apart = risen.slice(1).map(([sweeps, x], at) => (x - risen[at][1]) / (sweeps - risen[at][0]));
     expect(risen.length >= 12 && risen[0][2] > 140 && risen[risen.length - 1][2] < 34 && risen[risen.length - 1][0] < 64 && Math.max(...apart) < 1.05 * Math.min(...apart), `how it first formed has a window of its own, graph by graph, its sweeps evenly spaced: ${JSON.stringify([risen, apart])}`);
