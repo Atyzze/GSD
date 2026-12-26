@@ -202,6 +202,11 @@ def test_the_two_measures_are_told_apart_where_they_differ():
     assert told["answer"] == "no"
 
 
+def test_a_no_needs_runs_that_show_it():
+    said = lambda costs, low, high: R.on_the_curve({"curve_costs": costs, "curve_costs_in": [low, high]}, 1.25)
+    assert (said(1.1, 1.0, 1.9), said(1.4, 1.1, 2.0), said(1.6, 1.3, 2.0), said(None, math.nan, math.nan), R.on_the_curve(None, 1.25)) == (True, None, False, False, None)
+
+
 def test_a_slow_core_is_evened_out():
     rows = R.evened([{"cpu": 1.0, "yard": [0.05]}, {"cpu": 2.0, "yard": [0.1]}, {"cpu": 1.0, "yard": [0.05]}, {"cpu": 3.0}])
     assert [row["cpu_even"] for row in rows] == [1.0, 1.0, 1.0, 3.0]

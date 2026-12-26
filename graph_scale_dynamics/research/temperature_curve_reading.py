@@ -118,14 +118,25 @@ def _said(value) -> str:
     return "yes" if value else "no" if value is not None else "cannot be told yet"
 
 
+def on_the_curve(best: dict | None, bar: float) -> bool | None:
+    if best is None:
+        return None
+    if best["curve_costs"] is None:
+        return False
+    if best["curve_costs"] <= bar:
+        return True
+    low = best["curve_costs_in"][0]
+    return None if low <= bar else False
+
+
 def verdicts(design: dict, cells: dict[int, dict[int, dict]], lines: dict) -> list[dict]:
     bars, out = design["bars"], []
     for degree in design["degrees"]:
         held, sizes = cells.get(degree, {}), design["sizes"]
         costs = {key: [held.get(n, {}).get("best", {}).get(key, {}).get("curve_costs") if held.get(n, {}).get("best", {}).get(key) else math.nan for n in sizes] for key in TOLD_BY}
         for key, words in TOLD_BY.items():
-            known = [one for one in costs[key] if one is None or one == one]
-            answer = None if not known else False if any(one is None or one > bars["curve_costs_at_most"] for one in known) else True if len(known) == len(sizes) else None
+            told = [on_the_curve(held.get(n, {}).get("best", {}).get(key), bars["curve_costs_at_most"]) for n in sizes]
+            answer = False if False in told else True if all(told) else None
             out.append({"degree": degree, "asks": f"is the curve within {bars['curve_costs_at_most']:g} times the best at every size, by {words}", "answer": _said(answer),
                         "seen": ", ".join(f"N={n:,}: " + ("none there on it" if one is None else f"{one:.2f} times") for n, one in zip(sizes, costs[key], strict=True) if one is None or one == one) or "nothing yet"})
         apart = {n: held[n]["best"][CPU]["factor"] / held[n]["best"][SWEEPS]["factor"] for n in sizes if n in held and all(key in held[n]["best"] for key in MEASURES)}
@@ -203,6 +214,8 @@ def figure(design: dict, judged: dict, rows: list[dict], path: Path) -> None:
                 best = cell["best"][key]["cost"] if key in cell["best"] else min(one[1] for one in told)
                 x, y, low, high = (np.array(one, dtype=float) / (best if at else 1.0) for at, one in enumerate(zip(*told, strict=True)))
                 panel.errorbar(x, y, yerr=[np.maximum(0, y - low), np.where(np.isfinite(high), np.maximum(0, high - y), 0)], color=color, marker=marker, markersize=4, linewidth=1.3, elinewidth=0.8, label=MEASURES[key])
+                none = [arm["factor"] for arm in cell["arms"] if not arm["there"]]
+                panel.plot(none, [0.97] * len(none), marker="x", markersize=5, linestyle="none", color="#6B7280", transform=panel.get_xaxis_transform(), label="none came there" if key == CPU and none else None)
                 if key in cell["best"]:
                     panel.axvspan(*cell["best"][key]["factor_in"], color=color, alpha=0.12, linewidth=0)
             panel.set_yscale("log")
@@ -217,9 +230,9 @@ def figure(design: dict, judged: dict, rows: list[dict], path: Path) -> None:
         last.set_xlabel("sweeps", fontsize=8)
         last.set_ylabel("links a node", fontsize=8)
         last.tick_params(labelsize=7, which="both")
-    handles, labels = next(((h, l) for panel in panels.flat if (h := panel.get_legend_handles_labels()[0]) and (l := panel.get_legend_handles_labels()[1])), ([], []))
-    if handles:
-        drawn.legend(handles, labels, loc="outside upper center", ncols=2, fontsize=9, frameon=False)
+    named = {label: handle for panel in panels.flat for handle, label in zip(*panel.get_legend_handles_labels(), strict=True)}
+    if named:
+        drawn.legend(list(named.values()), list(named), loc="outside upper center", ncols=3, fontsize=9, frameon=False)
     drawn.savefig(path, dpi=130)
     plt.close(drawn)
 
