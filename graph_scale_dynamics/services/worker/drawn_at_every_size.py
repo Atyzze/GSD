@@ -195,7 +195,7 @@ class AtEverySize(P.QuietPhase):
             if to <= start:
                 continue
             at = max(from_, start)
-            if at in at_looks:
+            if at in at_looks and (stands is None or int(stands["look"]) != at):
                 stands = self._weighed(ctx, held, at, stands)
             arm = at if armed is not None and at <= armed < to else None
             if arm is not None:

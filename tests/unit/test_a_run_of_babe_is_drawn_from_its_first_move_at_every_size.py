@@ -197,6 +197,34 @@ def test_a_run_ended_by_its_budget_of_work_or_stopped_by_its_file_goes_on_as_if_
 
 
 @NEEDS_IT
+@pytest.mark.parametrize("contract", [A.CONTRACT, A.SETTLED])
+def test_a_run_stopped_right_after_a_look_goes_on_by_what_that_look_settled(monkeypatch, tmp_path, contract):
+    n, sweeps, own, stop, settled = 64, 8_000, A.goes_on_by, tmp_path / "stop", []
+
+    def run(checkpoint=None, **more):
+        return A.over(ENGINE, contract)(_law(), n, 7, target_sweeps=sweeps, resume_checkpoint=checkpoint, mean_degree_cap=32.0, only="empty", **more)
+
+    def noted(spec, nodes, edges, most, **seen):
+        goes = own(spec, nodes, edges, most, **seen)
+        if seen.get("bound") is None:
+            settled.append((goes, seen.get("changes"), seen.get("moves")))
+            if len(settled) == stop_at:
+                stop.touch()
+        return goes
+    monkeypatch.setattr(A, "goes_on_by", noted)
+    stop_at = 0
+    whole, looks = run(), list(settled)
+    assert len(looks) > 12 and any(changes for _goes, changes, _moves in looks)
+    for stop_at in range(2, len(looks), 3):
+        settled.clear()
+        held = run(stop_file=str(stop))
+        stop.unlink()
+        assert held["stopped"] and len(settled) == stop_at
+        assert _told(run(held["sampling_checkpoint"])) == _told(whole)
+        assert settled == looks, "what was settled at the look it stopped at was settled again, by a run that knew nothing of its changes"
+
+
+@NEEDS_IT
 def test_a_crowded_graph_is_made_by_the_study_s_engine_until_it_is_no_longer_crowded_and_then_drawn():
     n, star = 300, [(0, other) for other in range(1, 60)]
     ctx = SimpleNamespace(n=n, candidate_spec=_law())
