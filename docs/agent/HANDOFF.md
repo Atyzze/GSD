@@ -1,4 +1,4 @@
-# Handoff: the state of GSD at build 1162
+# Handoff: the state of GSD at build 1163
 
 What is true now, for a context that opens this archive cold. Each fact has one home; the last section says where. **Think from the data, not from this
 page**: where the two disagree the data wins, and the page is mended in the same build. How it came to this: `docs/agent/past/HANDOFF_STORY.md` and each build's notes.

@@ -14,6 +14,7 @@
   "docs/readings/score_known_answers_4_judged.md": "eaaea1455f93e951ef2e933ccb96de35254fc8e6b2e14ba0d24143ed6f07b550",
   "docs/readings/score_known_answers_5_judged.md": "6acc96fb1d15d31f242ca90fac6cc7adca2396cb323ed98379c6c5fa1db5fafc",
   "docs/readings/table_known_answers_judged.md": "7817c08449e92d5ed81794603bccff4169326bfb03e20cd52b08795d35128ef3",
+  "docs/readings/temperature_1_judged.md": "fd33947fded00f898ddea422d87166dbac41715f9ba559635a5c0363716691ec",
   "graph_scale_dynamics/resources/calibration/table_rule_2.json": "9d8002eb55692a79984dac312731589027cae40d686174b3a3c7a27f40fbf193",
   "graph_scale_dynamics/resources/readings/boltzmann_known_answers_criterion_4.json": "e01adc01b984e4d70645b6e379f82aec4e808509bba2b93514468c8f4b1054cd",
   "graph_scale_dynamics/resources/readings/cap_pass_criterion.json": "552ad17b5cc364cd23b2d4cee53dbd64266a698899dac293d09b2d89d329fd25",
@@ -169,6 +170,10 @@
   "graph_scale_dynamics/resources/readings/study_counters_criterion.json": "3e8a4a59914ae452979f7d50e6628c94840e0db89ba2c2e6267fe02afe28490e",
   "graph_scale_dynamics/resources/readings/table_known_answers_criterion.json": "fe6634047df540d8ee7b538a6f33f410e3f669067ac0614b1e23a26ee58c1999",
   "graph_scale_dynamics/resources/readings/table_known_answers_judged.json": "027d0af9099d6be0e6a6ed6425bf0333e2a8f4f56cf7470a2d693293203df62e",
+  "graph_scale_dynamics/resources/readings/temperature_1_as_run.json": "8722719b0e41a12530589266d552f606327f91de3018b9bcf39389bc3543228a",
+  "graph_scale_dynamics/resources/readings/temperature_1_criterion.json": "a8e9302096f2ec8cd2e6ad2523fd9cca1c8a956ca0b6997a9e86d3d25b679588",
+  "graph_scale_dynamics/resources/readings/temperature_1_judged.json": "f21f738e4d3a7f3ccc6780c45f8464b2f55224ed68e3009a8783434de6a3f2ad",
+  "graph_scale_dynamics/resources/readings/temperature_1_rows.json": "164cbda8acb33c7f3626eda830aa2d7e45d8543d7c58189bbcf46c4653ac4f82",
   "graph_scale_dynamics/resources/readings/work_unit_fit.json": "ef9bc0f62a5758cce4b660dcc75bf834616e9026c94cc85c3050cc1d00db5822"
  }
 }
