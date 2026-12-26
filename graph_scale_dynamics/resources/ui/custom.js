@@ -17,7 +17,7 @@
   function lowestBeta(){const d=(draft||{}).dynamics||{},at=sizes||held.first||[];return at.length?Math.min(...at.map(n=>window.GSD_BADGE.betaAt(d,n))):+d.beta||0}
   function coolWrong(){
     const asked=cool(),beta=lowestBeta();
-    return !asked?'':!(asked.from_beta>0&&asked.from_beta<beta)?`cooling begins hotter than the law: at a β above 0 and below ${fine(beta)}`:!(Number.isInteger(asked.over_sweeps)&&asked.over_sweeps>=1&&asked.over_sweeps<=held.cooling.over_sweeps)?`cooling takes 1 to ${num(held.cooling.over_sweeps)} sweeps`:''}
+    return !asked?'':!(asked.from_beta>0&&asked.from_beta<beta)?`cooling begins hotter than the law: at a β above 0 and below ${fine(beta.toPrecision(6))}`:!(Number.isInteger(asked.over_sweeps)&&asked.over_sweeps>=1&&asked.over_sweeps<=held.cooling.over_sweeps)?`cooling takes 1 to ${num(held.cooling.over_sweeps)} sweeps`:''}
   function take(found){base=found.base;draft=copy(found.base.spec);draft.dynamics=draft.dynamics||{};lifted();check=null;known=found.base.law||null;said='';look()}
   function named(){const law=(check&&check.law)||known;return {law,stale:!!checking||!!(check&&!check.law)}}
   function drawCard(){
