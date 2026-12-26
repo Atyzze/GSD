@@ -22,4 +22,4 @@ The engine of 1160 for settled graphs (`research/babe_late.py`, `gsd-quiet-phase
 
 ## Verification
 
-GATE_RESULT
+6319 passed in 2728.46s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.43s (0:03:03)
