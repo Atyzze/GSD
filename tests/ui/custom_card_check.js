@@ -34,7 +34,7 @@ async function main() {
       if (url.pathname.startsWith('/assets/') && fs.existsSync(asset)) return route.fulfill({ path: asset });
       if (url.pathname === '/custom') return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/craft-check') { const spec = JSON.parse(url.searchParams.get('spec')); checked.push(spec); const law = nameOf(spec); return json(spec.terms.length ? { problems: [], law, here: law === BASE || posted.some((one) => nameOf(one.spec) === law), floor: -4 } : { problems: ['a law needs a term'] }); }
-      if (url.pathname === '/api/focus/craft') return json({ base: { law: BASE, spec: SPEC }, operators, scales: ['one', 'log_N', 'inv_log_N', 'inv_N', 'inv_sqrt_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100, locality: 1 }, sizes: [64, 256], first: [64], starts: { empty: 'empty' }, focus: true, laws: posted.map((one) => ({ law: nameOf(one.spec), from: BASE, changed: ['a little'], made_utc: '2026-12-25T15:00:00Z', films: true, going: false, runs: [{ n: 64, start: 'empty', seed: 0, status: 'done', film: null }] })), file: 'gsd-hand-fed-1', join: { n: 1024, said: '' } });
+      if (url.pathname === '/api/focus/craft') return json({ base: { law: BASE, spec: SPEC }, operators, scales: ['one', 'log_N', 'inv_log_N', 'inv_N', 'inv_sqrt_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100, locality: 1 }, cooling: { said: 'how a law is run', over_sweeps: 100000 }, sizes: [64, 256], first: [64], starts: { empty: 'empty' }, focus: true, laws: posted.map((one) => ({ law: nameOf(one.spec), from: BASE, changed: ['a little'], made_utc: '2026-12-25T15:00:00Z', films: true, going: false, runs: [{ n: 64, start: 'empty', seed: 0, status: 'done', film: null, cooled: one.cooling ? `cooled from beta ${one.cooling.from_beta} over ${one.cooling.over_sweeps.toLocaleString('en-US')} sweeps` : null }] })), file: 'gsd-hand-fed-1', join: { n: 1024, said: '' } });
       if (url.pathname === '/api/focus/seen') return json({ ran: { ended: { 64: 9 }, under_way: 0 }, surfaces: { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9 } }] }], left: 0 } });
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { posted.push(JSON.parse(route.request().postData())); return json({ crafted: { said: '1 run queued' } }); }
       return json({});
@@ -135,7 +135,7 @@ async function main() {
     const mine = await draft();
     expect(await named(nameOf(mine)), 'its name follows');
     const [file] = await Promise.all([page.waitForEvent('download'), page.click('#customTerms [data-badge-do="json"]')]), saved = JSON.parse(fs.readFileSync(await file.path(), 'utf8'));
-    expect(file.suggestedFilename() === `${inFour(nameOf(mine))}.json` && saved.law === nameOf(mine) && JSON.stringify(saved.spec) === JSON.stringify(mine), 'its file is the law on the card');
+    expect(file.suggestedFilename() === `${inFour(nameOf(mine))}.json` && saved.law === nameOf(mine) && JSON.stringify(saved.spec) === JSON.stringify({ terms: mine.terms, dynamics: { beta: mine.dynamics.beta, move_mix: mine.dynamics.move_mix } }), `its file is the law on the card and nothing else: ${JSON.stringify(saved.spec)}`);
     await page.waitForFunction(() => !document.querySelector('#customRun').disabled, null, { timeout: 10000 });
     await page.evaluate(() => { document.querySelector('#customRun').onclick(); });
     await page.waitForFunction(() => document.querySelector('#customRunBox').textContent.includes('1 run queued'), null, { timeout: 10000 });
@@ -143,6 +143,21 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#customCheck').textContent.includes('this folder has run this law before'), null, { timeout: 10000 }).catch(() => failures.push('and it says that it has run'));
     expect(await named(nameOf(mine)) && await page.waitForSelector('#customTerms [data-badge-end="torus:9"]', { timeout: 10000 }).then(() => true, () => false) && (await page.textContent('#customLaws')).includes(inFour(nameOf(mine))), 'once it has run the card says what it became, and its runs stand underneath');
     expect(checked.every((spec) => { const m = spec.dynamics.move_mix; return m.add > 0 && m.delete > 0 && m.swap >= 0 && Math.abs(m.add + m.delete + m.swap - 1) < 1e-9 && (spec.dynamics.locality || 0) < 1 && spec.terms.every((term) => term.coeff.c0 !== 0); }), 'no slider makes what is no law');
+
+    const ready = () => page.evaluate(() => !document.querySelector('#customRun').disabled), coolness = () => page.evaluate(() => [...document.querySelectorAll('#customCoolFrom, #customCoolOver')].map((one) => one.value).join());
+    await page.click('#customCool');
+    expect(await coolness() === '1,1000' && await named(nameOf(mine)), `cooling begins four times as hot, and the law keeps its name: ${await coolness()}`);
+    await page.fill('#customCoolFrom', '4');
+    expect(!(await ready()) && (await page.textContent('#customCoolSaid')).includes('hotter than the law'), 'one that is not hotter cannot be run, and it says why');
+    await page.fill('#customCoolFrom', '0.5'); await page.fill('#customCoolOver', '2000');
+    expect(await ready() && await page.evaluate(() => document.activeElement.id) === 'customCoolOver', 'one that is hotter can');
+    await page.evaluate(() => { document.querySelector('#customRun').onclick(); }); await page.waitForFunction(() => !document.querySelector('#customRun').disabled, null, { timeout: 10000 });
+    expect(posted.length === 2 && JSON.stringify(posted[1].cooling) === JSON.stringify({ from_beta: 0.5, over_sweeps: 2000 }) && !posted[0].cooling && JSON.stringify(posted[1].spec) === JSON.stringify(posted[0].spec), `it goes with the runs and not with the law: ${JSON.stringify(posted[1])}`);
+    expect((await page.textContent('#customLaws')).includes('cooled from beta 0.5 over 2,000 sweeps'), 'a run says that it was cooled');
+    await page.click('#customCool');
+    expect(!(await page.locator('#customCoolFrom').count()), 'it is let go again');
+    await page.evaluate(async () => { window.GSD_CUSTOM.upload(JSON.stringify({ spec: { terms: window.GSD_CUSTOM.draft().terms, dynamics: { beta: 4, cooling: { from_beta: 2, over_sweeps: 30 }, move_mix: { add: 0.5, delete: 0.5 } } } }), 'cooled.json'); });
+    expect(await coolness() === '2,30' && !(await draft()).dynamics.cooling, `a file from before that cools its law gives the cooling to its runs: ${await coolness()}`);
 
     const phone = await opened({ viewport: { width: 380, height: 760 }, hasTouch: true, isMobile: true });
     await phone.tap('#customTerms [data-badge-term="triangle_count"] .glyph', { force: true });

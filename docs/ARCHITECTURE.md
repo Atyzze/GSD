@@ -974,6 +974,20 @@ and gets the dex's runs. N=1,024 because the smaller sizes do not tell laws apar
 by `budget_scale`) in place of the campaign's first budget. Nothing of the sampler, the certificate or the decisions is changed. Once a run is in, the controller's pass asks its film (`hand_crafted.keep`), which finishes the run first where it has not settled. A film refused is said on the page; one deleted is not asked again by itself. `{"do": "craft_stop", "law"}` lets the queued runs go. A law written by hand is a law of the
 folder like any other from then on: its readings go into the dex this folder writes.
 
+**What names a law** (229; the operator, 2026-12-25 23:26: "make a better/final selection of what is in and what isnt and then never have to re-do this ever again", and 2026-12-26 09:07, asked whether one card is to have one name: "Yes"). A law of `dsl_version` 2 is
+named by what its card shows and by nothing else (`dsl.identity`): its terms with their weights, k and scale with N, its temperature or that it has none, the shares of its moves, and where they go. A field that comes later counts only where a law uses it, so no name moves when
+one is added. How a law is run is not in it: neither the sweeps between two looks nor a cooling. One law written in two ways has one name: a term of weight 0 is no term, N^0, N^-1 and N^-1/2 are `one`, `inv_N` and `inv_sqrt_N`, no swaps are swaps of 0, and at zero temperature
+beta says nothing. Laws whose cards differ keep names of their own also where they are one function (beta halved with every weight doubled); the function hash tells those. The hash still holds 250 sweeps and the empty start as fixed words, so a law that was made with 250 sweeps keeps
+the name it had (babe, `a283~d3182851~babe`). A law of `dsl_version` 1 is named with its run, as before: no law of a study, a dex or a record changes its name. Its name seeds its random numbers, so a run can only be made again under the name it was made with. A folder that holds a
+law under such an older name therefore goes on using that one on the Custom page and with `craft`, and it is found by both (`operations/law_names.py`). What is written by hand is version 2; a blind search draws version 2 where its grid says `"dsl_version": 2`, and version 1 where it
+says nothing, so a study under way goes on as it began.
+
+**A cooled run** (229; the operator, 2026-12-26 09:07: "make sure Cooling can be changed, it's... Part of the execution and not part of the fundamental law itself I think?"). A press on the Custom page, or `craft --cool-from BETA --cool-over SWEEPS`, may ask that its runs begin hotter
+than the law and cool by equal steps of beta to its own (`services/worker/cooled.py`). It is off unless asked for: at 64 and 256 nodes a temperature that changes along the run was not sooner than a steady one (build 1163). The cooling stands in the run's rules
+(`execution.one_shot.cooling`), so its films, its picture in motion, its saved state and its longer rounds are made with it. The engine's own cooling makes it, under the law's name, to the last sweep of the cooling; from there on it is a run like any other, the engines that make no
+refused move included. It is first looked at once it has run as long again at the law's own temperature. Cooled runs have seeds of their own, from 500,000,000 on in each random source (`domain/seeds.py`), so none is ever taken for a plain run of the same seed. They stay on record
+and have their pages and videos, and they count neither in what is read of the law, its class included, nor in what was seen of it.
+
 ## One run a seed (`scheduling/one_run.py`, `gsd-one-run-1`; `scheduling/longer_runs.py`; 1145)
 
 The operator, 2026-12-24 02:44: "what do the videos then get right that the apparent initial run/sim/evolve didnt get?" Nothing but length: under 1144 a run was stopped after a first helping of work, read, refused as not at rest, and made again later from its

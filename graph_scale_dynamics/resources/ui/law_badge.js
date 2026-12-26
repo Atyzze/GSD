@@ -242,7 +242,7 @@
   }
   function save(blob, name) { const url = URL.createObjectURL(blob), link = document.createElement('a'); link.href = url; link.download = name; link.addEventListener('click', (event) => event.stopPropagation()); document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
   const OTHERWISE = [0, -1, -0.5];
-  const namedByItsCard = (spec) => { const d = spec.dynamics || {}, mix = d.move_mix || {}; return spec.dsl_version === 2 || +d.sweeps === 250 && !d.cooling && mix.swap !== 0 && !(d.zero_temperature && +d.beta !== 2) && !(spec.terms || []).some((term) => !weight(term) || term.coeff.scale === 'power' && OTHERWISE.includes(+term.coeff.p)); };
+  const namedByItsCard = (spec) => { const d = spec.dynamics || {}, mix = d.move_mix || {}; return spec.dsl_version === 2 || d.sweeps == null || +d.sweeps === 250 && !d.cooling && mix.swap !== 0 && !(d.zero_temperature && +d.beta !== 2) && !(spec.terms || []).some((term) => !weight(term) || term.coeff.scale === 'power' && OTHERWISE.includes(+term.coeff.p)); };
   function makeup(spec) {
     if (!namedByItsCard(spec)) return { dsl_version: 1, init: 'empty', ...spec };
     const { kind, sweeps, cooling, ...dynamics } = spec.dynamics || {}; return { terms: spec.terms, dynamics };

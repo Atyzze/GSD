@@ -881,7 +881,7 @@ def made_by(name: str, rules: dict):
         runner, draws = R.runner_of(name)
         inner = quiet_phase.in_place_of(runner, rules)
         return cooled.simulation(lambda spec, n, seed, **given: engine.run_simulation(spec, n, seed, chain_runner=random_sources.runner_for(seed, wrapped(inner), draws, name), **given), rules)
-    return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner)
+    return SimpleNamespace(run_simulation=quiet_phase.simulate_of(name, rules), with_runner=with_runner, rules=rules)
 
 
 def made_on(repo, seed: int, job_id: str | None = None):
