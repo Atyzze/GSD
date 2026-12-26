@@ -37,4 +37,4 @@ A run under `gsd-quiet-phase-4` or `-5` that was stopped right after a look aske
 
 ## Verification
 
-GATE_RESULT
+6439 passed in 98.66s (3 lanes at once); the capacity lane, alone after it: 6 passed in 183.54s (0:03:03)
