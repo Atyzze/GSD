@@ -65,6 +65,10 @@ def edited(spec: dict, *, weights=(), drop=(), beta: float | None = None, swap: 
     for given in weights:
         name, _, weight = str(given).rpartition("=")
         op, _, param = name.partition(":")
+        if op == "beta_scale":
+            scale, _, number = weight.partition(":")
+            out["dynamics"]["beta_scale"] = {"scale": scale, **({dsl.BETA_NUMBERS.get(scale, "number"): float(number)} if number else {})}
+            continue
         if op not in dsl.OPERATORS:
             raise ValueError(f"no term {op!r}: the terms are {', '.join(dsl.OPERATORS)}")
         key, _, value = param.partition("=")
@@ -100,6 +104,7 @@ def mix_said(mix: dict) -> str:
 
 
 def changed(before: dict | None, after: dict) -> list[str]:
+    from graph_scale_dynamics.services.worker import law_at_size
     if before is None:
         return []
 
@@ -114,7 +119,10 @@ def changed(before: dict | None, after: dict) -> list[str]:
     said = [f"{name} {weight(old[name])} to {weight(new[name])}" for name in new if name in old and old[name] != new[name]]
     said += [f"{name} {weight(new[name])} added" for name in new if name not in old] + [f"{name} removed" for name in old if name not in new]
     was, now = before["dynamics"], after["dynamics"]
-    for key in sorted({*was, *now} - {"kind", "sweeps"}):
+    if was.get("beta_scale") != now.get("beta_scale"):
+        said.append(f"{law_at_size.words(before)} to {law_at_size.words(after)}")
+        was = {**was, "beta": now.get("beta")}
+    for key in sorted({*was, *now} - {"kind", "sweeps", "beta_scale"}):
         if was.get(key) == now.get(key):
             continue
         if key == "move_mix":
@@ -189,7 +197,6 @@ def press(repo, body: dict) -> dict:
     state = focus._loaded(repo)
     base, before = _spec_held(repo, body["from"]) if body.get("from") else (None, None)
     law, spec = law_names.used_here(repo, spec_of(body.get("spec")))
-    cooling = cooled.asked(body.get("cooling"), spec)
     seeds = body.get("seeds", 1)
     if isinstance(seeds, bool) or not isinstance(seeds, int) or not 1 <= seeds <= SEEDS_AT_ONCE:
         raise ValueError(f"seeds are one to {SEEDS_AT_ONCE} at a time")
@@ -201,6 +208,7 @@ def press(repo, body: dict) -> dict:
     ladder = {int(n) for n in (repo.campaign(campaign) or {}).get("spec", {}).get("ladder") or SIZES}
     sizes = _list_of(body.get("sizes"), [n for n in SIZES if n in ladder] if body.get("sizes") is not None else [n for n in FIRST if n in ladder], "sizes")
     starts = list(starts_asked((repo.campaign(campaign) or {}).get("spec") or {}, body.get("starts")))
+    cooling = cooled.asked(body.get("cooling"), spec, sizes)
     reach = push_reach.reading(repo, law, push.seed_sizes(repo, law, state), sizes)
     refused = next((found for n in sizes if (found := push_reach.judge(reach, n, push_reach.BOTH)) is not None), None)
     if refused is not None:
@@ -424,8 +432,8 @@ def reading(repo, law: str | None = None, find: str | None = None) -> dict:
         shown = {key: film.get(key) for key in FILM_KEYS}
         shown.update(file=(film.get("film") or {}).get("file"), cover=bool((film.get("cover") or {}).get("artifact")))
         every.setdefault(film["law"], {}).setdefault(key_of((film["n"], film["start"], film["seed"])), shown)
-    return {"contract": CONTRACT, "said": SAID, "file": hand_fed.CONTRACT, "join": {"n": JUDGED_AT, "said": JOIN_WORDS}, "base": base, "operators": operators(), "scales": list(dsl.SCALES),
-            "cooling": {"said": cooled.SAID, "over_sweeps": cooled.MOST_SWEEPS}, "limits": {"c0": dsl._COEF_BOUND, "power": list(dsl._POWER_BOUNDS), "beta": 100, "locality": 1}, "sizes": list(SIZES), "first": list(FIRST),
+    return {"contract": CONTRACT, "said": SAID, "file": hand_fed.CONTRACT, "join": {"n": JUDGED_AT, "said": JOIN_WORDS}, "base": base, "operators": operators(), "scales": list(dsl.SCALES), "beta_scales": list(dsl.BETA_SCALES),
+            "cooling": {"said": cooled.SAID, "over_sweeps": cooled.MOST_SWEEPS}, "limits": {"c0": dsl._COEF_BOUND, "power": list(dsl._POWER_BOUNDS), "rise": dsl._RISE_BOUND, "beta": 100, "locality": 1}, "sizes": list(SIZES), "first": list(FIRST),
             "starts": start_names((repo.campaign(str(campaign)) or {}).get("spec") or {}) if campaign else {}, "focus": state is not None,
             "laws": [law_shown(repo, entry, every.get(entry["law"]) or {}) for entry in entries[::-1]]}
 

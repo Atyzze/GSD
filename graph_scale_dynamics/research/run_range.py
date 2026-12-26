@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from graph_scale_dynamics.dsl.dsl import coefficient, dynamics_settings
+from graph_scale_dynamics.dsl.dsl import beta_at, coefficient, dynamics_settings
 from graph_scale_dynamics.engine import engine as E
 
 CONTRACT = "gsd-run-range-1"
@@ -44,7 +44,7 @@ def counts_of(law: dict) -> frozenset:
 
 def couplings(law: dict, n: int) -> np.ndarray:
     out = np.zeros((len(law["terms"]), len(AXES)))
-    beta = 1.0 if zero_temperature(law) else float(law["dynamics"]["beta"])
+    beta = 1.0 if zero_temperature(law) else beta_at(law, n)
     for row, term in zip(out, law["terms"], strict=True):
         for name, share in axis_of(term).items():
             if name not in AT:
@@ -213,8 +213,9 @@ class Watch:
 
 
 def watched(law: dict, n: int, seed: int, **given) -> tuple[dict, Range]:
+    from graph_scale_dynamics.services.worker import law_at_size
     watch = Watch()
-    envelope = E.run_simulation(law, int(n), int(seed), chain_runner=watch, **given)
+    envelope = law_at_size.simulation(law, int(n), int(seed), chain_runner=watch, **given)
     return envelope, watch.range(law)
 
 

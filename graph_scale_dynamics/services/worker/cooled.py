@@ -18,16 +18,17 @@ def of(one_shot: dict | None) -> dict | None:
     return (one_shot or {}).get(KEY) or None
 
 
-def asked(given, spec: dict) -> dict | None:
+def asked(given, spec: dict, sizes=()) -> dict | None:
     if not given:
         return None
     if not isinstance(given, dict) or set(given) != {"from_beta", "over_sweeps"}:
         raise ValueError("cooling gives the beta it begins at and the sweeps it takes, and nothing else")
     beta, over, law = given["from_beta"], given["over_sweeps"], spec["dynamics"]
+    lowest = min([dsl.beta_at(spec, n) for n in sizes], default=float(law["beta"]))
     if law.get("zero_temperature"):
         raise ValueError("a law at zero temperature cannot be cooled: it is as cold as it gets")
-    if isinstance(beta, bool) or not isinstance(beta, (int, float)) or not math.isfinite(float(beta)) or not 0 < float(beta) < float(law["beta"]):
-        raise ValueError(f"cooling begins hotter than the law: at a beta above 0 and below {float(law['beta']):g}")
+    if isinstance(beta, bool) or not isinstance(beta, (int, float)) or not math.isfinite(float(beta)) or not 0 < float(beta) < lowest:
+        raise ValueError(f"cooling begins hotter than the law: at a beta above 0 and below {lowest:g}")
     if isinstance(over, bool) or not isinstance(over, int) or not 1 <= over <= MOST_SWEEPS:
         raise ValueError(f"cooling takes 1 to {MOST_SWEEPS:,} sweeps")
     return {"from_beta": float(f"{float(beta):.12g}"), "over_sweeps": int(over)}

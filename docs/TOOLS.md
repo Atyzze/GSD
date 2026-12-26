@@ -31,7 +31,8 @@ The command line of the instrument; with no subcommand it is `run`.
                                                # a law written by hand from another (or --file <spec>): saved, run from its
                                                # starts and filmed to its end, as the Custom page does; --show prints it and
                                                # saves nothing, --cool-from and --cool-over begin its runs hotter and cool
-                                               # them to the law's own beta (229), --list every one made here with its runs and films, --stop <law>
+                                               # them to the law's own beta (229), --set beta_scale=plus_log_N:0.593 (or power:0.14, log_N, one) lets its
+                                               # beta follow N (220), --list every one made here with its runs and films, --stop <law>
     python3 main.py to-the-end [--share 0.25]  # the chains carried on until they have settled: how many run, wait and have settled;
                                                # --share sets the share of the workers they may take, 0 turns it off (1144)
     python3 main.py proposal status

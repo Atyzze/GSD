@@ -10,7 +10,7 @@ function loadPlaywright() {
   return null;
 }
 
-const [uiDir, operatorsPath] = process.argv.slice(2), read = (name) => fs.readFileSync(path.join(uiDir, name), 'utf8');
+const [uiDir, operatorsPath, betaScales] = process.argv.slice(2), read = (name) => fs.readFileSync(path.join(uiDir, name), 'utf8');
 const BASE = 'a283415b10db0ffe8669e64a137ad31828519a342b2750888fdd4fca3b77babe';
 const SPEC = { dsl_version: 1, init: 'empty', terms: [{ op: 'degree_anchor', params: { k: 4 }, coeff: { c0: 5, scale: 'one' } }, { op: 'induced_square_count', params: {}, coeff: { c0: -6, scale: 'one' } }, { op: 'square_edge_overlap', params: {}, coeff: { c0: 1, scale: 'one' } }],
   dynamics: { kind: 'equilibrium', beta: 4, move_mix: { add: 0.425, delete: 0.425, swap: 0.15 }, sweeps: 250 } };
@@ -34,7 +34,7 @@ async function main() {
       if (url.pathname.startsWith('/assets/') && fs.existsSync(asset)) return route.fulfill({ path: asset });
       if (url.pathname === '/custom') return route.fulfill({ contentType: 'text/html', body: html });
       if (url.pathname === '/api/focus/craft-check') { const spec = JSON.parse(url.searchParams.get('spec')); checked.push(spec); const law = nameOf(spec); return json(spec.terms.length ? { problems: [], law, here: law === BASE || posted.some((one) => nameOf(one.spec) === law), floor: -4 } : { problems: ['a law needs a term'] }); }
-      if (url.pathname === '/api/focus/craft') return json({ base: { law: BASE, spec: SPEC }, operators, scales: ['one', 'log_N', 'inv_log_N', 'inv_N', 'inv_sqrt_N', 'power'], limits: { c0: 1000, power: [-2, 2], beta: 100, locality: 1 }, cooling: { said: 'how a law is run', over_sweeps: 100000 }, sizes: [64, 256], first: [64], starts: { empty: 'empty' }, focus: true, laws: posted.map((one) => ({ law: nameOf(one.spec), from: BASE, changed: ['a little'], made_utc: '2026-12-25T15:00:00Z', films: true, going: false, runs: [{ n: 64, start: 'empty', seed: 0, status: 'done', film: null, cooled: one.cooling ? `cooled from beta ${one.cooling.from_beta} over ${one.cooling.over_sweeps.toLocaleString('en-US')} sweeps` : null }] })), file: 'gsd-hand-fed-1', join: { n: 1024, said: '' } });
+      if (url.pathname === '/api/focus/craft') return json({ base: { law: BASE, spec: SPEC }, operators, scales: ['one', 'log_N', 'inv_log_N', 'inv_N', 'inv_sqrt_N', 'power'], beta_scales: JSON.parse(betaScales), limits: { c0: 1000, power: [-2, 2], rise: 100, beta: 100, locality: 1 }, cooling: { said: 'how a law is run', over_sweeps: 100000 }, sizes: [64, 256], first: [64], starts: { empty: 'empty' }, focus: true, laws: posted.map((one) => ({ law: nameOf(one.spec), from: BASE, changed: ['a little'], made_utc: '2026-12-25T15:00:00Z', films: true, going: false, runs: [{ n: 64, start: 'empty', seed: 0, status: 'done', film: null, cooled: one.cooling ? `cooled from beta ${one.cooling.from_beta} over ${one.cooling.over_sweeps.toLocaleString('en-US')} sweeps` : null }] })), file: 'gsd-hand-fed-1', join: { n: 1024, said: '' } });
       if (url.pathname === '/api/focus/seen') return json({ ran: { ended: { 64: 9 }, under_way: 0 }, surfaces: { sizes: [{ n: 64, kinds: [{ kind: 'closed', name: 'torus', starts: { empty: 9 } }] }], left: 0 } });
       if (url.pathname === '/api/focus' && route.request().method() === 'POST') { posted.push(JSON.parse(route.request().postData())); return json({ crafted: { said: '1 run queued' } }); }
       return json({});
@@ -104,6 +104,26 @@ async function main() {
     expect((await heat()).zero_temperature === true && (await card('[data-badge-heat]').getAttribute('data-badge-heat')) === '0', 'on its bulb it freezes');
     await field('beta').fill('4');
     expect((await heat()).beta === 4 && !('zero_temperature' in await heat()) && await field('T').inputValue() === '0.25', 'and a number typed thaws it');
+    const follows = async () => JSON.stringify((await heat()).beta_scale), bySizes = () => page.textContent('.law-tip [data-say="by-n"]'), marked = () => card('[data-badge-heat]').evaluate((part) => (part.querySelector('[data-badge-follows]') || { getAttribute: () => '' }).getAttribute('data-badge-follows'));
+    expect((await field('follows').locator('option').evaluateAll((options) => options.map((option) => option.value))).sort().join() === JSON.parse(betaScales).sort().join() && await field('follows').inputValue() === 'one' && await bySizes() === '' && await marked() === '', 'its temperature can follow the size of the graph in every way a law can say, and does not until asked');
+    await field('beta').fill('4.06525'); await field('follows').selectOption('plus_log_N'); await field('r').fill('0.5934');
+    expect(await follows() === '{"scale":"plus_log_N","r":0.5934}' && await field('fourfold').inputValue() === '0.8226' && await bySizes() === 'N=64 \u03b2 3.24N=256 \u03b2 4.07N=1,024 \u03b2 4.89N=4,096 \u03b2 5.71', `its ratio is typed, and the beta of each size is told: ${await follows()}, ${await bySizes()}`);
+    expect(await marked() === '64:3.24262 256:4.06525 1024:4.88788 4096:5.7105' && (await page.textContent('.law-tip b')).endsWith('at 256 dots') && await field('r').isVisible(), `the thermometer marks which way it goes: ${await marked()}`);
+    expect(await named(nameOf(await draft())) && nameOf(await draft()) !== BASE, 'and it is another law, with a name of its own');
+    await field('r').fill('0.59340000000000001'); await page.waitForTimeout(120);
+    expect(await field('r').isVisible() && await follows() === '{"scale":"plus_log_N","r":0.5934}', 'a number longer than its field does not put the balloon away');
+    await field('fourfold').fill('0.5');
+    expect(await follows() === '{"scale":"plus_log_N","r":0.360674}' && await field('r').inputValue() === '0.360674', `or it is given for four times the nodes: ${await follows()}`);
+    await field('r').fill('4');
+    expect((await bySizes()).startsWith('N=64 \u03b2 under 0'), `where a size has no temperature left it says so: ${await bySizes()}`);
+    await field('follows').selectOption('power');
+    expect(await follows() === '{"scale":"power","p":0.14}' && await field('fourfold').inputValue() === '1.214', `a power of N starts near what babe was measured to want: ${await follows()}`);
+    await field('fourfold').fill('2'); await field('fourfold').fill('-1');
+    expect(await follows() === '{"scale":"power","p":0.5}' && await field('fourfold').getAttribute('aria-invalid') === 'true', `what cannot be is not taken: ${await follows()}`);
+    await field('follows').selectOption('log_N');
+    expect(await follows() === '{"scale":"log_N"}' && !(await field('fourfold').count()) && (await bySizes()).endsWith('N=4,096 \u03b2 6.1'), `the ways without a number ask for none: ${await follows()}, ${await bySizes()}`);
+    await field('follows').selectOption('one'); await field('beta').fill('4');
+    expect(!('beta_scale' in await heat()) && await marked() === '', 'and it is let go again');
 
     const bar = (await middle('[data-badge-where]')).box;
     await page.mouse.click(bar.x + 0.4 * bar.width, bar.y + bar.height / 2);

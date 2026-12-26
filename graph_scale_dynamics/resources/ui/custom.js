@@ -14,8 +14,9 @@
     if(given){cooling={from_beta:given.from_beta,over_sweeps:given.over_sweeps};delete draft.dynamics.cooling}}
   function frozen(){return !!((draft||{}).dynamics||{}).zero_temperature}
   function cool(){return cooling&&!frozen()?{from_beta:+cooling.from_beta,over_sweeps:+cooling.over_sweeps}:null}
+  function lowestBeta(){const d=(draft||{}).dynamics||{},at=sizes||held.first||[];return at.length?Math.min(...at.map(n=>window.GSD_BADGE.betaAt(d,n))):+d.beta||0}
   function coolWrong(){
-    const asked=cool(),beta=+((draft||{}).dynamics||{}).beta||0;
+    const asked=cool(),beta=lowestBeta();
     return !asked?'':!(asked.from_beta>0&&asked.from_beta<beta)?`cooling begins hotter than the law: at a β above 0 and below ${fine(beta)}`:!(Number.isInteger(asked.over_sweeps)&&asked.over_sweeps>=1&&asked.over_sweeps<=held.cooling.over_sweeps)?`cooling takes 1 to ${num(held.cooling.over_sweeps)} sweeps`:''}
   function take(found){base=found.base;draft=copy(found.base.spec);draft.dynamics=draft.dynamics||{};lifted();check=null;known=found.base.law||null;said='';look()}
   function named(){const law=(check&&check.law)||known;return {law,stale:!!checking||!!(check&&!check.law)}}
@@ -122,7 +123,7 @@
       const wrong=coolWrong(),words=host.querySelector('#customCoolSaid'),button=host.querySelector('#customRun');
       words.textContent=wrong||COOL_SAID;words.className=wrong?'warn':'muted';
       button.disabled=!!wrong||!check||!!check.error||check.problems.length>0||!!checking||acting||!held.focus||!(sizes||held.first).length||(starts!==null&&!starts.length)};
-    if(cooled)cooled.onchange=()=>{cooling=cooled.checked?{from_beta:fine((+draft.dynamics.beta/4).toPrecision(2)),over_sweeps:1000}:null;drawRun()};
+    if(cooled)cooled.onchange=()=>{cooling=cooled.checked?{from_beta:fine((lowestBeta()/4).toPrecision(2)),over_sweeps:1000}:null;drawRun()};
     if(from)from.oninput=typed;
     if(over)over.oninput=typed;
     const seed=host.querySelector('#customSeeds'),filmed=host.querySelector('#customFilm'),words=host.querySelector('#customNote'),go=host.querySelector('#customRun');

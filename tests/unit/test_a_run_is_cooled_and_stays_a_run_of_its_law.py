@@ -35,6 +35,19 @@ def test_a_cooled_run_is_the_run_the_engine_makes_when_the_cooling_is_told_to_it
     assert whole(asked, 400)[0] != whole(quiet_phase.simulate_of(name, {}), 400)[0]
 
 
+def test_a_law_whose_temperature_follows_n_is_cooled_to_its_temperature_at_that_size():
+    law = dict(LAW, dynamics=dict(LAW["dynamics"], beta_scale={"scale": "plus_log_N", "r": 0.6}))
+    told = dsl.at_size(law, N)
+    assert told["dynamics"]["beta"] < 3.2 and cooled.asked({"from_beta": 3.5, "over_sweeps": 9}, law, [256]) and cooled.asked(COOLING, law, [N, 256]) == COOLING
+    with pytest.raises(ValueError, match="below 3.16822"):
+        cooled.asked({"from_beta": 3.5, "over_sweeps": 9}, law, [N, 256])
+    hot = dict(told, dynamics=dict(told["dynamics"], cooling=COOLING))
+    for name in ENGINES:
+        assert whole(quiet_phase.simulate_of(name, {"cooling": COOLING}), 300, law)[:2] == whole(engine.run_simulation, 300, hot, identity_fingerprint=dsl.fingerprint(law))[:2]
+    stages = film.Chain(law, N, SEED, "empty", None, films.made_by("python", {"cooling": COOLING})).to(300)
+    assert sorted(map(tuple, stages["edges"].tolist())) == whole(engine.run_simulation, 300, hot, identity_fingerprint=dsl.fingerprint(law))[0]
+
+
 def test_it_is_the_same_run_however_often_it_is_stopped_on_its_way():
     simulate, checkpoint = quiet_phase.simulate_of("python", {"cooling": COOLING}), None
     for sweeps in (20, 45, 90, 400):

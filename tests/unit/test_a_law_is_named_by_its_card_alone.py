@@ -51,7 +51,9 @@ def test_what_the_card_does_not_show_is_no_part_of_the_name():
 @pytest.mark.parametrize("one, other", [
     (weighs(0, c0=5, scale="power", p=0), weighs(0, c0=5, scale="one")), (weighs(0, c0=5, scale="power", p=-1), weighs(0, c0=5, scale="inv_N")),
     (weighs(0, c0=5, scale="power", p=-0.5), weighs(0, c0=5, scale="inv_sqrt_N")), (runs(move_mix={"add": 0.5, "delete": 0.5, "swap": 0}), runs(move_mix={"add": 0.5, "delete": 0.5})),
-    (runs(zero_temperature=True, beta=4), runs(zero_temperature=True, beta=0.2))])
+    (runs(zero_temperature=True, beta=4), runs(zero_temperature=True, beta=0.2)),
+    (runs(beta_scale={"scale": "power", "p": -1}), runs(beta_scale={"scale": "inv_N"})), (runs(beta_scale={"scale": "power", "p": -0.5}), runs(beta_scale={"scale": "inv_sqrt_N"})),
+    (runs(beta_scale={"scale": "plus_log_N", "r": 0}), runs(beta_scale={"scale": "one"}))])
 def test_one_law_written_in_two_ways_has_one_name(one, other):
     assert named(one) == named(other)
 
@@ -59,7 +61,7 @@ def test_one_law_written_in_two_ways_has_one_name(one, other):
 def test_what_the_card_shows_is_all_part_of_the_name():
     names = [named(change) for change in (
         lambda law: None, weighs(0, c0=5.5, scale="one"), weighs(0, c0=5, scale="inv_N"), lambda law: law["terms"][0]["params"].update(k=6), term("triangle_count", 1), runs(beta=4.5),
-        runs(zero_temperature=True), runs(locality=0.25), runs(move_mix={"add": 0.4, "delete": 0.45, "swap": 0.15}), runs(move_mix={"add": 0.5, "delete": 0.5}))]
+        runs(zero_temperature=True), runs(beta_scale={"scale": "log_N"}), runs(beta_scale={"scale": "plus_log_N", "r": 0.5}), runs(locality=0.25), runs(move_mix={"add": 0.4, "delete": 0.45, "swap": 0.15}), runs(move_mix={"add": 0.5, "delete": 0.5}))]
     assert len(set(names)) == len(names)
 
 
@@ -93,7 +95,8 @@ def test_the_file_a_card_saves_says_no_more_than_the_card_and_gives_the_same_nam
     laws = [old, *(changed(change) for change in (runs(sweeps=30), runs(sweeps=250, zero_temperature=True, beta=4), term("triangle_count", 0), weighs(0, c0=5, scale="power", p=-1))),
             *heat_bath_beside.drawn(60, 5, zero_temperature=False), *heat_bath_beside.drawn(20, 6, zero_temperature=True),
             *(dict(old, **change) for change in ({"dynamics": dict(old["dynamics"], sweeps=30)}, {"dynamics": dict(old["dynamics"], zero_temperature=True)}, {"dynamics": dict(old["dynamics"], move_mix={"add": 0.5, "delete": 0.5, "swap": 0})},
-                                               {"terms": changed(term("triangle_count", 0))["terms"]}, {"terms": changed(weighs(0, c0=5, scale="power", p=-1))["terms"]}))]
+                                               {"terms": changed(term("triangle_count", 0))["terms"]}, {"terms": changed(weighs(0, c0=5, scale="power", p=-1))["terms"]}, {"dynamics": dict(old["dynamics"], beta_scale={"scale": "power", "p": -1.0})})),
+            dict(old, dynamics=dict(old["dynamics"], beta_scale={"scale": "log_N"}))]
     given = tmp_path / "laws.json"
     given.write_text(json.dumps(laws))
     ui = ROOT / "graph_scale_dynamics" / "resources" / "ui"
@@ -102,7 +105,8 @@ def test_the_file_a_card_saves_says_no_more_than_the_card_and_gives_the_same_nam
     files = json.loads(done.stdout)
     assert [hand_fed.law_of(spec)["law"] for spec in files] == [dsl.fingerprint(spec) for spec in laws]
     assert files[0] == CARD, "babe's file: its terms, its temperature and its moves"
-    assert all("sweeps" not in spec["dynamics"] and "init" not in spec for spec in files[:5]) and all(spec["dsl_version"] == 1 and "sweeps" in spec["dynamics"] for spec in files[-5:])
+    assert all("sweeps" not in spec["dynamics"] and "init" not in spec for spec in files[:5]) and all(spec["dsl_version"] == 1 and "sweeps" in spec["dynamics"] for spec in files[-7:-1])
+    assert files[-1]["dynamics"]["beta_scale"] == {"scale": "log_N"} and "sweeps" not in files[-1]["dynamics"]
 
 
 def test_a_blind_search_names_its_laws_by_the_rule_its_grid_asks_for():

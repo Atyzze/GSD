@@ -63,6 +63,73 @@ def cooling_schedule(spec: dict) -> dict | None:
     return {"from_beta": float(cooling["from_beta"]), "over_sweeps": int(cooling["over_sweeps"])}
 
 
+BETA_AT = 256
+BETA_SIZES = (64, 1048576)
+BETA_PLUS = "plus_log_N"
+BETA_SCALES = (*SCALES, BETA_PLUS)
+BETA_NUMBERS = {"power": "p", BETA_PLUS: "r"}
+_RISE_BOUND = 100.0
+
+
+def beta_scale(spec: dict) -> dict | None:
+    dyn = (spec or {}).get("dynamics") or {}
+    given = dyn.get("beta_scale")
+    if not given or dyn.get("zero_temperature"):
+        return None
+    name = str(given["scale"])
+    number = BETA_NUMBERS.get(name)
+    value = None if number is None else _norm_float(given[number])
+    if name == "one" or value == 0.0:
+        return None
+    return {"scale": name, **({} if number is None else {number: value})}
+
+
+def beta_at(spec: dict, n: int) -> float:
+    beta, follows = float(spec["dynamics"]["beta"]), beta_scale(spec)
+    if follows is None:
+        return beta
+    if follows["scale"] == BETA_PLUS:
+        return _norm_float(beta + follows["r"] * math.log(max(1, int(n)) / BETA_AT))
+    return _norm_float(beta * coefficient({"coeff": dict(follows, c0=1.0)}, int(n)) / coefficient({"coeff": dict(follows, c0=1.0)}, BETA_AT))
+
+
+def at_size(spec: dict, n: int) -> dict:
+    dyn = (spec or {}).get("dynamics") or {}
+    if "beta_scale" not in dyn:
+        return spec
+    beta = beta_at(spec, n)
+    if not beta > 0:
+        raise ValueError(f"dynamics.beta_scale gives no temperature at N={int(n):,}: beta would be {beta:g}")
+    return dict(spec, dynamics={**{key: value for key, value in dyn.items() if key != "beta_scale"}, "beta": beta})
+
+
+def beta_scale_problems(dyn: dict) -> list[str]:
+    given = dyn.get("beta_scale")
+    if given is None:
+        return []
+    name = given.get("scale") if isinstance(given, dict) else None
+    if name not in BETA_SCALES:
+        return [f"dynamics.beta_scale must give a scale: one of {', '.join(BETA_SCALES)}"]
+    number = BETA_NUMBERS.get(name)
+    if set(given) != {"scale", *([number] if number else [])}:
+        return [f"dynamics.beta_scale {name} must give {f'its scale and {number}' if number else 'its scale'}, and nothing else"]
+    if number:
+        value, (least, most) = given[number], _POWER_BOUNDS if number == "p" else (-_RISE_BOUND, _RISE_BOUND)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or not least <= value <= most:
+            return [f"dynamics.beta_scale.{number} must lie in [{least:g},{most:g}]"]
+    beta = dyn.get("beta")
+    if isinstance(beta, bool) or not isinstance(beta, (int, float)) or not math.isfinite(float(beta)):
+        return []
+    ends = {n: beta_at({"dynamics": {"beta": beta, "beta_scale": given}}, n) for n in BETA_SIZES}
+    problems = [f"dynamics.beta_scale takes beta to {value:g} at N={n:,}: it must stay above 0 from N={BETA_SIZES[0]:,} to N={BETA_SIZES[1]:,}"
+                for n, value in ends.items() if not value > 0]
+    cooling = dyn.get("cooling")
+    start = cooling.get("from_beta") if isinstance(cooling, dict) else None
+    if not problems and isinstance(start, (int, float)) and float(start) >= min(ends.values()):
+        problems.append("dynamics.cooling.from_beta must lie below the law's beta at every N it follows")
+    return problems
+
+
 def dynamics_regime(spec: dict) -> str:
     settings = dynamics_settings(spec)
     if settings["zero_temperature"]:
@@ -76,6 +143,7 @@ def dynamics_record(spec: dict) -> dict:
     beta = dyn.get("beta")
     return {"regime": dynamics_regime(spec), **dynamics_settings(spec),
             "beta": None if beta is None else float(beta),
+            **({"beta_scale": follows} if (follows := beta_scale(spec)) else {}),
             "swap_share": float(mix.get("swap", 0.0)),
             "move_mix": {key: float(value) for key, value in sorted(mix.items())}}
 
@@ -194,6 +262,7 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     if isinstance(beta, bool) or not isinstance(beta, (int, float)) \
             or not math.isfinite(float(beta)) or not (0 < beta <= 100):
         problems.append("dynamics.beta must lie in (0,100]")
+    problems.extend(beta_scale_problems(dyn))
     mix = dyn.get("move_mix")
     allowed_mix_keys = ({"add", "delete"}, {"add", "delete", "swap"})
     if not isinstance(mix, dict) or set(mix) not in allowed_mix_keys:
@@ -239,9 +308,9 @@ def validate(spec: dict, *, complexity_budget: int = 6, operator_whitelist=None)
     return problems
 
 
-def _same_scale(coeff: dict) -> dict:
-    same = _SAME_SCALES.get(coeff["p"]) if coeff["scale"] == "power" else None
-    return coeff if same is None else {"c0": coeff["c0"], "scale": same}
+def _same_scale(given: dict) -> dict:
+    same = _SAME_SCALES.get(given["p"]) if given["scale"] == "power" else None
+    return given if same is None else {**{key: value for key, value in given.items() if key != "p"}, "scale": same}
 
 
 def normalize(spec: dict) -> dict:
@@ -268,6 +337,9 @@ def normalize(spec: dict) -> dict:
     dynamics = {"kind": dyn["kind"], "beta": _norm_float(dyn["beta"]),
                 "move_mix": {k: _norm_float(v) for k, v in sorted(dyn["move_mix"].items())},
                 "sweeps": int(dyn["sweeps"])}
+    follows = beta_scale(spec)
+    if follows is not None:
+        dynamics["beta_scale"] = _same_scale(follows) if by_its_card else follows
     if settings["locality"] > 0.0:
         dynamics["locality"] = _norm_float(settings["locality"])
         if settings["local_move"] != "toggle":
